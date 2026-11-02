@@ -101,10 +101,85 @@ fn name(n: &Value, ids: &HashMap<String, &Value>, depth: usize, referenced: bool
     }
 }
 
-pub(crate) fn enrich(root: &mut Node, dom: &Value) {
+fn content_name(n: &crate::apc::proto::ContentNode, dom: &HashMap<u64, &Value>) -> String {
+    use crate::apc::proto::content_attributes::ContentData;
+    let Some(a) = &n.content_attributes else {
+        return String::new();
+    };
+    if let Some(d) = a
+        .common_ancestor_dom_node_id
+        .and_then(|id| dom.get(&(id as u64)))
+    {
+        if attrs(d).get("aria-hidden").is_some_and(|s| s == "true") {
+            return String::new();
+        }
+    }
+    if let Some(label) = a.label.as_ref().filter(|s| !s.is_empty()) {
+        return normalize(label);
+    }
+    match &a.content_data {
+        Some(ContentData::TextData(t)) => t.text_content.clone().unwrap_or_default(),
+        Some(ContentData::ImageData(i)) => i.image_caption.clone().unwrap_or_default(),
+        Some(ContentData::SvgRootData(s)) => s.inner_text.clone().unwrap_or_default(),
+        _ => {
+            let mut out = String::new();
+            let mut previous: Option<&crate::apc::proto::BoundingRect> = None;
+            for c in &n.children_nodes {
+                let text = content_name(c, dom);
+                if text.is_empty() {
+                    continue;
+                }
+                let bounds = c
+                    .content_attributes
+                    .as_ref()
+                    .and_then(|a| a.geometry.as_ref())
+                    .and_then(|g| g.outer_bounding_box.as_ref());
+                let adjacent = previous.zip(bounds).is_some_and(|(p, b)| {
+                    let right = p.x.unwrap_or(0) + p.width.unwrap_or(0);
+                    (b.x.unwrap_or(0) - right).abs() <= 1
+                        && (b.y.unwrap_or(0) - p.y.unwrap_or(0)).abs() <= 2
+                });
+                if !out.is_empty()
+                    && !adjacent
+                    && !out.ends_with(char::is_whitespace)
+                    && !text.starts_with(char::is_whitespace)
+                {
+                    out.push(' ');
+                }
+                out.push_str(&text);
+                previous = bounds;
+            }
+            out
+        }
+    }
+}
+
+pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::proto::ContentNode>) {
     let mut nodes = HashMap::new();
     let mut ids = HashMap::new();
     collect(&dom["root"], &mut nodes, &mut ids);
+    let mut names = HashMap::new();
+    fn gather(
+        n: &crate::apc::proto::ContentNode,
+        dom: &HashMap<u64, &Value>,
+        names: &mut HashMap<u64, String>,
+    ) {
+        if let Some(id) = n
+            .content_attributes
+            .as_ref()
+            .and_then(|a| a.common_ancestor_dom_node_id)
+        {
+            names
+                .entry(id as u64)
+                .or_insert_with(|| normalize(&content_name(n, dom)));
+        }
+        for c in &n.children_nodes {
+            gather(c, dom, names);
+        }
+    }
+    if let Some(apc) = apc {
+        gather(apc, &nodes, &mut names);
+    }
     let mut labels = HashMap::new();
     for d in nodes.values().filter(|n| n["nodeName"] == "LABEL") {
         let label = normalize(&name(d, &ids, 0, false));
@@ -132,6 +207,7 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
     }
     fn visit(
         n: &mut Node,
+        names: &HashMap<u64, String>,
         labels: &HashMap<u64, String>,
         nodes: &HashMap<u64, &Value>,
         ids: &HashMap<String, &Value>,
@@ -180,7 +256,16 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
             ]
             .contains(&n.role.as_str())
             {
-                let computed = normalize(&name(d, ids, 0, false));
+                let explicit_name =
+                    a.contains_key("aria-label") || a.contains_key("aria-labelledby");
+                let computed = if explicit_name {
+                    normalize(&name(d, ids, 0, false))
+                } else {
+                    names
+                        .get(&n.r#ref)
+                        .cloned()
+                        .unwrap_or_else(|| normalize(&name(d, ids, 0, false)))
+                };
                 // Text inputs/selects are named by labels, never their descendant options.
                 let control = ["textbox", "searchbox", "combobox", "checkbox", "radio"]
                     .contains(&n.role.as_str());
@@ -193,10 +278,10 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
             }
         }
         for c in &mut n.children {
-            visit(c, labels, nodes, ids);
+            visit(c, names, labels, nodes, ids);
         }
     }
-    visit(root, &labels, &nodes, &ids);
+    visit(root, &names, &labels, &nodes, &ids);
 }
 
 #[cfg(test)]
@@ -234,7 +319,7 @@ mod tests {
             {"nodeName":"LABEL","attributes":["for","choice"],"children":[{"nodeType":3,"nodeValue":"Choice"}]},
             {"backendNodeId":4,"nodeName":"A","children":[{"nodeType":3,"nodeValue":"["},{"nodeType":3,"nodeValue":"1"},{"nodeType":3,"nodeValue":"]"},{"attributes":["aria-hidden","true"],"children":[{"nodeType":3,"nodeValue":"icon"}]}]}
         ]}});
-        enrich(&mut root, &dom);
+        enrich(&mut root, &dom, None);
         assert_eq!(root.children[0].name, "Hello");
         assert_eq!(root.children[0].states, ["level=3"]);
         assert_eq!(root.children[1].role, "button");

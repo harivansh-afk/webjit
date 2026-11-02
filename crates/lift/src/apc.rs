@@ -37,7 +37,7 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
         page.cmd("DOM.getDocument", json!({"depth": -1, "pierce": true}))
     )?;
     let mut tree = tree_from_raw(&raw)?;
-    crate::apc_dom::enrich(&mut tree.root, &dom);
+    crate::apc_dom::enrich(&mut tree.root, &dom, decode(&raw)?.root_node.as_ref());
     Ok(tree)
 }
 
