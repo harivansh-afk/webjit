@@ -171,6 +171,11 @@ async fn go(cli: &Cli) -> Result<()> {
             raw,
         } => {
             let (_b, s) = open_session(cli, None).await?;
+            if *raw {
+                let v = bdu_lift::raw_snapshot(&s.page).await?;
+                println!("{}", serde_json::to_string(&v)?);
+                return Ok(());
+            }
             let t = s.tree().await?;
             let text = if *full {
                 t.render()
