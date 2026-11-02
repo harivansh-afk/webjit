@@ -54,9 +54,11 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
         if quoted {
             t.name = tok;
         } else if let Some(index) = index {
-            t.index = index
+            // `@n` is one-based for the model: `@1` (or none) is the first match.
+            let n: usize = index
                 .parse()
                 .map_err(|_| ParseError("target index out of range".into()))?;
+            t.index = n.saturating_sub(1);
         } else if let Some(r) = r.filter(|_| t.role.is_empty() && t.name.is_empty()) {
             t.r#ref = Some(
                 r.parse()
@@ -219,7 +221,7 @@ fn fmt_target(t: &Target) -> String {
         s.push_str(&bdu_core::quote(&t.name));
     }
     if t.index > 0 {
-        s.push_str(&format!(" @{}", t.index));
+        s.push_str(&format!(" @{}", t.index + 1));
     }
     s
 }

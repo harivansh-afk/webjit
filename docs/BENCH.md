@@ -119,3 +119,29 @@ git diff --check
 ```
 
 No merge or deployment was performed. Material live latency benefit remains unproven.
+
+## 2026-11-02, head-to-head: 30 tasks, three arms, one repeat (bdu at 26d2104)
+
+`bench/harness.py`, same Chrome, same model (Opus 5.5; bdu formats answers with Sonnet 5.5),
+same 30 goals, judged by required substrings. `ab-step`: a harness-written agent issuing one
+agent-browser command per turn. `ab-batch`: the same agent emitting all commands as one script,
+then one call to answer. Full table: `uv run --script bench/report.py bench/results/full-r1.jsonl`.
+
+| Arm | Success | Total wall | Median wall | Model calls | Tasks in one call | Input tokens |
+|---|---|---|---|---|---|---|
+| **bdu run** | 29/30 | **187 s** | **4.1 s** | **48** | **17** | 241k |
+| agent-browser, step | 30/30 | 348 s | 9.1 s | 139 | 0 | 382k |
+| agent-browser, batch | 30/30 | 294 s | 8.2 s | 69 | 0 | 267k |
+
+bdu is 1.9x faster than step mode and 1.6x faster than batch mode in total, 2.2x and 2.0x at
+the median, with a third of the model calls of step mode. Seventeen of thirty tasks finished in
+a single call. Per task, bdu wins 23 of 30 against batch and 25 of 30 against step; it loses
+on add-remove (18 s, three calls), ddg-search, and gh-repo/docs-dependencies by a second or two.
+
+The one failure: books-next asked for the first book on page 2 and the program read
+`article @1`, which is the second match (indexes were zero-based). Fixed by making `@n`
+one-based in the language, the natural reading for a model.
+
+Caveats: single repeat; both agent-browser arms run a harness-written agent while bdu runs its
+own loop; wall includes model latency, which varied 2x within the hour; the registry was on
+for bdu but every goal here was new, so no run replayed.

@@ -373,7 +373,7 @@ async fn read_all_cap() {
     let o = Executor::new(Arc::new(MockSurface::new(vec![t])))
         .with_expect_wait(std::time::Duration::ZERO)
         .run(
-            &parse("read all x = button @4\nreturn {x}").unwrap(),
+            &parse("read all x = button @5\nreturn {x}").unwrap(),
             HashMap::new(),
         )
         .await;
@@ -558,8 +558,8 @@ resolution! {
     resolve_reverse_substring: "button \"Please Save draft now\"" => 1;
     resolve_role: "textbox" => 5;
     resolve_name: "\"Receipt\"" => 8;
-    resolve_named_index: "button \"Save\" @1" => 3;
-    resolve_role_index: "button @2" => 3;
+    resolve_named_index: "button \"Save\" @2" => 3;
+    resolve_role_index: "button @3" => 3;
     resolve_ref_priority: "e4 button \"missing\" @99" => 4;
 }
 #[tokio::test]
@@ -571,7 +571,7 @@ async fn core_stale_ref_does_not_fall_back() {
 }
 #[tokio::test]
 async fn resolve_out_of_range_deopts() {
-    let (o, _) = execute("click button \"Save\" @2\nreturn done").await;
+    let (o, _) = execute("click button \"Save\" @3\nreturn done").await;
     assert_eq!(o.status, Status::Deopt);
     assert!(o.reason.contains("only 2 matches for button"));
 }

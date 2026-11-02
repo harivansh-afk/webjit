@@ -42,7 +42,7 @@ forms! {
 macro_rules! targets { ($($name:ident: $src:expr => $t:expr;)*) => { $(#[test] fn $name() { assert_eq!(parse(&format!("click {}", $src)).unwrap().steps, vec![Stmt::Click { target: $t }]); })* }; }
 targets! {
     role_name: "button \"Save\"" => Target { role:"button".into(), name:"Save".into(), ..Default::default() };
-    indexed: "button \"Save\" @2" => Target { role:"button".into(), name:"Save".into(), index:2, ..Default::default() };
+    indexed: "button \"Save\" @3" => Target { role:"button".into(), name:"Save".into(), index:2, ..Default::default() };
     name_only: "\"Save\"" => Target { name:"Save".into(), ..Default::default() };
     role_only: "button" => Target { role:"button".into(), ..Default::default() };
     ref_only: "e12" => Target { r#ref:Some(12), ..Default::default() };

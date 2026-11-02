@@ -53,7 +53,7 @@ read lines <var> = <target>    (structured lines with hrefs)
 return <answer with {var} placeholders>
 ```
 
-Targets: `role "name"`, `role "name" @2`, `"name"`, or `e42`. Names match exactly, then as a
+Targets: `role "name"`, `role "name" @2` (second match; `@1` or nothing is the first), `"name"`, or `e42`. Names match exactly, then as a
 case-insensitive substring. The brief's `structure:` line lists landmarks, tables, lists and
 forms: read those by role instead of guessing.
 
