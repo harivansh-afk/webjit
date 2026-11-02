@@ -60,7 +60,7 @@ impl StatementChunks {
             && !trimmed.starts_with('#')
             && !tail
             && !self.pending.trim().is_empty()
-            && parse_module(&self.pending).is_ok();
+            && parse_module(&self.pending).is_ok_and(|p| !p.syntax().body.is_empty());
         let ready = boundary.then(|| (self.start, std::mem::take(&mut self.pending)));
         if self.pending.is_empty() {
             self.start = self.lines + 1;
