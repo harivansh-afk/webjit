@@ -193,16 +193,8 @@ impl Executor {
         if let Some(pattern) = url {
             let s = self.surface.clone();
             let url = self.env(s.url()).await?;
-            // Python fnmatch lets '*' cross '/' and treats '**' like '*'.
-            let pattern_glob = pattern.replace("**", "*");
-            let glob = globset::GlobBuilder::new(&pattern_glob)
-                .literal_separator(false)
-                .backslash_escape(false)
-                .build()
-                .map_err(|e| format!("ValueError: {e}"))?
-                .compile_matcher();
             // Python ignores absent for URL guards.
-            if !glob.is_match(&url) {
+            if !crate::glob::matches(pattern, &url) {
                 return Err(format!(
                     "AssertionError: expect failed: url {} does not match {}",
                     repr(&url),

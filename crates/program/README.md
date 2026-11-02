@@ -37,8 +37,8 @@ Deliberate differences and contract choices:
   Core node text/lines formatting and lookup error wording are retained.
 - URL checks use live `Surface::url()` rather than the cached tree URL, as required.
   URL absence is ignored, matching Python. `*` crosses slashes and `**` behaves
-  as `*`; other patterns use `globset` semantics (brace alternation and malformed
-  glob handling can differ from Python `fnmatch`).
+  as `*`. The small matcher also supports `?`, character classes, and literal
+  braces/backslashes/unclosed brackets with Python `fnmatch` semantics.
 - `read all` stops at 500, as required, rather than Python's off-by-one 501.
 - Regexes use Rust `regex`, with case-insensitive and dot-all matching. Python
   lookaround/backreferences are unsupported and deopt with `RegexError`.
@@ -47,7 +47,7 @@ Deliberate differences and contract choices:
   uses sorted variable names for deterministic results; replacement values that
   contain other placeholders can therefore differ from Python's insertion order.
 - A zero parallel limit becomes one instead of deadlocking. Surface errors map to
-  `LookupError` or `RuntimeError`; parse/regex/glob failures have typed reasons.
+  `LookupError` or `RuntimeError`; parse/regex failures have typed reasons.
 - Surface call timing includes failed calls; observation counts include successful
   tree/brief calls. Executor panics are programmer bugs, not surface errors.
 

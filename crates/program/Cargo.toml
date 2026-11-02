@@ -10,7 +10,6 @@ tokio.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 regex.workspace = true
-globset.workspace = true
 futures-util.workspace = true
 
 [dev-dependencies]
