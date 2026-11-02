@@ -60,11 +60,16 @@ pub async fn execute(
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     src: &str,
+    language: &str,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    let program = parse(src).map_err(|e| anyhow::anyhow!("{e}"))?;
     let (mut exec, tabs) = executor(browser, surface);
-    let outcome = exec.run(&program, HashMap::new()).await;
+    let outcome = if language == "py" {
+        exec.run_python(src).await
+    } else {
+        let program = parse(src).map_err(|e| anyhow::anyhow!("{e}"))?;
+        exec.run(&program, HashMap::new()).await
+    };
     tabs.close_all().await;
     Ok(RunResult {
         success: outcome.status == Status::Done,
@@ -106,10 +111,19 @@ pub async fn run(
             surface.navigate(&url).await.context("navigate")?;
             surface.settle().await?;
         }
-        match parse(&bound.program) {
+        let replay = if bound.capability.language == "py" {
+            Ok(None)
+        } else {
+            parse(&bound.program).map(Some)
+        };
+        match replay {
             Ok(program) => {
                 let (mut exec, tabs) = executor(browser.clone(), surface.clone());
-                let outcome = exec.run(&program, HashMap::new()).await;
+                let outcome = if let Some(program) = program {
+                    exec.run(&program, HashMap::new()).await
+                } else {
+                    exec.run_python(&bound.program).await
+                };
                 tabs.close_all().await;
                 let reg = registry.as_ref().unwrap();
                 if outcome.status == Status::Done {
@@ -144,6 +158,7 @@ pub async fn run(
             }
         }
     }
+    let language = bdu_model::language();
     let client = Arc::new(Client::from_env()?);
     if let Some(url) = find_url(goal) {
         let _s = span("first navigate");
@@ -217,8 +232,14 @@ pub async fn run(
                 }
             }
         };
-        let (generated, outcome, ()) =
-            tokio::join!(generation, exec.run_stream(rx, vars.clone()), forward);
+        let execute = async {
+            if language == "py" {
+                exec.run_python_stream(rx).await
+            } else {
+                exec.run_stream(rx, vars.clone()).await
+            }
+        };
+        let (generated, outcome, ()) = tokio::join!(generation, execute, forward);
         let generated = generated
             .map_err(anyhow::Error::from)
             .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
@@ -271,7 +292,7 @@ pub async fn run(
             break;
         }
         let ended = outcome.reason.starts_with("program ended without return");
-        formatting = ended && !vars.is_empty();
+        formatting = language == "dsl" && ended && !vars.is_empty();
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
         let shown = if vars.is_empty() {
@@ -287,7 +308,9 @@ pub async fn run(
             .and_then(|p| p.steps.get(outcome.step).map(|s| s.op()))
             .unwrap_or("end");
         // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
-        let ask = if formatting {
+        let ask = if language == "py" {
+            "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above."
+        } else if formatting {
             "All reads are done. Answer now with a one-statement program: `return` followed by the \
              final answer text written out in full for the user (no {var} placeholders)."
         } else {
@@ -297,8 +320,7 @@ pub async fn run(
             &tool_id,
             &format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
-                 GOAL (unchanged): {goal}\n{ask} The text after `return` is the answer the user \
-                 sees; it must answer the GOAL in full. Never return a bare \"done\".",
+                 GOAL (unchanged): {goal}\n{ask} Answer the GOAL in full.",
                 outcome.step, outcome.reason, outcome.brief
             ),
         ));
@@ -308,10 +330,14 @@ pub async fn run(
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if r.success && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
-            let stored = parse(&r.programs[0])
-                .map(|p| bdu_program::unparse(&exec.canonical_program(&p)))
-                .unwrap_or_else(|_| r.programs[0].clone());
-            match reg.store(goal, &stored) {
+            let stored = if language == "py" {
+                r.programs[0].clone()
+            } else {
+                parse(&r.programs[0])
+                    .map(|p| bdu_program::unparse(&exec.canonical_program(&p)))
+                    .unwrap_or_else(|_| r.programs[0].clone())
+            };
+            match reg.store_language(goal, &stored, language) {
                 Ok(path) => r.registry_path = Some(path.display().to_string()),
                 Err(e) => {
                     if verbose {

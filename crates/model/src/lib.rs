@@ -10,6 +10,21 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 pub const LANGUAGE: &str = include_str!("language.md");
+pub const LANGUAGE_PY: &str = include_str!("language_py.md");
+pub fn language() -> &'static str {
+    if std::env::var("BDU_LANG").as_deref() == Ok("py") {
+        "py"
+    } else {
+        "dsl"
+    }
+}
+fn prompt() -> &'static str {
+    if language() == "py" {
+        LANGUAGE_PY
+    } else {
+        LANGUAGE
+    }
+}
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Usage {
@@ -72,8 +87,9 @@ impl Client {
             "name": "run_program",
             "description": "Run a complete browser program against the current page.",
             "input_schema": {"type": "object",
-                "properties": {"program": {"type": "string", "description": "one statement per line"}},
-                "required": ["program"]}
+                "properties": {"language": {"type": "string", "enum": [language()]},
+                    "program": {"type": "string", "description": "Complete program source"}},
+                "required": ["language", "program"]}
         })
     }
 
@@ -91,7 +107,7 @@ impl Client {
             // Without this beta, tool input arrives as one delta at the end and nothing overlaps.
             .header("anthropic-beta", "fine-grained-tool-streaming-2025-05-14")
             .json(&json!({"model": model, "max_tokens": 4096, "stream": true,
-                "system": [{"type": "text", "text": LANGUAGE, "cache_control": {"type": "ephemeral"}}],
+                "system": [{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}],
                 "tools": [Self::tool()], "messages": messages}))
             .send().await.context("anthropic request")?;
         let status = resp.status();
@@ -111,7 +127,7 @@ impl Client {
         let body = json!({
             "model": model,
             "max_tokens": 4096,
-            "system": [{"type": "text", "text": LANGUAGE, "cache_control": {"type": "ephemeral"}}],
+            "system": [{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}],
             "tools": [Self::tool()],
             "messages": messages,
         });
