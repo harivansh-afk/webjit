@@ -17,14 +17,30 @@ goal ─► brief (1.5k tokens) ─► one model call ─► program ─► exec
 
 ## Use
 
+Chrome must be running with `--remote-debugging-port=19222` (or set `BDU_CDP`). Every command
+is a one-shot process: refs are Chrome's node ids, so there is no daemon to keep alive.
+
 ```sh
-bdu open https://example.com
-bdu snapshot -i                    # typed state with refs
-bdu click e42                      # ref from the snapshot
-bdu fill e17 "tomsmith" --submit
-bdu get text main
-bdu run "log in as tomsmith and report the flash message"
-bdu profile run "..."              # span tree of where the milliseconds went
+bdu open https://the-internet.herokuapp.com/login
+bdu snapshot -i                                  # typed state with refs, 1.5k-token budget
+bdu fill 'textbox "Username"' tomsmith           # target is one argument: role "name", or e42
+bdu fill --submit 'textbox "Password"' secret    # Enter after typing; settles on quiescence
+bdu click link "Logout"                          # click takes the target as words
+bdu get text 'heading ""'                        # subtree as role "name" = value -> href lines
+bdu run "log in as tomsmith and report the flash message"   # one model call writes a program
+bdu program < steps.txt                          # execute a program with no model
+bdu --profile snapshot                           # span tree of where the milliseconds went
+bdu --json ...                                   # machine output for agents
 ```
 
-Chrome must be running with `--remote-debugging-port=19222` (or set `BDU_CDP`).
+## Layout
+
+```
+cli/             bdu: commands, Chrome-backed Surface, session file, profiler, run loop
+crates/core      Tree, Node, Target, Stmt, Program, the Surface and Tabs traits, resolver
+crates/cdp       DevTools transport: one WebSocket, flat sessions, events
+crates/lift      page -> Tree (accessibility tree merged with link URLs and states), compaction
+crates/settle    quiescence: in-page mutation/fetch instrumentation plus network trace
+crates/program   terse program language parser and executor, parallel read segments
+crates/model     Anthropic client with the single run_program tool
+```
