@@ -9,7 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from harness import AgentBrowser, command_args, load_tasks, read_results, run_ab, skip_reason, run_one
+from harness import (
+    AgentBrowser,
+    command_args,
+    load_tasks,
+    read_results,
+    run_ab,
+    skip_reason,
+    run_one,
+)
 from report import stats
 
 
@@ -75,24 +83,61 @@ class HarnessTests(unittest.TestCase):
                 load_tasks(path)
 
     def test_skip_write(self):
-        for verb in ("buy", "purchase", "book", "order", "sign up", "log in", "post", "submit", "checkout", "add to cart", "SIGN-UP", "save", "add the cheapest one to my cart"):
+        for verb in (
+            "buy",
+            "purchase",
+            "book",
+            "order",
+            "sign up",
+            "log in",
+            "post",
+            "submit",
+            "checkout",
+            "add to cart",
+            "SIGN-UP",
+            "save",
+            "add the cheapest one to my cart",
+        ):
             with self.subTest(verb=verb):
                 self.assertIsNotNone(skip_reason({"goal": f"Please {verb} this"}))
-        for goal in ("Read the price", "Find booking policies", "Show the bookstore homepage"):
+        for goal in (
+            "Read the price",
+            "Find booking policies",
+            "Show the bookstore homepage",
+        ):
             self.assertIsNone(skip_reason({"goal": goal}))
 
     def test_skip_never_starts_browser_or_model(self):
         with patch("harness.subprocess.run") as run:
-            row = run_one({"id": "cart", "goal": "Add the cheapest item to my cart"}, "bdu", 1, "model", Path("missing"), skip_write=True)
+            row = run_one(
+                {"id": "cart", "goal": "Add the cheapest item to my cart"},
+                "bdu",
+                1,
+                "model",
+                Path("missing"),
+                skip_write=True,
+            )
         run.assert_not_called()
         self.assertTrue(row["skipped"])
         self.assertEqual(row["model_calls"], 0)
 
     def test_external_tasks_defer_success_to_judge(self):
         def complete(task, model, metrics, binary):
-            metrics.update(answer="Observed title", completed=True, action_history=["read title"])
-        with patch("harness.run_bdu", side_effect=complete), patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0)):
-            row = run_one({"id": "read", "goal": "Read a title"}, "bdu", 1, "model", Path("binary"))
+            metrics.update(
+                answer="Observed title", completed=True, action_history=["read title"]
+            )
+
+        with (
+            patch("harness.run_bdu", side_effect=complete),
+            patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0)),
+        ):
+            row = run_one(
+                {"id": "read", "goal": "Read a title"},
+                "bdu",
+                1,
+                "model",
+                Path("binary"),
+            )
         self.assertIsNone(row["success"])
         self.assertEqual(row["agent_final_answer"], "Observed title")
         self.assertEqual(row["action_history"], ["read title"])
@@ -198,7 +243,8 @@ class HarnessTests(unittest.TestCase):
             [("url", False), ("tree", False)],
         )
         self.assertEqual(
-            [c.args for c in script.call_args_list], [(["get url"],), (["snapshot -i"],)]
+            [c.args for c in script.call_args_list],
+            [(["get url"],), (["snapshot -i"],)],
         )
         self.assertTrue(metrics["completed"])
 

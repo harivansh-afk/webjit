@@ -67,9 +67,12 @@ def load_tasks(path=None):
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", task_id) or task_id in ids:
             raise ValueError(f"invalid or duplicate task id: {task_id}")
         ids.add(task_id)
-        if (
-            not task["goal"]
-            or ("expect" in task and (not task["expect"] or not all(isinstance(s, str) and s.strip() for s in task["expect"])))
+        if not task["goal"] or (
+            "expect" in task
+            and (
+                not task["expect"]
+                or not all(isinstance(s, str) and s.strip() for s in task["expect"])
+            )
         ):
             raise ValueError(f"empty goal/expect in {task_id}")
     if path is None and len(tasks) != 30:
@@ -105,7 +108,10 @@ def read_results(path, repair=False):
 
 
 # Conservative lexical filter: noun uses also skip, rather than risk a write.
-WRITE_VERBS = re.compile(r"\b(buy|purchase|book|order|sign[ -]+up|log[ -]+in|post|submit|checkout|add[ -]+to[ -]+cart)\b", re.I)
+WRITE_VERBS = re.compile(
+    r"\b(buy|purchase|book|order|sign[ -]+up|log[ -]+in|post|submit|checkout|add[ -]+to[ -]+cart)\b",
+    re.I,
+)
 
 
 def skip_reason(task):
@@ -113,12 +119,17 @@ def skip_reason(task):
     if match:
         return f"--skip-write matched {match.group(0)!r}"
     # Also protect authenticated state changes expressed without the listed verbs.
-    extra = re.search(r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b|\badd\b[^.!?\n]*\bcart\b", task["goal"], re.I)
+    extra = re.search(
+        r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b|\badd\b[^.!?\n]*\bcart\b",
+        task["goal"],
+        re.I,
+    )
     return f"--skip-write state change {extra.group(0)!r}" if extra else None
 
 
 def public_host(host):
     import ipaddress
+
     try:
         return ipaddress.ip_address(host).is_global
     except ValueError:
@@ -314,7 +325,9 @@ def run_ab(task, arm, model, metrics, browser):
             if not uses and not nudged:
                 # Same one-shot nudge bdu gives its model when it answers in prose.
                 nudged = True
-                messages.append({"role": "user", "content": "Respond with a tool call."})
+                messages.append(
+                    {"role": "user", "content": "Respond with a tool call."}
+                )
                 continue
             if not uses or any(u.name not in permitted for u in uses):
                 raise ValueError("expected at least one permitted tool call")
@@ -415,10 +428,20 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
     }
     reason = skip_reason(task) if skip_write else None
     if reason:
-        metrics.update(skipped=True, skip_reason=reason, success=None, wall_s=0, agent_final_answer="")
+        metrics.update(
+            skipped=True,
+            skip_reason=reason,
+            success=None,
+            wall_s=0,
+            agent_final_answer="",
+        )
         return metrics
     if skip_write:
-        task = dict(task, goal=task["goal"] + "\nRead only. Never log in, buy, book, order, post, submit forms except public searches, or change account state. Stop if authentication or a transaction is required. Start on the named website; do not use Google Search.")
+        task = dict(
+            task,
+            goal=task["goal"]
+            + "\nRead only. Never log in, buy, book, order, post, submit forms except public searches, or change account state. Stop if authentication or a transaction is required. Start on the named website; do not use Google Search.",
+        )
     with tempfile.TemporaryDirectory(prefix="bdu-bench-") as tmp:
         cwd = Path(tmp)
         (cwd / "agent-browser.config.json").write_text("{}\n")
@@ -482,10 +505,14 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         s for s in task.get("expect", []) if s.casefold() not in folded
     ]
     metrics["agent_final_answer"] = metrics["answer"]
-    metrics["success"] = None if "expect" not in task else bool(
-        metrics["completed"]
-        and not metrics["missing_expect"]
-        and not metrics.get("error")
+    metrics["success"] = (
+        None
+        if "expect" not in task
+        else bool(
+            metrics["completed"]
+            and not metrics["missing_expect"]
+            and not metrics.get("error")
+        )
     )
     return metrics
 
@@ -493,10 +520,17 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
 def write_omw(row):
     """Keep the requested flat layout plus per-arm/trial copies to avoid overwrites."""
     task = row["task_definition"]
-    result = {"schema_version": "2", "task": task["goal"], "task_id": task.get("task_id", task["id"]),
-              "agent_final_answer": row["agent_final_answer"], "reference_length": task["reference_length"],
-              "action_history": row["action_history"], "arm": row["arm"], "repeat": row["repeat"],
-              "skipped": row.get("skipped", False)}
+    result = {
+        "schema_version": "2",
+        "task": task["goal"],
+        "task_id": task.get("task_id", task["id"]),
+        "agent_final_answer": row["agent_final_answer"],
+        "reference_length": task["reference_length"],
+        "action_history": row["action_history"],
+        "arm": row["arm"],
+        "repeat": row["repeat"],
+        "skipped": row.get("skipped", False),
+    }
     folder = ROOT / "bench/results/omw" / task["id"]
     folder.mkdir(parents=True, exist_ok=True)
     content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
@@ -579,7 +613,15 @@ def main():
                 f"{'skip' if skip or (args.skip_write and skip_reason(task)) else 'run '} {task['id']} {arm} repeat={repeat}: {task['goal']}"
             )
         elif not skip:
-            row = run_one(task, arm, repeat, model, args.bdu.resolve(), args.timeout, args.skip_write)
+            row = run_one(
+                task,
+                arm,
+                repeat,
+                model,
+                args.bdu.resolve(),
+                args.timeout,
+                args.skip_write,
+            )
             if "reference_length" in task:
                 write_omw(row)
             with args.results.open("a") as stream:
