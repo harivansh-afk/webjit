@@ -213,6 +213,105 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
     })
 }
 
+/// One line of page structure so programs read the right container instead of guessing:
+/// `structure: main, navigation x2, banner | tables: 1 (30 rows) | lists: 2 (12, 5 items) |
+/// forms: 1 (textbox "Username", textbox "Password", button "Login") | headings: 4`
+pub fn structure(tree: &Tree) -> String {
+    use std::collections::BTreeMap;
+    let mut landmarks: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut tables: Vec<usize> = Vec::new();
+    let mut lists: Vec<usize> = Vec::new();
+    let mut forms: Vec<String> = Vec::new();
+    let mut headings = 0usize;
+    for n in tree.root.walk() {
+        match n.role.as_str() {
+            "main" | "navigation" | "banner" | "contentinfo" | "search" | "complementary"
+            | "region" | "article" | "dialog" | "alertdialog" => {
+                *landmarks.entry(n.role.as_str()).or_default() += 1;
+            }
+            "table" | "grid" => tables.push(
+                n.children.iter().filter(|c| c.role == "row").count()
+                    + n.children
+                        .iter()
+                        .filter(|c| c.role == "rowgroup")
+                        .map(|g| g.children.len())
+                        .sum::<usize>(),
+            ),
+            "list" => lists.push(n.children.iter().filter(|c| c.role == "listitem").count()),
+            "heading" => headings += 1,
+            "form" => {
+                let fields: Vec<String> = n
+                    .walk()
+                    .filter(|c| INTERACTIVE.contains(&c.role.as_str()))
+                    .take(6)
+                    .map(|c| format!("{} {}", c.role, bdu_core::quote(&c.name)))
+                    .collect();
+                forms.push(fields.join(", "));
+            }
+            _ => {}
+        }
+    }
+    let mut parts = Vec::new();
+    if !landmarks.is_empty() {
+        parts.push(
+            landmarks
+                .iter()
+                .map(|(k, v)| {
+                    if *v > 1 {
+                        format!("{k} x{v}")
+                    } else {
+                        k.to_string()
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
+    }
+    if !tables.is_empty() {
+        parts.push(format!(
+            "tables: {} ({} rows)",
+            tables.len(),
+            tables
+                .iter()
+                .map(|r| r.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !lists.is_empty() {
+        parts.push(format!(
+            "lists: {} ({} items)",
+            lists.len(),
+            lists
+                .iter()
+                .take(8)
+                .map(|r| r.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    if !forms.is_empty() {
+        parts.push(format!(
+            "forms: {} ({})",
+            forms.len(),
+            forms
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" ; ")
+        ));
+    }
+    if headings > 0 {
+        parts.push(format!("headings: {headings}"));
+    }
+    if parts.is_empty() {
+        String::new()
+    } else {
+        format!("structure: {}\n", parts.join(" | "))
+    }
+}
+
 /// Render within `budget_tokens` (4 chars per token). Drops long static text first, then
 /// folds runs of same-role siblings, then truncates with a count of omitted lines.
 /// `interactive_only` keeps controls, headings and their ancestors.
@@ -236,7 +335,12 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
         mark(&tree.root, &mut Vec::new(), &mut set);
         keep = Some(set);
     }
-    let head = format!("url {}\ntitle {}\n", tree.url, bdu_core::quote(&tree.title));
+    let head = format!(
+        "url {}\ntitle {}\n{}",
+        tree.url,
+        bdu_core::quote(&tree.title),
+        structure(tree)
+    );
     for text_cap in [200usize, 80, 40, 0] {
         let mut lines = Vec::new();
         render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines);

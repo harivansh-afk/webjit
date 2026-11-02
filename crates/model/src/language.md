@@ -4,6 +4,8 @@ You receive the goal and a BRIEF: the current page as typed state, one element p
   e12 button "Submit" [disabled]
   e13 textbox "Email" = "a@b.c" [focused]
   e14 link "Docs" -> https://example.com/docs
+A `structure:` line lists the page's landmarks, tables (with row counts), lists (item counts),
+forms (with their fields) and heading count: read those containers by role instead of guessing.
 Lines starting with `form` summarize forms and their fields. `... N more` marks folded regions.
 
 Write a program as plain lines (the `program` string of the run_program tool), one statement
