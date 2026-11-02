@@ -418,10 +418,22 @@ fn brief_diff(previous: &str, current: &str) -> String {
                 || !old.contains(line)
         })
         .collect();
-    format!(
-        "(unchanged lines omitted; previous brief still applies)\n{}",
+    let now: std::collections::HashSet<_> = current.lines().collect();
+    let removed = previous
+        .lines()
+        .filter(|line| !now.contains(line))
+        .map(|line| format!("- {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let diff = format!(
+        "(brief diff: unchanged lines omitted; - lines no longer apply)\n{removed}\n{}",
         changed.join("\n")
-    )
+    );
+    if diff.len() < current.len() {
+        diff
+    } else {
+        current.to_string()
+    }
 }
 
 fn raw_page_dump(answer: &str) -> bool {
