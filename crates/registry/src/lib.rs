@@ -320,3 +320,4 @@ mod tests {
         assert!(site_of("no url here").is_none());
     }
 }
+

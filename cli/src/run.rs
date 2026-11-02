@@ -25,6 +25,10 @@ pub struct RunResult {
     pub env_ms: u64,
     pub model_ms: u64,
     pub overlap_ms: u64,
+    /// True when the answer came from a stored program with no model call.
+    pub replayed: bool,
+    /// Registry file the run replayed from or compiled into.
+    pub registry_path: Option<String>,
     pub input_tokens: u64,
     pub output_tokens: u64,
     pub parallel_segments: u32,
@@ -88,6 +92,58 @@ pub async fn run(
     verbose: bool,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
+        None
+    } else {
+        Some(bdu_registry::Registry::open(
+            bdu_registry::Registry::default_root(),
+        ))
+    };
+    // Replay first: a goal seen before runs its compiled program with no model call.
+    if let Some(bound) = registry.as_ref().and_then(|r| r.find(goal)) {
+        let _s = span("replay");
+        if let Some(url) = find_url(goal) {
+            surface.navigate(&url).await.context("navigate")?;
+            surface.settle().await?;
+        }
+        match parse(&bound.program) {
+            Ok(program) => {
+                let (mut exec, tabs) = executor(browser.clone(), surface.clone());
+                let outcome = exec.run(&program, HashMap::new()).await;
+                tabs.close_all().await;
+                let reg = registry.as_ref().unwrap();
+                if outcome.status == Status::Done {
+                    reg.record(&bound.path, true);
+                    if verbose {
+                        eprintln!("[replay] {} with {:?}", bound.path.display(), bound.args);
+                    }
+                    return Ok(RunResult {
+                        success: true,
+                        answer: outcome.answer,
+                        wall_s: start.elapsed().as_secs_f64(),
+                        env_ms: outcome.env_ms,
+                        parallel_segments: outcome.parallel_segments,
+                        programs: vec![bound.program.clone()],
+                        replayed: true,
+                        registry_path: Some(bound.path.display().to_string()),
+                        ..Default::default()
+                    });
+                }
+                reg.record(&bound.path, false);
+                if verbose {
+                    eprintln!(
+                        "[replay] diverged at step {}: {}",
+                        outcome.step, outcome.reason
+                    );
+                }
+            }
+            Err(e) => {
+                if verbose {
+                    eprintln!("[replay] stored program does not parse: {e}");
+                }
+            }
+        }
+    }
     let client = Arc::new(Client::from_env()?);
     if let Some(url) = find_url(goal) {
         let _s = span("first navigate");
@@ -249,6 +305,19 @@ pub async fn run(
     }
     tabs.close_all().await;
     r.wall_s = start.elapsed().as_secs_f64();
+    // Compile: only a single program that succeeded first time is a trustworthy capability.
+    if r.success && r.programs.len() == 1 && r.deopts.is_empty() {
+        if let Some(reg) = registry.as_ref() {
+            match reg.store(goal, &r.programs[0]) {
+                Ok(path) => r.registry_path = Some(path.display().to_string()),
+                Err(e) => {
+                    if verbose {
+                        eprintln!("[registry] not stored: {e}");
+                    }
+                }
+            }
+        }
+    }
     Ok(r)
 }
 

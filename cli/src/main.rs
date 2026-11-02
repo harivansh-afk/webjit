@@ -101,6 +101,11 @@ enum Cmd {
     Program { file: Option<String> },
     /// Close the session tab
     Close,
+    /// Stored programs: `registry list [site]`, `registry clear [site]`
+    Registry {
+        action: String,
+        site: Option<String>,
+    },
 }
 
 fn parse_target(words: &[String]) -> Result<Target> {
@@ -294,6 +299,35 @@ async fn go(cli: &Cli) -> Result<()> {
             let (b, s) = open_session(cli, Some("about:blank")).await?;
             let r = run::execute(b, s, &src).await?;
             out(cli, serde_json::to_value(&r)?, &r.answer);
+        }
+        Cmd::Registry { action, site } => {
+            let reg = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
+            match action.as_str() {
+                "list" => {
+                    let items = reg.list(site.as_deref());
+                    let mut lines = Vec::new();
+                    for (p, c) in &items {
+                        lines.push(format!(
+                            "{}  ok={} fail={}  {}\n    {}",
+                            c.site,
+                            c.ok,
+                            c.fail,
+                            c.goal_template,
+                            p.display()
+                        ));
+                    }
+                    out(
+                        cli,
+                        serde_json::to_value(items.iter().map(|(_, c)| c).collect::<Vec<_>>())?,
+                        &lines.join("\n"),
+                    );
+                }
+                "clear" => {
+                    let n = reg.clear(site.as_deref());
+                    out(cli, json!({"cleared": n}), &format!("cleared {n}"));
+                }
+                other => bail!("registry {other}: use list or clear"),
+            }
         }
         Cmd::Close => {
             if let Some(sess) = session::load(&cli.session) {

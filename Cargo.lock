@@ -107,6 +107,7 @@ dependencies = [
  "bdu-lift",
  "bdu-model",
  "bdu-program",
+ "bdu-registry",
  "bdu-settle",
  "clap",
  "directories",
