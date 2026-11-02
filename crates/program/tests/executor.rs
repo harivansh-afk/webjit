@@ -978,3 +978,25 @@ async fn streamed_variable_target_keeps_line_ref_between_chunks() {
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert!(surface.calls().contains(&"click 3".into()));
 }
+
+#[tokio::test]
+async fn variable_target_dependencies_are_sequential_across_navigations() {
+    let src = "navigate https://example.com/a\nread label = /Email/\nnavigate https://example.com/b\nread field = {label}\nreturn {field}";
+    let program = parse(src).unwrap();
+    assert!(parallel_groups(&program.steps).is_empty());
+    let (o, _) = execute(src).await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let tabs = Arc::new(MockTabs::new());
+    let (tx, rx) = tokio::sync::mpsc::channel(16);
+    for line in src.lines() {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(surface)
+        .with_tabs(tabs, 2)
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(o.answer.contains("Email"));
+}

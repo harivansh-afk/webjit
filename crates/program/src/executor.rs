@@ -31,8 +31,24 @@ pub struct Outcome {
 type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
 
 type Group = (usize, Vec<(usize, usize)>);
+fn variable_target(stmt: &Stmt) -> bool {
+    match stmt {
+        Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. } => {
+            target.variable.is_some()
+        }
+        Stmt::Read { target, .. } | Stmt::Expect { target, .. } => {
+            target.as_ref().is_some_and(|t| t.variable.is_some())
+        }
+        _ => false,
+    }
+}
+
 /// Find consecutive independent navigate/read/expect segments, with exclusive ends.
 pub fn parallel_groups(steps: &[Stmt]) -> Vec<Group> {
+    // Variable targets can depend on a previous segment's reads.
+    if steps.iter().any(variable_target) {
+        return Vec::new();
+    }
     let mut segments = Vec::new();
     let mut i = 0;
     while i < steps.len() {
@@ -881,6 +897,14 @@ impl Executor {
                     .remove(0);
                 if step >= 60 {
                     return Err((step, "ParseError: program exceeds 60 statements".into()));
+                }
+                if variable_target(&stmt) {
+                    self.finish_segments(&mut running, &mut vars).await?;
+                    if !pending.is_empty() {
+                        self.stream_chunk(&pending, pending_start, &mut vars)
+                            .await?;
+                        pending.clear();
+                    }
                 }
                 let pure = pending
                     .first()
