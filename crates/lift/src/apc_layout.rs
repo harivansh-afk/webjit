@@ -59,6 +59,23 @@ pub(crate) fn document(snapshot: &Value) -> Value {
                 }
             }
         }
+        // DOMSnapshot lists pseudo-elements next to their owner, not in render order:
+        // `::before`/`::marker` precede the real children and `::after` follows them.
+        let mut rank = vec![1u8; count];
+        for (j, node) in n["pseudoType"]["index"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            if let Some(i) = node.as_u64().map(|i| i as usize).filter(|i| *i < count) {
+                rank[i] = match string(strings, &n["pseudoType"]["value"][j]).as_str() {
+                    "before" | "marker" => 0,
+                    "after" => 2,
+                    _ => 1,
+                };
+            }
+        }
         let mut children = vec![Vec::new(); count];
         for i in 0..count {
             if let Some(p) = n["parentIndex"][i]
@@ -68,6 +85,9 @@ pub(crate) fn document(snapshot: &Value) -> Value {
             {
                 children[p].push(i);
             }
+        }
+        for c in &mut children {
+            c.sort_by_key(|i| rank[*i]);
         }
         fn assemble(i: usize, nodes: &mut [Value], children: &[Vec<usize>]) -> Value {
             let cs: Vec<_> = children[i]
@@ -96,9 +116,10 @@ mod tests {
     use super::*;
     #[test]
     fn resolves_negative_string_indices_and_css_text_alternatives() {
-        let raw = json!({"strings":["#document","A","#text","::after","See ","↗","inline","visible","\"↗\" / \"(external)\""],"documents":[{
-            "nodes":{"backendNodeId":[1,2,3,4],"nodeType":[9,1,3,1],"nodeName":[0,1,2,3],"nodeValue":[-1,-1,4,-1],"attributes":[[],[],[],[]],"parentIndex":[-1,0,1,1]},
-            "layout":{"nodeIndex":[1,2,3],"styles":[[6,7,-1],[6,7,-1],[6,7,8]],"text":[-1,4,5]}
+        // The ::after node is listed before the text child, as Chrome emits it.
+        let raw = json!({"strings":["#document","A","#text","::after","See ","↗","inline","visible","\"↗\" / \"(external)\"","after"],"documents":[{
+            "nodes":{"backendNodeId":[1,2,4,3],"nodeType":[9,1,1,3],"nodeName":[0,1,3,2],"nodeValue":[-1,-1,-1,4],"attributes":[[],[],[],[]],"parentIndex":[-1,0,1,1],"pseudoType":{"index":[2],"value":[9]}},
+            "layout":{"nodeIndex":[1,2,3],"styles":[[6,7,-1],[6,7,8],[6,7,-1]],"text":[-1,5,4]}
         }]});
         let dom = document(&raw);
         assert_eq!(dom["root"]["nodeValue"], "");
