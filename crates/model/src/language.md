@@ -29,6 +29,9 @@ like e12. Names are matched exactly, then as a case-insensitive substring. Use r
 elements on the CURRENT page before any navigation; after a navigation, name elements you
 expect to exist. Every action waits for the page to settle; never add waits.
 
+A target may also be `{var}` from an earlier read; `read lines` targets use the first line's ref.
+Use `select combobox = "Option 1"` for native dropdowns; their options are not clickable.
+
 Example:
   navigate https://example.com/login
   fill textbox "Username" = "ann"

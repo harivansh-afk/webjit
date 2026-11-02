@@ -840,3 +840,87 @@ async fn stream_earlier_parallel_failure_wins_over_later_parse_error() {
         .reason
         .starts_with("RuntimeError: parallel segment at step 1 failed:"));
 }
+
+#[tokio::test]
+async fn variable_targets_use_names_and_line_refs() {
+    let (o, s) = execute("read next_button = link \"Save\"\nclick {next_button}\nread lines chosen = button \"Save\" @2\nclick {chosen}\nreturn clicked").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(s.calls().contains(&"click 4".into()));
+    assert!(s.calls().contains(&"click 3".into()));
+}
+
+#[tokio::test]
+async fn missing_target_variable_deopts_before_actions_even_when_absent_expected() {
+    for src in [
+        "click {missing}",
+        "expect !{missing}",
+        "read x = {missing}",
+        "fill {missing} = value",
+        "select {missing} = value",
+    ] {
+        let (o, s) = execute(src).await;
+        assert_eq!(o.status, Status::Deopt);
+        assert!(
+            o.reason
+                .contains("variable {missing} is unset; read missing"),
+            "{}",
+            o.reason
+        );
+        assert_eq!(s.count("click"), 0);
+    }
+}
+
+#[tokio::test]
+async fn direct_link_reads_include_href_but_containers_do_not() {
+    let (o, _) =
+        execute("read url = link \"Receipt\"\nread article = article\nreturn {url}\n{article}")
+            .await;
+    assert_eq!(o.status, Status::Done);
+    assert!(o
+        .answer
+        .starts_with("Receipt -> https://example.com/receipts/42\n"));
+    assert!(!o.vars["article"].contains("https://"));
+    let (o, _) = execute("read all urls = link\nreturn {urls}").await;
+    assert!(o.answer.contains("Save -> https://example.com/save"));
+}
+
+#[tokio::test]
+async fn native_select_clicks_rewrite_to_select_including_ref_targets() {
+    let mut tree = fixture();
+    let combo = tree.root.children.last_mut().unwrap();
+    let mut placeholder = node(10, "option", "Please select an option");
+    placeholder.states.push("selected".into());
+    combo.children = vec![Node {
+        children: vec![placeholder, node(11, "option", "Option 1")],
+        ..node(12, "generic", "")
+    }];
+    let s = Arc::new(MockSurface::new(vec![tree]));
+    let o = Executor::new(s.clone())
+        .run(
+            &parse("click combobox\nclick option \"Option 1\"\nclick e11\nreturn selected")
+                .unwrap(),
+            HashMap::new(),
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(s.count("click"), 0);
+    assert_eq!(
+        s.calls()
+            .iter()
+            .filter(|c| c.starts_with("select"))
+            .cloned()
+            .collect::<Vec<_>>(),
+        [
+            "select 9 Please select an option",
+            "select 9 Option 1",
+            "select 9 Option 1"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn custom_combobox_still_clicks() {
+    let (o, s) = execute("click combobox\nreturn clicked").await;
+    assert_eq!(o.status, Status::Done);
+    assert!(s.calls().contains(&"click 9".into()));
+}

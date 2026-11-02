@@ -106,6 +106,7 @@ pub struct Executor {
     expect_wait: std::time::Duration,
     progress: Option<Progress>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
+    line_targets: HashMap<String, (String, bdu_core::Ref)>,
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
 }
 impl Executor {
@@ -121,6 +122,7 @@ impl Executor {
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
+            line_targets: Default::default(),
             progress: None,
         }
     }
@@ -295,6 +297,55 @@ impl Executor {
             Err(e) => format!("(brief unavailable: {e})"),
         }
     }
+    fn target_value(
+        &self,
+        target: &Target,
+        vars: &HashMap<String, String>,
+    ) -> Result<Target, String> {
+        let Some(var) = &target.variable else {
+            return Ok(target.clone());
+        };
+        let value = vars.get(var).ok_or_else(|| {
+            format!("LookupError: variable {{{var}}} is unset; read {var} = <target> first")
+        })?;
+        if let Some((saved, r)) = self.line_targets.get(var) {
+            if saved == value
+                && self
+                    .tree
+                    .as_ref()
+                    .is_some_and(|t| t.root.walk().any(|n| n.r#ref == *r))
+            {
+                return Ok(Target {
+                    r#ref: Some(*r),
+                    ..Default::default()
+                });
+            }
+        }
+        // Direct link reads include their href; actions still address the link's name.
+        Ok(Target {
+            name: value
+                .split_once(" -> ")
+                .map_or(value.as_str(), |(name, _)| name)
+                .into(),
+            ..Default::default()
+        })
+    }
+
+    fn bind_targets(&self, stmt: &Stmt, vars: &HashMap<String, String>) -> Result<Stmt, String> {
+        let mut stmt = stmt.clone();
+        let target = match &mut stmt {
+            Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. } => {
+                Some(target)
+            }
+            Stmt::Read { target, .. } | Stmt::Expect { target, .. } => target.as_mut(),
+            _ => None,
+        };
+        if let Some(target) = target {
+            *target = self.target_value(target, vars)?;
+        }
+        Ok(stmt)
+    }
+
     async fn act(&mut self, batch: &[Stmt]) -> Result<(), String> {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
@@ -324,12 +375,55 @@ impl Executor {
                 }
             }
         }
+        let native_clicks: Vec<_> = batch
+            .iter()
+            .zip(&refs)
+            .map(|(stmt, r)| {
+                if !matches!(stmt, Stmt::Click { .. }) {
+                    return None;
+                }
+                let r = (*r)?;
+                let node = tree.root.walk().find(|n| n.r#ref == r)?;
+                let combo = tree.root.walk().find(|n| {
+                    n.role == "combobox"
+                        && n.walk()
+                            .any(|c| c.role == "option" && (n.r#ref == r || c.r#ref == r))
+                })?;
+                let option = if node.role == "option" {
+                    node
+                } else {
+                    // Opening a native select is unnecessary: keep its current selection.
+                    combo
+                        .walk()
+                        .find(|n| n.role == "option" && n.states.iter().any(|s| s == "selected"))
+                        .or_else(|| combo.walk().find(|n| n.role == "option"))?
+                };
+                Some((combo.r#ref, option.name.clone()))
+            })
+            .collect();
+        let options: Vec<_> = refs
+            .iter()
+            .map(|r| {
+                tree.root
+                    .walk()
+                    .any(|n| Some(n.r#ref) == *r && n.role == "option")
+            })
+            .collect();
         self.tree = None;
         let s = self.surface.clone();
         self.env(async {
-            for (stmt, r) in batch.iter().zip(refs) {
+            for (i, (stmt, r)) in batch.iter().zip(refs).enumerate() {
                 match stmt {
-                    Stmt::Click { .. } => s.click(r.unwrap()).await?,
+                    Stmt::Click { .. } => {
+                        if let Some((combo, value)) = &native_clicks[i] {
+                            s.select(*combo, value).await?;
+                        } else if let Err(e) = s.click(r.unwrap()).await {
+                            if options[i] && e.to_string().contains("has no box") {
+                                return Err(SurfaceError::Action("options of a native select are not clickable; use select <combobox> = \"<option>\"".into()));
+                            }
+                            return Err(e);
+                        }
+                    },
                     Stmt::Fill { text, submit, .. } => s.fill(r.unwrap(), text, *submit).await?,
                     Stmt::Select { value, .. } => s.select(r.unwrap(), value).await?,
                     Stmt::Key { keys } => s.key(keys).await?,
@@ -526,6 +620,7 @@ impl Executor {
                 }
                 match &program.steps[i] {
                     Stmt::Navigate { url } => {
+                        self.line_targets.clear();
                         self.tree = None;
                         let s = self.surface.clone();
                         self.env(async {
@@ -549,9 +644,14 @@ impl Executor {
                         for (offset, stmt) in program.steps[i..j].iter().enumerate() {
                             self.progress(i + offset, stmt);
                         }
-                        if let Err(e) = self.act(&program.steps[i..j]).await {
+                        self.observe().await?;
+                        let batch = program.steps[i..j]
+                            .iter()
+                            .map(|s| self.bind_targets(s, &vars))
+                            .collect::<Result<Vec<_>, _>>()?;
+                        if let Err(e) = self.act(&batch).await {
                             if self.dismiss_dialog().await {
-                                self.act(&program.steps[i..j]).await?;
+                                self.act(&batch).await?;
                             } else {
                                 return Err(e);
                             }
@@ -560,6 +660,9 @@ impl Executor {
                         continue;
                     }
                     stmt @ Stmt::Expect { .. } => {
+                        self.observe().await?;
+                        let bound = self.bind_targets(stmt, &vars)?;
+                        let stmt = &bound;
                         // A guard waits: dynamic content that arrives on a timer, with no
                         // network or mutation to settle on, gets up to ten seconds.
                         let deadline = std::time::Instant::now() + self.expect_wait;
@@ -589,6 +692,8 @@ impl Executor {
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.observe().await?;
+                        let bound = self.bind_targets(stmt, &vars)?;
+                        let stmt = &bound;
                         let value = match self.read(stmt) {
                             Ok(v) => v,
                             Err(e) => {
@@ -600,6 +705,22 @@ impl Executor {
                                 }
                             }
                         };
+                        self.line_targets.remove(var);
+                        if let Stmt::Read {
+                            target: Some(target),
+                            lines: true,
+                            ..
+                        } = stmt
+                        {
+                            if let Ok(node) = resolve(self.tree.as_ref().unwrap(), target) {
+                                if let Some(first) = node.walk().find(|n| {
+                                    !n.name.is_empty() || n.value.is_some() || n.href.is_some()
+                                }) {
+                                    self.line_targets
+                                        .insert(var.clone(), (value.clone(), first.r#ref));
+                                }
+                            }
+                        }
                         vars.insert(var.clone(), value);
                     }
                     Stmt::Return { answer } => {
