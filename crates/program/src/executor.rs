@@ -28,6 +28,8 @@ pub struct Outcome {
     pub parallel_segments: u32,
 }
 
+type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
+
 type Group = (usize, Vec<(usize, usize)>);
 /// Find consecutive independent navigate/read/expect segments, with exclusive ends.
 pub fn parallel_groups(steps: &[Stmt]) -> Vec<Group> {
@@ -102,6 +104,7 @@ pub struct Executor {
     observations: u32,
     parallel_segments: u32,
     expect_wait: std::time::Duration,
+    progress: Option<Progress>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
@@ -115,6 +118,20 @@ impl Executor {
             observations: 0,
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
+            progress: None,
+        }
+    }
+    /// Called immediately before each statement executes (including batched actions).
+    pub fn with_progress(
+        mut self,
+        progress: impl Fn(usize, &Stmt) + Send + Sync + 'static,
+    ) -> Self {
+        self.progress = Some(Arc::new(progress));
+        self
+    }
+    fn progress(&self, step: usize, stmt: &Stmt) {
+        if let Some(progress) = &self.progress {
+            progress(step, stmt);
         }
     }
     /// How long `expect` keeps re-checking before it fails (default ten seconds).
@@ -346,7 +363,15 @@ impl Executor {
         }
         Ok(())
     }
-    pub async fn run(&mut self, program: &Program, mut vars: HashMap<String, String>) -> Outcome {
+    pub async fn run(&mut self, program: &Program, vars: HashMap<String, String>) -> Outcome {
+        self.run_impl(program, vars, true).await
+    }
+    async fn run_impl(
+        &mut self,
+        program: &Program,
+        mut vars: HashMap<String, String>,
+        failure_brief: bool,
+    ) -> Outcome {
         let groups: HashMap<_, _> = if self.tabs.is_some() {
             parallel_groups(&program.steps).into_iter().collect()
         } else {
@@ -359,6 +384,9 @@ impl Executor {
                     self.parallel(&program.steps, group, &mut vars).await?;
                     i = group.last().unwrap().1;
                     continue;
+                }
+                if !program.steps[i].is_action() {
+                    self.progress(i, &program.steps[i]);
                 }
                 match &program.steps[i] {
                     Stmt::Navigate { url } => {
@@ -381,6 +409,9 @@ impl Executor {
                             ) {
                                 break;
                             }
+                        }
+                        for (offset, stmt) in program.steps[i..j].iter().enumerate() {
+                            self.progress(i + offset, stmt);
                         }
                         self.act(&program.steps[i..j]).await?;
                         i = j;
@@ -431,12 +462,283 @@ impl Executor {
         .await;
         let (status, answer, reason, brief) = match result {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
-            Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
+            Err(reason) => (
+                Status::Deopt,
+                String::new(),
+                reason,
+                if failure_brief {
+                    self.brief().await
+                } else {
+                    String::new()
+                },
+            ),
         };
         Outcome {
             status,
             answer,
             step: i,
+            reason,
+            vars,
+            brief,
+            env_ms: self.env_ms,
+            observations: self.observations,
+            parallel_segments: self.parallel_segments,
+        }
+    }
+}
+
+struct RunningSegment {
+    start: usize,
+    task: tokio::task::JoinHandle<(Outcome, Instant, Instant)>,
+}
+
+impl Executor {
+    async fn stream_chunk(
+        &mut self,
+        steps: &[Stmt],
+        start: usize,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<(), (usize, String)> {
+        let count = steps.len();
+        let progress = self.progress.take();
+        if let Some(p) = progress.clone() {
+            self.progress = Some(Arc::new(move |i, s| {
+                if i < count {
+                    p(start + i, s);
+                }
+            }));
+        }
+        let mut program = Program {
+            steps: steps.to_vec(),
+        };
+        program.steps.push(Stmt::Return {
+            answer: String::new(),
+        });
+        let outcome = self.run_impl(&program, vars.clone(), false).await;
+        self.progress = progress;
+        *vars = outcome.vars;
+        if outcome.status == Status::Done {
+            Ok(())
+        } else {
+            Err((start + outcome.step, outcome.reason))
+        }
+    }
+
+    async fn finish_segments(
+        &mut self,
+        running: &mut Vec<RunningSegment>,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<(), (usize, String)> {
+        let mut results = Vec::new();
+        let mut failure = None;
+        let mut intervals = Vec::new();
+        for segment in running.drain(..) {
+            match segment.task.await {
+                Ok((o, a, b)) => {
+                    intervals.push((a, b));
+                    self.observations += o.observations;
+                    self.parallel_segments += 1;
+                    if o.status != Status::Done && failure.is_none() {
+                        let step = segment.start + o.step;
+                        failure = Some((
+                            step,
+                            format!(
+                                "RuntimeError: parallel segment at step {step} failed: {}",
+                                o.reason
+                            ),
+                        ));
+                    }
+                    results.push(o);
+                }
+                Err(e) if failure.is_none() => {
+                    failure = Some((segment.start, format!("RuntimeError: {e}")))
+                }
+                Err(_) => {}
+            }
+        }
+        // Count concurrent helper work once, excluding time waiting for model lines.
+        intervals.sort_by_key(|(a, _)| *a);
+        let mut end = None;
+        for (a, b) in intervals {
+            let a = end.map_or(a, |e: Instant| a.max(e));
+            if b > a {
+                self.env_ms += (b - a).as_millis() as u64;
+            }
+            end = Some(end.map_or(b, |e: Instant| e.max(b)));
+        }
+        if let Some(e) = failure {
+            return Err(e);
+        }
+        for o in results {
+            vars.extend(o.vars);
+        }
+        Ok(())
+    }
+
+    /// Execute complete lines as they arrive. Only action batches and candidate
+    /// independent navigate/read segments need lookahead.
+    pub async fn run_stream(
+        &mut self,
+        mut lines: tokio::sync::mpsc::Receiver<String>,
+        mut vars: HashMap<String, String>,
+    ) -> Outcome {
+        let sem = Arc::new(Semaphore::new(self.max_parallel));
+        let free = Arc::new(Mutex::new(std::mem::take(&mut self.pool)));
+        let mut running = Vec::new();
+        let mut pending: Vec<Stmt> = Vec::new();
+        let mut pending_start = 0;
+        let mut step = 0;
+        let result: Result<String, (usize, String)> = async {
+            while let Some(line) = lines.recv().await {
+                if line.trim().is_empty() || line.trim().starts_with('#') {
+                    continue;
+                }
+                let stmt = crate::parse(&line)
+                    .map_err(|e| (step, format!("ParseError: {e}")))?
+                    .steps
+                    .remove(0);
+                if step >= 60 {
+                    return Err((step, "ParseError: program exceeds 60 statements".into()));
+                }
+                let pure = pending
+                    .first()
+                    .is_some_and(|s| matches!(s, Stmt::Navigate { .. }));
+                if pure && matches!(stmt, Stmt::Navigate { .. }) && self.tabs.is_some() {
+                    let steps = std::mem::take(&mut pending);
+                    let tabs = self.tabs.clone().unwrap();
+                    let sem = sem.clone();
+                    let free = free.clone();
+                    let wait = self.expect_wait;
+                    let start = pending_start;
+                    let progress = self.progress.clone();
+                    let task = tokio::spawn(async move {
+                        let _permit = sem.acquire().await.expect("stream semaphore open");
+                        let began = Instant::now();
+                        let cached = free.lock().await.pop();
+                        let surface = match cached {
+                            Some(s) => Ok(s),
+                            None => tabs.open().await,
+                        };
+                        let mut sub = Executor::new(match surface {
+                            Ok(s) => s,
+                            Err(e) => {
+                                // An open error has no helper surface for a brief.
+                                return (
+                                    Outcome {
+                                        status: Status::Deopt,
+                                        answer: String::new(),
+                                        step: 0,
+                                        reason: surface_error(e),
+                                        vars: HashMap::new(),
+                                        brief: String::new(),
+                                        env_ms: 0,
+                                        observations: 0,
+                                        parallel_segments: 0,
+                                    },
+                                    began,
+                                    Instant::now(),
+                                );
+                            }
+                        })
+                        .with_expect_wait(wait);
+                        let count = steps.len();
+                        if let Some(p) = progress {
+                            sub.progress = Some(Arc::new(move |i, s| {
+                                if i < count {
+                                    p(start + i, s);
+                                }
+                            }));
+                        }
+                        let mut program = Program { steps };
+                        program.steps.push(Stmt::Return {
+                            answer: String::new(),
+                        });
+                        let o = sub.run_impl(&program, HashMap::new(), false).await;
+                        free.lock().await.push(sub.surface.clone());
+                        (o, began, Instant::now())
+                    });
+                    running.push(RunningSegment { start, task });
+                } else if pure && matches!(stmt, Stmt::Expect { .. } | Stmt::Read { .. }) {
+                    pending.push(stmt);
+                    step += 1;
+                    continue;
+                } else if !pure && stmt.is_action() {
+                    // Keep consecutive actions in one atomic batch.
+                } else if !pending.is_empty() {
+                    self.finish_segments(&mut running, &mut vars).await?;
+                    self.stream_chunk(&pending, pending_start, &mut vars)
+                        .await?;
+                    pending.clear();
+                }
+                // Read-only candidates remain buffered until their boundary is known.
+                if matches!(stmt, Stmt::Navigate { .. }) && self.tabs.is_some() {
+                    pending_start = step;
+                    pending.push(stmt);
+                } else if stmt.is_action() {
+                    if pending.is_empty() {
+                        pending_start = step;
+                    }
+                    let flush =
+                        matches!(stmt, Stmt::Click { .. } | Stmt::Fill { submit: true, .. });
+                    pending.push(stmt);
+                    if flush {
+                        self.finish_segments(&mut running, &mut vars).await?;
+                        self.stream_chunk(&pending, pending_start, &mut vars)
+                            .await?;
+                        pending.clear();
+                    }
+                } else {
+                    self.finish_segments(&mut running, &mut vars).await?;
+                    if let Stmt::Return { mut answer } = stmt {
+                        self.progress(
+                            step,
+                            &Stmt::Return {
+                                answer: answer.clone(),
+                            },
+                        );
+                        while let Some(line) = lines.recv().await {
+                            answer.push('\n');
+                            answer.push_str(&line);
+                        }
+                        answer = answer.trim().into();
+                        let mut keys: Vec<_> = vars.keys().collect();
+                        keys.sort();
+                        for k in keys {
+                            answer = answer.replace(&format!("{{{k}}}"), &vars[k]);
+                        }
+                        return Ok(answer);
+                    }
+                    self.stream_chunk(&[stmt], step, &mut vars).await?;
+                }
+                step += 1;
+            }
+            self.finish_segments(&mut running, &mut vars).await?;
+            if !pending.is_empty() {
+                self.stream_chunk(&pending, pending_start, &mut vars)
+                    .await?;
+            }
+            Err((step, "program ended without return".into()))
+        }
+        .await;
+        // Never leave helper tasks running after deopt, including malformed input.
+        let cleanup = self.finish_segments(&mut running, &mut vars).await;
+        self.pool = std::mem::take(&mut *free.lock().await);
+        let result = match (result, cleanup) {
+            (Ok(_), Err(e)) => Err(e),
+            (Err(a), Err(b)) => Err(if a.0 <= b.0 { a } else { b }),
+            (r, _) => r,
+        };
+        let (status, answer, reason, brief) = match result {
+            Ok(a) => (Status::Done, a, String::new(), String::new()),
+            Err((i, reason)) => {
+                step = i;
+                (Status::Deopt, String::new(), reason, self.brief().await)
+            }
+        };
+        Outcome {
+            status,
+            answer,
+            step,
             reason,
             vars,
             brief,
