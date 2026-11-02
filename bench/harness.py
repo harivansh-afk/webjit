@@ -218,10 +218,10 @@ class AgentBrowser:
         start = time.perf_counter()
         try:
             proc = subprocess.run(
-                check=False,
                 self.prefix + args,
                 cwd=self.cwd,
                 env=self.env,
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=60,
@@ -338,9 +338,9 @@ def run_bdu(task, model, metrics, binary):
         BDU_MODEL_FAST=model,
     )
     proc = subprocess.run(
-                check=False,
         [str(binary), "--json", "run", task["goal"]],
         env=env,
+        check=False,
         capture_output=True,
         text=True,
         timeout=900,
@@ -408,23 +408,23 @@ def run_one(task, arm, repeat, model, binary):
             try:
                 if browser:
                     proc = subprocess.run(
-                check=False,
                         browser.prefix + ["close"],
                         cwd=cwd,
                         env=browser.env,
+                        check=False,
                         capture_output=True,
                         text=True,
                         timeout=30,
                     )
                 else:
                     proc = subprocess.run(
-                check=False,
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
                             BDU_SESSION="bench",
                             BDU_CDP="http://127.0.0.1:19222",
                         ),
+                        check=False,
                         capture_output=True,
                         text=True,
                         timeout=30,
@@ -437,7 +437,11 @@ def run_one(task, arm, repeat, model, binary):
     metrics["missing_expect"] = [
         s for s in task["expect"] if s.casefold() not in folded
     ]
-    metrics["success"] = bool(metrics["completed"] and not metrics["missing_expect"] and not metrics.get("error"))
+    metrics["success"] = bool(
+        metrics["completed"]
+        and not metrics["missing_expect"]
+        and not metrics.get("error")
+    )
     return metrics
 
 
