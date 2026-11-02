@@ -37,8 +37,8 @@ successful output in `/tmp/chromium-agent-build.{started,finished,commit,seconds
 The detached launcher PID is in `/tmp/chromium-agent-build.pid`.
 Expected outputs (evaluated derivations; **not completed binaries**):
 
-- Wrapper: `/nix/store/mgrz3q2n817wilnpyhxi4myj5asaz43w-chromium-149.0.7827.114/bin/chromium`
-- Inner binary: `/nix/store/iaby9n3qvhzffasaaqwa2v0b6cwvq3sk-chromium-unwrapped-149.0.7827.114/libexec/chromium/chromium`
+- Wrapper: `/nix/store/lwrgfcp8gk6k70wkxlai3smy6v4yr7kg-chromium-149.0.7827.114/bin/chromium`
+- Inner binary: `/nix/store/vg5ksz62c21kf7lr3z8xbws8z1b93l6v-chromium-unwrapped-149.0.7827.114/libexec/chromium/chromium`
 
 Source acquisition used `nix build nixpkgs#chromium.browser.chromiumDeps.src
 --no-link --print-out-paths` (this nixpkgs revision has no `.browser.src`). The
