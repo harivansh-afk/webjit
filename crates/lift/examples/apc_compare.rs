@@ -23,6 +23,18 @@ async fn main() -> Result<()> {
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
         let a = pairs(&bdu_lift::ax_snapshot(&p).await?);
         let raw = bdu_lift::apc::raw_snapshot(&p).await?;
+        if let Ok(path) = std::env::var("APC_LAYOUT_DUMP") {
+            std::fs::write(
+                path,
+                serde_json::to_string(
+                    &p.cmd(
+                        "DOMSnapshot.captureSnapshot",
+                        serde_json::json!({"computedStyles":["display","visibility"]}),
+                    )
+                    .await?,
+                )?,
+            )?;
+        }
         if let Ok(path) = std::env::var("APC_DOM_DUMP") {
             std::fs::write(
                 path,
