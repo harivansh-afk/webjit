@@ -412,3 +412,23 @@ BDU_SESSION=hard-tasks target/release/bdu close
 
 All required checks passed at `cce1d1c`: 186 Rust tests passed (four live-browser/report
 tests ignored by default), and 17 Python checks passed, including all 14 harness checks.
+
+### In-loop self-check rerun (`self-check`)
+
+The executor now reviews each validated return with a separate short completion prompt
+and a strict `check` tool on the same Sonnet 5.5 model. It receives the goal, final compact
+brief, attempted program texts and answer. An unsatisfied review names the missing work
+and returns it to the program conversation. There are at most two reviews; a subsequent
+validated answer is accepted without another review. A review failure always gets a
+repair turn, including at the program budget boundary. Reviews are additional to the
+12 program-generation calls and are included in total calls, tokens and model time.
+`self_check` records passes, fails, last missing requirement and review-only time/tokens.
+`BDU_NO_SELF_CHECK=1` disables reviews.
+
+A failed review or two consecutive matching guard/lookup failures attach a viewport
+JPEG (quality 60, at most 1280 physical pixels wide) beside the brief. Capture failures
+leave text recovery available; `screenshots` counts successful attachments only.
+`BDU_NO_SCREENSHOT=1` disables capture. Three consecutive identical post-program compact
+briefs (including URL) send a different-approach hint; `stalls` counts these interventions.
+The language prompts also remind the executor to establish every named filter and condition.
+
