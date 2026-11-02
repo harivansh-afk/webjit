@@ -9,7 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from harness import AgentBrowser, command_args, load_tasks, read_results, run_ab
+from harness import (
+    AgentBrowser,
+    command_args,
+    load_tasks,
+    read_results,
+    run_ab,
+    run_one,
+    skip_reason,
+)
 from report import stats
 
 
@@ -60,6 +68,102 @@ class HarnessTests(unittest.TestCase):
         ]:
             with self.subTest(command=command), self.assertRaises(ValueError):
                 command_args(command)
+
+    def test_external_task_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tasks.json"
+            task = {"id": "abc_051526", "goal": "Read a page", "task_id": "abc_051526"}
+            path.write_text(json.dumps([task]))
+            self.assertEqual(load_tasks(path), [task])
+            path.write_text(json.dumps([task, task]))
+            with self.assertRaises(ValueError):
+                load_tasks(path)
+            path.write_text(json.dumps([{**task, "goal": ""}]))
+            with self.assertRaises(ValueError):
+                load_tasks(path)
+
+    def test_skip_write(self):
+        for verb in (
+            "buy",
+            "purchase",
+            "book",
+            "order",
+            "sign up",
+            "log in",
+            "post",
+            "submit",
+            "checkout",
+            "add to cart",
+            "SIGN-UP",
+            "save",
+            "add the cheapest one to my cart",
+        ):
+            with self.subTest(verb=verb):
+                self.assertIsNotNone(skip_reason({"goal": f"Please {verb} this"}))
+        for goal in (
+            "Read the price",
+            "Find booking policies",
+            "Show the bookstore homepage",
+        ):
+            self.assertIsNone(skip_reason({"goal": goal}))
+
+    def test_skip_never_starts_browser_or_model(self):
+        with patch("harness.subprocess.run") as run:
+            row = run_one(
+                {"id": "cart", "goal": "Add the cheapest item to my cart"},
+                "bdu",
+                1,
+                "model",
+                Path("missing"),
+                skip_write=True,
+            )
+        run.assert_not_called()
+        self.assertTrue(row["skipped"])
+        self.assertEqual(row["model_calls"], 0)
+
+    def test_external_tasks_defer_success_to_judge(self):
+        def complete(task, model, metrics, binary):
+            metrics.update(
+                answer="Observed title", completed=True, action_history=["read title"]
+            )
+
+        with (
+            patch("harness.page_count", return_value=None),
+            patch("harness.run_bdu", side_effect=complete),
+            patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0)),
+        ):
+            row = run_one(
+                {"id": "read", "goal": "Read a title"},
+                "bdu",
+                1,
+                "model",
+                Path("binary"),
+            )
+        self.assertIsNone(row["success"])
+        self.assertEqual(row["agent_final_answer"], "Observed title")
+        self.assertEqual(row["action_history"], ["read title"])
+
+    def test_failed_tab_creation_never_closes_an_existing_tab(self):
+        with (
+            patch("harness.page_count", return_value=None),
+            patch(
+                "harness.subprocess.run",
+                return_value=SimpleNamespace(returncode=1, stdout="", stderr=""),
+            ) as run,
+        ):
+            row = run_one(
+                {"id": "read", "goal": "Read a title"},
+                "ab-batch",
+                1,
+                "model",
+                Path("binary"),
+            )
+        self.assertIn("could not create isolated", row["error"])
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(
+            [c.args[0][-2:] for c in run.call_args_list],
+            [["open", "about:blank"], ["new", "about:blank"]],
+        )
 
     def test_resume_recovers_only_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -162,7 +266,8 @@ class HarnessTests(unittest.TestCase):
             [("url", False), ("tree", False)],
         )
         self.assertEqual(
-            [c.args for c in script.call_args_list], [(["get url"],), (["snapshot -i"],)]
+            [c.args for c in script.call_args_list],
+            [(["get url"],), (["snapshot -i"],)],
         )
         self.assertTrue(metrics["completed"])
 

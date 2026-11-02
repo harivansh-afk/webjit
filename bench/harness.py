@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,21 +59,23 @@ def fingerprint(task):
     return hashlib.sha256(json.dumps(task, sort_keys=True).encode()).hexdigest()
 
 
-def load_tasks():
-    tasks = json.loads((ROOT / "bench/tasks.json").read_text())
+def load_tasks(path=None):
+    tasks = json.loads((path or ROOT / "bench/tasks.json").read_text())
     ids = set()
     for task in tasks:
         task_id = task["id"]
-        if not re.fullmatch(r"[a-z0-9-]+", task_id) or task_id in ids:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", task_id) or task_id in ids:
             raise ValueError(f"invalid or duplicate task id: {task_id}")
         ids.add(task_id)
-        if (
-            not task["goal"]
-            or not task["expect"]
-            or not all(isinstance(s, str) and s.strip() for s in task["expect"])
+        if not task["goal"] or (
+            "expect" in task
+            and (
+                not task["expect"]
+                or not all(isinstance(s, str) and s.strip() for s in task["expect"])
+            )
         ):
             raise ValueError(f"empty goal/expect in {task_id}")
-    if len(tasks) != 30:
+    if path is None and len(tasks) != 30:
         raise ValueError("expected exactly 30 tasks")
     return tasks
 
@@ -104,6 +107,50 @@ def read_results(path, repair=False):
     return rows
 
 
+# Conservative lexical filter: noun uses also skip, rather than risk a write.
+WRITE_VERBS = re.compile(
+    r"\b(buy|purchase|book|order|sign[ -]+up|log[ -]+in|post|submit|checkout|add[ -]+to[ -]+cart)\b",
+    re.IGNORECASE,
+)
+
+
+def skip_reason(task):
+    match = WRITE_VERBS.search(task["goal"])
+    if match:
+        return f"--skip-write matched {match.group(0)!r}"
+    # Also protect authenticated state changes expressed without the listed verbs.
+    extra = re.search(
+        r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b|\badd\b[^.!?\n]*\bcart\b",
+        task["goal"],
+        re.IGNORECASE,
+    )
+    return f"--skip-write state change {extra.group(0)!r}" if extra else None
+
+
+def public_host(host):
+    import ipaddress
+
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        return "." in host
+
+
+def deadline_expired(signum, frame):
+    raise TimeoutError("task exceeded wall-clock limit")
+
+
+def page_count(cdp="http://127.0.0.1:19222"):
+    """Open page targets in the attached Chrome, or None when CDP is unreachable."""
+    from urllib.request import urlopen
+
+    try:
+        with urlopen(cdp + "/json", timeout=2) as response:
+            return sum(t.get("type") == "page" for t in json.load(response))
+    except Exception:  # noqa: BLE001 - evidence only, never fails a run
+        return None
+
+
 def command_args(line):
     """Parse the documented shell-script subset without invoking a host shell."""
     args = shlex.split(line)
@@ -121,21 +168,9 @@ def command_args(line):
         valid = (
             url.scheme == "https"
             and url.hostname
-            in {
-                "the-internet.herokuapp.com",
-                "books.toscrape.com",
-                "quotes.toscrape.com",
-                "en.wikipedia.org",
-                "docs.rs",
-                "crates.io",
-                "developer.mozilla.org",
-                "httpbin.org",
-                "news.ycombinator.com",
-                "github.com",
-                "duckduckgo.com",
-                "pypi.org",
-                "www.wikipedia.org",
-            }
+            and url.hostname not in {"localhost", "localhost.localdomain"}
+            and not url.hostname.endswith((".local", ".localhost"))
+            and public_host(url.hostname)
             and url.port in (None, 443)
             and not url.username
             and not url.password
@@ -207,11 +242,12 @@ class AgentBrowser:
             "--config",
             str(cwd / "agent-browser.config.json"),
             "--namespace",
-            "bench",
+            "eval-omw",
             "--session",
             task_id,
-            "--headed",
-            "false",
+            "--cdp",
+            "http://127.0.0.1:19222",
+            "--pin-tab",
         ]
 
     def invoke(self, args):
@@ -246,6 +282,7 @@ class AgentBrowser:
             # Validate the entire script before executing any of it.
             commands = [command_args(line) for line in lines]
             for line, args in zip(lines, commands, strict=True):
+                self.metrics.setdefault("action_history", []).append(line)
                 self.metrics["commands"] += 1
                 rc, stdout = self.invoke(args)
                 output.append(f"$ {line}\n{stdout}")
@@ -299,7 +336,9 @@ def run_ab(task, arm, model, metrics, browser):
             if not uses and not nudged:
                 # Same one-shot nudge bdu gives its model when it answers in prose.
                 nudged = True
-                messages.append({"role": "user", "content": "Respond with a tool call."})
+                messages.append(
+                    {"role": "user", "content": "Respond with a tool call."}
+                )
                 continue
             if not uses or any(u.name not in permitted for u in uses):
                 raise ValueError("expected at least one permitted tool call")
@@ -339,7 +378,7 @@ def run_ab(task, arm, model, metrics, browser):
 def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
-        BDU_SESSION="bench",
+        BDU_SESSION="eval-omw",
         BDU_CDP="http://127.0.0.1:19222",
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
@@ -350,7 +389,7 @@ def run_bdu(task, model, metrics, binary):
         check=False,
         capture_output=True,
         text=True,
-        timeout=900,
+        timeout=metrics.get("timeout_s", 180),
     )
     try:
         raw = json.loads(proc.stdout)
@@ -359,6 +398,7 @@ def run_bdu(task, model, metrics, binary):
             f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}"
         ) from None
     metrics["bdu"] = raw
+    metrics["action_history"] = raw.get("programs", [])
     for key in (
         "answer",
         "model_calls",
@@ -374,7 +414,7 @@ def run_bdu(task, model, metrics, binary):
         metrics["error"] = f"bdu exit {proc.returncode}: {proc.stderr}"
 
 
-def run_one(task, arm, repeat, model, binary):
+def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
     metrics = {
         "task": task["id"],
         "arm": arm,
@@ -391,14 +431,48 @@ def run_one(task, arm, repeat, model, binary):
         "model_ms": 0,
         "commands": 0,
         "trace": [],
+        "action_history": [],
+        "task_definition": task,
+        "level": task.get("level"),
+        "reference_length": task.get("reference_length"),
+        "timeout_s": timeout_s,
     }
+    reason = skip_reason(task) if skip_write else None
+    if reason:
+        metrics.update(
+            skipped=True,
+            skip_reason=reason,
+            success=None,
+            wall_s=0,
+            agent_final_answer="",
+        )
+        return metrics
+    if skip_write:
+        task = dict(
+            task,
+            goal=task["goal"]
+            + "\nRead only. Never log in, buy, book, order, post, submit forms except public searches, or change account state. Stop if authentication or a transaction is required. Start on the named website; do not use Google Search.",
+        )
     with tempfile.TemporaryDirectory(prefix="bdu-bench-") as tmp:
         cwd = Path(tmp)
         (cwd / "agent-browser.config.json").write_text("{}\n")
         browser = AgentBrowser(task["id"], cwd, metrics) if arm != "bdu" else None
+        browser_created = False
+        metrics["pages_before"] = page_count()
         start = time.perf_counter()
+        previous_handler = signal.signal(signal.SIGALRM, deadline_expired)
+        signal.setitimer(signal.ITIMER_REAL, timeout_s)
         try:
             if browser:
+                # First contact creates the session's own pinned tab; `tab new` would add a
+                # second one that `tab close` leaves behind. A session whose earlier tab was
+                # closed refuses `open` (tab_gone) and must rebind with `tab new`.
+                rc, _ = browser.invoke(["open", "about:blank"])
+                if rc:
+                    rc, _ = browser.invoke(["tab", "new", "about:blank"])
+                if rc:
+                    raise RuntimeError("could not create isolated agent-browser tab")
+                browser_created = True
                 run_ab(task, arm, model, metrics, browser)
             else:
                 run_bdu(task, model, metrics, binary)
@@ -413,12 +487,16 @@ def run_one(task, arm, repeat, model, binary):
             if getattr(exc, "status_code", None):
                 metrics["http_status"] = exc.status_code
         finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous_handler)
             metrics["wall_s"] = time.perf_counter() - start
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
-                if browser:
+                if browser and not browser_created:
+                    proc = None
+                elif browser:
                     proc = subprocess.run(
-                        browser.prefix + ["close"],
+                        browser.prefix + ["tab", "close"],
                         cwd=cwd,
                         env=browser.env,
                         check=False,
@@ -431,7 +509,7 @@ def run_one(task, arm, repeat, model, binary):
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
-                            BDU_SESSION="bench",
+                            BDU_SESSION="eval-omw",
                             BDU_CDP="http://127.0.0.1:19222",
                         ),
                         check=False,
@@ -439,20 +517,51 @@ def run_one(task, arm, repeat, model, binary):
                         text=True,
                         timeout=30,
                     )
-                if proc.returncode:
+                if proc is not None and proc.returncode:
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
+            metrics["pages_after"] = page_count()
     folded = metrics["answer"].casefold()
     metrics["missing_expect"] = [
-        s for s in task["expect"] if s.casefold() not in folded
+        s for s in task.get("expect", []) if s.casefold() not in folded
     ]
-    metrics["success"] = bool(
-        metrics["completed"]
-        and not metrics["missing_expect"]
-        and not metrics.get("error")
+    metrics["agent_final_answer"] = metrics["answer"]
+    metrics["success"] = (
+        None
+        if "expect" not in task
+        else bool(
+            metrics["completed"]
+            and not metrics["missing_expect"]
+            and not metrics.get("error")
+        )
     )
     return metrics
+
+
+def write_omw(row):
+    """Export legacy OMW fields, plus per-arm/trial copies to avoid overwrites.
+
+    No v2 claim: a full v2 submission also requires structured screenshot steps.
+    """
+    task = row["task_definition"]
+    result = {
+        "task": task["goal"],
+        "task_id": task.get("task_id", task["id"]),
+        "agent_final_answer": row["agent_final_answer"],
+        "reference_length": task["reference_length"],
+        "action_history": row["action_history"],
+        "arm": row["arm"],
+        "repeat": row["repeat"],
+        "skipped": row.get("skipped", False),
+    }
+    folder = ROOT / "bench/results/omw" / task["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    (folder / "result.json").write_text(content)
+    trial = folder / row["arm"] / str(row["repeat"])
+    trial.mkdir(parents=True, exist_ok=True)
+    (trial / "result.json").write_text(content)
 
 
 def main():
@@ -463,15 +572,20 @@ def main():
         "--tasks", default="all", help="all or comma-separated task IDs"
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--tasks-file", type=Path)
+    parser.add_argument("--skip-write", action="store_true")
+    parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument(
         "--results", type=Path, default=ROOT / f"bench/results/{today()}.jsonl"
     )
     parser.add_argument("--bdu", type=Path, default=ROOT / "target/release/bdu")
     args = parser.parse_args()
-    tasks = load_tasks()
+    tasks = load_tasks(args.tasks_file)
     arms = args.arms.split(",")
     if not arms or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
         parser.error("--arms must be unique names from " + ",".join(ARMS))
+    if args.timeout < 1:
+        parser.error("--timeout must be positive")
     if args.repeats < 1:
         parser.error("--repeats must be positive")
     if args.tasks != "all":
@@ -520,10 +634,20 @@ def main():
         skip = (task["id"], arm, repeat) in seen
         if args.dry_run:
             print(
-                f"{'skip' if skip else 'run '} {task['id']} {arm} repeat={repeat}: {task['goal']}"
+                f"{'skip' if skip or (args.skip_write and skip_reason(task)) else 'run '} {task['id']} {arm} repeat={repeat}: {task['goal']}"
             )
         elif not skip:
-            row = run_one(task, arm, repeat, model, args.bdu.resolve())
+            row = run_one(
+                task,
+                arm,
+                repeat,
+                model,
+                args.bdu.resolve(),
+                args.timeout,
+                args.skip_write,
+            )
+            if "reference_length" in task:
+                write_omw(row)
             with args.results.open("a") as stream:
                 stream.write(json.dumps(row, ensure_ascii=False) + "\n")
                 stream.flush()

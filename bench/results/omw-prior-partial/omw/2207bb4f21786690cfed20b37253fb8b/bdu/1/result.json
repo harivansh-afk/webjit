@@ -1,0 +1,11 @@
+{
+  "schema_version": "2",
+  "task": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+  "task_id": "2207bb4f21786690cfed20b37253fb8b",
+  "agent_final_answer": "",
+  "reference_length": 2,
+  "action_history": [],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}

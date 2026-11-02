@@ -1,0 +1,12 @@
+{
+  "task": "Go to https://phet.colorado.edu/ and Show me the result of a proton emission decay for a Beryllium nucleus with 6 protons and 4 neutrons in the simulation.",
+  "task_id": "1ab384fb3a791edfb410213cc6b82151",
+  "agent_final_answer": "New Sim Beta Decay HTML5 Alternative Input Pan and Zoom Interactive Highlights",
+  "reference_length": 13,
+  "action_history": [
+    "navigate https://phet.colorado.edu/en/simulations/filter?subjects=physics&type=html\nexpect text \"Decay\"\nread all sims = /[^\\n]*Decay[^\\n]*/\nreturn {sims}"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}

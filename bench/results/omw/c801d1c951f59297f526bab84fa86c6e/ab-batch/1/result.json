@@ -1,0 +1,14 @@
+{
+  "task": "Go to https://store.steampowered.com/ and Browse the latest negative reviews from players with over 100 hours of playtime for the game that won the 2023 VR Game of the Year Award.",
+  "task_id": "c801d1c951f59297f526bab84fa86c6e",
+  "agent_final_answer": "",
+  "reference_length": 11,
+  "action_history": [
+    "agent-browser open https://store.steampowered.com/steamawards/2023",
+    "agent-browser wait --load networkidle",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

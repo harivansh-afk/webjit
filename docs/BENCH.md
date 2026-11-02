@@ -233,3 +233,80 @@ return {selected}
 
 It returned Option 1, In Her Wake at £12.84, and the book's full href. No whole 30-task
 suite, VM, snapshot, merge, or deployment was performed.
+
+## External benchmarks
+
+Online-Mind2Web slice (`bench/omw-tasks.json`): 30 tasks, 10 per difficulty tier by
+`reference_length` (easy 1-5, medium 6-10, hard 11+), seed 7, drawn by `bench/omw.py`. The
+goal is the benchmark's task text prefixed with "Go to <website> and ". The HF dataset
+`osunlp/Online-Mind2Web` (CC BY 4.0) is gated and returned 401 without a token, so the sample
+was drawn with `--mirror` from a pinned Stagehand redistribution of the same file
+(`bench/omw-source.json` records the URL and sampling rule). A WebBench READ slice of 40
+distinct starting URLs (`bench/webbench-read-tasks.json`, `bench/webbench.py`, pinned
+revision) is checked in but not yet run.
+
+Run 2026-11-02 on the user's Chrome 149 at `127.0.0.1:19222`, executor `claude-sonnet-5-5`
+for both arms (bdu formats with the same model, registry off), one repeat, 180 s cap per run,
+bdu built from `eval-omw` at 457a62b (main 9dbe410 merged), agent-browser 0.38.1. `ab-step`
+was not run. `--skip-write` marked two tasks `skipped` on both arms, both matching
+`add ... to my cart` (Costco Mac Studio 2c8ef01a, Macy's e-gift card 199be0b5); the other 28
+are read, browse, filter, calculator or quiz tasks. Each run opened one tab in the attached
+Chrome and closed it (`pages_before`/`pages_after` per row; no `about:blank` left behind).
+No run hit the 180 s cap (max 89 s); no captcha or impossible-task flags were raised.
+
+Judges: `bench/judge.py` with `claude-opus-5-5`, inputs restricted to task text, action
+history (bdu programs; agent-browser command lines) and final answer. (a) one-call Browser
+Use-style boolean verdict; (b) WebJudge-style three stages (key points, per-step evidence,
+verdict), adapted to text only: no screenshots or observed stdout are sent, so (b) sees
+intentions, not page states, and is stricter than the paper's protocol. Both fail closed: a
+run with an error, an empty answer or no actions is `ineligible` and counted as a failure.
+
+| Level | Arm | Judge a pass | Judge b pass | Skipped | Median wall | Median calls | Median tokens (in + out) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| easy | bdu | 8/10 | 6/10 | 0 | 15.76s | 1 | 4810 |
+| easy | ab-batch | 1/10 | 0/10 | 0 | 48.47s | 2 | 7348 |
+| medium | bdu | 0/9 | 0/9 | 1 | 18.21s | 2 | 5394 |
+| medium | ab-batch | 0/9 | 0/9 | 1 | 38.27s | 2 | 7760 |
+| hard | bdu | 0/9 | 0/9 | 1 | 12.76s | 2 | 8720 |
+| hard | ab-batch | 0/9 | 0/9 | 1 | 34.43s | 2 | 5395 |
+
+Totals over the 28 attempted tasks per arm: bdu 8/28 by (a), 6/28 by (b), 525 s total wall,
+56 model calls, 375k input + 16k output tokens; ab-batch 1/28 by (a), 0/28 by (b), 1113 s,
+61 calls, 580k input + 24k output tokens. Judge agreement where both judges graded: **31/34
+(91.2%)**; the three disagreements are all (a) pass / (b) fail, two of them because (b) found
+no execution evidence in a command-only history (justice.gov forms, Mayo Clinic fever page)
+and one a stricter reading of "open box" on Best Buy. Judge cost: 136 calls, 224k input +
+69k output tokens, 832 s. For scale, published full-set Online-Mind2Web numbers in
+`docs/evidence/benchmarks-landscape.md` are 30.0% for Browser Use with gpt-4o (paper, human
+evaluated), 40.0% for Browser Use with Claude Sonnet 4 (HAL) and 55.0% for Stagehand with
+Sonnet 4.5 (vendor); those use screenshots in judging and are not directly comparable with
+this text-only, single-sample slice.
+
+Failure modes, from the raw rows (`bench/results/omw-sonnet-5-5.jsonl`, judged sibling, and
+`bench/results/omw/<task_id>/result.json`; the top-level file is the last arm written, with
+per-arm copies under `<task_id>/<arm>/<repeat>/`):
+
+- bdu: 24 of 28 runs returned an answer; 4 (REI, Google Maps, Chronicle jobs, Kohl's)
+  exhausted the four-call limit after 3-4 deopts. Every medium and hard run that answered
+  was failed by both judges, mostly because the program could not apply the site's filters
+  (price, rating, color, playtime) and the answer reported an unfiltered or partial list.
+- ab-batch: 18 of 28 runs ended in a protocol violation, the model calling `script` a
+  second time (with `lines` as a JSON string) when only `done` was permitted. The smoke
+  matrix shows the same mode at 2/30 with Sonnet; live multi-step sites raise it to 18/28.
+  Of the 10 runs that answered, one passed (a) and none passed (b).
+
+Commands, from `.worktrees/eval-omw` with `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` set:
+
+```sh
+cargo build --release
+uv run bench/omw.py --mirror            # or without --mirror with an HF token
+uv run bench/omw.py --dry-run
+uv run bench/webbench.py
+export PATH=/nix/store/xizhyix8137yasasjw1jg6wk71mhmpl5-agent-browser-0.38.1/bin:$PATH
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 uv run --script bench/harness.py \
+  --tasks-file bench/omw-tasks.json --arms bdu,ab-batch --repeats 1 --skip-write \
+  --timeout 180 --results bench/results/omw-sonnet-5-5.jsonl --bdu target/release/bdu
+uv run --script bench/judge.py bench/results/omw-sonnet-5-5.jsonl
+uv run --script bench/report.py --judged bench/results/omw-sonnet-5-5.jsonl
+uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
+```

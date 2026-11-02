@@ -1,0 +1,12 @@
+{
+  "task": "Go to https://www.bbb.org/ and Open the page to learn more about how to get accredited.",
+  "task_id": "3ec0f6138d37fadcb989347a6088ec45",
+  "agent_final_answer": "Get Accredited\nTrust, Built Locally TM\nIn a market saturated with companies vying for customers, BBB Accreditation gives consumers confidence that they're dealing with an ethical and vetted business.\nApply for BBB Accreditation and show customers that your company operates honestly and with integrity.\nBenefits of BBB Accreditation\nGreater Visibility\nYour company is listed as a BBB Accredited Business, putting you in front of potential customers looking for a trustworthy business.\nEnhanced Credibility\nThe BBB Accreditation Seal adds additional credibility to more than 400,000 businesses across the US and Canada.\nDifferentiation\nBBB Accreditation shows that your company is committed to the BBB Standards for Trust, fueling customer confidence and sticking out from the competition.\nBusiness Tools and Benefits\nBBB provides access to business tools and resources to make it easier for you to run your company and thrive in a competitive marketplace.\nBBB Get a Quote Program\nConsumers can instantly request a quote from BBB Accredited Businesses directly from your customized business profile page.\nBBB Business Profile Page\nBuild your business profile to showcase your products, services, and track record in the marketplace.\nLearn more about BBB Accreditation\nYour local BBB will use this information to contact you via phone or email to learn more about your business.\nAccredited businesses pay an annual dues investment.\nFirst name textbox \"First name\" Last name textbox \"Last name\" Email textbox \"Email\" Phone (optional) textbox \"Phone (optional)\" Business name textbox \"Business name\" Have you been in business for more than six months? radio \"Yes\" radio \"No\" Business postal code textbox \"Business postal code\" Submit This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.\nStill Need Assistance?\nContact Your Local BBB\nYour local Better Business Bureau can assist you with finding businesses you can trust. Start With Trust®.\nGeneral Inquiries: Email this BBB Media Inquiries: Email BBB PR",
+  "reference_length": 2,
+  "action_history": [
+    "navigate https://www.bbb.org/get-accredited\nexpect url **/get-accredited*\nread content = main\nreturn {content}"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}
