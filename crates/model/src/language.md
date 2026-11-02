@@ -49,12 +49,11 @@ Rules:
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
-- Prefer ONE program that reads everything and returns with {var} placeholders. A program
-  cannot compute: for sorting, filtering, counting or rewording, END after the reads WITHOUT
-  a return. `read all` returns texts, NOT their count. You then get the values back and write
-  a one-statement program with the literal final answer. Every re-entry costs a model call.
-- Read containers (table, list, article, or main) for fields you have not seen; do not guess
-  which inline node holds a field. Prefer specific containers to keep reads short.
+- For ANY counting, sorting, filtering or rewording: STOP after the reads WITHOUT return.
+  Example: to count buttons, end with `read all buttons = button` and NO return statement.
+  `read all` gives names, NOT a number. On re-entry, count the lines and return a literal number.
+- For a field at an unknown location (including a displayed total), read its whole container
+  or `main` and return that text. Never guess `strong`, `paragraph` or heading indexes.
 - Never perform destructive or irreversible actions beyond what the goal asks.
 - If a program fails, you get the failed step, the reason and a new brief; write a program for
   the REMAINING work only. Values already read are shown; copy them into your return.
