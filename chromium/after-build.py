@@ -33,7 +33,8 @@ def main():
 
     try:
         # No browser is started if the Nix build fails.
-        while not Path("/tmp/chromium-agent-build.exit").exists():
+        while not all(Path(f"/tmp/chromium-agent-build.{suffix}").exists()
+                      for suffix in ("exit", "seconds", "finished")):
             time.sleep(10)
         status.update(build_exit=int(Path("/tmp/chromium-agent-build.exit").read_text()),
                       build_seconds=int(Path("/tmp/chromium-agent-build.seconds").read_text()),
@@ -98,7 +99,8 @@ def main():
         status["stage"] = "complete"
     except Exception as error:
         # No provider responses or environment values in process logs/status.
-        status.update(stage="verificationFailed", error_type=type(error).__name__)
+        status.update(failed_stage=status["stage"], stage="verificationFailed",
+                      error_type=type(error).__name__)
     finally:
         if browser is not None:
             browser.terminate()

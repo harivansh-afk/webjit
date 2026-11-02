@@ -516,6 +516,29 @@
 +};
 +
 +#endif // CHROME_BROWSER_DEVTOOLS_PROTOCOL_AGENT_HANDLER_H_
+--- a/chrome/renderer/actor/page_stability_monitor_delegate.cc
++++ b/chrome/renderer/actor/page_stability_monitor_delegate.cc
+@@ -6,6 +6,8 @@
+ 
+ #include <memory>
+ #include <variant>
++
++#include "base/command_line.h"
+ 
+ #include "chrome/common/actor/journal_details_builder.h"
+ #include "chrome/common/actor/task_id.h"
+@@ -157,6 +159,11 @@
+ }
+ 
+ base::TimeDelta PageStabilityMonitorDelegate::GetMinWait() const {
++  // CDP callers explicitly wait after each action. Keep the existing stability
++  // signals, but remove the actor's artificial minimum for the opt-in browser.
++  if (base::CommandLine::ForCurrentProcess()->HasSwitch("enable-agent-protocol")) {
++    return base::TimeDelta();
++  }
+   return features::kGlicActorPageStabilityMinWait.Get();
+ }
+ 
 --- a/chrome/renderer/actor/tool_base.cc
 +++ b/chrome/renderer/actor/tool_base.cc
 @@ -4,6 +4,7 @@

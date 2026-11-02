@@ -92,9 +92,12 @@ Chrome's renderer monitor is shared with the in-tree actor.
 `timeout`, `frameGone`. **The upstream void completion includes renderer timeout
 and navigation, so monitorCompleted is not proof of strict quiescence.** The
 actor races paint stability with network/main-thread idle; it does not require
-all three. Its default minimum wait is **1 second**, and its internal timeout is
-4 seconds. The under-20-ms target cannot be met with these unchanged defaults;
-no thresholds have been silently shortened. Background delivery still requires
+all three. Upstream's minimum wait is **1 second**. In a browser explicitly launched
+with `--enable-agent-protocol`, this patch removes that artificial minimum (zero);
+all stability signals and the 4-second renderer timeout are retained. This also
+applies to in-tree actor calls in the opt-in browser. Ordinary browsers keep the
+upstream minimum. Under-20-ms quiet-page completion remains a measured target,
+not a guarantee. Background delivery still requires
 runtime verification; no input-delivery code is patched.
 
 There is no `Agent.getPageContent` alias; use `Page.getAnnotatedPageContent`.
@@ -102,7 +105,7 @@ Trusted CDP clients and the switch are required for the new domain. The domain
 is added to Chrome's protocol generation; the content-layer `/json/protocol`
 schema may not advertise it, so bdu uses explicit opt-in rather than discovery.
 
-Patch surface: **9 upstream files, +436/-3 lines** (`git apply --numstat`):
+Patch surface: **10 upstream files, +443/-3 lines** (`git apply --numstat`):
 
 | Upstream file | Added | Removed |
 | --- | ---: | ---: |
@@ -114,6 +117,7 @@ Patch surface: **9 upstream files, +436/-3 lines** (`git apply --numstat`):
 | chrome/browser/devtools/protocol/agent.pdl | 36 | 0 |
 | chrome/browser/devtools/protocol/agent_handler.cc | 314 | 0 |
 | chrome/browser/devtools/protocol/agent_handler.h | 57 | 0 |
+| chrome/renderer/actor/page_stability_monitor_delegate.cc | 7 | 0 |
 | chrome/renderer/actor/tool_base.cc | 7 | 3 |
 
 ## Runtime and measurements
