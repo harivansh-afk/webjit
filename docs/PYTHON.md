@@ -200,3 +200,10 @@ BDU_CDP=http://127.0.0.1:19222 cargo test -p bdu --test mcp -- --ignored
 PR: [Programs: Python subset on Monty](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/3).
 The localhost SSH remote required `tea pr create --repo harivansh-afk/browser-dom-use`
 to identify the repository; creation succeeded with that explicit slug.
+
+After rebuilding the merged runtime, the full Chrome Python smoke passed again
+in **1.393 s**, and the live MCP smoke passed again. A seeded Python registry
+capability replayed a computed answer (`42`) with **zero model calls**,
+`BDU_LANG=dsl` and both model credential variables removed, confirming dispatch
+uses the stored language tag. The temporary registry was removed and session
+`python-programs` was closed after the checks.
