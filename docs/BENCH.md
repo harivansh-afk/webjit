@@ -48,3 +48,74 @@ Fixes that moved this suite from 84 s with raw-dump answers to 70 s with readabl
 10 s and settles before each re-check; `main`/`article` fall back to the page; container names
 are not repeated in text; Chrome's layout-table roles are spliced; the deopt message restates
 the goal. Lifter invariants now run on 33 real-page fixtures (`docs/CORPUS.md`).
+
+## 2026-11-02, streamed execution (`stream`, runtime at 8c41e5d)
+
+Messages SSE now emits complete decoded program lines to a running executor. The
+executor reuses the normal action/guard/read path, buffers action batches, and starts
+a completed pure navigate/expect/read segment on a helper tab when the next navigate
+arrives. A candidate pure segment waits for its boundary; the final segment runs on
+the main tab after outstanding helpers finish. Return consumes the channel tail.
+Helper results merge in source order, helper concurrency is bounded, tabs are reused,
+and errors report absolute statement indices. The CLI preserves full assistant content
+and the deopt/formatting conversation; formatting calls remain non-streaming.
+
+Four live `bdu run` invocations total, on the two allowed sites only, using a newly
+created `BDU_SESSION=stream` tab and read-only tasks. No existing user tabs were used.
+All calls used the configured `claude-opus-5-5`, including formatting calls (the
+historical ledger used Sonnet for formatting). These are single samples, not a
+controlled latency comparison. No old code was rerun and no stashes were used.
+
+| Task | wall | calls | env | model | overlap | background segments | result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Login form inspection | 3.504 s | 1 | 0 ms | 3110 ms | 0 ms | 0 | correct, no deopt |
+| HN #1 + first comment | 9.597 s | 2 | 396 ms | 8628 ms | 0 ms | 0 | correct, formatting re-entry |
+| HN #1 + first comment, click requested | 9.561 s | 2 | 515 ms | 8654 ms | 0 ms | 0 | correct after table-target lookup deopt |
+| Login fields + HN brand, two navigations | 3.684 s | 1 | 772 ms | 2603 ms | 5 ms | 1 | correct, no deopt |
+
+Historical numbers from the sections above: HN #1 + first comment was **11.0 s,
+2 calls, 1.4 s env** at 7557f73; these streamed samples were **9.597 s** and
+**9.561 s**, both 2 calls. Login/logout was **4.7 s** at cd02dfd, but the new
+**3.504 s** login inspection does not perform login/logout and is not the same task.
+There is no historical baseline for the two-page brand/field read.
+
+`overlap_ms` sums `max(0, model_ms + env_delta_ms - phase_wall_ms)` per call/execute
+phase. Environment counters and parallel segment counts use deltas across deopts;
+helper busy intervals count once even when concurrent. Initial navigation/brief time
+is in total wall but outside the overlap phase. The final verbose sample logged model
+completion at 2915 ms, then the first navigation at 2923 ms, so the reported 5 ms is
+negligible approximate overlap, not evidence of a material generation-time saving.
+The live samples do not establish an overlap speedup. Delayed-channel tests explicitly
+verify actions before later lines are sent, batching, and helper launch before the
+stream closes. No additional paid calls were made to pursue a better number.
+
+Exact smoke commands, from `.worktrees/stream` (first two at f3178cf, third at
+8fa5ead, fourth at 8c41e5d; later changes before the fourth concern failure handling
+and verbose logging):
+
+```sh
+cargo build --release
+BDU_SESSION=stream target/release/bdu --json --verbose run 'Read https://the-internet.herokuapp.com/login without submitting or changing the form. Report the page heading, form field labels and submit button label. Use only this page.' --max-calls 2
+BDU_SESSION=stream target/release/bdu --json --verbose run 'On https://news.ycombinator.com read the number 1 story title, open its comments page, and report its first comment. Stay on news.ycombinator.com and do not open external story links. Read only; do not vote, reply, log in, or submit anything.' --max-calls 3
+BDU_SESSION=stream target/release/bdu --json --verbose run 'On https://news.ycombinator.com read the number 1 story title and first comment. Use click on the first story comments link to open its comments page, then read it. Stay on news.ycombinator.com; do not open external links, vote, reply, log in, or submit anything.' --max-calls 3
+BDU_SESSION=stream target/release/bdu --json --verbose run 'Execute one read-only program with these steps in order: navigate https://the-internet.herokuapp.com/login; read all fields = textbox; navigate https://news.ycombinator.com; expect url https://news.ycombinator.com/; read brand = link "Hacker News"; return Login fields: {fields}. HN brand: {brand}. Each semicolon above separates a program line. Do not change or submit forms, vote, reply, log in, or visit any other site.' --max-calls 2
+BDU_SESSION=stream target/release/bdu close
+```
+
+Validation on the final runtime: **147 passed, 1 existing corpus-report test ignored**,
+including 14 new tests (5 model/SSE and 9 streamed-executor tests). SSE fixtures cover
+three-way splits, escaped quotes/newlines, split Unicode escapes, arbitrary transport
+chunks, usage merging, reconstructed tool blocks, early line delivery, and interrupted
+streams. Executor tests cover early actions, batching, return tails, waiting guards,
+absolute progress/deopt indices, ordered parallel merges, pool reuse/concurrency, and
+cleanup on failure. The pinned toolchain succeeded; nightly was unnecessary.
+
+```sh
+cargo fmt
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
+cargo fmt --check
+git diff --check
+```
+
+No merge or deployment was performed. Material live latency benefit remains unproven.
