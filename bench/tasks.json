@@ -1,0 +1,276 @@
+[
+  {
+    "id": "hn-top",
+    "goal": "Go to https://news.ycombinator.com. Find the #1 story on the front page, open its comments page, and report: the story title, its points, and the full text of the first top-level comment. Read only. Label the points and comment fields in the answer.",
+    "expect": [
+      "points",
+      "comment"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "wiki-search",
+    "goal": "Go to https://en.wikipedia.org and use the site's search box to search for Rust programming language. Open the article and report its first sentence.",
+    "expect": [
+      "Rust",
+      "programming language"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "ddg-search",
+    "goal": "Go to https://duckduckgo.com, search for 'vercel agent-browser', and report the titles of the first three results.",
+    "expect": [
+      "agent-browser"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "dropdown",
+    "goal": "Go to https://the-internet.herokuapp.com/dropdown, select Option 2 in the dropdown, and report which option is now selected.",
+    "expect": [
+      "Option 2"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "checkboxes",
+    "goal": "Go to https://the-internet.herokuapp.com/checkboxes. Make checkbox 1 checked and checkbox 2 unchecked, then report the final state of both checkboxes. Format final states as \"checkbox 1: checked/unchecked; checkbox 2: checked/unchecked\".",
+    "expect": [
+      "checkbox 1: checked",
+      "checkbox 2: unchecked"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "dynamic-loading",
+    "goal": "Go to https://the-internet.herokuapp.com/dynamic_loading/2, click Start, wait for the loading to finish, and report the text that appears.",
+    "expect": [
+      "Hello World!"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "gh-repo",
+    "goal": "Go to https://github.com/vercel-labs/agent-browser and report the star count, the latest release tag or version shown, and the primary programming language. Label the fields stars, release, and language.",
+    "expect": [
+      "stars",
+      "release",
+      "language"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "pypi",
+    "goal": "Go to https://pypi.org/project/httpx/ and report the latest version number and its release date.",
+    "expect": [
+      "0.28.1",
+      "2024",
+      "6"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "mdn",
+    "goal": "Go to https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap and report the first sentence of the description and the return value described.",
+    "expect": [
+      "array",
+      "callback",
+      "flatten"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "form-multi",
+    "goal": "Go to https://the-internet.herokuapp.com/login, log in with tomsmith / SuperSecretPassword!, then go to https://the-internet.herokuapp.com/dropdown and select Option 1, then report both the login flash message and the selected dropdown option.",
+    "expect": [
+      "You logged into a secure area!",
+      "Option 1"
+    ],
+    "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+  },
+  {
+    "id": "inputs",
+    "goal": "Go to https://the-internet.herokuapp.com/inputs, enter 42 in the number input, and report the final input value.",
+    "expect": [
+      "42"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "dropdown-one",
+    "goal": "Go to https://the-internet.herokuapp.com/dropdown, select Option 1 and report the selected option.",
+    "expect": [
+      "Option 1"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "checkboxes-both",
+    "goal": "Go to https://the-internet.herokuapp.com/checkboxes. Set both checkboxes checked. Report the final states as \"checkbox 1: checked/unchecked; checkbox 2: checked/unchecked\".",
+    "expect": [
+      "checkbox 1: checked",
+      "checkbox 2: checked"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "add-remove",
+    "goal": "Go to https://the-internet.herokuapp.com/add_remove_elements/, click Add Element twice, then click one Delete button. Report how many Delete buttons remain as \"Delete buttons: N\".",
+    "expect": [
+      "Delete buttons: 1"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "books-price",
+    "goal": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price.",
+    "expect": [
+      "A Light in the Attic",
+      "51.77"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "books-category",
+    "goal": "Go to https://books.toscrape.com/, open the Travel category, and report its name and total book count.",
+    "expect": [
+      "Travel",
+      "11"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "books-next",
+    "goal": "Go to https://books.toscrape.com/, click next to navigate to the second catalogue page, and report the first book title and its price.",
+    "expect": [
+      "In Her Wake",
+      "12.84"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "books-stock",
+    "goal": "Go to https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html and report the UPC and the number of available copies.",
+    "expect": [
+      "a897fe39b1053632",
+      "22"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "quotes-first",
+    "goal": "Go to https://quotes.toscrape.com/ and report the full first quote and its author.",
+    "expect": [
+      "The world as we have created it",
+      "without changing our thinking",
+      "Albert Einstein"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "quotes-tag",
+    "goal": "Go to https://quotes.toscrape.com/, filter by the inspirational tag using its link, and report the full first quote and author on that tag page.",
+    "expect": [
+      "There are only two ways to live your life",
+      "everything is a miracle",
+      "Albert Einstein"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "wiki-contents",
+    "goal": "Go to https://en.wikipedia.org/wiki/Hello,_world and report the table of contents entries for History, Variations, and Time to Hello World.",
+    "expect": [
+      "History",
+      "Variations",
+      "Time to Hello World"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "wiki-table",
+    "goal": "Go to https://en.wikipedia.org/wiki/Comparison_of_programming_languages. Read the General comparison table and report the original purpose and initial release year of Python.",
+    "expect": [
+      "Python",
+      "1991",
+      "general"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "docs-version",
+    "goal": "Go to https://docs.rs/serde/1.0.228/serde/ and report the crate name and version shown in the header.",
+    "expect": [
+      "serde",
+      "1.0.228"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "docs-dependencies",
+    "goal": "Go to https://docs.rs/crate/itoa/1.0.15 and inspect the Dependencies section. Report the count of normal (not dev) dependencies as \"normal dependencies: N\".",
+    "expect": [
+      "normal dependencies: 0"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "mdn-parameters",
+    "goal": "Go to https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap and report its two method parameters and the three arguments passed to the callback, using the documented names.",
+    "expect": [
+      "callbackFn",
+      "thisArg",
+      "element",
+      "index",
+      "array"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "httpbin-form",
+    "goal": "Go to https://httpbin.org/forms/post, fill Customer name with BduBench and E-mail address with bench@example.com, submit the demo order form, and report the echoed custname and custemail fields.",
+    "expect": [
+      "custname",
+      "BduBench",
+      "custemail",
+      "bench@example.com"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "hn-newest",
+    "goal": "Go to https://news.ycombinator.com/newest and report the first story title and its link. Prefix the answer with \"Hacker News newest\".",
+    "expect": [
+      "Hacker News newest",
+      "http"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "github-language",
+    "goal": "Go to https://github.com/python/cpython and report its primary repository language.",
+    "expect": [
+      "Python"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "github-prs",
+    "goal": "Go to https://github.com/python/cpython/pulls and report the displayed open pull request count. Label it \"open pull requests\" and include the repository name.",
+    "expect": [
+      "cpython",
+      "open pull requests"
+    ],
+    "source": "additional public-site task"
+  },
+  {
+    "id": "pypi-version",
+    "goal": "Go to https://pypi.org/project/httpx/0.28.1/ and report the package name and version on this release page.",
+    "expect": [
+      "httpx",
+      "0.28.1"
+    ],
+    "source": "additional public-site task"
+  }
+]

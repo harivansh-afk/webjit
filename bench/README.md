@@ -1,0 +1,150 @@
+# Browser head-to-head harness
+
+Run from this worktree with Python 3.12+ and `uv`. The harness has inline script
+metadata and only one third-party dependency, `anthropic`. It uses the installed
+`agent-browser` 0.38.1. Chrome must already expose CDP on `127.0.0.1:19222`.
+Set `ANTHROPIC_MODEL` to your Opus 5.5 model identifier and set either
+`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, plus `ANTHROPIC_BASE_URL` if needed.
+Credentials are inherited, never loaded into results. Do not commit environment files.
+
+```sh
+cargo build --release  # once; use cargo +nightly if the pinned toolchain fails
+uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 1 --tasks all --dry-run
+uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 1 --tasks dropdown,books-price
+uv run --script bench/report.py
+uv run ruff check bench
+```
+
+Development is limited to **two tasks, one repeat per arm**. Do not run the full
+matrix during development. The following is the eventual full run command, not a
+validation step (270 paid runs):
+
+```sh
+uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 3 --tasks all
+```
+
+`--tasks` accepts `all` or comma-separated IDs. `--arms` accepts any subset of
+`bdu,ab-step,ab-batch`. The default repeat count is 3. `--dry-run` prints every
+planned triple, including those marked `skip`, without browser or model calls.
+Results default to `bench/results/<UTC-date>.jsonl`; use `--results PATH` to choose
+another file, and `uv run --script bench/report.py PATH` to report it.
+`--bdu PATH` can select another already-built release binary.
+
+The three arms run serially in task/repeat/arm order:
+
+- **bdu**: `BDU_SESSION=bench BDU_CDP=http://127.0.0.1:19222 bdu --json run "<goal>"`.
+  Parses success, answer, calls, wall, tokens, env/model time and preserves the
+  original JSON under `bdu`. `BDU_MODEL_FAST` is forced to `ANTHROPIC_MODEL` so
+  formatting also uses the same model. bdu retains its own four-call default.
+  Its dedicated bench tab is closed at the end; it may bring that tab forward.
+- **ab-step**: harness-written Anthropic loop with `shell(command)` and
+  `done(answer)`. Exactly one command per turn, at most 25 commands and 26
+  model calls (the last can only finish after exhausting the command budget).
+- **ab-batch**: the same command vocabulary, but `script(lines)` supplies the
+  entire script in the first model call. Each line is a shell-quoted
+  `agent-browser` invocation. The harness parses lines with `shlex`, validates
+  them, and runs sequential subprocesses with combined stdout, stopping on the
+  first nonzero exit. No host shell, variables, pipelines or JS execute. The
+  second call must use `done`; after a script error only, it may instead retry
+  the script once and use the third call to finish. There are at most 25 commands
+  across both scripts. Batch commands cannot adapt to intermediate stdout;
+  CSS selectors work without refs from a previous observation.
+
+Both agent-browser arms always use `--namespace bench --session <task-id>` and
+`--headed false`. Each run creates a temporary working directory containing an
+empty `agent-browser.config.json`, passes it explicitly with `--config`, and
+removes inherited `AGENT_BROWSER_*` overrides. This bypasses local auto-connect
+settings and launches a separate headless Chromium rather than attaching to the
+user's Chrome. `close` runs in `finally`, including on interruption; cleanup
+errors are recorded. Session cleanup is outside the measured time.
+
+Commands are `open`, `snapshot -i`, `click`, `fill`, `press`, `get text`, `get url`,
+`wait --load networkidle`, and `scroll`. Select dropdowns with keyboard keys.
+Only the public HTTPS hosts used by the tasks may be opened. No model receives
+expected answers. SDK automatic retries are disabled. Each command has a 60s
+subprocess timeout, model calls 180s, and bdu as a whole 900s.
+
+## Judging and measurements
+
+`bench/tasks.json` contains 30 goals with `expect` lists. Success requires normal
+agent completion **and every case-insensitive substring in `expect` to occur in
+the final answer**. Failures and missing substrings are recorded, not discarded.
+This is deliberately a lightweight answer check, not a semantic judge or an
+independent verification of actions. Live tasks use stable field labels (for
+example `points` or `open pull requests`) instead of volatile counts. These
+checks can accept an incorrect live value or partial answer; static facts can
+also become stale. Check raw answers before drawing conclusions. The release
+version in the original PyPI task is a dated expectation and needs maintenance.
+Dialogs, authenticated sites and bot-wall workarounds are out of scope; a bot
+wall or unavailable public site counts as a failure.
+
+`wall_s` starts immediately before invoking the arm (before the first command
+or model call) and ends at the final answer/failure, including model time and
+launch overhead. bdu's internal wall is also retained as `bdu_wall_s`.
+Input tokens include cache reads and cache creation, matching bdu's accounting;
+output tokens are summed directly from usage. Agent-browser `env_ms` measures
+its command subprocesses, `model_ms` measures API calls. bdu's native env time
+covers executor actions and may exclude initial navigation; do not compare it
+as if it covered precisely the same boundary. Agent-browser traces preserve
+tool inputs, observed stdout and responses for auditing, without API headers.
+Early bdu process failures may expose no usage JSON: token/call zeroes then mean
+unreported usage, not proof that no billable request occurred.
+
+Each completed run is appended as one JSON line and flushed with `fsync`.
+Resuming skips existing `(task, arm, repeat)` triples, including failed runs.
+A partial final line from an interrupted write is discarded on resume; other
+malformed lines are errors. Existing records must match the selected model and
+task definitions; use a new results file for changed tasks or a fresh experiment.
+A worktree-local lock prevents simultaneous harness runs sharing bench sessions.
+
+The report prints per-task median wall, success count/recorded runs, median
+calls and median input/output tokens for each arm. Failures remain in medians.
+TOTAL sums the per-task medians, with aggregate success counts; missing arms
+are shown as missing. This is not the median of a whole-suite repeat.
+
+The comparison has an important caveat: **agent-browser arms use an agent loop
+and prompts written for this harness, while bdu uses its own agent loop**.
+Browser configuration, warm caches, fixed arm order, prompts and startup cost
+also differ. This measures these implementations, not an intrinsic tool ranking.
+Two development tasks do not establish performance across the 30-task suite.
+
+## Task inventory
+
+The first ten recreate the ten-use-case section of `docs/BENCH.md`, with goals
+from `/tmp/ab-bench/tasks2.json` (also cross-checked against the host Chrome task
+file where overlapping). The earlier ledger's Canvas task is not in this public,
+login-free suite. Expected text comes from the public pages and checked-in page
+corpus; live field labels are explicitly requested where needed.
+
+| IDs | Task |
+| --- | --- |
+| hn-top | HN top story, points and first comment |
+| wiki-search | Wikipedia search and opening sentence |
+| ddg-search | DuckDuckGo first three titles |
+| dropdown | Select Option 2 |
+| checkboxes | Check first, uncheck second |
+| dynamic-loading | Start and wait for Hello World |
+| gh-repo | GitHub stars, release and language |
+| pypi | Current httpx version and release date |
+| mdn | flatMap description and return value |
+| form-multi | Login, then select on another page |
+| inputs | Set number input to 42 |
+| dropdown-one | Select Option 1 |
+| checkboxes-both | Check both checkboxes |
+| add-remove | Add twice, delete once |
+| books-price | Find A Light in the Attic price |
+| books-category | Travel category book count |
+| books-next | Next-page first title and price |
+| books-stock | Product UPC and available count |
+| quotes-first | First quote and author |
+| quotes-tag | First inspirational quote and author |
+| wiki-contents | Hello world table of contents |
+| wiki-table | Python purpose and first release year |
+| docs-version | Pinned serde crate version |
+| docs-dependencies | Pinned itoa normal dependency count |
+| mdn-parameters | flatMap parameters and callback arguments |
+| httpbin-form | Submit demo form, read echoed fields |
+| hn-newest | Newest page first story title and URL |
+| github-language | CPython primary language |
+| github-prs | CPython open PR count |
+| pypi-version | Pinned httpx release version |
