@@ -138,7 +138,25 @@ session, and closes owned tabs. Results append durably and resume by task ID.
 Use a fresh output file to rerun a task. It never loads or prints secrets.
 
 <!-- results:start -->
-Measurements pending.
+One run per task, Sonnet 5.5, registry disabled. Pass requires bdu success and every expected answer fragment (same criterion as bench/harness.py). These are model-dependent samples, not statistical estimates.
+
+| Task | Stock pass | Stock wall s | Stock env ms | Agent pass | Agent wall s | Agent env ms |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| dropdown | PASS | 4.462 | 522 | pending | — | — |
+| checkboxes | PASS | 6.426 | 802 | pending | — | — |
+| form-multi | PASS | 7.943 | 881 | pending | — | — |
+| add-remove | PASS | 9.426 | 976 | pending | — | — |
+| dynamic-loading | PASS | 7.474 | 3012 | pending | — | — |
+| httpbin-form | PASS | 70.825 | 623 | pending | — | — |
+| hn-top | PASS | 16.939 | 4983 | pending | — | — |
+| books-next | PASS | 4.496 | 723 | pending | — | — |
+
+Settle latency uses 20 samples per condition on a disposable fixture, the actual `bdu_settle::Settler`, and the same action mark that `ChromeSurface::settle` applies. Timing excludes click dispatch and connection setup.
+
+| Engine | Already quiet median ms | After click median ms |
+| --- | ---: | ---: |
+| stock | 220.348 | 219.272 |
+| agent | pending | pending |
 <!-- results:end -->
 
 ## Local checks
