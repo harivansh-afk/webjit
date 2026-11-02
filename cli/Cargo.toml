@@ -23,3 +23,4 @@ clap.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 directories.workspace = true
+async-trait.workspace = true

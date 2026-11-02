@@ -5,3 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+bdu-core = { path = "../core" }
+bdu-cdp = { path = "../cdp" }
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true

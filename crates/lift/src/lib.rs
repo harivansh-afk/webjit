@@ -1,1 +1,219 @@
-//! bdu-lift
+//! Lift a page into a typed [`Tree`] and render it within a token budget.
+//!
+//! Source today: `Accessibility.getFullAXTree` merged with the link URLs and states Chrome
+//! already computes. Refs are backend DOM node ids. Incremental lifting from change events and
+//! the annotated-page-content extractor are later milestones; this is the correct baseline.
+
+use std::collections::{HashMap, HashSet};
+
+use anyhow::{Context, Result};
+use bdu_cdp::Page;
+use bdu_core::{Node, Tree};
+use serde_json::{json, Value};
+
+const DROP_ROLES: &[&str] = &["InlineTextBox", "LineBreak", "none", "presentation"];
+const SPLICE_UNNAMED: &[&str] = &["generic", "group", "Section", "Pre", "Div", "Span"];
+pub const INTERACTIVE: &[&str] = &[
+    "button", "link", "textbox", "searchbox", "combobox", "checkbox", "radio", "switch",
+    "slider", "spinbutton", "menuitem", "menuitemcheckbox", "menuitemradio", "tab", "option",
+    "listbox", "textarea", "treeitem", "MenuListPopup",
+];
+const STATE_PROPS: &[&str] = &[
+    "focused", "disabled", "checked", "expanded", "selected", "pressed", "required", "readonly",
+    "invalid", "modal", "busy", "multiselectable", "hasPopup",
+];
+
+/// Full typed tree of the page's main frame.
+pub async fn snapshot(page: &Page) -> Result<Tree> {
+    page.cmd("Accessibility.enable", json!({})).await.ok();
+    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
+    let meta = page
+        .eval("({url: location.href, title: document.title})")
+        .await
+        .unwrap_or(Value::Null);
+    let nodes = ax["nodes"].as_array().context("nodes")?;
+    let mut by_id: HashMap<&str, &Value> = HashMap::new();
+    let mut has_parent: HashSet<&str> = HashSet::new();
+    for n in nodes {
+        if let Some(id) = n["nodeId"].as_str() {
+            by_id.insert(id, n);
+        }
+        for c in n["childIds"].as_array().into_iter().flatten() {
+            if let Some(c) = c.as_str() {
+                has_parent.insert(c);
+            }
+        }
+    }
+    let root_id = nodes
+        .iter()
+        .find(|n| n["nodeId"].as_str().map(|i| !has_parent.contains(i)).unwrap_or(false))
+        .and_then(|n| n["nodeId"].as_str())
+        .context("no root")?;
+    let mut counter = 1_000_000_u64;
+    let root = build(root_id, &by_id, &mut counter).unwrap_or_default();
+    Ok(Tree {
+        url: meta["url"].as_str().unwrap_or_default().to_string(),
+        title: meta["title"].as_str().unwrap_or_default().to_string(),
+        root,
+    })
+}
+
+fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<Node> {
+    let n = by_id.get(id)?;
+    let role = n["role"]["value"].as_str().unwrap_or("generic").to_string();
+    let mut children = Vec::new();
+    for c in n["childIds"].as_array().into_iter().flatten() {
+        if let Some(cid) = c.as_str() {
+            if let Some(child) = build(cid, by_id, counter) {
+                if child.role == "__splice__" {
+                    children.extend(child.children);
+                } else {
+                    children.push(child);
+                }
+            }
+        }
+    }
+    let ignored = n["ignored"].as_bool().unwrap_or(false);
+    if ignored || DROP_ROLES.contains(&role.as_str()) {
+        return Some(Node { role: "__splice__".into(), children, ..Default::default() });
+    }
+    let name = n["name"]["value"].as_str().unwrap_or_default().trim().to_string();
+    let value = n["value"]["value"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let mut href = None;
+    let mut states = Vec::new();
+    for p in n["properties"].as_array().into_iter().flatten() {
+        let pname = p["name"].as_str().unwrap_or_default();
+        let pv = &p["value"]["value"];
+        if pname == "url" {
+            href = pv.as_str().map(str::to_string);
+        } else if STATE_PROPS.contains(&pname) {
+            match pv {
+                Value::Bool(true) => states.push(pname.to_string()),
+                Value::String(s) if s != "false" && s != "none" => {
+                    states.push(if s == "true" { pname.to_string() } else { format!("{pname}={s}") })
+                }
+                _ => {}
+            }
+        } else if pname == "hidden" && pv.as_bool() == Some(true) {
+            return Some(Node { role: "__splice__".into(), children: vec![], ..Default::default() });
+        }
+    }
+    if name.is_empty() && value.is_none() && SPLICE_UNNAMED.contains(&role.as_str()) {
+        return Some(Node { role: "__splice__".into(), children, ..Default::default() });
+    }
+    let r = n["backendDOMNodeId"].as_u64().unwrap_or_else(|| {
+        *counter += 1;
+        *counter
+    });
+    let role = match role.as_str() {
+        "StaticText" => "text".to_string(),
+        "RootWebArea" => "document".to_string(),
+        other => other.to_string(),
+    };
+    Some(Node { r#ref: r, role, name, value, href, states, children })
+}
+
+/// Render within `budget_tokens` (4 chars per token). Drops long static text first, then
+/// folds runs of same-role siblings, then truncates with a count of omitted lines.
+/// `interactive_only` keeps controls, headings and their ancestors.
+pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> String {
+    let budget = budget_tokens * 4;
+    let mut keep: Option<HashSet<u64>> = None;
+    if interactive_only {
+        let mut set = HashSet::new();
+        fn mark(n: &Node, path: &mut Vec<u64>, set: &mut HashSet<u64>) {
+            path.push(n.r#ref);
+            let is_hit = INTERACTIVE.contains(&n.role.as_str()) || n.role == "heading" || n.href.is_some();
+            if is_hit {
+                set.extend(path.iter().copied());
+            }
+            for c in &n.children {
+                mark(c, path, set);
+            }
+            path.pop();
+        }
+        mark(&tree.root, &mut Vec::new(), &mut set);
+        keep = Some(set);
+    }
+    let head = format!("url {}\ntitle {:?}\n", tree.url, tree.title);
+    for text_cap in [200usize, 80, 40, 0] {
+        let mut lines = Vec::new();
+        render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines);
+        let body = lines.join("\n");
+        if head.len() + body.len() <= budget || text_cap == 0 {
+            if head.len() + body.len() <= budget {
+                return head + &body;
+            }
+            let mut out = head.clone();
+            let mut used = head.len();
+            let mut shown = 0;
+            for l in &lines {
+                if used + l.len() + 40 > budget {
+                    break;
+                }
+                out.push_str(l);
+                out.push('\n');
+                used += l.len() + 1;
+                shown += 1;
+            }
+            out.push_str(&format!("... {} more lines (use focus or full)", lines.len() - shown));
+            return out;
+        }
+    }
+    head
+}
+
+fn render(n: &Node, depth: usize, text_cap: usize, keep: Option<&HashSet<u64>>, out: &mut Vec<String>) {
+    if let Some(k) = keep {
+        if !k.contains(&n.r#ref) {
+            return;
+        }
+    }
+    let mut node = n.clone();
+    node.children.clear();
+    if n.role == "text" {
+        if text_cap == 0 {
+            return;
+        }
+        if node.name.chars().count() > text_cap {
+            node.name = node.name.chars().take(text_cap).collect::<String>() + "…";
+        }
+    }
+    out.push(format!("{}{}", "  ".repeat(depth), node.line()));
+    // Fold long runs of same-role siblings: keep the first eight, count the rest.
+    let mut i = 0;
+    while i < n.children.len() {
+        let role = &n.children[i].role;
+        let mut j = i;
+        while j < n.children.len() && &n.children[j].role == role {
+            j += 1;
+        }
+        let run = j - i;
+        let limit = if run > 12 && text_cap < 200 { 8 } else { run };
+        for c in &n.children[i..i + limit] {
+            render(c, depth + 1, text_cap, keep, out);
+        }
+        if limit < run {
+            out.push(format!("{}... {} more {}", "  ".repeat(depth + 1), run - limit, role));
+        }
+        i = j;
+    }
+}
+
+/// Line diff of two compact renders: `+` added, `-` removed, unchanged lines dropped.
+pub fn diff(before: &str, after: &str) -> String {
+    let a: HashSet<&str> = before.lines().collect();
+    let b: HashSet<&str> = after.lines().collect();
+    let mut out = Vec::new();
+    for l in before.lines() {
+        if !b.contains(l) {
+            out.push(format!("- {}", l.trim_start()));
+        }
+    }
+    for l in after.lines() {
+        if !a.contains(l) {
+            out.push(format!("+ {}", l.trim_start()));
+        }
+    }
+    out.join("\n")
+}
