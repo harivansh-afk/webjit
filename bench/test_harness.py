@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from harness import AgentBrowser, command_args, load_tasks, read_results, run_ab
+from harness import AgentBrowser, command_args, load_tasks, read_results, run_ab, skip_reason
 from report import stats
 
 
@@ -60,6 +60,26 @@ class HarnessTests(unittest.TestCase):
         ]:
             with self.subTest(command=command), self.assertRaises(ValueError):
                 command_args(command)
+
+    def test_external_task_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tasks.json"
+            task = {"id": "abc_051526", "goal": "Read a page", "task_id": "abc_051526"}
+            path.write_text(json.dumps([task]))
+            self.assertEqual(load_tasks(path), [task])
+            path.write_text(json.dumps([task, task]))
+            with self.assertRaises(ValueError):
+                load_tasks(path)
+            path.write_text(json.dumps([{**task, "goal": ""}]))
+            with self.assertRaises(ValueError):
+                load_tasks(path)
+
+    def test_skip_write(self):
+        for verb in ("buy", "purchase", "book", "order", "sign up", "log in", "post", "submit", "checkout", "add to cart", "SIGN-UP", "save"):
+            with self.subTest(verb=verb):
+                self.assertIsNotNone(skip_reason({"goal": f"Please {verb} this"}))
+        for goal in ("Read the price", "Find booking policies", "Show the bookstore homepage"):
+            self.assertIsNone(skip_reason({"goal": goal}))
 
     def test_resume_recovers_only_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
