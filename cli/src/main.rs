@@ -1,20 +1,23 @@
 //! `bdu`: a browser for agents that pays the model once per task.
 
+mod mcp;
+mod ops;
 mod profile;
 mod run;
 mod session;
 mod surface;
 
-use std::sync::Arc;
-
-use anyhow::{bail, Context, Result};
-use bdu_cdp::Browser;
-use bdu_core::{resolve, Surface, Target};
+use crate::profile::span;
+use anyhow::{bail, Result};
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
-use crate::profile::span;
-use crate::surface::ChromeSurface;
+const SKILL: &str = include_str!("../../skills/bdu/SKILL.md");
+
+#[derive(Subcommand)]
+enum SkillsCmd {
+    Get,
+}
 
 #[derive(Parser)]
 #[command(
@@ -52,6 +55,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Serve browser tools over MCP stdio
+    Mcp,
+    /// Read the embedded agent reference
+    Skills {
+        #[command(subcommand)]
+        cmd: SkillsCmd,
+    },
     /// Open a URL in the session tab (creates the tab)
     Open { url: String },
     /// Typed state of the page with refs
@@ -108,41 +118,6 @@ enum Cmd {
     },
 }
 
-fn parse_target(words: &[String]) -> Result<Target> {
-    let joined = words.join(" ");
-    let t = bdu_program::parse_target(&joined).map_err(|e| anyhow::anyhow!("{e}"))?;
-    Ok(t)
-}
-
-async fn open_session(
-    cli: &Cli,
-    create_url: Option<&str>,
-) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
-    let _s = span("connect");
-    let browser = Arc::new(Browser::connect(&cli.cdp).await?);
-    let existing = session::load(&cli.session).filter(|s| s.cdp == cli.cdp);
-    let target = match (existing, create_url) {
-        (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
-        (_, Some(url)) => {
-            let id = browser.new_target(url, cli.background).await?;
-            session::save(
-                &cli.session,
-                &session::Session {
-                    target: id.clone(),
-                    cdp: cli.cdp.clone(),
-                },
-            )?;
-            id
-        }
-        _ => bail!(
-            "no tab for session {:?}; run `bdu open <url>` first",
-            cli.session
-        ),
-    };
-    let surface = ChromeSurface::attach(&browser, &target, !cli.background).await?;
-    Ok((browser, Arc::new(surface)))
-}
-
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
@@ -158,194 +133,103 @@ async fn main() -> Result<()> {
 
 async fn go(cli: &Cli) -> Result<()> {
     let _total = span("total");
-    match &cli.cmd {
-        Cmd::Open { url } => {
-            let (_b, s) = open_session(cli, Some(url)).await?;
-            if s.url().await? != *url {
-                s.navigate(url).await?;
-            }
-            let quiet = s.settle().await?;
-            let t = s.tree().await?;
-            out(
-                cli,
-                json!({"url": t.url, "title": t.title, "quiet": quiet}),
-                &format!("{}\n{}", t.title, t.url),
-            );
+    let ops = ops::Ops {
+        cdp: cli.cdp.clone(),
+        background: cli.background,
+        verbose: cli.verbose,
+    };
+    let name = &cli.session;
+    let value = match &cli.cmd {
+        Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await,
+        Cmd::Skills {
+            cmd: SkillsCmd::Get,
+        } => {
+            print!("{}", SKILL);
+            return Ok(());
         }
+        Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
             interactive,
             budget,
             full,
             raw,
         } => {
-            let (_b, s) = open_session(cli, None).await?;
-            if *raw {
-                let v = bdu_lift::raw_snapshot(&s.page).await?;
-                println!("{}", serde_json::to_string(&v)?);
-                return Ok(());
-            }
-            let t = s.tree().await?;
-            let text = if *full {
-                t.render()
-            } else {
-                bdu_lift::compact(&t, *budget, *interactive)
-            };
-            out(
-                cli,
-                json!({"text": text, "nodes": t.root.walk().count()}),
-                &text,
-            );
+            ops.snapshot(name, *interactive, *budget, *full, *raw)
+                .await?
         }
-        Cmd::Click { target } => {
-            let (_b, s) = open_session(cli, None).await?;
-            let t = s.tree().await?;
-            let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
-            let r = node.r#ref;
-            s.click(r).await.context("click")?;
-            let quiet = s.settle().await?;
-            out(
-                cli,
-                json!({"clicked": r, "quiet": quiet, "url": s.url().await?}),
-                &format!("clicked e{r}"),
-            );
-        }
+        Cmd::Click { target } => ops.click(name, &target.join(" ")).await?,
         Cmd::Fill {
-            submit,
             target,
             text,
-        } => {
-            let (_b, s) = open_session(cli, None).await?;
-            let t = s.tree().await?;
-            let node = resolve(&t, &parse_target(std::slice::from_ref(target))?)
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            let r = node.r#ref;
-            s.fill(r, text, *submit).await?;
-            let quiet = s.settle().await?;
-            out(
-                cli,
-                json!({"filled": r, "quiet": quiet}),
-                &format!("filled e{r}"),
-            );
-        }
-        Cmd::Select { target, value } => {
-            let (_b, s) = open_session(cli, None).await?;
-            let t = s.tree().await?;
-            let node = resolve(&t, &parse_target(std::slice::from_ref(target))?)
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            s.select(node.r#ref, value).await?;
-            let quiet = s.settle().await?;
-            out(
-                cli,
-                json!({"selected": node.r#ref, "quiet": quiet}),
-                "selected",
-            );
-        }
-        Cmd::Key { keys } => {
-            let (_b, s) = open_session(cli, None).await?;
-            s.key(keys).await?;
-            let quiet = s.settle().await?;
-            out(cli, json!({"key": keys, "quiet": quiet}), "ok");
-        }
-        Cmd::Scroll { dy } => {
-            let (_b, s) = open_session(cli, None).await?;
-            s.scroll(*dy).await?;
-            let quiet = s.settle().await?;
-            out(cli, json!({"scrolled": dy, "quiet": quiet}), "ok");
-        }
-        Cmd::Get { what, target } => {
-            let (_b, s) = open_session(cli, None).await?;
-            match what.as_str() {
-                "url" => {
-                    let u = s.url().await?;
-                    out(cli, json!({"url": u}), &u);
-                }
-                "title" => {
-                    let t = s.tree().await?;
-                    out(cli, json!({"title": t.title}), &t.title);
-                }
-                "text" => {
-                    let t = s.tree().await?;
-                    let node = if target.is_empty() {
-                        &t.root
-                    } else {
-                        resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?
-                    };
-                    let text = node.lines();
-                    out(cli, json!({"text": text}), &text);
-                }
-                other => bail!("get {other}: use text, url or title"),
-            }
-        }
-        Cmd::Settle => {
-            let (_b, s) = open_session(cli, None).await?;
-            let quiet = s.settle().await?;
-            out(
-                cli,
-                json!({"quiet": quiet}),
-                if quiet { "quiet" } else { "timeout" },
-            );
-        }
-        Cmd::Run { goal, max_calls } => {
-            let (b, s) = open_session(cli, Some("about:blank")).await?;
-            let r = run::run(b, s, goal, *max_calls, cli.verbose).await?;
-            let text = r.answer.clone();
-            out(cli, serde_json::to_value(&r)?, &text);
-        }
+            submit,
+        } => ops.fill(name, target, text, *submit).await?,
+        Cmd::Select { target, value } => ops.select(name, target, value).await?,
+        Cmd::Key { keys } => ops.key(name, keys).await?,
+        Cmd::Scroll { dy } => ops.scroll(name, *dy).await?,
+        Cmd::Get { what, target } => ops.get(name, what, &target.join(" ")).await?,
+        Cmd::Settle => ops.settle(name).await?,
+        Cmd::Run { goal, max_calls } => ops.run(name, goal, *max_calls).await?,
         Cmd::Program { file } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            let (b, s) = open_session(cli, Some("about:blank")).await?;
-            let r = run::execute(b, s, &src).await?;
-            out(cli, serde_json::to_value(&r)?, &r.answer);
+            ops.program(name, &src).await?
         }
+        Cmd::Close => ops.close(name).await?,
         Cmd::Registry { action, site } => {
             let reg = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
             match action.as_str() {
                 "list" => {
                     let items = reg.list(site.as_deref());
-                    let mut lines = Vec::new();
-                    for (p, c) in &items {
-                        lines.push(format!(
-                            "{}  ok={} fail={}  {}\n    {}",
-                            c.site,
-                            c.ok,
-                            c.fail,
-                            c.goal_template,
-                            p.display()
-                        ));
-                    }
-                    out(
-                        cli,
-                        serde_json::to_value(items.iter().map(|(_, c)| c).collect::<Vec<_>>())?,
-                        &lines.join("\n"),
-                    );
+                    let text = items
+                        .iter()
+                        .map(|(p, c)| {
+                            format!(
+                                "{}  ok={} fail={}  {}\n    {}",
+                                c.site,
+                                c.ok,
+                                c.fail,
+                                c.goal_template,
+                                p.display()
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    json!({"text": text, "items": items.iter().map(|(_, c)| c).collect::<Vec<_>>()})
                 }
-                "clear" => {
-                    let n = reg.clear(site.as_deref());
-                    out(cli, json!({"cleared": n}), &format!("cleared {n}"));
-                }
+                "clear" => json!({"text": format!("cleared {}", reg.clear(site.as_deref()))}),
                 other => bail!("registry {other}: use list or clear"),
             }
         }
-        Cmd::Close => {
-            if let Some(sess) = session::load(&cli.session) {
-                if let Ok(b) = Browser::connect(&cli.cdp).await {
-                    let _ = b.close_target(&sess.target).await;
-                }
-            }
-            session::clear(&cli.session);
-            out(cli, json!({"closed": true}), "closed");
-        }
-    }
-    Ok(())
-}
-
-fn out(cli: &Cli, j: serde_json::Value, text: &str) {
-    if cli.json {
-        println!("{}", j);
+    };
+    if cli.json || matches!(cli.cmd, Cmd::Snapshot { raw: true, .. }) {
+        println!("{value}");
     } else {
+        let text = match &cli.cmd {
+            Cmd::Open { .. } => format!(
+                "{}\n{}",
+                value["title"].as_str().unwrap(),
+                value["url"].as_str().unwrap()
+            ),
+            Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),
+            Cmd::Click { .. } => format!("clicked e{}", value["clicked"]),
+            Cmd::Fill { .. } => format!("filled e{}", value["filled"]),
+            Cmd::Select { .. } => "selected".into(),
+            Cmd::Key { .. } | Cmd::Scroll { .. } => "ok".into(),
+            Cmd::Get { what, .. } => value[what].as_str().unwrap().into(),
+            Cmd::Settle => if value["quiet"] == true {
+                "quiet"
+            } else {
+                "timeout"
+            }
+            .into(),
+            Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
+            Cmd::Close => "closed".into(),
+            Cmd::Registry { .. } => value["text"].as_str().unwrap_or_default().into(),
+            Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
+        };
         println!("{text}");
     }
+    Ok(())
 }

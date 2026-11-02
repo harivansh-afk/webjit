@@ -44,3 +44,28 @@ crates/settle    quiescence: in-page mutation/fetch instrumentation plus network
 crates/program   terse program language parser and executor, parallel read segments
 crates/model     Anthropic client with the single run_program tool
 ```
+
+## MCP
+
+`bdu mcp` serves typed browser tools over stdio until stdin closes. It uses the same
+one-shot sessions and JSON results as the CLI. Chrome must already be running on
+port 19222; set `BDU_CDP` to override it. Pass a `session` to keep tasks in separate tabs.
+
+Claude Code:
+
+```sh
+claude mcp add bdu -- bdu mcp
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.bdu]
+command = "bdu"
+args = ["mcp"]
+```
+
+Tools: `run`, `program`, `open`, `snapshot`, `click`, `fill`, `select`, `key`,
+`scroll`, `get_text`, `get_url`, `settle`, `close`. `run` uses the configured model;
+`program` executes program text without one. `bdu skills get` prints the embedded
+agent reference (also summarized in the MCP initialization instructions).

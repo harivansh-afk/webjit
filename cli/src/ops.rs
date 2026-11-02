@@ -1,0 +1,175 @@
+//! Shared one-shot browser operations for the CLI and MCP server.
+use crate::{profile::span, run, session, surface::ChromeSurface};
+use anyhow::{bail, Context, Result};
+use bdu_cdp::Browser;
+use bdu_core::{resolve, Surface, Target};
+use serde_json::{json, Value};
+use std::sync::Arc;
+
+#[derive(Clone)]
+pub struct Ops {
+    pub cdp: String,
+    pub background: bool,
+    pub verbose: bool,
+}
+
+fn parse_target(text: &str) -> Result<Target> {
+    bdu_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
+}
+
+impl Ops {
+    async fn open_session(
+        &self,
+        name: &str,
+        create_url: Option<&str>,
+    ) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
+        let _s = span("connect");
+        let browser = Arc::new(Browser::connect(&self.cdp).await?);
+        let existing = session::load(name).filter(|s| s.cdp == self.cdp);
+        let target = match (existing, create_url) {
+            (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
+            (_, Some(url)) => {
+                let id = browser.new_target(url, self.background).await?;
+                session::save(
+                    name,
+                    &session::Session {
+                        target: id.clone(),
+                        cdp: self.cdp.clone(),
+                    },
+                )?;
+                id
+            }
+            _ => bail!("no tab for session {:?}; run `bdu open <url>` first", name),
+        };
+        let surface = ChromeSurface::attach(&browser, &target, !self.background).await?;
+        Ok((browser, Arc::new(surface)))
+    }
+
+    pub async fn open(&self, name: &str, url: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, Some(url)).await?;
+        if s.url().await? != url {
+            s.navigate(url).await?;
+        }
+        let quiet = s.settle().await?;
+        let t = s.tree().await?;
+        Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
+    }
+
+    pub async fn snapshot(
+        &self,
+        name: &str,
+        interactive: bool,
+        budget: usize,
+        full: bool,
+        raw: bool,
+    ) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        if raw {
+            let v = bdu_lift::raw_snapshot(&s.page).await?;
+            return Ok(v);
+        }
+        let t = s.tree().await?;
+        let text = if full {
+            t.render()
+        } else {
+            bdu_lift::compact(&t, budget, interactive)
+        };
+        Ok(json!({"text": text, "nodes": t.root.walk().count()}))
+    }
+
+    pub async fn click(&self, name: &str, target: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        let t = s.tree().await?;
+        let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let r = node.r#ref;
+        s.click(r).await.context("click")?;
+        let quiet = s.settle().await?;
+        Ok(json!({"clicked": r, "quiet": quiet, "url": s.url().await?}))
+    }
+
+    pub async fn fill(&self, name: &str, target: &str, text: &str, submit: bool) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        let t = s.tree().await?;
+        let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let r = node.r#ref;
+        s.fill(r, text, submit).await?;
+        let quiet = s.settle().await?;
+        Ok(json!({"filled": r, "quiet": quiet}))
+    }
+
+    pub async fn select(&self, name: &str, target: &str, value: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        let t = s.tree().await?;
+        let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
+        s.select(node.r#ref, value).await?;
+        let quiet = s.settle().await?;
+        Ok(json!({"selected": node.r#ref, "quiet": quiet}))
+    }
+
+    pub async fn key(&self, name: &str, keys: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        s.key(keys).await?;
+        let quiet = s.settle().await?;
+        Ok(json!({"key": keys, "quiet": quiet}))
+    }
+
+    pub async fn scroll(&self, name: &str, dy: i64) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        s.scroll(dy).await?;
+        let quiet = s.settle().await?;
+        Ok(json!({"scrolled": dy, "quiet": quiet}))
+    }
+
+    pub async fn get(&self, name: &str, what: &str, target: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        match what {
+            "url" => {
+                let u = s.url().await?;
+                Ok(json!({"url": u}))
+            }
+            "title" => {
+                let t = s.tree().await?;
+                Ok(json!({"title": t.title}))
+            }
+            "text" => {
+                let t = s.tree().await?;
+                let node = if target.is_empty() {
+                    &t.root
+                } else {
+                    resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?
+                };
+                let text = node.lines();
+                Ok(json!({"text": text}))
+            }
+            other => bail!("get {other}: use text, url or title"),
+        }
+    }
+
+    pub async fn settle(&self, name: &str) -> Result<Value> {
+        let (_b, s) = self.open_session(name, None).await?;
+        let quiet = s.settle().await?;
+        Ok(json!({"quiet": quiet}))
+    }
+
+    pub async fn run(&self, name: &str, goal: &str, max_calls: usize) -> Result<Value> {
+        let (b, s) = self.open_session(name, Some("about:blank")).await?;
+        let r = run::run(b, s, goal, max_calls, self.verbose).await?;
+        Ok(serde_json::to_value(&r)?)
+    }
+
+    pub async fn program(&self, name: &str, src: &str) -> Result<Value> {
+        let (b, s) = self.open_session(name, Some("about:blank")).await?;
+        let r = run::execute(b, s, src).await?;
+        Ok(serde_json::to_value(&r)?)
+    }
+
+    pub async fn close(&self, name: &str) -> Result<Value> {
+        if let Some(sess) = session::load(name) {
+            if let Ok(b) = Browser::connect(&self.cdp).await {
+                let _ = b.close_target(&sess.target).await;
+            }
+        }
+        session::clear(name);
+        Ok(json!({"closed": true}))
+    }
+}

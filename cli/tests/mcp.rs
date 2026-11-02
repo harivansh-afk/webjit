@@ -1,0 +1,154 @@
+//! Live stdio smoke test. Build the release binary first; uses only its own session tab.
+use std::path::PathBuf;
+use std::process::Stdio;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use serde_json::{json, Value};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::process::{Child, ChildStdin, ChildStdout, Command};
+
+struct Client {
+    child: Child,
+    input: Option<ChildStdin>,
+    output: BufReader<ChildStdout>,
+}
+
+impl Client {
+    async fn send(&mut self, message: Value) -> anyhow::Result<()> {
+        let input = self.input.as_mut().unwrap();
+        input.write_all(format!("{message}\n").as_bytes()).await?;
+        input.flush().await?;
+        Ok(())
+    }
+
+    async fn request(&mut self, id: u64, method: &str, params: Value) -> anyhow::Result<Value> {
+        self.send(json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}))
+            .await?;
+        tokio::time::timeout(Duration::from_secs(60), async {
+            loop {
+                let mut line = String::new();
+                anyhow::ensure!(
+                    self.output.read_line(&mut line).await? > 0,
+                    "server closed stdout"
+                );
+                let value: Value = serde_json::from_str(&line)?;
+                if value["id"] == id {
+                    anyhow::ensure!(value.get("error").is_none(), "{value}");
+                    return Ok(value["result"].clone());
+                }
+            }
+        })
+        .await?
+    }
+
+    async fn call(&mut self, id: u64, name: &str, arguments: Value) -> anyhow::Result<Value> {
+        self.request(
+            id,
+            "tools/call",
+            json!({"name":name, "arguments":arguments}),
+        )
+        .await
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires BDU_CDP and cargo build --release; run explicitly with --ignored"]
+async fn mcp_stdio_smoke() -> anyhow::Result<()> {
+    let cdp = std::env::var("BDU_CDP")?;
+    let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release/bdu");
+    let mut child = Command::new(binary)
+        .arg("mcp")
+        .env("BDU_CDP", cdp)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut client = Client {
+        input: child.stdin.take(),
+        output: BufReader::new(child.stdout.take().unwrap()),
+        child,
+    };
+    let init = client
+        .request(
+            1,
+            "initialize",
+            json!({
+                "protocolVersion":"2025-11-25", "capabilities":{},
+                "clientInfo":{"name":"bdu-smoke", "version":"1"}
+            }),
+        )
+        .await?;
+    assert!(init["protocolVersion"].is_string());
+    assert_eq!(init["serverInfo"]["name"], "bdu");
+    assert!(init["capabilities"]["tools"].is_object());
+    assert!(init["instructions"]
+        .as_str()
+        .is_some_and(|s| !s.is_empty() && s.len() < 1500));
+    client
+        .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
+        .await?;
+    let list = client.request(2, "tools/list", json!({})).await?;
+    let tools = list["tools"].as_array().unwrap();
+    let names = [
+        "run", "program", "open", "snapshot", "click", "fill", "select", "key", "scroll",
+        "get_text", "get_url", "settle", "close",
+    ];
+    assert_eq!(tools.len(), names.len());
+    for name in names {
+        let tool = tools.iter().find(|t| t["name"] == name).unwrap();
+        assert!(tool["description"].as_str().is_some_and(|s| !s.is_empty()));
+        assert_eq!(tool["inputSchema"]["type"], "object");
+        assert!(tool["inputSchema"]["properties"]["session"].is_object());
+    }
+    let session = format!(
+        "mcp-smoke-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
+    );
+    // Always close our own tab before inspecting browser results, even if open failed.
+    let opened = client
+        .call(
+            3,
+            "open",
+            json!({"url":"https://example.com", "session":session}),
+        )
+        .await;
+    let url = client.call(4, "get_url", json!({"session":session})).await;
+    let program = client
+        .call(
+            5,
+            "program",
+            json!({"program":"return smoke", "session":session}),
+        )
+        .await;
+    let closed = client.call(6, "close", json!({"session":session})).await?;
+    assert_ne!(closed["isError"], true);
+    assert_eq!(closed["structuredContent"]["closed"], true);
+    let opened = opened?;
+    assert_ne!(opened["isError"], true, "{opened}");
+    assert!(opened["structuredContent"]["title"].is_string());
+    assert!(opened["structuredContent"]["quiet"].is_boolean());
+    let url = url?;
+    assert_ne!(url["isError"], true, "{url}");
+    assert_eq!(url["structuredContent"]["url"], "https://example.com/");
+    let program = program?;
+    let result = &program["structuredContent"];
+    assert_eq!(result["success"], true, "{program}");
+    assert_eq!(result["answer"], "smoke");
+    assert_eq!(result["model_calls"], 0);
+    for name in ["wall_s", "env_ms", "model_ms", "overlap_ms"] {
+        assert!(result[name].is_number());
+    }
+    for name in ["programs", "deopts"] {
+        assert!(result[name].is_array());
+    }
+    // EOF must end the server without a shutdown RPC.
+    drop(client.input.take());
+    assert!(
+        tokio::time::timeout(Duration::from_secs(10), client.child.wait())
+            .await??
+            .success()
+    );
+    Ok(())
+}
