@@ -140,7 +140,13 @@ fn build(
     .to_string();
     let mut value = None;
     let mut href = None;
-    let mut name = text(n).trim().to_string();
+    let mut name = if matches!(a.attribute_type, Some(5 | 9 | 11 | 20 | 22 | 24 | 25))
+        || a.aria_role.is_some_and(|r| ![0, 181].contains(&r))
+    {
+        text(n).trim().to_string()
+    } else {
+        a.label.clone().unwrap_or_default()
+    };
     let mut states = Vec::new();
     let children = n
         .children_nodes

@@ -167,6 +167,10 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::prot
         if let Some(id) = n
             .content_attributes
             .as_ref()
+            .filter(|a| {
+                matches!(a.attribute_type, Some(5 | 9 | 22 | 24))
+                    || a.aria_role.is_some_and(|r| ![0, 181].contains(&r))
+            })
             .and_then(|a| a.common_ancestor_dom_node_id)
         {
             names
