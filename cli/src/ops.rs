@@ -82,9 +82,9 @@ impl Ops {
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
-        s.click(r).await.context("click")?;
+        let effect = s.click(r).await.context("click")?;
         let quiet = s.settle().await?;
-        Ok(json!({"clicked": r, "quiet": quiet, "url": s.url().await?}))
+        Ok(json!({"effect": effect, "clicked": r, "quiet": quiet, "url": s.url().await?}))
     }
 
     pub async fn fill(&self, name: &str, target: &str, text: &str, submit: bool) -> Result<Value> {
@@ -92,25 +92,25 @@ impl Ops {
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
-        s.fill(r, text, submit).await?;
+        let effect = s.fill(r, text, submit).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"filled": r, "quiet": quiet}))
+        Ok(json!({"effect": effect, "filled": r, "quiet": quiet}))
     }
 
     pub async fn select(&self, name: &str, target: &str, value: &str) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
-        s.select(node.r#ref, value).await?;
+        let effect = s.select(node.r#ref, value).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"selected": node.r#ref, "quiet": quiet}))
+        Ok(json!({"effect": effect, "selected": node.r#ref, "quiet": quiet}))
     }
 
     pub async fn key(&self, name: &str, keys: &str) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
-        s.key(keys).await?;
+        let effect = s.key(keys).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"key": keys, "quiet": quiet}))
+        Ok(json!({"effect": effect, "key": keys, "quiet": quiet}))
     }
 
     pub async fn scroll(&self, name: &str, dy: i64) -> Result<Value> {

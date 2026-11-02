@@ -18,6 +18,7 @@ use crate::surface::{ChromeSurface, ChromeTabs};
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub effects: Vec<bdu_program::StepEffect>,
     pub success: bool,
     pub answer: String,
     pub model_calls: u32,
@@ -77,6 +78,7 @@ pub async fn execute(
             )
         },
         wall_s: start.elapsed().as_secs_f64(),
+        effects: outcome.effects,
         env_ms: outcome.env_ms,
         parallel_segments: outcome.parallel_segments,
         programs: vec![src.to_string()],
@@ -121,6 +123,7 @@ pub async fn run(
                         success: true,
                         answer: outcome.answer,
                         wall_s: start.elapsed().as_secs_f64(),
+                        effects: outcome.effects,
                         env_ms: outcome.env_ms,
                         parallel_segments: outcome.parallel_segments,
                         programs: vec![bound.program.clone()],
@@ -229,6 +232,7 @@ pub async fn run(
                 return Err(e);
             }
         };
+        r.effects = outcome.effects.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;
         r.model_ms += model_ms;

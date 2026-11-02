@@ -16,12 +16,12 @@ use serde_json::{json, Value};
 
 pub const QUIET_SCRIPT: &str = r#"(() => {
   if (window.__bduQuiet) return;
-  const q = window.__bduQuiet = {pending: 0, frames: 0, idle: performance.now()};
+  const q = window.__bduQuiet = {pending: 0, frames: 0, mutations: 0, requests: 0, idle: performance.now()};
   const touch = () => { q.frames = 0; q.idle = performance.now(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
-  new MutationObserver(touch).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
-  const start = () => { q.pending++; q.idle = performance.now(); };
+  new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+  const start = () => { q.pending++; q.requests++; q.idle = performance.now(); };
   const end = () => { q.pending--; q.idle = performance.now(); };
   const f = window.fetch;
   window.fetch = function(...a) { start(); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
@@ -57,6 +57,8 @@ const STALE: Duration = Duration::from_secs(2);
 struct NetState {
     pending: HashMap<String, (Instant, String)>,
     last_activity: Option<Instant>,
+    requests: u64,
+    navigations: u64,
 }
 
 /// Tracks network activity for one page and answers `settle`.
@@ -98,6 +100,7 @@ impl Settler {
                     .to_string();
                 match ev.method.as_str() {
                     "Network.requestWillBeSent" => {
+                        s.requests += 1;
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
                         s.pending.insert(id, (Instant::now(), kind));
                         s.last_activity = Some(Instant::now());
@@ -110,6 +113,7 @@ impl Settler {
                         }
                     }
                     "Page.frameStartedNavigating" | "Page.frameNavigated" => {
+                        s.navigations += 1;
                         s.last_activity = Some(Instant::now());
                     }
                     _ => {}
@@ -127,6 +131,58 @@ impl Settler {
     /// settle cannot return before the page has had 200 ms to react.
     pub fn mark_action(&self) {
         self.net.lock().unwrap().last_activity = Some(Instant::now());
+    }
+
+    /// Reset in-page counters and retain the actual focus/target nodes across the action.
+    /// CDP counters survive document replacement, unlike the injected script.
+    pub async fn begin_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {
+        self.page.eval(QUIET_SCRIPT).await?;
+        let function = r#"function() {
+            const q = window.__bduQuiet;
+            q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
+                        url: location.href};
+            const t = q.action.target;
+            q.action.value = t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null;
+            q.mutations = 0; q.requests = 0;
+        }"#;
+        if let Some(oid) = object_id {
+            self.page
+                .cmd(
+                    "Runtime.callFunctionOn",
+                    json!({"objectId": oid, "functionDeclaration": function}),
+                )
+                .await?;
+        } else {
+            self.page
+                .eval(&format!("({function}).call(window)"))
+                .await?;
+        }
+        let url = self
+            .page
+            .eval("location.href")
+            .await?
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        let s = self.net.lock().unwrap();
+        Ok((s.requests, s.navigations, url))
+    }
+
+    pub async fn effect(&self, mark: (u64, u64, String)) -> Result<Value> {
+        let mut v = self.page.eval(r#"(() => {
+            const q = window.__bduQuiet, a = q && q.action;
+            const t = a && a.target;
+            return {focus_moved: !!a && a.focus !== document.activeElement,
+                value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),
+                dom_mutated: !!q && q.mutations > 0, request_started: !!q && q.requests > 0,
+                navigation_started: false, url_changed: !!a && a.url !== location.href};
+        })()"#).await?;
+        let url = self.page.eval("location.href").await?;
+        v["url_changed"] = json!(url.as_str() != Some(mark.2.as_str()));
+        let s = self.net.lock().unwrap();
+        v["request_started"] = json!(v["request_started"] == true || s.requests > mark.0);
+        v["navigation_started"] = json!(s.navigations > mark.1);
+        Ok(v)
     }
 
     fn network_quiet(&self, now: Instant) -> bool {

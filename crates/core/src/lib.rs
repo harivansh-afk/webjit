@@ -402,10 +402,31 @@ pub enum SurfaceError {
     Other(#[from] anyhow::Error),
 }
 
+/// Observable consequences of a write, measured through its settle boundary.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Effect {
+    pub focus_moved: bool,
+    pub value_changed: bool,
+    pub dom_mutated: bool,
+    pub request_started: bool,
+    pub navigation_started: bool,
+    pub url_changed: bool,
+}
+
+impl Effect {
+    pub fn any(&self) -> bool {
+        self.focus_moved
+            || self.value_changed
+            || self.dom_mutated
+            || self.request_started
+            || self.navigation_started
+            || self.url_changed
+    }
+}
+
 /// A page the executor can observe and act on. One tab = one surface.
 ///
-/// Actions do not settle themselves; the executor calls `settle` once per batch so a run of
-/// fills and a trailing click pay one quiescence wait.
+/// Writes return effects after settling. Navigation and scrolling require explicit `settle`.
 #[async_trait::async_trait]
 pub trait Surface: Send + Sync {
     /// Fresh full typed tree of the page.
@@ -413,10 +434,10 @@ pub trait Surface: Send + Sync {
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
-    async fn click(&self, r: Ref) -> Result<(), SurfaceError>;
-    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<(), SurfaceError>;
-    async fn select(&self, r: Ref, value: &str) -> Result<(), SurfaceError>;
-    async fn key(&self, keys: &str) -> Result<(), SurfaceError>;
+    async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
+    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;
+    async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError>;
+    async fn key(&self, keys: &str) -> Result<Effect, SurfaceError>;
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError>;
     /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
     async fn settle(&self) -> Result<bool, SurfaceError>;

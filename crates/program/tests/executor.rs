@@ -46,6 +46,7 @@ fn fixture() -> Tree {
     }
 }
 struct MockSurface {
+    no_effect: bool,
     trees: Mutex<VecDeque<Tree>>,
     url: Mutex<String>,
     calls: Mutex<Vec<String>>,
@@ -58,6 +59,7 @@ struct MockSurface {
 impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
+            no_effect: false,
             url: Mutex::new(trees[0].url.clone()),
             trees: Mutex::new(trees.into()),
             calls: Mutex::new(vec![]),
@@ -109,21 +111,41 @@ impl Surface for MockSurface {
         *self.url.lock().unwrap() = url.into();
         Ok(())
     }
-    async fn click(&self, r: Ref) -> Result<(), SurfaceError> {
+    async fn click(&self, r: Ref) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("click {r}"))?;
         if let Some(url) = self.click_url.lock().unwrap().clone() {
             *self.url.lock().unwrap() = url;
         }
-        Ok(())
+        Ok(bdu_core::Effect {
+            dom_mutated: !self.no_effect,
+            ..Default::default()
+        })
     }
-    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<(), SurfaceError> {
+    async fn fill(
+        &self,
+        r: Ref,
+        text: &str,
+        submit: bool,
+    ) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("fill {r} {text} {submit}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
-    async fn select(&self, r: Ref, value: &str) -> Result<(), SurfaceError> {
+    async fn select(&self, r: Ref, value: &str) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
-    async fn key(&self, keys: &str) -> Result<(), SurfaceError> {
+    async fn key(&self, keys: &str) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("key {keys}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError> {
         self.record(format!("scroll {dy}"))
@@ -839,4 +861,31 @@ async fn stream_earlier_parallel_failure_wins_over_later_parse_error() {
     assert!(o
         .reason
         .starts_with("RuntimeError: parallel segment at step 1 failed:"));
+}
+
+#[tokio::test]
+async fn strict_click_effects_are_recorded_and_configurable() {
+    for strict in [true, false] {
+        let mut surface = MockSurface::new(vec![fixture()]);
+        surface.no_effect = true;
+        let result = Executor::new(Arc::new(surface))
+            .with_strict_effects(strict)
+            .run(
+                &parse("click button \"Save\"\nreturn done").unwrap(),
+                HashMap::new(),
+            )
+            .await;
+        assert_eq!(
+            result.status,
+            if strict { Status::Deopt } else { Status::Done }
+        );
+        assert_eq!(result.effects.len(), 1);
+        assert_eq!(result.effects[0].step, 0);
+        assert!(!result.effects[0].effect.any());
+        if strict {
+            assert!(result
+                .reason
+                .contains("click had no effect on button \"Save\""));
+        }
+    }
 }
