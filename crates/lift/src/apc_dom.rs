@@ -272,6 +272,7 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::prot
                 } else {
                     names
                         .get(&n.r#ref)
+                        .filter(|s| !s.is_empty())
                         .cloned()
                         .unwrap_or_else(|| normalize(&name(d, ids, 0, false)))
                 };

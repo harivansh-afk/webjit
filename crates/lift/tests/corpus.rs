@@ -254,11 +254,14 @@ fn corpus_report() {
         ));
     }
     report.push_str(include_str!("corpus-notes.md"));
-    fs::write(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/CORPUS.md"),
-        report,
-    )
-    .unwrap();
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/CORPUS.md");
+    if let Ok(old) = fs::read_to_string(&path) {
+        if let Some((_, apc)) = old.split_once("\n## Annotated page content source") {
+            report.push_str("\n## Annotated page content source");
+            report.push_str(apc);
+        }
+    }
+    fs::write(path, report).unwrap();
 }
 
 /// Live, model-free APC/AX comparison. Includes the previously oversized Linux URL.
