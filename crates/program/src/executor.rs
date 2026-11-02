@@ -1,4 +1,4 @@
-use bdu_core::{normalize, resolve, Program, Stmt, Surface, SurfaceError, Tabs, Tree};
+use bdu_core::{normalize, resolve, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree};
 use futures_util::future::join_all;
 use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
@@ -105,6 +105,8 @@ pub struct Executor {
     parallel_segments: u32,
     expect_wait: std::time::Duration,
     progress: Option<Progress>,
+    /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
+    canon: std::collections::HashMap<bdu_core::Ref, Target>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
@@ -118,6 +120,7 @@ impl Executor {
             observations: 0,
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
+            canon: Default::default(),
             progress: None,
         }
     }
@@ -139,6 +142,66 @@ impl Executor {
         self.expect_wait = wait;
         self
     }
+    /// The program with every ref target that resolved during execution rewritten as a
+    /// role-and-name target. Refs are per-document; this form replays on a fresh load.
+    pub fn canonical_program(&self, program: &Program) -> Program {
+        let fix = |t: &Target| -> Target {
+            match t.r#ref.and_then(|r| self.canon.get(&r)) {
+                Some(c) => c.clone(),
+                None => t.clone(),
+            }
+        };
+        Program {
+            steps: program
+                .steps
+                .iter()
+                .map(|s| match s {
+                    Stmt::Click { target } => Stmt::Click {
+                        target: fix(target),
+                    },
+                    Stmt::Fill {
+                        target,
+                        text,
+                        submit,
+                    } => Stmt::Fill {
+                        target: fix(target),
+                        text: text.clone(),
+                        submit: *submit,
+                    },
+                    Stmt::Select { target, value } => Stmt::Select {
+                        target: fix(target),
+                        value: value.clone(),
+                    },
+                    Stmt::Expect {
+                        url,
+                        text,
+                        target,
+                        absent,
+                    } => Stmt::Expect {
+                        url: url.clone(),
+                        text: text.clone(),
+                        target: target.as_ref().map(&fix),
+                        absent: *absent,
+                    },
+                    Stmt::Read {
+                        var,
+                        target,
+                        pattern,
+                        all,
+                        lines,
+                    } => Stmt::Read {
+                        var: var.clone(),
+                        target: target.as_ref().map(&fix),
+                        pattern: pattern.clone(),
+                        all: *all,
+                        lines: *lines,
+                    },
+                    other => other.clone(),
+                })
+                .collect(),
+        }
+    }
+
     /// Configure parallel reads. A zero limit is clamped to one to avoid deadlock.
     pub fn with_tabs(mut self, tabs: Arc<dyn Tabs>, max_parallel: usize) -> Self {
         self.tabs = Some(tabs);
@@ -189,6 +252,19 @@ impl Executor {
                 _ => Ok(None),
             })
             .collect::<Result<Vec<_>, _>>()?;
+        for (stmt, r) in batch.iter().zip(refs.iter()) {
+            if let (
+                Some(r),
+                Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. },
+            ) = (r, stmt)
+            {
+                if target.r#ref.is_some() {
+                    if let Some(c) = bdu_core::canonical(tree, *r) {
+                        self.canon.insert(*r, c);
+                    }
+                }
+            }
+        }
         self.tree = None;
         let s = self.surface.clone();
         self.env(async {
@@ -298,7 +374,8 @@ impl Executor {
                 .dot_matches_new_line(true)
                 .build()
                 .map_err(|e| format!("RegexError: {e}"))?;
-            let text = tree.root.text();
+            // Prose has one block per line, so `^`/`$` and `[^\n]` behave as the model expects.
+            let text = tree.root.prose();
             let m = re.captures(&text).ok_or_else(|| {
                 format!(
                     "LookupError: pattern {} not found in page text",

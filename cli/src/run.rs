@@ -308,7 +308,10 @@ pub async fn run(
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if r.success && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
-            match reg.store(goal, &r.programs[0]) {
+            let stored = parse(&r.programs[0])
+                .map(|p| bdu_program::unparse(&exec.canonical_program(&p)))
+                .unwrap_or_else(|_| r.programs[0].clone());
+            match reg.store(goal, &stored) {
                 Ok(path) => r.registry_path = Some(path.display().to_string()),
                 Err(e) => {
                     if verbose {

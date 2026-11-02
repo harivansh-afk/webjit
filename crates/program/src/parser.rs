@@ -202,3 +202,104 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
     }
     Ok(Program { steps })
 }
+
+fn fmt_target(t: &Target) -> String {
+    if let Some(r) = t.r#ref {
+        return format!("e{r}");
+    }
+    let mut s = if t.role.is_empty() {
+        String::new()
+    } else {
+        t.role.clone()
+    };
+    if !t.name.is_empty() || t.role.is_empty() {
+        if !s.is_empty() {
+            s.push(' ');
+        }
+        s.push_str(&bdu_core::quote(&t.name));
+    }
+    if t.index > 0 {
+        s.push_str(&format!(" @{}", t.index));
+    }
+    s
+}
+
+/// Inverse of [`parse`]: the terse text of a program.
+pub fn unparse(p: &Program) -> String {
+    let mut out = Vec::new();
+    for s in &p.steps {
+        out.push(match s {
+            Stmt::Navigate { url } => format!("navigate {url}"),
+            Stmt::Click { target } => format!("click {}", fmt_target(target)),
+            Stmt::Fill {
+                target,
+                text,
+                submit,
+            } => format!(
+                "fill {} = {}{}",
+                fmt_target(target),
+                bdu_core::quote(text),
+                if *submit { " submit" } else { "" }
+            ),
+            Stmt::Select { target, value } => {
+                format!("select {} = {}", fmt_target(target), bdu_core::quote(value))
+            }
+            Stmt::Key { keys } => format!("key {keys}"),
+            Stmt::Scroll { dy } => format!("scroll {dy}"),
+            Stmt::Expect {
+                url,
+                text,
+                target,
+                absent,
+            } => {
+                let bang = if *absent { "!" } else { "" };
+                if let Some(u) = url {
+                    format!("expect {bang}url {u}")
+                } else if let Some(t) = text {
+                    format!("expect {bang}text {}", bdu_core::quote(t))
+                } else if let Some(t) = target {
+                    format!("expect {bang}{}", fmt_target(t))
+                } else {
+                    "expect text \"\"".to_string()
+                }
+            }
+            Stmt::Read {
+                var,
+                target,
+                pattern,
+                all,
+                lines,
+            } => {
+                let mode = if *all {
+                    "all "
+                } else if *lines {
+                    "lines "
+                } else {
+                    ""
+                };
+                if let Some(p) = pattern {
+                    format!("read {var} = /{p}/")
+                } else {
+                    format!(
+                        "read {mode}{var} = {}",
+                        fmt_target(target.as_ref().unwrap_or(&Target::default()))
+                    )
+                }
+            }
+            Stmt::Return { answer } => format!("return {answer}"),
+        });
+    }
+    out.join("\n")
+}
+
+#[cfg(test)]
+mod unparse_tests {
+    use super::*;
+    #[test]
+    fn roundtrip() {
+        let src = "navigate https://x/\nfill textbox \"User name\" = \"tom \\\"q\\\"\" submit\nclick link \"Logout\" @1\nexpect url **/secure*\nexpect !text \"Error\"\nread lines a = main\nread b = /Total: (\\d+)/\nread all c = link \"issue\"\nreturn {a} {b}\n{c}";
+        let p = parse(src).unwrap();
+        let again = parse(&unparse(&p)).unwrap();
+        assert_eq!(p, again);
+    }
+}

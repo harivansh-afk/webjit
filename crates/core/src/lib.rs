@@ -644,3 +644,22 @@ mod prose_tests {
         );
     }
 }
+
+/// The role-and-name target that would resolve to this ref on a fresh tree, so a program
+/// written with refs can be stored and replayed on a new document.
+pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
+    let node = tree.index().get(&r).copied()?;
+    let want = normalize(&node.name);
+    let same: Vec<&Node> = tree
+        .root
+        .walk()
+        .filter(|n| n.role == node.role && normalize(&n.name) == want)
+        .collect();
+    let index = same.iter().position(|n| n.r#ref == r).unwrap_or(0);
+    Some(Target {
+        role: node.role.clone(),
+        name: node.name.clone(),
+        index,
+        r#ref: None,
+    })
+}
