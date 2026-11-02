@@ -1,0 +1,310 @@
+//! Typed state, typed actions, and the `Surface` contract every browser backend implements.
+//!
+//! The model never sees pixels. It sees a compact text rendering of a [`Tree`], one node per
+//! line, and emits a program over it. A [`Ref`] is Chrome's backend DOM node id, so it is
+//! stable for the life of the node and valid across CLI invocations without a daemon.
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+pub type Ref = u64;
+
+/// One accessible node. `href` is set for links; `states` holds flags such as `focused`,
+/// `disabled`, `checked`, `expanded`, `offscreen`.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct Node {
+    pub r#ref: Ref,
+    pub role: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub states: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub children: Vec<Node>,
+}
+
+impl Node {
+    /// `e12 button "Submit" [disabled]`
+    pub fn line(&self) -> String {
+        let mut out = format!("e{} {}", self.r#ref, self.role);
+        if !self.name.is_empty() {
+            out.push_str(&format!(" {:?}", self.name));
+        }
+        if let Some(v) = &self.value {
+            out.push_str(&format!(" = {:?}", v));
+        }
+        if let Some(h) = &self.href {
+            out.push_str(&format!(" -> {h}"));
+        }
+        if !self.states.is_empty() {
+            out.push_str(&format!(" [{}]", self.states.join(", ")));
+        }
+        out
+    }
+
+    pub fn walk(&self) -> Walk<'_> {
+        Walk { stack: vec![self] }
+    }
+
+    /// Names and values of the subtree, space separated: what a reader would see.
+    pub fn text(&self) -> String {
+        let mut parts = Vec::new();
+        for n in self.walk() {
+            if !n.name.is_empty() {
+                parts.push(n.name.clone());
+            }
+            if let Some(v) = &n.value {
+                parts.push(v.clone());
+            }
+        }
+        parts.join(" ")
+    }
+
+    /// Subtree as `role "name" = value -> href` lines, without refs. Links keep their URLs
+    /// so ids that only appear in URLs stay visible to the model.
+    pub fn lines(&self) -> String {
+        let mut out = Vec::new();
+        for n in self.walk() {
+            if n.name.is_empty() && n.value.is_none() && n.href.is_none() {
+                continue;
+            }
+            let mut line = n.role.clone();
+            if !n.name.is_empty() {
+                line.push_str(&format!(" {:?}", n.name));
+            }
+            if let Some(v) = &n.value {
+                line.push_str(&format!(" = {:?}", v));
+            }
+            if let Some(h) = &n.href {
+                line.push_str(&format!(" -> {h}"));
+            }
+            out.push(line);
+        }
+        out.join("\n")
+    }
+
+    pub fn has_state(&self, s: &str) -> bool {
+        self.states.iter().any(|x| x == s)
+    }
+}
+
+pub struct Walk<'a> {
+    stack: Vec<&'a Node>,
+}
+
+impl<'a> Iterator for Walk<'a> {
+    type Item = &'a Node;
+    fn next(&mut self) -> Option<&'a Node> {
+        let n = self.stack.pop()?;
+        for c in n.children.iter().rev() {
+            self.stack.push(c);
+        }
+        Some(n)
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct Tree {
+    pub url: String,
+    pub title: String,
+    pub root: Node,
+}
+
+impl Tree {
+    pub fn index(&self) -> HashMap<Ref, &Node> {
+        self.root.walk().map(|n| (n.r#ref, n)).collect()
+    }
+
+    pub fn render(&self) -> String {
+        let mut out = vec![format!("url {}", self.url), format!("title {:?}", self.title)];
+        fn rec(n: &Node, depth: usize, out: &mut Vec<String>) {
+            out.push(format!("{}{}", "  ".repeat(depth), n.line()));
+            for c in &n.children {
+                rec(c, depth + 1, out);
+            }
+        }
+        rec(&self.root, 0, &mut out);
+        out.join("\n")
+    }
+}
+
+/// An element the model names, resolved on fresh state: role plus accessible name.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct Target {
+    pub role: String,
+    pub name: String,
+    pub index: usize,
+    pub r#ref: Option<Ref>,
+}
+
+/// One statement of a program. Parsed from the terse line syntax by `bdu-program`.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(tag = "op", rename_all = "lowercase")]
+pub enum Stmt {
+    Navigate { url: String },
+    Click { target: Target },
+    Fill { target: Target, text: String, submit: bool },
+    Select { target: Target, value: String },
+    Key { keys: String },
+    Scroll { dy: i64 },
+    /// Guard: fails the program when the condition does not hold after settle.
+    Expect { url: Option<String>, text: Option<String>, target: Option<Target>, absent: bool },
+    /// Store page content in a variable for the answer.
+    Read { var: String, target: Option<Target>, pattern: Option<String>, all: bool },
+    /// Ends the program; `{var}` placeholders are substituted.
+    Return { answer: String },
+}
+
+impl Stmt {
+    pub fn op(&self) -> &'static str {
+        match self {
+            Stmt::Navigate { .. } => "navigate",
+            Stmt::Click { .. } => "click",
+            Stmt::Fill { .. } => "fill",
+            Stmt::Select { .. } => "select",
+            Stmt::Key { .. } => "key",
+            Stmt::Scroll { .. } => "scroll",
+            Stmt::Expect { .. } => "expect",
+            Stmt::Read { .. } => "read",
+            Stmt::Return { .. } => "return",
+        }
+    }
+    pub fn is_action(&self) -> bool {
+        matches!(
+            self,
+            Stmt::Click { .. } | Stmt::Fill { .. } | Stmt::Select { .. } | Stmt::Key { .. } | Stmt::Scroll { .. }
+        )
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct Program {
+    pub steps: Vec<Stmt>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum SurfaceError {
+    #[error("no element matches {0}")]
+    Lookup(String),
+    #[error("action failed: {0}")]
+    Action(String),
+    #[error("{0}")]
+    Other(#[from] anyhow::Error),
+}
+
+/// A page the executor can observe and act on. One tab = one surface.
+///
+/// Actions do not settle themselves; the executor calls `settle` once per batch so a run of
+/// fills and a trailing click pay one quiescence wait.
+#[async_trait::async_trait]
+pub trait Surface: Send + Sync {
+    /// Fresh full typed tree of the page.
+    async fn tree(&self) -> Result<Tree, SurfaceError>;
+    /// Compact rendering of the page within a token budget: what the model reads.
+    async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
+    async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
+    async fn click(&self, r: Ref) -> Result<(), SurfaceError>;
+    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<(), SurfaceError>;
+    async fn select(&self, r: Ref, value: &str) -> Result<(), SurfaceError>;
+    async fn key(&self, keys: &str) -> Result<(), SurfaceError>;
+    async fn scroll(&self, dy: i64) -> Result<(), SurfaceError>;
+    /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
+    async fn settle(&self) -> Result<bool, SurfaceError>;
+    async fn url(&self) -> Result<String, SurfaceError>;
+}
+
+/// Opens extra tabs for parallel segments.
+#[async_trait::async_trait]
+pub trait Tabs: Send + Sync {
+    async fn open(&self) -> Result<std::sync::Arc<dyn Surface>, SurfaceError>;
+}
+
+/// Case-folded, whitespace-collapsed text for name matching.
+pub fn normalize(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
+/// Resolve a target on a tree: exact name, then substring, then role only; `index` picks
+/// among matches. A ref that is no longer in the tree is an error, never the root.
+pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError> {
+    if let Some(r) = t.r#ref {
+        return tree
+            .index()
+            .get(&r)
+            .copied()
+            .ok_or_else(|| SurfaceError::Lookup(format!("ref e{r} is no longer on the page")));
+    }
+    let role = t.role.trim().to_lowercase();
+    let want = normalize(&t.name);
+    let nodes: Vec<&Node> = tree.root.walk().collect();
+    let role_ok = |n: &Node| role.is_empty() || n.role.to_lowercase() == role;
+    let tiers: [Vec<&Node>; 4] = [
+        nodes.iter().copied().filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name) == want).collect(),
+        nodes.iter().copied().filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name).contains(&want)).collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| {
+                let nn = normalize(&n.name);
+                role_ok(n) && !want.is_empty() && !nn.is_empty() && want.contains(&nn)
+            })
+            .collect(),
+        nodes.iter().copied().filter(|n| role_ok(n) && want.is_empty() && !role.is_empty()).collect(),
+    ];
+    for matches in tiers.iter() {
+        if !matches.is_empty() {
+            return matches.get(t.index).copied().ok_or_else(|| {
+                SurfaceError::Lookup(format!("only {} matches for {} {:?}", matches.len(), t.role, t.name))
+            });
+        }
+    }
+    Err(SurfaceError::Lookup(format!(
+        "{} {:?}",
+        if t.role.is_empty() { "any" } else { &t.role },
+        t.name
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tree() -> Tree {
+        Tree {
+            url: "https://x/".into(),
+            title: "T".into(),
+            root: Node {
+                r#ref: 1,
+                role: "document".into(),
+                children: vec![
+                    Node { r#ref: 2, role: "button".into(), name: "Log In".into(), ..Default::default() },
+                    Node { r#ref: 3, role: "link".into(), name: "Logout now".into(), href: Some("/out".into()), ..Default::default() },
+                    Node { r#ref: 4, role: "link".into(), name: "Logout now".into(), ..Default::default() },
+                ],
+                ..Default::default()
+            },
+        }
+    }
+
+    #[test]
+    fn resolves_by_tiers() {
+        let t = tree();
+        assert_eq!(resolve(&t, &Target { role: "button".into(), name: "log in".into(), ..Default::default() }).unwrap().r#ref, 2);
+        assert_eq!(resolve(&t, &Target { role: "link".into(), name: "logout".into(), index: 1, ..Default::default() }).unwrap().r#ref, 4);
+        assert_eq!(resolve(&t, &Target { role: "link".into(), ..Default::default() }).unwrap().r#ref, 3);
+        assert!(resolve(&t, &Target { r#ref: Some(99), ..Default::default() }).is_err());
+        assert!(resolve(&t, &Target { role: "table".into(), ..Default::default() }).is_err());
+    }
+
+    #[test]
+    fn lines_keep_hrefs() {
+        let t = tree();
+        assert!(t.root.lines().contains("link \"Logout now\" -> /out"));
+        assert_eq!(t.root.children[0].line(), "e2 button \"Log In\"");
+    }
+}
