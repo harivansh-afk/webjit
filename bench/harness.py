@@ -556,6 +556,8 @@ def write_omw(row):
         "arm": row["arm"],
         "repeat": row["repeat"],
         "skipped": row.get("skipped", False),
+        "blocked": row.get("blocked", False),
+        "blocked_text": row.get("blocked_text"),
     }
     folder = ROOT / "bench/results/omw" / task["id"]
     folder.mkdir(parents=True, exist_ok=True)

@@ -115,7 +115,7 @@ impl Mcp {
         let session = p.session.as_deref().unwrap_or(&self.default_session);
         result(
             self.ops
-                .run(session, &p.goal, p.max_calls.unwrap_or(4))
+                .run(session, &p.goal, p.max_calls.unwrap_or(12))
                 .await,
         )
     }
