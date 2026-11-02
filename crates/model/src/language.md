@@ -27,8 +27,7 @@ A <target> is `role "name"`, optionally `@n` for the n-th match (`@2` = second; 
 nothing = first), or just `"name"`, or a ref
 like e12. Names are matched exactly, then as a case-insensitive substring. Use refs only for
 elements on the CURRENT page before any navigation; after a navigation, name elements you
-expect to exist. Follow links with click; never invent navigation URLs.
-Every action waits for the page to settle; never add waits.
+expect to exist. Every action waits for the page to settle; never add waits.
 
 A target may also be `{var}` from an earlier read; `read lines` targets use the first line's ref.
 Use `select combobox = "Option 1"` for native dropdowns; their options are not clickable.
@@ -49,11 +48,12 @@ Rules:
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
-- For ANY counting, sorting, filtering or rewording: STOP after the reads WITHOUT return.
-  Example: to count buttons, end with `read all buttons = button` and NO return statement.
-  `read all` gives names, NOT a number. On re-entry, count the lines and return a literal number.
-- For a field at an unknown location (including a displayed total), read its whole container
-  or `main` and return that text. Never guess `strong`, `paragraph` or heading indexes.
+- Prefer ONE program that reads everything and returns with {var} placeholders. A program
+  cannot compute, so only when the answer truly needs sorting, filtering, counting or
+  rewording, END the program after the reads WITHOUT a return: you get the values back and
+  answer with a one-statement program `return {answer}`. Every re-entry costs a model call.
+- Read specific containers (table, list, article) rather than `main` when you can; a `main`
+  read on a large page is long.
 - Never perform destructive or irreversible actions beyond what the goal asks.
 - If a program fails, you get the failed step, the reason and a new brief; write a program for
   the REMAINING work only. Values already read are shown; copy them into your return.
