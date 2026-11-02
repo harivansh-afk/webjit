@@ -90,3 +90,25 @@ pub(crate) fn document(snapshot: &Value) -> Value {
         .unwrap_or_default();
     json!({"root": if documents.is_empty() { Value::Null } else { doc(documents,0,strings,0) }})
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn resolves_negative_string_indices_and_css_text_alternatives() {
+        let raw = json!({"strings":["#document","A","#text","::after","See ","↗","inline","visible","\"↗\" / \"(external)\""],"documents":[{
+            "nodes":{"backendNodeId":[1,2,3,4],"nodeType":[9,1,3,1],"nodeName":[0,1,2,3],"nodeValue":[-1,-1,4,-1],"attributes":[[],[],[],[]],"parentIndex":[-1,0,1,1]},
+            "layout":{"nodeIndex":[1,2,3],"styles":[[6,7,-1],[6,7,-1],[6,7,8]],"text":[-1,4,5]}
+        }]});
+        let dom = document(&raw);
+        assert_eq!(dom["root"]["nodeValue"], "");
+        let mut node = bdu_core::Node {
+            r#ref: 2,
+            role: "link".into(),
+            ..Default::default()
+        };
+        crate::apc_dom::enrich(&mut node, &dom);
+        assert_eq!(node.name, "See (external)");
+        assert!(node.children.is_empty(), "metadata must not add Tree nodes");
+    }
+}

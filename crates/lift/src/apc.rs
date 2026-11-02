@@ -41,7 +41,7 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
     )?;
     let content = decode(&raw)?;
     let mut tree = tree_from_content(&content)?;
-    crate::apc_dom::enrich(&mut tree.root, &crate::apc_layout::document(&dom), None);
+    crate::apc_dom::enrich(&mut tree.root, &crate::apc_layout::document(&dom));
     Ok(tree)
 }
 
