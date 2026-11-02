@@ -1,0 +1,25 @@
+[package]
+name = "bdu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "bdu"
+path = "src/main.rs"
+
+[dependencies]
+bdu-core = { path = "../crates/core" }
+bdu-cdp = { path = "../crates/cdp" }
+bdu-lift = { path = "../crates/lift" }
+bdu-settle = { path = "../crates/settle" }
+bdu-program = { path = "../crates/program" }
+bdu-model = { path = "../crates/model" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+directories.workspace = true
