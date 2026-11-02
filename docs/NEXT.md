@@ -118,6 +118,10 @@ automatic rather than optional.
 
 ## 5. Python instead of a DSL
 
+Implemented as an opt-in second frontend (`BDU_LANG=py`, `bdu program --lang py`),
+using Monty's persistent REPL and suspend/resume API. See [implementation and
+comparison evidence](PYTHON.md). The design rationale below remains historical.
+
 Evidence for code as the action format: the CodeAct paper and smolagents report about 30%
 fewer steps and higher success when the model writes code rather than JSON tool calls,
 because one block can loop, branch and keep intermediates (docs/evidence/benchmarks-landscape.md).

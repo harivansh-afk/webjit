@@ -157,9 +157,9 @@ impl Ops {
         Ok(serde_json::to_value(&r)?)
     }
 
-    pub async fn program(&self, name: &str, src: &str) -> Result<Value> {
+    pub async fn program_language(&self, name: &str, src: &str, language: &str) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        let r = run::execute(b, s, src).await?;
+        let r = run::execute(b, s, src, language).await?;
         Ok(serde_json::to_value(&r)?)
     }
 
