@@ -294,31 +294,33 @@ def run_ab(task, arm, model, metrics, browser):
             metrics["trace"].append({"response": blocks})
             messages.append({"role": "assistant", "content": blocks})
             uses = [block for block in reply.content if block.type == "tool_use"]
-            if len(uses) != 1 or uses[0].name not in {t["name"] for t in allowed}:
-                raise ValueError("expected exactly one permitted tool call")
-            use = uses[0]
-            if use.name == "done":
-                if not isinstance(use.input.get("answer"), str):
-                    raise ValueError("done requires an answer string")
-                metrics["answer"] = use.input["answer"]
-                metrics["completed"] = True
-                return
-            lines = use.input.get("lines") if batch else [use.input.get("command")]
-            stdout, error = browser.script(lines)
-            metrics["trace"].append({"stdout": stdout, "is_error": error})
-            messages.append(
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "tool_result",
-                            "tool_use_id": use.id,
-                            "content": stdout,
-                            "is_error": error,
-                        }
-                    ],
-                }
-            )
+            permitted = {t["name"] for t in allowed}
+            if not uses or any(u.name not in permitted for u in uses):
+                raise ValueError("expected at least one permitted tool call")
+            # A model may issue several tool calls in one turn (parallel tool use). A real
+            # agent runs them in order; so does the harness, with one result per call.
+            results = []
+            error = False
+            for use in uses:
+                if use.name == "done":
+                    if not isinstance(use.input.get("answer"), str):
+                        raise ValueError("done requires an answer string")
+                    metrics["answer"] = use.input["answer"]
+                    metrics["completed"] = True
+                    return
+                lines = use.input.get("lines") if batch else [use.input.get("command")]
+                stdout, err = browser.script(lines)
+                error = error or err
+                metrics["trace"].append({"stdout": stdout, "is_error": err})
+                results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": use.id,
+                        "content": stdout,
+                        "is_error": err,
+                    }
+                )
+            messages.append({"role": "user", "content": results})
             if batch:
                 allowed = (
                     [SCRIPT, DONE] if error and metrics["model_calls"] == 1 else [DONE]

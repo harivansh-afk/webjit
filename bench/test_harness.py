@@ -153,11 +153,18 @@ class HarnessTests(unittest.TestCase):
                 [("url", False)],
             )
 
-    def test_step_rejects_multiple_commands_in_one_response(self):
+    def test_step_runs_multiple_commands_in_one_response_in_order(self):
         response = reply("shell", {"command": "get url"})
         response.content.append(Block("shell", {"command": "snapshot -i"}))
-        with self.assertRaises(ValueError):
-            self.drive("ab-step", [response], [])
+        metrics, _, script = self.drive(
+            "ab-step",
+            [response, reply("done", {"answer": "both ran"})],
+            [("url", False), ("tree", False)],
+        )
+        self.assertEqual(
+            [c.args for c in script.call_args_list], [(["get url"],), (["snapshot -i"],)]
+        )
+        self.assertTrue(metrics["completed"])
 
     def test_step_and_failure_inclusive_medians(self):
         metrics, _, script = self.drive(
