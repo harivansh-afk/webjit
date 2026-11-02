@@ -4,6 +4,8 @@
 //! already computes. Refs are backend DOM node ids. Incremental lifting from change events and
 //! the annotated-page-content extractor are later milestones; this is the correct baseline.
 
+pub mod apc;
+
 use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, Result};
@@ -83,6 +85,15 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
 
 /// Full typed tree of the page's main frame.
 pub async fn snapshot(page: &Page) -> Result<Tree> {
+    match std::env::var("BDU_LIFT").as_deref().unwrap_or("ax") {
+        "ax" => ax_snapshot(page).await,
+        "apc" => apc::snapshot(page).await,
+        other => anyhow::bail!("unknown BDU_LIFT {other:?}; expected ax or apc"),
+    }
+}
+
+/// Explicit AX source, independent of BDU_LIFT.
+pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
     page.cmd("Accessibility.enable", json!({})).await.ok();
     let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
     let meta = page
