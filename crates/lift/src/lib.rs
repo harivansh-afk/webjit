@@ -11,7 +11,12 @@ use bdu_cdp::Page;
 use bdu_core::{Node, Tree};
 use serde_json::{json, Value};
 
-const DROP_ROLES: &[&str] = &["InlineTextBox", "LineBreak", "none", "presentation", "LabelText"];
+/// Roles with no meaning for a reader: dropped, children spliced into the parent.
+/// Chrome's layout-table roles are presentational tables used for page layout (Hacker News).
+const DROP_ROLES: &[&str] = &[
+    "InlineTextBox", "LineBreak", "none", "presentation", "LabelText",
+    "LayoutTable", "LayoutTableRow", "LayoutTableCell",
+];
 const SPLICE_UNNAMED: &[&str] = &["generic", "group", "Section", "Pre", "Div", "Span"];
 pub const INTERACTIVE: &[&str] = &[
     "button", "link", "textbox", "searchbox", "combobox", "checkbox", "radio", "switch",
