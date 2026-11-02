@@ -140,6 +140,17 @@ def deadline_expired(signum, frame):
     raise TimeoutError("task exceeded wall-clock limit")
 
 
+def page_count(cdp="http://127.0.0.1:19222"):
+    """Open page targets in the attached Chrome, or None when CDP is unreachable."""
+    from urllib.request import urlopen
+
+    try:
+        with urlopen(cdp + "/json", timeout=2) as response:
+            return sum(t.get("type") == "page" for t in json.load(response))
+    except Exception:  # noqa: BLE001 - evidence only, never fails a run
+        return None
+
+
 def command_args(line):
     """Parse the documented shell-script subset without invoking a host shell."""
     args = shlex.split(line)
@@ -447,12 +458,15 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         (cwd / "agent-browser.config.json").write_text("{}\n")
         browser = AgentBrowser(task["id"], cwd, metrics) if arm != "bdu" else None
         browser_created = False
+        metrics["pages_before"] = page_count()
         start = time.perf_counter()
         previous_handler = signal.signal(signal.SIGALRM, deadline_expired)
         signal.setitimer(signal.ITIMER_REAL, timeout_s)
         try:
             if browser:
-                rc, _ = browser.invoke(["tab", "new", "about:blank"])
+                # First contact creates the session's own pinned tab; `tab new` would add a
+                # second one that `tab close` leaves behind.
+                rc, _ = browser.invoke(["open", "about:blank"])
                 if rc:
                     raise RuntimeError("could not create isolated agent-browser tab")
                 browser_created = True
@@ -504,6 +518,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
+            metrics["pages_after"] = page_count()
     folded = metrics["answer"].casefold()
     metrics["missing_expect"] = [
         s for s in task.get("expect", []) if s.casefold() not in folded

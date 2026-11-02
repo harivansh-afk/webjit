@@ -128,6 +128,7 @@ class HarnessTests(unittest.TestCase):
             )
 
         with (
+            patch("harness.page_count", return_value=None),
             patch("harness.run_bdu", side_effect=complete),
             patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0)),
         ):
@@ -143,10 +144,13 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(row["action_history"], ["read title"])
 
     def test_failed_tab_creation_never_closes_an_existing_tab(self):
-        with patch(
-            "harness.subprocess.run",
-            return_value=SimpleNamespace(returncode=1, stdout="", stderr=""),
-        ) as run:
+        with (
+            patch("harness.page_count", return_value=None),
+            patch(
+                "harness.subprocess.run",
+                return_value=SimpleNamespace(returncode=1, stdout="", stderr=""),
+            ) as run,
+        ):
             row = run_one(
                 {"id": "read", "goal": "Read a title"},
                 "ab-batch",
@@ -156,7 +160,7 @@ class HarnessTests(unittest.TestCase):
             )
         self.assertIn("could not create isolated", row["error"])
         self.assertEqual(run.call_count, 1)
-        self.assertEqual(run.call_args.args[0][-3:], ["tab", "new", "about:blank"])
+        self.assertEqual(run.call_args.args[0][-2:], ["open", "about:blank"])
 
     def test_resume_recovers_only_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
