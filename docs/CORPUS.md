@@ -164,40 +164,40 @@ Set overlap is Jaccard: intersection / union of exact `(role, name)` pairs for b
 
 | Page | AX ms | APC ms | Interactive overlap % | APC iframe nodes | AX only | APC only |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hn-front | 104.2 | 55.2 | 100.0 | 0 | 0 | 0 |
-| hn-comments | 174.9 | 133.3 | 95.2 | 0 | 0 | 4 |
-| wiki-linux | 972.3 | 538.5 | 98.9 | 0 | 7 | 11 |
-| wiki-short | 205.7 | 140.8 | 99.1 | 0 | 2 | 2 |
-| mdn-flatmap | 215.4 | 124.7 | 57.8 | 0 | 39 | 53 |
-| docsrs-serde | 47.8 | 33.2 | 93.4 | 0 | 2 | 2 |
-| pypi-httpx | 100.4 | 97.5 | 73.8 | 0 | 14 | 14 |
-| github-repo | 113.6 | 141.6 | 87.1 | 0 | 14 | 14 |
-| github-issues | 176.7 | 129.4 | 94.3 | 0 | 5 | 6 |
-| github-issue | 122.4 | 138.6 | 89.3 | 0 | 5 | 6 |
-| duckduckgo | 109.7 | 69.8 | 74.6 | 0 | 18 | 13 |
-| internet-login | 19.9 | 13.9 | 100.0 | 0 | 0 | 0 |
-| internet-dropdown | 8.1 | 6.5 | 100.0 | 0 | 0 | 0 |
-| internet-checkboxes | 6.5 | 5.9 | 100.0 | 0 | 0 | 0 |
-| internet-tables | 22.1 | 14.4 | 100.0 | 0 | 0 | 0 |
-| internet-dynamic_loading-2 | 8.0 | 5.7 | 100.0 | 0 | 0 | 0 |
-| internet-inputs | 5.2 | 6.0 | 100.0 | 0 | 0 | 0 |
-| internet-iframe | 15.7 | 10.3 | 100.0 | 1 | 0 | 0 |
-| books-list | 62.2 | 35.6 | 100.0 | 0 | 0 | 0 |
-| books-product | 12.1 | 10.6 | 100.0 | 0 | 0 | 0 |
-| crates-search | 71.1 | 53.2 | 80.4 | 0 | 5 | 5 |
-| wiki-long | 555.3 | 247.2 | 98.5 | 0 | 5 | 6 |
-| bbc | 461.2 | 287.2 | 49.0 | 1 | 67 | 66 |
-| apnews | 2715.9 | 2202.7 | 98.2 | 6 | 1 | 4 |
-| usa-gov | 46.1 | 36.8 | 45.9 | 0 | 20 | 20 |
-| example | 10.5 | 6.3 | 100.0 | 0 | 0 | 0 |
-| rust-book | 119.7 | 70.3 | 99.3 | 0 | 0 | 1 |
-| w3c-tables | 52.1 | 33.1 | 93.9 | 0 | 2 | 2 |
-| httpbin-forms | 16.7 | 9.9 | 90.0 | 0 | 1 | 0 |
-| internet-nested-frames | 5.1 | 5.2 | 100.0 | 0 | 0 | 0 |
-| internet-status | 12.1 | 8.1 | 100.0 | 0 | 0 | 0 |
-| quotes | 25.1 | 19.0 | 100.0 | 0 | 0 | 0 |
-| python-docs | 544.1 | 287.8 | 100.0 | 0 | 0 | 0 |
+| hn-front | 52.3 | 41.6 | 99.3 | 0 | 0 | 1 |
+| hn-comments | 169.1 | 137.1 | 94.0 | 0 | 0 | 5 |
+| wiki-linux | 620.7 | 700.8 | 99.2 | 0 | 4 | 10 |
+| wiki-short | 125.5 | 156.9 | 100.0 | 0 | 0 | 0 |
+| mdn-flatmap | 144.9 | 144.9 | 70.7 | 0 | 20 | 40 |
+| docsrs-serde | 21.8 | 16.3 | 93.4 | 0 | 2 | 2 |
+| pypi-httpx | 74.7 | 121.4 | 70.6 | 0 | 16 | 16 |
+| github-repo | 67.9 | 144.9 | 100.0 | 0 | 0 | 0 |
+| github-issues | 202.3 | 166.2 | 99.5 | 0 | 0 | 1 |
+| github-issue | 116.6 | 195.3 | 99.0 | 0 | 0 | 1 |
+| duckduckgo | 72.3 | 246.5 | 99.1 | 0 | 0 | 1 |
+| internet-login | 41.3 | 7.0 | 100.0 | 0 | 0 | 0 |
+| internet-dropdown | 4.2 | 3.3 | 100.0 | 0 | 0 | 0 |
+| internet-checkboxes | 92.0 | 98.0 | 100.0 | 0 | 0 | 0 |
+| internet-tables | 37.2 | 12.8 | 100.0 | 0 | 0 | 0 |
+| internet-dynamic_loading-2 | 6.0 | 5.9 | 100.0 | 0 | 0 | 0 |
+| internet-inputs | 4.0 | 2.3 | 100.0 | 0 | 0 | 0 |
+| internet-iframe | 5.9 | 6.7 | 100.0 | 1 | 0 | 0 |
+| books-list | 41.4 | 42.0 | 100.0 | 0 | 0 | 0 |
+| books-product | 11.9 | 19.7 | 100.0 | 0 | 0 | 0 |
+| crates-search | 66.2 | 32.2 | 100.0 | 0 | 0 | 0 |
+| wiki-long | 407.9 | 326.0 | 99.6 | 0 | 0 | 3 |
+| bbc | 92.4 | 107.5 | 95.5 | 1 | 6 | 3 |
+| apnews | 464.0 | 599.7 | 98.6 | 5 | 1 | 3 |
+| usa-gov | 33.7 | 57.8 | 100.0 | 0 | 0 | 0 |
+| example | 35.3 | 8.7 | 100.0 | 0 | 0 | 0 |
+| rust-book | 86.0 | 154.3 | 99.3 | 0 | 0 | 1 |
+| w3c-tables | 49.2 | 73.1 | 96.9 | 0 | 1 | 1 |
+| httpbin-forms | 5.1 | 3.0 | 90.0 | 0 | 1 | 0 |
+| internet-nested-frames | 2.0 | 2.4 | 100.0 | 0 | 0 | 0 |
+| internet-status | 3.7 | 2.6 | 100.0 | 0 | 0 | 0 |
+| quotes | 11.7 | 12.8 | 100.0 | 0 | 0 | 0 |
+| python-docs | 308.3 | 802.6 | 100.0 | 0 | 0 | 0 |
 
-21/33 pages reach 95%; median APC 36.8 ms. Order alternates AX-first/APC-first.
+28/33 pages reach 95%; median APC 57.8 ms. Order alternates AX-first/APC-first.
 
 Exact differing pairs: [APC differences](evidence/apc-diffs.md).
