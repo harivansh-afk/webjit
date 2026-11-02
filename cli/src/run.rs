@@ -142,7 +142,8 @@ pub async fn run(browser: Arc<Browser>, surface: Arc<ChromeSurface>, goal: &str,
         };
         let failed_op = program.steps.get(outcome.step).map(|s| s.op()).unwrap_or("end");
         let ask = if formatting {
-            "All reads are done. Answer now with a one-statement program: `return <answer>`."
+            "All reads are done. Answer now with a one-statement program: `return` followed by the \
+             final answer text written out in full for the user (no {var} placeholders)."
         } else {
             "Write a program for the remaining work."
         };
