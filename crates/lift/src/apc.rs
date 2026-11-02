@@ -32,7 +32,13 @@ pub fn decode(raw: &Value) -> Result<proto::AnnotatedPageContent> {
 }
 
 pub async fn snapshot(page: &Page) -> Result<Tree> {
-    tree_from_raw(&raw_snapshot(page).await?)
+    let (raw, dom) = tokio::try_join!(
+        raw_snapshot(page),
+        page.cmd("DOM.getDocument", json!({"depth": -1, "pierce": true}))
+    )?;
+    let mut tree = tree_from_raw(&raw)?;
+    crate::apc_dom::enrich(&mut tree.root, &dom);
+    Ok(tree)
 }
 
 pub fn tree_from_raw(raw: &Value) -> Result<Tree> {

@@ -1,0 +1,163 @@
+//! Attribute enrichment for information absent from APC (heading level and ARIA states).
+//! APC owns tree structure and refs. This never calls Accessibility or adds DOM-only nodes.
+use bdu_core::Node;
+use serde_json::Value;
+use std::collections::HashMap;
+
+type Attributes = HashMap<String, String>;
+fn attrs(node: &Value) -> Attributes {
+    node["attributes"]
+        .as_array()
+        .map(|a| {
+            a.chunks_exact(2)
+                .filter_map(|p| Some((p[0].as_str()?.into(), p[1].as_str()?.into())))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+fn collect<'a>(
+    n: &'a Value,
+    nodes: &mut HashMap<u64, &'a Value>,
+    ids: &mut HashMap<String, &'a Value>,
+) {
+    if let Some(id) = n["backendNodeId"].as_u64() {
+        nodes.insert(id, n);
+    }
+    if let Some(id) = attrs(n).get("id") {
+        ids.insert(id.clone(), n);
+    }
+    for key in ["children", "shadowRoots", "pseudoElements"] {
+        for c in n[key].as_array().into_iter().flatten() {
+            collect(c, nodes, ids);
+        }
+    }
+    if n["contentDocument"].is_object() {
+        collect(&n["contentDocument"], nodes, ids);
+    }
+}
+fn normalize(s: &str) -> String {
+    // Accessible names collapse HTML whitespace, but retain NBSP and other Unicode spaces.
+    s.split_ascii_whitespace().collect::<Vec<_>>().join(" ")
+}
+fn name(n: &Value, ids: &HashMap<String, &Value>, depth: usize, referenced: bool) -> String {
+    if depth > 32 {
+        return String::new();
+    }
+    let a = attrs(n);
+    if !referenced
+        && (a.get("aria-hidden").is_some_and(|s| s == "true") || a.contains_key("hidden"))
+    {
+        return String::new();
+    }
+    if let Some(labelled) = a.get("aria-labelledby") {
+        let names = labelled
+            .split_whitespace()
+            .filter_map(|id| ids.get(id))
+            .map(|v| name(v, ids, depth + 1, true))
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !names.is_empty() {
+            return names;
+        }
+    }
+    if let Some(label) = a.get("aria-label").filter(|s| !s.is_empty()) {
+        return label.clone();
+    }
+    let tag = n["nodeName"].as_str().unwrap_or("");
+    if tag == "IMG" {
+        return a.get("alt").cloned().unwrap_or_default();
+    }
+    if n["nodeType"] == 3 {
+        return n["nodeValue"].as_str().unwrap_or("").into();
+    }
+    if tag == "INPUT"
+        && a.get("type")
+            .is_some_and(|s| ["button", "submit", "reset"].contains(&s.as_str()))
+    {
+        return a.get("value").cloned().unwrap_or_else(|| {
+            if a.get("type").is_some_and(|s| s == "reset") {
+                "Reset"
+            } else {
+                "Submit"
+            }
+            .into()
+        });
+    }
+    let text = n["children"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|c| name(c, ids, depth + 1, false))
+        .collect::<String>();
+    if !normalize(&text).is_empty() {
+        text
+    } else {
+        a.get("title").cloned().unwrap_or_default()
+    }
+}
+
+pub(crate) fn enrich(root: &mut Node, dom: &Value) {
+    let mut nodes = HashMap::new();
+    let mut ids = HashMap::new();
+    collect(&dom["root"], &mut nodes, &mut ids);
+    fn visit(n: &mut Node, nodes: &HashMap<u64, &Value>, ids: &HashMap<String, &Value>) {
+        if let Some(d) = nodes.get(&n.r#ref) {
+            let a = attrs(d);
+            if let Some(role) = a
+                .get("role")
+                .filter(|s| !["none", "presentation"].contains(&s.as_str()))
+            {
+                n.role = role.split_whitespace().next().unwrap_or("generic").into();
+            }
+            if n.role == "heading" {
+                let level = a.get("aria-level").cloned().or_else(|| {
+                    d["nodeName"]
+                        .as_str()
+                        .and_then(|s| s.strip_prefix('H'))
+                        .filter(|s| ["1", "2", "3", "4", "5", "6"].contains(s))
+                        .map(str::to_owned)
+                });
+                if let Some(level) = level {
+                    n.states.push(format!("level={level}"));
+                }
+            }
+            for state in ["disabled", "checked", "expanded", "selected", "pressed"] {
+                if let Some(v) = a.get(&format!("aria-{state}")) {
+                    n.states
+                        .retain(|s| s != state && !s.starts_with(&format!("{state}=")));
+                    if v == "true" {
+                        n.states.push(state.into());
+                    } else if v != "false" {
+                        n.states.push(format!("{state}={v}"));
+                    }
+                }
+            }
+            if [
+                "button",
+                "link",
+                "textbox",
+                "searchbox",
+                "combobox",
+                "checkbox",
+                "radio",
+                "heading",
+                "image",
+            ]
+            .contains(&n.role.as_str())
+            {
+                let computed = normalize(&name(d, ids, 0, false));
+                // Text inputs/selects are named by labels, never their descendant options.
+                let control = ["textbox", "searchbox", "combobox", "checkbox", "radio"]
+                    .contains(&n.role.as_str());
+                let explicit = a.contains_key("aria-label") || a.contains_key("aria-labelledby");
+                if !computed.is_empty() && (!control || explicit) {
+                    n.name = computed;
+                }
+            }
+        }
+        for c in &mut n.children {
+            visit(c, nodes, ids);
+        }
+    }
+    visit(root, &nodes, &ids);
+}

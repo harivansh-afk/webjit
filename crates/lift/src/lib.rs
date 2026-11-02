@@ -5,6 +5,7 @@
 //! the annotated-page-content extractor are later milestones; this is the correct baseline.
 
 pub mod apc;
+mod apc_dom;
 
 use std::collections::{HashMap, HashSet};
 
