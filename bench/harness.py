@@ -397,11 +397,14 @@ def run_one(task, arm, repeat, model, binary):
                 run_bdu(task, model, metrics, binary)
         except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
             # Do not persist SDK errors, headers, request objects or credentials.
-            metrics["error"] = (
-                str(exc)
-                if isinstance(exc, (ValueError, subprocess.TimeoutExpired))
-                else f"{type(exc).__name__}: run failed"
-            )
+            detail = str(exc)
+            for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+                secret = os.environ.get(key)
+                if secret:
+                    detail = detail.replace(secret, "[redacted]")
+            metrics["error"] = f"{type(exc).__name__}: {detail}"
+            if getattr(exc, "status_code", None):
+                metrics["http_status"] = exc.status_code
         finally:
             metrics["wall_s"] = time.perf_counter() - start
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
