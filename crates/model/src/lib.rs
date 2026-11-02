@@ -187,6 +187,7 @@ impl Client {
 #[derive(Debug, PartialEq, Eq)]
 pub enum StreamEvent {
     Line(String),
+    Language(String),
     Text(String),
 }
 
@@ -195,6 +196,7 @@ struct ProgramLines {
     json: String,
     emitted: usize,
     finished: bool,
+    language_emitted: bool,
 }
 impl ProgramLines {
     fn push(&mut self, fragment: &str, emit: &mut impl FnMut(StreamEvent)) {
@@ -223,6 +225,18 @@ impl ProgramLines {
             }
             let key = serde_json::from_str::<String>(&self.json[start..=i]).ok();
             i += 1;
+            if key.as_deref() == Some("language") && !self.language_emitted {
+                // Decode just this field even while the remaining JSON is incomplete.
+                let rest = self.json[i..].trim_start();
+                if let Some(rest) = rest.strip_prefix(':') {
+                    let mut values =
+                        serde_json::Deserializer::from_str(rest.trim_start()).into_iter::<String>();
+                    if let Some(Ok(language)) = values.next() {
+                        emit(StreamEvent::Language(language));
+                        self.language_emitted = true;
+                    }
+                }
+            }
             if key.as_deref() != Some("program") {
                 continue;
             }
@@ -341,6 +355,9 @@ impl StreamParser {
                 } else if block["type"] == "tool_use" {
                     if block["name"] == "run_program" && self.program_index.is_none() {
                         self.program_index = Some(index);
+                        if let Some(language) = block["input"]["language"].as_str() {
+                            emit(StreamEvent::Language(language.into()));
+                        }
                         if let Some(program) = block["input"]["program"].as_str() {
                             for line in program.lines() {
                                 emit(StreamEvent::Line(line.into()));
@@ -379,6 +396,11 @@ impl StreamParser {
             Some("content_block_stop") => {
                 if let Some(input) = self.inputs.get(&index).filter(|i| !i.json.is_empty()) {
                     self.content[index]["input"] = serde_json::from_str(&input.json)?;
+                    if self.program_index == Some(index) && !input.language_emitted {
+                        if let Some(language) = self.content[index]["input"]["language"].as_str() {
+                            emit(StreamEvent::Language(language.into()));
+                        }
+                    }
                 }
             }
             Some("message_delta") => {
@@ -582,5 +604,41 @@ mod reconstruction_tests {
         assert_eq!(got.len(), 2);
         assert_eq!(reply.content[1]["input"]["program"], "return second");
         assert_eq!(reply.program.unwrap().0, "a");
+    }
+}
+
+#[cfg(test)]
+mod language_tests {
+    use super::*;
+    #[test]
+    fn language_precedes_lines_during_partial_tool_input() {
+        let mut input = ProgramLines::default();
+        let mut events = Vec::new();
+        input.push(r#"{"language":"p"#, &mut |e| events.push(e));
+        assert!(events.is_empty());
+        input.push(r#"y","program":"x = 1\ndone(str(x))"}"#, &mut |e| {
+            events.push(e)
+        });
+        assert_eq!(
+            events,
+            [
+                StreamEvent::Language("py".into()),
+                StreamEvent::Line("x = 1".into()),
+                StreamEvent::Line("done(str(x))".into())
+            ]
+        );
+    }
+    #[test]
+    fn trailing_language_field_survives_full_stream() {
+        let mut parser = StreamParser::default();
+        let mut events = Vec::new();
+        parser.event(json!({"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"a","name":"run_program","input":{}}}), &mut |e| events.push(e)).unwrap();
+        parser.event(json!({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"program\":\"done('ok')\",\"language\":\"py\"}"}}), &mut |e| events.push(e)).unwrap();
+        parser
+            .event(json!({"type":"content_block_stop","index":0}), &mut |e| {
+                events.push(e)
+            })
+            .unwrap();
+        assert!(events.contains(&StreamEvent::Language("py".into())));
     }
 }

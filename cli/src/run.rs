@@ -34,6 +34,7 @@ pub struct RunResult {
     pub parallel_segments: u32,
     pub models: Vec<String>,
     pub programs: Vec<String>,
+    pub languages: Vec<String>,
     pub deopts: Vec<Value>,
 }
 
@@ -85,6 +86,7 @@ pub async fn execute(
         env_ms: outcome.env_ms,
         parallel_segments: outcome.parallel_segments,
         programs: vec![src.to_string()],
+        languages: vec![language.to_string()],
         ..Default::default()
     })
 }
@@ -138,6 +140,7 @@ pub async fn run(
                         env_ms: outcome.env_ms,
                         parallel_segments: outcome.parallel_segments,
                         programs: vec![bound.program.clone()],
+                        languages: vec![bound.capability.language.clone()],
                         replayed: true,
                         registry_path: Some(bound.path.display().to_string()),
                         ..Default::default()
@@ -200,8 +203,17 @@ pub async fn run(
                 let reply = model_client.call(&call_model, &call_messages).await;
                 if let Ok(reply) = &reply {
                     if let Some((_, src)) = &reply.program {
+                        let tag = reply
+                            .content
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .find(|b| b["type"] == "tool_use" && b["name"] == "run_program")
+                            .and_then(|b| b["input"]["language"].as_str())
+                            .unwrap_or(language);
+                        let _ = line_tx.send(StreamEvent::Language(tag.into()));
                         for line in src.lines() {
-                            let _ = line_tx.send(line.into());
+                            let _ = line_tx.send(StreamEvent::Line(line.into()));
                         }
                     }
                 }
@@ -209,9 +221,7 @@ pub async fn run(
             } else {
                 model_client
                     .call_stream(&call_model, &call_messages, |event| {
-                        if let StreamEvent::Line(line) = event {
-                            let _ = line_tx.send(line);
-                        }
+                        let _ = line_tx.send(event);
                     })
                     .await
             };
@@ -225,21 +235,53 @@ pub async fn run(
             drop(line_tx);
             (reply, model_ms)
         });
+        let (lang_tx, lang_rx) = tokio::sync::oneshot::channel();
         let forward = async move {
-            while let Some(line) = line_rx.recv().await {
-                if tx.send(line).await.is_err() {
-                    break;
+            let mut lang_tx = Some(lang_tx);
+            let mut buffered = Vec::new();
+            let mut selected = language.to_string();
+            while let Some(event) = line_rx.recv().await {
+                match event {
+                    StreamEvent::Language(tag) if lang_tx.is_some() => {
+                        selected = tag;
+                        let _ = lang_tx.take().unwrap().send(selected.clone());
+                        for line in buffered.drain(..) {
+                            let _ = tx.send(line).await;
+                        }
+                    }
+                    StreamEvent::Line(line) => {
+                        if lang_tx.is_some() {
+                            buffered.push(line);
+                        } else if tx.send(line).await.is_err() {
+                            break;
+                        }
+                    }
+                    _ => {}
                 }
             }
+            // Older tool clients omitted the tag; retain the prompt-selected default.
+            if let Some(lang_tx) = lang_tx {
+                let _ = lang_tx.send(selected.clone());
+                for line in buffered {
+                    if tx.send(line).await.is_err() {
+                        break;
+                    }
+                }
+            }
+            selected
         };
         let execute = async {
-            if language == "py" {
+            let tag = lang_rx.await.unwrap_or_else(|_| language.to_string());
+            if tag == "py" {
                 exec.run_python_stream(rx).await
-            } else {
+            } else if tag == "dsl" {
                 exec.run_stream(rx, vars.clone()).await
+            } else {
+                exec.run_python("raise ValueError('language must be dsl or py')")
+                    .await
             }
         };
-        let (generated, outcome, ()) = tokio::join!(generation, execute, forward);
+        let (generated, outcome, executed_language) = tokio::join!(generation, execute, forward);
         let generated = generated
             .map_err(anyhow::Error::from)
             .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
@@ -276,6 +318,7 @@ pub async fn run(
             break;
         };
         r.programs.push(src.clone());
+        r.languages.push(executed_language.clone());
         vars = outcome.vars.clone();
         if outcome.status == Status::Done {
             r.success = true;
@@ -292,7 +335,7 @@ pub async fn run(
             break;
         }
         let ended = outcome.reason.starts_with("program ended without return");
-        formatting = language == "dsl" && ended && !vars.is_empty();
+        formatting = executed_language == "dsl" && ended && !vars.is_empty();
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
         let shown = if vars.is_empty() {
@@ -316,11 +359,16 @@ pub async fn run(
         } else {
             "Write a program for the remaining work."
         };
+        let answer_hint = if language == "dsl" {
+            "The text after `return` is the answer the user sees; it must answer the GOAL in full. Never return a bare \"done\"."
+        } else {
+            "The argument to done() is the answer the user sees; answer the GOAL in full."
+        };
         messages.push(tool_result(
             &tool_id,
             &format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
-                 GOAL (unchanged): {goal}\n{ask} Answer the GOAL in full.",
+                 GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, outcome.reason, outcome.brief
             ),
         ));
@@ -330,6 +378,7 @@ pub async fn run(
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if r.success && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
+            let language = r.languages[0].as_str();
             let stored = if language == "py" {
                 r.programs[0].clone()
             } else {
