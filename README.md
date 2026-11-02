@@ -15,6 +15,22 @@ goal ─► brief (1.5k tokens) ─► one model call ─► program ─► exec
                                                              └ deopt → one more call
 ```
 
+## What makes it fast
+
+- **One model call per task.** The model reads a 1.5k-token brief with a `structure:` line
+  (landmarks, tables, lists, forms) and writes the whole program. The runtime executes it.
+- **Statements run while the model is still writing.** Tool input is streamed line by line;
+  navigations and settles overlap generation.
+- **Guards instead of waits.** `expect` checks typed state after quiescence and waits up to
+  ten seconds for content that arrives on a timer. A failed guard re-enters the model with the
+  failed step, the reason, the values read so far and a fresh brief.
+- **Independent page reads run in parallel tabs.**
+- **Zero calls on repeats.** A program that succeeded first time is compiled into the
+  registry with the goal's arguments as slots. The same goal, or the same goal with new
+  arguments, replays with no model call. `bdu registry list|clear`.
+- **Cookie banners and modal dialogs** with a plain dismissal button are closed once and the
+  statement retried, with no model call.
+
 ## Use
 
 Chrome must be running with `--remote-debugging-port=19222` (or set `BDU_CDP`). Every command
