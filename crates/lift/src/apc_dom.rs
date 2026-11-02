@@ -276,7 +276,13 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::prot
                     .contains(&n.role.as_str());
                 let explicit = a.contains_key("aria-label") || a.contains_key("aria-labelledby");
                 if control && !explicit {
-                    n.name = labels.get(&n.r#ref).cloned().unwrap_or_default();
+                    n.name = labels
+                        .get(&n.r#ref)
+                        .cloned()
+                        .or_else(|| a.get("title").cloned())
+                        .or_else(|| a.get("placeholder").cloned())
+                        .or_else(|| a.get("aria-placeholder").cloned())
+                        .unwrap_or_default();
                 } else if !computed.is_empty() {
                     n.name = computed;
                 }

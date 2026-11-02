@@ -228,6 +228,9 @@ fn build(
             if name.is_empty() && role == "button" {
                 name = f.field_value.clone().unwrap_or_default();
             }
+            if name.is_empty() && ["textbox", "searchbox"].contains(&role.as_str()) {
+                name = f.placeholder.clone().unwrap_or_default();
+            }
             value = f
                 .field_value
                 .clone()

@@ -302,7 +302,12 @@ async fn apc_parity() -> anyhow::Result<()> {
         let target = browser.new_target("about:blank", true).await?;
         let result: anyhow::Result<_> = async {
             let page = browser.attach(&target).await?;
-            page.cmd("Page.navigate", json!({"url":url})).await?;
+            let navigation = page.cmd("Page.navigate", json!({"url":url})).await?;
+            anyhow::ensure!(
+                navigation["errorText"].is_null(),
+                "navigation error: {}",
+                navigation["errorText"]
+            );
             // Bounded readiness wait, then a fixed hydration allowance for both sources.
             for _ in 0..100 {
                 if page
