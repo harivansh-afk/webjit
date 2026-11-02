@@ -493,6 +493,19 @@ pub fn blocked_text(text: &str) -> Option<String> {
             "403",
         ] {
             if lower.contains(marker) {
+                // "Forbidden City Entry" is ordinary content (for example IGN's
+                // Zelda walkthrough), not a server denial. HTTP codes are
+                // detected separately; a bare Forbidden error is a heading.
+                if marker == "forbidden" {
+                    let heading = lower.trim();
+                    if heading != "forbidden"
+                        && !heading.starts_with("forbidden:")
+                        && !heading.starts_with("forbidden -")
+                        && !heading.starts_with("forbidden |")
+                    {
+                        continue;
+                    }
+                }
                 if marker == "403"
                     && !lower
                         .split(|c: char| !c.is_alphanumeric())
@@ -657,6 +670,16 @@ mod tests {
             assert!(blocked_text(text).is_some(), "{text}");
         }
         assert_eq!(blocked_text("url https://x/403\nProduct 14031"), None);
+        assert_eq!(
+            blocked_text(
+                "Walkthrough\nDivine Beast Vah Medoh Forbidden City Entry Divine Beast Vah Naboris"
+            ),
+            None
+        );
+        assert_eq!(
+            blocked_text("Forbidden: request rejected"),
+            Some("forbidden".into())
+        );
     }
 
     #[test]
