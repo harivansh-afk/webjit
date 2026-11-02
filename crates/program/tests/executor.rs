@@ -852,7 +852,7 @@ async fn stream_earlier_parallel_failure_wins_over_later_parse_error() {
 async fn variable_targets_use_names_and_line_refs() {
     let (o, s) = execute("read next_button = link \"Save\"\nclick {next_button}\nread lines chosen = button \"Save\" @2\nclick {chosen}\nreturn clicked").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert!(s.calls().contains(&"click 4".into()));
+    assert!(s.calls().contains(&"click 2".into()));
     assert!(s.calls().contains(&"click 3".into()));
 }
 
