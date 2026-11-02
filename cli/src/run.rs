@@ -561,7 +561,8 @@ fn failure_key(reason: &str) -> Option<String> {
     let reason = reason.split(';').next().unwrap_or(reason);
     (reason.contains("expect failed")
         || reason.contains("no element matches")
-        || reason.contains("guard failed"))
+        || reason.contains("guard failed")
+        || reason.starts_with("LookupError:"))
     .then(|| reason.to_owned())
 }
 
