@@ -20,6 +20,7 @@ ENDPOINT = "http://127.0.0.1:19231"
 def main():
     os.chdir(ROOT)
     initial_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    initial_readme = (ROOT / "chromium/README.md").read_bytes()
     status = dict(stage="waitingForBuild")
     browser = None
     log = None
@@ -112,17 +113,20 @@ def main():
         if log is not None:
             log.close()
         record()
-        run(["uv", "run", "chromium/report.py"])
+        readme_unchanged = (ROOT / "chromium/README.md").read_bytes() == initial_readme
+        if readme_unchanged:
+            run(["uv", "run", "chromium/report.py"])
         current_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         branch = subprocess.check_output(["git", "branch", "--show-current"], text=True).strip()
-        if branch == "chromium-agent" and current_commit == initial_commit:
+        index_clean = subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0
+        if branch == "chromium-agent" and current_commit == initial_commit and readme_unchanged and index_clean:
             # Stage only this job's generated evidence and report.
             run(["git", "add", "chromium/results", "chromium/README.md"])
             if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:
                 run(["git", "commit", "-m", "Record Chromium agent build and runtime verification status"])
                 run(["git", "push", "origin", "chromium-agent"])
         else:
-            print("Branch changed during build; evidence left unstaged for review", flush=True)
+            print("Branch, README, or index changed during build; evidence left unstaged for review", flush=True)
         print(json.dumps(status), flush=True)
 
 
