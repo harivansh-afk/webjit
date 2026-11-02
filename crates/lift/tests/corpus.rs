@@ -260,3 +260,146 @@ fn corpus_report() {
     )
     .unwrap();
 }
+
+/// Live, model-free APC/AX comparison. Includes the previously oversized Linux URL.
+/// BDU_SESSION=apc-lift cargo test -p bdu-lift --test corpus apc_parity -- --ignored --nocapture
+#[tokio::test]
+#[ignore = "requires running Chrome, network, and rewrites the APC report"]
+async fn apc_parity() -> anyhow::Result<()> {
+    use bdu_cdp::Browser;
+    use serde_json::json;
+    use std::{
+        collections::BTreeSet,
+        time::{Duration, Instant},
+    };
+    fn interactive(t: &Tree) -> BTreeSet<(String, String)> {
+        t.root
+            .walk()
+            .filter(|n| {
+                ["button", "link", "textbox", "combobox", "checkbox"].contains(&n.role.as_str())
+            })
+            .map(|n| (n.role.clone(), n.name.clone()))
+            .collect()
+    }
+    assert_eq!(std::env::var("BDU_SESSION").as_deref(), Ok("apc-lift"));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let manifest: Value = serde_json::from_str(&fs::read_to_string(
+        root.join("crates/lift/fixtures/manifest.json"),
+    )?)?;
+    let browser =
+        Browser::connect(&std::env::var("BDU_CDP").unwrap_or("http://127.0.0.1:19222".into()))
+            .await?;
+    let mut report = String::from("\n## Live APC parity\n\nSet overlap is Jaccard: intersection / union of exact `(role, name)` pairs for button, link, textbox, combobox and checkbox; empty/empty is 100%. Both full lifters timed on the same loaded page, without model calls. Includes all 33 manifest URLs, including previously skipped Linux. Timings include CDP, decoding and mapping. AX is main-frame only; APC includes iframe descendants. Failed pages count against the 28-page gate.\n\n| Page | AX ms | APC ms | Interactive overlap % | APC iframe nodes | AX only | APC only |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+    let mut details = String::from("\n### Differences\n\n");
+    let mut passed = 0;
+    let mut timings = Vec::new();
+    for (index, entry) in manifest.as_array().unwrap().iter().enumerate() {
+        let slug = entry["slug"].as_str().unwrap();
+        let url = entry["url"].as_str().unwrap();
+        let target = browser.new_target("about:blank", true).await?;
+        let result: anyhow::Result<_> = async {
+            let page = browser.attach(&target).await?;
+            page.cmd("Page.navigate", json!({"url":url})).await?;
+            // Bounded readiness wait, then a fixed hydration allowance for both sources.
+            for _ in 0..100 {
+                if page
+                    .eval("document.readyState")
+                    .await
+                    .ok()
+                    .as_ref()
+                    .and_then(Value::as_str)
+                    == Some("complete")
+                {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            page.eval("window.name = 'apc-lift'").await?;
+            let ax;
+            let apc;
+            let ax_ms;
+            let apc_ms;
+            if index % 2 == 0 {
+                let at = Instant::now();
+                ax = bdu_lift::ax_snapshot(&page).await?;
+                ax_ms = at.elapsed().as_secs_f64() * 1000.;
+                let at = Instant::now();
+                apc = bdu_lift::apc::snapshot(&page).await?;
+                apc_ms = at.elapsed().as_secs_f64() * 1000.;
+            } else {
+                let at = Instant::now();
+                apc = bdu_lift::apc::snapshot(&page).await?;
+                apc_ms = at.elapsed().as_secs_f64() * 1000.;
+                let at = Instant::now();
+                ax = bdu_lift::ax_snapshot(&page).await?;
+                ax_ms = at.elapsed().as_secs_f64() * 1000.;
+            }
+            anyhow::ensure!(
+                !ax.url.starts_with("chrome-error:"),
+                "navigation reached Chrome error page"
+            );
+            Ok((ax, apc, ax_ms, apc_ms))
+        }
+        .await;
+        browser.close_target(&target).await?;
+        match result {
+            Ok((ax, apc, ax_ms, apc_ms)) => {
+                let a = interactive(&ax);
+                let b = interactive(&apc);
+                let union = a.union(&b).count();
+                let overlap = if union == 0 {
+                    100.
+                } else {
+                    a.intersection(&b).count() as f64 / union as f64 * 100.
+                };
+                if overlap >= 95. {
+                    passed += 1;
+                }
+                timings.push(apc_ms);
+                let missing: Vec<_> = a.difference(&b).collect();
+                let extra: Vec<_> = b.difference(&a).collect();
+                let row = format!(
+                    "| {slug} | {ax_ms:.1} | {apc_ms:.1} | {overlap:.1} | {} | {} | {} |\n",
+                    apc.root.walk().filter(|n| n.role == "frame").count(),
+                    missing.len(),
+                    extra.len()
+                );
+                print!("{row}");
+                report.push_str(&row);
+                if overlap < 95. {
+                    details.push_str(&format!(
+                        "- **{slug}**: AX-only {missing:?}; APC-only {extra:?}\n"
+                    ));
+                }
+            }
+            Err(error) => {
+                report.push_str(&format!("| {slug} | error | error | 0 | 0 | — | — |\n"));
+                details.push_str(&format!("- **{slug}**: {error:#}\n"));
+                eprintln!("{slug}: {error:#}");
+            }
+        }
+    }
+    timings.sort_by(f64::total_cmp);
+    let median = timings
+        .get(timings.len() / 2)
+        .copied()
+        .unwrap_or(f64::INFINITY);
+    report.push_str(&format!("\n{passed}/33 pages reach 95%; median APC {median:.1} ms. Order alternates AX-first/APC-first.\n"));
+    // Full differences go in a separate evidence file to keep CORPUS readable.
+    fs::write(root.join("docs/evidence/apc-diffs.md"), details)?;
+    report.push_str("\nExact differing pairs: [APC differences](evidence/apc-diffs.md).\n");
+    let path = root.join("docs/CORPUS.md");
+    let old = fs::read_to_string(&path)?;
+    fs::write(
+        path,
+        format!(
+            "{}{}",
+            old.split("\n## Live APC parity").next().unwrap(),
+            report
+        ),
+    )?;
+    assert!(passed >= 28, "only {passed}/33 pages reach 95% overlap");
+    assert!(median < 80., "median APC {median:.1} ms exceeds 80 ms");
+    Ok(())
+}
