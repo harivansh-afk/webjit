@@ -36,7 +36,7 @@ async fn actionability_and_effects() {
       <style>
         #covered {position:fixed;left:10px;top:10px;width:120px;height:40px}
         #overlay {position:fixed;left:0;top:0;width:160px;height:70px;z-index:99;background:#ddd}
-        main {margin-top:100px}
+        main {margin-top:100px} main > * {display:block;margin-bottom:12px}
         @keyframes move {from {transform:translateX(0)} to {transform:translateX(120px)}}
         .moving {animation:move 300ms linear forwards}
       </style>
