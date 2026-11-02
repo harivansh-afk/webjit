@@ -75,7 +75,7 @@ class HarnessTests(unittest.TestCase):
                 load_tasks(path)
 
     def test_skip_write(self):
-        for verb in ("buy", "purchase", "book", "order", "sign up", "log in", "post", "submit", "checkout", "add to cart", "SIGN-UP", "save"):
+        for verb in ("buy", "purchase", "book", "order", "sign up", "log in", "post", "submit", "checkout", "add to cart", "SIGN-UP", "save", "add the cheapest one to my cart"):
             with self.subTest(verb=verb):
                 self.assertIsNotNone(skip_reason({"goal": f"Please {verb} this"}))
         for goal in ("Read the price", "Find booking policies", "Show the bookstore homepage"):

@@ -113,7 +113,7 @@ def skip_reason(task):
     if match:
         return f"--skip-write matched {match.group(0)!r}"
     # Also protect authenticated state changes expressed without the listed verbs.
-    extra = re.search(r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b", task["goal"], re.I)
+    extra = re.search(r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b|\badd\b[^.!?\n]*\bcart\b", task["goal"], re.I)
     return f"--skip-write state change {extra.group(0)!r}" if extra else None
 
 
