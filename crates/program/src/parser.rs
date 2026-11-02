@@ -44,6 +44,12 @@ pub fn parse_target(text: &str) -> Result<Target, ParseError> {
 
 fn target(s: &str, line: &str) -> Result<Target, ParseError> {
     let mut t = Target::default();
+    if let Some(var) = s.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
+        if !var.is_empty() && var.chars().all(|c| c.is_alphanumeric() || c == '_') {
+            t.variable = Some(var.into());
+            return Ok(t);
+        }
+    }
     for (tok, quoted) in tokens(s) {
         let index = tok
             .strip_prefix('@')
@@ -206,6 +212,9 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
 }
 
 fn fmt_target(t: &Target) -> String {
+    if let Some(var) = &t.variable {
+        return format!("{{{var}}}");
+    }
     if let Some(r) = t.r#ref {
         return format!("e{r}");
     }
