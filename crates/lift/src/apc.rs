@@ -32,6 +32,8 @@ pub fn decode(raw: &Value) -> Result<proto::AnnotatedPageContent> {
 }
 
 pub async fn snapshot(page: &Page) -> Result<Tree> {
+    page.cmd("DOM.enable", json!({"includeWhitespace":"all"}))
+        .await?;
     let (raw, dom) = tokio::try_join!(
         raw_snapshot(page),
         page.cmd("DOM.getDocument", json!({"depth": -1, "pierce": true}))
@@ -194,6 +196,7 @@ fn build(
                 13 => "listbox",
                 16..=19 | 21 | 27 | 29 | 30 => "button",
                 28 => "slider",
+                31 => "InputTime",
                 20 => "group",
                 _ => "textbox",
             }

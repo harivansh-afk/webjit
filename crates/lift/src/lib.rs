@@ -1,8 +1,7 @@
 //! Lift a page into a typed [`Tree`] and render it within a token budget.
 //!
-//! Source today: `Accessibility.getFullAXTree` merged with the link URLs and states Chrome
-//! already computes. Refs are backend DOM node ids. Incremental lifting from change events and
-//! the annotated-page-content extractor are later milestones; this is the correct baseline.
+//! Defaults to `Accessibility.getFullAXTree`; `BDU_LIFT=apc` selects the experimental
+//! annotated-page-content lifter. Both use backend DOM node ids as action refs.
 
 pub mod apc;
 mod apc_dom;
