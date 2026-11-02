@@ -28,6 +28,8 @@ pub struct Outcome {
     pub parallel_segments: u32,
 }
 
+type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
+
 type Group = (usize, Vec<(usize, usize)>);
 /// Find consecutive independent navigate/read/expect segments, with exclusive ends.
 pub fn parallel_groups(steps: &[Stmt]) -> Vec<Group> {
@@ -102,7 +104,7 @@ pub struct Executor {
     observations: u32,
     parallel_segments: u32,
     expect_wait: std::time::Duration,
-    progress: Option<Arc<dyn Fn(usize, &Stmt) + Send + Sync>>,
+    progress: Option<Progress>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {

@@ -274,6 +274,7 @@ impl ProgramLines {
 struct StreamParser {
     pending: Vec<u8>,
     data: Vec<String>,
+    event_name: String,
     content: Vec<Value>,
     inputs: std::collections::HashMap<usize, ProgramLines>,
     usage: Value,
@@ -288,10 +289,16 @@ impl StreamParser {
             let line = std::str::from_utf8(&raw)?.trim_end_matches(['\r', '\n']);
             if line.is_empty() {
                 if !self.data.is_empty() {
-                    let v: Value = serde_json::from_str(&self.data.join("\n"))?;
+                    let mut v: Value = serde_json::from_str(&self.data.join("\n"))?;
                     self.data.clear();
+                    if v.get("type").is_none() {
+                        v["type"] = json!(self.event_name);
+                    }
                     self.event(v, emit)?;
                 }
+                self.event_name.clear();
+            } else if let Some(event) = line.strip_prefix("event:") {
+                self.event_name = event.trim().into();
             } else if let Some(data) = line.strip_prefix("data:") {
                 self.data
                     .push(data.strip_prefix(' ').unwrap_or(data).into());
@@ -487,6 +494,31 @@ mod stream_tests {
         assert_eq!(reply.usage.input_tokens, 12);
         assert_eq!(reply.usage.cache_read_input_tokens, 4);
         assert_eq!(reply.usage.output_tokens, 19);
+    }
+
+    #[test]
+    fn event_name_and_unicode_escape_boundaries() {
+        let mut parser = StreamParser::default();
+        parser
+            .feed(b": ping\nevent: message_stop\ndata: {}\n\n", &mut |_| {})
+            .unwrap();
+        assert!(parser.finish("m").is_ok());
+        let mut lines = ProgramLines::default();
+        let mut got = Vec::new();
+        for fragment in [
+            r#"{"program":"return \uD83D"#,
+            r#"\uDE00\nnext\u0"#,
+            r#"041"}"#,
+        ] {
+            lines.push(fragment, &mut |e| got.push(e));
+        }
+        assert_eq!(
+            got,
+            [
+                StreamEvent::Line("return 😀".into()),
+                StreamEvent::Line("nextA".into())
+            ]
+        );
     }
 
     #[test]
