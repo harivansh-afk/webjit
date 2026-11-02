@@ -52,3 +52,5 @@ and ENDS WITHOUT done() so you see the new brief; only call done() when the valu
 answer the goal. Never return page text as the answer; write the answer in your own words
 from the values. If the brief says BLOCKED, explain the block briefly.
 Use exactly one run_program call per response.
+
+A self-check sends unfinished tasks back: apply every filter and condition named in the goal and read the result that proves it.

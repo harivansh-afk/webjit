@@ -48,6 +48,27 @@ pub struct Reply {
     pub model: String,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Check {
+    pub satisfied: bool,
+    pub missing: String,
+}
+
+fn parse_check(content: &Value) -> Result<Check> {
+    let blocks = content
+        .as_array()
+        .context("check content must be an array")?;
+    let checks: Vec<_> = blocks
+        .iter()
+        .filter(|b| b["type"] == "tool_use" && b["name"] == "check")
+        .collect();
+    if checks.len() != 1 {
+        bail!("expected exactly one check tool result");
+    }
+    serde_json::from_value(checks[0]["input"].clone()).context("invalid check JSON")
+}
+
 pub struct Client {
     http: reqwest::Client,
     base: String,
@@ -91,6 +112,48 @@ impl Client {
                     "program": {"type": "string", "description": "Complete program source"}},
                 "required": ["language", "program"]}
         })
+    }
+
+    /// Independent completion review using the executor's model and no conversation state.
+    pub async fn check(
+        &self,
+        goal: &str,
+        brief: &str,
+        programs: &[String],
+        answer: &str,
+    ) -> Result<(Check, Usage)> {
+        let body = json!({
+            "model": self.model, "max_tokens": 512,
+            "system": include_str!("check.md"),
+            "tools": [{"name": "check", "description": "Check whether the goal is established by the evidence.",
+                "strict": true,
+                "input_schema": {"type": "object", "properties": {
+                    "satisfied": {"type": "boolean"}, "missing": {"type": "string"}},
+                    "required": ["satisfied", "missing"], "additionalProperties": false}}],
+            "tool_choice": {"type": "tool", "name": "check"},
+            "messages": [{"role": "user", "content": format!("GOAL:\n{goal}\n\nFINAL BRIEF:\n{brief}\n\nACTION HISTORY (program texts; failed steps may not have executed):\n{}\n\nANSWER:\n{answer}", programs.join("\n---\n"))}]
+        });
+        let resp = self
+            .http
+            .post(format!("{}/v1/messages", self.base))
+            .header(&self.auth.0, &self.auth.1)
+            .header("anthropic-version", "2023-06-01")
+            .json(&body)
+            .send()
+            .await
+            .context("self-check request")?;
+        let status = resp.status();
+        let v: Value = resp.json().await.context("self-check response")?;
+        if !status.is_success() {
+            bail!(
+                "self-check HTTP {status}: {}",
+                v["error"]["message"].as_str().unwrap_or("error")
+            );
+        }
+        Ok((
+            parse_check(&v["content"])?,
+            serde_json::from_value(v["usage"].clone())?,
+        ))
     }
 
     /// Stream program lines while retaining the complete assistant turn.
@@ -640,5 +703,28 @@ mod language_tests {
             })
             .unwrap();
         assert!(events.contains(&StreamEvent::Language("py".into())));
+    }
+}
+
+#[cfg(test)]
+mod check_tests {
+    use super::*;
+    #[test]
+    fn check_tool_json_requires_one_typed_result() {
+        let block = json!({"type":"tool_use", "name":"check", "input":{"satisfied":false,"missing":"Apply California filter"}});
+        let parsed = parse_check(&json!([block.clone()])).unwrap();
+        assert!(!parsed.satisfied);
+        assert_eq!(parsed.missing, "Apply California filter");
+        assert!(parse_check(&json!([block.clone(), block])).is_err());
+        for input in [
+            json!({"satisfied":"true","missing":""}),
+            json!({"satisfied":true}),
+            json!({"satisfied":true,"missing":"","extra":1}),
+        ] {
+            assert!(
+                parse_check(&json!([{"type":"tool_use","name":"check","input":input}])).is_err()
+            );
+        }
+        assert!(parse_check(&json!([])).is_err());
     }
 }

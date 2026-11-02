@@ -39,6 +39,19 @@ pub struct RunResult {
     pub programs: Vec<String>,
     pub languages: Vec<String>,
     pub deopts: Vec<Value>,
+    pub self_check: SelfCheck,
+    pub screenshots: u32,
+    pub stalls: u32,
+}
+
+#[derive(Serialize, Default)]
+pub struct SelfCheck {
+    pub passes: u32,
+    pub fails: u32,
+    pub last_missing: String,
+    pub model_ms: u64,
+    pub input_tokens: u64,
+    pub output_tokens: u64,
 }
 
 fn find_url(goal: &str) -> Option<String> {
@@ -198,7 +211,13 @@ pub async fn run(
     };
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
-    while (r.model_calls as usize) < max_calls {
+    let mut program_calls = 0;
+    let mut pending_repair = false;
+    let mut stalls = StallDetector::default();
+    let mut last_failure = None;
+    while program_calls < max_calls || pending_repair {
+        pending_repair = false;
+        program_calls += 1;
         let model = client.model.clone();
         let phase_start = Instant::now();
         let (tx, rx) = tokio::sync::mpsc::channel(64);
@@ -315,18 +334,86 @@ pub async fn run(
             r.blocked = true;
             r.blocked_text = Some(text);
         }
+        let mut check_failed = false;
+        let stalled = stalls.observe(&outcome.brief);
+        if stalled {
+            r.stalls += 1;
+        }
         if let Some(answer) = returned_answer(&reply, &outcome) {
             if !raw_page_dump(&answer) && !newly_blocked {
-                r.success = true;
-                r.answer = answer;
-                break;
-            }
-            outcome.reason = if newly_blocked {
-                "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
+                if std::env::var("BDU_NO_SELF_CHECK").as_deref() != Ok("1")
+                    && r.self_check.passes + r.self_check.fails < 2
+                {
+                    let check_start = Instant::now();
+                    let checked = client
+                        .check(goal, &outcome.brief, &r.programs, &answer)
+                        .await;
+                    let ms = check_start.elapsed().as_millis() as u64;
+                    r.model_ms += ms;
+                    r.self_check.model_ms += ms;
+                    r.model_calls += 1;
+                    r.models.push(model.clone());
+                    let (check, usage) = match checked {
+                        Ok(value) => value,
+                        Err(e) => {
+                            tabs.close_all().await;
+                            return Err(e);
+                        }
+                    };
+                    let input = usage.input_tokens
+                        + usage.cache_read_input_tokens
+                        + usage.cache_creation_input_tokens;
+                    r.input_tokens += input;
+                    r.output_tokens += usage.output_tokens;
+                    r.self_check.input_tokens += input;
+                    r.self_check.output_tokens += usage.output_tokens;
+                    if check.satisfied {
+                        r.self_check.passes += 1;
+                    } else {
+                        r.self_check.fails += 1;
+                        r.self_check.last_missing = check.missing.clone();
+                        outcome.reason = format!("SELF-CHECK FAILED: {}. Continue the task; do not return until this is established.", check.missing);
+                        check_failed = true;
+                        pending_repair = true;
+                    }
+                }
+                if !check_failed {
+                    r.success = true;
+                    r.answer = answer;
+                    break;
+                }
             } else {
-                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
-            }.into();
+                outcome.reason = if newly_blocked {
+                    "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
+                } else {
+                    "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
+                }.into();
+            }
         }
+        let failure = failure_key(&outcome.reason);
+        let repeated_failure = failure.is_some() && failure == last_failure;
+        last_failure = failure;
+        let screenshot = if (check_failed || repeated_failure)
+            && std::env::var("BDU_NO_SCREENSHOT").as_deref() != Ok("1")
+        {
+            let capture_start = Instant::now();
+            let captured = viewport_screenshot(&surface).await;
+            r.env_ms += capture_start.elapsed().as_millis() as u64;
+            match captured {
+                Ok(block) => {
+                    r.screenshots += 1;
+                    Some(block)
+                }
+                Err(e) => {
+                    if verbose {
+                        eprintln!("[screenshot] {e}");
+                    }
+                    None
+                }
+            }
+        } else {
+            None
+        };
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
         let shown = if vars.is_empty() {
@@ -354,7 +441,7 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.push(tool_feedback(
+        let mut feedback = tool_feedback(
             &reply.content,
             Some(&tool_id),
             &format!(
@@ -362,7 +449,21 @@ pub async fn run(
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, outcome.reason, next_brief
             ),
-        ));
+        );
+        if stalled {
+            append_feedback(
+                &mut feedback,
+                json!({"type":"text", "text":"The page has not changed for 3 programs. Try a different approach: scroll (`scroll 1200`), open a menu, use the site search, or state what blocks you and return."}),
+            );
+        }
+        if let Some(image) = screenshot {
+            append_feedback(
+                &mut feedback,
+                json!({"type":"text", "text":SCREENSHOT_HINT}),
+            );
+            append_feedback(&mut feedback, image);
+        }
+        messages.push(feedback);
     }
     tabs.close_all().await;
     r.wall_s = start.elapsed().as_secs_f64();
@@ -388,6 +489,80 @@ pub async fn run(
         }
     }
     Ok(r)
+}
+
+const SCREENSHOT_HINT: &str = "SCREENSHOT attached: use it to find controls the brief does not name (custom dropdowns, sliders, icons); act on them with `click` by nearest named element or by ref from the brief.";
+
+fn append_feedback(message: &mut Value, block: Value) {
+    message["content"]
+        .as_array_mut()
+        .expect("tool feedback blocks")
+        .push(block);
+}
+
+fn screenshot_block(data: &str) -> Value {
+    json!({"type":"image", "source":{"type":"base64", "media_type":"image/jpeg", "data":data}})
+}
+
+fn screenshot_params(x: f64, y: f64, width: f64, height: f64) -> Value {
+    json!({"format":"jpeg", "quality":60, "captureBeyondViewport":false,
+        "clip":{"x":x,"y":y,"width":width,"height":height,"scale":(1280.0 / width).min(1.0)}})
+}
+
+async fn viewport_screenshot(surface: &ChromeSurface) -> Result<Value> {
+    let metrics = surface.page.cmd("Page.getLayoutMetrics", json!({})).await?;
+    let viewport = &metrics["cssVisualViewport"];
+    let width = viewport["clientWidth"].as_f64().context("viewport width")?;
+    let height = viewport["clientHeight"]
+        .as_f64()
+        .context("viewport height")?;
+    let image = surface
+        .page
+        .cmd(
+            "Page.captureScreenshot",
+            screenshot_params(
+                viewport["pageX"].as_f64().unwrap_or(0.0),
+                viewport["pageY"].as_f64().unwrap_or(0.0),
+                width,
+                height,
+            ),
+        )
+        .await?;
+    Ok(screenshot_block(
+        image["data"].as_str().context("screenshot data")?,
+    ))
+}
+
+// Compare the actual compact brief, including its URL, rather than a diff.
+#[derive(Default)]
+struct StallDetector {
+    previous: Option<String>,
+    consecutive: u32,
+}
+impl StallDetector {
+    fn observe(&mut self, brief: &str) -> bool {
+        if self.previous.as_deref() == Some(brief) {
+            self.consecutive += 1;
+        } else {
+            self.previous = Some(brief.to_owned());
+            self.consecutive = 1;
+        }
+        if self.consecutive == 3 {
+            self.consecutive = 0;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+fn failure_key(reason: &str) -> Option<String> {
+    // Candidate hints can change while the missing target remains the same.
+    let reason = reason.split(';').next().unwrap_or(reason);
+    (reason.contains("expect failed")
+        || reason.contains("no element matches")
+        || reason.contains("guard failed"))
+    .then(|| reason.to_owned())
 }
 
 fn block_header(brief: &str) -> Option<String> {
@@ -496,6 +671,47 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn screenshot_blocks_and_viewport_scaling() {
+        let block = screenshot_block("/9j/example");
+        assert_eq!(block["source"]["media_type"], "image/jpeg");
+        assert_eq!(block["source"]["type"], "base64");
+        assert_eq!(block["source"]["data"], "/9j/example");
+        let params = screenshot_params(10.0, 900.0, 2560.0, 1440.0);
+        assert_eq!(params["clip"]["scale"], 0.5);
+        assert_eq!(params["clip"]["y"], 900.0);
+        assert_eq!(
+            screenshot_params(0.0, 0.0, 800.0, 600.0)["clip"]["scale"],
+            1.0
+        );
+        let mut feedback =
+            tool_feedback(&json!([{"type":"tool_use","id":"a"}]), Some("a"), "brief");
+        append_feedback(&mut feedback, block.clone());
+        assert_eq!(feedback["content"][1], block);
+        assert_eq!(feedback["content"][0]["tool_use_id"], "a");
+    }
+
+    #[test]
+    fn stalls_require_three_identical_program_observations() {
+        let mut detector = StallDetector::default();
+        assert!(!detector.observe("url a\nbutton A"));
+        assert!(!detector.observe("url a\nbutton A"));
+        assert!(detector.observe("url a\nbutton A"));
+        assert!(!detector.observe("url b\nbutton A"));
+        assert!(!detector.observe("url b\nbutton B"));
+        assert!(!detector.observe("url b\nbutton B"));
+        assert!(detector.observe("url b\nbutton B"));
+        assert_eq!(
+            failure_key("no element matches button X; candidates: Y"),
+            failure_key("no element matches button X; candidates: Z")
+        );
+        assert_ne!(
+            failure_key("expect failed: text X absent"),
+            failure_key("expect failed: text Y absent")
+        );
+        assert!(failure_key("program ended without return").is_none());
+    }
 
     #[test]
     fn acknowledge_every_tool_call_without_replaying_extra_programs() {
