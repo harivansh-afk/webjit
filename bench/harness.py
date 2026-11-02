@@ -368,23 +368,23 @@ def run_bdu(task, model, metrics, binary):
 
 
 def run_one(task, arm, repeat, model, binary):
-    metrics = dict(
-        task=task["id"],
-        arm=arm,
-        repeat=repeat,
-        model=model,
-        task_sha256=fingerprint(task),
-        started_at=datetime.now(UTC).isoformat(),
-        answer="",
-        completed=False,
-        model_calls=0,
-        input_tokens=0,
-        output_tokens=0,
-        env_ms=0,
-        model_ms=0,
-        commands=0,
-        trace=[],
-    )
+    metrics = {
+        "task": task["id"],
+        "arm": arm,
+        "repeat": repeat,
+        "model": model,
+        "task_sha256": fingerprint(task),
+        "started_at": datetime.now(UTC).isoformat(),
+        "answer": "",
+        "completed": False,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "env_ms": 0,
+        "model_ms": 0,
+        "commands": 0,
+        "trace": [],
+    }
     with tempfile.TemporaryDirectory(prefix="bdu-bench-") as tmp:
         cwd = Path(tmp)
         (cwd / "agent-browser.config.json").write_text("{}\n")
