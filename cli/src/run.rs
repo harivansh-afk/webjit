@@ -132,15 +132,17 @@ pub async fn run(
                 };
                 tabs.close_all().await;
                 let reg = registry.as_ref().unwrap();
-                if outcome.status == Status::Done && !raw_page_dump(&outcome.answer) {
+                let replay_brief = surface.brief(1500).await?;
+                if outcome.status == Status::Done
+                    && !raw_page_dump(&outcome.answer)
+                    && block_header(&replay_brief).is_none()
+                {
                     reg.record(&bound.path, true);
                     if verbose {
                         eprintln!("[replay] {} with {:?}", bound.path.display(), bound.args);
                     }
                     return Ok(RunResult {
                         success: true,
-                        blocked: surface.brief(1500).await?.starts_with("BLOCKED:"),
-                        blocked_text: block_header(&surface.brief(1500).await?),
                         answer: outcome.answer,
                         wall_s: start.elapsed().as_secs_f64(),
                         effects: outcome.effects,
@@ -315,17 +317,22 @@ pub async fn run(
         if outcome.brief.is_empty() {
             outcome.brief = surface.brief(1500).await?;
         }
+        let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
         if let Some(text) = block_header(&outcome.brief) {
             r.blocked = true;
             r.blocked_text = Some(text);
         }
         if let Some(answer) = returned_answer(&reply, &outcome) {
-            if !raw_page_dump(&answer) {
+            if !raw_page_dump(&answer) && !newly_blocked {
                 r.success = true;
                 r.answer = answer;
                 break;
             }
-            outcome.reason = "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.".into();
+            outcome.reason = if newly_blocked {
+                "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
+            } else {
+                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
+            }.into();
         }
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
