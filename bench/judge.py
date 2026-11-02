@@ -35,19 +35,19 @@ def validate_verdict(value):
             raise ValueError("invalid boolean verdict schema")
     for key in ("reasoning", "failure_reason"):
         if not isinstance(value.get(key), str):
-            raise ValueError("invalid reasoning schema")
+            raise TypeError("invalid reasoning schema")
     return value
 
 
 def failure(reason, status="ungraded"):
-    return dict(
-        reasoning=reason,
-        verdict=False,
-        failure_reason=reason,
-        impossible_task=False,
-        reached_captcha=False,
-        status=status,
-    )
+    return {
+        "reasoning": reason,
+        "verdict": False,
+        "failure_reason": reason,
+        "impossible_task": False,
+        "reached_captcha": False,
+        "status": status,
+    }
 
 
 def judge_row(row, client):
@@ -101,7 +101,7 @@ def judge_row(row, client):
         try:
             a = validate_verdict(call(VERDICT, data))
             a["status"] = "graded"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - judge errors must fail closed
             a = failure(f"judge error: {type(exc).__name__}")
         try:
             points = call(
@@ -143,7 +143,7 @@ def judge_row(row, client):
                 )
             )
             b["status"] = "graded"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - judge errors must fail closed
             b = failure(f"judge error: {type(exc).__name__}")
     return {
         **row,

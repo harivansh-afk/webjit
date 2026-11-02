@@ -9,6 +9,7 @@ import csv
 import json
 import random
 from pathlib import Path
+
 from huggingface_hub import hf_hub_download
 
 
@@ -19,7 +20,8 @@ def main():
         repo_type="dataset",
         revision="main",
     )
-    rows = list(csv.DictReader(Path(path).open()))
+    with Path(path).open() as stream:
+        rows = list(csv.DictReader(stream))
     random.Random(7).shuffle(rows)
     seen, tasks = set(), []
     for row in rows:

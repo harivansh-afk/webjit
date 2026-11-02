@@ -110,7 +110,7 @@ def read_results(path, repair=False):
 # Conservative lexical filter: noun uses also skip, rather than risk a write.
 WRITE_VERBS = re.compile(
     r"\b(buy|purchase|book|order|sign[ -]+up|log[ -]+in|post|submit|checkout|add[ -]+to[ -]+cart)\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -122,7 +122,7 @@ def skip_reason(task):
     extra = re.search(
         r"\b(save|set .*home store|register|subscribe|upload|delete|send|reserve|wishlist|favorite)\b|\badd\b[^.!?\n]*\bcart\b",
         task["goal"],
-        re.I,
+        re.IGNORECASE,
     )
     return f"--skip-write state change {extra.group(0)!r}" if extra else None
 

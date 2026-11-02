@@ -15,8 +15,8 @@ from harness import (
     load_tasks,
     read_results,
     run_ab,
-    skip_reason,
     run_one,
+    skip_reason,
 )
 from report import stats
 

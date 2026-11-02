@@ -17,25 +17,25 @@ def response(value):
 
 
 def verdict(value=True):
-    return dict(
-        reasoning="Supported",
-        verdict=value,
-        failure_reason="",
-        impossible_task=False,
-        reached_captcha=False,
-    )
+    return {
+        "reasoning": "Supported",
+        "verdict": value,
+        "failure_reason": "",
+        "impossible_task": False,
+        "reached_captcha": False,
+    }
 
 
 class JudgeTests(unittest.TestCase):
     def row(self):
-        return dict(
-            task_definition={"goal": "Read a title"},
-            completed=True,
-            action_history=["get text h1"],
-            agent_final_answer="Title",
-            trace=[{"response": "PRIVATE EXECUTOR REASONING"}],
-            bdu={"diagnostic": "PRIVATE"},
-        )
+        return {
+            "task_definition": {"goal": "Read a title"},
+            "completed": True,
+            "action_history": ["get text h1"],
+            "agent_final_answer": "Title",
+            "trace": [{"response": "PRIVATE EXECUTOR REASONING"}],
+            "bdu": {"diagnostic": "PRIVATE"},
+        }
 
     def test_stages_whitelist_and_usage(self):
         create = Mock(
@@ -57,7 +57,8 @@ class JudgeTests(unittest.TestCase):
         self.assertTrue(result["judge_a"]["verdict"])
         self.assertFalse(result["judge_b"]["verdict"])
         self.assertEqual(
-            result["judge_usage"], dict(input_tokens=40, output_tokens=8, model_calls=4)
+            result["judge_usage"],
+            {"input_tokens": 40, "output_tokens": 8, "model_calls": 4},
         )
         for call in create.call_args_list:
             self.assertNotIn("PRIVATE", json.dumps(call.kwargs))
