@@ -78,7 +78,7 @@ enum Cmd {
         /// Full tree, no budget
         #[arg(long)]
         full: bool,
-        /// Raw Accessibility.getFullAXTree JSON plus url and title, for fixtures
+        /// Raw source CDP JSON (AX also includes URL and title), for fixtures
         #[arg(long)]
         raw: bool,
     },

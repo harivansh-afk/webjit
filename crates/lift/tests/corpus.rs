@@ -311,7 +311,7 @@ async fn apc_parity() -> anyhow::Result<()> {
             // Bounded readiness wait, then a fixed hydration allowance for both sources.
             for _ in 0..100 {
                 if page
-                    .eval("document.readyState")
+                    .eval("location.href !== 'about:blank' && document.readyState === 'complete' ? 'complete' : 'loading'")
                     .await
                     .ok()
                     .as_ref()
@@ -344,8 +344,8 @@ async fn apc_parity() -> anyhow::Result<()> {
                 ax_ms = at.elapsed().as_secs_f64() * 1000.;
             }
             anyhow::ensure!(
-                !ax.url.starts_with("chrome-error:"),
-                "navigation reached Chrome error page"
+                ax.url.starts_with("http"),
+                "navigation did not reach an HTTP page"
             );
             Ok((ax, apc, ax_ms, apc_ms))
         }
