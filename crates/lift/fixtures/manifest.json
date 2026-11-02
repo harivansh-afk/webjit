@@ -1,0 +1,232 @@
+[
+  {
+    "slug": "hn-front",
+    "url": "https://news.ycombinator.com/",
+    "status": "captured",
+    "bytes": 623919,
+    "title": "Hacker News"
+  },
+  {
+    "slug": "hn-comments",
+    "url": "https://news.ycombinator.com/item?id=8863",
+    "status": "captured",
+    "bytes": 1577022,
+    "title": "My YC app: Dropbox - Throw away your USB drive | Hacker News"
+  },
+  {
+    "slug": "wiki-linux",
+    "url": "https://en.wikipedia.org/wiki/Linux",
+    "status": "skipped",
+    "reason": "raw fixture exceeds 8 MB"
+  },
+  {
+    "slug": "wiki-short",
+    "url": "https://en.wikipedia.org/wiki/Hello_world",
+    "status": "captured",
+    "bytes": 1738893,
+    "title": "Hello, world - Wikipedia"
+  },
+  {
+    "slug": "mdn-flatmap",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap",
+    "status": "captured",
+    "bytes": 1197010,
+    "title": "Array.prototype.flatMap() - JavaScript | MDN"
+  },
+  {
+    "slug": "docsrs-serde",
+    "url": "https://docs.rs/serde/latest/serde/",
+    "status": "captured",
+    "bytes": 241315,
+    "title": "serde - Rust"
+  },
+  {
+    "slug": "pypi-httpx",
+    "url": "https://pypi.org/project/httpx/",
+    "status": "captured",
+    "bytes": 536995,
+    "title": "httpx \u00b7 PyPI"
+  },
+  {
+    "slug": "github-repo",
+    "url": "https://github.com/rust-lang/rust",
+    "status": "captured",
+    "bytes": 860536,
+    "title": "GitHub - rust-lang/rust: Empowering everyone to build reliable and efficient software. \u00b7 GitHub"
+  },
+  {
+    "slug": "github-issues",
+    "url": "https://github.com/rust-lang/rust/issues",
+    "status": "captured",
+    "bytes": 923635,
+    "title": "Issues \u00b7 rust-lang/rust \u00b7 GitHub"
+  },
+  {
+    "slug": "github-issue",
+    "url": "https://github.com/rust-lang/rust/issues/1",
+    "status": "captured",
+    "bytes": 675763,
+    "title": "Thread a session or semantic context through IL \u00b7 Issue #1 \u00b7 rust-lang/rust"
+  },
+  {
+    "slug": "duckduckgo",
+    "url": "https://duckduckgo.com/?q=rust",
+    "status": "captured",
+    "bytes": 477456,
+    "title": "rust at DuckDuckGo"
+  },
+  {
+    "slug": "internet-login",
+    "url": "https://the-internet.herokuapp.com/login",
+    "status": "captured",
+    "bytes": 26579,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-dropdown",
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "status": "captured",
+    "bytes": 14536,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-checkboxes",
+    "url": "https://the-internet.herokuapp.com/checkboxes",
+    "status": "captured",
+    "bytes": 15062,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-tables",
+    "url": "https://the-internet.herokuapp.com/tables",
+    "status": "captured",
+    "bytes": 111995,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-dynamic_loading-2",
+    "url": "https://the-internet.herokuapp.com/dynamic_loading/2",
+    "status": "captured",
+    "bytes": 15770,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-inputs",
+    "url": "https://the-internet.herokuapp.com/inputs",
+    "status": "captured",
+    "bytes": 14787,
+    "title": "The Internet"
+  },
+  {
+    "slug": "internet-iframe",
+    "url": "https://the-internet.herokuapp.com/iframe",
+    "status": "captured",
+    "bytes": 53465,
+    "title": "The Internet"
+  },
+  {
+    "slug": "books-list",
+    "url": "https://books.toscrape.com/",
+    "status": "captured",
+    "bytes": 504128,
+    "title": "All products | Books to Scrape - Sandbox"
+  },
+  {
+    "slug": "books-product",
+    "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "status": "captured",
+    "bytes": 67126,
+    "title": "A Light in the Attic | Books to Scrape - Sandbox"
+  },
+  {
+    "slug": "crates-search",
+    "url": "https://crates.io/search?q=serde",
+    "status": "captured",
+    "bytes": 277348,
+    "title": "Search Results for 'serde' - crates.io: Rust Package Registry"
+  },
+  {
+    "slug": "wiki-long",
+    "url": "https://en.wikipedia.org/wiki/History_of_computing",
+    "status": "captured",
+    "bytes": 3342527,
+    "title": "History of computing - Wikipedia"
+  },
+  {
+    "slug": "bbc",
+    "url": "https://www.bbc.com/",
+    "status": "captured",
+    "bytes": 1280853,
+    "title": "BBC Home | Breaking News, World News, US News, Sports, Business, Innovation, Climate, Culture, Travel, Video & Audio"
+  },
+  {
+    "slug": "apnews",
+    "url": "https://apnews.com/",
+    "status": "captured",
+    "bytes": 1561422,
+    "title": "Associated Press News: Breaking News, Latest Headlines and Videos | AP News"
+  },
+  {
+    "slug": "usa-gov",
+    "url": "https://www.usa.gov/",
+    "status": "captured",
+    "bytes": 226851,
+    "title": "Making government services easier to find | USAGov"
+  },
+  {
+    "slug": "example",
+    "url": "https://example.com/",
+    "status": "captured",
+    "bytes": 15726,
+    "title": "Example Domain"
+  },
+  {
+    "slug": "rust-book",
+    "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "status": "captured",
+    "bytes": 999953,
+    "title": "What is Ownership? - The Rust Programming Language"
+  },
+  {
+    "slug": "w3c-tables",
+    "url": "https://www.w3.org/WAI/tutorials/tables/",
+    "status": "captured",
+    "bytes": 266491,
+    "title": "Tables Tutorial | Web Accessibility Initiative (WAI) | W3C"
+  },
+  {
+    "slug": "httpbin-forms",
+    "url": "https://httpbin.org/forms/post",
+    "status": "captured",
+    "bytes": 44094,
+    "title": ""
+  },
+  {
+    "slug": "internet-nested-frames",
+    "url": "https://the-internet.herokuapp.com/nested_frames",
+    "status": "captured",
+    "bytes": 2059,
+    "title": ""
+  },
+  {
+    "slug": "internet-status",
+    "url": "https://the-internet.herokuapp.com/status_codes",
+    "status": "captured",
+    "bytes": 26940,
+    "title": "The Internet"
+  },
+  {
+    "slug": "quotes",
+    "url": "https://quotes.toscrape.com/",
+    "status": "captured",
+    "bytes": 136807,
+    "title": "Quotes to Scrape"
+  },
+  {
+    "slug": "python-docs",
+    "url": "https://docs.python.org/3/library/itertools.html",
+    "status": "captured",
+    "bytes": 4365024,
+    "title": "itertools \u2014 Functions creating iterators for efficient looping \u2014 Python 3.15.2 documentation"
+  }
+]
