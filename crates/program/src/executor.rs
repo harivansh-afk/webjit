@@ -603,6 +603,12 @@ impl Executor {
                             self.progress(i + offset, stmt);
                         }
                         if let Err(e) = self.act(&program.steps[i..j], i).await {
+                            if e.starts_with("click had no effect") {
+                                if let Some(last) = self.effects.last() {
+                                    i = last.step;
+                                }
+                                return Err(e);
+                            }
                             if self.dismiss_dialog().await {
                                 self.act(&program.steps[i..j], i).await?;
                             } else {

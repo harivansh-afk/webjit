@@ -172,7 +172,7 @@ impl Settler {
         let mut v = self.page.eval(r#"(() => {
             const q = window.__bduQuiet, a = q && q.action;
             const t = a && a.target;
-            return {focus_moved: !!a && a.focus !== document.activeElement,
+            return {focus_moved: !a || a.focus !== document.activeElement,
                 value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),
                 dom_mutated: !!q && q.mutations > 0, request_started: !!q && q.requests > 0,
                 navigation_started: false, url_changed: !!a && a.url !== location.href};
