@@ -23,6 +23,18 @@ async fn main() -> Result<()> {
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
         let a = pairs(&bdu_lift::ax_snapshot(&p).await?);
         let raw = bdu_lift::apc::raw_snapshot(&p).await?;
+        if let Ok(path) = std::env::var("APC_DOM_DUMP") {
+            std::fs::write(
+                path,
+                serde_json::to_string(
+                    &p.cmd(
+                        "DOM.getDocument",
+                        serde_json::json!({"depth":-1,"pierce":true}),
+                    )
+                    .await?,
+                )?,
+            )?;
+        }
         let c = pairs(&bdu_lift::apc::snapshot(&p).await?);
         println!(
             "AX only: {:#?}\nAPC only: {:#?}",
