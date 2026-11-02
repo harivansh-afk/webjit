@@ -218,6 +218,65 @@ impl Executor {
         self.env_ms += start.elapsed().as_millis() as u64;
         result.map_err(surface_error)
     }
+    /// Cookie banners and modal dialogs block the element the program wants. If one is on
+    /// the page with a plain dismissal button, click it, settle, and let the caller retry once.
+    async fn dismiss_dialog(&mut self) -> bool {
+        const DISMISS: &[&str] = &[
+            "accept all",
+            "accept cookies",
+            "accept",
+            "allow all",
+            "agree",
+            "i agree",
+            "ok",
+            "got it",
+            "close",
+            "dismiss",
+            "no thanks",
+            "reject all",
+            "reject",
+            "i understand",
+            "continue",
+            "yes, i agree",
+            "consent",
+        ];
+        self.tree = None;
+        if self.observe().await.is_err() {
+            return false;
+        }
+        let tree = self.tree.as_ref().unwrap();
+        let mut target = None;
+        for d in tree.root.walk().filter(|n| {
+            matches!(n.role.as_str(), "dialog" | "alertdialog")
+                || normalize(&n.name).contains("cookie")
+                || normalize(&n.name).contains("consent")
+        }) {
+            if let Some(b) = d.walk().find(|b| {
+                b.role == "button"
+                    && DISMISS.iter().any(|w| {
+                        let n = normalize(&b.name);
+                        n == *w || n.starts_with(format!("{w} ").as_str())
+                    })
+            }) {
+                target = Some(b.r#ref);
+                break;
+            }
+        }
+        let Some(r) = target else {
+            return false;
+        };
+        let s = self.surface.clone();
+        let ok = self
+            .env(async move {
+                s.click(r).await?;
+                s.settle().await.map(|_| ())
+            })
+            .await
+            .is_ok();
+        self.tree = None;
+        ok
+    }
+
     async fn observe(&mut self) -> Result<(), String> {
         if self.tree.is_none() {
             let s = self.surface.clone();
@@ -490,7 +549,13 @@ impl Executor {
                         for (offset, stmt) in program.steps[i..j].iter().enumerate() {
                             self.progress(i + offset, stmt);
                         }
-                        self.act(&program.steps[i..j]).await?;
+                        if let Err(e) = self.act(&program.steps[i..j]).await {
+                            if self.dismiss_dialog().await {
+                                self.act(&program.steps[i..j]).await?;
+                            } else {
+                                return Err(e);
+                            }
+                        }
                         i = j;
                         continue;
                     }
@@ -511,13 +576,31 @@ impl Executor {
                                     let _ = self.env(s.settle()).await;
                                     self.tree = None;
                                 }
-                                Err(e) => return Err(e),
+                                Err(e) => {
+                                    if self.dismiss_dialog().await {
+                                        self.observe().await?;
+                                        self.check(stmt).await?;
+                                        break;
+                                    }
+                                    return Err(e);
+                                }
                             }
                         }
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.observe().await?;
-                        vars.insert(var.clone(), self.read(stmt)?);
+                        let value = match self.read(stmt) {
+                            Ok(v) => v,
+                            Err(e) => {
+                                if self.dismiss_dialog().await {
+                                    self.observe().await?;
+                                    self.read(stmt)?
+                                } else {
+                                    return Err(e);
+                                }
+                            }
+                        };
+                        vars.insert(var.clone(), value);
                     }
                     Stmt::Return { answer } => {
                         let mut answer = answer.clone();

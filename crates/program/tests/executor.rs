@@ -484,7 +484,8 @@ async fn parallel_failure_absolute_step_and_atomic_merge() {
     assert_eq!(o.vars.len(), 1);
     assert!(o.vars.contains_key("existing"));
     assert_eq!(o.parallel_segments, 2);
-    assert_eq!(o.observations, 5);
+    // One extra observation: the failing segment looked for a dialog to dismiss.
+    assert_eq!(o.observations, 6);
 }
 #[tokio::test]
 async fn parallel_duplicate_variable_last_segment_wins() {
