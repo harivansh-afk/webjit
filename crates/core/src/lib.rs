@@ -77,6 +77,9 @@ impl Node {
 
     /// Names and values of the subtree, space separated: what a reader would see.
     pub fn text(&self) -> String {
+        if let Some(link) = self.link_text() {
+            return link;
+        }
         // A container's accessible name is computed from its descendants (links, buttons,
         // headings, cells), so only leaves contribute names; values always count.
         let mut parts = Vec::new();
@@ -114,9 +117,23 @@ impl Node {
         out.join("\n")
     }
 
+    fn link_text(&self) -> Option<String> {
+        (self.role == "link")
+            .then(|| {
+                self.href
+                    .as_ref()
+                    .map(|href| format!("{} -> {href}", self.name))
+            })
+            .flatten()
+    }
+
     /// Readable text for an answer: headings, list items and table rows on their own lines,
-    /// cells joined by ` | `, everything else flowed as sentences. No refs, no hrefs.
+    /// cells joined by ` | `, everything else flowed as sentences. Direct links include hrefs.
     pub fn prose(&self) -> String {
+        self.link_text().unwrap_or_else(|| self.prose_contents())
+    }
+
+    fn prose_contents(&self) -> String {
         fn rec(n: &Node, out: &mut Vec<String>, cur: &mut Vec<String>) {
             let block = matches!(
                 n.role.as_str(),
@@ -143,7 +160,7 @@ impl Node {
                 let cells: Vec<String> = n
                     .children
                     .iter()
-                    .map(|c| c.prose().replace('\n', " "))
+                    .map(|c| c.prose_contents().replace('\n', " "))
                     .filter(|t| !t.is_empty())
                     .collect();
                 if !cells.is_empty() {
@@ -311,6 +328,8 @@ pub struct Target {
     pub name: String,
     pub index: usize,
     pub r#ref: Option<Ref>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variable: Option<String>,
 }
 
 /// One statement of a program. Parsed from the terse line syntax by `bdu-program`.
@@ -661,5 +680,6 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         name: node.name.clone(),
         index,
         r#ref: None,
+        variable: None,
     })
 }

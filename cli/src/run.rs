@@ -320,18 +320,9 @@ pub async fn run(
         r.programs.push(src.clone());
         r.languages.push(executed_language.clone());
         vars = outcome.vars.clone();
-        if outcome.status == Status::Done {
+        if let Some(answer) = returned_answer(&reply, &outcome) {
             r.success = true;
-            r.answer = outcome.answer;
-            let prose = reply.text.trim();
-            if !prose.is_empty() && r.answer.trim().len() < 40 {
-                // The model answered in prose and wrote a token return; keep the prose.
-                r.answer = if r.answer.trim().is_empty() {
-                    prose.to_string()
-                } else {
-                    format!("{prose}\n{}", r.answer)
-                };
-            }
+            r.answer = answer;
             break;
         }
         let ended = outcome.reason.starts_with("program ended without return");
@@ -408,5 +399,46 @@ fn truncate(s: &str, n: usize) -> String {
         s.to_string()
     } else {
         s.chars().take(n).collect::<String>() + "…"
+    }
+}
+
+// Only a completed program can supply an executed answer. Assistant prose belongs
+// exclusively to the no-program branch, after its nudge.
+fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
+    (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn program_return_excludes_assistant_prose() {
+        // Exercise the selection used by the run loop, including empty returns.
+        let mut outcome: bdu_program::Outcome = serde_json::from_value(json!({
+            "status": "done", "answer": "Option 1", "step": 0, "reason": "",
+            "vars": {}, "brief": "", "env_ms": 0, "observations": 0, "parallel_segments": 0
+        }))
+        .unwrap();
+        let mut reply = bdu_model::Reply {
+            content: json!([]),
+            text: "I'll help you select an option.".into(),
+            program: Some(("tool".into(), "return Option 1".into())),
+            usage: Default::default(),
+            model: "test".into(),
+        };
+        for answer in [
+            "Option 1",
+            "",
+            "A long return that must also remain exactly as the program wrote it.",
+        ] {
+            outcome.answer = answer.into();
+            assert_eq!(returned_answer(&reply, &outcome).as_deref(), Some(answer));
+        }
+        outcome.status = Status::Deopt;
+        assert_eq!(returned_answer(&reply, &outcome), None);
+        outcome.status = Status::Done;
+        reply.program = None;
+        assert_eq!(returned_answer(&reply, &outcome), None);
     }
 }
