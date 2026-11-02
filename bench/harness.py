@@ -269,6 +269,7 @@ def run_ab(task, arm, model, metrics, browser):
     batch = arm == "ab-batch"
     allowed = [SCRIPT] if batch else [SHELL, DONE]
     max_calls = 3 if batch else COMMAND_LIMIT + 1
+    nudged = False
     with anthropic.Anthropic(**auth, max_retries=0, timeout=180) as client:
         for _ in range(max_calls):
             metrics["model_calls"] += 1
@@ -295,6 +296,11 @@ def run_ab(task, arm, model, metrics, browser):
             messages.append({"role": "assistant", "content": blocks})
             uses = [block for block in reply.content if block.type == "tool_use"]
             permitted = {t["name"] for t in allowed}
+            if not uses and not nudged:
+                # Same one-shot nudge bdu gives its model when it answers in prose.
+                nudged = True
+                messages.append({"role": "user", "content": "Respond with a tool call."})
+                continue
             if not uses or any(u.name not in permitted for u in uses):
                 raise ValueError("expected at least one permitted tool call")
             # A model may issue several tool calls in one turn (parallel tool use). A real
