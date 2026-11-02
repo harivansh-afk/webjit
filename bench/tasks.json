@@ -62,11 +62,10 @@
   },
   {
     "id": "pypi",
-    "goal": "Go to https://pypi.org/project/httpx/ and report the latest version number and its release date.",
+    "goal": "Go to https://pypi.org/project/httpx/ and report the latest version number and its release date. Use YYYY-MM-DD for the release date.",
     "expect": [
       "0.28.1",
-      "2024",
-      "6"
+      "2024-12-06"
     ],
     "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
   },
@@ -209,9 +208,9 @@
   },
   {
     "id": "docs-dependencies",
-    "goal": "Go to https://docs.rs/crate/itoa/1.0.15 and inspect the Dependencies section. Report the count of normal (not dev) dependencies as \"normal dependencies: N\".",
+    "goal": "Go to https://docs.rs/crate/itoa/1.0.15 and inspect the Dependencies section. Report the count of normal dependencies, including optional ones but excluding dev dependencies as \"normal dependencies: N\".",
     "expect": [
-      "normal dependencies: 0"
+      "normal dependencies: 1"
     ],
     "source": "additional public-site task"
   },

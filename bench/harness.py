@@ -10,14 +10,14 @@ import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ARMS = ("bdu", "ab-step", "ab-batch")
@@ -51,7 +51,7 @@ call done. At most 25 commands total across scripts; at most 3 model calls overa
 
 
 def today():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
 def fingerprint(task):
@@ -66,8 +66,10 @@ def load_tasks():
         if not re.fullmatch(r"[a-z0-9-]+", task_id) or task_id in ids:
             raise ValueError(f"invalid or duplicate task id: {task_id}")
         ids.add(task_id)
-        if not task["goal"] or not task["expect"] or not all(
-            isinstance(s, str) and s.strip() for s in task["expect"]
+        if (
+            not task["goal"]
+            or not task["expect"]
+            or not all(isinstance(s, str) and s.strip() for s in task["expect"])
         ):
             raise ValueError(f"empty goal/expect in {task_id}")
     if len(tasks) != 30:
@@ -116,12 +118,28 @@ def command_args(line):
 
         url = urlsplit(rest[0])
         # Tasks use public HTTPS sites; exclude loopback and alternate ports.
-        valid = url.scheme == "https" and url.hostname in {
-            "the-internet.herokuapp.com", "books.toscrape.com", "quotes.toscrape.com",
-            "en.wikipedia.org", "docs.rs", "crates.io", "developer.mozilla.org",
-            "httpbin.org", "news.ycombinator.com", "github.com", "duckduckgo.com",
-            "pypi.org", "www.wikipedia.org",
-        } and url.port in (None, 443) and not url.username and not url.password
+        valid = (
+            url.scheme == "https"
+            and url.hostname
+            in {
+                "the-internet.herokuapp.com",
+                "books.toscrape.com",
+                "quotes.toscrape.com",
+                "en.wikipedia.org",
+                "docs.rs",
+                "crates.io",
+                "developer.mozilla.org",
+                "httpbin.org",
+                "news.ycombinator.com",
+                "github.com",
+                "duckduckgo.com",
+                "pypi.org",
+                "www.wikipedia.org",
+            }
+            and url.port in (None, 443)
+            and not url.username
+            and not url.password
+        )
     elif cmd == "snapshot":
         valid = rest == ["-i"]
     elif cmd in {"click", "press"}:
@@ -144,18 +162,36 @@ def command_args(line):
 
 
 def tool(name, properties, required):
-    return {"name": name, "description": {
-        "shell": "Run one agent-browser command and return its stdout.",
-        "script": "Run all command lines sequentially, returning combined stdout.",
-        "done": "Finish with the full answer based on observed browser output.",
-    }[name], "input_schema": {"type": "object", "properties": properties,
-                              "required": required, "additionalProperties": False}}
+    return {
+        "name": name,
+        "description": {
+            "shell": "Run one agent-browser command and return its stdout.",
+            "script": "Run all command lines sequentially, returning combined stdout.",
+            "done": "Finish with the full answer based on observed browser output.",
+        }[name],
+        "input_schema": {
+            "type": "object",
+            "properties": properties,
+            "required": required,
+            "additionalProperties": False,
+        },
+    }
 
 
 DONE = tool("done", {"answer": {"type": "string"}}, ["answer"])
 SHELL = tool("shell", {"command": {"type": "string"}}, ["command"])
-SCRIPT = tool("script", {"lines": {"type": "array", "items": {"type": "string"},
-                                  "minItems": 1, "maxItems": COMMAND_LIMIT}}, ["lines"])
+SCRIPT = tool(
+    "script",
+    {
+        "lines": {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 1,
+            "maxItems": COMMAND_LIMIT,
+        }
+    },
+    ["lines"],
+)
 
 
 class AgentBrowser:
@@ -163,24 +199,45 @@ class AgentBrowser:
         self.cwd = cwd
         self.metrics = metrics
         # Explicit config bypasses user defaults; discard connection/persistence env overrides.
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("AGENT_BROWSER_")}
-        self.prefix = ["agent-browser", "--config", str(cwd / "agent-browser.config.json"),
-                       "--namespace", "bench", "--session", task_id, "--headed", "false"]
+        self.env = {
+            k: v for k, v in os.environ.items() if not k.startswith("AGENT_BROWSER_")
+        }
+        self.prefix = [
+            "agent-browser",
+            "--config",
+            str(cwd / "agent-browser.config.json"),
+            "--namespace",
+            "bench",
+            "--session",
+            task_id,
+            "--headed",
+            "false",
+        ]
 
     def invoke(self, args):
         start = time.perf_counter()
         try:
-            proc = subprocess.run(self.prefix + args, cwd=self.cwd, env=self.env,
-                                  capture_output=True, text=True, timeout=60)
-            return proc.returncode, proc.stdout + ("\n" + proc.stderr if proc.stderr else "")
+            proc = subprocess.run(
+                self.prefix + args,
+                cwd=self.cwd,
+                env=self.env,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            return proc.returncode, proc.stdout + (
+                "\n" + proc.stderr if proc.stderr else ""
+            )
         finally:
             self.metrics["env_ms"] += (time.perf_counter() - start) * 1000
 
     def script(self, lines):
         output = []
         try:
-            if not isinstance(lines, list) or not lines or not all(
-                isinstance(line, str) for line in lines
+            if (
+                not isinstance(lines, list)
+                or not lines
+                or not all(isinstance(line, str) for line in lines)
             ):
                 raise ValueError("lines must be a nonempty array of strings")
             if self.metrics["commands"] + len(lines) > COMMAND_LIMIT:
@@ -202,9 +259,11 @@ def run_ab(task, arm, model, metrics, browser):
     import anthropic
 
     # Match bdu's auth precedence. Disable SDK retries so call counts remain literal.
-    auth = ({"api_key": os.environ["ANTHROPIC_API_KEY"], "auth_token": None}
-            if os.environ.get("ANTHROPIC_API_KEY") else
-            {"api_key": None, "auth_token": os.environ.get("ANTHROPIC_AUTH_TOKEN")})
+    auth = (
+        {"api_key": os.environ["ANTHROPIC_API_KEY"], "auth_token": None}
+        if os.environ.get("ANTHROPIC_API_KEY")
+        else {"api_key": None, "auth_token": os.environ.get("ANTHROPIC_AUTH_TOKEN")}
+    )
     messages = [{"role": "user", "content": task["goal"]}]
     batch = arm == "ab-batch"
     allowed = [SCRIPT] if batch else [SHELL, DONE]
@@ -215,16 +274,21 @@ def run_ab(task, arm, model, metrics, browser):
             start = time.perf_counter()
             try:
                 reply = client.messages.create(
-                    model=model, max_tokens=4096,
-                    system=SYSTEM + (BATCH if batch else STEP), messages=messages,
-                    tools=allowed, tool_choice={"type": "any", "disable_parallel_tool_use": True},
+                    model=model,
+                    max_tokens=4096,
+                    system=SYSTEM + (BATCH if batch else STEP),
+                    messages=messages,
+                    tools=allowed,
+                    tool_choice={"type": "any", "disable_parallel_tool_use": True},
                 )
             finally:
                 metrics["model_ms"] += (time.perf_counter() - start) * 1000
             usage = reply.usage
-            metrics["input_tokens"] += (usage.input_tokens
+            metrics["input_tokens"] += (
+                usage.input_tokens
                 + (getattr(usage, "cache_read_input_tokens", 0) or 0)
-                + (getattr(usage, "cache_creation_input_tokens", 0) or 0))
+                + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
+            )
             metrics["output_tokens"] += usage.output_tokens
             blocks = [block.model_dump(exclude_none=True) for block in reply.content]
             metrics["trace"].append({"response": blocks})
@@ -242,26 +306,58 @@ def run_ab(task, arm, model, metrics, browser):
             lines = use.input.get("lines") if batch else [use.input.get("command")]
             stdout, error = browser.script(lines)
             metrics["trace"].append({"stdout": stdout, "is_error": error})
-            messages.append({"role": "user", "content": [{"type": "tool_result",
-                "tool_use_id": use.id, "content": stdout, "is_error": error}]})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": use.id,
+                            "content": stdout,
+                            "is_error": error,
+                        }
+                    ],
+                }
+            )
             if batch:
-                allowed = ([SCRIPT, DONE] if error and metrics["model_calls"] == 1 else [DONE])
+                allowed = (
+                    [SCRIPT, DONE] if error and metrics["model_calls"] == 1 else [DONE]
+                )
             elif metrics["commands"] >= COMMAND_LIMIT:
                 allowed = [DONE]
     metrics["error"] = "model call limit reached without done"
 
 
 def run_bdu(task, model, metrics, binary):
-    env = dict(os.environ, BDU_SESSION="bench", BDU_CDP="http://127.0.0.1:19222",
-               ANTHROPIC_MODEL=model, BDU_MODEL_FAST=model)
-    proc = subprocess.run([str(binary), "--json", "run", task["goal"]], env=env,
-                          capture_output=True, text=True, timeout=900)
+    env = dict(
+        os.environ,
+        BDU_SESSION="bench",
+        BDU_CDP="http://127.0.0.1:19222",
+        ANTHROPIC_MODEL=model,
+        BDU_MODEL_FAST=model,
+    )
+    proc = subprocess.run(
+        [str(binary), "--json", "run", task["goal"]],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=900,
+    )
     try:
         raw = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        raise ValueError(f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}") from None
+        raise ValueError(
+            f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}"
+        ) from None
     metrics["bdu"] = raw
-    for key in ("answer", "model_calls", "input_tokens", "output_tokens", "env_ms", "model_ms"):
+    for key in (
+        "answer",
+        "model_calls",
+        "input_tokens",
+        "output_tokens",
+        "env_ms",
+        "model_ms",
+    ):
         metrics[key] = raw[key]
     metrics["completed"] = bool(raw["success"])
     metrics["bdu_wall_s"] = raw["wall_s"]
@@ -270,10 +366,23 @@ def run_bdu(task, model, metrics, binary):
 
 
 def run_one(task, arm, repeat, model, binary):
-    metrics = dict(task=task["id"], arm=arm, repeat=repeat, model=model,
-                   task_sha256=fingerprint(task), started_at=datetime.now(timezone.utc).isoformat(),
-                   answer="", completed=False, model_calls=0, input_tokens=0, output_tokens=0,
-                   env_ms=0, model_ms=0, commands=0, trace=[])
+    metrics = dict(
+        task=task["id"],
+        arm=arm,
+        repeat=repeat,
+        model=model,
+        task_sha256=fingerprint(task),
+        started_at=datetime.now(UTC).isoformat(),
+        answer="",
+        completed=False,
+        model_calls=0,
+        input_tokens=0,
+        output_tokens=0,
+        env_ms=0,
+        model_ms=0,
+        commands=0,
+        trace=[],
+    )
     with tempfile.TemporaryDirectory(prefix="bdu-bench-") as tmp:
         cwd = Path(tmp)
         (cwd / "agent-browser.config.json").write_text("{}\n")
@@ -286,25 +395,44 @@ def run_one(task, arm, repeat, model, binary):
                 run_bdu(task, model, metrics, binary)
         except Exception as exc:
             # Do not persist SDK errors, headers, request objects or credentials.
-            metrics["error"] = (str(exc) if isinstance(exc, (ValueError, subprocess.TimeoutExpired))
-                                else f"{type(exc).__name__}: run failed")
+            metrics["error"] = (
+                str(exc)
+                if isinstance(exc, (ValueError, subprocess.TimeoutExpired))
+                else f"{type(exc).__name__}: run failed"
+            )
         finally:
             metrics["wall_s"] = time.perf_counter() - start
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
                 if browser:
-                    proc = subprocess.run(browser.prefix + ["close"], cwd=cwd, env=browser.env,
-                                          capture_output=True, text=True, timeout=30)
+                    proc = subprocess.run(
+                        browser.prefix + ["close"],
+                        cwd=cwd,
+                        env=browser.env,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
                 else:
-                    proc = subprocess.run([str(binary), "close"],
-                        env=dict(os.environ, BDU_SESSION="bench", BDU_CDP="http://127.0.0.1:19222"),
-                        capture_output=True, text=True, timeout=30)
+                    proc = subprocess.run(
+                        [str(binary), "close"],
+                        env=dict(
+                            os.environ,
+                            BDU_SESSION="bench",
+                            BDU_CDP="http://127.0.0.1:19222",
+                        ),
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
                 if proc.returncode:
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
             except Exception as exc:
                 metrics["cleanup_error"] = type(exc).__name__
     folded = metrics["answer"].casefold()
-    metrics["missing_expect"] = [s for s in task["expect"] if s.casefold() not in folded]
+    metrics["missing_expect"] = [
+        s for s in task["expect"] if s.casefold() not in folded
+    ]
     metrics["success"] = bool(metrics["completed"] and not metrics["missing_expect"])
     return metrics
 
@@ -313,9 +441,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arms", default=",".join(ARMS))
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--tasks", default="all", help="all or comma-separated task IDs")
+    parser.add_argument(
+        "--tasks", default="all", help="all or comma-separated task IDs"
+    )
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--results", type=Path, default=ROOT / f"bench/results/{today()}.jsonl")
+    parser.add_argument(
+        "--results", type=Path, default=ROOT / f"bench/results/{today()}.jsonl"
+    )
     parser.add_argument("--bdu", type=Path, default=ROOT / "target/release/bdu")
     args = parser.parse_args()
     tasks = load_tasks()
@@ -346,29 +478,43 @@ def main():
     seen = {(row["task"], row["arm"], row["repeat"]) for row in rows}
     for row in rows:
         task = next((t for t in tasks if t["id"] == row["task"]), None)
-        if task and ((model and row["model"] != model)
-                     or row["task_sha256"] != fingerprint(task)):
-            parser.error("results contain a different model/task definition; use a new --results file")
-    plan = [(task, arm, repeat) for task in tasks for repeat in range(1, args.repeats + 1)
-            for arm in arms]
+        if task and (
+            (model and row["model"] != model) or row["task_sha256"] != fingerprint(task)
+        ):
+            parser.error(
+                "results contain a different model/task definition; use a new --results file"
+            )
+    plan = [
+        (task, arm, repeat)
+        for task in tasks
+        for repeat in range(1, args.repeats + 1)
+        for arm in arms
+    ]
     pending = sum((task["id"], arm, repeat) not in seen for task, arm, repeat in plan)
-    print(f"{len(tasks)} tasks x {len(arms)} arms x {args.repeats} repeats = {len(plan)} runs; "
-          f"{pending} pending; model={model or '(ANTHROPIC_MODEL unset)'}; results={args.results}",
-          flush=True)
+    print(
+        f"{len(tasks)} tasks x {len(arms)} arms x {args.repeats} repeats = {len(plan)} runs; "
+        f"{pending} pending; model={model or '(ANTHROPIC_MODEL unset)'}; results={args.results}",
+        flush=True,
+    )
     if not args.dry_run:
         args.results.parent.mkdir(parents=True, exist_ok=True)
     for task, arm, repeat in plan:
         skip = (task["id"], arm, repeat) in seen
         if args.dry_run:
-            print(f"{'skip' if skip else 'run '} {task['id']} {arm} repeat={repeat}: {task['goal']}")
+            print(
+                f"{'skip' if skip else 'run '} {task['id']} {arm} repeat={repeat}: {task['goal']}"
+            )
         elif not skip:
             row = run_one(task, arm, repeat, model, args.bdu.resolve())
             with args.results.open("a") as stream:
                 stream.write(json.dumps(row, ensure_ascii=False) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
-            print(f"{task['id']} {arm} #{repeat}: success={row['success']} "
-                  f"wall={row['wall_s']:.2f}s calls={row['model_calls']}", flush=True)
+            print(
+                f"{task['id']} {arm} #{repeat}: success={row['success']} "
+                f"wall={row['wall_s']:.2f}s calls={row['model_calls']}",
+                flush=True,
+            )
     if lock:
         lock.close()
 
