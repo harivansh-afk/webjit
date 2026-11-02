@@ -1000,3 +1000,114 @@ async fn variable_target_dependencies_are_sequential_across_navigations() {
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert!(o.answer.contains("Email"));
 }
+
+#[tokio::test]
+async fn python_computes_over_structured_reads_in_one_session() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface);
+    let o = exec
+        .run_python(
+            r#"
+rows = read_lines('main')
+answers = []
+for row in rows:
+    if row['role'] == 'link' and row['href']:
+        answers.append(f"{row['name']}: {row['href']}")
+if len(answers) == 2:
+    done('\n'.join(answers))
+else:
+    done(f'wrong count: {len(answers)}')
+"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(
+        o.answer,
+        "Save: https://example.com/save\nReceipt: https://example.com/receipts/42"
+    );
+}
+
+#[tokio::test]
+async fn python_host_errors_are_catchable_and_uncaught_errors_have_lines() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface).with_expect_wait(Duration::ZERO);
+    let o = exec
+        .run_python("try:\n    click('button missing')\nexcept LookupError as e:\n    done(str(e))")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(o.answer.contains("missing"), "{}", o.answer);
+    let o = exec
+        .run_python("x = 1\nif x:\n    click('button missing')\ndone('unreachable')")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(o.step, 3, "{}", o.reason);
+    assert!(o.reason.contains("LookupError"));
+    assert!(o.reason.contains("click('button missing')"));
+    let o = exec.run_python("x = 42").await;
+    assert_eq!(o.reason, "program ended without return");
+}
+
+#[tokio::test]
+async fn python_typed_reads_and_sandbox() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface);
+    let o = exec.run_python("assert len(read_all('button')) == 3\nassert read_all('button missing') == []\nassert '42' in read_re('Total: (\\\\d+)')\ndone(read('heading'))").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "Total: 42");
+    for src in [
+        "import os\ndone('bad')",
+        "if True:\n    import time\ndone('bad')",
+        "f = exec\nf('import os')",
+        "open('/etc/passwd')",
+    ] {
+        let o = exec.run_python(src).await;
+        assert_eq!(o.status, Status::Deopt, "{src}");
+    }
+    let o = exec
+        .run_python("x = 'a' * (1024 * 1024 * 128)\ndone(x)")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("MemoryError"), "{}", o.reason);
+}
+
+#[tokio::test]
+async fn python_executes_before_stream_closes_without_replaying_effects() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    let observed = surface.clone();
+    let running = tokio::spawn(async move { Executor::new(surface).run_python_stream(rx).await });
+    tx.send("click('button Save')".into()).await.unwrap();
+    tx.send("x = 41".into()).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observed.count("click") == 0 {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("click must run before EOF");
+    tx.send("done(f'{x + 1}')".into()).await.unwrap();
+    drop(tx);
+    let o = running.await.unwrap();
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "42");
+    assert_eq!(observed.count("click"), 1);
+}
+
+#[tokio::test]
+async fn python_stdlib_and_done_stops_before_later_effects() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let o = exec
+        .run_python(
+            r#"import re, json, math
+assert re.search(r'\d+', 'n=42').group() == '42'
+assert math.sqrt(9) == 3
+answer = json.loads('{"count": 2}')
+done(f"{answer['count']} rows")
+click('button Save')"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "2 rows");
+    assert_eq!(surface.count("click"), 0);
+}

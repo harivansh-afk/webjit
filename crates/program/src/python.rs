@@ -1,0 +1,499 @@
+//! Incremental Python frontend. Every chunk feeds the same Monty heap; host calls
+//! suspend the VM while the asynchronous browser executor owns control.
+use super::*;
+use monty::{MontyRepl, ReplProgress};
+use monty_types::{
+    CallArgs, CompileOptions, ExcType, ExtFunctionResult, MontyException, MontyObject as Obj,
+    NameLookupResult, PrintWriter, ResourceLimits, ResourceTracker,
+};
+use ruff_python_ast::{
+    self as ast,
+    visitor::{walk_expr, walk_stmt, Visitor},
+};
+use ruff_python_parser::parse_module;
+use std::time::Duration;
+
+const FUNCTIONS: &[&str] = &[
+    "navigate",
+    "click",
+    "fill",
+    "select",
+    "key",
+    "scroll",
+    "expect_url",
+    "expect_text",
+    "expect",
+    "read",
+    "read_all",
+    "read_lines",
+    "read_re",
+    "brief",
+    "done",
+];
+const LIMIT: Duration = Duration::from_secs(60);
+const MAX_SOURCE: usize = 1024 * 1024;
+
+/// One-line lookahead keeps compound tails (`else`, `except`, etc.) attached.
+/// Ruff decides lexical/syntactic completeness, including brackets, triple-quoted
+/// strings, f-strings and explicit backslash continuations. Blank lines never end a suite.
+#[derive(Default)]
+pub struct StatementChunks {
+    pending: String,
+    start: usize,
+    lines: usize,
+}
+impl StatementChunks {
+    pub fn push(&mut self, line: &str) -> Option<(usize, String)> {
+        let trimmed = line.trim();
+        let keyword = trimmed
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .next()
+            .unwrap_or("");
+        let tail = matches!(keyword, "else" | "elif" | "except" | "finally");
+        let boundary = !line.starts_with(char::is_whitespace)
+            && !trimmed.is_empty()
+            && !trimmed.starts_with('#')
+            && !tail
+            && !self.pending.trim().is_empty()
+            && parse_module(&self.pending).is_ok_and(|p| !p.syntax().body.is_empty());
+        let ready = boundary.then(|| (self.start, std::mem::take(&mut self.pending)));
+        if self.pending.is_empty() {
+            self.start = self.lines + 1;
+        }
+        self.pending.push_str(line);
+        self.pending.push('\n');
+        self.lines += 1;
+        ready
+    }
+    pub fn finish(&mut self) -> Option<(usize, String)> {
+        (!self.pending.trim().is_empty()).then(|| (self.start, std::mem::take(&mut self.pending)))
+    }
+}
+
+#[derive(Default)]
+struct Imports {
+    error: Option<String>,
+}
+impl Imports {
+    fn check(&mut self, name: &str) {
+        if !matches!(name, "re" | "json" | "math") {
+            self.error = Some(format!(
+                "ImportError: only re, json and math are allowed (got {name})"
+            ));
+        }
+    }
+}
+impl<'a> Visitor<'a> for Imports {
+    fn visit_stmt(&mut self, stmt: &'a ast::Stmt) {
+        match stmt {
+            ast::Stmt::Import(s) => {
+                for alias in &s.names {
+                    self.check(alias.name.as_str());
+                }
+            }
+            ast::Stmt::ImportFrom(s) => {
+                self.check(s.module.as_ref().map(|s| s.as_str()).unwrap_or(""));
+                if s.level != 0 {
+                    self.error = Some("ImportError: relative imports are disabled".into());
+                }
+            }
+            _ => {}
+        }
+        walk_stmt(self, stmt);
+    }
+    fn visit_expr(&mut self, expr: &'a ast::Expr) {
+        if let ast::Expr::Name(n) = expr {
+            if matches!(n.id.as_str(), "eval" | "exec" | "__import__") {
+                self.error = Some("RuntimeError: dynamic code is disabled".into());
+            }
+        }
+        walk_expr(self, expr);
+    }
+}
+
+fn arg<'a>(args: &'a CallArgs, index: usize, name: &str) -> Option<monty_types::ObjectRef<'a>> {
+    args.arg(index).or_else(|| args.kwarg(name))
+}
+fn string(args: &CallArgs, index: usize, name: &str) -> Result<String, String> {
+    arg(args, index, name)
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .ok_or_else(|| format!("TypeError: {name} must be a string"))
+}
+fn boolean(args: &CallArgs, index: usize, name: &str, default: bool) -> Result<bool, String> {
+    match arg(args, index, name) {
+        None => Ok(default),
+        Some(v) => v
+            .as_bool()
+            .ok_or_else(|| format!("TypeError: {name} must be a bool")),
+    }
+}
+fn exception(message: String) -> MontyException {
+    let (kind, text) = message
+        .split_once(": ")
+        .unwrap_or(("RuntimeError", &message));
+    let ty = match kind {
+        "TypeError" => ExcType::TypeError,
+        "LookupError" => ExcType::LookupError,
+        "AssertionError" => ExcType::AssertionError,
+        _ => ExcType::RuntimeError,
+    };
+    MontyException::new(ty, Some(text.into()))
+}
+
+impl Executor {
+    async fn python_host(
+        &mut self,
+        name: &str,
+        args: &CallArgs,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<Obj, String> {
+        let names: &[&str] = match name {
+            "navigate" => &["url"],
+            "click" | "read" | "read_all" | "read_lines" => &["target"],
+            "fill" => &["target", "text", "submit"],
+            "select" => &["target", "value"],
+            "key" => &["name"],
+            "scroll" => &["dy"],
+            "expect_url" => &["glob"],
+            "expect_text" => &["s", "present"],
+            "expect" => &["target", "present"],
+            "read_re" => &["pattern"],
+            "done" => &["answer"],
+            "brief" => &[],
+            _ => return Err(format!("NameError: unknown host function {name}")),
+        };
+        if args.args().len() > names.len() {
+            return Err(format!("TypeError: too many arguments for {name}"));
+        }
+        for (key, _) in args.kwargs() {
+            let key = key.as_str().unwrap_or("");
+            if !names.contains(&key)
+                || names
+                    .iter()
+                    .position(|n| *n == key)
+                    .is_some_and(|i| args.arg(i).is_some())
+            {
+                return Err(format!("TypeError: unexpected or duplicate argument {key}"));
+            }
+        }
+        let s = |i| string(args, i, names[i]);
+        let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        let mut read = false;
+        let stmt = match name {
+            "navigate" => Stmt::Navigate { url: s(0)? },
+            "click" => Stmt::Click { target: target()? },
+            "fill" => Stmt::Fill {
+                target: target()?,
+                text: s(1)?,
+                submit: boolean(args, 2, "submit", false)?,
+            },
+            "select" => Stmt::Select {
+                target: target()?,
+                value: s(1)?,
+            },
+            "key" => Stmt::Key { keys: s(0)? },
+            "scroll" => Stmt::Scroll {
+                dy: arg(args, 0, "dy")
+                    .and_then(|v| v.as_int())
+                    .ok_or("TypeError: dy must be an integer")?,
+            },
+            "expect_url" | "expect_text" | "expect" => Stmt::Expect {
+                url: if name == "expect_url" {
+                    Some(s(0)?)
+                } else {
+                    None
+                },
+                text: if name == "expect_text" {
+                    Some(s(0)?)
+                } else {
+                    None
+                },
+                target: if name == "expect" {
+                    Some(target()?)
+                } else {
+                    None
+                },
+                absent: !boolean(args, 1, "present", true)?,
+            },
+            "read" | "read_all" | "read_lines" | "read_re" => {
+                read = true;
+                Stmt::Read {
+                    var: "value".into(),
+                    target: if name != "read_re" {
+                        Some(target()?)
+                    } else {
+                        None
+                    },
+                    pattern: if name == "read_re" { Some(s(0)?) } else { None },
+                    all: name == "read_all",
+                    lines: false,
+                }
+            }
+            "brief" => return Ok(Obj::string(self.brief().await)),
+            "done" => return Ok(Obj::string(s(0)?)),
+            _ => unreachable!(),
+        };
+        // Reuse DSL resolution, retries, dialog handling and ten-second guards.
+        let p = Program {
+            steps: vec![
+                stmt.clone(),
+                Stmt::Return {
+                    answer: String::new(),
+                },
+            ],
+        };
+        let o = self.run_impl(&p, HashMap::new(), false).await;
+        if o.status != Status::Done {
+            return Err(o.reason);
+        }
+        if !read {
+            return Ok(Obj::none());
+        }
+        let value = o.vars.get("value").cloned().unwrap_or_default();
+        vars.insert(format!("read{}", vars.len() + 1), value.clone());
+        if name == "read_all" {
+            let t = target()?;
+            let tree = self.tree.as_ref().unwrap();
+            let mut values = Vec::new();
+            for i in 0..500 {
+                let t = Target {
+                    index: i,
+                    ..t.clone()
+                };
+                match resolve(tree, &t) {
+                    Ok(n) => values.push(Obj::string(n.text())),
+                    Err(_) => break,
+                }
+            }
+            return Ok(Obj::list(values));
+        }
+        if name == "read_lines" {
+            let t = target()?;
+            let tree = self.tree.as_ref().unwrap();
+            let node = resolve(tree, &t)
+                .or_else(|e| {
+                    if t.name.is_empty()
+                        && t.r#ref.is_none()
+                        && matches!(t.role.as_str(), "main" | "article" | "document")
+                    {
+                        Ok(&tree.root)
+                    } else {
+                        Err(e)
+                    }
+                })
+                .map_err(surface_error)?;
+            return Ok(Obj::list(
+                node.walk()
+                    .filter(|n| !n.name.is_empty() || n.value.is_some() || n.href.is_some())
+                    .map(|n| {
+                        Obj::dict(
+                            [
+                                ("role", Some(n.role.as_str())),
+                                ("name", Some(n.name.as_str())),
+                                ("value", n.value.as_deref()),
+                                ("href", n.href.as_deref()),
+                            ]
+                            .map(|(k, v)| {
+                                (Obj::string(k), v.map(Obj::string).unwrap_or_else(Obj::none))
+                            }),
+                        )
+                    }),
+            ));
+        }
+        Ok(Obj::string(value))
+    }
+
+    /// Python statements execute in one persistent session with a total wall deadline.
+    pub async fn run_python_stream(
+        &mut self,
+        mut lines: tokio::sync::mpsc::Receiver<String>,
+    ) -> Outcome {
+        let deadline = Instant::now() + LIMIT;
+        let limits = ResourceLimits {
+            max_memory: Some(64 * 1024 * 1024),
+            max_feed_duration: Some(LIMIT),
+            max_turn_duration: Some(LIMIT),
+            ..ResourceLimits::default()
+        };
+        let mut repl = Some(MontyRepl::new(
+            "program.py",
+            ResourceTracker::new(limits),
+            CompileOptions::default(),
+        ));
+        let mut chunks = StatementChunks::default();
+        let mut vars = HashMap::new();
+        let mut step = 1;
+        let mut bytes = 0;
+        let result: Result<String, String> = async {
+            loop {
+                let line = tokio::time::timeout_at(deadline.into(), lines.recv())
+                    .await
+                    .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
+                let end = line.is_none();
+                let chunk = if let Some(line) = line {
+                    bytes += line.len() + 1;
+                    if bytes > MAX_SOURCE {
+                        return Err("MemoryError: program source exceeds 1 MiB".into());
+                    }
+                    chunks.push(&line)
+                } else {
+                    chunks.finish()
+                };
+                if let Some((start, source)) = chunk {
+                    step = start;
+                    let parsed = parse_module(&source)
+                        .map_err(|e| format!("line {start}: {e}\n{source}"))?;
+                    let mut imports = Imports::default();
+                    imports.visit_body(&parsed.syntax().body);
+                    if let Some(e) = imports.error {
+                        return Err(format!("line {start}: {e}\n{source}"));
+                    }
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    if remaining.is_zero() {
+                        return Err("TimeoutError: program exceeded 60 s".into());
+                    }
+                    let mut session = repl.take().unwrap();
+                    session.tracker_mut().set_max_feed_duration(remaining);
+                    session.tracker_mut().set_max_turn_duration(remaining);
+                    let inputs: Vec<(String, Obj)> = FUNCTIONS
+                        .iter()
+                        .map(|n| (n.to_string(), Obj::function(n.to_string(), None)))
+                        .collect();
+                    // Preserve original line numbers even in functions defined by an earlier feed.
+                    let code = "\n".repeat(start - 1) + &source;
+                    let mut progress = session.feed_start(&code, inputs, PrintWriter::Disabled);
+                    loop {
+                        let state = progress.map_err(|e| {
+                            if let Some(frame) = e.error.traceback().last() {
+                                step = frame.start.line as usize;
+                            }
+                            format!("line {step}: {}\nstatement:\n{source}", e.error)
+                        })?;
+                        let remaining = deadline.saturating_duration_since(Instant::now());
+                        if remaining.is_zero() {
+                            return Err("TimeoutError: program exceeded 60 s".into());
+                        }
+                        let mut state = state;
+                        state.tracker_mut().set_max_turn_duration(remaining);
+                        match state {
+                            ReplProgress::Complete { repl: next, .. } => {
+                                repl = Some(next);
+                                break;
+                            }
+                            ReplProgress::FunctionCall(call) => {
+                                step = 1 + code[..(call.position.start as usize).min(code.len())]
+                                    .bytes()
+                                    .filter(|b| *b == b'\n')
+                                    .count();
+                                let result = tokio::time::timeout_at(
+                                    deadline.into(),
+                                    self.python_host(&call.function_name, &call.args, &mut vars),
+                                )
+                                .await
+                                .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
+                                if call.function_name == "done" {
+                                    if let Ok(answer) = &result {
+                                        return Ok(answer.as_ref().as_str().unwrap().to_string());
+                                    }
+                                }
+                                let result = match result {
+                                    Ok(v) => ExtFunctionResult::Return(v),
+                                    Err(e) => ExtFunctionResult::Error(exception(e)),
+                                };
+                                progress = call.resume(result, PrintWriter::Disabled);
+                            }
+                            ReplProgress::NameLookup(call) => {
+                                progress =
+                                    call.resume(NameLookupResult::Undefined, PrintWriter::Disabled)
+                            }
+                            ReplProgress::OsCall(call) => {
+                                progress = call.resume(
+                                    MontyException::runtime_error("OS access is disabled"),
+                                    PrintWriter::Disabled,
+                                )
+                            }
+                            ReplProgress::ResolveFutures(_) => {
+                                return Err("RuntimeError: async programs are disabled".into())
+                            }
+                        }
+                    }
+                }
+                if end {
+                    return Err("program ended without return".into());
+                }
+            }
+        }
+        .await;
+        let (status, answer, reason, brief) = match result {
+            Ok(answer) => (Status::Done, answer, String::new(), String::new()),
+            Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
+        };
+        Outcome {
+            status,
+            answer,
+            reason,
+            brief,
+            step,
+            vars,
+            env_ms: self.env_ms,
+            observations: self.observations,
+            parallel_segments: self.parallel_segments,
+        }
+    }
+    pub async fn run_python(&mut self, source: &str) -> Outcome {
+        let (tx, rx) = tokio::sync::mpsc::channel(64);
+        let send = async {
+            for line in source.lines() {
+                if tx.send(line.to_string()).await.is_err() {
+                    break;
+                }
+            }
+            drop(tx);
+        };
+        let (outcome, ()) = tokio::join!(self.run_python_stream(rx), send);
+        outcome
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn chunks(src: &str) -> Vec<(usize, String)> {
+        let mut c = StatementChunks::default();
+        let mut out: Vec<_> = src.lines().filter_map(|s| c.push(s)).collect();
+        out.extend(c.finish());
+        out
+    }
+    #[test]
+    fn chunks_blocks_and_tails() {
+        let src = "x = []\nfor i in range(3):\n    if i:\n        x.append(i)\n    else:\n        pass\nelse:\n    x.append(4)\ndone(str(x))";
+        let c = chunks(src);
+        assert_eq!(c.iter().map(|(n, _)| *n).collect::<Vec<_>>(), [1, 2, 9]);
+        assert!(c[1].1.contains("else:\n    x.append(4)"));
+        let c =
+            chunks("try:\n    fail()\nexcept Exception:\n    pass\nfinally:\n    pass\ndone('ok')");
+        assert_eq!(c.len(), 2);
+    }
+    #[test]
+    fn chunks_strings_brackets_comments_and_continuations() {
+        for src in [
+            "x = [\n1,\n2]\ndone(str(x))",
+            "x = '''a\nb\nc'''\ndone(x)",
+            "x = 1 + \\\n2\ndone(str(x))",
+            "# header\nx = (\n  f'{1 + 2}'\n)\n# comment\ndone(x)",
+        ] {
+            let c = chunks(src);
+            assert_eq!(c.len(), 2, "{src}: {c:?}");
+        }
+    }
+    #[test]
+    fn incomplete_suite_stays_buffered() {
+        let mut c = StatementChunks::default();
+        assert!(c.push("if True:").is_none());
+        assert!(c.push("    navigate('https://example.com')").is_none());
+        assert!(c.push("").is_none());
+        assert!(c.push("else:").is_none());
+        assert!(c.push("    pass").is_none());
+        assert!(c.push("done('ok')").is_some());
+    }
+}

@@ -1,0 +1,209 @@
+# Python programs on Monty
+
+`BDU_LANG=py bdu run "<goal>"` selects the Python prompt. The default remains DSL.
+`bdu program --lang py < program.py` executes without a model. MCP's `program`
+tool accepts `language: "py"` (omitting it keeps DSL). `run_program` includes an
+explicit `language` field; the runner routes on that field and records each
+program's language in its JSON `languages` array.
+
+```python
+rows = read_lines('main')
+links = []
+for row in rows:
+    if row['role'] == 'link' and row['href']:
+        links.append(f"{row['name']}: {row['href']}")
+done('\n'.join(links))
+```
+
+## API findings
+
+Verified against the downloaded `monty` and `monty-types` **1.4.0** sources,
+[Monty's README](https://github.com/pydantic/monty) and its
+[Rust API documentation](https://pydantic.dev/docs/monty/api/rust/monty/).
+
+Incremental execution **is supported**. `MontyRepl::feed_start` consumes a session
+and returns `ReplProgress`. `Complete { repl, value }` gives back the same heap
+and globals for the next statement. Nothing already executed is replayed.
+External functions are `MontyObject::function` values supplied as named inputs.
+A call yields `ReplProgress::FunctionCall`, including positional/keyword arguments
+and a source range. The host awaits the existing asynchronous browser executor
+and invokes `call.resume(ExtFunctionResult::Return(value), ...)`. A failed call
+resumes with `ExtFunctionResult::Error(MontyException)`, so Python can catch it;
+an uncaught exception deopts. `done()` is intercepted at the suspension and
+returns immediately without resuming any following code.
+
+The host refuses OS calls, unknown names and asynchronous futures. An AST pass
+allows only `re`, `json` and `math` imports and rejects `eval`, `exec` and
+`__import__`. All three allowed modules were exercised in a unit test. No
+filesystem mounts, credentials, environment variables or network clients enter
+the sandbox. Print output is disabled; `done(str)` is the answer channel.
+
+## Execution and limits
+
+The existing streamed lines feed a statement chunker. Ruff checks syntax rather
+than counting punctuation inside strings. A complete statement waits for one
+unindented lookahead line; `else`, `elif`, `except` and `finally` remain attached
+to the preceding suite. Blank lines do not flush a block. Brackets, multiline
+strings and backslash continuations stay buffered until complete. EOF flushes
+the final statement. Compound statements wait until their full suite arrives.
+If the model puts `language` after `program` in tool JSON, lines wait for the tag;
+the normal language-first order retains generation/execution overlap.
+
+A monotonic **60-second program wall deadline** covers incoming lines and browser
+calls. Monty's VM feed/turn budgets are tightened to the remaining deadline
+before every feed and resume, so CPU loops are bounded too. The VM heap limit is
+**64 MiB**; source input is capped at **1 MiB**. Host browser trees and Rust parser
+allocations are outside Monty's heap accounting. Re-entry starts a new program
+and interpreter; variables persist between statements within one program only.
+
+Source feeds are padded with preceding newlines so exceptions (including inside
+functions defined by earlier feeds) retain original program line numbers.
+Deopts contain the failing source statement and traceback. End without `done()`
+is exactly `program ended without return`.
+
+Actions and guards reuse the DSL executor's resolution, settling, dialog retry
+and ten-second expect loop. Python executes browser calls sequentially; it does
+not infer the DSL's independent parallel read segments.
+
+| Function | Result |
+|---|---|
+| `navigate(url)`, `click(target)`, `fill(target, text, submit=False)`, `select(target, value)`, `key(name)`, `scroll(dy)` | `None` |
+| `expect_url(glob)`, `expect_text(s, present=True)`, `expect(target, present=True)` | `None`, or an exception after waiting |
+| `read(target)`, `read_re(pattern)`, `brief()` | string |
+| `read_all(target)` | list of matching nodes' text, capped at 500 as in DSL |
+| `read_lines(target)` | subtree nodes with `role`, `name`, `value`, `href`; missing value/href is `None` |
+| `done(answer)` | ends the program with a string answer |
+
+Targets remain DSL strings: `'link "Next"'`, `'button "Add" @2'`, `'e42'`.
+`read_lines` omits nodes with no name, value or href, matching DSL line reads.
+Registry entries carry a language tag (legacy entries default to DSL). Python
+parameters are parsed string literals, including single quotes and escapes.
+Bindings are re-encoded as literals, preventing goal arguments from injecting
+Python source. Dynamic f-string contents are deliberately not parameterized.
+Python ref literals are retained; unlike DSL, they are not canonicalized into
+role/name targets when stored, so a stale ref deopts and falls back to the model.
+
+## Files
+
+| File | Change |
+|---|---|
+| `crates/program/src/python.rs` | Chunker, persistent Monty session, sandbox checks, typed host calls and errors |
+| `crates/program/src/executor.rs`, `src/lib.rs` | Integrate Python methods and export chunker; remove two existing Clippy warnings |
+| `crates/program/tests/executor.rs` | Structured read computation, error recovery, limits, allowed modules and streaming without repeated effects |
+| `crates/program/Cargo.toml`, `Cargo.lock` | Monty/types and Ruff parser/AST dependencies |
+| `crates/model/src/language_py.md` | Python system prompt and host function contract |
+| `crates/model/src/language.md`, `src/lib.rs` | DSL language tag, prompt selection, tool schema and streamed language events |
+| `crates/registry/src/lib.rs`, `Cargo.toml` | Backward compatible language tags and safely escaped Python literal parameters |
+| `cli/src/main.rs`, `ops.rs`, `mcp.rs` | CLI `--lang`, MCP `language`, no-model dispatch |
+| `cli/src/run.rs` | Language-aware replay, streaming dispatch, deopt instructions and storage |
+| `bench/programs/python-smoke.py` | Model-free Chrome fixture covering every browser host function |
+| `bench/python_compare.py` | Paired, registry-disabled comparison with raw durable results and tab cleanup |
+| `README.md`, `docs/NEXT.md`, `docs/PYTHON.md` | Usage, implementation status and evidence |
+
+## Verification
+
+Commands run from `.worktrees/python-programs` after commits were pushed:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build --release
+git diff --check
+BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs --json program --lang py < bench/programs/python-smoke.py
+BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs close
+uv run bench/python_compare.py
+```
+
+The comparison script sets `BDU_NO_REGISTRY=1`, `ANTHROPIC_MODEL=claude-sonnet-5-5`,
+`BDU_MODEL_FAST=claude-sonnet-5-5`, `BDU_CDP=http://127.0.0.1:19222`, and session
+`python-programs`, alternating `BDU_LANG=dsl` and `py`. Each pair runs once; an
+existing result is skipped rather than rerun. Pass requires executor success and
+all substrings from `bench/tasks.json`, the existing benchmark's limited judge.
+The raw records preserve answers and source so a human can audit that judge.
+
+
+## Paired comparison (2026-11-02)
+
+Model and implementation: `claude-sonnet-5-5`, source commit `803cfee` (binary
+implementation `daf3b3e`; the next commit adds only the smoke input). No registry,
+one run per task and language. Wall times below are bdu's wall time, excluding
+process startup and final session-tab cleanup. Raw records:
+[`bench/results/python-programs.jsonl`](../bench/results/python-programs.jsonl).
+
+| Task | DSL pass | Calls | Wall s | Python pass | Calls | Wall s |
+|---|---|---:|---:|---|---:|---:|
+| hn-top | pass | 1 | 10.80 | pass | 2 | 15.14 |
+| pypi | FAIL | 2 | 12.12 | pass | 1 | 3.62 |
+| mdn | pass | 3 | 15.11 | pass | 1 | 12.19 |
+| wiki-table | FAIL | 1 | 3.93 | FAIL | 1 | 6.43 |
+| docs-dependencies | FAIL | 2 | 10.72 | pass | 2 | 9.47 |
+| books-next | pass | 2 | 3.62 | pass | 1 | 3.37 |
+| gh-repo | pass | 2 | 21.12 | pass | 2 | 5.98 |
+| github-prs | pass | 1 | 4.74 | pass | 1 | 3.82 |
+
+Python passed **7/8**, DSL **5/8**. Python used **11 calls / 60.02 s** versus
+DSL's **14 calls / 82.16 s**. Python needed one call on **5/8**, falling short of
+the requested **6/8** target. This result is retained without reruns or tuning
+against the same tasks. One of the five one-call Python runs failed the judge
+(`wiki-table`); four tasks both passed and used one call.
+
+Python's three re-entries:
+
+- `hn-top`: exploratory `print` loop with no `done()`.
+- `docs-dependencies`: exploratory `print` of computed dependency text, no `done()`.
+- `gh-repo`: called `json.dumps` without `import json` (uncaught `NameError`, line 7).
+
+Both Wikipedia answers omitted `1991`. DSL's other failures were PyPI (returned
+only the project description, missing version/date) and docs-dependencies
+(failed heading lookup then returned the wrong count). The substring judge does
+not establish full answer correctness, and one run per pair is not statistically
+stable evidence.
+
+Measured overlap was **3,434 ms Python** versus **594 ms DSL**, summed over the
+eight tasks (`overlap_ms`: environment+model time minus phase wall time, clipped
+at zero). Every Python task except `github-prs` recorded positive overlap; this
+retains streamed execution, with no whole-program wait imposed by Monty. The
+unit streaming test also confirms that a click executes before EOF and occurs
+exactly once. Overlap is an approximate accounting metric, not a CPU trace.
+
+The model-free Chrome smoke passed in **1.377 s**, **1,364 ms** environment time.
+All 16 benchmark records report successful tab cleanup. The existing live MCP
+stdio smoke also passed. Normal workspace tests passed **162 tests** with two
+intentional ignores (the MCP smoke is run separately; the other regenerates the
+corpus report). Strict Clippy and formatting checks passed.
+
+Remaining limitations: the 6/8 one-call target is unmet, Python does not infer
+parallel browser segments, dynamically computed f-string text is not registry
+parameterized, and Python ref targets are not canonicalized on storage. DSL
+remains the default. No Freestyle VM or snapshot was created for this Rust/CDP
+work.
+
+
+## Final integration checks
+
+`main` advanced during this work with the variable-target/native-select runtime
+change. It was merged into `python-programs` in `3a26757`, preserving both sets
+of tests. Final workspace verification passed **173 tests**, plus strict Clippy.
+The paired model results above remain from their recorded pre-merge snapshot;
+they were not rerun after integration.
+
+A model-free `while True: pass` program deopted at **60.006 s** with Monty's
+`TimeoutError: feed time limit exceeded`; its tab was closed. Reproduce with:
+
+```sh
+printf 'while True:\n    pass\n' | BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs --json program --lang py
+BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs close
+BDU_CDP=http://127.0.0.1:19222 cargo test -p bdu --test mcp -- --ignored
+```
+
+PR: [Programs: Python subset on Monty](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/3).
+The localhost SSH remote required `tea pr create --repo harivansh-afk/browser-dom-use`
+to identify the repository; creation succeeded with that explicit slug.
+
+After rebuilding the merged runtime, the full Chrome Python smoke passed again
+in **1.393 s**, and the live MCP smoke passed again. A seeded Python registry
+capability replayed a computed answer (`42`) with **zero model calls**,
+`BDU_LANG=dsl` and both model credential variables removed, confirming dispatch
+uses the stored language tag. The temporary registry was removed and session
+`python-programs` was closed after the checks.

@@ -8,7 +8,7 @@ A `structure:` line lists the page's landmarks, tables (with row counts), lists 
 forms (with their fields) and heading count: read those containers by role instead of guessing.
 Lines starting with `form` summarize forms and their fields. `... N more` marks folded regions.
 
-Write a program as plain lines (the `program` string of the run_program tool), one statement
+Set run_program language="dsl". Write a program as plain lines (the `program` string of the run_program tool), one statement
 per line, nothing else:
   navigate <url>
   click <target>

@@ -2,5 +2,6 @@
 mod executor;
 mod glob;
 mod parser;
+pub use executor::StatementChunks;
 pub use executor::{parallel_groups, Executor, Outcome, Status};
 pub use parser::{parse, parse_target, unparse, ParseError};
