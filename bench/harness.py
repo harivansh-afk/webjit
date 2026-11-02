@@ -465,8 +465,11 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         try:
             if browser:
                 # First contact creates the session's own pinned tab; `tab new` would add a
-                # second one that `tab close` leaves behind.
+                # second one that `tab close` leaves behind. A session whose earlier tab was
+                # closed refuses `open` (tab_gone) and must rebind with `tab new`.
                 rc, _ = browser.invoke(["open", "about:blank"])
+                if rc:
+                    rc, _ = browser.invoke(["tab", "new", "about:blank"])
                 if rc:
                     raise RuntimeError("could not create isolated agent-browser tab")
                 browser_created = True

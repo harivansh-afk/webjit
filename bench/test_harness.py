@@ -159,8 +159,11 @@ class HarnessTests(unittest.TestCase):
                 Path("binary"),
             )
         self.assertIn("could not create isolated", row["error"])
-        self.assertEqual(run.call_count, 1)
-        self.assertEqual(run.call_args.args[0][-2:], ["open", "about:blank"])
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(
+            [c.args[0][-2:] for c in run.call_args_list],
+            [["open", "about:blank"], ["new", "about:blank"]],
+        )
 
     def test_resume_recovers_only_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
