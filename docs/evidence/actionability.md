@@ -1,7 +1,9 @@
 # Write actionability and effects
 
-Branch `actionability`, baseline `5e2eaeb`, Chrome at `http://127.0.0.1:19222`, 2026-11-02.
-All work took place in `.worktrees/actionability`; main was not changed.
+Branch `actionability`, baseline `5e2eaeb`, integrated main `13e2ec8`, Chrome at `http://127.0.0.1:19222`, 2026-11-02.
+All work took place in `.worktrees/actionability`; main was not changed by this branch. Main advanced independently during implementation;
+its executor changes were merged into this branch and all checks were rerun. Serialized
+outcomes without the new effects field remain readable.
 
 ## Design and files
 
@@ -49,9 +51,9 @@ cargo test --release
 BDU_CDP=http://127.0.0.1:19222 cargo test --release -p bdu --test actionability -- --ignored --nocapture
 ```
 
-Formatting and clippy pass. The release suite passes 152 tests, with three integration/report
+Formatting and clippy pass. The release suite passes 163 tests, with three integration/report
 cases ignored by default. Explicit Chrome acceptance passes: the moving click landed at
-367.6 ms (300 ms animation); keyboard fallback produced `1234` with at least four keydowns;
+353.3 ms (300 ms animation); keyboard fallback produced `1234` with at least four keydowns;
 request, navigation and URL flags were observed; the static `--background` click reported
 `dom_mutated: true` and `focus_moved: true`.
 
@@ -66,23 +68,28 @@ BDU_CDP=http://127.0.0.1:19222 BDU_NO_REGISTRY=1 ANTHROPIC_MODEL=claude-sonnet-5
 
 The equivalent loop is checked in as `bench/actionability_bench.py`; run with
 `uv run bench/actionability_bench.py <before|after> <binary>` from the worktree.
-Actual measurements used the same script from `/tmp/bdu-action-bench.py`. It checks both
+The baseline and earlier post-change measurements used the same script from
+`/tmp/bdu-action-bench.py`; the final run used the checked-in script. It checks both
 `success` and every case-insensitive expected substring, and closes the tab after each run.
 Full results are in `bench/results/actionability-{before,after}.jsonl`.
 
 | Task | Before wall s | After wall s | Before | After |
 |---|---:|---:|---|---|
-| dropdown | 8.957 | 3.332 | pass | pass |
-| checkboxes | 8.015 | 6.622 | pass | pass |
-| form-multi | 6.532 | 5.911 | pass | pass |
-| add-remove | 5.879 | 6.704 | pass | pass |
-| httpbin-form | 2.943 | 2.839 | pass | pass |
-| dynamic-loading | 7.727 | 10.310 | pass | pass |
-| Total | 40.053 | 35.718 | 6/6 | 6/6 |
+| dropdown | 8.957 | 5.151 | pass | pass |
+| checkboxes | 8.015 | 4.962 | pass | pass |
+| form-multi | 6.532 | 6.810 | pass | pass |
+| add-remove | 5.879 | 4.100 | pass | pass |
+| httpbin-form | 2.943 | 3.399 | pass | pass |
+| dynamic-loading | 7.727 | 7.437 | pass | pass |
+| Total | 40.053 | 31.859 | 6/6 | 6/6 |
 
 These are single runs, not a causal speedup measurement: model generation, generated programs
-and remote sites vary. Environment time increased from 7,007 to 7,476 ms across 14 generated
-write steps in each run (observed +33.5 ms/write, also affected by site timing).
+and remote sites vary. Environment time was 7,007 ms before and 6,273 ms after, across 14 generated write steps
+in each run. Independent main changes merged during this work added variable targets,
+native-select rewriting and stricter program-answer handling; they are included in the final
+branch. The earlier complete 6/6 run before merging main took 35.718 s and remains in
+`bench/results/actionability-after-pre-main-integration.jsonl`. The controlled click test below
+avoids model-generation and site-timing variation.
 
 The initial post-change run was 5/6 by the answer substring judge. Both checkboxes were
 successfully changed and had `value_changed: true`, but the model returned the checkbox
@@ -95,16 +102,16 @@ labels without their requested states. That complete run is preserved separately
 A model-free data page increments a DOM attribute on each of 20 identical clicks. Baseline
 and new binaries execute the same program in fresh tabs, serially. Script:
 `uv run bench/actionability_latency.py <baseline-binary> target/release/bdu`
-(actual execution used its identical temporary predecessor, `/tmp/bdu-action-overhead.py`).
+(the final execution used this checked-in script).
 The baseline binary was rebuilt from a git archive of the unchanged baseline inside this
 worktree's ignored `target` directory and copied to `/tmp/bdu-before-actionability`.
 
 | Version | Clicks | Wall s | Environment ms |
 |---|---:|---:|---:|
-| Before | 20 | 4.8164 | 4787 |
-| After | 20 | 5.7921 | 5758 |
+| Before | 20 | 4.6658 | 4630 |
+| After | 20 | 5.4560 | 5421 |
 
-Added environment cost: **48.55 ms/click**, below 150 ms. This measures ordinary static clicks;
+Added environment cost: **39.55 ms/click**, below 150 ms. This measures ordinary static clicks;
 animated targets, overlays and keyboard fallback deliberately cost more. Individual fill
 settles also replace the previous amortized fill-batch wait. Raw numbers:
 `bench/results/actionability-latency.json`.

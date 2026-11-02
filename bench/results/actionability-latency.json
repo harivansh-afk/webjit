@@ -2,13 +2,13 @@
   {
     "version": "before",
     "actions": 20,
-    "wall_s": 4.8164,
-    "env_ms": 4787
+    "wall_s": 4.6658,
+    "env_ms": 4630
   },
   {
     "version": "after",
     "actions": 20,
-    "wall_s": 5.7921,
-    "env_ms": 5758
+    "wall_s": 5.456,
+    "env_ms": 5421
   }
 ]
