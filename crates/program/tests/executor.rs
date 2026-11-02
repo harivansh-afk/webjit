@@ -932,3 +932,22 @@ async fn python_executes_before_stream_closes_without_replaying_effects() {
     assert_eq!(o.answer, "42");
     assert_eq!(observed.count("click"), 1);
 }
+
+#[tokio::test]
+async fn python_stdlib_and_done_stops_before_later_effects() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let o = exec
+        .run_python(
+            r#"import re, json, math
+assert re.search(r'\d+', 'n=42').group() == '42'
+assert math.sqrt(9) == 3
+answer = json.loads('{"count": 2}')
+done(f"{answer['count']} rows")
+click('button Save')"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "2 rows");
+    assert_eq!(surface.count("click"), 0);
+}

@@ -45,16 +45,11 @@ pub struct StatementChunks {
 impl StatementChunks {
     pub fn push(&mut self, line: &str) -> Option<(usize, String)> {
         let trimmed = line.trim();
-        let tail = [
-            "else:",
-            "else :",
-            "elif ",
-            "except",
-            "finally:",
-            "finally :",
-        ]
-        .iter()
-        .any(|s| trimmed.starts_with(s));
+        let keyword = trimmed
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .next()
+            .unwrap_or("");
+        let tail = matches!(keyword, "else" | "elif" | "except" | "finally");
         let boundary = !line.starts_with(char::is_whitespace)
             && !trimmed.is_empty()
             && !trimmed.starts_with('#')
