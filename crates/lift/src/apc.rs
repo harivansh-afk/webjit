@@ -275,5 +275,10 @@ fn build(
             });
         }
     }
+    node.name = node
+        .name
+        .split_ascii_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     node
 }

@@ -83,6 +83,9 @@ fn name(n: &Value, ids: &HashMap<String, &Value>, depth: usize, referenced: bool
             .into()
         });
     }
+    if ["INPUT", "SELECT", "TEXTAREA"].contains(&tag) {
+        return String::new();
+    }
     let text = n["children"]
         .as_array()
         .into_iter()
@@ -100,7 +103,37 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
     let mut nodes = HashMap::new();
     let mut ids = HashMap::new();
     collect(&dom["root"], &mut nodes, &mut ids);
-    fn visit(n: &mut Node, nodes: &HashMap<u64, &Value>, ids: &HashMap<String, &Value>) {
+    let mut labels = HashMap::new();
+    for d in nodes.values().filter(|n| n["nodeName"] == "LABEL") {
+        let label = normalize(&name(d, &ids, 0, false));
+        if let Some(target) = attrs(d)
+            .get("for")
+            .and_then(|id| ids.get(id))
+            .and_then(|n| n["backendNodeId"].as_u64())
+        {
+            labels.insert(target, label.clone());
+        }
+        fn nested(d: &Value, label: &str, labels: &mut HashMap<u64, String>) {
+            if matches!(
+                d["nodeName"].as_str(),
+                Some("INPUT" | "SELECT" | "TEXTAREA")
+            ) {
+                if let Some(id) = d["backendNodeId"].as_u64() {
+                    labels.insert(id, label.into());
+                }
+            }
+            for c in d["children"].as_array().into_iter().flatten() {
+                nested(c, label, labels);
+            }
+        }
+        nested(d, &label, &mut labels);
+    }
+    fn visit(
+        n: &mut Node,
+        labels: &HashMap<u64, String>,
+        nodes: &HashMap<u64, &Value>,
+        ids: &HashMap<String, &Value>,
+    ) {
         if let Some(d) = nodes.get(&n.r#ref) {
             let a = attrs(d);
             if let Some(role) = a
@@ -150,14 +183,16 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
                 let control = ["textbox", "searchbox", "combobox", "checkbox", "radio"]
                     .contains(&n.role.as_str());
                 let explicit = a.contains_key("aria-label") || a.contains_key("aria-labelledby");
-                if !computed.is_empty() && (!control || explicit) {
+                if control && !explicit {
+                    n.name = labels.get(&n.r#ref).cloned().unwrap_or_default();
+                } else if !computed.is_empty() {
                     n.name = computed;
                 }
             }
         }
         for c in &mut n.children {
-            visit(c, nodes, ids);
+            visit(c, labels, nodes, ids);
         }
     }
-    visit(root, &nodes, &ids);
+    visit(root, &labels, &nodes, &ids);
 }

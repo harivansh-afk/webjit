@@ -23,7 +23,7 @@ async fn main() -> Result<()> {
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
         let a = pairs(&bdu_lift::ax_snapshot(&p).await?);
         let raw = bdu_lift::apc::raw_snapshot(&p).await?;
-        let c = pairs(&bdu_lift::apc::tree_from_raw(&raw)?);
+        let c = pairs(&bdu_lift::apc::snapshot(&p).await?);
         println!(
             "AX only: {:#?}\nAPC only: {:#?}",
             a.difference(&c).collect::<Vec<_>>(),
