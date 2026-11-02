@@ -871,7 +871,8 @@ async fn strict_click_effects_are_recorded_and_configurable() {
         let result = Executor::new(Arc::new(surface))
             .with_strict_effects(strict)
             .run(
-                &parse("click button \"Save\"\nreturn done").unwrap(),
+                &parse("fill textbox \"Email\" = \"hello\"\nclick button \"Save\"\nreturn done")
+                    .unwrap(),
                 HashMap::new(),
             )
             .await;
@@ -879,10 +880,11 @@ async fn strict_click_effects_are_recorded_and_configurable() {
             result.status,
             if strict { Status::Deopt } else { Status::Done }
         );
-        assert_eq!(result.effects.len(), 1);
-        assert_eq!(result.effects[0].step, 0);
-        assert!(!result.effects[0].effect.any());
+        assert_eq!(result.effects.len(), 2);
+        assert_eq!(result.effects[1].step, 1);
+        assert!(!result.effects[1].effect.any());
         if strict {
+            assert_eq!(result.step, 1);
             assert!(result
                 .reason
                 .contains("click had no effect on button \"Save\""));
