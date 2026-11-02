@@ -231,6 +231,8 @@ impl Node {
                         | "navigation"
                         | "dialog"
                         | "document"
+                        | "term"
+                        | "DisclosureTriangle"
                 )
             {
                 cur.push(n.name.clone());

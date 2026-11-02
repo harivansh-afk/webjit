@@ -148,7 +148,20 @@ fn corpus_invariants() {
         }
         let prose = tree.root.prose();
         assert!(!prose.contains("[hasPopup"), "{slug}: popup flags");
+        // Public pages can repeat real titles, image alts, navigation and code.
+        // Permit a repetition only when the same adjacent words exist in the
+        // source leaf stream; aggregate accessible parent names are excluded.
+        let source = tree
+            .root
+            .walk()
+            .filter(|n| n.children.is_empty())
+            .flat_map(|n| n.name.split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ");
         for phrase in repetitions(&prose) {
+            if source.contains(&format!("{phrase} {phrase}")) {
+                continue;
+            }
             failures.push(format!("{slug}: repeated {phrase:?}"));
         }
         let mut rows = Vec::new();
