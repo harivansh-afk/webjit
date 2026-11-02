@@ -82,6 +82,8 @@ def judge_row(row, client):
         "task": task,
         "action_history": row.get("action_history", []),
         "final_answer": row.get("agent_final_answer", row.get("answer", "")),
+        "blocked": row.get("blocked", False),
+        "blocked_text": row.get("blocked_text"),
     }
     blocked = (
         row.get("skipped")

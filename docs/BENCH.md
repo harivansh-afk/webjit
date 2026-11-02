@@ -310,3 +310,105 @@ uv run --script bench/judge.py bench/results/omw-sonnet-5-5.jsonl
 uv run --script bench/report.py --judged bench/results/omw-sonnet-5-5.jsonl
 uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
 ```
+
+
+### Exploration mode rerun (`hard-tasks`)
+
+Sonnet 5.5 executor, Opus 5.5 text judges, registry disabled, the same medium/hard
+slice and 180 s timeout. `--levels medium,hard` selected 20 rows: 18 attempts and the
+same two cart tasks skipped by `--skip-write`. No easy or agent-browser rows were run.
+The complete slice ran at `6967385`; IGN and Chase were rerun at `cce1d1c` after fixing
+false block detections for Zelda's "Forbidden City Entry" and retirement "403(b)"
+plans. The table therefore uses two executor revisions: 16 attempts from the complete
+run and the latest two affected attempts, replaced unconditionally before judging.
+It is a single sample per task in the combined results, with two targeted repairs.
+
+Evidence: `bench/results/omw-hard-tasks.jsonl` and `.judged.jsonl` are the combined
+20-row results; `omw-hard-tasks.before-block-fix.jsonl` preserves the complete original
+run and `omw-hard-tasks-block-fix.jsonl` preserves both replacement runs. An earlier
+four-row run was stopped after missing-tool-result API errors and is retained as
+`omw-hard-tasks.aborted.jsonl`; its rows are excluded from this table. The runner now
+acknowledges every tool call and explicitly reports additional programs as unexecuted.
+Judging began on the 18 unaffected rows while the two repairs ran, then resumed on the
+combined file for those two rows. The judges receive `blocked` and `blocked_text` in
+addition to the existing task, attempted programs and final answer whitelist.
+
+| Level | Run | Judge a pass | Judge b pass | Median calls | Median wall | Blocked flags |
+| --- | --- | --- | --- | --- | --- | --- |
+| medium | before | 0/9 | 0/9 | 2 | 18.21s | 0 |
+| medium | after | 2/9 | 0/9 | 6 | 35.70s | 1 |
+| hard | before | 0/9 | 0/9 | 2 | 12.76s | 0 |
+| hard | after | 0/9 | 0/9 | 3 | 19.82s | 2 |
+
+Judge-a passes rose from **0/18 to 2/18**, both medium (IRS 2022 Form 8843 PDF and IGN
+Breath of the Wild walkthrough). Judge b stayed at **0/18**. The **5/18 target was not
+met**. Both levels exclude one skipped task; all attempted failures remain in the
+medians and denominators. DBLP timed out at 180 s without emitting JSON: its real call
+count is unknown, while the harness records 0. The displayed medium median is therefore
+the median of reported counts; excluding that unknown count gives 6.5 calls. Baseline
+blocked flags are 0 because the old result schema had no detector, even though its
+answers described Apartments.com and Petfinder blocks.
+
+What changed: the default budget is 12 calls (CLI and MCP); both language prompts permit
+short exploration programs ending without a return; re-entry no longer assumes reads
+mean the task is done or accepts assistant prose as an executed answer. Large briefs
+send changed lines, metadata and removals when that is shorter; already compact briefs
+stay intact. Returns with a majority of role/quoted-name lines, or over 1,500 characters
+without sentence punctuation, deopt with a request for a written answer. The Macy's and
+Discogs structured dumps from the old judged file are regression fixtures. Missing
+targets and failed guards include up to five names for the role, ranked with the same
+normalized name tiers used by resolution. Brief headers expose detected blocks, and
+successful returns from a newly blocked page re-enter once for an explanation.
+
+Remaining failures and limits:
+
+- **Prose dumps evade the heuristic.** No live answer in this rerun triggered a raw-dump
+  rejection. Maps returned search results, with no station above 4.0 and no review sort;
+  Steam returned the awards page instead of negative reviews from 100-hour players;
+  Discogs returned menu labels and Ahri returned carousel text. Chase's repaired run
+  returned only "Personal current product / Business / Commercial". Punctuation and
+  plain prose pass this syntactic validator; semantic completion still needs work.
+- **Exploration can loop.** REI (12 calls, 144.24 s), Macy's (12, 41.87 s), and the quiz
+  (12, 72.20 s) exhausted the budget without an answer. DBLP timed out. The quiz's
+  embedded interaction remains incomplete. Four of 18 final attempts have empty answers.
+- **Filters remain unverified.** Chronicle's final selection text does not establish
+  tenure-track plus California; Ohio City apartments do not confirm parking or location;
+  Houston returns the filter panel without establishing area or move-in date. Cars.com
+  returns listings/filter text without identifying the cheapest matching V8.
+- **Blocks are explicit, not passes.** REI, Kohl's and Petfinder are flagged. Kohl's
+  explains Access Denied; Petfinder explains temporary unavailability. REI kept trying
+  after a block and ultimately returned no answer. Block matching remains heuristic;
+  regression tests cover HTTP 403 versus 403(b), Forbidden errors versus quest names,
+  and common human-check wording.
+- **Judge b lacks observations.** It rejected even IRS's correct PDF URL because attempted
+  navigate/expect/read programs and the answer do not prove observed page state. Its
+  result is the same text-only protocol described above, not the official visual judge.
+
+The harness closed the `hard-tasks` session after each run and reported no cleanup errors.
+A final explicit close left no session file; Chrome had 17 page targets both before and
+after all work. Intermediate page counts varied, so counts alone do not prove tab identity.
+Legacy per-task OMW exports were restored to preserve the earlier benchmark; the new
+JSONL files contain the full current evidence.
+
+Commands (from `.worktrees/hard-tasks`, existing `ANTHROPIC_*` credentials in the environment):
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --release
+cargo build --release
+uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
+export ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1
+export BDU_SESSION=hard-tasks BDU_CDP=http://127.0.0.1:19222
+uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
+  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks.jsonl
+uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
+  --tasks b320c68bffc1f3c7f2a8dc9d5478fb27,442a450e696a96085257db6297891a4d \
+  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks-block-fix.jsonl
+# Replace those two task IDs with their latest rows, retaining the original full file.
+uv run bench/judge.py bench/results/omw-hard-tasks.jsonl
+BDU_SESSION=hard-tasks target/release/bdu close
+```
+
+All required checks passed at `cce1d1c`: 186 Rust tests passed (four live-browser/report
+tests ignored by default), and 17 Python checks passed, including all 14 harness checks.

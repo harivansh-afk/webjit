@@ -15,6 +15,7 @@ from harness import (
     load_tasks,
     read_results,
     run_ab,
+    run_bdu,
     run_one,
     skip_reason,
 )
@@ -50,6 +51,19 @@ def reply(name, payload):
 
 
 class HarnessTests(unittest.TestCase):
+    def test_bdu_block_fields_reach_results(self):
+        raw = dict(success=True, answer="The site blocked access.", blocked=True,
+                   blocked_text="access denied", model_calls=1, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
+                   programs=['return The site blocked access.'])
+        proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
+        metrics = {}
+        with patch("harness.subprocess.run", return_value=proc) as run:
+            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertTrue(metrics["blocked"])
+        self.assertEqual(metrics["blocked_text"], "access denied")
+        self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
+
     def test_task_suite_and_commands(self):
         self.assertEqual(len(load_tasks()), 30)
         self.assertEqual(

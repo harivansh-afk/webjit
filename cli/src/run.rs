@@ -20,6 +20,8 @@ use crate::surface::{ChromeSurface, ChromeTabs};
 pub struct RunResult {
     pub effects: Vec<bdu_program::StepEffect>,
     pub success: bool,
+    pub blocked: bool,
+    pub blocked_text: Option<String>,
     pub answer: String,
     pub model_calls: u32,
     pub wall_s: f64,
@@ -130,7 +132,11 @@ pub async fn run(
                 };
                 tabs.close_all().await;
                 let reg = registry.as_ref().unwrap();
-                if outcome.status == Status::Done {
+                let replay_brief = surface.brief(1500).await?;
+                if outcome.status == Status::Done
+                    && !raw_page_dump(&outcome.answer)
+                    && block_header(&replay_brief).is_none()
+                {
                     reg.record(&bound.path, true);
                     if verbose {
                         eprintln!("[replay] {} with {:?}", bound.path.display(), bound.args);
@@ -185,16 +191,15 @@ pub async fn run(
     let mut previous_segments = 0;
     let mut messages: Vec<Value> =
         vec![json!({"role": "user", "content": format!("GOAL: {goal}\n\nBRIEF:\n{brief}")})];
-    let mut r = RunResult::default();
+    let mut r = RunResult {
+        blocked: brief.starts_with("BLOCKED:"),
+        blocked_text: block_header(&brief),
+        ..Default::default()
+    };
+    let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
-    let mut formatting = false;
-    let mut nudged = false;
     while (r.model_calls as usize) < max_calls {
-        let model = if formatting {
-            client.fast_model.clone()
-        } else {
-            client.model.clone()
-        };
+        let model = client.model.clone();
         let phase_start = Instant::now();
         let (tx, rx) = tokio::sync::mpsc::channel(64);
         let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -202,32 +207,11 @@ pub async fn run(
         let call_model = model.clone();
         let call_messages = messages.clone();
         let generation = tokio::spawn(async move {
-            let reply = if formatting {
-                let reply = model_client.call(&call_model, &call_messages).await;
-                if let Ok(reply) = &reply {
-                    if let Some((_, src)) = &reply.program {
-                        let tag = reply
-                            .content
-                            .as_array()
-                            .into_iter()
-                            .flatten()
-                            .find(|b| b["type"] == "tool_use" && b["name"] == "run_program")
-                            .and_then(|b| b["input"]["language"].as_str())
-                            .unwrap_or(language);
-                        let _ = line_tx.send(StreamEvent::Language(tag.into()));
-                        for line in src.lines() {
-                            let _ = line_tx.send(StreamEvent::Line(line.into()));
-                        }
-                    }
-                }
-                reply
-            } else {
-                model_client
-                    .call_stream(&call_model, &call_messages, |event| {
-                        let _ = line_tx.send(event);
-                    })
-                    .await
-            };
+            let reply = model_client
+                .call_stream(&call_model, &call_messages, |event| {
+                    let _ = line_tx.send(event);
+                })
+                .await;
             let model_ms = phase_start.elapsed().as_millis() as u64;
             if verbose {
                 eprintln!(
@@ -284,7 +268,8 @@ pub async fn run(
                     .await
             }
         };
-        let (generated, outcome, executed_language) = tokio::join!(generation, execute, forward);
+        let (generated, mut outcome, executed_language) =
+            tokio::join!(generation, execute, forward);
         let generated = generated
             .map_err(anyhow::Error::from)
             .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
@@ -312,32 +297,43 @@ pub async fn run(
         r.output_tokens += reply.usage.output_tokens;
         messages.push(json!({"role": "assistant", "content": reply.content}));
         let Some((tool_id, src)) = reply.program.clone() else {
-            if !nudged {
-                nudged = true;
-                messages
-                    .push(json!({"role": "user", "content": "Respond with the run_program tool."}));
-                continue;
-            }
-            r.answer = reply.text;
-            break;
+            r.deopts
+                .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
+            messages.push(tool_feedback(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            continue;
         };
         r.programs.push(src.clone());
         r.languages.push(executed_language.clone());
         vars = outcome.vars.clone();
-        if let Some(answer) = returned_answer(&reply, &outcome) {
-            r.success = true;
-            r.answer = answer;
-            break;
+        // Also inspect successful programs: a navigate/read/return may hit a block
+        // without producing an executor deopt.
+        if outcome.brief.is_empty() {
+            outcome.brief = surface.brief(1500).await?;
         }
-        let ended = outcome.reason.starts_with("program ended without return");
-        formatting = executed_language == "dsl" && ended && !vars.is_empty();
+        let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
+        if let Some(text) = block_header(&outcome.brief) {
+            r.blocked = true;
+            r.blocked_text = Some(text);
+        }
+        if let Some(answer) = returned_answer(&reply, &outcome) {
+            if !raw_page_dump(&answer) && !newly_blocked {
+                r.success = true;
+                r.answer = answer;
+                break;
+            }
+            outcome.reason = if newly_blocked {
+                "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
+            } else {
+                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
+            }.into();
+        }
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
         let shown = if vars.is_empty() {
             "  (none)".to_string()
         } else {
             vars.iter()
-                .map(|(k, v)| format!("  {k} = {}", truncate(v, 12_000)))
+                .map(|(k, v)| format!("  {k} = {}", truncate(v, 6_000)))
                 .collect::<Vec<_>>()
                 .join("\n")
         };
@@ -347,31 +343,31 @@ pub async fn run(
             .unwrap_or("end");
         // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
         let ask = if language == "py" {
-            "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above."
-        } else if formatting {
-            "All reads are done. Answer now with a one-statement program: `return` followed by the \
-             final answer text written out in full for the user (no {var} placeholders)."
+            "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained."
         } else {
-            "Write a program for the remaining work."
+            "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal."
         };
+        let next_brief = brief_diff(&previous_brief, &outcome.brief);
+        previous_brief = outcome.brief.clone();
         let answer_hint = if language == "dsl" {
             "The text after `return` is the answer the user sees; it must answer the GOAL in full. Never return a bare \"done\"."
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.push(tool_result(
-            &tool_id,
+        messages.push(tool_feedback(
+            &reply.content,
+            Some(&tool_id),
             &format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
-                outcome.step, outcome.reason, outcome.brief
+                outcome.step, outcome.reason, next_brief
             ),
         ));
     }
     tabs.close_all().await;
     r.wall_s = start.elapsed().as_secs_f64();
     // Compile: only a single program that succeeded first time is a trustworthy capability.
-    if r.success && r.programs.len() == 1 && r.deopts.is_empty() {
+    if r.success && !r.blocked && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
             let language = r.languages[0].as_str();
             let stored = if language == "py" {
@@ -394,8 +390,94 @@ pub async fn run(
     Ok(r)
 }
 
-fn tool_result(id: &str, content: &str) -> Value {
-    json!({"role": "user", "content": [{"type": "tool_result", "tool_use_id": id, "content": content}]})
+fn block_header(brief: &str) -> Option<String> {
+    brief
+        .lines()
+        .find_map(|line| line.strip_prefix("BLOCKED: ").map(str::to_owned))
+}
+
+/// Keep small briefs intact; larger re-entries retain metadata and changed lines.
+fn brief_diff(previous: &str, current: &str) -> String {
+    if current.chars().count() <= 3000 {
+        return current.to_string();
+    }
+    let old: std::collections::HashSet<_> = previous.lines().collect();
+    let changed: Vec<_> = current
+        .lines()
+        .filter(|line| {
+            line.starts_with("url ")
+                || line.starts_with("title ")
+                || line.starts_with("BLOCKED:")
+                || line.starts_with("structure:")
+                || !old.contains(line)
+        })
+        .collect();
+    let now: std::collections::HashSet<_> = current.lines().collect();
+    let removed = previous
+        .lines()
+        .filter(|line| !now.contains(line))
+        .map(|line| format!("- {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let diff = format!(
+        "(brief diff: unchanged lines omitted; - lines no longer apply)\n{removed}\n{}",
+        changed.join("\n")
+    );
+    if diff.len() < current.len() {
+        diff
+    } else {
+        current.to_string()
+    }
+}
+
+fn raw_page_dump(answer: &str) -> bool {
+    let lines: Vec<_> = answer
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let roles = lines
+        .iter()
+        .filter(|line| {
+            let mut line = **line;
+            if let Some((prefix, rest)) = line.split_once(' ') {
+                if prefix
+                    .strip_prefix('e')
+                    .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+                {
+                    line = rest.trim_start();
+                }
+            }
+            let Some((role, rest)) = line.split_once(' ') else {
+                return false;
+            };
+            role.bytes().all(|b| b.is_ascii_lowercase())
+                && (rest.starts_with('"') || rest.starts_with(':'))
+        })
+        .count();
+    (!lines.is_empty() && roles * 2 > lines.len())
+        || (answer.chars().count() > 1500 && !answer.contains(['.', '!', '?', '。', '！', '？']))
+}
+
+/// Anthropic requires a result for every tool_use, even when only the first
+/// program is streamed/executed. Explicitly reject additional programs.
+fn tool_feedback(content: &Value, executed: Option<&str>, feedback: &str) -> Value {
+    let results: Vec<_> = content.as_array().into_iter().flatten()
+        .filter(|block| block["type"] == "tool_use")
+        .map(|block| {
+            let id = block["id"].as_str().unwrap_or_default();
+            let message = if executed.is_none() || executed == Some(id) {
+                feedback
+            } else {
+                "This additional tool call was NOT executed. Send exactly one short run_program call per response."
+            };
+            json!({"type": "tool_result", "tool_use_id": id, "content": message})
+        }).collect();
+    if results.is_empty() {
+        json!({"role": "user", "content": feedback})
+    } else {
+        json!({"role": "user", "content": results})
+    }
 }
 
 fn truncate(s: &str, n: usize) -> String {
@@ -406,8 +488,7 @@ fn truncate(s: &str, n: usize) -> String {
     }
 }
 
-// Only a completed program can supply an executed answer. Assistant prose belongs
-// exclusively to the no-program branch, after its nudge.
+// Only a completed program can supply an executed answer.
 fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
 }
@@ -415,6 +496,68 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn acknowledge_every_tool_call_without_replaying_extra_programs() {
+        let content = json!([
+            {"type": "tool_use", "id": "first", "name": "run_program"},
+            {"type": "tool_use", "id": "second", "name": "run_program"}
+        ]);
+        let feedback = tool_feedback(&content, Some("first"), "Exploration ended");
+        let results = feedback["content"].as_array().unwrap();
+        assert_eq!(results.len(), 2);
+        assert_eq!(results[0]["tool_use_id"], "first");
+        assert_eq!(results[0]["content"], "Exploration ended");
+        assert_eq!(results[1]["tool_use_id"], "second");
+        assert!(results[1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("NOT executed"));
+        assert_eq!(
+            tool_feedback(&json!([]), None, "Use the tool")["content"],
+            "Use the tool"
+        );
+        assert_eq!(
+            tool_feedback(&content, None, "Invalid program")["content"][1]["tool_use_id"],
+            "second"
+        );
+    }
+
+    #[test]
+    fn reject_judged_page_dumps() {
+        let examples: Vec<Value> =
+            serde_json::from_str(include_str!("dump_examples.json")).unwrap();
+        for example in examples {
+            assert!(
+                raw_page_dump(example["answer"].as_str().unwrap()),
+                "{}",
+                example["task"]
+            );
+        }
+        assert!(raw_page_dump("e12 button \"Submit\"\ne13 link \"Docs\""));
+        assert!(raw_page_dump(&"unpunctuated page text ".repeat(100)));
+        assert!(!raw_page_dump(
+            "The Help page is under Community. Open the Community Guidelines link."
+        ));
+        assert!(!raw_page_dump(
+            "Found two products:\n- Shoe A ($90)\n- Shoe B ($100)"
+        ));
+    }
+
+    #[test]
+    fn compact_briefs_and_diffs() {
+        assert_eq!(brief_diff("old", "title new"), "title new");
+        let common = "e12 link \"Unchanged\"\n".repeat(200);
+        let diff = brief_diff(
+            &common,
+            &format!("BLOCKED: forbidden\n{common}e13 button \"New\""),
+        );
+        assert!(diff.contains("BLOCKED: forbidden"));
+        assert!(diff.contains("e13 button"));
+        assert!(!diff.contains("e12 link"));
+        let diff = brief_diff(&format!("{common}e14 button \"Old\""), &common);
+        assert!(diff.contains("- e14 button \"Old\""));
+    }
 
     #[test]
     fn program_return_excludes_assistant_prose() {

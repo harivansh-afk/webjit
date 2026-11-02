@@ -378,7 +378,7 @@ def run_ab(task, arm, model, metrics, browser):
 def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
-        BDU_SESSION="eval-omw",
+        BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
         BDU_CDP="http://127.0.0.1:19222",
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
@@ -397,6 +397,8 @@ def run_bdu(task, model, metrics, binary):
         raise ValueError(
             f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}"
         ) from None
+    metrics["blocked"] = raw.get("blocked", False)
+    metrics["blocked_text"] = raw.get("blocked_text")
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
     for key in (
@@ -509,7 +511,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
-                            BDU_SESSION="eval-omw",
+                            BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
                             BDU_CDP="http://127.0.0.1:19222",
                         ),
                         check=False,
@@ -554,6 +556,8 @@ def write_omw(row):
         "arm": row["arm"],
         "repeat": row["repeat"],
         "skipped": row.get("skipped", False),
+        "blocked": row.get("blocked", False),
+        "blocked_text": row.get("blocked_text"),
     }
     folder = ROOT / "bench/results/omw" / task["id"]
     folder.mkdir(parents=True, exist_ok=True)
@@ -571,6 +575,7 @@ def main():
     parser.add_argument(
         "--tasks", default="all", help="all or comma-separated task IDs"
     )
+    parser.add_argument("--levels", help="comma-separated difficulty levels")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--tasks-file", type=Path)
     parser.add_argument("--skip-write", action="store_true")
@@ -581,6 +586,11 @@ def main():
     parser.add_argument("--bdu", type=Path, default=ROOT / "target/release/bdu")
     args = parser.parse_args()
     tasks = load_tasks(args.tasks_file)
+    if args.levels:
+        levels = args.levels.split(",")
+        if set(levels) - {"easy", "medium", "hard"}:
+            parser.error("--levels must be easy,medium,hard")
+        tasks = [task for task in tasks if task.get("level") in levels]
     arms = args.arms.split(",")
     if not arms or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
         parser.error("--arms must be unique names from " + ",".join(ARMS))

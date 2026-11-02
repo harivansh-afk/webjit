@@ -477,6 +477,66 @@ pub fn normalize(s: &str) -> String {
         .to_lowercase()
 }
 
+/// Match visible block messages, excluding URL metadata and numeric substrings.
+pub fn blocked_text(text: &str) -> Option<String> {
+    for line in text.lines().filter(|l| !l.starts_with("url ")) {
+        let lower = line.to_lowercase();
+        for marker in [
+            "access denied",
+            "forbidden",
+            "temporarily unavailable",
+            "captcha",
+            "verify you are human",
+            "confirm you are a human",
+            "press & hold",
+            "access to this page has been denied",
+            "403",
+        ] {
+            if lower.contains(marker) {
+                // "Forbidden City Entry" is ordinary content (for example IGN's
+                // Zelda walkthrough), not a server denial. HTTP codes are
+                // detected separately; a bare Forbidden error is a heading.
+                if marker == "forbidden" {
+                    let heading = lower.trim();
+                    if heading != "forbidden"
+                        && !heading.starts_with("forbidden:")
+                        && !heading.starts_with("forbidden -")
+                        && !heading.starts_with("forbidden |")
+                    {
+                        continue;
+                    }
+                }
+                if marker == "403"
+                    && !lower
+                        .replace("403(b)", "403b")
+                        .replace("403 (b)", "403b")
+                        .split(|c: char| !c.is_alphanumeric())
+                        .any(|w| w == "403")
+                {
+                    continue;
+                }
+                return Some(marker.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn name_tier(name: &str, want: &str) -> usize {
+    let name = normalize(name);
+    if want.is_empty() {
+        3
+    } else if name == want {
+        0
+    } else if name.contains(want) {
+        1
+    } else if !name.is_empty() && want.contains(&name) {
+        2
+    } else {
+        4
+    }
+}
+
 /// Resolve a target on a tree: exact name, then substring, then role only; `index` picks
 /// among matches. A ref that is no longer in the tree is an error, never the root.
 pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError> {
@@ -491,47 +551,72 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
     let want = normalize(&t.name);
     let nodes: Vec<&Node> = tree.root.walk().collect();
     let role_ok = |n: &Node| role.is_empty() || n.role.to_lowercase() == role;
-    let tiers: [Vec<&Node>; 4] = [
-        nodes
-            .iter()
-            .copied()
-            .filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name) == want)
-            .collect(),
-        nodes
-            .iter()
-            .copied()
-            .filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name).contains(&want))
-            .collect(),
+    let tiers: [Vec<&Node>; 4] = std::array::from_fn(|tier| {
         nodes
             .iter()
             .copied()
             .filter(|n| {
-                let nn = normalize(&n.name);
-                role_ok(n) && !want.is_empty() && !nn.is_empty() && want.contains(&nn)
+                role_ok(n)
+                    && !(want.is_empty() && role.is_empty())
+                    && name_tier(&n.name, &want) == tier
             })
-            .collect(),
-        nodes
+            .collect()
+    });
+    let hints = || {
+        let mut candidates: Vec<_> = nodes
             .iter()
             .copied()
-            .filter(|n| role_ok(n) && want.is_empty() && !role.is_empty())
-            .collect(),
-    ];
+            .filter(|n| role_ok(n) && !n.name.is_empty())
+            .collect();
+        candidates.sort_by_key(|n| {
+            (
+                name_tier(&n.name, &want),
+                std::cmp::Reverse(
+                    normalize(&n.name)
+                        .split_whitespace()
+                        .filter(|w| want.contains(w))
+                        .count(),
+                ),
+            )
+        });
+        let mut names = Vec::new();
+        for node in candidates {
+            let name = quote(&node.name);
+            if !names.contains(&name) {
+                names.push(name);
+            }
+            if names.len() == 5 {
+                break;
+            }
+        }
+        format!(
+            "; {} on page: {}",
+            if role.is_empty() { "names" } else { &role },
+            if names.is_empty() {
+                "(none)".into()
+            } else {
+                names.join(", ")
+            }
+        )
+    };
     for matches in tiers.iter() {
         if !matches.is_empty() {
             return matches.get(t.index).copied().ok_or_else(|| {
                 SurfaceError::Lookup(format!(
-                    "only {} matches for {} {:?}",
+                    "only {} matches for {} {:?}{}",
                     matches.len(),
                     t.role,
-                    t.name
+                    t.name,
+                    hints()
                 ))
             });
         }
     }
     Err(SurfaceError::Lookup(format!(
-        "{} {:?}",
+        "{} {:?}{}",
         if t.role.is_empty() { "any" } else { &t.role },
-        t.name
+        t.name,
+        hints()
     )))
 }
 
@@ -570,6 +655,77 @@ mod tests {
                 ..Default::default()
             },
         }
+    }
+
+    #[test]
+    fn detect_blocks_in_visible_text() {
+        for text in [
+            "Access Denied",
+            "Forbidden",
+            "This site is temporarily unavailable",
+            "CAPTCHA",
+            "Verify you are human",
+            "Error 403",
+            "Press & Hold to confirm you are a human",
+            "Access to this page has been denied",
+        ] {
+            assert!(blocked_text(text).is_some(), "{text}");
+        }
+        assert_eq!(blocked_text("url https://x/403\nProduct 14031"), None);
+        assert_eq!(blocked_text("401(k)/403(b) calculator"), None);
+        assert_eq!(blocked_text("403 (b) plan"), None);
+        assert_eq!(
+            blocked_text(
+                "Walkthrough\nDivine Beast Vah Medoh Forbidden City Entry Divine Beast Vah Naboris"
+            ),
+            None
+        );
+        assert_eq!(
+            blocked_text("Forbidden: request rejected"),
+            Some("forbidden".into())
+        );
+    }
+
+    #[test]
+    fn lookup_hints_use_role_and_resolution_tiers() {
+        let mut tree = tree();
+        tree.root.children = [
+            "Sort by",
+            "Search products",
+            "Search",
+            "Price",
+            "Brand",
+            "Color",
+            "Size",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, name)| Node {
+            r#ref: i as u64 + 2,
+            role: "combobox".into(),
+            name: (*name).into(),
+            ..Default::default()
+        })
+        .collect();
+        let error = resolve(
+            &tree,
+            &Target {
+                role: "combobox".into(),
+                name: "Search".into(),
+                index: 9,
+                ..Default::default()
+            },
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains(
+                "on page: \"Search\", \"Search products\", \"Sort by\", \"Price\", \"Brand\""
+            ),
+            "{error}"
+        );
+        assert!(!error.contains("Color"));
+        assert!(resolve(&tree, &Target::default()).is_err());
     }
 
     #[test]
