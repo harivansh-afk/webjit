@@ -282,3 +282,130 @@ fn build(
         .join(" ");
     node
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use proto::{BoundingRect, ContentAttributes, FormControlData, Geometry};
+    fn encoded(node: ContentNode) -> Value {
+        let content = proto::AnnotatedPageContent {
+            root_node: Some(node),
+            main_frame_data: Some(proto::FrameData {
+                url: Some("https://example.com".into()),
+                title: Some("Example".into()),
+                ..Default::default()
+            }),
+            page_interaction_info: Some(proto::PageInteractionInfo {
+                focused_node_id: Some(42),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        json!({"content": STANDARD.encode(content.encode_to_vec())})
+    }
+    #[test]
+    fn decodes_controls_frames_geometry_and_action_refs() {
+        let raw = encoded(ContentNode {
+            content_attributes: Some(ContentAttributes {
+                attribute_type: Some(3),
+                common_ancestor_dom_node_id: Some(7),
+                ..Default::default()
+            }),
+            children_nodes: vec![ContentNode {
+                content_attributes: Some(ContentAttributes {
+                    attribute_type: Some(24),
+                    common_ancestor_dom_node_id: Some(42),
+                    label: Some("Choice".into()),
+                    content_data: Some(ContentData::FormControlData(FormControlData {
+                        form_control_type: Some(2),
+                        is_checked: Some(true),
+                        is_required: Some(true),
+                        ..Default::default()
+                    })),
+                    interaction_info: Some(proto::InteractionInfo {
+                        is_disabled: Some(true),
+                        is_clickable: Some(true),
+                        clickability_reasons: vec![8],
+                        ..Default::default()
+                    }),
+                    geometry: Some(Geometry {
+                        visible_bounding_box: Some(BoundingRect {
+                            width: Some(0),
+                            height: Some(0),
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }],
+        });
+        let tree = tree_from_raw(&raw).unwrap();
+        assert_eq!(tree.url, "https://example.com");
+        assert_eq!(tree.root.role, "frame");
+        let n = &tree.root.children[0];
+        assert_eq!(
+            (n.r#ref, n.role.as_str(), n.name.as_str()),
+            (42, "checkbox", "Choice")
+        );
+        for state in [
+            "checked",
+            "required",
+            "focused",
+            "disabled",
+            "clickable",
+            "expanded",
+            "offscreen",
+        ] {
+            assert!(n.states.iter().any(|s| s == state), "{state}");
+        }
+        assert!(bdu_core::resolve(
+            &tree,
+            &bdu_core::Target {
+                r#ref: Some(42),
+                ..Default::default()
+            }
+        )
+        .is_ok());
+    }
+    #[test]
+    fn options_have_synthetic_refs_and_selection() {
+        let tree = tree_from_raw(&encoded(ContentNode {
+            content_attributes: Some(ContentAttributes {
+                attribute_type: Some(24),
+                common_ancestor_dom_node_id: Some(8),
+                content_data: Some(ContentData::FormControlData(FormControlData {
+                    form_control_type: Some(12),
+                    field_value: Some("v".into()),
+                    select_options: vec![proto::SelectOption {
+                        value: Some("v".into()),
+                        text: Some("Visible".into()),
+                        is_selected: Some(true),
+                        is_disabled: Some(true),
+                    }],
+                    ..Default::default()
+                })),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }))
+        .unwrap();
+        assert_eq!(tree.root.role, "combobox");
+        assert_eq!(tree.root.value.as_deref(), Some("v"));
+        let option = &tree.root.children[0];
+        assert!(option.r#ref >= SYNTHETIC_REF);
+        assert_eq!(option.states, ["selected", "disabled"]);
+    }
+    #[test]
+    fn rejects_invalid_or_missing_protobuf() {
+        for raw in [
+            json!({}),
+            json!({"content":"!"}),
+            json!({"content":"//8="}),
+            json!({"content":""}),
+        ] {
+            assert!(tree_from_raw(&raw).is_err());
+        }
+    }
+}

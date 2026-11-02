@@ -196,3 +196,49 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value) {
     }
     visit(root, &labels, &nodes, &ids);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn preserves_refs_and_enriches_levels_aria_and_names() {
+        let mut root = Node {
+            r#ref: 1,
+            role: "document".into(),
+            children: vec![
+                Node {
+                    r#ref: 2,
+                    role: "heading".into(),
+                    ..Default::default()
+                },
+                Node {
+                    r#ref: 3,
+                    role: "checkbox".into(),
+                    name: "Wrong".into(),
+                    ..Default::default()
+                },
+                Node {
+                    r#ref: 4,
+                    role: "link".into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        let dom = json!({"root":{"backendNodeId":1,"children":[
+            {"backendNodeId":2,"nodeName":"H3","children":[{"nodeType":3,"nodeValue":"Hello"}]},
+            {"backendNodeId":3,"nodeName":"INPUT","attributes":["id","choice","role","button","aria-checked","mixed","aria-expanded","true"]},
+            {"nodeName":"LABEL","attributes":["for","choice"],"children":[{"nodeType":3,"nodeValue":"Choice"}]},
+            {"backendNodeId":4,"nodeName":"A","children":[{"nodeType":3,"nodeValue":"["},{"nodeType":3,"nodeValue":"1"},{"nodeType":3,"nodeValue":"]"},{"attributes":["aria-hidden","true"],"children":[{"nodeType":3,"nodeValue":"icon"}]}]}
+        ]}});
+        enrich(&mut root, &dom);
+        assert_eq!(root.children[0].name, "Hello");
+        assert_eq!(root.children[0].states, ["level=3"]);
+        assert_eq!(root.children[1].role, "button");
+        assert_eq!(root.children[1].states, ["checked=mixed", "expanded"]);
+        assert_eq!(root.children[2].name, "[1]");
+        assert_eq!(root.children[2].r#ref, 4);
+        assert_eq!(root.children.len(), 3);
+    }
+}
