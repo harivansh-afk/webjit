@@ -526,173 +526,40 @@
  #include "base/feature_list.h"
  #include "base/metrics/histogram_functions.h"
  #include "base/strings/strcat.h"
-@@ -58,12 +59,12 @@
- };
- // LINT.ThenChange(//tools/metrics/histograms/metadata/actor/enums.xml:TimeOfUseResult)
+@@ -260,6 +261,9 @@
  
--WebNode GetNodeFromIdIncludingPopup(const content::RenderFrame& frame,
-+WebNode GetNodeFromIdIncludingPopup(const content::RenderFrame &frame,
-                                     int32_t node_id) {
-   if (base::FeatureList::IsEnabled(
-           blink::features::kAIPageContentIncludePopupWindows)) {
--    if (WebPagePopup* popup = frame.GetWebView()->GetPagePopup()) {
--      const WebNode& found_node = blink::WebNode::FromDomNodeId(node_id);
-+    if (WebPagePopup *popup = frame.GetWebView()->GetPagePopup()) {
-+      const WebNode &found_node = blink::WebNode::FromDomNodeId(node_id);
-       if (found_node.GetDocument() == popup->GetDocument()) {
-         return found_node;
-       }
-@@ -72,10 +73,10 @@
-   return GetNodeFromId(frame, node_id);
- }
- 
--}  // namespace
--
--WebWidget* ResolvedTarget::GetWidget(const ToolBase& tool) const {
--  const WebLocalFrame* web_frame = tool.frame()->GetWebFrame();
-+} // namespace
-+
-+WebWidget *ResolvedTarget::GetWidget(const ToolBase &tool) const {
-+  const WebLocalFrame *web_frame = tool.frame()->GetWebFrame();
-   if (!web_frame || !web_frame->FrameWidget()) {
-     return nullptr;
-   }
-@@ -87,7 +88,7 @@
-   // If the frame widget isn't the one that was originally targeted,
-   // it must be a popup but we can't directly use it since it may
-   // have been closed.
--  WebPagePopup* current_popup_widget = web_frame->View()->GetPagePopup();
-+  WebPagePopup *current_popup_widget = web_frame->View()->GetPagePopup();
-   if (current_popup_widget &&
-       current_popup_widget->GetHandle() == *popup_handle) {
-     return current_popup_widget;
-@@ -100,31 +101,25 @@
-   return base::TimeDelta();
- }
- 
--bool ToolBase::SupportsPaintStability() const {
--  return false;
--}
--
--ToolBase::ToolBase(content::RenderFrame& frame,
--                   TaskId task_id,
--                   Journal& journal,
--                   mojom::ToolTargetPtr target,
-+bool ToolBase::SupportsPaintStability() const { return false; }
-+
-+ToolBase::ToolBase(content::RenderFrame &frame, TaskId task_id,
-+                   Journal &journal, mojom::ToolTargetPtr target,
-                    mojom::ObservedToolTargetPtr observed_target)
--    : frame_(frame),
--      task_id_(task_id),
--      journal_(journal),
--      target_(std::move(target)),
--      observed_target_(std::move(observed_target)) {}
-+    : frame_(frame), task_id_(task_id), journal_(journal),
-+      target_(std::move(target)), observed_target_(std::move(observed_target)) {
-+}
- 
- ToolBase::~ToolBase() = default;
- 
- void ToolBase::Cancel() {}
- 
--ToolBase::ResolveResult ToolBase::ResolveTarget(
--    const mojom::ToolTarget& target) const {
-+ToolBase::ResolveResult
-+ToolBase::ResolveTarget(const mojom::ToolTarget &target) const {
-   ResolvedTarget resolved_target;
- 
--  WebPagePopup* popup = frame_->GetWebFrame()->View()->GetPagePopup();
--  blink::WebFrameWidget* frame_widget = frame_->GetWebFrame()->FrameWidget();
-+  WebPagePopup *popup = frame_->GetWebFrame()->View()->GetPagePopup();
-+  blink::WebFrameWidget *frame_widget = frame_->GetWebFrame()->FrameWidget();
-   CHECK(frame_widget);
- 
-   if (target.is_coordinate_dip()) {
-@@ -258,8 +253,8 @@
-   return false;
- }
- 
--mojom::ActionResultPtr ToolBase::ValidateTimeOfUse(
--    const ResolvedTarget& resolved_target) const {
-+mojom::ActionResultPtr
-+ToolBase::ValidateTimeOfUse(const ResolvedTarget &resolved_target) const {
+ mojom::ActionResultPtr ToolBase::ValidateTimeOfUse(
+     const ResolvedTarget& resolved_target) const {
++  const bool enforce_toctou =
++      base::CommandLine::ForCurrentProcess()->HasSwitch("enable-agent-protocol") ||
++      base::FeatureList::IsEnabled(features::kGlicActorToctouValidation);
    static constexpr char kTimeOfUseValidationHistogram[] =
        "Actor.Tools.TimeOfUseValidation";
    static constexpr char kTimeOfUseReValidationHistogram[] =
-@@ -269,12 +264,12 @@
-   static constexpr char kTimeOfUseReValidationJournalName[] =
-       "TimeOfUseReValidation";
- 
--  const WebNode& target_node = resolved_target.node;
--
--  const char* histogram_name = is_revalidation_
-+  const WebNode &target_node = resolved_target.node;
-+
-+  const char *histogram_name = is_revalidation_
-                                    ? kTimeOfUseReValidationHistogram
-                                    : kTimeOfUseValidationHistogram;
--  const char* journal_name = is_revalidation_
-+  const char *journal_name = is_revalidation_
-                                  ? kTimeOfUseReValidationJournalName
-                                  : kTimeOfUseValidationJournalName;
- 
-@@ -306,7 +301,10 @@
+@@ -306,7 +310,7 @@
                .AddError(
                    "Observed target at coordinate is not present in live DOM")
                .Build());
 -      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
-+      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
-+               "enable-agent-protocol") ||
-+           base::FeatureList::IsEnabled(
-+               features::kGlicActorToctouValidation))) {
++      if (enforce_toctou) {
          return MakeResult(
              mojom::ActionResultCode::kObservedTargetElementDestroyed,
              /*requires_page_stabilization=*/false,
-@@ -330,7 +328,10 @@
+@@ -330,7 +334,7 @@
                .Build());
        UmaHistogramEnumeration(histogram_name,
                                TimeOfUseResult::kWrongNodeAtCoordinate);
 -      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
-+      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
-+               "enable-agent-protocol") ||
-+           base::FeatureList::IsEnabled(
-+               features::kGlicActorToctouValidation))) {
++      if (enforce_toctou) {
          return MakeResult(
              mojom::ActionResultCode::kObservedTargetElementChanged,
              /*requires_page_stabilization=*/false,
-@@ -342,7 +343,7 @@
-     }
-   } else {
-     CHECK(target_->is_dom_node_id());
--    WebWidget* widget = resolved_target.GetWidget(*this);
-+    WebWidget *widget = resolved_target.GetWidget(*this);
-     CHECK(widget);
- 
-     // Check that the interaction point will actually hit
-@@ -364,7 +365,10 @@
+@@ -364,7 +368,7 @@
                          .Build());
        UmaHistogramEnumeration(
            histogram_name, TimeOfUseResult::kTargetNodeInteractionPointObscured);
 -      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
-+      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
-+               "enable-agent-protocol") ||
-+           base::FeatureList::IsEnabled(
-+               features::kGlicActorToctouValidation))) {
++      if (enforce_toctou) {
          return MakeResult(
              mojom::ActionResultCode::kTargetNodeInteractionPointObscured,
              /*requires_page_stabilization=*/false,
-@@ -430,8 +434,8 @@
- 
- ValidationResult::~ValidationResult() = default;
- 
--ValidationResult::ValidationResult(ValidationResult&&) = default;
--
--ValidationResult& ValidationResult::operator=(ValidationResult&&) = default;
--
--}  // namespace actor
-+ValidationResult::ValidationResult(ValidationResult &&) = default;
-+
-+ValidationResult &ValidationResult::operator=(ValidationResult &&) = default;
-+
-+} // namespace actor
