@@ -145,3 +145,91 @@ one-based in the language, the natural reading for a model.
 Caveats: single repeat; both agent-browser arms run a harness-written agent while bdu runs its
 own loop; wall includes model latency, which varied 2x within the hour; the registry was on
 for bdu but every goal here was new, so no run replayed.
+
+## 2026-11-02, Haiku runtime fixes (haiku-fixes)
+
+Baseline: release build from unchanged main at `5e2eaeb`, built in the new `haiku-fixes`
+worktree before edits. Final runtime: `cc4ec9b`. Same Chrome endpoint
+`http://127.0.0.1:19222`, dedicated `BDU_SESSION=haiku-fixes`, registry disabled, program and
+formatting model both `claude-haiku-4-5-20251001`, default four-call limit. Session closed
+with `bdu close` after each five-task sample and after the direct program check.
+
+Judgment uses the case-insensitive required substrings in `bench/tasks.json`, plus runtime
+success. A successful return alone does not mean the task passed. All raw outputs, programs,
+deopts and source commits are in `bench/results/haiku-fixes.jsonl`.
+
+| Task | Before | Final after | Final failure / recovery |
+|---|---|---|---|
+| books-next | Pass | Fail | Read page heading and star rating instead of book title and price |
+| dropdown-one | Pass | Pass | Baseline needed three unrenderable-option deopts; final needed none |
+| add-remove | Fail | Fail | Returned `Delete buttons: Delete`, not a numeric count |
+| books-category | Fail | Pass | Recovered from malformed click target and read `11` with a regex |
+| hn-newest | Fail | Pass | Direct link read included its href |
+| Total | 2/5 | 3/5 | Required 4/5 threshold **not met** |
+
+Four post-edit samples were run, all on just these five tasks; none reached 4/5. Keep the
+intermediate samples visible to avoid implying a stable gain from a favorable single sample:
+
+| Raw phase | Commit | Passes | Changes |
+|---|---|---|---|
+| before | 5e2eaeb | 2/5 | Main baseline |
+| runtime-v1 | 87fa363 | 2/5 | Runtime fixes and two new prompt lines |
+| prompt-v1 | 80c3fcd | 2/5 | Additional generic navigation/counting/container guidance |
+| prompt-v2 | 7b96e01 | 3/5 | Explicit counting example, variable dependency serialization |
+| final | cc4ec9b | 3/5 | Removed ineffective extra guidance; kept requested terse documentation |
+
+This validates the four runtime paths, but does not establish the requested Haiku success
+rate. Counting and guessed targets remain model failures; no counting semantics, answer
+rewriting, or extra model calls were added to the runtime to hide those failures.
+
+Final checks (all exit 0):
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --release
+cargo build --release
+git diff --check
+```
+
+Release tests: **162 passed, 0 failed, 2 existing ignored** (corpus report generator and
+opt-in MCP/CDP integration). New tests cover parser round trips and quoted literals,
+plain and structured read targets, missing variables in all target positions, streaming
+refs and dependent read segments, native select rewrites by role/name/ref, custom combobox
+clicks, the option error hint, direct/all link reads without changing container prose, and
+short/empty/long returns with assistant preambles.
+
+Exact live driver invocations were `uv run --python 3.12 /tmp/haiku-five.py PHASE`, with
+PHASE respectively `before`, `after`, `final`, `accepted`, and `final-code` (raw records rename
+these to the descriptive phases above). The driver selected these five task goals from
+`bench/tasks.json` and invoked this command once per goal, serially:
+
+```sh
+BDU_CDP=http://127.0.0.1:19222 BDU_SESSION=haiku-fixes \
+ANTHROPIC_MODEL=claude-haiku-4-5-20251001 BDU_MODEL_FAST=claude-haiku-4-5-20251001 \
+BDU_NO_REGISTRY=1 target/release/bdu --json run "$goal"
+BDU_CDP=http://127.0.0.1:19222 BDU_SESSION=haiku-fixes target/release/bdu close
+```
+
+The direct check executed `target/release/bdu --json program /tmp/haiku-runtime-smoke.bdu`
+with the same CDP/session, then `bdu close`. It succeeded in 1.56 s with zero model calls
+and no deopts. The program (also preserved with its output in the raw results):
+
+```text
+navigate https://the-internet.herokuapp.com/dropdown
+click combobox
+click option "Option 1"
+read selected = combobox
+navigate https://books.toscrape.com/
+read lines next_button = link "next"
+click {next_button}
+expect url **/page-2.html
+read book = article @1
+read url = link "In Her Wake"
+return {selected}
+{book}
+{url}
+```
+
+It returned Option 1, In Her Wake at £12.84, and the book's full href. No whole 30-task
+suite, VM, snapshot, merge, or deployment was performed.
