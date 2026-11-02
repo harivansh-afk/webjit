@@ -7,7 +7,7 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use bdu_cdp::Browser;
 use bdu_core::Surface;
-use bdu_model::Client;
+use bdu_model::{Client, StreamEvent};
 use bdu_program::{parse, Executor, Status};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -24,6 +24,7 @@ pub struct RunResult {
     pub wall_s: f64,
     pub env_ms: u64,
     pub model_ms: u64,
+    pub overlap_ms: u64,
     pub input_tokens: u64,
     pub output_tokens: u64,
     pub parallel_segments: u32,
@@ -84,9 +85,10 @@ pub async fn run(
     surface: Arc<ChromeSurface>,
     goal: &str,
     max_calls: usize,
+    verbose: bool,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    let client = Client::from_env()?;
+    let client = Arc::new(Client::from_env()?);
     if let Some(url) = find_url(goal) {
         let _s = span("first navigate");
         surface.navigate(&url).await.context("navigate")?;
@@ -97,6 +99,13 @@ pub async fn run(
         surface.brief(1500).await?
     };
     let (mut exec, tabs) = executor(browser, surface.clone());
+    if verbose {
+        exec = exec.with_progress(move |step, stmt| {
+            eprintln!("[{} ms] step {step}: {stmt:?}", start.elapsed().as_millis())
+        });
+    }
+    let mut previous_env_ms = 0;
+    let mut previous_segments = 0;
     let mut messages: Vec<Value> =
         vec![json!({"role": "user", "content": format!("GOAL: {goal}\n\nBRIEF:\n{brief}")})];
     let mut r = RunResult::default();
@@ -109,13 +118,54 @@ pub async fn run(
         } else {
             client.model.clone()
         };
-        let reply = {
-            let _s = span("model call");
-            let t0 = Instant::now();
-            let reply = client.call(&model, &messages).await?;
-            r.model_ms += t0.elapsed().as_millis() as u64;
-            reply
+        let phase_start = Instant::now();
+        let (tx, rx) = tokio::sync::mpsc::channel(64);
+        let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
+        let model_client = client.clone();
+        let call_model = model.clone();
+        let call_messages = messages.clone();
+        let generation = tokio::spawn(async move {
+            let reply = if formatting {
+                let reply = model_client.call(&call_model, &call_messages).await;
+                if let Ok(reply) = &reply {
+                    if let Some((_, src)) = &reply.program {
+                        for line in src.lines() {
+                            let _ = line_tx.send(line.into());
+                        }
+                    }
+                }
+                reply
+            } else {
+                model_client
+                    .call_stream(&call_model, &call_messages, |event| {
+                        if let StreamEvent::Line(line) = event {
+                            let _ = line_tx.send(line);
+                        }
+                    })
+                    .await
+            };
+            drop(line_tx);
+            (reply, phase_start.elapsed().as_millis() as u64)
+        });
+        let forward = async move {
+            while let Some(line) = line_rx.recv().await {
+                if tx.send(line).await.is_err() {
+                    break;
+                }
+            }
         };
+        let (generated, outcome, ()) =
+            tokio::join!(generation, exec.run_stream(rx, vars.clone()), forward);
+        let (reply, model_ms) = generated?;
+        let reply = reply?;
+        let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
+        previous_env_ms = outcome.env_ms;
+        r.model_ms += model_ms;
+        r.env_ms += env_ms;
+        r.overlap_ms +=
+            (model_ms + env_ms).saturating_sub(phase_start.elapsed().as_millis() as u64);
+        r.parallel_segments += outcome.parallel_segments.saturating_sub(previous_segments);
+        previous_segments = outcome.parallel_segments;
         r.model_calls += 1;
         r.models.push(model.clone());
         r.input_tokens += reply.usage.input_tokens
@@ -133,20 +183,7 @@ pub async fn run(
             r.answer = reply.text;
             break;
         };
-        let program = match parse(&src) {
-            Ok(p) => p,
-            Err(e) => {
-                messages.push(tool_result(&tool_id, &format!("invalid program: {e}")));
-                continue;
-            }
-        };
         r.programs.push(src.clone());
-        let outcome = {
-            let _s = span("execute program");
-            exec.run(&program, vars.clone()).await
-        };
-        r.env_ms += outcome.env_ms;
-        r.parallel_segments += outcome.parallel_segments;
         vars = outcome.vars.clone();
         if outcome.status == Status::Done {
             r.success = true;
@@ -174,10 +211,9 @@ pub async fn run(
                 .collect::<Vec<_>>()
                 .join("\n")
         };
-        let failed_op = program
-            .steps
-            .get(outcome.step)
-            .map(|s| s.op())
+        let failed_op = parse(&src)
+            .ok()
+            .and_then(|p| p.steps.get(outcome.step).map(|s| s.op()))
             .unwrap_or("end");
         // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
         let ask = if formatting {

@@ -619,3 +619,96 @@ async fn executor_future_is_send() {
     .unwrap();
     assert_eq!(o.status, Status::Done);
 }
+
+#[tokio::test]
+async fn stream_executes_before_later_lines_and_batches() {
+    let s = Arc::new(MockSurface::new(vec![fixture()]));
+    let observed = s.clone();
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    let task = tokio::spawn(async move { Executor::new(s).run_stream(rx, HashMap::new()).await });
+    tx.send("navigate https://example.com".into())
+        .await
+        .unwrap();
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    assert_eq!(observed.count("navigate"), 1);
+    tx.send("fill textbox = first".into()).await.unwrap();
+    tx.send("key Tab".into()).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    assert_eq!(observed.count("fill"), 0);
+    tx.send("click button Save".into()).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    assert_eq!(observed.count("fill"), 1);
+    assert_eq!(observed.count("click"), 1);
+    assert_eq!(observed.count("settle"), 2);
+    tx.send("return yes".into()).await.unwrap();
+    tx.send("# answer, not comment".into()).await.unwrap();
+    tx.send("".into()).await.unwrap();
+    tx.send("next".into()).await.unwrap();
+    drop(tx);
+    let o = task.await.unwrap();
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(o.answer, "yes\n# answer, not comment\n\nnext");
+}
+
+#[tokio::test]
+async fn stream_parallel_starts_on_next_navigate() {
+    let tabs = Arc::new(MockTabs::new());
+    let observed = tabs.clone();
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    let task = tokio::spawn(async move {
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_tabs(tabs, 2)
+            .run_stream(rx, HashMap::new())
+            .await
+    });
+    for line in ["navigate a", "read x = /Total: (\\d+)/", "navigate b"] {
+        tx.send(line.into()).await.unwrap();
+    }
+    tokio::time::sleep(Duration::from_millis(60)).await;
+    assert_eq!(observed.opened.load(Ordering::SeqCst), 1);
+    assert_eq!(observed.surfaces.lock().unwrap()[0].count("navigate"), 1);
+    tx.send("read x = button".into()).await.unwrap();
+    tx.send("return {x}".into()).await.unwrap();
+    drop(tx);
+    let o = task.await.unwrap();
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(o.parallel_segments, 1);
+    assert_eq!(o.answer, "Save draft"); // later main-tab read wins
+}
+
+#[tokio::test]
+async fn stream_parse_error_has_absolute_step_and_brief() {
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in ["# comment", "read x = button", "scroll bad"] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(o.step, 1);
+    assert!(o.reason.starts_with("ParseError: invalid scroll amount"));
+    assert_eq!(o.vars["x"], "Save draft");
+    assert_eq!(o.brief, fixture().render());
+}
+
+#[tokio::test]
+async fn stream_close_flushes_actions_and_preserves_atomic_lookup() {
+    for (src, fills) in [
+        ("fill textbox = value", 1),
+        ("fill textbox = value\nclick e404", 0),
+    ] {
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        for line in src.lines() {
+            tx.send(line.into()).await.unwrap();
+        }
+        drop(tx);
+        let s = Arc::new(MockSurface::new(vec![fixture()]));
+        let o = Executor::new(s.clone())
+            .run_stream(rx, HashMap::new())
+            .await;
+        assert_eq!(o.status, Status::Deopt);
+        assert_eq!(s.count("fill"), fills);
+    }
+}

@@ -77,6 +77,33 @@ impl Client {
         })
     }
 
+    /// Stream program lines while retaining the complete assistant turn.
+    pub async fn call_stream(
+        &self,
+        model: &str,
+        messages: &[Value],
+        mut on_line: impl FnMut(StreamEvent),
+    ) -> Result<Reply> {
+        use futures_util::StreamExt;
+        let resp = self.http.post(format!("{}/v1/messages", self.base))
+            .header(&self.auth.0, &self.auth.1)
+            .header("anthropic-version", "2023-06-01")
+            .json(&json!({"model": model, "max_tokens": 4096, "stream": true,
+                "system": [{"type": "text", "text": LANGUAGE, "cache_control": {"type": "ephemeral"}}],
+                "tools": [Self::tool()], "messages": messages}))
+            .send().await.context("anthropic request")?;
+        let status = resp.status();
+        if !status.is_success() {
+            bail!("anthropic {}: {}", status, resp.text().await?);
+        }
+        let mut parser = StreamParser::default();
+        let mut bytes = resp.bytes_stream();
+        while let Some(chunk) = bytes.next().await {
+            parser.feed(&chunk?, &mut on_line)?;
+        }
+        parser.finish(model)
+    }
+
     /// One call. `messages` is the running conversation (user/assistant/tool_result turns).
     pub async fn call(&self, model: &str, messages: &[Value]) -> Result<Reply> {
         let body = json!({
@@ -136,5 +163,332 @@ impl Client {
             usage,
             model: model.to_string(),
         })
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum StreamEvent {
+    Line(String),
+    Text(String),
+}
+
+#[derive(Default)]
+struct ProgramLines {
+    json: String,
+    emitted: usize,
+    finished: bool,
+}
+impl ProgramLines {
+    fn push(&mut self, fragment: &str, emit: &mut impl FnMut(StreamEvent)) {
+        self.json.push_str(fragment);
+        // Walk JSON string tokens rather than searching for an escaped key in values.
+        let bytes = self.json.as_bytes();
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] != b'"' {
+                i += 1;
+                continue;
+            }
+            let start = i;
+            i += 1;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' {
+                    i += 2;
+                } else if bytes[i] == b'"' {
+                    break;
+                } else {
+                    i += 1;
+                }
+            }
+            if i >= bytes.len() {
+                return;
+            }
+            let key = serde_json::from_str::<String>(&self.json[start..=i]).ok();
+            i += 1;
+            if key.as_deref() != Some("program") {
+                continue;
+            }
+            while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+                i += 1;
+            }
+            if bytes.get(i) != Some(&b':') {
+                continue;
+            }
+            i += 1;
+            while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+                i += 1;
+            }
+            if bytes.get(i) != Some(&b'"') {
+                return;
+            }
+            let start = i;
+            i += 1;
+            let mut end = i;
+            let mut closed = false;
+            while i < bytes.len() {
+                if bytes[i] == b'"' {
+                    closed = true;
+                    break;
+                }
+                if bytes[i] == b'\\' {
+                    if i + 1 >= bytes.len() {
+                        break;
+                    }
+                    let width = if bytes[i + 1] == b'u' { 6 } else { 2 };
+                    if i + width > bytes.len() {
+                        break;
+                    }
+                    i += width;
+                } else {
+                    i += 1;
+                }
+                end = i;
+            }
+            let encoded = format!("{}\"", &self.json[start..end]);
+            if let Ok(decoded) = serde_json::from_str::<String>(&encoded) {
+                let tail = &decoded[self.emitted..];
+                let mut consumed = 0;
+                for line in tail.split_inclusive('\n') {
+                    if line.ends_with('\n') {
+                        emit(StreamEvent::Line(
+                            line.trim_end_matches('\n').trim_end_matches('\r').into(),
+                        ));
+                        consumed += line.len();
+                    }
+                }
+                self.emitted += consumed;
+                if closed && !self.finished {
+                    if self.emitted < decoded.len() {
+                        emit(StreamEvent::Line(decoded[self.emitted..].into()));
+                        self.emitted = decoded.len();
+                    }
+                    self.finished = true;
+                }
+            }
+            return;
+        }
+    }
+}
+
+#[derive(Default)]
+struct StreamParser {
+    pending: Vec<u8>,
+    data: Vec<String>,
+    content: Vec<Value>,
+    inputs: std::collections::HashMap<usize, ProgramLines>,
+    usage: Value,
+    stopped: bool,
+}
+impl StreamParser {
+    fn feed(&mut self, bytes: &[u8], emit: &mut impl FnMut(StreamEvent)) -> Result<()> {
+        self.pending.extend_from_slice(bytes);
+        while let Some(end) = self.pending.iter().position(|b| *b == b'\n') {
+            let raw: Vec<_> = self.pending.drain(..=end).collect();
+            let line = std::str::from_utf8(&raw)?.trim_end_matches(['\r', '\n']);
+            if line.is_empty() {
+                if !self.data.is_empty() {
+                    let v: Value = serde_json::from_str(&self.data.join("\n"))?;
+                    self.data.clear();
+                    self.event(v, emit)?;
+                }
+            } else if let Some(data) = line.strip_prefix("data:") {
+                self.data
+                    .push(data.strip_prefix(' ').unwrap_or(data).into());
+            }
+        }
+        Ok(())
+    }
+    fn event(&mut self, v: Value, emit: &mut impl FnMut(StreamEvent)) -> Result<()> {
+        let index = v["index"].as_u64().unwrap_or_default() as usize;
+        match v["type"].as_str() {
+            Some("error") => bail!("anthropic stream: {}", v["error"]),
+            Some("message_start") => self.usage = v["message"]["usage"].clone(),
+            Some("content_block_start") => {
+                if index != self.content.len() {
+                    bail!("out-of-order content block");
+                }
+                let block = v["content_block"].clone();
+                if block["type"] == "text" {
+                    if let Some(t) = block["text"].as_str().filter(|t| !t.is_empty()) {
+                        emit(StreamEvent::Text(t.into()));
+                    }
+                } else if block["type"] == "tool_use"
+                    && block["name"] == "run_program"
+                    && self.inputs.is_empty()
+                {
+                    self.inputs.insert(index, ProgramLines::default());
+                }
+                self.content.push(block);
+            }
+            Some("content_block_delta") => {
+                let block = self
+                    .content
+                    .get_mut(index)
+                    .context("missing content block")?;
+                match v["delta"]["type"].as_str() {
+                    Some("text_delta") => {
+                        let text = v["delta"]["text"].as_str().unwrap_or_default();
+                        let full = block["text"].as_str().unwrap_or_default().to_string() + text;
+                        block["text"] = json!(full);
+                        emit(StreamEvent::Text(text.into()));
+                    }
+                    Some("input_json_delta") => {
+                        if let Some(input) = self.inputs.get_mut(&index) {
+                            input.push(
+                                v["delta"]["partial_json"].as_str().unwrap_or_default(),
+                                emit,
+                            );
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Some("content_block_stop") => {
+                if let Some(input) = self.inputs.get(&index) {
+                    self.content[index]["input"] = serde_json::from_str(&input.json)?;
+                }
+            }
+            Some("message_delta") => {
+                if let Some(usage) = v["usage"].as_object() {
+                    for (k, value) in usage {
+                        self.usage[k] = value.clone();
+                    }
+                }
+            }
+            Some("message_stop") => self.stopped = true,
+            _ => {}
+        }
+        Ok(())
+    }
+    fn finish(self, model: &str) -> Result<Reply> {
+        if !self.stopped {
+            bail!("anthropic stream ended before message_stop");
+        }
+        let text = self
+            .content
+            .iter()
+            .filter(|b| b["type"] == "text")
+            .filter_map(|b| b["text"].as_str())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let program = self
+            .content
+            .iter()
+            .find(|b| b["type"] == "tool_use" && b["name"] == "run_program")
+            .map(|b| {
+                (
+                    b["id"].as_str().unwrap_or_default().into(),
+                    b["input"]["program"].as_str().unwrap_or_default().into(),
+                )
+            });
+        Ok(Reply {
+            content: json!(self.content),
+            text,
+            program,
+            usage: serde_json::from_value(self.usage).unwrap_or_default(),
+            model: model.into(),
+        })
+    }
+}
+
+#[cfg(test)]
+mod stream_tests {
+    use super::*;
+
+    #[test]
+    fn string_lines_split_three_ways_and_escapes() {
+        let program = "fill textbox = \"say \\\"hi\\\"\"\nreturn café 😀\nnext";
+        let encoded = json!({"program": program}).to_string();
+        let mut lines = ProgramLines::default();
+        let mut events = Vec::new();
+        // Every byte boundary that is also a UTF-8 boundary, including partial escapes.
+        for ch in encoded.chars() {
+            lines.push(&ch.to_string(), &mut |e| events.push(e));
+        }
+        assert_eq!(
+            events,
+            program
+                .lines()
+                .map(|l| StreamEvent::Line(l.into()))
+                .collect::<Vec<_>>()
+        );
+        let mut lines = ProgramLines::default();
+        let mut events = Vec::new();
+        for part in [
+            r#"{"program":"navi"#,
+            r#"gate https://"#,
+            r#"x\nreturn \"ok\""}"#,
+        ] {
+            lines.push(part, &mut |e| events.push(e));
+        }
+        assert_eq!(
+            events,
+            [
+                StreamEvent::Line("navigate https://x".into()),
+                StreamEvent::Line("return \"ok\"".into())
+            ]
+        );
+    }
+
+    #[test]
+    fn sse_reconstructs_reply_usage_and_lines() {
+        let events = vec![
+            json!({"type":"message_start","message":{"usage":{"input_tokens":12,"cache_read_input_tokens":4}}}),
+            json!({"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}),
+            json!({"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Thinking…"}}),
+            json!({"type":"content_block_stop","index":0}),
+            json!({"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"tool_1","name":"run_program","input":{}}}),
+            json!({"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\"program\":\"read x = main\\nret"}}),
+            json!({"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"urn {x}\"}"}}),
+            json!({"type":"content_block_stop","index":1}),
+            json!({"type":"message_delta","usage":{"output_tokens":19}}),
+            json!({"type":"message_stop"}),
+        ];
+        let wire = events
+            .iter()
+            .map(|v| {
+                format!(
+                    "event: {}\r\ndata: {v}\r\n\r\n",
+                    v["type"].as_str().unwrap()
+                )
+            })
+            .collect::<String>();
+        let mut parser = StreamParser::default();
+        let mut got = Vec::new();
+        for chunk in wire.as_bytes().chunks(3) {
+            parser.feed(chunk, &mut |e| got.push(e)).unwrap();
+        }
+        let reply = parser.finish("model").unwrap();
+        assert_eq!(
+            got,
+            [
+                StreamEvent::Text("Thinking…".into()),
+                StreamEvent::Line("read x = main".into()),
+                StreamEvent::Line("return {x}".into())
+            ]
+        );
+        assert_eq!(reply.text, "Thinking…");
+        assert_eq!(
+            reply.program,
+            Some(("tool_1".into(), "read x = main\nreturn {x}".into()))
+        );
+        assert_eq!(
+            reply.content[1]["input"]["program"],
+            "read x = main\nreturn {x}"
+        );
+        assert_eq!(reply.usage.input_tokens, 12);
+        assert_eq!(reply.usage.cache_read_input_tokens, 4);
+        assert_eq!(reply.usage.output_tokens, 19);
+    }
+
+    #[test]
+    fn rejects_truncated_and_error_streams() {
+        assert!(StreamParser::default().finish("m").is_err());
+        assert!(StreamParser::default()
+            .feed(
+                b"event: error\ndata: {\"type\":\"error\",\"error\":{\"message\":\"bad\"}}\n\n",
+                &mut |_| {}
+            )
+            .is_err());
     }
 }

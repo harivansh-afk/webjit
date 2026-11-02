@@ -40,6 +40,9 @@ struct Cli {
     /// Print a span tree of where the milliseconds went
     #[arg(long, global = true)]
     profile: bool,
+    /// Print each executed program statement and elapsed milliseconds
+    #[arg(long, global = true)]
+    verbose: bool,
     /// Keep the tab in the background (no bringToFront on actions)
     #[arg(long, global = true)]
     background: bool,
@@ -279,7 +282,7 @@ async fn go(cli: &Cli) -> Result<()> {
         }
         Cmd::Run { goal, max_calls } => {
             let (b, s) = open_session(cli, Some("about:blank")).await?;
-            let r = run::run(b, s, goal, *max_calls).await?;
+            let r = run::run(b, s, goal, *max_calls, cli.verbose).await?;
             let text = r.answer.clone();
             out(cli, serde_json::to_value(&r)?, &text);
         }
