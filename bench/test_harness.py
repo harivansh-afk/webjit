@@ -142,6 +142,22 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(row["agent_final_answer"], "Observed title")
         self.assertEqual(row["action_history"], ["read title"])
 
+    def test_failed_tab_creation_never_closes_an_existing_tab(self):
+        with patch(
+            "harness.subprocess.run",
+            return_value=SimpleNamespace(returncode=1, stdout="", stderr=""),
+        ) as run:
+            row = run_one(
+                {"id": "read", "goal": "Read a title"},
+                "ab-batch",
+                1,
+                "model",
+                Path("binary"),
+            )
+        self.assertIn("could not create isolated", row["error"])
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][-3:], ["tab", "new", "about:blank"])
+
     def test_resume_recovers_only_incomplete_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "results.jsonl"

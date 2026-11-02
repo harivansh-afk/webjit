@@ -1,0 +1,17 @@
+{
+  "chrome": "Chrome/149.0.7827.114",
+  "cdp": "http://127.0.0.1:19222",
+  "executor_model": "claude-sonnet-5-5",
+  "judge_model": "claude-opus-5-5",
+  "agent_browser": "0.38.1",
+  "bdu_sha256": "8a24734bc84063b93cebe8ea6d112de26e87cb360d7acb37db1258107055ab42",
+  "source_base": "13e2ec81350d3affd3df1d7a917a1a2a17d8f0db",
+  "run_implementation": "4b67aa4",
+  "registry": false,
+  "timeout_s": 180,
+  "repeats": 1,
+  "order": "task-major, bdu then ab-batch",
+  "browser_namespace": "eval-omw",
+  "judge_protocol": "text-only WebJudge-style adaptation; no screenshots or observed stdout",
+  "omw_source": "pinned Stagehand redistribution; HF returned 401 without credentials"
+}

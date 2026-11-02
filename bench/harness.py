@@ -446,6 +446,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         cwd = Path(tmp)
         (cwd / "agent-browser.config.json").write_text("{}\n")
         browser = AgentBrowser(task["id"], cwd, metrics) if arm != "bdu" else None
+        browser_created = False
         start = time.perf_counter()
         previous_handler = signal.signal(signal.SIGALRM, deadline_expired)
         signal.setitimer(signal.ITIMER_REAL, timeout_s)
@@ -454,6 +455,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                 rc, _ = browser.invoke(["tab", "new", "about:blank"])
                 if rc:
                     raise RuntimeError("could not create isolated agent-browser tab")
+                browser_created = True
                 run_ab(task, arm, model, metrics, browser)
             else:
                 run_bdu(task, model, metrics, binary)
@@ -473,7 +475,9 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             metrics["wall_s"] = time.perf_counter() - start
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
-                if browser:
+                if browser and not browser_created:
+                    proc = None
+                elif browser:
                     proc = subprocess.run(
                         browser.prefix + ["tab", "close"],
                         cwd=cwd,
@@ -496,7 +500,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         text=True,
                         timeout=30,
                     )
-                if proc.returncode:
+                if proc is not None and proc.returncode:
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
