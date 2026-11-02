@@ -178,3 +178,25 @@ parallel browser segments, dynamically computed f-string text is not registry
 parameterized, and Python ref targets are not canonicalized on storage. DSL
 remains the default. No Freestyle VM or snapshot was created for this Rust/CDP
 work.
+
+
+## Final integration checks
+
+`main` advanced during this work with the variable-target/native-select runtime
+change. It was merged into `python-programs` in `3a26757`, preserving both sets
+of tests. Final workspace verification passed **173 tests**, plus strict Clippy.
+The paired model results above remain from their recorded pre-merge snapshot;
+they were not rerun after integration.
+
+A model-free `while True: pass` program deopted at **60.006 s** with Monty's
+`TimeoutError: feed time limit exceeded`; its tab was closed. Reproduce with:
+
+```sh
+printf 'while True:\n    pass\n' | BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs --json program --lang py
+BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs close
+BDU_CDP=http://127.0.0.1:19222 cargo test -p bdu --test mcp -- --ignored
+```
+
+PR: [Programs: Python subset on Monty](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/3).
+The localhost SSH remote required `tea pr create --repo harivansh-afk/browser-dom-use`
+to identify the repository; creation succeeded with that explicit slug.
