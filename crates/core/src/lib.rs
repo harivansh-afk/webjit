@@ -141,7 +141,7 @@ impl Node {
                 let cells: Vec<String> = n
                     .children
                     .iter()
-                    .map(|c| c.text())
+                    .map(|c| c.prose().replace('\n', " "))
                     .filter(|t| !t.is_empty())
                     .collect();
                 if !cells.is_empty() {

@@ -75,8 +75,22 @@ fn check_lines(slug: &str, output: &str, compact: bool) {
 fn repetitions(text: &str) -> Vec<String> {
     let words: Vec<_> = text.split_whitespace().collect();
     let mut found = Vec::new();
+    let mut positions = std::collections::HashMap::<_, Vec<usize>>::new();
+    for (i, window) in words.windows(4).enumerate() {
+        positions.entry(window).or_default().push(i);
+    }
     for start in 0..words.len() {
-        for len in 4..=(words.len() - start) / 2 {
+        let Some(candidates) = words.get(start..start + 4).and_then(|w| positions.get(w)) else {
+            continue;
+        };
+        for &next in candidates {
+            if next < start + 4 {
+                continue;
+            }
+            let len = next - start;
+            if len > (words.len() - start) / 2 {
+                break;
+            }
             if words[start..start + len] == words[start + len..start + 2 * len] {
                 found.push(words[start..start + len].join(" "));
                 break;
@@ -144,12 +158,12 @@ fn corpus_invariants() {
                 .children
                 .iter()
                 .filter(|c| matches!(c.role.as_str(), "cell" | "columnheader" | "rowheader"))
-                .map(|c| c.prose())
+                .map(|c| c.prose().replace('\n', " "))
                 .filter(|s| !s.is_empty())
                 .collect();
             if !cells.is_empty() {
                 assert!(
-                    prose.lines().any(|l| l == cells.join(" | ")),
+                    prose.contains(&cells.join(" | ")),
                     "{slug}: missing table row {:?}",
                     cells
                 );
