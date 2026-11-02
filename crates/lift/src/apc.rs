@@ -77,10 +77,22 @@ fn tree_from_content(content: &proto::AnnotatedPageContent) -> Result<Tree> {
         });
     let mut synthetic = SYNTHETIC_REF;
     let frame = content.main_frame_data.as_ref();
+    let mut nodes = build(root, &labels, focused, &mut synthetic);
+    let root = if nodes.len() == 1 {
+        nodes.remove(0)
+    } else {
+        synthetic += 1;
+        Node {
+            r#ref: synthetic,
+            role: "document".into(),
+            children: nodes,
+            ..Default::default()
+        }
+    };
     Ok(Tree {
         url: frame.and_then(|f| f.url.clone()).unwrap_or_default(),
         title: frame.and_then(|f| f.title.clone()).unwrap_or_default(),
-        root: build(root, &labels, focused, &mut synthetic),
+        root,
     })
 }
 
@@ -107,25 +119,22 @@ fn text(n: &ContentNode) -> String {
     }
 }
 
+/// The nodes a content node contributes to its parent: itself, nothing (empty text, zero-size
+/// pseudo-element tables such as CSS clearfix `display: table`), or its children spliced in
+/// (unnamed, non-clickable containers, as the AX lifter does for unnamed generics).
 #[allow(deprecated)] // Chrome 149 supplies these legacy interaction fields.
 fn build(
     n: &ContentNode,
     labels: &HashMap<i32, String>,
     mut focused: Option<i32>,
     synthetic: &mut u64,
-) -> Node {
+) -> Vec<Node> {
     let Some(a) = &n.content_attributes else {
-        *synthetic += 1;
-        return Node {
-            r#ref: *synthetic,
-            role: "generic".into(),
-            children: n
-                .children_nodes
-                .iter()
-                .map(|c| build(c, labels, focused, synthetic))
-                .collect(),
-            ..Default::default()
-        };
+        return n
+            .children_nodes
+            .iter()
+            .flat_map(|c| build(c, labels, focused, synthetic))
+            .collect();
     };
     if let Some(ContentData::IframeData(i)) = &a.content_data {
         if let Some(proto::iframe_data::Data::FrameData(f)) = &i.data {
@@ -163,10 +172,10 @@ fn build(
         a.label.clone().unwrap_or_default()
     };
     let mut states = Vec::new();
-    let children = n
+    let children: Vec<Node> = n
         .children_nodes
         .iter()
-        .map(|c| build(c, labels, focused, synthetic))
+        .flat_map(|c| build(c, labels, focused, synthetic))
         .collect();
     if let Some(aria) = a.aria_role.and_then(|r| proto::AxRole::try_from(r).ok()) {
         let s = aria
@@ -264,13 +273,36 @@ fn build(
             states.push("expanded".into());
         }
     }
-    if let Some(g) = &a.geometry {
-        if g.visible_bounding_box
+    // A zero-size visible box is offscreen unless a descendant is visible: an inline anchor
+    // around a positioned image has no box of its own but is on screen.
+    let offscreen = a.geometry.as_ref().is_some_and(|g| {
+        g.visible_bounding_box
             .as_ref()
             .is_some_and(|b| b.width.unwrap_or(0) <= 0 || b.height.unwrap_or(0) <= 0)
-        {
-            states.push("offscreen".into());
-        }
+    });
+    let empty = name.is_empty() && value.is_none() && href.is_none();
+    let layout_table = offscreen && matches!(role.as_str(), "table" | "row" | "cell");
+    if empty && children.is_empty() && (role == "text" || layout_table) {
+        return vec![];
+    }
+    if role == "generic" && empty && !states.iter().any(|s| s == "clickable" || s == "focused") {
+        let hidden = states.iter().any(|s| s == "offscreen");
+        return children
+            .into_iter()
+            .map(|mut c| {
+                if hidden && !c.states.iter().any(|s| s == "offscreen") {
+                    c.states.push("offscreen".into());
+                }
+                c
+            })
+            .collect();
+    }
+    if offscreen
+        && !children
+            .iter()
+            .any(|c| !c.states.iter().any(|s| s == "offscreen"))
+    {
+        states.push("offscreen".into());
     }
     let r = a
         .common_ancestor_dom_node_id
@@ -311,7 +343,7 @@ fn build(
         .split_ascii_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    node
+    vec![node]
 }
 
 #[cfg(test)]
@@ -428,6 +460,115 @@ mod tests {
         let option = &tree.root.children[0];
         assert!(option.r#ref >= SYNTHETIC_REF);
         assert_eq!(option.states, ["selected", "disabled"]);
+    }
+    fn attributes(attribute_type: i32, id: i32) -> ContentAttributes {
+        ContentAttributes {
+            attribute_type: Some(attribute_type),
+            common_ancestor_dom_node_id: Some(id),
+            ..Default::default()
+        }
+    }
+    fn zero_box() -> Option<Geometry> {
+        Some(Geometry {
+            visible_bounding_box: Some(BoundingRect {
+                width: Some(0),
+                height: Some(0),
+                ..Default::default()
+            }),
+            ..Default::default()
+        })
+    }
+    #[test]
+    fn splices_unnamed_containers_and_drops_layout_tables_and_empty_text() {
+        let clearfix = ContentNode {
+            content_attributes: Some(ContentAttributes {
+                geometry: zero_box(),
+                ..attributes(10, 50)
+            }),
+            children_nodes: vec![ContentNode {
+                content_attributes: Some(ContentAttributes {
+                    geometry: zero_box(),
+                    ..attributes(21, 51)
+                }),
+                children_nodes: vec![ContentNode {
+                    content_attributes: Some(ContentAttributes {
+                        geometry: zero_box(),
+                        ..attributes(11, 52)
+                    }),
+                    ..Default::default()
+                }],
+            }],
+        };
+        let empty_text = ContentNode {
+            content_attributes: Some(ContentAttributes {
+                content_data: Some(ContentData::TextData(proto::TextInfo {
+                    text_content: Some(" ".into()),
+                    ..Default::default()
+                })),
+                ..attributes(20, 53)
+            }),
+            ..Default::default()
+        };
+        // An inline anchor with no box of its own around a visible image stays on screen.
+        let anchor = ContentNode {
+            content_attributes: Some(ContentAttributes {
+                geometry: zero_box(),
+                content_data: Some(ContentData::AnchorData(proto::AnchorData {
+                    url: Some("https://example.com/a".into()),
+                    ..Default::default()
+                })),
+                ..attributes(22, 60)
+            }),
+            children_nodes: vec![ContentNode {
+                content_attributes: Some(ContentAttributes {
+                    label: Some("Fork".into()),
+                    ..attributes(9, 61)
+                }),
+                ..Default::default()
+            }],
+        };
+        let clickable = ContentNode {
+            content_attributes: Some(ContentAttributes {
+                interaction_info: Some(proto::InteractionInfo {
+                    is_clickable: Some(true),
+                    ..Default::default()
+                }),
+                ..attributes(2, 70)
+            }),
+            ..Default::default()
+        };
+        let hidden_wrapper = ContentNode {
+            content_attributes: Some(ContentAttributes {
+                annotated_roles: vec![13],
+                ..attributes(2, 80)
+            }),
+            children_nodes: vec![ContentNode {
+                content_attributes: Some(ContentAttributes {
+                    label: Some("Later".into()),
+                    ..attributes(5, 81)
+                }),
+                ..Default::default()
+            }],
+        };
+        let tree = tree_from_raw(&encoded(ContentNode {
+            content_attributes: Some(attributes(1, 1)),
+            children_nodes: vec![ContentNode {
+                content_attributes: Some(attributes(2, 2)),
+                children_nodes: vec![clearfix, empty_text, anchor, clickable, hidden_wrapper],
+            }],
+        }))
+        .unwrap();
+        let lines: Vec<String> = tree.root.walk().map(Node::line).collect();
+        assert_eq!(
+            lines,
+            [
+                "e1 document",
+                "e60 link \"Fork\" -> https://example.com/a",
+                "e61 image \"Fork\"",
+                "e70 generic [clickable]",
+                "e81 heading \"Later\" [offscreen]",
+            ]
+        );
     }
     #[test]
     fn rejects_invalid_or_missing_protobuf() {
