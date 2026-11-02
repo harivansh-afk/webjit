@@ -137,12 +137,15 @@ Unsupported APC commands or decoding errors are returned to the caller.
 | iframe / IframeData.FrameData | frame with URL/title and extracted children; frame-local focus |
 | common_ancestor_dom_node_id | action ref; missing ids and option metadata use synthetic refs |
 | interaction / form / ARIA attributes | clickable, disabled, checked, focused, expanded, required, readonly, selected, pressed |
-| empty visible geometry / hidden annotated role | offscreen state; nodes retained |
+| empty visible geometry / hidden annotated role | offscreen state; nodes retained. A zero-size node with a visible descendant (inline anchor around a positioned image) is not offscreen |
+| unnamed, non-clickable, unfocused container | spliced: children attach to the parent, as the AX lifter does for unnamed generics; clickable containers stay as `generic [clickable]` |
+| zero-size empty table/row/cell, empty text | dropped: CSS clearfix `display: table` pseudo-elements and whitespace text carry nothing |
 
 **Attribute enrichment and limits:** the current schema does not encode heading
 levels or all ARIA states and is not an accessibility-name algorithm.
-`apc::snapshot` therefore requests `DOM.getDocument(depth=-1,pierce=true)` in
-parallel with APC for heading levels, ARIA attributes and associated labels.
+`apc::snapshot` therefore requests `DOMSnapshot.captureSnapshot` (display,
+visibility and generated `content` styles plus layout text) in parallel with APC
+for heading levels, ARIA attributes, associated labels and rendered names.
 APC alone determines tree membership, geometry, form values and action refs;
 DOM-only nodes are never added. The parity timings include this extra request,
 protobuf decoding, and mapping. They are not timings for the APC command alone.

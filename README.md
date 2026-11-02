@@ -48,6 +48,8 @@ bdu program < steps.txt                          # execute a DSL program with no
 bdu program --lang py < program.py               # Python subset on Monty, no model
 BDU_LANG=py bdu run "<goal>"                      # opt in to model-written Python
 bdu --profile snapshot                           # span tree of where the milliseconds went
+bdu snapshot --source apc                        # experimental Page.getAnnotatedPageContent lifter
+BDU_LIFT=apc bdu run "<goal>"                     # same lifter for every observation; default ax
 bdu --json ...                                   # machine output for agents
 ```
 
