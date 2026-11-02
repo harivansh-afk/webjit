@@ -101,6 +101,12 @@ impl Settler {
         Ok(Self { page, net, timeout: Duration::from_secs(5) })
     }
 
+    /// Call right after dispatching input or a navigation: the quiet window restarts here, so
+    /// settle cannot return before the page has had 200 ms to react.
+    pub fn mark_action(&self) {
+        self.net.lock().unwrap().last_activity = Some(Instant::now());
+    }
+
     fn network_quiet(&self, now: Instant) -> bool {
         let s = self.net.lock().unwrap();
         let blocking = s

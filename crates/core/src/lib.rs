@@ -10,6 +10,26 @@ use serde::{Deserialize, Serialize};
 
 pub type Ref = u64;
 
+/// Quote for the model: only `\` and `"` are escaped, so non-ASCII text stays readable.
+pub fn quote(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Refs at or above this value are synthetic (nodes without a backend DOM id) and are not
+/// shown to the model; they cannot be acted on.
+pub const SYNTHETIC_REF: Ref = 1_000_000;
+
 /// One accessible node. `href` is set for links; `states` holds flags such as `focused`,
 /// `disabled`, `checked`, `expanded`, `offscreen`.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -31,12 +51,16 @@ pub struct Node {
 impl Node {
     /// `e12 button "Submit" [disabled]`
     pub fn line(&self) -> String {
-        let mut out = format!("e{} {}", self.r#ref, self.role);
+        let mut out = if self.r#ref >= SYNTHETIC_REF {
+            self.role.clone()
+        } else {
+            format!("e{} {}", self.r#ref, self.role)
+        };
         if !self.name.is_empty() {
-            out.push_str(&format!(" {:?}", self.name));
+            out.push_str(&format!(" {}", quote(&self.name)));
         }
         if let Some(v) = &self.value {
-            out.push_str(&format!(" = {:?}", v));
+            out.push_str(&format!(" = {}", quote(v)));
         }
         if let Some(h) = &self.href {
             out.push_str(&format!(" -> {h}"));
@@ -75,10 +99,10 @@ impl Node {
             }
             let mut line = n.role.clone();
             if !n.name.is_empty() {
-                line.push_str(&format!(" {:?}", n.name));
+                line.push_str(&format!(" {}", quote(&n.name)));
             }
             if let Some(v) = &n.value {
-                line.push_str(&format!(" = {:?}", v));
+                line.push_str(&format!(" = {}", quote(v)));
             }
             if let Some(h) = &n.href {
                 line.push_str(&format!(" -> {h}"));
@@ -121,7 +145,7 @@ impl Tree {
     }
 
     pub fn render(&self) -> String {
-        let mut out = vec![format!("url {}", self.url), format!("title {:?}", self.title)];
+        let mut out = vec![format!("url {}", self.url), format!("title {}", quote(&self.title))];
         fn rec(n: &Node, depth: usize, out: &mut Vec<String>) {
             out.push(format!("{}{}", "  ".repeat(depth), n.line()));
             for c in &n.children {

@@ -11,7 +11,7 @@ use bdu_cdp::Page;
 use bdu_core::{Node, Tree};
 use serde_json::{json, Value};
 
-const DROP_ROLES: &[&str] = &["InlineTextBox", "LineBreak", "none", "presentation"];
+const DROP_ROLES: &[&str] = &["InlineTextBox", "LineBreak", "none", "presentation", "LabelText"];
 const SPLICE_UNNAMED: &[&str] = &["generic", "group", "Section", "Pre", "Div", "Span"];
 pub const INTERACTIVE: &[&str] = &[
     "button", "link", "textbox", "searchbox", "combobox", "checkbox", "radio", "switch",
@@ -135,7 +135,7 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
         mark(&tree.root, &mut Vec::new(), &mut set);
         keep = Some(set);
     }
-    let head = format!("url {}\ntitle {:?}\n", tree.url, tree.title);
+    let head = format!("url {}\ntitle {}\n", tree.url, bdu_core::quote(&tree.title));
     for text_cap in [200usize, 80, 40, 0] {
         let mut lines = Vec::new();
         render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines);

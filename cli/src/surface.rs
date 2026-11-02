@@ -31,6 +31,7 @@ impl ChromeSurface {
 
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
+        self.settler.mark_action();
     }
 
     async fn center(&self, r: Ref) -> Result<(f64, f64)> {
