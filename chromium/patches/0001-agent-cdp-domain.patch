@@ -1,3 +1,13 @@
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -3050,6 +3050,7 @@
+ 
+     // Please keep this in alphabetical order.
+     static const char* const kSwitchNames[] = {
++        "enable-agent-protocol",
+         autofill::switches::kIgnoreAutocompleteOffForAutofill,
+         autofill::switches::kShowAutofillSignatures,
+ #if BUILDFLAG(IS_CHROMEOS)
 --- a/chrome/browser/devtools/BUILD.gn
 +++ b/chrome/browser/devtools/BUILD.gn
 @@ -24,6 +24,8 @@
@@ -131,7 +141,7 @@
 +      string reason
 --- /dev/null
 +++ b/chrome/browser/devtools/protocol/agent_handler.cc
-@@ -0,0 +1,291 @@
+@@ -0,0 +1,314 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -169,14 +179,15 @@
 +  return nullptr;
 +}
 +
-+// A strict one-of prevents accidentally executing a different verb than requested.
-+ToolActionPtr ReadAction(const base::DictValue& action) {
++// A strict one-of prevents accidentally executing a different verb than
++// requested.
++ToolActionPtr ReadAction(const base::DictValue &action) {
 +  if (action.size() != 1) {
 +    return nullptr;
 +  }
-+  if (const auto* args = action.FindDict("click")) {
++  if (const auto *args = action.FindDict("click")) {
 +    auto click = actor::mojom::ClickAction::New();
-+    const std::string* button = args->FindString("button");
++    const std::string *button = args->FindString("button");
 +    if (button && *button != "left" && *button != "right") {
 +      return nullptr;
 +    }
@@ -187,12 +198,12 @@
 +      return nullptr;
 +    }
 +    click->count = count == 2 ? actor::mojom::ClickCount::kDouble
-+                             : actor::mojom::ClickCount::kSingle;
++                              : actor::mojom::ClickCount::kSingle;
 +    return ToolAction::NewClick(std::move(click));
 +  }
-+  if (const auto* args = action.FindDict("type")) {
-+    const auto* text = args->FindString("text");
-+    const auto* mode = args->FindString("mode");
++  if (const auto *args = action.FindDict("type")) {
++    const auto *text = args->FindString("text");
++    const auto *mode = args->FindString("mode");
 +    if (!text || !mode) {
 +      return nullptr;
 +    }
@@ -210,17 +221,18 @@
 +    type->follow_by_enter = args->FindBool("submit").value_or(false);
 +    return ToolAction::NewType(std::move(type));
 +  }
-+  if (const auto* args = action.FindDict("select")) {
-+    const auto* value = args->FindString("value");
++  if (const auto *args = action.FindDict("select")) {
++    const auto *value = args->FindString("value");
 +    if (!value) {
 +      return nullptr;
 +    }
 +    return ToolAction::NewSelect(actor::mojom::SelectAction::New(*value));
 +  }
-+  if (const auto* args = action.FindDict("scroll")) {
++  if (const auto *args = action.FindDict("scroll")) {
 +    auto dx = args->FindDouble("dx");
 +    auto dy = args->FindDouble("dy");
-+    // The actor represents one axis per invocation. Reject diagonals explicitly.
++    // The actor represents one axis per invocation. Reject diagonals
++    // explicitly.
 +    if (!dx || !dy || !std::isfinite(*dx) || !std::isfinite(*dy) ||
 +        ((*dx == 0) == (*dy == 0)) || std::abs(*dx) > 1000000 ||
 +        std::abs(*dy) > 1000000) {
@@ -228,12 +240,13 @@
 +    }
 +    using Direction = actor::mojom::ScrollAction::ScrollDirection;
 +    auto scroll = actor::mojom::ScrollAction::New();
-+    scroll->direction = *dx != 0 ? (*dx > 0 ? Direction::kRight : Direction::kLeft)
-+                                 : (*dy > 0 ? Direction::kDown : Direction::kUp);
++    scroll->direction = *dx != 0
++                            ? (*dx > 0 ? Direction::kRight : Direction::kLeft)
++                            : (*dy > 0 ? Direction::kDown : Direction::kUp);
 +    scroll->distance = std::abs(*dx != 0 ? *dx : *dy);
 +    return ToolAction::NewScroll(std::move(scroll));
 +  }
-+  if (const auto* args = action.FindDict("dragAndRelease")) {
++  if (const auto *args = action.FindDict("dragAndRelease")) {
 +    auto target = ReadTarget(args->FindInt("nodeId"), args->FindInt("x"),
 +                             args->FindInt("y"));
 +    if (!target) {
@@ -247,10 +260,10 @@
 +  }
 +  return nullptr;
 +}
-+}  // namespace
++} // namespace
 +
-+AgentHandler::AgentHandler(content::WebContents* contents,
-+                           protocol::UberDispatcher* dispatcher)
++AgentHandler::AgentHandler(content::WebContents *contents,
++                           protocol::UberDispatcher *dispatcher)
 +    : contents_(contents->GetWeakPtr()) {
 +  protocol::Agent::Dispatcher::wire(dispatcher, this);
 +}
@@ -261,15 +274,15 @@
 +  }
 +}
 +
-+content::RenderFrameHost* AgentHandler::FindFrame(
-+    const std::optional<std::string>& id) {
++content::RenderFrameHost *
++AgentHandler::FindFrame(const std::optional<std::string> &id) {
 +  if (!contents_) {
 +    return nullptr;
 +  }
-+  content::RenderFrameHost* frame = contents_->GetPrimaryMainFrame();
++  content::RenderFrameHost *frame = contents_->GetPrimaryMainFrame();
 +  if (id) {
-+    content::RenderFrameHost* found = nullptr;
-+    frame->ForEachRenderFrameHost([&](content::RenderFrameHost* candidate) {
++    content::RenderFrameHost *found = nullptr;
++    frame->ForEachRenderFrameHost([&](content::RenderFrameHost *candidate) {
 +      if (candidate->IsActive() &&
 +          candidate->GetDevToolsFrameToken().ToString() == *id) {
 +        found = candidate;
@@ -280,13 +293,14 @@
 +  // ToolExecutor CHECKs local-root routing. Same-process child frames share
 +  // their parent's widget; backend node ids resolve within this local root.
 +  while (frame && frame->GetParent() &&
-+         frame->GetParent()->GetRenderWidgetHost() == frame->GetRenderWidgetHost()) {
++         frame->GetParent()->GetRenderWidgetHost() ==
++             frame->GetRenderWidgetHost()) {
 +    frame = frame->GetParent();
 +  }
 +  return frame && frame->IsRenderFrameLive() ? frame : nullptr;
 +}
 +
-+void AgentHandler::CreateMonitor(content::RenderFrameHost* frame) {
++void AgentHandler::CreateMonitor(content::RenderFrameHost *frame) {
 +  monitor_.reset();
 +  mojo::AssociatedRemote<chrome::mojom::ChromeRenderFrame> remote;
 +  frame->GetRemoteAssociatedInterfaces()->GetInterface(&remote);
@@ -301,43 +315,51 @@
 +    std::unique_ptr<protocol::DictionaryValue> observed_target,
 +    std::unique_ptr<InvokeCallback> callback) {
 +  if (invoke_callback_ || stable_callback_) {
-+    callback->sendFailure(protocol::Response::ServerError("Agent request in progress"));
++    callback->sendFailure(
++        protocol::Response::ServerError("Agent request in progress"));
 +    return;
 +  }
 +  if (!base::FeatureList::IsEnabled(features::kGlicActor)) {
-+    callback->sendFailure(protocol::Response::ServerError("GlicActor feature disabled"));
++    callback->sendFailure(
++        protocol::Response::ServerError("GlicActor feature disabled"));
 +    return;
 +  }
 +  auto target = ReadTarget(node_id, x, y);
 +  auto tool_action = ReadAction(*action);
 +  if (!target || !tool_action) {
-+    callback->sendFailure(protocol::Response::InvalidParams("Invalid target or action"));
++    callback->sendFailure(
++        protocol::Response::InvalidParams("Invalid target or action"));
 +    return;
 +  }
 +  auto observed = actor::mojom::ObservedToolTargetPtr();
 +  if (observed_target) {
 +    auto observed_node = observed_target->FindInt("nodeId");
 +    if (!observed_node || *observed_node <= 0) {
-+      callback->sendFailure(protocol::Response::InvalidParams("Invalid observed nodeId"));
++      callback->sendFailure(
++          protocol::Response::InvalidParams("Invalid observed nodeId"));
 +      return;
 +    }
 +    observed = actor::mojom::ObservedToolTarget::New();
 +    observed->node_attribute = blink::mojom::AIPageContentAttributes::New();
 +    observed->node_attribute->dom_node_id = *observed_node;
-+    if (const auto* bounds = observed_target->FindDict("bounds")) {
++    if (const auto *bounds = observed_target->FindDict("bounds")) {
 +      auto bx = bounds->FindInt("x"), by = bounds->FindInt("y");
 +      auto width = bounds->FindInt("width"), height = bounds->FindInt("height");
 +      if (!bx || !by || !width || !height || *width < 0 || *height < 0) {
-+        callback->sendFailure(protocol::Response::InvalidParams("Invalid observed bounds"));
++        callback->sendFailure(
++            protocol::Response::InvalidParams("Invalid observed bounds"));
 +        return;
 +      }
-+      observed->node_attribute->geometry = blink::mojom::AIPageContentGeometry::New();
-+      observed->node_attribute->geometry->outer_bounding_box = gfx::Rect(*bx, *by, *width, *height);
++      observed->node_attribute->geometry =
++          blink::mojom::AIPageContentGeometry::New();
++      observed->node_attribute->geometry->outer_bounding_box =
++          gfx::Rect(*bx, *by, *width, *height);
 +    }
 +  }
-+  auto* frame = FindFrame(frame_id);
++  auto *frame = FindFrame(frame_id);
 +  if (!frame) {
-+    callback->sendFailure(protocol::Response::ServerError("Target frame unavailable"));
++    callback->sendFailure(
++        protocol::Response::ServerError("Target frame unavailable"));
 +    return;
 +  }
 +  auto invocation = actor::mojom::ToolInvocation::New();
@@ -349,13 +371,16 @@
 +  actor_.reset();
 +  frame->GetRemoteAssociatedInterfaces()->GetInterface(&actor_);
 +  actor_.set_disconnect_handler(base::BindOnce(&AgentHandler::OnInvokeFailed,
-+      weak_factory_.GetWeakPtr(), "Actor frame disconnected"));
++                                               weak_factory_.GetWeakPtr(),
++                                               "Actor frame disconnected"));
 +  // Arm before dispatch so paint attribution includes the action itself.
 +  CreateMonitor(frame);
 +  invoke_timer_.Start(FROM_HERE, base::Seconds(30),
-+      base::BindOnce(&AgentHandler::OnInvokeFailed,
-+                     weak_factory_.GetWeakPtr(), "Actor invocation timed out"));
-+  actor_->InvokeTool(std::move(invocation),
++                      base::BindOnce(&AgentHandler::OnInvokeFailed,
++                                     weak_factory_.GetWeakPtr(),
++                                     "Actor invocation timed out"));
++  actor_->InvokeTool(
++      std::move(invocation),
 +      base::BindOnce(&AgentHandler::OnInvoked, weak_factory_.GetWeakPtr()));
 +}
 +
@@ -367,15 +392,16 @@
 +  auto effect = std::make_unique<base::DictValue>();
 +  effect->Set("requiresPageStabilization", result->requires_page_stabilization);
 +  if (result->execution_end_time) {
-+    effect->Set("executionEndTime", result->execution_end_time->since_origin().InSecondsF());
++    effect->Set("executionEndTime",
++                result->execution_end_time->since_origin().InSecondsF());
 +  }
-+  std::move(invoke_callback_)->sendSuccess(
-+      actor::mojom::ActionResultCodeToString(result->code), result->message,
-+      std::move(effect));
++  std::move(invoke_callback_)
++      ->sendSuccess(actor::mojom::ActionResultCodeToString(result->code),
++                    result->message, std::move(effect));
 +  actor_.reset();
 +}
 +
-+void AgentHandler::OnInvokeFailed(const std::string& message) {
++void AgentHandler::OnInvokeFailed(const std::string &message) {
 +  if (!invoke_callback_) {
 +    return;
 +  }
@@ -385,37 +411,44 @@
 +  }
 +  actor_.reset();
 +  monitor_.reset();
-+  std::move(invoke_callback_)->sendFailure(protocol::Response::ServerError(message));
++  std::move(invoke_callback_)
++      ->sendFailure(protocol::Response::ServerError(message));
 +}
 +
 +void AgentHandler::WaitStable(int timeout_ms,
 +                              std::unique_ptr<WaitStableCallback> callback) {
 +  if (invoke_callback_ || stable_callback_) {
-+    callback->sendFailure(protocol::Response::ServerError("Agent request in progress"));
++    callback->sendFailure(
++        protocol::Response::ServerError("Agent request in progress"));
 +    return;
 +  }
 +  if (timeout_ms < 1 || timeout_ms > 120000) {
-+    callback->sendFailure(protocol::Response::InvalidParams("timeoutMs must be 1..120000"));
++    callback->sendFailure(
++        protocol::Response::InvalidParams("timeoutMs must be 1..120000"));
 +    return;
 +  }
 +  if (!monitor_.is_bound()) {
-+    auto* frame = FindFrame(std::nullopt);
++    auto *frame = FindFrame(std::nullopt);
 +    if (!frame) {
-+      callback->sendFailure(protocol::Response::ServerError("Target frame unavailable"));
++      callback->sendFailure(
++          protocol::Response::ServerError("Target frame unavailable"));
 +      return;
 +    }
 +    CreateMonitor(frame);
 +  }
 +  stable_callback_ = std::move(callback);
-+  monitor_.set_disconnect_handler(base::BindOnce(&AgentHandler::OnStable,
-+      weak_factory_.GetWeakPtr(), "frameGone"));
++  monitor_.set_disconnect_handler(base::BindOnce(
++      &AgentHandler::OnStable, weak_factory_.GetWeakPtr(), "frameGone"));
 +  stable_timer_.Start(FROM_HERE, base::Milliseconds(timeout_ms),
-+      base::BindOnce(&AgentHandler::OnStable, weak_factory_.GetWeakPtr(), "timeout"));
++                      base::BindOnce(&AgentHandler::OnStable,
++                                     weak_factory_.GetWeakPtr(), "timeout"));
 +  monitor_->NotifyWhenStable(base::TimeDelta(),
-+      base::BindOnce(&AgentHandler::OnStable, weak_factory_.GetWeakPtr(), "monitorCompleted"));
++                             base::BindOnce(&AgentHandler::OnStable,
++                                            weak_factory_.GetWeakPtr(),
++                                            "monitorCompleted"));
 +}
 +
-+void AgentHandler::OnStable(const std::string& reason) {
++void AgentHandler::OnStable(const std::string &reason) {
 +  if (!stable_callback_) {
 +    return;
 +  }
@@ -425,7 +458,7 @@
 +}
 --- /dev/null
 +++ b/chrome/browser/devtools/protocol/agent_handler.h
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -449,28 +482,27 @@
 +namespace content {
 +class RenderFrameHost;
 +class WebContents;
-+}
++} // namespace content
 +
 +class AgentHandler : public protocol::Agent::Backend {
-+ public:
-+  AgentHandler(content::WebContents* contents, protocol::UberDispatcher* dispatcher);
++public:
++  AgentHandler(content::WebContents *contents,
++               protocol::UberDispatcher *dispatcher);
 +  ~AgentHandler() override;
-+  void Invoke(std::optional<std::string> frame_id,
-+              std::optional<int> node_id,
-+              std::optional<int> x,
-+              std::optional<int> y,
++  void Invoke(std::optional<std::string> frame_id, std::optional<int> node_id,
++              std::optional<int> x, std::optional<int> y,
 +              std::unique_ptr<protocol::DictionaryValue> action,
 +              std::unique_ptr<protocol::DictionaryValue> observed_target,
 +              std::unique_ptr<InvokeCallback> callback) override;
 +  void WaitStable(int timeout_ms,
 +                  std::unique_ptr<WaitStableCallback> callback) override;
 +
-+ private:
-+  content::RenderFrameHost* FindFrame(const std::optional<std::string>& id);
-+  void CreateMonitor(content::RenderFrameHost* frame);
++private:
++  content::RenderFrameHost *FindFrame(const std::optional<std::string> &id);
++  void CreateMonitor(content::RenderFrameHost *frame);
 +  void OnInvoked(actor::mojom::ActionResultPtr result);
-+  void OnInvokeFailed(const std::string& message);
-+  void OnStable(const std::string& reason);
++  void OnInvokeFailed(const std::string &message);
++  void OnStable(const std::string &reason);
 +
 +  base::WeakPtr<content::WebContents> contents_;
 +  mojo::AssociatedRemote<chrome::mojom::ChromeRenderFrame> actor_;
@@ -483,4 +515,184 @@
 +  base::WeakPtrFactory<AgentHandler> weak_factory_{this};
 +};
 +
-+#endif  // CHROME_BROWSER_DEVTOOLS_PROTOCOL_AGENT_HANDLER_H_
++#endif // CHROME_BROWSER_DEVTOOLS_PROTOCOL_AGENT_HANDLER_H_
+--- a/chrome/renderer/actor/tool_base.cc
++++ b/chrome/renderer/actor/tool_base.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/renderer/actor/tool_base.h"
+ 
++#include "base/command_line.h"
+ #include "base/feature_list.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/strings/strcat.h"
+@@ -58,12 +59,12 @@
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/actor/enums.xml:TimeOfUseResult)
+ 
+-WebNode GetNodeFromIdIncludingPopup(const content::RenderFrame& frame,
++WebNode GetNodeFromIdIncludingPopup(const content::RenderFrame &frame,
+                                     int32_t node_id) {
+   if (base::FeatureList::IsEnabled(
+           blink::features::kAIPageContentIncludePopupWindows)) {
+-    if (WebPagePopup* popup = frame.GetWebView()->GetPagePopup()) {
+-      const WebNode& found_node = blink::WebNode::FromDomNodeId(node_id);
++    if (WebPagePopup *popup = frame.GetWebView()->GetPagePopup()) {
++      const WebNode &found_node = blink::WebNode::FromDomNodeId(node_id);
+       if (found_node.GetDocument() == popup->GetDocument()) {
+         return found_node;
+       }
+@@ -72,10 +73,10 @@
+   return GetNodeFromId(frame, node_id);
+ }
+ 
+-}  // namespace
+-
+-WebWidget* ResolvedTarget::GetWidget(const ToolBase& tool) const {
+-  const WebLocalFrame* web_frame = tool.frame()->GetWebFrame();
++} // namespace
++
++WebWidget *ResolvedTarget::GetWidget(const ToolBase &tool) const {
++  const WebLocalFrame *web_frame = tool.frame()->GetWebFrame();
+   if (!web_frame || !web_frame->FrameWidget()) {
+     return nullptr;
+   }
+@@ -87,7 +88,7 @@
+   // If the frame widget isn't the one that was originally targeted,
+   // it must be a popup but we can't directly use it since it may
+   // have been closed.
+-  WebPagePopup* current_popup_widget = web_frame->View()->GetPagePopup();
++  WebPagePopup *current_popup_widget = web_frame->View()->GetPagePopup();
+   if (current_popup_widget &&
+       current_popup_widget->GetHandle() == *popup_handle) {
+     return current_popup_widget;
+@@ -100,31 +101,25 @@
+   return base::TimeDelta();
+ }
+ 
+-bool ToolBase::SupportsPaintStability() const {
+-  return false;
+-}
+-
+-ToolBase::ToolBase(content::RenderFrame& frame,
+-                   TaskId task_id,
+-                   Journal& journal,
+-                   mojom::ToolTargetPtr target,
++bool ToolBase::SupportsPaintStability() const { return false; }
++
++ToolBase::ToolBase(content::RenderFrame &frame, TaskId task_id,
++                   Journal &journal, mojom::ToolTargetPtr target,
+                    mojom::ObservedToolTargetPtr observed_target)
+-    : frame_(frame),
+-      task_id_(task_id),
+-      journal_(journal),
+-      target_(std::move(target)),
+-      observed_target_(std::move(observed_target)) {}
++    : frame_(frame), task_id_(task_id), journal_(journal),
++      target_(std::move(target)), observed_target_(std::move(observed_target)) {
++}
+ 
+ ToolBase::~ToolBase() = default;
+ 
+ void ToolBase::Cancel() {}
+ 
+-ToolBase::ResolveResult ToolBase::ResolveTarget(
+-    const mojom::ToolTarget& target) const {
++ToolBase::ResolveResult
++ToolBase::ResolveTarget(const mojom::ToolTarget &target) const {
+   ResolvedTarget resolved_target;
+ 
+-  WebPagePopup* popup = frame_->GetWebFrame()->View()->GetPagePopup();
+-  blink::WebFrameWidget* frame_widget = frame_->GetWebFrame()->FrameWidget();
++  WebPagePopup *popup = frame_->GetWebFrame()->View()->GetPagePopup();
++  blink::WebFrameWidget *frame_widget = frame_->GetWebFrame()->FrameWidget();
+   CHECK(frame_widget);
+ 
+   if (target.is_coordinate_dip()) {
+@@ -258,8 +253,8 @@
+   return false;
+ }
+ 
+-mojom::ActionResultPtr ToolBase::ValidateTimeOfUse(
+-    const ResolvedTarget& resolved_target) const {
++mojom::ActionResultPtr
++ToolBase::ValidateTimeOfUse(const ResolvedTarget &resolved_target) const {
+   static constexpr char kTimeOfUseValidationHistogram[] =
+       "Actor.Tools.TimeOfUseValidation";
+   static constexpr char kTimeOfUseReValidationHistogram[] =
+@@ -269,12 +264,12 @@
+   static constexpr char kTimeOfUseReValidationJournalName[] =
+       "TimeOfUseReValidation";
+ 
+-  const WebNode& target_node = resolved_target.node;
+-
+-  const char* histogram_name = is_revalidation_
++  const WebNode &target_node = resolved_target.node;
++
++  const char *histogram_name = is_revalidation_
+                                    ? kTimeOfUseReValidationHistogram
+                                    : kTimeOfUseValidationHistogram;
+-  const char* journal_name = is_revalidation_
++  const char *journal_name = is_revalidation_
+                                  ? kTimeOfUseReValidationJournalName
+                                  : kTimeOfUseValidationJournalName;
+ 
+@@ -306,7 +301,10 @@
+               .AddError(
+                   "Observed target at coordinate is not present in live DOM")
+               .Build());
+-      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
++      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
++               "enable-agent-protocol") ||
++           base::FeatureList::IsEnabled(
++               features::kGlicActorToctouValidation))) {
+         return MakeResult(
+             mojom::ActionResultCode::kObservedTargetElementDestroyed,
+             /*requires_page_stabilization=*/false,
+@@ -330,7 +328,10 @@
+               .Build());
+       UmaHistogramEnumeration(histogram_name,
+                               TimeOfUseResult::kWrongNodeAtCoordinate);
+-      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
++      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
++               "enable-agent-protocol") ||
++           base::FeatureList::IsEnabled(
++               features::kGlicActorToctouValidation))) {
+         return MakeResult(
+             mojom::ActionResultCode::kObservedTargetElementChanged,
+             /*requires_page_stabilization=*/false,
+@@ -342,7 +343,7 @@
+     }
+   } else {
+     CHECK(target_->is_dom_node_id());
+-    WebWidget* widget = resolved_target.GetWidget(*this);
++    WebWidget *widget = resolved_target.GetWidget(*this);
+     CHECK(widget);
+ 
+     // Check that the interaction point will actually hit
+@@ -364,7 +365,10 @@
+                         .Build());
+       UmaHistogramEnumeration(
+           histogram_name, TimeOfUseResult::kTargetNodeInteractionPointObscured);
+-      if (base::FeatureList::IsEnabled(features::kGlicActorToctouValidation)) {
++      if ((base::CommandLine::ForCurrentProcess()->HasSwitch(
++               "enable-agent-protocol") ||
++           base::FeatureList::IsEnabled(
++               features::kGlicActorToctouValidation))) {
+         return MakeResult(
+             mojom::ActionResultCode::kTargetNodeInteractionPointObscured,
+             /*requires_page_stabilization=*/false,
+@@ -430,8 +434,8 @@
+ 
+ ValidationResult::~ValidationResult() = default;
+ 
+-ValidationResult::ValidationResult(ValidationResult&&) = default;
+-
+-ValidationResult& ValidationResult::operator=(ValidationResult&&) = default;
+-
+-}  // namespace actor
++ValidationResult::ValidationResult(ValidationResult &&) = default;
++
++ValidationResult &ValidationResult::operator=(ValidationResult &&) = default;
++
++} // namespace actor
