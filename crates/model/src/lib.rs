@@ -130,7 +130,6 @@ impl Client {
                 "input_schema": {"type": "object", "properties": {
                     "satisfied": {"type": "boolean"}, "missing": {"type": "string"}},
                     "required": ["satisfied", "missing"], "additionalProperties": false}}],
-            "tool_choice": {"type": "tool", "name": "check"},
             "messages": [{"role": "user", "content": format!("GOAL:\n{goal}\n\nFINAL BRIEF:\n{brief}\n\nACTION HISTORY (program texts; failed steps may not have executed):\n{}\n\nANSWER:\n{answer}", programs.join("\n---\n"))}]
         });
         let resp = self
