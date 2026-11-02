@@ -532,3 +532,37 @@ mod stream_tests {
             .is_err());
     }
 }
+
+#[cfg(test)]
+mod reconstruction_tests {
+    use super::*;
+
+    #[test]
+    fn emits_before_tool_end_and_reconstructs_other_tool_inputs() {
+        let mut parser = StreamParser::default();
+        let mut got = Vec::new();
+        parser.event(json!({"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"a","name":"run_program","input":{}}}), &mut |e| got.push(e)).unwrap();
+        parser.event(json!({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"program\":\"navigate a\\nret"}}), &mut |e| got.push(e)).unwrap();
+        assert_eq!(got, [StreamEvent::Line("navigate a".into())]);
+        parser.event(json!({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"urn done\"}"}}), &mut |e| got.push(e)).unwrap();
+        parser
+            .event(json!({"type":"content_block_stop","index":0}), &mut |e| {
+                got.push(e)
+            })
+            .unwrap();
+        parser.event(json!({"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"b","name":"run_program","input":{}}}), &mut |e| got.push(e)).unwrap();
+        parser.event(json!({"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\"program\":\"return second\"}"}}), &mut |e| got.push(e)).unwrap();
+        parser
+            .event(json!({"type":"content_block_stop","index":1}), &mut |e| {
+                got.push(e)
+            })
+            .unwrap();
+        parser
+            .event(json!({"type":"message_stop"}), &mut |e| got.push(e))
+            .unwrap();
+        let reply = parser.finish("m").unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(reply.content[1]["input"]["program"], "return second");
+        assert_eq!(reply.program.unwrap().0, "a");
+    }
+}

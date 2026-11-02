@@ -363,7 +363,15 @@ impl Executor {
         }
         Ok(())
     }
-    pub async fn run(&mut self, program: &Program, mut vars: HashMap<String, String>) -> Outcome {
+    pub async fn run(&mut self, program: &Program, vars: HashMap<String, String>) -> Outcome {
+        self.run_impl(program, vars, true).await
+    }
+    async fn run_impl(
+        &mut self,
+        program: &Program,
+        mut vars: HashMap<String, String>,
+        failure_brief: bool,
+    ) -> Outcome {
         let groups: HashMap<_, _> = if self.tabs.is_some() {
             parallel_groups(&program.steps).into_iter().collect()
         } else {
@@ -454,7 +462,16 @@ impl Executor {
         .await;
         let (status, answer, reason, brief) = match result {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
-            Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
+            Err(reason) => (
+                Status::Deopt,
+                String::new(),
+                reason,
+                if failure_brief {
+                    self.brief().await
+                } else {
+                    String::new()
+                },
+            ),
         };
         Outcome {
             status,
@@ -497,7 +514,7 @@ impl Executor {
         program.steps.push(Stmt::Return {
             answer: String::new(),
         });
-        let outcome = self.run(&program, vars.clone()).await;
+        let outcome = self.run_impl(&program, vars.clone(), false).await;
         self.progress = progress;
         *vars = outcome.vars;
         if outcome.status == Status::Done {
@@ -636,7 +653,7 @@ impl Executor {
                         program.steps.push(Stmt::Return {
                             answer: String::new(),
                         });
-                        let o = sub.run(&program, HashMap::new()).await;
+                        let o = sub.run_impl(&program, HashMap::new(), false).await;
                         free.lock().await.push(sub.surface.clone());
                         (o, began, Instant::now())
                     });
@@ -708,6 +725,7 @@ impl Executor {
         self.pool = std::mem::take(&mut *free.lock().await);
         let result = match (result, cleanup) {
             (Ok(_), Err(e)) => Err(e),
+            (Err(a), Err(b)) => Err(if a.0 <= b.0 { a } else { b }),
             (r, _) => r,
         };
         let (status, answer, reason, brief) = match result {

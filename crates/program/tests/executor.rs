@@ -820,3 +820,22 @@ async fn stream_progress_uses_absolute_steps_without_synthetic_returns() {
         ]
     );
 }
+
+#[tokio::test]
+async fn stream_earlier_parallel_failure_wins_over_later_parse_error() {
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in ["navigate a", "expect text missing", "navigate b", "invalid"] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(Duration::ZERO)
+        .with_tabs(Arc::new(MockTabs::new()), 2)
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(o.step, 1);
+    assert!(o
+        .reason
+        .starts_with("RuntimeError: parallel segment at step 1 failed:"));
+}
