@@ -179,6 +179,28 @@ async fn execute(source: &str) -> (Outcome, Arc<MockSurface>) {
     (o, s)
 }
 #[tokio::test]
+async fn guards_and_actions_include_candidate_names() {
+    for (program, hint) in [
+        (
+            "expect button \"Missing\"",
+            "button on page: \"Save draft\", \"Save\"",
+        ),
+        (
+            "click button \"Missing\"",
+            "button on page: \"Save draft\", \"Save\"",
+        ),
+        (
+            "fill textbox \"Search\" = \"query\"",
+            "textbox on page: \"Email\"",
+        ),
+    ] {
+        let (outcome, _) = execute(program).await;
+        assert_eq!(outcome.status, Status::Deopt);
+        assert!(outcome.reason.contains(hint), "{}", outcome.reason);
+    }
+}
+
+#[tokio::test]
 async fn batches_fills_and_click_refreshes_refs() {
     let mut updated = fixture();
     updated.root.children[1].r#ref = 20;

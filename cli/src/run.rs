@@ -518,6 +518,8 @@ mod tests {
         assert!(diff.contains("BLOCKED: forbidden"));
         assert!(diff.contains("e13 button"));
         assert!(!diff.contains("e12 link"));
+        let diff = brief_diff(&format!("{common}e14 button \"Old\""), &common);
+        assert!(diff.contains("- e14 button \"Old\""));
     }
 
     #[test]
