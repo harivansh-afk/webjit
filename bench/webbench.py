@@ -18,7 +18,7 @@ def main():
         "Halluminate/WebBench",
         "webbenchfinal.csv",
         repo_type="dataset",
-        revision="main",
+        revision="48b35267b72544a6cc7fb13fab4ad947be22c3b0",
     )
     with Path(path).open() as stream:
         rows = list(csv.DictReader(stream))
