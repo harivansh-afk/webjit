@@ -518,10 +518,12 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
 
 
 def write_omw(row):
-    """Keep the requested flat layout plus per-arm/trial copies to avoid overwrites."""
+    """Export legacy OMW fields, plus per-arm/trial copies to avoid overwrites.
+
+    No v2 claim: a full v2 submission also requires structured screenshot steps.
+    """
     task = row["task_definition"]
     result = {
-        "schema_version": "2",
         "task": task["goal"],
         "task_id": task.get("task_id", task["id"]),
         "agent_final_answer": row["agent_final_answer"],
