@@ -16,6 +16,7 @@
     {
       packages = forAll (pkgs: rec {
         default = bdu;
+        chromium-agent = import ./chromium { inherit pkgs; };
         bdu = pkgs.rustPlatform.buildRustPackage {
           pname = "browser-dom-use";
           version = "0.1.0";
