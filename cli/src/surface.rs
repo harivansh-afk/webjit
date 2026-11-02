@@ -133,7 +133,7 @@ impl ChromeSurface {
 
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
-        self.settler.mark_action();
+        self.settler.restart_quiet_window();
         self.settler.settle().await.map_err(err)?;
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
@@ -222,6 +222,7 @@ impl Surface for ChromeSurface {
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
         let _s = span("navigate");
         self.invalidate().await;
+        self.settler.restart_quiet_window();
         let r = self
             .page
             .cmd("Page.navigate", json!({"url": url}))
@@ -239,7 +240,7 @@ impl Surface for ChromeSurface {
             let _ = self.page.bring_to_front().await;
         }
         let (x, y, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.begin_action(Some(&oid)).await.map_err(err)?;
+        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         self.mouse("mouseMoved", x, y, json!({}))
             .await
             .map_err(err)?;
@@ -268,7 +269,7 @@ impl Surface for ChromeSurface {
             let _ = self.page.bring_to_front().await;
         }
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.begin_action(Some(&oid)).await.map_err(err)?;
+        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         self.page
             .cmd(
                 "Runtime.callFunctionOn",
@@ -313,7 +314,7 @@ impl Surface for ChromeSurface {
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
         let _s = span("select");
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.begin_action(Some(&oid)).await.map_err(err)?;
+        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         let res = self
             .page
             .cmd(
@@ -339,7 +340,7 @@ impl Surface for ChromeSurface {
 
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError> {
         let _s = span("key");
-        let mark = self.settler.begin_action(None).await.map_err(err)?;
+        let mark = self.settler.mark_action(None).await.map_err(err)?;
         let mut mods = 0;
         let mut key = keys;
         for part in keys.split('+') {
@@ -377,6 +378,7 @@ impl Surface for ChromeSurface {
         .await
         .map_err(err)?;
         self.invalidate().await;
+        self.settler.restart_quiet_window();
         Ok(())
     }
 

@@ -129,13 +129,13 @@ impl Settler {
 
     /// Call right after dispatching input or a navigation: the quiet window restarts here, so
     /// settle cannot return before the page has had 200 ms to react.
-    pub fn mark_action(&self) {
+    pub fn restart_quiet_window(&self) {
         self.net.lock().unwrap().last_activity = Some(Instant::now());
     }
 
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
-    pub async fn begin_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {
+    pub async fn mark_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {
         self.page.eval(QUIET_SCRIPT).await?;
         let function = r#"function() {
             const q = window.__bduQuiet;
