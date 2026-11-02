@@ -18,7 +18,7 @@ pub struct ChromeSurface {
     pub page: Page,
     settler: Settler,
     /// Tree cached between a settle and the next action, to avoid a second lift.
-    cache: Mutex<Option<Tree>>,
+    cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
 }
 
@@ -117,12 +117,15 @@ fn err(e: anyhow::Error) -> SurfaceError {
 #[async_trait]
 impl Surface for ChromeSurface {
     async fn tree(&self) -> Result<Tree, SurfaceError> {
-        if let Some(t) = self.cache.lock().await.clone() {
-            return Ok(t);
+        if let Some((t, at)) = self.cache.lock().await.clone() {
+            // A tree older than half a second is stale even without our own action.
+            if at.elapsed() < std::time::Duration::from_millis(500) {
+                return Ok(t);
+            }
         }
         let _s = span("lift");
         let t = bdu_lift::snapshot(&self.page).await.map_err(err)?;
-        *self.cache.lock().await = Some(t.clone());
+        *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
         Ok(t)
     }
 

@@ -261,9 +261,19 @@ impl Executor {
                 }
                 return Ok(out.join("\n"));
             }
-            return resolve(tree, target)
-                .map(|n| if *lines { n.lines() } else { n.prose() })
-                .map_err(surface_error);
+            let node = match resolve(tree, target) {
+                Ok(n) => n,
+                // Pages without a landmark: reading `main`/`article` means the whole page.
+                Err(_)
+                    if target.name.is_empty()
+                        && target.r#ref.is_none()
+                        && matches!(target.role.as_str(), "main" | "article" | "document") =>
+                {
+                    &tree.root
+                }
+                Err(e) => return Err(surface_error(e)),
+            };
+            return Ok(if *lines { node.lines() } else { node.prose() });
         }
         if let Some(pattern) = pattern {
             let re = RegexBuilder::new(pattern)
@@ -387,6 +397,10 @@ impl Executor {
                                 Err(e) if std::time::Instant::now() < deadline => {
                                     let _ = e;
                                     tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                                    // Settle invalidates the surface's cached tree, so the
+                                    // next observe sees content that arrived on a timer.
+                                    let s = self.surface.clone();
+                                    let _ = self.env(s.settle()).await;
                                     self.tree = None;
                                 }
                                 Err(e) => return Err(e),

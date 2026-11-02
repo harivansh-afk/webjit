@@ -149,6 +149,46 @@ impl Node {
                 }
                 return;
             }
+            let control = matches!(
+                n.role.as_str(),
+                "checkbox"
+                    | "radio"
+                    | "switch"
+                    | "combobox"
+                    | "textbox"
+                    | "searchbox"
+                    | "slider"
+                    | "spinbutton"
+                    | "option"
+                    | "tab"
+                    | "menuitemcheckbox"
+                    | "menuitemradio"
+            );
+            if control {
+                let mut piece = n.role.clone();
+                if !n.name.is_empty() {
+                    piece.push_str(&format!(" {}", quote(&n.name)));
+                }
+                if let Some(v) = &n.value {
+                    piece.push_str(&format!(" = {}", quote(v)));
+                }
+                let flags: Vec<&str> = n
+                    .states
+                    .iter()
+                    .map(String::as_str)
+                    .filter(|s| !matches!(*s, "focused" | "focusable"))
+                    .collect();
+                if !flags.is_empty() {
+                    piece.push_str(&format!(" [{}]", flags.join(", ")));
+                }
+                cur.push(piece);
+                if n.role != "combobox" {
+                    for c in &n.children {
+                        rec(c, out, cur);
+                    }
+                }
+                return;
+            }
             if n.role == "text" || n.children.is_empty() {
                 if !n.name.is_empty() {
                     cur.push(n.name.clone());
