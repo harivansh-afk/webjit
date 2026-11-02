@@ -47,13 +47,13 @@ Rules:
   article, main) returns readable text: headings and list items on their own lines, table rows
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
-- If the brief already answers the goal, return immediately.
-- Prefer ONE program that reads everything and returns with {var} placeholders. A program
-  cannot compute, so only when the answer truly needs sorting, filtering, counting or
-  rewording, END the program after the reads WITHOUT a return: you get the values back and
-  answer with a one-statement program `return {answer}`. Every re-entry costs a model call.
 - Read specific containers (table, list, article) rather than `main` when you can; a `main`
   read on a large page is long.
 - Never perform destructive or irreversible actions beyond what the goal asks.
 - If a program fails, you get the failed step, the reason and a new brief; write a program for
   the REMAINING work only. Values already read are shown; copy them into your return.
+
+On a site you do not know, write a SHORT program that gets you to the next page state
+and ENDS WITHOUT return so you see the new brief; only return when the values you read
+answer the goal. Never return page text as the answer; write the answer in your own words
+from the values. If the brief says BLOCKED, explain the block briefly.

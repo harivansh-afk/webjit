@@ -216,7 +216,13 @@ impl Surface for ChromeSurface {
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
         let t = self.tree().await?;
         let _s = span("compact");
-        Ok(bdu_lift::compact(&t, budget_tokens, false))
+        let brief = bdu_lift::compact(&t, budget_tokens, false);
+        Ok(
+            match bdu_core::blocked_text(&format!("{}\n{}", t.title, t.root.text())) {
+                Some(text) => format!("BLOCKED: {text}\n{brief}"),
+                None => brief,
+            },
+        )
     }
 
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {

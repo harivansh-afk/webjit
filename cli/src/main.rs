@@ -107,7 +107,7 @@ enum Cmd {
     /// Run a goal: one model call writes a program, the runtime executes it
     Run {
         goal: String,
-        #[arg(long, default_value_t = 4)]
+        #[arg(long, default_value_t = 12)]
         max_calls: usize,
     },
     /// Execute a program from stdin (or a file) with no model
