@@ -80,3 +80,21 @@ fn statement_limit() {
         .to_string()
         .contains("60"));
 }
+
+#[test]
+fn variable_targets_round_trip_in_every_target_position() {
+    let source = "click {next_button}\nfill {field} = value\nselect {menu} = Option\nexpect {next_button}\nread x = {next_button}";
+    let p = parse(source).unwrap();
+    assert_eq!(
+        bdu_program::parse_target("{next_button}")
+            .unwrap()
+            .variable
+            .as_deref(),
+        Some("next_button")
+    );
+    assert_eq!(parse(&bdu_program::unparse(&p)).unwrap(), p);
+    assert_eq!(
+        bdu_program::parse_target("\"{literal}\"").unwrap().variable,
+        None
+    );
+}

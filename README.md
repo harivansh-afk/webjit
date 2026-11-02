@@ -44,10 +44,16 @@ bdu fill --submit 'textbox "Password"' secret    # Enter after typing; settles o
 bdu click link "Logout"                          # click takes the target as words
 bdu get text 'heading ""'                        # subtree as role "name" = value -> href lines
 bdu run "log in as tomsmith and report the flash message"   # one model call writes a program
-bdu program < steps.txt                          # execute a program with no model
+bdu program < steps.txt                          # execute a DSL program with no model
+bdu program --lang py < program.py               # Python subset on Monty, no model
+BDU_LANG=py bdu run "<goal>"                      # opt in to model-written Python
 bdu --profile snapshot                           # span tree of where the milliseconds went
 bdu --json ...                                   # machine output for agents
 ```
+
+Python programs can loop, branch and format structured reads without a second model
+call. The DSL stays the default. See [Python programs](docs/PYTHON.md) for host functions,
+limits, incremental execution and the paired comparison.
 
 ## Layout
 

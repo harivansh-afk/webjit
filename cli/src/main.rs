@@ -111,7 +111,11 @@ enum Cmd {
         max_calls: usize,
     },
     /// Execute a program from stdin (or a file) with no model
-    Program { file: Option<String> },
+    Program {
+        #[arg(long, default_value = "dsl", value_parser = ["dsl", "py"])]
+        lang: String,
+        file: Option<String>,
+    },
     /// Close the session tab
     Close,
     /// Stored programs: `registry list [site]`, `registry clear [site]`
@@ -176,12 +180,12 @@ async fn go(cli: &Cli) -> Result<()> {
         Cmd::Get { what, target } => ops.get(name, what, &target.join(" ")).await?,
         Cmd::Settle => ops.settle(name).await?,
         Cmd::Run { goal, max_calls } => ops.run(name, goal, *max_calls).await?,
-        Cmd::Program { file } => {
+        Cmd::Program { file, lang } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            ops.program(name, &src).await?
+            ops.program_language(name, &src, lang).await?
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { action, site } => {

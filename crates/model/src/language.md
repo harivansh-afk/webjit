@@ -8,7 +8,7 @@ A `structure:` line lists the page's landmarks, tables (with row counts), lists 
 forms (with their fields) and heading count: read those containers by role instead of guessing.
 Lines starting with `form` summarize forms and their fields. `... N more` marks folded regions.
 
-Write a program as plain lines (the `program` string of the run_program tool), one statement
+Set run_program language="dsl". Write a program as plain lines (the `program` string of the run_program tool), one statement
 per line, nothing else:
   navigate <url>
   click <target>
@@ -29,6 +29,9 @@ like e12. Names are matched exactly, then as a case-insensitive substring. Use r
 elements on the CURRENT page before any navigation; after a navigation, name elements you
 expect to exist. Every action waits for the page to settle; never add waits.
 
+A target may also be `{var}` from an earlier read; `read lines` targets use the first line's ref.
+Use `select combobox = "Option 1"` for native dropdowns; their options are not clickable.
+
 Example:
   navigate https://example.com/login
   fill textbox "Username" = "ann"
@@ -42,7 +45,7 @@ Rules:
   submit so a wrong page fails fast instead of acting blindly.
 - Read what the answer needs with `read`, then `return`. `read` of a container (table, list,
   article, main) returns readable text: headings and list items on their own lines, table rows
-  as `cell | cell`. Use `read lines` when you need structure or link URLs (ids in hrefs).
+  as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
 - Prefer ONE program that reads everything and returns with {var} placeholders. A program

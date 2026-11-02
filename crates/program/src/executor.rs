@@ -1,4 +1,6 @@
-use bdu_core::{normalize, resolve, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree};
+use bdu_core::{
+    normalize, resolve, Effect, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree,
+};
 use futures_util::future::join_all;
 use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
@@ -16,7 +18,15 @@ pub enum Status {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct StepEffect {
+    pub step: usize,
+    pub effect: Effect,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Outcome {
+    #[serde(default)]
+    pub effects: Vec<StepEffect>,
     pub status: Status,
     pub answer: String,
     pub step: usize,
@@ -31,8 +41,24 @@ pub struct Outcome {
 type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
 
 type Group = (usize, Vec<(usize, usize)>);
+fn variable_target(stmt: &Stmt) -> bool {
+    match stmt {
+        Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. } => {
+            target.variable.is_some()
+        }
+        Stmt::Read { target, .. } | Stmt::Expect { target, .. } => {
+            target.as_ref().is_some_and(|t| t.variable.is_some())
+        }
+        _ => false,
+    }
+}
+
 /// Find consecutive independent navigate/read/expect segments, with exclusive ends.
 pub fn parallel_groups(steps: &[Stmt]) -> Vec<Group> {
+    // Variable targets can depend on a previous segment's reads.
+    if steps.iter().any(variable_target) {
+        return Vec::new();
+    }
     let mut segments = Vec::new();
     let mut i = 0;
     while i < steps.len() {
@@ -95,6 +121,8 @@ fn repr(s: &str) -> String {
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    effects: Vec<StepEffect>,
+    strict_effects: bool,
     surface: Arc<dyn Surface>,
     tabs: Option<Arc<dyn Tabs>>,
     max_parallel: usize,
@@ -105,12 +133,16 @@ pub struct Executor {
     parallel_segments: u32,
     expect_wait: std::time::Duration,
     progress: Option<Progress>,
+    /// First emitted node of a structured read, paired with the value to reject stale bindings.
+    line_targets: HashMap<String, (String, bdu_core::Ref)>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            effects: Vec::new(),
+            strict_effects: true,
             surface,
             tabs: None,
             max_parallel: 6,
@@ -121,8 +153,14 @@ impl Executor {
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
+            line_targets: Default::default(),
             progress: None,
         }
+    }
+    /// Reject clicks whose settled effect report contains no observable consequence.
+    pub fn with_strict_effects(mut self, strict: bool) -> Self {
+        self.strict_effects = strict;
+        self
     }
     /// Called immediately before each statement executes (including batched actions).
     pub fn with_progress(
@@ -295,7 +333,56 @@ impl Executor {
             Err(e) => format!("(brief unavailable: {e})"),
         }
     }
-    async fn act(&mut self, batch: &[Stmt]) -> Result<(), String> {
+    fn target_value(
+        &self,
+        target: &Target,
+        vars: &HashMap<String, String>,
+    ) -> Result<Target, String> {
+        let Some(var) = &target.variable else {
+            return Ok(target.clone());
+        };
+        let value = vars.get(var).ok_or_else(|| {
+            format!("LookupError: variable {{{var}}} is unset; read {var} = <target> first")
+        })?;
+        if let Some((saved, r)) = self.line_targets.get(var) {
+            if saved == value
+                && self
+                    .tree
+                    .as_ref()
+                    .is_some_and(|t| t.root.walk().any(|n| n.r#ref == *r))
+            {
+                return Ok(Target {
+                    r#ref: Some(*r),
+                    ..Default::default()
+                });
+            }
+        }
+        // Direct link reads include their href; actions still address the link's name.
+        Ok(Target {
+            name: value
+                .split_once(" -> ")
+                .map_or(value.as_str(), |(name, _)| name)
+                .into(),
+            ..Default::default()
+        })
+    }
+
+    fn bind_targets(&self, stmt: &Stmt, vars: &HashMap<String, String>) -> Result<Stmt, String> {
+        let mut stmt = stmt.clone();
+        let target = match &mut stmt {
+            Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. } => {
+                Some(target)
+            }
+            Stmt::Read { target, .. } | Stmt::Expect { target, .. } => target.as_mut(),
+            _ => None,
+        };
+        if let Some(target) = target {
+            *target = self.target_value(target, vars)?;
+        }
+        Ok(stmt)
+    }
+
+    async fn act(&mut self, batch: &[Stmt], start: usize) -> Result<(), String> {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
         self.observe().await?;
@@ -324,24 +411,97 @@ impl Executor {
                 }
             }
         }
+        let native_clicks: Vec<_> = batch
+            .iter()
+            .zip(&refs)
+            .map(|(stmt, r)| {
+                if !matches!(stmt, Stmt::Click { .. }) {
+                    return None;
+                }
+                let r = (*r)?;
+                let node = tree.root.walk().find(|n| n.r#ref == r)?;
+                let combo = tree.root.walk().find(|n| {
+                    n.role == "combobox"
+                        && n.walk()
+                            .any(|c| c.role == "option" && (n.r#ref == r || c.r#ref == r))
+                })?;
+                let option = if node.role == "option" {
+                    node
+                } else {
+                    // Opening a native select is unnecessary: keep its current selection.
+                    combo
+                        .walk()
+                        .find(|n| n.role == "option" && n.states.iter().any(|s| s == "selected"))
+                        .or_else(|| combo.walk().find(|n| n.role == "option"))?
+                };
+                Some((combo.r#ref, option.name.clone()))
+            })
+            .collect();
+        let options: Vec<_> = refs
+            .iter()
+            .map(|r| {
+                tree.root
+                    .walk()
+                    .any(|n| Some(n.r#ref) == *r && n.role == "option")
+            })
+            .collect();
         self.tree = None;
         let s = self.surface.clone();
-        self.env(async {
-            for (stmt, r) in batch.iter().zip(refs) {
-                match stmt {
-                    Stmt::Click { .. } => s.click(r.unwrap()).await?,
-                    Stmt::Fill { text, submit, .. } => s.fill(r.unwrap(), text, *submit).await?,
-                    Stmt::Select { value, .. } => s.select(r.unwrap(), value).await?,
-                    Stmt::Key { keys } => s.key(keys).await?,
-                    Stmt::Scroll { dy } => s.scroll(*dy).await?,
-                    _ => unreachable!("only actions enter batches"),
+        for (offset, (stmt, r)) in batch.iter().zip(refs).enumerate() {
+            let effect = self
+                .env(async {
+                    match stmt {
+                        Stmt::Click { .. } => {
+                            if let Some((combo, value)) = &native_clicks[offset] {
+                                s.select(*combo, value).await.map(Some)
+                            } else {
+                                s.click(r.unwrap()).await.map(Some).map_err(|e| {
+                                    let message = e.to_string();
+                                    if options[offset] && (message.contains("has no box") || message.contains("stable and visible") || message.contains("visible content quad")) {
+                                        SurfaceError::Action("options of a native select are not clickable; use select <combobox> = \"<option>\"".into())
+                                    } else { e }
+                                })
+                            }
+                        },
+                        Stmt::Fill { text, submit, .. } => {
+                            s.fill(r.unwrap(), text, *submit).await.map(Some)
+                        }
+                        Stmt::Select { value, .. } => s.select(r.unwrap(), value).await.map(Some),
+                        Stmt::Key { keys } => s.key(keys).await.map(Some),
+                        Stmt::Scroll { dy } => {
+                            s.scroll(*dy).await?;
+                            Ok(None)
+                        }
+                        _ => unreachable!("only actions enter batches"),
+                    }
+                })
+                .await?;
+            if let Some(effect) = effect {
+                self.effects.push(StepEffect {
+                    step: start + offset,
+                    effect,
+                });
+                if self.strict_effects && !effect.any() {
+                    if let Stmt::Click { target } = stmt {
+                        return Err(format!(
+                            "click had no effect on {}",
+                            if let Some(r) = target.r#ref {
+                                format!("e{r}")
+                            } else {
+                                format!("{} {}", target.role, bdu_core::quote(&target.name))
+                            }
+                        ));
+                    }
                 }
             }
+        }
+        self.env(async {
             s.settle().await?;
             Ok(())
         })
         .await
     }
+
     async fn check(&mut self, stmt: &Stmt) -> Result<(), String> {
         let Stmt::Expect {
             url,
@@ -462,13 +622,16 @@ impl Executor {
         let free = Mutex::new(self.pool.clone());
         let start = Instant::now();
         let wait = self.expect_wait;
+        let strict = self.strict_effects;
         let results = join_all(group.iter().map(|&(a, b)| {
             let sem = &sem;
             let free = &free;
             async move {
                 let _permit = sem.acquire().await.expect("semaphore remains open");
                 let surface = free.lock().await.pop().unwrap();
-                let mut sub = Executor::new(surface.clone()).with_expect_wait(wait);
+                let mut sub = Executor::new(surface.clone())
+                    .with_expect_wait(wait)
+                    .with_strict_effects(strict);
                 let mut program = Program {
                     steps: steps[a..b].to_vec(),
                 };
@@ -486,6 +649,10 @@ impl Executor {
         self.parallel_segments += group.len() as u32;
         self.observations += results.iter().map(|(_, o)| o.observations).sum::<u32>();
         for (a, o) in &results {
+            self.effects.extend(o.effects.iter().cloned().map(|mut e| {
+                e.step += a;
+                e
+            }));
             if o.status != Status::Done {
                 return Err(format!(
                     "RuntimeError: parallel segment at step {} failed: {}",
@@ -526,6 +693,7 @@ impl Executor {
                 }
                 match &program.steps[i] {
                     Stmt::Navigate { url } => {
+                        self.line_targets.clear();
                         self.tree = None;
                         let s = self.surface.clone();
                         self.env(async {
@@ -549,9 +717,20 @@ impl Executor {
                         for (offset, stmt) in program.steps[i..j].iter().enumerate() {
                             self.progress(i + offset, stmt);
                         }
-                        if let Err(e) = self.act(&program.steps[i..j]).await {
+                        self.observe().await?;
+                        let batch = program.steps[i..j]
+                            .iter()
+                            .map(|s| self.bind_targets(s, &vars))
+                            .collect::<Result<Vec<_>, _>>()?;
+                        if let Err(e) = self.act(&batch, i).await {
+                            if e.starts_with("click had no effect") {
+                                if let Some(last) = self.effects.last() {
+                                    i = last.step;
+                                }
+                                return Err(e);
+                            }
                             if self.dismiss_dialog().await {
-                                self.act(&program.steps[i..j]).await?;
+                                self.act(&batch, i).await?;
                             } else {
                                 return Err(e);
                             }
@@ -560,6 +739,9 @@ impl Executor {
                         continue;
                     }
                     stmt @ Stmt::Expect { .. } => {
+                        self.observe().await?;
+                        let bound = self.bind_targets(stmt, &vars)?;
+                        let stmt = &bound;
                         // A guard waits: dynamic content that arrives on a timer, with no
                         // network or mutation to settle on, gets up to ten seconds.
                         let deadline = std::time::Instant::now() + self.expect_wait;
@@ -589,6 +771,8 @@ impl Executor {
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.observe().await?;
+                        let bound = self.bind_targets(stmt, &vars)?;
+                        let stmt = &bound;
                         let value = match self.read(stmt) {
                             Ok(v) => v,
                             Err(e) => {
@@ -600,6 +784,22 @@ impl Executor {
                                 }
                             }
                         };
+                        self.line_targets.remove(var);
+                        if let Stmt::Read {
+                            target: Some(target),
+                            lines: true,
+                            ..
+                        } = stmt
+                        {
+                            if let Ok(node) = resolve(self.tree.as_ref().unwrap(), target) {
+                                if let Some(first) = node.walk().find(|n| {
+                                    !n.name.is_empty() || n.value.is_some() || n.href.is_some()
+                                }) {
+                                    self.line_targets
+                                        .insert(var.clone(), (value.clone(), first.r#ref));
+                                }
+                            }
+                        }
                         vars.insert(var.clone(), value);
                     }
                     Stmt::Return { answer } => {
@@ -634,6 +834,7 @@ impl Executor {
             ),
         };
         Outcome {
+            effects: self.effects.clone(),
             status,
             answer,
             step: i,
@@ -674,7 +875,11 @@ impl Executor {
         program.steps.push(Stmt::Return {
             answer: String::new(),
         });
+        let effect_start = self.effects.len();
         let outcome = self.run_impl(&program, vars.clone(), false).await;
+        for entry in &mut self.effects[effect_start..] {
+            entry.step += start;
+        }
         self.progress = progress;
         *vars = outcome.vars;
         if outcome.status == Status::Done {
@@ -696,6 +901,10 @@ impl Executor {
             match segment.task.await {
                 Ok((o, a, b)) => {
                     intervals.push((a, b));
+                    self.effects.extend(o.effects.iter().cloned().map(|mut e| {
+                        e.step += segment.start;
+                        e
+                    }));
                     self.observations += o.observations;
                     self.parallel_segments += 1;
                     if o.status != Status::Done && failure.is_none() {
@@ -760,6 +969,14 @@ impl Executor {
                 if step >= 60 {
                     return Err((step, "ParseError: program exceeds 60 statements".into()));
                 }
+                if variable_target(&stmt) {
+                    self.finish_segments(&mut running, &mut vars).await?;
+                    if !pending.is_empty() {
+                        self.stream_chunk(&pending, pending_start, &mut vars)
+                            .await?;
+                        pending.clear();
+                    }
+                }
                 let pure = pending
                     .first()
                     .is_some_and(|s| matches!(s, Stmt::Navigate { .. }));
@@ -769,6 +986,7 @@ impl Executor {
                     let sem = sem.clone();
                     let free = free.clone();
                     let wait = self.expect_wait;
+                    let strict = self.strict_effects;
                     let start = pending_start;
                     let progress = self.progress.clone();
                     let task = tokio::spawn(async move {
@@ -785,6 +1003,7 @@ impl Executor {
                                 // An open error has no helper surface for a brief.
                                 return (
                                     Outcome {
+                                        effects: Vec::new(),
                                         status: Status::Deopt,
                                         answer: String::new(),
                                         step: 0,
@@ -800,7 +1019,8 @@ impl Executor {
                                 );
                             }
                         })
-                        .with_expect_wait(wait);
+                        .with_expect_wait(wait)
+                        .with_strict_effects(strict);
                         let count = steps.len();
                         if let Some(p) = progress {
                             sub.progress = Some(Arc::new(move |i, s| {
@@ -896,6 +1116,7 @@ impl Executor {
             }
         };
         Outcome {
+            effects: self.effects.clone(),
             status,
             answer,
             step,
@@ -908,3 +1129,7 @@ impl Executor {
         }
     }
 }
+
+#[path = "python.rs"]
+mod python;
+pub use python::StatementChunks;

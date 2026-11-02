@@ -46,11 +46,13 @@ fn fixture() -> Tree {
     }
 }
 struct MockSurface {
+    no_effect: bool,
     trees: Mutex<VecDeque<Tree>>,
     url: Mutex<String>,
     calls: Mutex<Vec<String>>,
     failure: Mutex<Option<&'static str>>,
     click_url: Mutex<Option<String>>,
+    no_box: bool,
     delay: Duration,
     active: Arc<AtomicUsize>,
     peak: Arc<AtomicUsize>,
@@ -58,11 +60,13 @@ struct MockSurface {
 impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
+            no_effect: false,
             url: Mutex::new(trees[0].url.clone()),
             trees: Mutex::new(trees.into()),
             calls: Mutex::new(vec![]),
             failure: Mutex::new(None),
             click_url: Mutex::new(None),
+            no_box: false,
             delay: Duration::ZERO,
             active: Arc::new(AtomicUsize::new(0)),
             peak: Arc::new(AtomicUsize::new(0)),
@@ -109,21 +113,46 @@ impl Surface for MockSurface {
         *self.url.lock().unwrap() = url.into();
         Ok(())
     }
-    async fn click(&self, r: Ref) -> Result<(), SurfaceError> {
+    async fn click(&self, r: Ref) -> Result<bdu_core::Effect, SurfaceError> {
+        if self.no_box {
+            return Err(SurfaceError::Action(format!(
+                "e{r} has no box (not rendered?)"
+            )));
+        }
         self.record(format!("click {r}"))?;
         if let Some(url) = self.click_url.lock().unwrap().clone() {
             *self.url.lock().unwrap() = url;
         }
-        Ok(())
+        Ok(bdu_core::Effect {
+            dom_mutated: !self.no_effect,
+            ..Default::default()
+        })
     }
-    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<(), SurfaceError> {
+    async fn fill(
+        &self,
+        r: Ref,
+        text: &str,
+        submit: bool,
+    ) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("fill {r} {text} {submit}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
-    async fn select(&self, r: Ref, value: &str) -> Result<(), SurfaceError> {
+    async fn select(&self, r: Ref, value: &str) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
-    async fn key(&self, keys: &str) -> Result<(), SurfaceError> {
+    async fn key(&self, keys: &str) -> Result<bdu_core::Effect, SurfaceError> {
         self.record(format!("key {keys}"))
+            .map(|_| bdu_core::Effect {
+                value_changed: true,
+                ..Default::default()
+            })
     }
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError> {
         self.record(format!("scroll {dy}"))
@@ -839,4 +868,297 @@ async fn stream_earlier_parallel_failure_wins_over_later_parse_error() {
     assert!(o
         .reason
         .starts_with("RuntimeError: parallel segment at step 1 failed:"));
+}
+
+#[tokio::test]
+async fn strict_click_effects_are_recorded_and_configurable() {
+    for strict in [true, false] {
+        let mut surface = MockSurface::new(vec![fixture()]);
+        surface.no_effect = true;
+        let result = Executor::new(Arc::new(surface))
+            .with_strict_effects(strict)
+            .run(
+                &parse("fill textbox \"Email\" = \"hello\"\nclick button \"Save\"\nreturn done")
+                    .unwrap(),
+                HashMap::new(),
+            )
+            .await;
+        assert_eq!(
+            result.status,
+            if strict { Status::Deopt } else { Status::Done }
+        );
+        assert_eq!(result.effects.len(), 2);
+        assert_eq!(result.effects[1].step, 1);
+        assert!(!result.effects[1].effect.any());
+        if strict {
+            assert_eq!(result.step, 1);
+            assert!(result
+                .reason
+                .contains("click had no effect on button \"Save\""));
+        }
+    }
+}
+
+#[tokio::test]
+async fn variable_targets_use_names_and_line_refs() {
+    let (o, s) = execute("read next_button = link \"Save\"\nclick {next_button}\nread lines chosen = button \"Save\" @2\nclick {chosen}\nreturn clicked").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(s.calls().contains(&"click 2".into()));
+    assert!(s.calls().contains(&"click 3".into()));
+}
+
+#[tokio::test]
+async fn missing_target_variable_deopts_before_actions_even_when_absent_expected() {
+    for src in [
+        "click {missing}",
+        "expect !{missing}",
+        "read x = {missing}",
+        "fill {missing} = value",
+        "select {missing} = value",
+    ] {
+        let (o, s) = execute(src).await;
+        assert_eq!(o.status, Status::Deopt);
+        assert!(
+            o.reason
+                .contains("variable {missing} is unset; read missing"),
+            "{}",
+            o.reason
+        );
+        assert_eq!(s.count("click"), 0);
+    }
+}
+
+#[tokio::test]
+async fn direct_link_reads_include_href_but_containers_do_not() {
+    let (o, _) =
+        execute("read url = link \"Receipt\"\nread article = article\nreturn {url}\n{article}")
+            .await;
+    assert_eq!(o.status, Status::Done);
+    assert!(o
+        .answer
+        .starts_with("Receipt -> https://example.com/receipts/42\n"));
+    assert!(!o.vars["article"].contains("https://"));
+    let (o, _) = execute("read all urls = link\nreturn {urls}").await;
+    assert!(o.answer.contains("Save -> https://example.com/save"));
+}
+
+#[tokio::test]
+async fn native_select_clicks_rewrite_to_select_including_ref_targets() {
+    let mut tree = fixture();
+    let combo = tree.root.children.last_mut().unwrap();
+    let mut placeholder = node(10, "option", "Please select an option");
+    placeholder.states.push("selected".into());
+    combo.children = vec![Node {
+        children: vec![placeholder, node(11, "option", "Option 1")],
+        ..node(12, "generic", "")
+    }];
+    let s = Arc::new(MockSurface::new(vec![tree]));
+    let o = Executor::new(s.clone())
+        .run(
+            &parse("click combobox\nclick option \"Option 1\"\nclick e11\nreturn selected")
+                .unwrap(),
+            HashMap::new(),
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(s.count("click"), 0);
+    assert_eq!(
+        s.calls()
+            .iter()
+            .filter(|c| c.starts_with("select"))
+            .cloned()
+            .collect::<Vec<_>>(),
+        [
+            "select 9 Please select an option",
+            "select 9 Option 1",
+            "select 9 Option 1"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn custom_combobox_still_clicks() {
+    let (o, s) = execute("click combobox\nreturn clicked").await;
+    assert_eq!(o.status, Status::Done);
+    assert!(s.calls().contains(&"click 9".into()));
+}
+
+#[tokio::test]
+async fn unrenderable_option_explains_select_syntax() {
+    let mut tree = fixture();
+    tree.root.children.push(node(10, "option", "Option 1"));
+    let mut surface = MockSurface::new(vec![tree]);
+    surface.no_box = true;
+    let o = Executor::new(Arc::new(surface))
+        .run(&parse("click option\nreturn done").unwrap(), HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(
+        o.reason.ends_with(
+            "options of a native select are not clickable; use select <combobox> = \"<option>\""
+        ),
+        "{}",
+        o.reason
+    );
+}
+
+#[tokio::test]
+async fn variable_targets_bind_in_guards_reads_fills_and_selects() {
+    let src = "read label = /Email/\nexpect {label}\nfill {label} = new\nread field = {label}\nread menu = /Country/\nselect {menu} = US\nreturn {field}";
+    let (o, s) = execute(src).await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(s.calls().contains(&"fill 5 new false".into()));
+    assert!(s.calls().contains(&"select 9 US".into()));
+}
+
+#[tokio::test]
+async fn streamed_variable_target_keeps_line_ref_between_chunks() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in [
+        "read lines choice = button \"Save\" @2",
+        "click {choice}",
+        "return clicked",
+    ] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(surface.clone())
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(surface.calls().contains(&"click 3".into()));
+}
+
+#[tokio::test]
+async fn variable_target_dependencies_are_sequential_across_navigations() {
+    let src = "navigate https://example.com/a\nread label = /Email/\nnavigate https://example.com/b\nread field = {label}\nreturn {field}";
+    let program = parse(src).unwrap();
+    assert!(parallel_groups(&program.steps).is_empty());
+    let (o, _) = execute(src).await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let tabs = Arc::new(MockTabs::new());
+    let (tx, rx) = tokio::sync::mpsc::channel(16);
+    for line in src.lines() {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(surface)
+        .with_tabs(tabs, 2)
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(o.answer.contains("Email"));
+}
+
+#[tokio::test]
+async fn python_computes_over_structured_reads_in_one_session() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface);
+    let o = exec
+        .run_python(
+            r#"
+rows = read_lines('main')
+answers = []
+for row in rows:
+    if row['role'] == 'link' and row['href']:
+        answers.append(f"{row['name']}: {row['href']}")
+if len(answers) == 2:
+    done('\n'.join(answers))
+else:
+    done(f'wrong count: {len(answers)}')
+"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(
+        o.answer,
+        "Save: https://example.com/save\nReceipt: https://example.com/receipts/42"
+    );
+}
+
+#[tokio::test]
+async fn python_host_errors_are_catchable_and_uncaught_errors_have_lines() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface).with_expect_wait(Duration::ZERO);
+    let o = exec
+        .run_python("try:\n    click('button missing')\nexcept LookupError as e:\n    done(str(e))")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(o.answer.contains("missing"), "{}", o.answer);
+    let o = exec
+        .run_python("x = 1\nif x:\n    click('button missing')\ndone('unreachable')")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(o.step, 3, "{}", o.reason);
+    assert!(o.reason.contains("LookupError"));
+    assert!(o.reason.contains("click('button missing')"));
+    let o = exec.run_python("x = 42").await;
+    assert_eq!(o.reason, "program ended without return");
+}
+
+#[tokio::test]
+async fn python_typed_reads_and_sandbox() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface);
+    let o = exec.run_python("assert len(read_all('button')) == 3\nassert read_all('button missing') == []\nassert '42' in read_re('Total: (\\\\d+)')\ndone(read('heading'))").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "Total: 42");
+    for src in [
+        "import os\ndone('bad')",
+        "if True:\n    import time\ndone('bad')",
+        "f = exec\nf('import os')",
+        "open('/etc/passwd')",
+    ] {
+        let o = exec.run_python(src).await;
+        assert_eq!(o.status, Status::Deopt, "{src}");
+    }
+    let o = exec
+        .run_python("x = 'a' * (1024 * 1024 * 128)\ndone(x)")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("MemoryError"), "{}", o.reason);
+}
+
+#[tokio::test]
+async fn python_executes_before_stream_closes_without_replaying_effects() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    let observed = surface.clone();
+    let running = tokio::spawn(async move { Executor::new(surface).run_python_stream(rx).await });
+    tx.send("click('button Save')".into()).await.unwrap();
+    tx.send("x = 41".into()).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while observed.count("click") == 0 {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("click must run before EOF");
+    tx.send("done(f'{x + 1}')".into()).await.unwrap();
+    drop(tx);
+    let o = running.await.unwrap();
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "42");
+    assert_eq!(observed.count("click"), 1);
+}
+
+#[tokio::test]
+async fn python_stdlib_and_done_stops_before_later_effects() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let o = exec
+        .run_python(
+            r#"import re, json, math
+assert re.search(r'\d+', 'n=42').group() == '42'
+assert math.sqrt(9) == 3
+answer = json.loads('{"count": 2}')
+done(f"{answer['count']} rows")
+click('button Save')"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "2 rows");
+    assert_eq!(surface.count("click"), 0);
 }

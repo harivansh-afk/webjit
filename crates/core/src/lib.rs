@@ -77,6 +77,9 @@ impl Node {
 
     /// Names and values of the subtree, space separated: what a reader would see.
     pub fn text(&self) -> String {
+        if let Some(link) = self.link_text() {
+            return link;
+        }
         // A container's accessible name is computed from its descendants (links, buttons,
         // headings, cells), so only leaves contribute names; values always count.
         let mut parts = Vec::new();
@@ -114,9 +117,23 @@ impl Node {
         out.join("\n")
     }
 
+    fn link_text(&self) -> Option<String> {
+        (self.role == "link")
+            .then(|| {
+                self.href
+                    .as_ref()
+                    .map(|href| format!("{} -> {href}", self.name))
+            })
+            .flatten()
+    }
+
     /// Readable text for an answer: headings, list items and table rows on their own lines,
-    /// cells joined by ` | `, everything else flowed as sentences. No refs, no hrefs.
+    /// cells joined by ` | `, everything else flowed as sentences. Direct links include hrefs.
     pub fn prose(&self) -> String {
+        self.link_text().unwrap_or_else(|| self.prose_contents())
+    }
+
+    fn prose_contents(&self) -> String {
         fn rec(n: &Node, out: &mut Vec<String>, cur: &mut Vec<String>) {
             let block = matches!(
                 n.role.as_str(),
@@ -143,7 +160,7 @@ impl Node {
                 let cells: Vec<String> = n
                     .children
                     .iter()
-                    .map(|c| c.prose().replace('\n', " "))
+                    .map(|c| c.prose_contents().replace('\n', " "))
                     .filter(|t| !t.is_empty())
                     .collect();
                 if !cells.is_empty() {
@@ -311,6 +328,8 @@ pub struct Target {
     pub name: String,
     pub index: usize,
     pub r#ref: Option<Ref>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variable: Option<String>,
 }
 
 /// One statement of a program. Parsed from the terse line syntax by `bdu-program`.
@@ -402,10 +421,31 @@ pub enum SurfaceError {
     Other(#[from] anyhow::Error),
 }
 
+/// Observable consequences of a write, measured through its settle boundary.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Effect {
+    pub focus_moved: bool,
+    pub value_changed: bool,
+    pub dom_mutated: bool,
+    pub request_started: bool,
+    pub navigation_started: bool,
+    pub url_changed: bool,
+}
+
+impl Effect {
+    pub fn any(&self) -> bool {
+        self.focus_moved
+            || self.value_changed
+            || self.dom_mutated
+            || self.request_started
+            || self.navigation_started
+            || self.url_changed
+    }
+}
+
 /// A page the executor can observe and act on. One tab = one surface.
 ///
-/// Actions do not settle themselves; the executor calls `settle` once per batch so a run of
-/// fills and a trailing click pay one quiescence wait.
+/// Writes return effects after settling. Navigation and scrolling require explicit `settle`.
 #[async_trait::async_trait]
 pub trait Surface: Send + Sync {
     /// Fresh full typed tree of the page.
@@ -413,10 +453,10 @@ pub trait Surface: Send + Sync {
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
-    async fn click(&self, r: Ref) -> Result<(), SurfaceError>;
-    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<(), SurfaceError>;
-    async fn select(&self, r: Ref, value: &str) -> Result<(), SurfaceError>;
-    async fn key(&self, keys: &str) -> Result<(), SurfaceError>;
+    async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
+    async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;
+    async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError>;
+    async fn key(&self, keys: &str) -> Result<Effect, SurfaceError>;
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError>;
     /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
     async fn settle(&self) -> Result<bool, SurfaceError>;
@@ -661,5 +701,6 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         name: node.name.clone(),
         index,
         r#ref: None,
+        variable: None,
     })
 }
