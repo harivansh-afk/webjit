@@ -218,6 +218,7 @@ class AgentBrowser:
         start = time.perf_counter()
         try:
             proc = subprocess.run(
+                check=False,
                 self.prefix + args,
                 cwd=self.cwd,
                 env=self.env,
@@ -337,6 +338,7 @@ def run_bdu(task, model, metrics, binary):
         BDU_MODEL_FAST=model,
     )
     proc = subprocess.run(
+                check=False,
         [str(binary), "--json", "run", task["goal"]],
         env=env,
         capture_output=True,
@@ -393,7 +395,7 @@ def run_one(task, arm, repeat, model, binary):
                 run_ab(task, arm, model, metrics, browser)
             else:
                 run_bdu(task, model, metrics, binary)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
             # Do not persist SDK errors, headers, request objects or credentials.
             metrics["error"] = (
                 str(exc)
@@ -406,6 +408,7 @@ def run_one(task, arm, repeat, model, binary):
             try:
                 if browser:
                     proc = subprocess.run(
+                check=False,
                         browser.prefix + ["close"],
                         cwd=cwd,
                         env=browser.env,
@@ -415,6 +418,7 @@ def run_one(task, arm, repeat, model, binary):
                     )
                 else:
                     proc = subprocess.run(
+                check=False,
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
@@ -427,13 +431,13 @@ def run_one(task, arm, repeat, model, binary):
                     )
                 if proc.returncode:
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
     folded = metrics["answer"].casefold()
     metrics["missing_expect"] = [
         s for s in task["expect"] if s.casefold() not in folded
     ]
-    metrics["success"] = bool(metrics["completed"] and not metrics["missing_expect"])
+    metrics["success"] = bool(metrics["completed"] and not metrics["missing_expect"] and not metrics.get("error"))
     return metrics
 
 

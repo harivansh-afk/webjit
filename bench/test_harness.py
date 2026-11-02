@@ -21,7 +21,12 @@ class Block:
         self.name, self.input = name, payload
 
     def model_dump(self, **kwargs):
-        return dict(type=self.type, id=self.id, name=self.name, input=self.input)
+        return {
+            "type": self.type,
+            "id": self.id,
+            "name": self.name,
+            "input": self.input,
+        }
 
 
 def reply(name, payload):
@@ -86,14 +91,14 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(browser.invoke.call_count, 2)
 
     def drive(self, arm, replies, script_results):
-        metrics = dict(
-            model_calls=0,
-            model_ms=0,
-            input_tokens=0,
-            output_tokens=0,
-            commands=0,
-            trace=[],
-        )
+        metrics = {
+            "model_calls": 0,
+            "model_ms": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "commands": 0,
+            "trace": [],
+        }
         client = SimpleNamespace(
             messages=SimpleNamespace(create=Mock(side_effect=replies))
         )
@@ -160,9 +165,13 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(script.call_args.args, (["get url"],))
         self.assertEqual(metrics["model_calls"], 2)
         rows = [
-            dict(
-                wall_s=v, model_calls=v, input_tokens=v, output_tokens=v, success=v == 1
-            )
+            {
+                "wall_s": v,
+                "model_calls": v,
+                "input_tokens": v,
+                "output_tokens": v,
+                "success": v == 1,
+            }
             for v in (1, 9, 5)
         ]
         self.assertEqual(stats(rows), [5, 5, 5, 5])
