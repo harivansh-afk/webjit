@@ -508,6 +508,8 @@ pub fn blocked_text(text: &str) -> Option<String> {
                 }
                 if marker == "403"
                     && !lower
+                        .replace("403(b)", "403b")
+                        .replace("403 (b)", "403b")
                         .split(|c: char| !c.is_alphanumeric())
                         .any(|w| w == "403")
                 {
@@ -670,6 +672,8 @@ mod tests {
             assert!(blocked_text(text).is_some(), "{text}");
         }
         assert_eq!(blocked_text("url https://x/403\nProduct 14031"), None);
+        assert_eq!(blocked_text("401(k)/403(b) calculator"), None);
+        assert_eq!(blocked_text("403 (b) plan"), None);
         assert_eq!(
             blocked_text(
                 "Walkthrough\nDivine Beast Vah Medoh Forbidden City Entry Divine Beast Vah Naboris"
