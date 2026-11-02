@@ -48,6 +48,8 @@ async fn actionability_and_effects() {
       <div role=button id=inert style="width:150px;height:30px">No effect</div>
       <input aria-label=Check type=checkbox>
       <select aria-label=Choice><option>A</option><option>B</option></select>
+      <button onclick="fetch('data:text/plain,ok')">Request</button>
+      <a href=about:blank>Navigate</a>
       </main><script>
         let allowed=false; window.keydowns=0;
         mask.onkeydown=()=>{allowed=true;window.keydowns++};
@@ -110,6 +112,10 @@ async fn actionability_and_effects() {
     assert_eq!(checked["effect"]["value_changed"], true);
     let selected = ok(&["select", "combobox \"Choice\"", "B"]);
     assert_eq!(selected["effect"]["value_changed"], true);
+    let key = ok(&["key", "Tab"]);
+    assert_eq!(key["effect"]["focus_moved"], true);
+    let request = ok(&["click", "button \"Request\""]);
+    assert_eq!(request["effect"]["request_started"], true);
     page.eval("document.activeElement.blur()").await.unwrap();
     let inert = ok(&["click", "button \"No effect\""]);
     assert!(inert["effect"]
@@ -127,6 +133,21 @@ async fn actionability_and_effects() {
         .as_str()
         .unwrap()
         .contains("click had no effect on button \"No effect\""));
+    let navigation = ok(&["click", "link \"Navigate\""]);
+    assert_eq!(navigation["effect"]["navigation_started"], true);
+    assert_eq!(navigation["effect"]["url_changed"], true);
+    ok(&["close"]);
+    ok(&[
+        "--background",
+        "open",
+        "data:text/html,<button onclick=\"this.textContent='Clicked'\">Background</button>",
+    ]);
+    let background = ok(&["--background", "click", "button \"Background\""]);
+    assert_eq!(background["effect"]["dom_mutated"], true);
+    println!(
+        "static --background click succeeded with focus emulation: {}",
+        background["effect"]
+    );
     println!("descendant hit, keyboard fallback and settled effects verified");
     assert!(start.elapsed() < Duration::from_secs(20));
 }

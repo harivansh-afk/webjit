@@ -112,7 +112,9 @@ impl Settler {
                             s.last_activity = Some(Instant::now());
                         }
                     }
-                    "Page.frameStartedNavigating" | "Page.frameNavigated" => {
+                    "Page.frameStartedNavigating"
+                    | "Page.frameNavigated"
+                    | "Page.navigatedWithinDocument" => {
                         s.navigations += 1;
                         s.last_activity = Some(Instant::now());
                     }
