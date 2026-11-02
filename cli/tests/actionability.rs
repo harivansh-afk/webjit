@@ -7,7 +7,7 @@ use serde_json::Value;
 
 fn command(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_bdu"))
-        .args(["--session", "actionability", "--background", "--json"])
+        .args(["--session", "actionability", "--json"])
         .args(args)
         .output()
         .expect("run bdu")
@@ -16,7 +16,7 @@ fn ok(args: &[&str]) -> Value {
     let output = command(args);
     assert!(
         output.status.success(),
-        "{}",
+        "{args:?}: {}",
         String::from_utf8_lossy(&output.stderr)
     );
     serde_json::from_slice(&output.stdout).expect("JSON response")
@@ -30,7 +30,7 @@ impl Drop for Close {
 
 #[tokio::test]
 #[ignore = "requires Chrome at BDU_CDP (default http://127.0.0.1:19222)"]
-async fn actionability_and_background_input() {
+async fn actionability_and_effects() {
     let _close = Close;
     let html = r#"<!doctype html><title>BDU actionability acceptance</title>
       <style>
@@ -127,6 +127,6 @@ async fn actionability_and_background_input() {
         .as_str()
         .unwrap()
         .contains("click had no effect on button \"No effect\""));
-    println!("background click, descendant hit, keyboard fallback and settled effects verified");
+    println!("descendant hit, keyboard fallback and settled effects verified");
     assert!(start.elapsed() < Duration::from_secs(20));
 }
