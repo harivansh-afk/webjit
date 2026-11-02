@@ -81,7 +81,9 @@ From Claude Code there are two routes, and the difference matters:
    the user's behalf without being asked.
 10. **Foreground requirement.** Chrome drops synthetic input to hidden tabs, so the acting
     tab must be visible. On a real desktop Chrome this steals focus, and it rules out parallel
-    writes (parallel reads already work in background tabs).
+    writes (parallel reads already work in background tabs). agent-browser hit the same wall
+    and fixed it with `Emulation.setFocusEmulationEnabled` (their issue #2146: a background
+    click went from 5.19 s to 0.16 s); we have not adopted it yet.
 11. **Registry matching is a regex over the goal text.** Paraphrases miss, slots come only
     from fill/select literals, the head-word sub-slot is a hack, and nothing checks that a
     replayed program's reads mean the same thing on today's page.
@@ -154,9 +156,11 @@ Three levels, in order of invasiveness. Do the first regardless; the second is w
 real gain is.
 
 **Level 0, no patch: actionability and effect reports.** Before an action: scroll into view,
-wait until the box is stable across two frames, hit-test the centre with `elementFromPoint`
-from an injected script and confirm the hit is the target or its descendant, check enabled
-and visible, retry up to a bound. After an action: report what changed (focus moved, value
+wait until the box is stable across two frames, hit-test the click point (`DOM.getNodeForLocation`
+does this browser-side, or `elementsFromPoint` per shadow root as Playwright does) and
+confirm the hit is the target or its descendant, check enabled and visible, retry up to a
+bound. Take the click point from `DOM.getContentQuads`, not the box model. Enable
+`Emulation.setFocusEmulationEnabled` so hidden tabs accept input. After an action: report what changed (focus moved, value
 changed, DOM mutated, request started, navigation started). An action with no effect is a
 first-class failure the executor can deopt on. This is Playwright's design and it is why
 agent-browser's clicks land; cost is one injected call per action, not a round-trip per
@@ -166,8 +170,11 @@ check.
 in-tree actor framework used by Gemini in Chrome: click, type, select, scroll, navigate and
 drag tools that act on a DOM node id from inside the renderer, a page stability monitor, and
 `AnnotatedPageContent`, the structured page proto that `Page.getAnnotatedPageContent`
-returns in 50 ms where `getFullAXTree` takes 260 ms. None of the actor tools are reachable
-over CDP. A patch that adds an `Agent` domain with `Agent.invoke`, `Agent.getState` (with a
+returns in 50 ms where `getFullAXTree` takes 260 ms. That command is already in the
+protocol (experimental) and its proto carries geometry, z-order, clickability with the
+reason, form values and cross-frame content in one call, so the observation side needs no
+patch: moving lift to it fixes the iframe gap and most of the compaction pressure. None of
+the actor tools are reachable over CDP; they are wired only to Gemini through mojo. A patch that adds an `Agent` domain with `Agent.invoke`, `Agent.getState` (with a
 version so we can lift incrementally) and `Agent.waitStable` replaces our injected settle
 script, our five-round-trip click and our blind writes with renderer-side code that Google
 maintains. It also lets us deliver input to hidden tabs, which unlocks parallel writes. The
