@@ -1,0 +1,195 @@
+use bdu_core::{Program, Stmt, Target};
+use regex::Regex;
+use std::sync::LazyLock;
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{0}")]
+pub struct ParseError(pub String);
+
+// Keep the prototype's permissive tokenization, including unquoted values and
+// backslash escapes that quote any following character (not JSON escapes).
+fn tokens(s: &str) -> Vec<(String, bool)> {
+    static TOKEN: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r#""((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(\S+)"#).unwrap());
+    TOKEN
+        .captures_iter(s)
+        .map(|c| {
+            if let Some(raw) = c.get(3) {
+                return (raw.as_str().into(), false);
+            }
+            let mut chars = c.get(1).or_else(|| c.get(2)).unwrap().as_str().chars();
+            let mut out = String::new();
+            while let Some(ch) = chars.next() {
+                out.push(if ch == '\\' {
+                    chars.next().unwrap_or(ch)
+                } else {
+                    ch
+                });
+            }
+            (out, true)
+        })
+        .collect()
+}
+fn split(s: &str) -> String {
+    tokens(s)
+        .into_iter()
+        .map(|(s, _)| s)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+fn target(s: &str, line: &str) -> Result<Target, ParseError> {
+    let mut t = Target::default();
+    for (tok, quoted) in tokens(s) {
+        let index = tok
+            .strip_prefix('@')
+            .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
+        let r = tok
+            .strip_prefix('e')
+            .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
+        if !quoted && index.is_some() {
+            t.index = index
+                .unwrap()
+                .parse()
+                .map_err(|_| ParseError("target index out of range".into()))?;
+        } else if quoted {
+            t.name = tok;
+        } else if r.is_some() && t.role.is_empty() && t.name.is_empty() {
+            t.r#ref = Some(
+                r.unwrap()
+                    .parse()
+                    .map_err(|_| ParseError("ref out of range".into()))?,
+            );
+        } else if t.role.is_empty() {
+            t.role = tok;
+        } else {
+            t.name = tok;
+        }
+    }
+    if t.role.is_empty() && t.name.is_empty() && t.r#ref.is_none() {
+        return Err(ParseError(format!("missing target in {line:?}")));
+    }
+    Ok(t)
+}
+fn unquote(s: &str) -> String {
+    s.trim_matches(['\'', '"']).into()
+}
+
+/// Parse the prototype's one-statement-per-line grammar. A return consumes all
+/// remaining lines verbatim; only whole-line comments before return are ignored.
+pub fn parse(text: &str) -> Result<Program, ParseError> {
+    let lines: Vec<_> = text.lines().collect();
+    let mut steps = Vec::new();
+    for (i, raw) in lines.iter().enumerate() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (op, rest) = line.split_once(' ').unwrap_or((line, ""));
+        let rest = rest.trim();
+        let stmt = match op.to_lowercase().as_str() {
+            "navigate" => Stmt::Navigate { url: unquote(rest) },
+            "click" => Stmt::Click {
+                target: target(rest, line)?,
+            },
+            "fill" | "select" => {
+                let (lhs, rhs) = rest.split_once('=').ok_or_else(|| {
+                    ParseError(format!(
+                        "{} needs `target = \"text\"` in {line:?}",
+                        op.to_lowercase()
+                    ))
+                })?;
+                let rhs = rhs.trim();
+                let submit = op.eq_ignore_ascii_case("fill") && rhs.ends_with(" submit");
+                let value = split(if submit {
+                    rhs.strip_suffix(" submit").unwrap().trim_end()
+                } else {
+                    rhs
+                });
+                let target = target(lhs.trim(), line)?;
+                if op.eq_ignore_ascii_case("fill") {
+                    Stmt::Fill {
+                        target,
+                        text: value,
+                        submit,
+                    }
+                } else {
+                    Stmt::Select { target, value }
+                }
+            }
+            "key" => Stmt::Key { keys: rest.into() },
+            "scroll" => Stmt::Scroll {
+                dy: if rest.is_empty() {
+                    800
+                } else {
+                    rest.parse()
+                        .map_err(|_| ParseError(format!("invalid scroll amount {rest:?}")))?
+                },
+            },
+            "expect" => {
+                let absent = rest.starts_with('!');
+                let body = if absent { rest[1..].trim() } else { rest };
+                let (kind, arg) = body.split_once(' ').unwrap_or((body, ""));
+                let (url, text, target) = match kind {
+                    "url" => (Some(unquote(arg.trim())), None, None),
+                    "text" => (None, Some(split(arg)), None),
+                    _ => (None, None, Some(target(body, line)?)),
+                };
+                Stmt::Expect {
+                    url,
+                    text,
+                    target,
+                    absent,
+                }
+            }
+            "read" => {
+                let (all, rest) = rest
+                    .strip_prefix("all ")
+                    .map(|s| (true, s.trim()))
+                    .unwrap_or((false, rest));
+                let (var, src) = rest.split_once('=').ok_or_else(|| {
+                    ParseError(format!("read needs `var = target|/regex/` in {line:?}"))
+                })?;
+                let src = src.trim();
+                if src.starts_with('/') && src.ends_with('/') && src.len() > 1 {
+                    Stmt::Read {
+                        var: var.trim().into(),
+                        target: None,
+                        pattern: Some(src[1..src.len() - 1].into()),
+                        all: false,
+                    }
+                } else {
+                    Stmt::Read {
+                        var: var.trim().into(),
+                        target: Some(target(src, line)?),
+                        pattern: None,
+                        all,
+                    }
+                }
+            }
+            "return" => {
+                let answer = std::iter::once(rest)
+                    .chain(lines[i + 1..].iter().copied())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+                    .trim()
+                    .into();
+                steps.push(Stmt::Return { answer });
+                break;
+            }
+            _ => {
+                return Err(ParseError(format!(
+                    "unknown statement '{}' in {line:?}",
+                    op.to_lowercase()
+                )))
+            }
+        };
+        steps.push(stmt);
+    }
+    if steps.is_empty() {
+        return Err(ParseError("empty program".into()));
+    }
+    if steps.len() > 60 {
+        return Err(ParseError("program exceeds 60 statements".into()));
+    }
+    Ok(Program { steps })
+}
