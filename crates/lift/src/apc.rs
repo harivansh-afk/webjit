@@ -284,6 +284,7 @@ fn build(
 }
 
 #[cfg(test)]
+#[allow(deprecated)]
 mod tests {
     use super::*;
     use proto::{BoundingRect, ContentAttributes, FormControlData, Geometry};

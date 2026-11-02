@@ -9,7 +9,9 @@ fn attrs(node: &Value) -> Attributes {
     node["attributes"]
         .as_array()
         .map(|a| {
-            a.chunks_exact(2)
+            a.as_chunks::<2>()
+                .0
+                .iter()
                 .filter_map(|p| Some((p[0].as_str()?.into(), p[1].as_str()?.into())))
                 .collect()
         })
