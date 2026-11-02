@@ -65,12 +65,41 @@ fn name(n: &Value, ids: &HashMap<String, &Value>, depth: usize, referenced: bool
     if let Some(label) = a.get("aria-label").filter(|s| !s.is_empty()) {
         return label.clone();
     }
-    let tag = n["nodeName"].as_str().unwrap_or("");
+    if !referenced
+        && (n["visibility"] == "hidden" || n["visibility"] == "collapse" || n["laidOut"] == false)
+    {
+        return String::new();
+    }
+    let tag_upper = n["nodeName"].as_str().unwrap_or("").to_uppercase();
+    let tag = tag_upper.as_str();
     if tag == "IMG" {
         return a.get("alt").cloned().unwrap_or_default();
     }
     if n["nodeType"] == 3 {
-        return n["nodeValue"].as_str().unwrap_or("").into();
+        return if !referenced && n["rendered"].is_string() {
+            n["rendered"].as_str().unwrap_or("").into()
+        } else {
+            n["nodeValue"].as_str().unwrap_or("").into()
+        };
+    }
+    if tag == "SVG" {
+        if let Some(title) = n["children"].as_array().into_iter().flatten().find(|c| {
+            c["nodeName"]
+                .as_str()
+                .is_some_and(|s| s.eq_ignore_ascii_case("title"))
+        }) {
+            return name(title, ids, depth + 1, true);
+        }
+    }
+    if tag.starts_with("::") {
+        // Generated content may have a CSS accessibility text alternative.
+        if let Some(alt) = n["content"]
+            .as_str()
+            .and_then(|s| s.split_once(" / ").map(|(_, alt)| alt))
+        {
+            return alt.trim_matches('"').into();
+        }
+        return n["rendered"].as_str().unwrap_or_default().into();
     }
     if tag == "INPUT"
         && a.get("type")
@@ -92,7 +121,18 @@ fn name(n: &Value, ids: &HashMap<String, &Value>, depth: usize, referenced: bool
         .as_array()
         .into_iter()
         .flatten()
-        .map(|c| name(c, ids, depth + 1, false))
+        .map(|c| {
+            let text = name(c, ids, depth + 1, referenced);
+            let block = c["nodeType"] != 3
+                && c["display"]
+                    .as_str()
+                    .is_some_and(|s| !s.is_empty() && !["inline", "contents"].contains(&s));
+            if block && !text.is_empty() {
+                format!(" {text} ")
+            } else {
+                text
+            }
+        })
         .collect::<String>();
     if !normalize(&text).is_empty() {
         text
