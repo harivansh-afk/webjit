@@ -62,6 +62,11 @@ fn normalize(s: &str) -> String {
         .to_lowercase()
 }
 
+/// Whitespace-collapsed but case-preserving, so bound arguments keep the user's casing.
+fn squash(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Literals the model typed (fill/select values, navigate query values) that also appear in
 /// the goal become parameters. Returns (template goal, template program, params).
 pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
@@ -97,6 +102,13 @@ pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<Stri
         let actual = goal_t[pos..pos + lit.len()].to_string();
         goal_t = goal_t.replacen(&actual, &slot, 1);
         prog_t = prog_t.replace(&lit, &slot);
+        // Guards often use just the head word of the argument ("Zig" from "Zig programming
+        // language"): give it a sub-slot bound to the head word of the new argument.
+        if let Some(head) = lit.split_whitespace().next() {
+            if head.len() >= 3 && head != lit && prog_t.contains(head) {
+                prog_t = prog_t.replace(head, &format!("{{p{n}.head}}"));
+            }
+        }
         params.insert(format!("p{n}"), lit);
     }
     (goal_t, prog_t, params)
@@ -107,12 +119,12 @@ fn template_regex(template: &str) -> Result<Regex> {
     let slot = Regex::new(r"\{p\d+\}").unwrap();
     let mut last = 0;
     for m in slot.find_iter(template) {
-        pat.push_str(&regex::escape(&normalize(&template[last..m.start()])).replace("\\ ", r"\s+"));
+        pat.push_str(&regex::escape(&squash(&template[last..m.start()])));
         let name = &template[m.start() + 1..m.end() - 1];
         pat.push_str(&format!("(?P<{name}>.+?)"));
         last = m.end();
     }
-    pat.push_str(&regex::escape(&normalize(&template[last..])).replace("\\ ", r"\s+"));
+    pat.push_str(&regex::escape(&squash(&template[last..])));
     pat.push('$');
     Regex::new(&format!("(?is){pat}")).context("template regex")
 }
@@ -168,7 +180,7 @@ impl Registry {
     /// Find a stored program whose goal template matches this goal; bind its arguments.
     pub fn find(&self, goal: &str) -> Option<Bound> {
         let site = site_of(goal)?;
-        let goal_n = normalize(goal);
+        let goal_n = squash(goal);
         let mut best: Option<Bound> = None;
         for (path, cap) in self.list(Some(&site)) {
             if cap.fail > cap.ok + 2 {
@@ -187,6 +199,8 @@ impl Registry {
                     .name(name)
                     .map(|x| x.as_str().trim().to_string())
                     .unwrap_or_default();
+                let head = v.split_whitespace().next().unwrap_or_default().to_string();
+                program = program.replace(&format!("{{{name}.head}}"), &head);
                 program = program.replace(&format!("{{{name}}}"), &v);
                 args.insert(name.to_string(), v);
             }
@@ -302,8 +316,8 @@ mod tests {
         let b = reg
             .find("Go to https://en.wikipedia.org and search for Zig programming language, report the first sentence.")
             .expect("match");
-        assert_eq!(b.args["p1"], "zig programming language");
-        assert!(b.program.contains("= \"zig programming language\" submit"));
+        assert_eq!(b.args["p1"], "Zig programming language");
+        assert!(b.program.contains("= \"Zig programming language\" submit"));
         assert!(reg
             .find("Go to https://en.wikipedia.org and list the main page sections")
             .is_none());
