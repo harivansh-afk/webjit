@@ -180,7 +180,7 @@ impl Executor {
                     } => Stmt::Expect {
                         url: url.clone(),
                         text: text.clone(),
-                        target: target.as_ref().map(&fix),
+                        target: target.as_ref().map(fix),
                         absent: *absent,
                     },
                     Stmt::Read {
@@ -191,7 +191,7 @@ impl Executor {
                         lines,
                     } => Stmt::Read {
                         var: var.clone(),
-                        target: target.as_ref().map(&fix),
+                        target: target.as_ref().map(fix),
                         pattern: pattern.clone(),
                         all: *all,
                         lines: *lines,
