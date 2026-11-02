@@ -46,17 +46,15 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
         let r = tok
             .strip_prefix('e')
             .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
-        if !quoted && index.is_some() {
+        if quoted {
+            t.name = tok;
+        } else if let Some(index) = index {
             t.index = index
-                .unwrap()
                 .parse()
                 .map_err(|_| ParseError("target index out of range".into()))?;
-        } else if quoted {
-            t.name = tok;
-        } else if r.is_some() && t.role.is_empty() && t.name.is_empty() {
+        } else if let Some(r) = r.filter(|_| t.role.is_empty() && t.name.is_empty()) {
             t.r#ref = Some(
-                r.unwrap()
-                    .parse()
+                r.parse()
                     .map_err(|_| ParseError("ref out of range".into()))?,
             );
         } else if t.role.is_empty() {

@@ -528,3 +528,74 @@ async fn open_error_deopts() {
     assert_eq!(o.step, 0);
     assert!(o.reason.contains("open failed"));
 }
+
+macro_rules! resolution { ($($name:ident: $target:expr => $r:expr;)*) => { $(#[tokio::test] async fn $name() {
+    let(o,s)=execute(concat!("click ",$target,"\nreturn done")).await;
+    assert_eq!(o.status,Status::Done); assert!(s.calls().contains(&format!("click {}",$r)));
+})* }; }
+resolution! {
+    resolve_exact_before_substring: "button \"Save\"" => 2;
+    resolve_case_and_whitespace: "BUTTON \"  SAVE  \"" => 2;
+    resolve_substring: "button \"DRAFT\"" => 1;
+    resolve_reverse_substring: "button \"Please Save draft now\"" => 1;
+    resolve_role: "textbox" => 5;
+    resolve_name: "\"Receipt\"" => 8;
+    resolve_named_index: "button \"Save\" @1" => 3;
+    resolve_role_index: "button @2" => 3;
+    resolve_ref_priority: "e4 button \"missing\" @99" => 4;
+}
+#[tokio::test]
+async fn core_stale_ref_does_not_fall_back() {
+    let (o, s) = execute("click e404 textbox \"Email\"\nreturn done").await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("ref e404"));
+    assert_eq!(s.count("click"), 0);
+}
+#[tokio::test]
+async fn resolve_out_of_range_deopts() {
+    let (o, _) = execute("click button \"Save\" @2\nreturn done").await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("only 2 matches for button"));
+}
+#[tokio::test]
+async fn missing_name_deopts() {
+    let (o, _) = execute("click \"Missing\"\nreturn done").await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.starts_with("LookupError: no element matches any"));
+}
+#[tokio::test]
+async fn tree_error_deopts() {
+    let s = Arc::new(MockSurface::new(vec![fixture()]));
+    *s.failure.lock().unwrap() = Some("tree");
+    let o = Executor::new(s)
+        .run(
+            &parse("expect button\nreturn done").unwrap(),
+            HashMap::new(),
+        )
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("scripted failure"));
+    assert_eq!(o.observations, 1);
+}
+#[tokio::test]
+async fn settle_error_deopts() {
+    let s = Arc::new(MockSurface::new(vec![fixture()]));
+    *s.failure.lock().unwrap() = Some("settle");
+    let o = Executor::new(s)
+        .run(&parse("navigate a\nreturn done").unwrap(), HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(o.step, 0);
+    assert!(o.reason.contains("scripted failure"));
+}
+#[tokio::test]
+async fn executor_future_is_send() {
+    let o = tokio::spawn(async {
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .run(&parse("return done").unwrap(), HashMap::new())
+            .await
+    })
+    .await
+    .unwrap();
+    assert_eq!(o.status, Status::Done);
+}
