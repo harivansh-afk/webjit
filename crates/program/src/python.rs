@@ -438,6 +438,7 @@ impl Executor {
             env_ms: self.env_ms,
             observations: self.observations,
             parallel_segments: self.parallel_segments,
+            effects: std::mem::take(&mut self.effects),
         }
     }
     pub async fn run_python(&mut self, source: &str) -> Outcome {
