@@ -51,6 +51,7 @@ struct MockSurface {
     calls: Mutex<Vec<String>>,
     failure: Mutex<Option<&'static str>>,
     click_url: Mutex<Option<String>>,
+    no_box: bool,
     delay: Duration,
     active: Arc<AtomicUsize>,
     peak: Arc<AtomicUsize>,
@@ -63,6 +64,7 @@ impl MockSurface {
             calls: Mutex::new(vec![]),
             failure: Mutex::new(None),
             click_url: Mutex::new(None),
+            no_box: false,
             delay: Duration::ZERO,
             active: Arc::new(AtomicUsize::new(0)),
             peak: Arc::new(AtomicUsize::new(0)),
@@ -110,6 +112,11 @@ impl Surface for MockSurface {
         Ok(())
     }
     async fn click(&self, r: Ref) -> Result<(), SurfaceError> {
+        if self.no_box {
+            return Err(SurfaceError::Action(format!(
+                "e{r} has no box (not rendered?)"
+            )));
+        }
         self.record(format!("click {r}"))?;
         if let Some(url) = self.click_url.lock().unwrap().clone() {
             *self.url.lock().unwrap() = url;
@@ -923,4 +930,51 @@ async fn custom_combobox_still_clicks() {
     let (o, s) = execute("click combobox\nreturn clicked").await;
     assert_eq!(o.status, Status::Done);
     assert!(s.calls().contains(&"click 9".into()));
+}
+
+#[tokio::test]
+async fn unrenderable_option_explains_select_syntax() {
+    let mut tree = fixture();
+    tree.root.children.push(node(10, "option", "Option 1"));
+    let mut surface = MockSurface::new(vec![tree]);
+    surface.no_box = true;
+    let o = Executor::new(Arc::new(surface))
+        .run(&parse("click option\nreturn done").unwrap(), HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(
+        o.reason.ends_with(
+            "options of a native select are not clickable; use select <combobox> = \"<option>\""
+        ),
+        "{}",
+        o.reason
+    );
+}
+
+#[tokio::test]
+async fn variable_targets_bind_in_guards_reads_fills_and_selects() {
+    let src = "read label = /Email/\nexpect {label}\nfill {label} = new\nread field = {label}\nread menu = /Country/\nselect {menu} = US\nreturn {field}";
+    let (o, s) = execute(src).await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(s.calls().contains(&"fill 5 new false".into()));
+    assert!(s.calls().contains(&"select 9 US".into()));
+}
+
+#[tokio::test]
+async fn streamed_variable_target_keeps_line_ref_between_chunks() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in [
+        "read lines choice = button \"Save\" @2",
+        "click {choice}",
+        "return clicked",
+    ] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(surface.clone())
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(surface.calls().contains(&"click 3".into()));
 }
