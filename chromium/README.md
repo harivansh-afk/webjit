@@ -9,8 +9,11 @@ existing renderer actor. Enable with `--enable-agent-protocol`; bdu opts in with
 The patch applies to the nixpkgs 149 source. Chromium's own protocol generator
 accepts the PDL and produces matching C++ backend signatures. Rust formatting,
 strict Clippy, workspace tests (including three actor transport tests), and the
-release bdu build pass. **C++ compilation and patched runtime acceptance are
-pending while the detached Nix build runs.**
+release bdu build pass.
+
+<!-- build:start -->
+C++ compilation and patched runtime acceptance are pending while the detached Nix build runs.
+<!-- build:end -->
 
 Stock Chrome 149 at port 19222 returned 1,185 bytes of annotated page content from
 an owned disposable fixture (`results/stock-acceptance.json`). This confirms the
@@ -158,6 +161,14 @@ Settle latency uses 20 samples per condition on a disposable fixture, the actual
 | stock | 220.348 | 219.272 |
 | agent | pending | pending |
 <!-- results:end -->
+
+The detached `after-build.py` runner waits for Nix, launches only the resulting
+headless browser, checks native CDP and bdu one-shot actions, measures settle, and
+runs the agent half of the comparison. It records `results/pipeline.json`, stops
+the browser it starts, refreshes this report, and commits/pushes generated evidence
+only if the branch and HEAD have not changed during the wait. Its process log is
+`/tmp/chromium-agent-after-build.log`. A failed acceptance check stops the model
+comparison; inspect the status before rerunning.
 
 ## Local checks
 

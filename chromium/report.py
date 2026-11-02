@@ -46,8 +46,22 @@ def main():
             lines.append(f"| {engine} | {row['quiet_median_ms']:.3f} | {row['after_click_median_ms']:.3f} |")
         else:
             lines.append(f"| {engine} | pending | pending |")
+    status_path = ROOT / "results/pipeline.json"
     path = ROOT / "README.md"
     text = path.read_text()
+    if status_path.exists():
+        status = json.loads(status_path.read_text())
+        build = f"Pipeline stage: `{status['stage']}`. "
+        if status.get("build_exit") == 0:
+            build += f"Nix build succeeded in {status['build_seconds']} seconds; binary: `{status['binary']}`. "
+            build += "Patched runtime results are below." if status["stage"] == "complete" else "Runtime acceptance is incomplete."
+        elif "build_exit" in status:
+            build += f"Nix build failed with exit {status['build_exit']}; no completed binary."
+        else:
+            build += "C++ compilation and patched runtime acceptance remain pending."
+        prefix, remainder = text.split("<!-- build:start -->", 1)
+        _, suffix = remainder.split("<!-- build:end -->", 1)
+        text = prefix + "<!-- build:start -->\n" + build + "\n<!-- build:end -->" + suffix
     begin, end = "<!-- results:start -->", "<!-- results:end -->"
     before, rest = text.split(begin, 1)
     _, after = rest.split(end, 1)
