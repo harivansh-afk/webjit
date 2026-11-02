@@ -150,3 +150,15 @@ corpus; live field labels are explicitly requested where needed.
 | github-language | CPython primary language |
 | github-prs | CPython open PR count |
 | pypi-version | Pinned httpx release version |
+
+## Development validation notes
+
+The initial four agent-browser requests received HTTP 400 before generating a
+response: Opus 5.5 rejects forced `tool_choice: any`/`tool`. One additional
+request reproduced the same rejection to capture its diagnostic. All five
+rejected requests are retained in
+`results/2026-11-02-request-rejections.jsonl` (no reported token usage).
+After removing forced tool choice, only those four agent-browser trials were
+retried, with the same two tasks and repeat 1. The two bdu trials were retained.
+The dated main results file contains the corrected six-run development sample;
+the rejection log documents the setup failure separately.
