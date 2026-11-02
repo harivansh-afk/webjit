@@ -61,7 +61,9 @@ errors are recorded. Session cleanup is outside the measured time.
 Commands are `open`, `snapshot -i`, `click`, `fill`, `press`, `get text`, `get url`,
 `wait --load networkidle`, and `scroll`. Select dropdowns with keyboard keys.
 Only the public HTTPS hosts used by the tasks may be opened. No model receives
-expected answers. SDK automatic retries are disabled. Each command has a 60s
+expected answers. SDK automatic retries are disabled. Tool choice is left at the API default: this
+model rejects forced `any`/`tool` choice; the prompt and response validation enforce
+one permitted tool per turn. Each command has a 60s
 subprocess timeout, model calls 180s, and bdu as a whole 900s.
 
 ## Judging and measurements

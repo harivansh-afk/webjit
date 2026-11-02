@@ -280,7 +280,6 @@ def run_ab(task, arm, model, metrics, browser):
                     system=SYSTEM + (BATCH if batch else STEP),
                     messages=messages,
                     tools=allowed,
-                    tool_choice={"type": "any", "disable_parallel_tool_use": True},
                 )
             finally:
                 metrics["model_ms"] += (time.perf_counter() - start) * 1000
