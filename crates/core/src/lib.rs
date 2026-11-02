@@ -487,6 +487,9 @@ pub fn blocked_text(text: &str) -> Option<String> {
             "temporarily unavailable",
             "captcha",
             "verify you are human",
+            "confirm you are a human",
+            "press & hold",
+            "access to this page has been denied",
             "403",
         ] {
             if lower.contains(marker) {
@@ -648,6 +651,8 @@ mod tests {
             "CAPTCHA",
             "Verify you are human",
             "Error 403",
+            "Press & Hold to confirm you are a human",
+            "Access to this page has been denied",
         ] {
             assert!(blocked_text(text).is_some(), "{text}");
         }

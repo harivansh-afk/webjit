@@ -198,7 +198,6 @@ pub async fn run(
     };
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
-    let mut nudged = false;
     while (r.model_calls as usize) < max_calls {
         let model = client.model.clone();
         let phase_start = Instant::now();
@@ -298,15 +297,9 @@ pub async fn run(
         r.output_tokens += reply.usage.output_tokens;
         messages.push(json!({"role": "assistant", "content": reply.content}));
         let Some((tool_id, src)) = reply.program.clone() else {
-            if !nudged {
-                nudged = true;
-                messages
-                    .push(json!({"role": "user", "content": "Respond with the run_program tool."}));
-                continue;
-            }
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
-            messages.push(json!({"role": "user", "content": "Continue with run_program. Explore the next page state or return an answer supported by values read."}));
+            messages.push(tool_feedback(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
             continue;
         };
         r.programs.push(src.clone());
@@ -361,8 +354,9 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.push(tool_result(
-            &tool_id,
+        messages.push(tool_feedback(
+            &reply.content,
+            Some(&tool_id),
             &format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
@@ -465,8 +459,25 @@ fn raw_page_dump(answer: &str) -> bool {
         || (answer.chars().count() > 1500 && !answer.contains(['.', '!', '?', '。', '！', '？']))
 }
 
-fn tool_result(id: &str, content: &str) -> Value {
-    json!({"role": "user", "content": [{"type": "tool_result", "tool_use_id": id, "content": content}]})
+/// Anthropic requires a result for every tool_use, even when only the first
+/// program is streamed/executed. Explicitly reject additional programs.
+fn tool_feedback(content: &Value, executed: Option<&str>, feedback: &str) -> Value {
+    let results: Vec<_> = content.as_array().into_iter().flatten()
+        .filter(|block| block["type"] == "tool_use")
+        .map(|block| {
+            let id = block["id"].as_str().unwrap_or_default();
+            let message = if executed.is_none() || executed == Some(id) {
+                feedback
+            } else {
+                "This additional tool call was NOT executed. Send exactly one short run_program call per response."
+            };
+            json!({"type": "tool_result", "tool_use_id": id, "content": message})
+        }).collect();
+    if results.is_empty() {
+        json!({"role": "user", "content": feedback})
+    } else {
+        json!({"role": "user", "content": results})
+    }
 }
 
 fn truncate(s: &str, n: usize) -> String {
@@ -485,6 +496,32 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn acknowledge_every_tool_call_without_replaying_extra_programs() {
+        let content = json!([
+            {"type": "tool_use", "id": "first", "name": "run_program"},
+            {"type": "tool_use", "id": "second", "name": "run_program"}
+        ]);
+        let feedback = tool_feedback(&content, Some("first"), "Exploration ended");
+        let results = feedback["content"].as_array().unwrap();
+        assert_eq!(results.len(), 2);
+        assert_eq!(results[0]["tool_use_id"], "first");
+        assert_eq!(results[0]["content"], "Exploration ended");
+        assert_eq!(results[1]["tool_use_id"], "second");
+        assert!(results[1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("NOT executed"));
+        assert_eq!(
+            tool_feedback(&json!([]), None, "Use the tool")["content"],
+            "Use the tool"
+        );
+        assert_eq!(
+            tool_feedback(&content, None, "Invalid program")["content"][1]["tool_use_id"],
+            "second"
+        );
+    }
 
     #[test]
     fn reject_judged_page_dumps() {

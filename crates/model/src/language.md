@@ -57,3 +57,4 @@ On a site you do not know, write a SHORT program that gets you to the next page 
 and ENDS WITHOUT return so you see the new brief; only return when the values you read
 answer the goal. Never return page text as the answer; write the answer in your own words
 from the values. If the brief says BLOCKED, explain the block briefly.
+Use exactly one run_program call per response.
