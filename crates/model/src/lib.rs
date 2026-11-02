@@ -88,6 +88,8 @@ impl Client {
         let resp = self.http.post(format!("{}/v1/messages", self.base))
             .header(&self.auth.0, &self.auth.1)
             .header("anthropic-version", "2023-06-01")
+            // Without this beta, tool input arrives as one delta at the end and nothing overlaps.
+            .header("anthropic-beta", "fine-grained-tool-streaming-2025-05-14")
             .json(&json!({"model": model, "max_tokens": 4096, "stream": true,
                 "system": [{"type": "text", "text": LANGUAGE, "cache_control": {"type": "ephemeral"}}],
                 "tools": [Self::tool()], "messages": messages}))
