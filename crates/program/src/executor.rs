@@ -105,8 +105,9 @@ pub struct Executor {
     parallel_segments: u32,
     expect_wait: std::time::Duration,
     progress: Option<Progress>,
-    /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
+    /// First emitted node of a structured read, paired with the value to reject stale bindings.
     line_targets: HashMap<String, (String, bdu_core::Ref)>,
+    /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
 }
 impl Executor {
