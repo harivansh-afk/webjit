@@ -18,6 +18,8 @@ per line, nothing else:
   read <var> = <target>             read all <var> = <target>     read <var> = /regex/
   read lines <var> = <target>       (structured: role "name" = value -> href per node)
   return <answer; {var} placeholders are substituted; may continue on following lines>
+  The text after `return` IS the answer the user sees. It must answer the goal in full;
+  never `return done`.
 
 A <target> is `role "name"`, optionally `@index` for the n-th match, or just `"name"`, or a ref
 like e12. Names are matched exactly, then as a case-insensitive substring. Use refs only for

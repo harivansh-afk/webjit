@@ -179,6 +179,7 @@ pub async fn run(
             .get(outcome.step)
             .map(|s| s.op())
             .unwrap_or("end");
+        // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
         let ask = if formatting {
             "All reads are done. Answer now with a one-statement program: `return` followed by the \
              final answer text written out in full for the user (no {var} placeholders)."
@@ -188,7 +189,9 @@ pub async fn run(
         messages.push(tool_result(
             &tool_id,
             &format!(
-                "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n{ask}",
+                "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
+                 GOAL (unchanged): {goal}\n{ask} The text after `return` is the answer the user \
+                 sees; it must answer the GOAL in full. Never return a bare \"done\".",
                 outcome.step, outcome.reason, outcome.brief
             ),
         ));

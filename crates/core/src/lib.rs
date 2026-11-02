@@ -176,7 +176,9 @@ impl Node {
                     .states
                     .iter()
                     .map(String::as_str)
-                    .filter(|s| !matches!(*s, "focused" | "focusable"))
+                    .filter(|s| {
+                        !matches!(*s, "focused" | "focusable") && !s.starts_with("hasPopup")
+                    })
                     .collect();
                 if !flags.is_empty() {
                     piece.push_str(&format!(" [{}]", flags.join(", ")));
@@ -186,6 +188,18 @@ impl Node {
                     for c in &n.children {
                         rec(c, out, cur);
                     }
+                }
+                return;
+            }
+            // A named node whose children are only text repeats its own name (links,
+            // buttons, headings): say it once.
+            if !n.name.is_empty()
+                && !n.children.is_empty()
+                && n.children.iter().all(|c| c.role == "text")
+            {
+                cur.push(n.name.clone());
+                if let Some(v) = &n.value {
+                    cur.push(format!("= {v}"));
                 }
                 return;
             }

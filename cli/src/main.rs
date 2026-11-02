@@ -62,6 +62,9 @@ enum Cmd {
         /// Full tree, no budget
         #[arg(long)]
         full: bool,
+        /// Raw Accessibility.getFullAXTree JSON plus url and title, for fixtures
+        #[arg(long)]
+        raw: bool,
     },
     /// Click an element: a ref (e42) or `role "name"`
     Click { target: Vec<String> },
@@ -165,6 +168,7 @@ async fn go(cli: &Cli) -> Result<()> {
             interactive,
             budget,
             full,
+            raw,
         } => {
             let (_b, s) = open_session(cli, None).await?;
             let t = s.tree().await?;

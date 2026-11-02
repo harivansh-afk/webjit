@@ -61,6 +61,26 @@ const STATE_PROPS: &[&str] = &[
     "hasPopup",
 ];
 
+/// Raw CDP material for a fixture: `{url, title, ax: Accessibility.getFullAXTree result}`.
+pub async fn raw_snapshot(page: &Page) -> Result<Value> {
+    page.cmd("Accessibility.enable", json!({})).await.ok();
+    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
+    let meta = page
+        .eval("({url: location.href, title: document.title})")
+        .await
+        .unwrap_or(Value::Null);
+    Ok(json!({"url": meta["url"], "title": meta["title"], "ax": ax}))
+}
+
+/// Build a tree from fixture material produced by [`raw_snapshot`].
+pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
+    build_tree(
+        &raw["ax"],
+        raw["url"].as_str().unwrap_or_default(),
+        raw["title"].as_str().unwrap_or_default(),
+    )
+}
+
 /// Full typed tree of the page's main frame.
 pub async fn snapshot(page: &Page) -> Result<Tree> {
     page.cmd("Accessibility.enable", json!({})).await.ok();
@@ -69,6 +89,14 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
         .eval("({url: location.href, title: document.title})")
         .await
         .unwrap_or(Value::Null);
+    build_tree(
+        &ax,
+        meta["url"].as_str().unwrap_or_default(),
+        meta["title"].as_str().unwrap_or_default(),
+    )
+}
+
+fn build_tree(ax: &Value, url: &str, title: &str) -> Result<Tree> {
     let nodes = ax["nodes"].as_array().context("nodes")?;
     let mut by_id: HashMap<&str, &Value> = HashMap::new();
     let mut has_parent: HashSet<&str> = HashSet::new();
@@ -95,8 +123,8 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
     let mut counter = 1_000_000_u64;
     let root = build(root_id, &by_id, &mut counter).unwrap_or_default();
     Ok(Tree {
-        url: meta["url"].as_str().unwrap_or_default().to_string(),
-        title: meta["title"].as_str().unwrap_or_default().to_string(),
+        url: url.to_string(),
+        title: title.to_string(),
         root,
     })
 }
