@@ -277,6 +277,7 @@ struct StreamParser {
     content: Vec<Value>,
     inputs: std::collections::HashMap<usize, ProgramLines>,
     usage: Value,
+    program_index: Option<usize>,
     stopped: bool,
 }
 impl StreamParser {
@@ -312,10 +313,15 @@ impl StreamParser {
                     if let Some(t) = block["text"].as_str().filter(|t| !t.is_empty()) {
                         emit(StreamEvent::Text(t.into()));
                     }
-                } else if block["type"] == "tool_use"
-                    && block["name"] == "run_program"
-                    && self.inputs.is_empty()
-                {
+                } else if block["type"] == "tool_use" {
+                    if block["name"] == "run_program" && self.program_index.is_none() {
+                        self.program_index = Some(index);
+                        if let Some(program) = block["input"]["program"].as_str() {
+                            for line in program.lines() {
+                                emit(StreamEvent::Line(line.into()));
+                            }
+                        }
+                    }
                     self.inputs.insert(index, ProgramLines::default());
                 }
                 self.content.push(block);
@@ -334,17 +340,19 @@ impl StreamParser {
                     }
                     Some("input_json_delta") => {
                         if let Some(input) = self.inputs.get_mut(&index) {
-                            input.push(
-                                v["delta"]["partial_json"].as_str().unwrap_or_default(),
-                                emit,
-                            );
+                            let fragment = v["delta"]["partial_json"].as_str().unwrap_or_default();
+                            if self.program_index == Some(index) {
+                                input.push(fragment, emit);
+                            } else {
+                                input.json.push_str(fragment);
+                            }
                         }
                     }
                     _ => {}
                 }
             }
             Some("content_block_stop") => {
-                if let Some(input) = self.inputs.get(&index) {
+                if let Some(input) = self.inputs.get(&index).filter(|i| !i.json.is_empty()) {
                     self.content[index]["input"] = serde_json::from_str(&input.json)?;
                 }
             }

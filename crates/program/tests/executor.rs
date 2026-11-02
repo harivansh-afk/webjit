@@ -712,3 +712,111 @@ async fn stream_close_flushes_actions_and_preserves_atomic_lookup() {
         assert_eq!(s.count("fill"), fills);
     }
 }
+
+#[tokio::test]
+async fn stream_parallel_error_reports_absolute_step_and_awaits_cleanup() {
+    let tabs = Arc::new(MockTabs::new());
+    let observed = tabs.clone();
+    let (tx, rx) = tokio::sync::mpsc::channel(16);
+    for line in [
+        "read initial = button",
+        "navigate a",
+        "expect text missing",
+        "navigate b",
+        "read b = button",
+        "return done",
+    ] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(Duration::ZERO)
+        .with_tabs(tabs, 2)
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.step, 2);
+    assert!(o
+        .reason
+        .starts_with("RuntimeError: parallel segment at step 2 failed: AssertionError:"));
+    assert_eq!(o.vars.len(), 1);
+    assert_eq!(observed.active.load(Ordering::SeqCst), 0);
+    assert!(!o.brief.is_empty());
+}
+
+#[tokio::test]
+async fn stream_parallel_limits_reuses_and_merges_in_order() {
+    let tabs = Arc::new(MockTabs::new());
+    let mut e =
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_tabs(tabs.clone(), 2);
+    for _ in 0..2 {
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
+        for line in [
+            "navigate a",
+            "read x = button",
+            "navigate b",
+            "read x = article",
+            "navigate c",
+            "navigate d",
+            "return {x}",
+        ] {
+            tx.send(line.into()).await.unwrap();
+        }
+        drop(tx);
+        let o = e.run_stream(rx, HashMap::new()).await;
+        assert_eq!(o.status, Status::Done);
+        assert!(o.answer.starts_with("Total: 42"));
+    }
+    assert_eq!(tabs.opened.load(Ordering::SeqCst), 2);
+    assert_eq!(tabs.peak.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
+async fn stream_expect_waits_and_read_uses_refreshed_tree() {
+    let mut early = fixture();
+    early.root.children.clear();
+    let s = Arc::new(MockSurface::new(vec![early, fixture()]));
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in ["expect text paid", "read x = button", "return {x}"] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(s.clone())
+        .with_expect_wait(Duration::from_secs(1))
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(o.answer, "Save draft");
+    assert_eq!(s.count("settle"), 1);
+}
+
+#[tokio::test]
+async fn stream_progress_uses_absolute_steps_without_synthetic_returns() {
+    let progress = Arc::new(Mutex::new(Vec::new()));
+    let captured = progress.clone();
+    let (tx, rx) = tokio::sync::mpsc::channel(8);
+    for line in [
+        "navigate a",
+        "read x = button",
+        "fill textbox = value",
+        "click button",
+        "return {x}",
+    ] {
+        tx.send(line.into()).await.unwrap();
+    }
+    drop(tx);
+    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_progress(move |i, s| captured.lock().unwrap().push((i, s.op())))
+        .run_stream(rx, HashMap::new())
+        .await;
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(
+        *progress.lock().unwrap(),
+        [
+            (0, "navigate"),
+            (1, "read"),
+            (2, "fill"),
+            (3, "click"),
+            (4, "return")
+        ]
+    );
+}

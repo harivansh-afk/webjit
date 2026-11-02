@@ -156,8 +156,16 @@ pub async fn run(
         };
         let (generated, outcome, ()) =
             tokio::join!(generation, exec.run_stream(rx, vars.clone()), forward);
-        let (reply, model_ms) = generated?;
-        let reply = reply?;
+        let generated = generated
+            .map_err(anyhow::Error::from)
+            .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
+        let (reply, model_ms) = match generated {
+            Ok(value) => value,
+            Err(e) => {
+                tabs.close_all().await;
+                return Err(e);
+            }
+        };
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;
         r.model_ms += model_ms;
