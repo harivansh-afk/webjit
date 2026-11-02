@@ -158,11 +158,6 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::prot
     let mut nodes = HashMap::new();
     let mut ids = HashMap::new();
     collect(&dom["root"], &mut nodes, &mut ids);
-    fn has_hidden_descendant(n: &Value) -> bool {
-        n["children"].as_array().into_iter().flatten().any(|c| {
-            attrs(c).get("aria-hidden").is_some_and(|s| s == "true") || has_hidden_descendant(c)
-        })
-    }
     let mut names = HashMap::new();
     fn gather(
         n: &crate::apc::proto::ContentNode,
@@ -283,32 +278,7 @@ pub(crate) fn enrich(root: &mut Node, dom: &Value, apc: Option<&crate::apc::prot
                 if control && !explicit {
                     n.name = labels.get(&n.r#ref).cloned().unwrap_or_default();
                 } else if !computed.is_empty() {
-                    let dom_name = normalize(&name(d, ids, 0, false));
-                    let flat = |s: &str| {
-                        s.chars()
-                            .filter(|c| !c.is_ascii_whitespace())
-                            .collect::<String>()
-                    };
-                    n.name = if !dom_name.is_empty()
-                        && (flat(&dom_name) == flat(&computed) || has_hidden_descendant(d))
-                    {
-                        dom_name
-                    } else {
-                        computed
-                    };
-                    // CSS generated trailing icon text is concatenated by the accessible-name
-                    // algorithm; APC exposes it as a separate text fragment.
-                    if let Some(last) = n
-                        .name
-                        .chars()
-                        .last()
-                        .filter(|c| ('\u{e000}'..='\u{f8ff}').contains(c))
-                    {
-                        let prefix = n.name[..n.name.len() - last.len_utf8()]
-                            .trim_end()
-                            .to_string();
-                        n.name = format!("{prefix}{last}");
-                    }
+                    n.name = computed;
                 }
             }
         }

@@ -32,19 +32,21 @@ pub fn decode(raw: &Value) -> Result<proto::AnnotatedPageContent> {
 }
 
 pub async fn snapshot(page: &Page) -> Result<Tree> {
-    page.cmd("DOM.enable", json!({"includeWhitespace":"all"}))
-        .await?;
     let (raw, dom) = tokio::try_join!(
         raw_snapshot(page),
         page.cmd("DOM.getDocument", json!({"depth": -1, "pierce": true}))
     )?;
-    let mut tree = tree_from_raw(&raw)?;
-    crate::apc_dom::enrich(&mut tree.root, &dom, decode(&raw)?.root_node.as_ref());
+    let content = decode(&raw)?;
+    let mut tree = tree_from_content(&content)?;
+    crate::apc_dom::enrich(&mut tree.root, &dom, content.root_node.as_ref());
     Ok(tree)
 }
 
 pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
-    let content = decode(raw)?;
+    tree_from_content(&decode(raw)?)
+}
+
+fn tree_from_content(content: &proto::AnnotatedPageContent) -> Result<Tree> {
     let mut labels = HashMap::new();
     fn collect(n: &ContentNode, labels: &mut HashMap<i32, String>) {
         if let Some(a) = &n.content_attributes {
@@ -61,7 +63,15 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
     let focused = content
         .page_interaction_info
         .as_ref()
-        .and_then(|p| p.focused_node_id);
+        .and_then(|p| p.focused_node_id)
+        .or_else(|| {
+            content
+                .main_frame_data
+                .as_ref()?
+                .frame_interaction_info
+                .as_ref()?
+                .focused_node_id
+        });
     let mut synthetic = SYNTHETIC_REF;
     let frame = content.main_frame_data.as_ref();
     Ok(Tree {
@@ -186,6 +196,12 @@ fn build(
     }
     match &a.content_data {
         Some(ContentData::AnchorData(anchor)) => href = anchor.url.clone(),
+        Some(ContentData::IframeData(i)) => {
+            if let Some(proto::iframe_data::Data::FrameData(f)) = &i.data {
+                name = f.title.clone().unwrap_or_default();
+                href = f.url.clone();
+            }
+        }
         Some(ContentData::FormControlData(f)) => {
             role = match f.form_control_type.unwrap_or_default() {
                 2 => "checkbox",
@@ -232,7 +248,7 @@ fn build(
         states.push("focused".into());
     }
     if let Some(i) = &a.interaction_info {
-        if i.is_disabled == Some(true) {
+        if i.is_disabled == Some(true) || i.interaction_disabled_reasons.contains(&2) {
             states.push("disabled".into());
         }
         if i.is_clickable == Some(true) {
