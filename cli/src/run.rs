@@ -144,8 +144,15 @@ pub async fn run(
                     })
                     .await
             };
+            let model_ms = phase_start.elapsed().as_millis() as u64;
+            if verbose {
+                eprintln!(
+                    "[{} ms] model complete ({model_ms} ms)",
+                    start.elapsed().as_millis()
+                );
+            }
             drop(line_tx);
-            (reply, phase_start.elapsed().as_millis() as u64)
+            (reply, model_ms)
         });
         let forward = async move {
             while let Some(line) = line_rx.recv().await {
