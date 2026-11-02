@@ -37,6 +37,11 @@ fn split(s: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ")
 }
+/// A target on its own: `role "name" @index`, `role`, `"name"`, or `eNN`.
+pub fn parse_target(text: &str) -> Result<Target, ParseError> {
+    target(text.trim(), text.trim())
+}
+
 fn target(s: &str, line: &str) -> Result<Target, ParseError> {
     let mut t = Target::default();
     for (tok, quoted) in tokens(s) {
