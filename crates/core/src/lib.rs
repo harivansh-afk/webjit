@@ -492,7 +492,7 @@ pub fn blocked_text(text: &str) -> Option<String> {
             if lower.contains(marker) {
                 if marker == "403"
                     && !lower
-                        .split(|c: char| c.is_alphanumeric())
+                        .split(|c: char| !c.is_alphanumeric())
                         .any(|w| w == "403")
                 {
                     continue;
