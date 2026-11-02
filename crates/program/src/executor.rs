@@ -25,6 +25,7 @@ pub struct StepEffect {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Outcome {
+    #[serde(default)]
     pub effects: Vec<StepEffect>,
     pub status: Status,
     pub answer: String,
