@@ -17,10 +17,19 @@ use crate::profile::span;
 use crate::surface::ChromeSurface;
 
 #[derive(Parser)]
-#[command(name = "bdu", version, about = "A browser for agents that pays the model once per task")]
+#[command(
+    name = "bdu",
+    version,
+    about = "A browser for agents that pays the model once per task"
+)]
 struct Cli {
     /// Chrome DevTools HTTP endpoint
-    #[arg(long, global = true, env = "BDU_CDP", default_value = "http://127.0.0.1:19222")]
+    #[arg(
+        long,
+        global = true,
+        env = "BDU_CDP",
+        default_value = "http://127.0.0.1:19222"
+    )]
     cdp: String,
     /// Session name: one tab per session
     #[arg(long, global = true, env = "BDU_SESSION", default_value = "default")]
@@ -94,7 +103,10 @@ fn parse_target(words: &[String]) -> Result<Target> {
     Ok(t)
 }
 
-async fn open_session(cli: &Cli, create_url: Option<&str>) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
+async fn open_session(
+    cli: &Cli,
+    create_url: Option<&str>,
+) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
     let _s = span("connect");
     let browser = Arc::new(Browser::connect(&cli.cdp).await?);
     let existing = session::load(&cli.session).filter(|s| s.cdp == cli.cdp);
@@ -102,10 +114,19 @@ async fn open_session(cli: &Cli, create_url: Option<&str>) -> Result<(Arc<Browse
         (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
         (_, Some(url)) => {
             let id = browser.new_target(url, cli.background).await?;
-            session::save(&cli.session, &session::Session { target: id.clone(), cdp: cli.cdp.clone() })?;
+            session::save(
+                &cli.session,
+                &session::Session {
+                    target: id.clone(),
+                    cdp: cli.cdp.clone(),
+                },
+            )?;
             id
         }
-        _ => bail!("no tab for session {:?}; run `bdu open <url>` first", cli.session),
+        _ => bail!(
+            "no tab for session {:?}; run `bdu open <url>` first",
+            cli.session
+        ),
     };
     let surface = ChromeSurface::attach(&browser, &target, !cli.background).await?;
     Ok((browser, Arc::new(surface)))
@@ -134,13 +155,29 @@ async fn go(cli: &Cli) -> Result<()> {
             }
             let quiet = s.settle().await?;
             let t = s.tree().await?;
-            out(cli, json!({"url": t.url, "title": t.title, "quiet": quiet}), &format!("{}\n{}", t.title, t.url));
+            out(
+                cli,
+                json!({"url": t.url, "title": t.title, "quiet": quiet}),
+                &format!("{}\n{}", t.title, t.url),
+            );
         }
-        Cmd::Snapshot { interactive, budget, full } => {
+        Cmd::Snapshot {
+            interactive,
+            budget,
+            full,
+        } => {
             let (_b, s) = open_session(cli, None).await?;
             let t = s.tree().await?;
-            let text = if *full { t.render() } else { bdu_lift::compact(&t, *budget, *interactive) };
-            out(cli, json!({"text": text, "nodes": t.root.walk().count()}), &text);
+            let text = if *full {
+                t.render()
+            } else {
+                bdu_lift::compact(&t, *budget, *interactive)
+            };
+            out(
+                cli,
+                json!({"text": text, "nodes": t.root.walk().count()}),
+                &text,
+            );
         }
         Cmd::Click { target } => {
             let (_b, s) = open_session(cli, None).await?;
@@ -149,24 +186,42 @@ async fn go(cli: &Cli) -> Result<()> {
             let r = node.r#ref;
             s.click(r).await.context("click")?;
             let quiet = s.settle().await?;
-            out(cli, json!({"clicked": r, "quiet": quiet, "url": s.url().await?}), &format!("clicked e{r}"));
+            out(
+                cli,
+                json!({"clicked": r, "quiet": quiet, "url": s.url().await?}),
+                &format!("clicked e{r}"),
+            );
         }
-        Cmd::Fill { submit, target, text } => {
+        Cmd::Fill {
+            submit,
+            target,
+            text,
+        } => {
             let (_b, s) = open_session(cli, None).await?;
             let t = s.tree().await?;
-            let node = resolve(&t, &parse_target(&[target.clone()])?).map_err(|e| anyhow::anyhow!("{e}"))?;
+            let node = resolve(&t, &parse_target(std::slice::from_ref(target))?)
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
             let r = node.r#ref;
             s.fill(r, text, *submit).await?;
             let quiet = s.settle().await?;
-            out(cli, json!({"filled": r, "quiet": quiet}), &format!("filled e{r}"));
+            out(
+                cli,
+                json!({"filled": r, "quiet": quiet}),
+                &format!("filled e{r}"),
+            );
         }
         Cmd::Select { target, value } => {
             let (_b, s) = open_session(cli, None).await?;
             let t = s.tree().await?;
-            let node = resolve(&t, &parse_target(&[target.clone()])?).map_err(|e| anyhow::anyhow!("{e}"))?;
+            let node = resolve(&t, &parse_target(std::slice::from_ref(target))?)
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
             s.select(node.r#ref, value).await?;
             let quiet = s.settle().await?;
-            out(cli, json!({"selected": node.r#ref, "quiet": quiet}), "selected");
+            out(
+                cli,
+                json!({"selected": node.r#ref, "quiet": quiet}),
+                "selected",
+            );
         }
         Cmd::Key { keys } => {
             let (_b, s) = open_session(cli, None).await?;
@@ -207,7 +262,11 @@ async fn go(cli: &Cli) -> Result<()> {
         Cmd::Settle => {
             let (_b, s) = open_session(cli, None).await?;
             let quiet = s.settle().await?;
-            out(cli, json!({"quiet": quiet}), if quiet { "quiet" } else { "timeout" });
+            out(
+                cli,
+                json!({"quiet": quiet}),
+                if quiet { "quiet" } else { "timeout" },
+            );
         }
         Cmd::Run { goal, max_calls } => {
             let (b, s) = open_session(cli, Some("about:blank")).await?;

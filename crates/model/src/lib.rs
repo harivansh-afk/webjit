@@ -57,7 +57,9 @@ impl Client {
         let model = std::env::var("ANTHROPIC_MODEL").unwrap_or_else(|_| "claude-opus-5-5".into());
         let fast_model = std::env::var("BDU_MODEL_FAST").unwrap_or_else(|_| model.clone());
         Ok(Self {
-            http: reqwest::Client::builder().timeout(Duration::from_secs(180)).build()?,
+            http: reqwest::Client::builder()
+                .timeout(Duration::from_secs(180))
+                .build()?,
             base,
             auth,
             model,
@@ -97,7 +99,11 @@ impl Client {
         let status = resp.status();
         let v: Value = resp.json().await.context("anthropic response")?;
         if !status.is_success() {
-            bail!("anthropic {}: {}", status, v["error"]["message"].as_str().unwrap_or("error"));
+            bail!(
+                "anthropic {}: {}",
+                status,
+                v["error"]["message"].as_str().unwrap_or("error")
+            );
         }
         let content = v["content"].clone();
         let mut text = String::new();
@@ -113,13 +119,22 @@ impl Client {
                 Some("tool_use") if b["name"] == "run_program" && program.is_none() => {
                     program = Some((
                         b["id"].as_str().unwrap_or_default().to_string(),
-                        b["input"]["program"].as_str().unwrap_or_default().to_string(),
+                        b["input"]["program"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .to_string(),
                     ));
                 }
                 _ => {}
             }
         }
         let usage: Usage = serde_json::from_value(v["usage"].clone()).unwrap_or_default();
-        Ok(Reply { content, text, program, usage, model: model.to_string() })
+        Ok(Reply {
+            content,
+            text,
+            program,
+            usage,
+            model: model.to_string(),
+        })
     }
 }

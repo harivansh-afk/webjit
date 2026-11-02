@@ -144,6 +144,7 @@ impl Surface for MockSurface {
 async fn execute(source: &str) -> (Outcome, Arc<MockSurface>) {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     let o = Executor::new(s.clone())
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(&parse(source).unwrap(), HashMap::new())
         .await;
     (o, s)
@@ -153,7 +154,7 @@ async fn batches_fills_and_click_refreshes_refs() {
     let mut updated = fixture();
     updated.root.children[1].r#ref = 20;
     let s = Arc::new(MockSurface::new(vec![fixture(), updated]));
-    let o = Executor::new(s.clone()).run(&parse("fill textbox \"Email\" = \"first\"\nfill textbox \"Email\" = \"second\"\nclick button \"Save\"\nclick button \"Save\"\nreturn saved").unwrap(), HashMap::new()).await;
+    let o = Executor::new(s.clone()).with_expect_wait(std::time::Duration::ZERO).run(&parse("fill textbox \"Email\" = \"first\"\nfill textbox \"Email\" = \"second\"\nclick button \"Save\"\nclick button \"Save\"\nreturn saved").unwrap(), HashMap::new()).await;
     assert_eq!(o.status, Status::Done);
     assert_eq!(
         s.calls(),
@@ -230,7 +231,7 @@ guards! {
 #[tokio::test]
 async fn read_lines_and_substitution() {
     let (o, _) = execute(
-        "read invoice = article \"Invoice\"\nreturn Result:\n{invoice}\nUnknown: {unknown}",
+        "read lines invoice = article \"Invoice\"\nreturn Result:\n{invoice}\nUnknown: {unknown}",
     )
     .await;
     let expected="article \"Invoice\"\nheading \"Total: 42\"\nlink \"Receipt\" = \"paid\" -> https://example.com/receipts/42";
@@ -269,6 +270,7 @@ async fn regex_dot_all() {
     let mut t = fixture();
     t.root.children.push(node(10, "text", "First\nSecond"));
     let o = Executor::new(Arc::new(MockSurface::new(vec![t])))
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(
             &parse("read x = /first.second/\nreturn {x}").unwrap(),
             HashMap::new(),
@@ -289,7 +291,7 @@ lookup! {
 #[tokio::test]
 async fn vars_and_counters_carried_across_runs() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut e = Executor::new(s.clone());
+    let mut e = Executor::new(s.clone()).with_expect_wait(std::time::Duration::ZERO);
     let initial = HashMap::from([("existing".into(), "kept".into())]);
     let first = e
         .run(
@@ -315,7 +317,7 @@ async fn vars_and_counters_carried_across_runs() {
 }
 #[tokio::test]
 async fn observations_cached_until_action() {
-    let (o,s)=execute("expect text paid\nread a = article\nexpect button\nclick button\nread b = article\nreturn {a}").await;
+    let (o,s)=execute("expect text paid\nread lines a = article\nexpect button\nclick button\nread lines b = article\nreturn {a}").await;
     assert_eq!(o.status, Status::Done);
     assert_eq!(s.count("tree"), 2);
     assert_eq!(s.count("settle"), 1);
@@ -332,6 +334,7 @@ async fn action_error_deopts_with_brief() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     *s.failure.lock().unwrap() = Some("click");
     let o = Executor::new(s.clone())
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(&parse("click button\nreturn done").unwrap(), HashMap::new())
         .await;
     assert_eq!(o.status, Status::Deopt);
@@ -344,6 +347,7 @@ async fn failed_brief_is_reported() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     *s.failure.lock().unwrap() = Some("brief");
     let o = Executor::new(s)
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(&parse("click e404").unwrap(), HashMap::new())
         .await;
     assert!(o.brief.starts_with("(brief unavailable:"));
@@ -367,6 +371,7 @@ async fn read_all_cap() {
         .map(|r| node(r, "button", &r.to_string()))
         .collect();
     let o = Executor::new(Arc::new(MockSurface::new(vec![t])))
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(
             &parse("read all x = button @4\nreturn {x}").unwrap(),
             HashMap::new(),
@@ -380,6 +385,7 @@ async fn click_url_change_seen() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     *s.click_url.lock().unwrap() = Some("https://example.com/next".into());
     let o = Executor::new(s)
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(
             &parse("click button\nexpect url **/next\nreturn done").unwrap(),
             HashMap::new(),
@@ -429,12 +435,12 @@ impl Tabs for MockTabs {
 }
 macro_rules! groups { ($($name:ident: $src:expr => $expected:expr;)*) => { $(#[test] fn $name() { assert_eq!(parallel_groups(&parse($src).unwrap().steps),$expected); })* }; }
 groups! {
-    two_pure: "navigate a\nread a = button\nnavigate b\nexpect text paid\nreturn done" => vec![(0,vec![(0,2),(2,4)])];
-    single_pure: "navigate a\nread a = button\nreturn done" => vec![];
-    action_blocks: "navigate a\nclick button\nnavigate b\nread b = button\nreturn done" => vec![];
-    unsafe_tail: "navigate a\nread a = button\nnavigate b\nread b = button\nclick button\nreturn done" => vec![];
+    two_pure: "navigate a\nread lines a = button\nnavigate b\nexpect text paid\nreturn done" => vec![(0,vec![(0,2),(2,4)])];
+    single_pure: "navigate a\nread lines a = button\nreturn done" => vec![];
+    action_blocks: "navigate a\nclick button\nnavigate b\nread lines b = button\nreturn done" => vec![];
+    unsafe_tail: "navigate a\nread lines a = button\nnavigate b\nread lines b = button\nclick button\nreturn done" => vec![];
     empty_segments: "navigate a\nnavigate b" => vec![(0,vec![(0,1),(1,2)])];
-    group_after_action: "click button\nnavigate a\nread a = button\nnavigate b\nread b = button" => vec![(1,vec![(1,3),(3,5)])];
+    group_after_action: "click button\nnavigate a\nread lines a = button\nnavigate b\nread lines b = button" => vec![(1,vec![(1,3),(3,5)])];
     two_groups: "navigate a\nnavigate b\nnavigate c\nclick button\nnavigate d\nnavigate e\nreturn done" => vec![(0,vec![(0,1),(1,2)]),(4,vec![(4,5),(5,6)])];
     disconnected: "navigate a\nreturn done\nnavigate b" => vec![];
 }
@@ -442,8 +448,10 @@ groups! {
 async fn parallel_execution_merges_reuses_and_limits() {
     let main = Arc::new(MockSurface::new(vec![fixture()]));
     let tabs = Arc::new(MockTabs::new());
-    let mut e = Executor::new(main.clone()).with_tabs(tabs.clone(), 2);
-    let p=parse("navigate a\nread a = /Total: (\\d+)/\nnavigate b\nread b = article\nnavigate c\nread c = button\nreturn {a}:{b}:{c}").unwrap();
+    let mut e = Executor::new(main.clone())
+        .with_expect_wait(std::time::Duration::ZERO)
+        .with_tabs(tabs.clone(), 2);
+    let p=parse("navigate a\nread a = /Total: (\\d+)/\nnavigate b\nread lines b = article\nnavigate c\nread lines c = button\nreturn {a}:{b}:{c}").unwrap();
     let o = e
         .run(&p, HashMap::from([("existing".into(), "kept".into())]))
         .await;
@@ -463,8 +471,10 @@ async fn parallel_execution_merges_reuses_and_limits() {
 #[tokio::test]
 async fn parallel_failure_absolute_step_and_atomic_merge() {
     let tabs = Arc::new(MockTabs::new());
-    let mut e = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_tabs(tabs, 2);
-    let p=parse("read existing = button\nnavigate a\nread a = button\nnavigate b\nexpect text missing\nreturn done").unwrap();
+    let mut e = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(std::time::Duration::ZERO)
+        .with_tabs(tabs, 2);
+    let p=parse("read existing = button\nnavigate a\nread lines a = button\nnavigate b\nexpect text missing\nreturn done").unwrap();
     let o = e.run(&p, HashMap::new()).await;
     assert_eq!(o.status, Status::Deopt);
     assert_eq!(o.step, 1);
@@ -479,11 +489,14 @@ async fn parallel_failure_absolute_step_and_atomic_merge() {
 #[tokio::test]
 async fn parallel_duplicate_variable_last_segment_wins() {
     let mut e = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(std::time::Duration::ZERO)
         .with_tabs(Arc::new(MockTabs::new()), 2);
     let o = e
         .run(
-            &parse("navigate a\nread x = button\nnavigate b\nread x = article\nreturn {x}")
-                .unwrap(),
+            &parse(
+                "navigate a\nread lines x = button\nnavigate b\nread lines x = article\nreturn {x}",
+            )
+            .unwrap(),
             HashMap::new(),
         )
         .await;
@@ -491,8 +504,10 @@ async fn parallel_duplicate_variable_last_segment_wins() {
 }
 #[tokio::test]
 async fn no_tabs_executes_sequentially() {
-    let (o, s) =
-        execute("navigate a\nread a = button\nnavigate b\nread b = article\nreturn {a}").await;
+    let (o, s) = execute(
+        "navigate a\nread lines a = button\nnavigate b\nread lines b = article\nreturn {a}",
+    )
+    .await;
     assert_eq!(o.status, Status::Done);
     assert_eq!(o.parallel_segments, 0);
     assert_eq!(s.count("navigate"), 2);
@@ -500,8 +515,9 @@ async fn no_tabs_executes_sequentially() {
 #[tokio::test]
 async fn zero_parallel_limit_is_one() {
     let tabs = Arc::new(MockTabs::new());
-    let mut e =
-        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_tabs(tabs.clone(), 0);
+    let mut e = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(std::time::Duration::ZERO)
+        .with_tabs(tabs.clone(), 0);
     let o = e
         .run(
             &parse("navigate a\nnavigate b\nreturn done").unwrap(),
@@ -516,8 +532,9 @@ async fn zero_parallel_limit_is_one() {
 async fn open_error_deopts() {
     let mut tabs = MockTabs::new();
     tabs.fail_open = true;
-    let mut e =
-        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_tabs(Arc::new(tabs), 2);
+    let mut e = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_expect_wait(std::time::Duration::ZERO)
+        .with_tabs(Arc::new(tabs), 2);
     let o = e
         .run(
             &parse("navigate a\nnavigate b\nreturn done").unwrap(),
@@ -568,6 +585,7 @@ async fn tree_error_deopts() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     *s.failure.lock().unwrap() = Some("tree");
     let o = Executor::new(s)
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(
             &parse("expect button\nreturn done").unwrap(),
             HashMap::new(),
@@ -582,6 +600,7 @@ async fn settle_error_deopts() {
     let s = Arc::new(MockSurface::new(vec![fixture()]));
     *s.failure.lock().unwrap() = Some("settle");
     let o = Executor::new(s)
+        .with_expect_wait(std::time::Duration::ZERO)
         .run(&parse("navigate a\nreturn done").unwrap(), HashMap::new())
         .await;
     assert_eq!(o.status, Status::Deopt);
@@ -592,6 +611,7 @@ async fn settle_error_deopts() {
 async fn executor_future_is_send() {
     let o = tokio::spawn(async {
         Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_expect_wait(std::time::Duration::ZERO)
             .run(&parse("return done").unwrap(), HashMap::new())
             .await
     })

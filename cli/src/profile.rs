@@ -22,7 +22,14 @@ struct State {
 
 fn state() -> &'static Mutex<State> {
     static S: OnceLock<Mutex<State>> = OnceLock::new();
-    S.get_or_init(|| Mutex::new(State { t0: Instant::now(), depth: 0, recs: vec![], enabled: false }))
+    S.get_or_init(|| {
+        Mutex::new(State {
+            t0: Instant::now(),
+            depth: 0,
+            recs: vec![],
+            enabled: false,
+        })
+    })
 }
 
 pub fn enable() {
@@ -37,13 +44,24 @@ pub struct Span {
 pub fn span(name: &'static str) -> Span {
     let mut s = state().lock().unwrap();
     if !s.enabled {
-        return Span { idx: None, start: Instant::now() };
+        return Span {
+            idx: None,
+            start: Instant::now(),
+        };
     }
     let start_ms = s.t0.elapsed().as_secs_f64() * 1000.0;
     let depth = s.depth;
-    s.recs.push(Rec { name, depth, start_ms, dur_ms: None });
+    s.recs.push(Rec {
+        name,
+        depth,
+        start_ms,
+        dur_ms: None,
+    });
     s.depth += 1;
-    Span { idx: Some(s.recs.len() - 1), start: Instant::now() }
+    Span {
+        idx: Some(s.recs.len() - 1),
+        start: Instant::now(),
+    }
 }
 
 impl Drop for Span {

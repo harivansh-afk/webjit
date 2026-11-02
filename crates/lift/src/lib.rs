@@ -14,18 +14,51 @@ use serde_json::{json, Value};
 /// Roles with no meaning for a reader: dropped, children spliced into the parent.
 /// Chrome's layout-table roles are presentational tables used for page layout (Hacker News).
 const DROP_ROLES: &[&str] = &[
-    "InlineTextBox", "LineBreak", "none", "presentation", "LabelText",
-    "LayoutTable", "LayoutTableRow", "LayoutTableCell",
+    "InlineTextBox",
+    "LineBreak",
+    "none",
+    "presentation",
+    "LabelText",
+    "LayoutTable",
+    "LayoutTableRow",
+    "LayoutTableCell",
 ];
 const SPLICE_UNNAMED: &[&str] = &["generic", "group", "Section", "Pre", "Div", "Span"];
 pub const INTERACTIVE: &[&str] = &[
-    "button", "link", "textbox", "searchbox", "combobox", "checkbox", "radio", "switch",
-    "slider", "spinbutton", "menuitem", "menuitemcheckbox", "menuitemradio", "tab", "option",
-    "listbox", "textarea", "treeitem", "MenuListPopup",
+    "button",
+    "link",
+    "textbox",
+    "searchbox",
+    "combobox",
+    "checkbox",
+    "radio",
+    "switch",
+    "slider",
+    "spinbutton",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "tab",
+    "option",
+    "listbox",
+    "textarea",
+    "treeitem",
+    "MenuListPopup",
 ];
 const STATE_PROPS: &[&str] = &[
-    "focused", "disabled", "checked", "expanded", "selected", "pressed", "required", "readonly",
-    "invalid", "modal", "busy", "multiselectable", "hasPopup",
+    "focused",
+    "disabled",
+    "checked",
+    "expanded",
+    "selected",
+    "pressed",
+    "required",
+    "readonly",
+    "invalid",
+    "modal",
+    "busy",
+    "multiselectable",
+    "hasPopup",
 ];
 
 /// Full typed tree of the page's main frame.
@@ -51,7 +84,12 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
     }
     let root_id = nodes
         .iter()
-        .find(|n| n["nodeId"].as_str().map(|i| !has_parent.contains(i)).unwrap_or(false))
+        .find(|n| {
+            n["nodeId"]
+                .as_str()
+                .map(|i| !has_parent.contains(i))
+                .unwrap_or(false)
+        })
         .and_then(|n| n["nodeId"].as_str())
         .context("no root")?;
     let mut counter = 1_000_000_u64;
@@ -80,10 +118,21 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
     }
     let ignored = n["ignored"].as_bool().unwrap_or(false);
     if ignored || DROP_ROLES.contains(&role.as_str()) {
-        return Some(Node { role: "__splice__".into(), children, ..Default::default() });
+        return Some(Node {
+            role: "__splice__".into(),
+            children,
+            ..Default::default()
+        });
     }
-    let name = n["name"]["value"].as_str().unwrap_or_default().trim().to_string();
-    let value = n["value"]["value"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let name = n["name"]["value"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    let value = n["value"]["value"]
+        .as_str()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
     let mut href = None;
     let mut states = Vec::new();
     for p in n["properties"].as_array().into_iter().flatten() {
@@ -94,17 +143,27 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
         } else if STATE_PROPS.contains(&pname) {
             match pv {
                 Value::Bool(true) => states.push(pname.to_string()),
-                Value::String(s) if s != "false" && s != "none" => {
-                    states.push(if s == "true" { pname.to_string() } else { format!("{pname}={s}") })
-                }
+                Value::String(s) if s != "false" && s != "none" => states.push(if s == "true" {
+                    pname.to_string()
+                } else {
+                    format!("{pname}={s}")
+                }),
                 _ => {}
             }
         } else if pname == "hidden" && pv.as_bool() == Some(true) {
-            return Some(Node { role: "__splice__".into(), children: vec![], ..Default::default() });
+            return Some(Node {
+                role: "__splice__".into(),
+                children: vec![],
+                ..Default::default()
+            });
         }
     }
     if name.is_empty() && value.is_none() && SPLICE_UNNAMED.contains(&role.as_str()) {
-        return Some(Node { role: "__splice__".into(), children, ..Default::default() });
+        return Some(Node {
+            role: "__splice__".into(),
+            children,
+            ..Default::default()
+        });
     }
     let r = n["backendDOMNodeId"].as_u64().unwrap_or_else(|| {
         *counter += 1;
@@ -115,7 +174,15 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
         "RootWebArea" => "document".to_string(),
         other => other.to_string(),
     };
-    Some(Node { r#ref: r, role, name, value, href, states, children })
+    Some(Node {
+        r#ref: r,
+        role,
+        name,
+        value,
+        href,
+        states,
+        children,
+    })
 }
 
 /// Render within `budget_tokens` (4 chars per token). Drops long static text first, then
@@ -128,7 +195,8 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
         let mut set = HashSet::new();
         fn mark(n: &Node, path: &mut Vec<u64>, set: &mut HashSet<u64>) {
             path.push(n.r#ref);
-            let is_hit = INTERACTIVE.contains(&n.role.as_str()) || n.role == "heading" || n.href.is_some();
+            let is_hit =
+                INTERACTIVE.contains(&n.role.as_str()) || n.role == "heading" || n.href.is_some();
             if is_hit {
                 set.extend(path.iter().copied());
             }
@@ -161,14 +229,23 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
                 used += l.len() + 1;
                 shown += 1;
             }
-            out.push_str(&format!("... {} more lines (use focus or full)", lines.len() - shown));
+            out.push_str(&format!(
+                "... {} more lines (use focus or full)",
+                lines.len() - shown
+            ));
             return out;
         }
     }
     head
 }
 
-fn render(n: &Node, depth: usize, text_cap: usize, keep: Option<&HashSet<u64>>, out: &mut Vec<String>) {
+fn render(
+    n: &Node,
+    depth: usize,
+    text_cap: usize,
+    keep: Option<&HashSet<u64>>,
+    out: &mut Vec<String>,
+) {
     if let Some(k) = keep {
         if !k.contains(&n.r#ref) {
             return;
@@ -199,7 +276,12 @@ fn render(n: &Node, depth: usize, text_cap: usize, keep: Option<&HashSet<u64>>, 
             render(c, depth + 1, text_cap, keep, out);
         }
         if limit < run {
-            out.push(format!("{}... {} more {}", "  ".repeat(depth + 1), run - limit, role));
+            out.push(format!(
+                "{}... {} more {}",
+                "  ".repeat(depth + 1),
+                run - limit,
+                role
+            ));
         }
         i = j;
     }

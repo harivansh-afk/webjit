@@ -43,7 +43,14 @@ const QUIET_CHECK: &str = r#"(() => {
           pending: q.pending, idle_ms: performance.now() - q.idle};
 })()"#;
 
-const BACKGROUND_TYPES: &[&str] = &["Ping", "Beacon", "EventSource", "WebSocket", "CSPViolationReport", "Preflight"];
+const BACKGROUND_TYPES: &[&str] = &[
+    "Ping",
+    "Beacon",
+    "EventSource",
+    "WebSocket",
+    "CSPViolationReport",
+    "Preflight",
+];
 const STALE: Duration = Duration::from_secs(2);
 
 #[derive(Default)]
@@ -63,8 +70,14 @@ impl Settler {
     /// Installs the in-page instrumentation for current and future documents and starts
     /// following network events.
     pub async fn attach(page: Page) -> Result<Self> {
-        page.cmd("Page.addScriptToEvaluateOnNewDocument", json!({"source": QUIET_SCRIPT})).await?;
-        let _ = page.cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT})).await;
+        page.cmd(
+            "Page.addScriptToEvaluateOnNewDocument",
+            json!({"source": QUIET_SCRIPT}),
+        )
+        .await?;
+        let _ = page
+            .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
+            .await;
         let net: Arc<Mutex<NetState>> = Default::default();
         let (mut rx, session) = page.events();
         let net2 = net.clone();
@@ -79,14 +92,19 @@ impl Settler {
                     continue;
                 }
                 let mut s = net2.lock().unwrap();
-                let id = ev.params["requestId"].as_str().unwrap_or_default().to_string();
+                let id = ev.params["requestId"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string();
                 match ev.method.as_str() {
                     "Network.requestWillBeSent" => {
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
                         s.pending.insert(id, (Instant::now(), kind));
                         s.last_activity = Some(Instant::now());
                     }
-                    "Network.loadingFinished" | "Network.loadingFailed" | "Network.requestServedFromCache" => {
+                    "Network.loadingFinished"
+                    | "Network.loadingFailed"
+                    | "Network.requestServedFromCache" => {
                         if s.pending.remove(&id).is_some() {
                             s.last_activity = Some(Instant::now());
                         }
@@ -98,7 +116,11 @@ impl Settler {
                 }
             }
         });
-        Ok(Self { page, net, timeout: Duration::from_secs(5) })
+        Ok(Self {
+            page,
+            net,
+            timeout: Duration::from_secs(5),
+        })
     }
 
     /// Call right after dispatching input or a navigation: the quiet window restarts here, so
@@ -109,11 +131,13 @@ impl Settler {
 
     fn network_quiet(&self, now: Instant) -> bool {
         let s = self.net.lock().unwrap();
-        let blocking = s
-            .pending
-            .values()
-            .any(|(t, kind)| !BACKGROUND_TYPES.contains(&kind.as_str()) && now.duration_since(*t) < STALE);
-        let idle = s.last_activity.map(|t| now.duration_since(t) >= Duration::from_millis(200)).unwrap_or(true);
+        let blocking = s.pending.values().any(|(t, kind)| {
+            !BACKGROUND_TYPES.contains(&kind.as_str()) && now.duration_since(*t) < STALE
+        });
+        let idle = s
+            .last_activity
+            .map(|t| now.duration_since(t) >= Duration::from_millis(200))
+            .unwrap_or(true);
         !blocking && idle
     }
 
@@ -123,7 +147,10 @@ impl Settler {
         loop {
             let now = Instant::now();
             if now.duration_since(start) > self.timeout {
-                tracing::debug!("settle timeout: {:?}", self.net.lock().unwrap().pending.keys().count());
+                tracing::debug!(
+                    "settle timeout: {:?}",
+                    self.net.lock().unwrap().pending.keys().count()
+                );
                 return Ok(false);
             }
             let v: Value = match self.page.eval(QUIET_CHECK).await {
@@ -135,7 +162,10 @@ impl Settler {
                 }
             };
             if v["installed"].as_bool() != Some(true) {
-                let _ = self.page.cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT})).await;
+                let _ = self
+                    .page
+                    .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
+                    .await;
             } else if v["complete"].as_bool() == Some(true)
                 && v["framed"].as_bool() == Some(true)
                 && v["pending"].as_i64() == Some(0)

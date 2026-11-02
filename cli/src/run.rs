@@ -35,17 +35,27 @@ pub struct RunResult {
 fn find_url(goal: &str) -> Option<String> {
     goal.split_whitespace()
         .find(|w| w.starts_with("http://") || w.starts_with("https://"))
-        .map(|w| w.trim_end_matches(|c: char| matches!(c, ')' | ',' | '.' | ';' | '"' | '\'')).to_string())
+        .map(|w| {
+            w.trim_end_matches([')', ',', '.', ';', '"', '\''])
+                .to_string()
+        })
 }
 
 fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Arc<ChromeTabs>) {
-    let tabs = Arc::new(ChromeTabs { browser, opened: Mutex::new(vec![]) });
+    let tabs = Arc::new(ChromeTabs {
+        browser,
+        opened: Mutex::new(vec![]),
+    });
     let exec = Executor::new(surface as Arc<dyn Surface>).with_tabs(tabs.clone(), 6);
     (exec, tabs)
 }
 
 /// Execute a program text with no model. The answer is the program's return.
-pub async fn execute(browser: Arc<Browser>, surface: Arc<ChromeSurface>, src: &str) -> Result<RunResult> {
+pub async fn execute(
+    browser: Arc<Browser>,
+    surface: Arc<ChromeSurface>,
+    src: &str,
+) -> Result<RunResult> {
     let start = Instant::now();
     let program = parse(src).map_err(|e| anyhow::anyhow!("{e}"))?;
     let (mut exec, tabs) = executor(browser, surface);
@@ -56,7 +66,10 @@ pub async fn execute(browser: Arc<Browser>, surface: Arc<ChromeSurface>, src: &s
         answer: if outcome.status == Status::Done {
             outcome.answer
         } else {
-            format!("DEOPT at step {}: {}\n{}", outcome.step, outcome.reason, outcome.brief)
+            format!(
+                "DEOPT at step {}: {}\n{}",
+                outcome.step, outcome.reason, outcome.brief
+            )
         },
         wall_s: start.elapsed().as_secs_f64(),
         env_ms: outcome.env_ms,
@@ -66,7 +79,12 @@ pub async fn execute(browser: Arc<Browser>, surface: Arc<ChromeSurface>, src: &s
     })
 }
 
-pub async fn run(browser: Arc<Browser>, surface: Arc<ChromeSurface>, goal: &str, max_calls: usize) -> Result<RunResult> {
+pub async fn run(
+    browser: Arc<Browser>,
+    surface: Arc<ChromeSurface>,
+    goal: &str,
+    max_calls: usize,
+) -> Result<RunResult> {
     let start = Instant::now();
     let client = Client::from_env()?;
     if let Some(url) = find_url(goal) {
@@ -79,13 +97,18 @@ pub async fn run(browser: Arc<Browser>, surface: Arc<ChromeSurface>, goal: &str,
         surface.brief(1500).await?
     };
     let (mut exec, tabs) = executor(browser, surface.clone());
-    let mut messages: Vec<Value> = vec![json!({"role": "user", "content": format!("GOAL: {goal}\n\nBRIEF:\n{brief}")})];
+    let mut messages: Vec<Value> =
+        vec![json!({"role": "user", "content": format!("GOAL: {goal}\n\nBRIEF:\n{brief}")})];
     let mut r = RunResult::default();
     let mut vars: HashMap<String, String> = HashMap::new();
     let mut formatting = false;
     let mut nudged = false;
     while (r.model_calls as usize) < max_calls {
-        let model = if formatting { client.fast_model.clone() } else { client.model.clone() };
+        let model = if formatting {
+            client.fast_model.clone()
+        } else {
+            client.model.clone()
+        };
         let reply = {
             let _s = span("model call");
             let t0 = Instant::now();
@@ -95,13 +118,16 @@ pub async fn run(browser: Arc<Browser>, surface: Arc<ChromeSurface>, goal: &str,
         };
         r.model_calls += 1;
         r.models.push(model.clone());
-        r.input_tokens += reply.usage.input_tokens + reply.usage.cache_read_input_tokens + reply.usage.cache_creation_input_tokens;
+        r.input_tokens += reply.usage.input_tokens
+            + reply.usage.cache_read_input_tokens
+            + reply.usage.cache_creation_input_tokens;
         r.output_tokens += reply.usage.output_tokens;
         messages.push(json!({"role": "assistant", "content": reply.content}));
         let Some((tool_id, src)) = reply.program.clone() else {
             if !nudged {
                 nudged = true;
-                messages.push(json!({"role": "user", "content": "Respond with the run_program tool."}));
+                messages
+                    .push(json!({"role": "user", "content": "Respond with the run_program tool."}));
                 continue;
             }
             r.answer = reply.text;
@@ -128,19 +154,31 @@ pub async fn run(browser: Arc<Browser>, surface: Arc<ChromeSurface>, goal: &str,
             let prose = reply.text.trim();
             if !prose.is_empty() && r.answer.trim().len() < 40 {
                 // The model answered in prose and wrote a token return; keep the prose.
-                r.answer = if r.answer.trim().is_empty() { prose.to_string() } else { format!("{prose}\n{}", r.answer) };
+                r.answer = if r.answer.trim().is_empty() {
+                    prose.to_string()
+                } else {
+                    format!("{prose}\n{}", r.answer)
+                };
             }
             break;
         }
         let ended = outcome.reason.starts_with("program ended without return");
         formatting = ended && !vars.is_empty();
-        r.deopts.push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
+        r.deopts
+            .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
         let shown = if vars.is_empty() {
             "  (none)".to_string()
         } else {
-            vars.iter().map(|(k, v)| format!("  {k} = {}", truncate(v, 12_000))).collect::<Vec<_>>().join("\n")
+            vars.iter()
+                .map(|(k, v)| format!("  {k} = {}", truncate(v, 12_000)))
+                .collect::<Vec<_>>()
+                .join("\n")
         };
-        let failed_op = program.steps.get(outcome.step).map(|s| s.op()).unwrap_or("end");
+        let failed_op = program
+            .steps
+            .get(outcome.step)
+            .map(|s| s.op())
+            .unwrap_or("end");
         let ask = if formatting {
             "All reads are done. Answer now with a one-statement program: `return` followed by the \
              final answer text written out in full for the user (no {var} placeholders)."

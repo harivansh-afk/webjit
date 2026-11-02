@@ -149,6 +149,10 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                     .strip_prefix("all ")
                     .map(|s| (true, s.trim()))
                     .unwrap_or((false, rest));
+                let (lines, rest) = rest
+                    .strip_prefix("lines ")
+                    .map(|s| (true, s.trim()))
+                    .unwrap_or((false, rest));
                 let (var, src) = rest.split_once('=').ok_or_else(|| {
                     ParseError(format!("read needs `var = target|/regex/` in {line:?}"))
                 })?;
@@ -159,6 +163,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                         target: None,
                         pattern: Some(src[1..src.len() - 1].into()),
                         all: false,
+                        lines: false,
                     }
                 } else {
                     Stmt::Read {
@@ -166,6 +171,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                         target: Some(target(src, line)?),
                         pattern: None,
                         all,
+                        lines,
                     }
                 }
             }

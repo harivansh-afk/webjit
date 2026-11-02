@@ -53,7 +53,9 @@ impl Connection {
     }
 
     pub async fn connect_ws(ws_url: &str) -> Result<Arc<Self>> {
-        let (ws, _) = tokio_tungstenite::connect_async(ws_url).await.context("websocket")?;
+        let (ws, _) = tokio_tungstenite::connect_async(ws_url)
+            .await
+            .context("websocket")?;
         let (mut sink, mut stream) = ws.split();
         let (tx, mut rx) = mpsc::channel::<String>(256);
         let (events, _) = broadcast::channel::<Event>(4096);
@@ -67,7 +69,7 @@ impl Connection {
         });
         tokio::spawn(async move {
             while let Some(text) = rx.recv().await {
-                if sink.send(Message::Text(text.into())).await.is_err() {
+                if sink.send(Message::Text(text)).await.is_err() {
                     break;
                 }
             }
@@ -85,7 +87,12 @@ impl Connection {
                 if let Some(id) = v.get("id").and_then(Value::as_u64) {
                     if let Some(tx) = pending.lock().unwrap().remove(&id) {
                         let out = match v.get("error") {
-                            Some(e) => Err(anyhow!("{}", e.get("message").and_then(Value::as_str).unwrap_or("cdp error"))),
+                            Some(e) => Err(anyhow!(
+                                "{}",
+                                e.get("message")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("cdp error")
+                            )),
                             None => Ok(v.get("result").cloned().unwrap_or(Value::Null)),
                         };
                         let _ = tx.send(out);
@@ -94,7 +101,10 @@ impl Connection {
                     let _ = events.send(Event {
                         method: method.to_string(),
                         params: v.get("params").cloned().unwrap_or(Value::Null),
-                        session: v.get("sessionId").and_then(Value::as_str).map(str::to_string),
+                        session: v
+                            .get("sessionId")
+                            .and_then(Value::as_str)
+                            .map(str::to_string),
                     });
                 }
             }
@@ -111,9 +121,12 @@ impl Connection {
         if let Some(s) = session {
             msg["sessionId"] = Value::String(s.to_string());
         }
-        self.tx.send(msg.to_string()).await.map_err(|_| anyhow!("connection closed"))?;
+        self.tx
+            .send(msg.to_string())
+            .await
+            .map_err(|_| anyhow!("connection closed"))?;
         match tokio::time::timeout(self.timeout, rx).await {
-            Ok(Ok(r)) => r.with_context(|| format!("{method}")),
+            Ok(Ok(r)) => r.with_context(|| method.to_string()),
             Ok(Err(_)) => bail!("connection closed during {method}"),
             Err(_) => {
                 self.pending.lock().unwrap().remove(&id);
@@ -141,7 +154,9 @@ pub struct Browser {
 
 impl Browser {
     pub async fn connect(http_base: &str) -> Result<Self> {
-        Ok(Self { conn: Connection::connect(http_base).await? })
+        Ok(Self {
+            conn: Connection::connect(http_base).await?,
+        })
     }
 
     pub async fn targets(&self) -> Result<Vec<TargetInfo>> {
@@ -166,7 +181,11 @@ impl Browser {
     pub async fn new_target(&self, url: &str, background: bool) -> Result<String> {
         let r = self
             .conn
-            .send("Target.createTarget", json!({"url": url, "background": background}), None)
+            .send(
+                "Target.createTarget",
+                json!({"url": url, "background": background}),
+                None,
+            )
             .await?;
         Ok(r["targetId"].as_str().context("targetId")?.to_string())
     }
@@ -174,18 +193,35 @@ impl Browser {
     pub async fn attach(&self, target_id: &str) -> Result<Page> {
         let r = self
             .conn
-            .send("Target.attachToTarget", json!({"targetId": target_id, "flatten": true}), None)
+            .send(
+                "Target.attachToTarget",
+                json!({"targetId": target_id, "flatten": true}),
+                None,
+            )
             .await?;
         let session = r["sessionId"].as_str().context("sessionId")?.to_string();
-        let page = Page { conn: self.conn.clone(), session, target: target_id.to_string() };
-        for d in ["Page.enable", "Runtime.enable", "Network.enable", "DOM.enable"] {
-            page.cmd(d, json!({})).await.with_context(|| d.to_string())?;
+        let page = Page {
+            conn: self.conn.clone(),
+            session,
+            target: target_id.to_string(),
+        };
+        for d in [
+            "Page.enable",
+            "Runtime.enable",
+            "Network.enable",
+            "DOM.enable",
+        ] {
+            page.cmd(d, json!({}))
+                .await
+                .with_context(|| d.to_string())?;
         }
         Ok(page)
     }
 
     pub async fn close_target(&self, target_id: &str) -> Result<()> {
-        self.conn.send("Target.closeTarget", json!({"targetId": target_id}), None).await?;
+        self.conn
+            .send("Target.closeTarget", json!({"targetId": target_id}), None)
+            .await?;
         Ok(())
     }
 }
@@ -215,7 +251,10 @@ impl Page {
             )
             .await?;
         if let Some(e) = r.get("exceptionDetails") {
-            bail!("evaluate: {}", e.get("text").and_then(Value::as_str).unwrap_or("exception"));
+            bail!(
+                "evaluate: {}",
+                e.get("text").and_then(Value::as_str).unwrap_or("exception")
+            );
         }
         Ok(r["result"]["value"].clone())
     }

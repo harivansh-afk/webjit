@@ -112,6 +112,92 @@ impl Node {
         out.join("\n")
     }
 
+    /// Readable text for an answer: headings, list items and table rows on their own lines,
+    /// cells joined by ` | `, everything else flowed as sentences. No refs, no hrefs.
+    pub fn prose(&self) -> String {
+        fn rec(n: &Node, out: &mut Vec<String>, cur: &mut Vec<String>) {
+            let block = matches!(
+                n.role.as_str(),
+                "heading"
+                    | "listitem"
+                    | "row"
+                    | "paragraph"
+                    | "article"
+                    | "region"
+                    | "main"
+                    | "navigation"
+                    | "list"
+                    | "table"
+                    | "form"
+                    | "dialog"
+                    | "blockquote"
+                    | "code"
+            );
+            if block && !cur.is_empty() {
+                out.push(cur.join(" "));
+                cur.clear();
+            }
+            if n.role == "row" {
+                let cells: Vec<String> = n
+                    .children
+                    .iter()
+                    .map(|c| c.text())
+                    .filter(|t| !t.is_empty())
+                    .collect();
+                if !cells.is_empty() {
+                    out.push(cells.join(" | "));
+                }
+                return;
+            }
+            if n.role == "text" || n.children.is_empty() {
+                if !n.name.is_empty() {
+                    cur.push(n.name.clone());
+                }
+                if let Some(v) = &n.value {
+                    cur.push(format!("= {v}"));
+                }
+            } else if n.role != "text"
+                && !n.name.is_empty()
+                && !matches!(
+                    n.role.as_str(),
+                    "link"
+                        | "button"
+                        | "cell"
+                        | "listitem"
+                        | "heading"
+                        | "paragraph"
+                        | "generic"
+                        | "group"
+                        | "article"
+                        | "main"
+                        | "region"
+                        | "table"
+                        | "list"
+                        | "form"
+                        | "navigation"
+                        | "dialog"
+                        | "document"
+                )
+            {
+                cur.push(n.name.clone());
+            }
+            for c in &n.children {
+                rec(c, out, cur);
+            }
+            if block && !cur.is_empty() {
+                out.push(cur.join(" "));
+                cur.clear();
+            }
+        }
+        let mut out = Vec::new();
+        let mut cur = Vec::new();
+        rec(self, &mut out, &mut cur);
+        if !cur.is_empty() {
+            out.push(cur.join(" "));
+        }
+        out.join("\n")
+    }
+
     pub fn has_state(&self, s: &str) -> bool {
         self.states.iter().any(|x| x == s)
     }
@@ -145,7 +231,10 @@ impl Tree {
     }
 
     pub fn render(&self) -> String {
-        let mut out = vec![format!("url {}", self.url), format!("title {}", quote(&self.title))];
+        let mut out = vec![
+            format!("url {}", self.url),
+            format!("title {}", quote(&self.title)),
+        ];
         fn rec(n: &Node, depth: usize, out: &mut Vec<String>) {
             out.push(format!("{}{}", "  ".repeat(depth), n.line()));
             for c in &n.children {
@@ -170,18 +259,48 @@ pub struct Target {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
-    Navigate { url: String },
-    Click { target: Target },
-    Fill { target: Target, text: String, submit: bool },
-    Select { target: Target, value: String },
-    Key { keys: String },
-    Scroll { dy: i64 },
+    Navigate {
+        url: String,
+    },
+    Click {
+        target: Target,
+    },
+    Fill {
+        target: Target,
+        text: String,
+        submit: bool,
+    },
+    Select {
+        target: Target,
+        value: String,
+    },
+    Key {
+        keys: String,
+    },
+    Scroll {
+        dy: i64,
+    },
     /// Guard: fails the program when the condition does not hold after settle.
-    Expect { url: Option<String>, text: Option<String>, target: Option<Target>, absent: bool },
+    Expect {
+        url: Option<String>,
+        text: Option<String>,
+        target: Option<Target>,
+        absent: bool,
+    },
     /// Store page content in a variable for the answer.
-    Read { var: String, target: Option<Target>, pattern: Option<String>, all: bool },
+    Read {
+        var: String,
+        target: Option<Target>,
+        pattern: Option<String>,
+        all: bool,
+        /// Structured `role "name" = value -> href` lines instead of readable prose.
+        #[serde(default)]
+        lines: bool,
+    },
     /// Ends the program; `{var}` placeholders are substituted.
-    Return { answer: String },
+    Return {
+        answer: String,
+    },
 }
 
 impl Stmt {
@@ -201,7 +320,11 @@ impl Stmt {
     pub fn is_action(&self) -> bool {
         matches!(
             self,
-            Stmt::Click { .. } | Stmt::Fill { .. } | Stmt::Select { .. } | Stmt::Key { .. } | Stmt::Scroll { .. }
+            Stmt::Click { .. }
+                | Stmt::Fill { .. }
+                | Stmt::Select { .. }
+                | Stmt::Key { .. }
+                | Stmt::Scroll { .. }
         )
     }
 }
@@ -250,7 +373,10 @@ pub trait Tabs: Send + Sync {
 
 /// Case-folded, whitespace-collapsed text for name matching.
 pub fn normalize(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+    s.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
 }
 
 /// Resolve a target on a tree: exact name, then substring, then role only; `index` picks
@@ -268,8 +394,16 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
     let nodes: Vec<&Node> = tree.root.walk().collect();
     let role_ok = |n: &Node| role.is_empty() || n.role.to_lowercase() == role;
     let tiers: [Vec<&Node>; 4] = [
-        nodes.iter().copied().filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name) == want).collect(),
-        nodes.iter().copied().filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name).contains(&want)).collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name) == want)
+            .collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| role_ok(n) && !want.is_empty() && normalize(&n.name).contains(&want))
+            .collect(),
         nodes
             .iter()
             .copied()
@@ -278,12 +412,21 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
                 role_ok(n) && !want.is_empty() && !nn.is_empty() && want.contains(&nn)
             })
             .collect(),
-        nodes.iter().copied().filter(|n| role_ok(n) && want.is_empty() && !role.is_empty()).collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| role_ok(n) && want.is_empty() && !role.is_empty())
+            .collect(),
     ];
     for matches in tiers.iter() {
         if !matches.is_empty() {
             return matches.get(t.index).copied().ok_or_else(|| {
-                SurfaceError::Lookup(format!("only {} matches for {} {:?}", matches.len(), t.role, t.name))
+                SurfaceError::Lookup(format!(
+                    "only {} matches for {} {:?}",
+                    matches.len(),
+                    t.role,
+                    t.name
+                ))
             });
         }
     }
@@ -306,9 +449,25 @@ mod tests {
                 r#ref: 1,
                 role: "document".into(),
                 children: vec![
-                    Node { r#ref: 2, role: "button".into(), name: "Log In".into(), ..Default::default() },
-                    Node { r#ref: 3, role: "link".into(), name: "Logout now".into(), href: Some("/out".into()), ..Default::default() },
-                    Node { r#ref: 4, role: "link".into(), name: "Logout now".into(), ..Default::default() },
+                    Node {
+                        r#ref: 2,
+                        role: "button".into(),
+                        name: "Log In".into(),
+                        ..Default::default()
+                    },
+                    Node {
+                        r#ref: 3,
+                        role: "link".into(),
+                        name: "Logout now".into(),
+                        href: Some("/out".into()),
+                        ..Default::default()
+                    },
+                    Node {
+                        r#ref: 4,
+                        role: "link".into(),
+                        name: "Logout now".into(),
+                        ..Default::default()
+                    },
                 ],
                 ..Default::default()
             },
@@ -318,11 +477,61 @@ mod tests {
     #[test]
     fn resolves_by_tiers() {
         let t = tree();
-        assert_eq!(resolve(&t, &Target { role: "button".into(), name: "log in".into(), ..Default::default() }).unwrap().r#ref, 2);
-        assert_eq!(resolve(&t, &Target { role: "link".into(), name: "logout".into(), index: 1, ..Default::default() }).unwrap().r#ref, 4);
-        assert_eq!(resolve(&t, &Target { role: "link".into(), ..Default::default() }).unwrap().r#ref, 3);
-        assert!(resolve(&t, &Target { r#ref: Some(99), ..Default::default() }).is_err());
-        assert!(resolve(&t, &Target { role: "table".into(), ..Default::default() }).is_err());
+        assert_eq!(
+            resolve(
+                &t,
+                &Target {
+                    role: "button".into(),
+                    name: "log in".into(),
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+            .r#ref,
+            2
+        );
+        assert_eq!(
+            resolve(
+                &t,
+                &Target {
+                    role: "link".into(),
+                    name: "logout".into(),
+                    index: 1,
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+            .r#ref,
+            4
+        );
+        assert_eq!(
+            resolve(
+                &t,
+                &Target {
+                    role: "link".into(),
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+            .r#ref,
+            3
+        );
+        assert!(resolve(
+            &t,
+            &Target {
+                r#ref: Some(99),
+                ..Default::default()
+            }
+        )
+        .is_err());
+        assert!(resolve(
+            &t,
+            &Target {
+                role: "table".into(),
+                ..Default::default()
+            }
+        )
+        .is_err());
     }
 
     #[test]

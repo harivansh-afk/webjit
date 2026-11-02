@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, future::Future, sync::Arc, time::Instant};
 use tokio::sync::{Mutex, Semaphore};
 
+/// How long an `expect` keeps re-checking before it fails.
+pub const EXPECT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
@@ -98,6 +101,7 @@ pub struct Executor {
     env_ms: u64,
     observations: u32,
     parallel_segments: u32,
+    expect_wait: std::time::Duration,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
@@ -110,7 +114,13 @@ impl Executor {
             env_ms: 0,
             observations: 0,
             parallel_segments: 0,
+            expect_wait: EXPECT_WAIT,
         }
+    }
+    /// How long `expect` keeps re-checking before it fails (default ten seconds).
+    pub fn with_expect_wait(mut self, wait: std::time::Duration) -> Self {
+        self.expect_wait = wait;
+        self
     }
     /// Configure parallel reads. A zero limit is clamped to one to avoid deadlock.
     pub fn with_tabs(mut self, tabs: Arc<dyn Tabs>, max_parallel: usize) -> Self {
@@ -231,6 +241,7 @@ impl Executor {
             target,
             pattern,
             all,
+            lines,
             ..
         } = stmt
         else {
@@ -251,7 +262,7 @@ impl Executor {
                 return Ok(out.join("\n"));
             }
             return resolve(tree, target)
-                .map(|n| n.lines())
+                .map(|n| if *lines { n.lines() } else { n.prose() })
                 .map_err(surface_error);
         }
         if let Some(pattern) = pattern {
@@ -287,13 +298,14 @@ impl Executor {
         let sem = Semaphore::new(self.pool.len());
         let free = Mutex::new(self.pool.clone());
         let start = Instant::now();
+        let wait = self.expect_wait;
         let results = join_all(group.iter().map(|&(a, b)| {
             let sem = &sem;
             let free = &free;
             async move {
                 let _permit = sem.acquire().await.expect("semaphore remains open");
                 let surface = free.lock().await.pop().unwrap();
-                let mut sub = Executor::new(surface.clone());
+                let mut sub = Executor::new(surface.clone()).with_expect_wait(wait);
                 let mut program = Program {
                     steps: steps[a..b].to_vec(),
                 };
@@ -365,8 +377,21 @@ impl Executor {
                         continue;
                     }
                     stmt @ Stmt::Expect { .. } => {
-                        self.observe().await?;
-                        self.check(stmt).await?;
+                        // A guard waits: dynamic content that arrives on a timer, with no
+                        // network or mutation to settle on, gets up to ten seconds.
+                        let deadline = std::time::Instant::now() + self.expect_wait;
+                        loop {
+                            self.observe().await?;
+                            match self.check(stmt).await {
+                                Ok(()) => break,
+                                Err(e) if std::time::Instant::now() < deadline => {
+                                    let _ = e;
+                                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                                    self.tree = None;
+                                }
+                                Err(e) => return Err(e),
+                            }
+                        }
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.observe().await?;

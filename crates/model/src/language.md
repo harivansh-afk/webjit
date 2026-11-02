@@ -16,6 +16,7 @@ per line, nothing else:
   expect url <glob>                 expect text "substring"      expect <target>
   expect !text "substring"          expect !<target>              (must be absent)
   read <var> = <target>             read all <var> = <target>     read <var> = /regex/
+  read lines <var> = <target>       (structured: role "name" = value -> href per node)
   return <answer; {var} placeholders are substituted; may continue on following lines>
 
 A <target> is `role "name"`, optionally `@index` for the n-th match, or just `"name"`, or a ref
@@ -34,9 +35,10 @@ Example:
 Rules:
 - Write the WHOLE task in one program when you can. Put an `expect` after each navigation or
   submit so a wrong page fails fast instead of acting blindly.
-- Read what the answer needs with `read`, then `return`. Reading a container (table, list,
-  article, main) returns its subtree as lines `role "name" = value -> href`; links carry
-  their URLs, so ids and numbers that only appear in URLs are visible.
+- Read what the answer needs with `read`, then `return`. `read` of a container (table, list,
+  article, main) returns readable text: headings and list items on their own lines, table rows
+  as `cell | cell`. Use `read lines` when you need structure or link URLs (ids in hrefs).
+- `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
 - Prefer ONE program that reads everything and returns with {var} placeholders. A program
   cannot compute, so only when the answer truly needs sorting, filtering, counting or
