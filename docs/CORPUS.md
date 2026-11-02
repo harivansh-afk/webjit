@@ -147,15 +147,21 @@ levels or all ARIA states and is not an accessibility-name algorithm.
 visibility and generated `content` styles plus layout text) in parallel with APC
 for heading levels, ARIA attributes, associated labels and rendered names.
 APC alone determines tree membership, geometry, form values and action refs;
-DOM-only nodes are never added. The parity timings include this extra request,
+DOM-only nodes are never added. Enrichment removes what AX omits:
+`aria-hidden="true"` subtrees (Hacker News comment navigation) and the
+non-summary content of a closed `<details>` (MDN sidebar), and renders `<wbr>` as
+a space (docs.rs item names). Pseudo-element text is placed by render position
+(`::before`/`::marker` first, `::after` last) because `DOMSnapshot` lists it next
+to its owner. The parity timings include this extra request,
 protobuf decoding, and mapping. They are not timings for the APC command alone.
 Offline `tree_from_raw` has only protobuf information. Rendered fragment
 geometry helps join names; exact AX names for generated CSS content, hidden
 name descendants and native widget internals remain a parity limitation.
 
 The schema is experimental and Chrome 149 predates the vendored main revision;
-unknown protobuf fields are tolerated. Hidden/offscreen nodes are retained,
-whereas AX omits some of them. APC can include iframe interactive controls that
+unknown protobuf fields are tolerated. Offscreen nodes are retained with an
+`[offscreen]` state; native widget internals such as the time input's
+"Show time picker" button are AX-only. APC can include iframe interactive controls that
 main-frame AX does not observe. A legacy frameset can yield no APC frame nodes.
 The comparison retains these differences rather than filtering them to improve
 the score. No model or agent benchmark calls are used. No golden image, VM or
@@ -167,40 +173,40 @@ Set overlap is Jaccard: intersection / union of exact `(role, name)` pairs for b
 
 | Page | AX ms | APC ms | Interactive overlap % | APC iframe nodes | AX only | APC only |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hn-front | 45.8 | 36.8 | 99.3 | 0 | 0 | 1 |
-| hn-comments | 104.9 | 98.8 | 94.0 | 0 | 0 | 5 |
-| wiki-linux | 502.5 | 583.8 | 99.2 | 0 | 4 | 10 |
-| wiki-short | 160.2 | 160.3 | 100.0 | 0 | 0 | 0 |
-| mdn-flatmap | 85.5 | 143.8 | 70.7 | 0 | 20 | 40 |
-| docsrs-serde | 19.1 | 17.1 | 93.4 | 0 | 2 | 2 |
-| pypi-httpx | 39.2 | 105.0 | 70.6 | 0 | 16 | 16 |
-| github-repo | 66.7 | 145.5 | 100.0 | 0 | 0 | 0 |
-| github-issues | 78.8 | 125.5 | 99.5 | 0 | 0 | 1 |
-| github-issue | 51.5 | 110.8 | 99.0 | 0 | 0 | 1 |
-| duckduckgo | 36.0 | 46.4 | 99.1 | 0 | 0 | 1 |
-| internet-login | 11.7 | 4.1 | 100.0 | 0 | 0 | 0 |
-| internet-dropdown | 4.2 | 2.4 | 100.0 | 0 | 0 | 0 |
-| internet-checkboxes | 9.1 | 5.6 | 100.0 | 0 | 0 | 0 |
-| internet-tables | 31.4 | 11.1 | 100.0 | 0 | 0 | 0 |
-| internet-dynamic_loading-2 | 3.6 | 3.6 | 100.0 | 0 | 0 | 0 |
-| internet-inputs | 2.1 | 2.3 | 100.0 | 0 | 0 | 0 |
-| internet-iframe | 6.1 | 9.4 | 100.0 | 1 | 0 | 0 |
-| books-list | 89.7 | 57.7 | 100.0 | 0 | 0 | 0 |
-| books-product | 7.6 | 5.8 | 100.0 | 0 | 0 | 0 |
-| crates-search | 75.5 | 27.0 | 100.0 | 0 | 0 | 0 |
-| wiki-long | 219.4 | 232.0 | 99.6 | 0 | 0 | 3 |
-| bbc | 81.7 | 94.6 | 95.4 | 1 | 6 | 3 |
-| apnews | 702.0 | 642.1 | 98.6 | 5 | 1 | 3 |
-| usa-gov | 46.6 | 77.4 | 100.0 | 0 | 0 | 0 |
-| example | 17.5 | 16.9 | 100.0 | 0 | 0 | 0 |
-| rust-book | 117.1 | 77.7 | 99.3 | 0 | 0 | 1 |
-| w3c-tables | 35.7 | 30.0 | 96.9 | 0 | 1 | 1 |
-| httpbin-forms | 4.5 | 2.7 | 90.0 | 0 | 1 | 0 |
-| internet-nested-frames | 1.2 | 1.9 | 100.0 | 0 | 0 | 0 |
-| internet-status | 4.2 | 2.9 | 100.0 | 0 | 0 | 0 |
-| quotes | 10.9 | 8.9 | 100.0 | 0 | 0 | 0 |
-| python-docs | 270.6 | 413.0 | 100.0 | 0 | 0 | 0 |
+| hn-front | 78.7 | 41.9 | 99.3 | 0 | 0 | 1 |
+| hn-comments | 104.0 | 134.4 | 98.8 | 0 | 0 | 1 |
+| wiki-linux | 486.0 | 551.4 | 99.2 | 0 | 4 | 10 |
+| wiki-short | 110.3 | 160.4 | 100.0 | 0 | 0 | 0 |
+| mdn-flatmap | 149.6 | 179.8 | 98.2 | 0 | 2 | 1 |
+| docsrs-serde | 25.2 | 23.1 | 100.0 | 0 | 0 | 0 |
+| pypi-httpx | 59.7 | 149.0 | 100.0 | 0 | 0 | 0 |
+| github-repo | 122.8 | 173.6 | 100.0 | 0 | 0 | 0 |
+| github-issues | 105.3 | 206.9 | 100.0 | 0 | 0 | 0 |
+| github-issue | 57.6 | 101.7 | 100.0 | 0 | 0 | 0 |
+| duckduckgo | 39.0 | 49.0 | 100.0 | 0 | 0 | 0 |
+| internet-login | 7.0 | 6.0 | 100.0 | 0 | 0 | 0 |
+| internet-dropdown | 3.7 | 2.3 | 100.0 | 0 | 0 | 0 |
+| internet-checkboxes | 4.3 | 3.7 | 100.0 | 0 | 0 | 0 |
+| internet-tables | 8.8 | 7.3 | 100.0 | 0 | 0 | 0 |
+| internet-dynamic_loading-2 | 2.5 | 2.6 | 100.0 | 0 | 0 | 0 |
+| internet-inputs | 3.2 | 2.1 | 100.0 | 0 | 0 | 0 |
+| internet-iframe | 8.5 | 9.0 | 100.0 | 1 | 0 | 0 |
+| books-list | 112.9 | 67.4 | 100.0 | 0 | 0 | 0 |
+| books-product | 6.6 | 6.3 | 100.0 | 0 | 0 | 0 |
+| crates-search | 47.8 | 36.0 | 100.0 | 0 | 0 | 0 |
+| wiki-long | 346.0 | 240.6 | 99.6 | 0 | 0 | 3 |
+| bbc | 88.3 | 128.4 | 95.4 | 1 | 6 | 3 |
+| apnews | 245.4 | 645.5 | 98.2 | 6 | 1 | 4 |
+| usa-gov | 22.4 | 30.6 | 100.0 | 0 | 0 | 0 |
+| example | 3.8 | 2.4 | 100.0 | 0 | 0 | 0 |
+| rust-book | 62.9 | 50.3 | 99.3 | 0 | 0 | 1 |
+| w3c-tables | 22.0 | 19.6 | 100.0 | 0 | 0 | 0 |
+| httpbin-forms | 7.9 | 4.5 | 90.0 | 0 | 1 | 0 |
+| internet-nested-frames | 1.2 | 2.1 | 100.0 | 0 | 0 | 0 |
+| internet-status | 3.8 | 2.4 | 100.0 | 0 | 0 | 0 |
+| quotes | 12.6 | 9.1 | 100.0 | 0 | 0 | 0 |
+| python-docs | 301.0 | 328.9 | 100.0 | 0 | 0 | 0 |
 
-28/33 pages reach 95%; median APC 36.8 ms. Order alternates AX-first/APC-first.
+32/33 pages reach 95%; median APC 36.0 ms. Order alternates AX-first/APC-first.
 
 Exact differing pairs: [APC differences](evidence/apc-diffs.md).
