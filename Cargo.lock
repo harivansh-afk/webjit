@@ -179,6 +179,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "bdu-registry"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bdu-core",
+ "directories",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bdu-settle"
 version = "0.1.0"
 dependencies = [
