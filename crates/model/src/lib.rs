@@ -150,7 +150,10 @@ impl Client {
             );
         }
         Ok((
-            parse_check(&v["content"])?,
+            parse_check(&v["content"]).unwrap_or_else(|_| Check {
+                satisfied: false,
+                missing: "Completion review did not provide a valid check result; verify every goal condition against the page and return a concrete supported answer".into(),
+            }),
             serde_json::from_value(v["usage"].clone())?,
         ))
     }
