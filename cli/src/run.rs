@@ -504,9 +504,9 @@ fn screenshot_block(data: &str) -> Value {
     json!({"type":"image", "source":{"type":"base64", "media_type":"image/jpeg", "data":data}})
 }
 
-fn screenshot_params(x: f64, y: f64, width: f64, height: f64) -> Value {
+fn screenshot_params(x: f64, y: f64, width: f64, height: f64, density: f64) -> Value {
     json!({"format":"jpeg", "quality":60, "captureBeyondViewport":false,
-        "clip":{"x":x,"y":y,"width":width,"height":height,"scale":(1280.0 / width).min(1.0)}})
+        "clip":{"x":x,"y":y,"width":width,"height":height,"scale":(1280.0 / (width * density)).min(1.0)}})
 }
 
 async fn viewport_screenshot(surface: &ChromeSurface) -> Result<Value> {
@@ -516,6 +516,13 @@ async fn viewport_screenshot(surface: &ChromeSurface) -> Result<Value> {
     let height = viewport["clientHeight"]
         .as_f64()
         .context("viewport height")?;
+    let density = surface
+        .page
+        .eval("window.devicePixelRatio")
+        .await?
+        .as_f64()
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(1.0);
     let image = surface
         .page
         .cmd(
@@ -525,6 +532,7 @@ async fn viewport_screenshot(surface: &ChromeSurface) -> Result<Value> {
                 viewport["pageY"].as_f64().unwrap_or(0.0),
                 width,
                 height,
+                density,
             ),
         )
         .await?;
@@ -679,11 +687,11 @@ mod tests {
         assert_eq!(block["source"]["media_type"], "image/jpeg");
         assert_eq!(block["source"]["type"], "base64");
         assert_eq!(block["source"]["data"], "/9j/example");
-        let params = screenshot_params(10.0, 900.0, 2560.0, 1440.0);
+        let params = screenshot_params(10.0, 900.0, 2560.0, 1440.0, 1.0);
         assert_eq!(params["clip"]["scale"], 0.5);
         assert_eq!(params["clip"]["y"], 900.0);
         assert_eq!(
-            screenshot_params(0.0, 0.0, 800.0, 600.0)["clip"]["scale"],
+            screenshot_params(0.0, 0.0, 800.0, 600.0, 1.0)["clip"]["scale"],
             1.0
         );
         let mut feedback =
