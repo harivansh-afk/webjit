@@ -231,7 +231,7 @@ class AgentBrowser:
             "--config",
             str(cwd / "agent-browser.config.json"),
             "--namespace",
-            "bench",
+            "eval-omw",
             "--session",
             task_id,
             "--cdp",
@@ -367,7 +367,7 @@ def run_ab(task, arm, model, metrics, browser):
 def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
-        BDU_SESSION="bench",
+        BDU_SESSION="eval-omw",
         BDU_CDP="http://127.0.0.1:19222",
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
@@ -488,7 +488,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
-                            BDU_SESSION="bench",
+                            BDU_SESSION="eval-omw",
                             BDU_CDP="http://127.0.0.1:19222",
                         ),
                         check=False,
