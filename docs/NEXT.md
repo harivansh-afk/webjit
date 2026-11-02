@@ -230,8 +230,43 @@ A standard is a contract plus a conformance suite plus a public eval, not a tool
 
 ## 9. Model matrix
 
-Filled in from bench/results/matrix-*.jsonl when the runs finish (see docs/BENCH.md for the
-Opus 5.5 baseline).
+30 tasks, one repeat, registry off for bdu, same model in every arm. Cells: passing tasks,
+sum of per-task median wall time, total model calls, total input tokens. Haiku 5.5 is not
+served by the local gateway, so the cheap arm is Haiku 4.5. Results: bench/results/full-r1.jsonl
+and bench/results/matrix-*.jsonl; taxonomy via bench/profile.py.
+
+| Model | bdu | agent-browser step | agent-browser batch |
+|---|---|---|---|
+| Opus 5.5 | 29/30, 187 s, 48 calls, 225k tok | 30/30, 348 s, 139 calls | 30/30, 294 s, 69 calls |
+| Sonnet 5.5 | 30/30, 202 s, 42 calls, 224k tok | 29/30, 440 s, 152 calls, 433k tok | 28/30, 423 s, 66 calls, 209k tok |
+| Haiku 4.5 | 18/30, 235 s, 55 calls, 238k tok | 30/30, 353 s, 232 calls, 1.99M tok | 11/30, 179 s, 65 calls, 208k tok |
+
+What it says:
+
+- Sonnet 5.5 loses nothing against Opus on bdu (30/30, 22 one-call tasks) and is 2.1x faster
+  than either agent-browser arm on the same model. Program mode is the right default for
+  Sonnet-class models.
+- A step loop tolerates a weak model; program mode does not yet. Haiku 4.5 in the step loop
+  passes everything by observing after every action, at 232 calls and 2M input tokens. In
+  program mode it guesses targets it has not seen and writes prose instead of a program.
+- The batch arm (one script per call, agent-browser) collapses on Haiku (11/30), mostly
+  because it answered in prose rather than calling the tool; bdu has the same failure on
+  2 of 12 Haiku failures.
+
+Haiku's bdu failures, with the fix each implies (bench/profile.py and the deopt reasons):
+
+| Failure | Count | Cause | Fix |
+|---|---|---|---|
+| `click {var}` | 1 task, 4 deopts | variables are not valid targets | allow a read value as a target, or reject at parse with a hint |
+| `click combobox` on a native select | 1 task, 4 deopts | options are not rendered, `getBoxModel` fails | executor rewrites click-on-select + click-option into `select`; error text names `select` |
+| prose answer leaked | 2 tasks | assistant text merged into the answer when the return was short | never merge prose when a program returned; nudge instead |
+| `read link` returns the name, not the href | 1 task | the model wanted the URL | `read` of a link yields `name -> href`; `read lines` already does |
+| guessed names from the goal, not the brief | 3 tasks | compaction folded the row, model invented a name | effect reports and a `focus <target>` statement to unfold a region cheaply |
+| regex and expect-text misses on long pages | 3 tasks | no computation, brittle patterns | Python-subset programs (section 5) |
+
+The first four are runtime fixes that cost nothing at run time; together they cover 7 of the
+12 Haiku failures. The step loop's advantage, observing after every action, is what effect
+reports (section 6, level 0) give program mode without paying a model call per action.
 
 ## 10. Order of work
 
