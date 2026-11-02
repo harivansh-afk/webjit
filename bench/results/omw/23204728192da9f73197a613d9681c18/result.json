@@ -1,0 +1,17 @@
+{
+  "task": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+  "task_id": "23204728192da9f73197a613d9681c18",
+  "agent_final_answer": "Source: Mayo Clinic, \"Fever – Symptoms and causes\" (https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759), dated Dec. 24, 2025.\n\n**Overview:** A fever is a temporary rise in body temperature. It is part of the immune system's response and is usually caused by an infection. The average body temperature has traditionally been 98.6 F (37 C). An oral temperature of 100 F (37.8 C) or higher is generally considered a fever.\n\n**Symptoms:** Depending on the cause, a fever may come with:\n- Sweating\n- Chills and shivering\n- Headache\n- Muscle aches\n- Loss of appetite\n- Irritability\n- Dehydration\n- General weakness\n\n**When to see a doctor:**\n- Infants and toddlers:\n  - Under 3 months with a rectal temperature of 100.4 F (38 C) or higher.\n  - 3–6 months with a rectal temperature above 102 F (38.9 C), or a lower temperature with unusual irritability, sluggishness or discomfort.\n  - 7–24 months with a rectal temperature above 102 F (38.9 C) that lasts more than a day with no other symptoms.\n- Children: Call the provider if your child is listless or confused, has poor eye contact, or is very irritable. Also call if your child vomits repeatedly, has a severe headache, sore throat or stomachache, has a fever after being in a hot car (seek care immediately), has a fever for more than 3 days, or has a seizure with the fever. Call 911 if the seizure lasts more than 5 minutes.\n- Adults: Call the provider for a temperature of 103 F (39.4 C) or higher. Get immediate care if the fever comes with any of these:\n  - Severe headache\n  - Rash\n  - Sensitivity to bright light\n  - Stiff neck\n  - Confusion\n  - Persistent vomiting\n  - Trouble breathing or chest pain\n  - Abdominal pain\n  - Pain when urinating\n  - Seizures\n\n**Causes:**\n- The hypothalamus, the brain's \"thermostat,\" balances heat production and heat loss. When the immune system responds to disease, the hypothalamus can set the body temperature higher.\n- Fevers under 104 F (40 C) from common viral infections like the flu may help the immune system and are generally not harmful.\n- Possible causes:\n  - Viral infection\n  - Bacterial infection\n  - Heat exhaustion\n  - Inflammatory conditions such as rheumatoid arthritis\n  - A malignant tumor\n  - Some medications, such as certain antibiotics and drugs for high blood pressure or seizures\n  - Some immunizations, such as DTaP, pneumococcal or COVID vaccines\n\n**Risk factors:** A fever is a vital sign, not a medical condition, so it has no risk factors of its own. The conditions that cause fevers, such as infections, do have risk factors.\n\n**Complications:** Children aged 6 months to 5 years are at higher risk of febrile seizures.",
+  "reference_length": 3,
+  "action_history": [
+    "agent-browser open https://www.mayoclinic.org/",
+    "agent-browser wait --load networkidle",
+    "agent-browser open https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+    "agent-browser wait --load networkidle",
+    "agent-browser get url",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

@@ -1,0 +1,15 @@
+{
+  "task": "Go to https://www.coolmath4kids.com/ and Complete a multiplication quiz on https://www.coolmath4kids.com/, covering multiplication facts for 11-12. The quiz should consist of 10 questions, with unlimited time allowed for each. The goal is to achieve a perfect score of 10 out of 10.",
+  "task_id": "1223b07536a87e0170ff87cbbebd1d3c",
+  "agent_final_answer": "",
+  "reference_length": 24,
+  "action_history": [
+    "agent-browser open https://www.coolmath4kids.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

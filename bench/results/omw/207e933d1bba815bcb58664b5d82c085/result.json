@@ -1,0 +1,18 @@
+{
+  "task": "Go to https://www.apartments.com/ and Find Ohio City apartments with parking, a fitness center, and an elevator.",
+  "task_id": "207e933d1bba815bcb58664b5d82c085",
+  "agent_final_answer": "",
+  "reference_length": 6,
+  "action_history": [
+    "agent-browser open https://www.apartments.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser open https://www.apartments.com/ohio-city-cleveland-oh/",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser get url",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

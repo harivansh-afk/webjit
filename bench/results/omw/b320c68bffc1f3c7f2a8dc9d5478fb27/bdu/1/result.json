@@ -1,0 +1,12 @@
+{
+  "task": "Go to https://www.ign.com/ and Find a walkthrough for the game \"The Legend of Zelda: Breath of the Wild\" on ign.",
+  "task_id": "b320c68bffc1f3c7f2a8dc9d5478fb27",
+  "agent_final_answer": "Search IGN searchbox \"Search IGN\" = \"zelda breath of the wild walkthrough\" zelda breath of the wild walkthrough CLEAR\nResults for \"zelda breath of the wild walkthrough\" tab \"All\" [selected] All tab \"Games\" Games tab \"Movies\" Movies tab \"TV Shows\" TV Shows tab \"News\" News tab \"Reviews\" Reviews tab \"Guides\" Guides tab \"Videos\" Videos tab \"Shorts\" Shorts Games See all The Legend of Zelda: Breath of the Wild The Legend of Zelda: Breath of the Wild Game · Mar 3, 2017 The Legend of Zelda: Tears of the Kingdom The Legend of Zelda: Tears of the Kingdom Game · May 12, 2023 The Legend of Zelda: Breath of the Wild -- Expansion Pass DLC #1 -- The Master Trials The Legend of Zelda: Breath of the Wild -- Expansion Pass DLC #1 -- The Master Trials Game · Jun 29, 2017 The Legend of Zelda: The Wind Waker The Legend of Zelda: The Wind Waker Game · Dec 13, 2002 The Legend of Zelda: Breath of the Wild -- Expansion Pass DLC #2 -- The Champions' Ballad The Legend of Zelda: Breath of the Wild -- Expansion Pass DLC #2 -- The Champions' Ballad Game · Dec 7, 2017 Movies The Legend of Zelda The Legend of Zelda Movie · Apr 30, 2027 TV Shows The Legend Of Zelda: The Animated Series The Legend Of Zelda: The Animated Series TV Show The Legend of Zelda: The Series [rumored] The Legend of Zelda: The Series [rumored] TV Show Videos See all Zelda: Breath of the Wild Champions' Ballad Walkthrough - Maz Koshia Boss Zelda: Breath of the Wild Champions' Ballad Walkthrough - Maz Koshia Boss Video · Dec 19, 2017 Zelda: Breath of the Wild Champions' Ballad Walkthrough - The Divine Trial Zelda: Breath of the Wild Champions' Ballad Walkthrough - The Divine Trial Video · Dec 19, 2017 Zelda: Breath of the Wild Champions' Ballad Walkthrough - Divine Beast Vah Naboris Challenge Zelda: Breath of the Wild Champions' Ballad Walkthrough - Divine Beast Vah Naboris Challenge Video · Dec 19, 2017",
+  "reference_length": 6,
+  "action_history": [
+    "navigate https://www.ign.com/search?q=zelda%20breath%20of%20the%20wild%20walkthrough\nexpect text \"Breath of the Wild\"\nread results = main\nreturn {results}"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}

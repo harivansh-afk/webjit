@@ -1,0 +1,17 @@
+{
+  "task": "Go to https://www.kohls.com/ and Get the lowest priced women's plus size one piece swimsuit in color black with a customer rating of at least 5 on Kohls.",
+  "task_id": "824eb7bb0ef1ce40bfd49c12182d9428",
+  "agent_final_answer": "I couldn't get the answer. Kohls.com returned \"Access Denied\" for both the homepage and the search page, so I never saw any product listings. The error reference was #18.d96bdc17.1793660452.496da48. I didn't try to get around the block, so I can't tell you the lowest-priced black women's plus size one-piece swimsuit with a rating of at least 5.",
+  "reference_length": 13,
+  "action_history": [
+    "agent-browser open https://www.kohls.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser open \"https://www.kohls.com/search.jsp?search=women%27s+plus+size+one+piece+swimsuit+black\"",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

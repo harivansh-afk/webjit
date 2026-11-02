@@ -1,0 +1,18 @@
+{
+  "task": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+  "task_id": "92160852a6bbbc165cee4e14ab0b1d59",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "agent-browser open https://www.ups.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser open https://www.ups.com/us/en/shipping/services/simple-rate.page",
+    "agent-browser wait --load networkidle",
+    "agent-browser get url",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

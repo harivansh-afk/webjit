@@ -1,0 +1,14 @@
+{
+  "task": "Go to https://www.kohls.com/ and Get the lowest priced women's plus size one piece swimsuit in color black with a customer rating of at least 5 on Kohls.",
+  "task_id": "824eb7bb0ef1ce40bfd49c12182d9428",
+  "agent_final_answer": "",
+  "reference_length": 13,
+  "action_history": [
+    "navigate https://www.kohls.com/\nexpect text \"Kohl's\"",
+    "navigate https://www.kohls.com/search.jsp?search=women%27s+plus+size+one+piece+swimsuit+black\nexpect text \"results\"",
+    "navigate https://www.kohls.com/\nexpect text \"Kohl's\"\nfill textbox \"Search\" = \"women's plus size one piece swimsuit black\" submit\nexpect text \"results\"\nread items = main\nreturn {items}"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}
