@@ -66,6 +66,9 @@ enum Cmd {
     Open { url: String },
     /// Typed state of the page with refs
     Snapshot {
+        /// Observation source (overrides BDU_LIFT)
+        #[arg(long, value_parser = ["ax", "apc"])]
+        source: Option<String>,
         /// Interactive elements, headings and links only
         #[arg(short, long)]
         interactive: bool,
@@ -75,7 +78,7 @@ enum Cmd {
         /// Full tree, no budget
         #[arg(long)]
         full: bool,
-        /// Raw Accessibility.getFullAXTree JSON plus url and title, for fixtures
+        /// Raw source CDP JSON (AX also includes URL and title), for fixtures
         #[arg(long)]
         raw: bool,
     },
@@ -153,11 +156,15 @@ async fn go(cli: &Cli) -> Result<()> {
         }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
+            source,
             interactive,
             budget,
             full,
             raw,
         } => {
+            if let Some(source) = source {
+                std::env::set_var("BDU_LIFT", source);
+            }
             ops.snapshot(name, *interactive, *budget, *full, *raw)
                 .await?
         }

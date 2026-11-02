@@ -65,7 +65,11 @@ impl Ops {
     ) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         if raw {
-            let v = bdu_lift::raw_snapshot(&s.page).await?;
+            let v = if std::env::var("BDU_LIFT").as_deref() == Ok("apc") {
+                bdu_lift::apc::raw_snapshot(&s.page).await?
+            } else {
+                bdu_lift::raw_snapshot(&s.page).await?
+            };
             return Ok(v);
         }
         let t = s.tree().await?;
