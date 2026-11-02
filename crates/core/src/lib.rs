@@ -77,9 +77,11 @@ impl Node {
 
     /// Names and values of the subtree, space separated: what a reader would see.
     pub fn text(&self) -> String {
+        // A container's accessible name is computed from its descendants (links, buttons,
+        // headings, cells), so only leaves contribute names; values always count.
         let mut parts = Vec::new();
         for n in self.walk() {
-            if !n.name.is_empty() {
+            if !n.name.is_empty() && (n.children.is_empty() || n.role == "image") {
                 parts.push(n.name.clone());
             }
             if let Some(v) = &n.value {
@@ -593,5 +595,50 @@ mod tests {
         let t = tree();
         assert!(t.root.lines().contains("link \"Logout now\" -> /out"));
         assert_eq!(t.root.children[0].line(), "e2 button \"Log In\"");
+    }
+}
+
+#[cfg(test)]
+mod prose_tests {
+    use super::*;
+
+    #[test]
+    fn prose_says_link_text_once() {
+        let n = Node {
+            r#ref: 1,
+            role: "paragraph".into(),
+            children: vec![
+                Node {
+                    r#ref: 2,
+                    role: "text".into(),
+                    name: "Rust is a".into(),
+                    ..Default::default()
+                },
+                Node {
+                    r#ref: 3,
+                    role: "link".into(),
+                    name: "general-purpose programming language".into(),
+                    href: Some("/x".into()),
+                    children: vec![Node {
+                        r#ref: 4,
+                        role: "text".into(),
+                        name: "general-purpose programming language".into(),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
+                Node {
+                    r#ref: 5,
+                    role: "text".into(),
+                    name: "that emphasizes".into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        assert_eq!(
+            n.prose(),
+            "Rust is a general-purpose programming language that emphasizes"
+        );
     }
 }
