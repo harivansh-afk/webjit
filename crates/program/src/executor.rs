@@ -159,18 +159,11 @@ impl Executor {
             progress: None,
         }
     }
-    /// Reject clicks whose settled effect report contains no observable consequence.
+    /// Cache identities only for refs actually shown to the model, using full names.
     pub async fn remember_brief(&mut self, brief: &str) -> Result<(), SurfaceError> {
         let refs: std::collections::HashSet<u64> = brief
             .lines()
-            .filter_map(|l| {
-                l.trim_start()
-                    .split_whitespace()
-                    .next()?
-                    .strip_prefix('e')?
-                    .parse()
-                    .ok()
-            })
+            .filter_map(|l| l.split_whitespace().next()?.strip_prefix('e')?.parse().ok())
             .collect();
         let tree = self.surface.tree().await?;
         self.brief_refs = tree
@@ -353,6 +346,7 @@ impl Executor {
         match self.env(s.brief(1500)).await {
             Ok(text) => {
                 self.observations += 1;
+                let _ = self.remember_brief(&text).await;
                 text
             }
             Err(e) => format!("(brief unavailable: {e})"),

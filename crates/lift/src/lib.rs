@@ -379,13 +379,14 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
     }
     let head = format!(
         "url {}\ntitle {}\n{}",
-        tree.url,
-        bdu_core::quote(&tree.title),
-        structure(tree)
+        clip(&tree.url, 100),
+        bdu_core::quote(&clip(&tree.title, 120)),
+        clip(&structure(tree), 600) + "\n"
     );
     for text_cap in [200usize, 80, 40, 0] {
         let mut lines = Vec::new();
         let mut emitted = HashSet::new();
+        let mut dialog_used = 0;
         for role in ["dialog", "alertdialog", "main"] {
             for node in tree.root.walk().filter(|n| n.role == role) {
                 if emitted.contains(&node.r#ref) {
@@ -393,13 +394,28 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
                 }
                 let mut section = Vec::new();
                 render(node, 0, text_cap, keep.as_ref(), &mut section, &emitted);
-                let cap = if role == "main" { budget } else { budget / 2 };
+                let cap = if role == "main" {
+                    usize::MAX
+                } else {
+                    (budget / 2).saturating_sub(dialog_used)
+                };
                 let mut used = 0;
+                let mut omitted = 0;
                 for line in section {
-                    if used + line.len() + 1 <= cap {
+                    if used + line.len() < cap {
                         used += line.len() + 1;
                         lines.push(line);
+                    } else {
+                        omitted += 1;
                     }
+                }
+                if role != "main" {
+                    dialog_used += used;
+                }
+                if omitted > 0 {
+                    lines.push(format!(
+                        "... {omitted} more {role} lines (use focus or full)"
+                    ));
                 }
                 emitted.extend(node.walk().map(|n| n.r#ref));
             }
