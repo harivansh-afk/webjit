@@ -498,7 +498,8 @@ impl Page {
     ) -> Result<Value> {
         let page_url = self.eval("location.href").await?;
         let base = reqwest::Url::parse(page_url.as_str().unwrap_or_default())?;
-        let target = base.join(url)?;
+        let mut target = base.join(url)?;
+        target.set_fragment(None);
         let mut allowed = allowed;
         allowed.push(base.origin().ascii_serialization());
         allowed.sort();

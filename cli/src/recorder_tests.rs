@@ -55,8 +55,25 @@ async fn recorder_headless_chrome() -> Result<()> {
     .await?;
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
     let root = format!("http://{}", listener.local_addr()?);
+    let remote = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let remote_origin = format!("http://{}", remote.local_addr()?);
+    let remote_hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let hits = remote_hits.clone();
+    let cors_origin = root.clone();
+    let remote_server = tokio::spawn(async move {
+        while let Ok((mut socket, _)) = remote.accept().await {
+            let mut request = [0; 4096];
+            let _ = socket.read(&mut request).await;
+            hits.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let response = format!("HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: {cors_origin}\r\nAccess-Control-Allow-Credentials: true\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{{\"ok\":true}}");
+            let _ = socket.write_all(response.as_bytes()).await;
+            let _ = socket.shutdown().await;
+        }
+    });
+    let redirect_origin = remote_origin.clone();
     let server = tokio::spawn(async move {
         while let Ok((mut socket, _)) = listener.accept().await {
+            let redirect_origin = redirect_origin.clone();
             tokio::spawn(async move {
                 let mut buf = Vec::new();
                 loop {
@@ -92,7 +109,7 @@ async fn recorder_headless_chrome() -> Result<()> {
                 let response = if path == "/allowed-redirect" {
                     "HTTP/1.1 302 Found\r\nLocation: /api/search\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
                 } else if path == "/redirect" {
-                    "HTTP/1.1 302 Found\r\nLocation: http://localhost:1/forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                    format!("HTTP/1.1 302 Found\r\nLocation: {redirect_origin}/forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
                 } else {
                     format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nSet-Cookie: secret=private-test; Path=/\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
                 };
@@ -190,6 +207,43 @@ done('verified')
         result.reason
     );
     assert_eq!(result.answer, "verified");
+    assert_eq!(
+        remote_hits.load(std::sync::atomic::Ordering::SeqCst),
+        0,
+        "refused redirect must not reach the server"
+    );
+    // An explicit atlas origin permits a cross-origin redirect while preserving CORS.
+    let value = surface
+        .page
+        .fetch(
+            &format!("{root}/redirect"),
+            "GET",
+            Value::Null,
+            Value::Null,
+            false,
+            vec![remote_origin.clone()],
+        )
+        .await?;
+    assert_eq!(value["body"]["ok"], true);
+    // The page itself requests another URL; runtime recording then allows that origin.
+    surface
+        .page
+        .eval(&format!(
+            "fetch({}).then(r=>r.json())",
+            json!(format!("{remote_origin}/observed"))
+        ))
+        .await?;
+    let value = surface
+        .fetch(
+            &format!("{remote_origin}/live"),
+            "GET",
+            Value::Null,
+            Value::Null,
+            false,
+        )
+        .await?;
+    assert_eq!(value["body"]["ok"], true);
+
     let result = exec.run(&bdu_program::parse("requests rows = /api/search\nfetch data = /api/search\njs title = document.title\nreturn {title}")?, Default::default()).await;
     assert_eq!(
         result.status,
@@ -237,6 +291,7 @@ done('verified')
     assert_eq!(surface.requests(Some("not-present")).await?, json!([]));
     browser.close_target(&id).await?;
     server.abort();
+    remote_server.abort();
     std::fs::remove_dir_all(std::path::Path::new(&path).parent().unwrap())?;
     let index = crate::session::path(&session).with_extension("requests");
     std::fs::remove_file(index)?;
