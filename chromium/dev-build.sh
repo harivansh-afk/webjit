@@ -14,8 +14,9 @@ case ${1:-build} in
     mkdir -p "$root"
     # Freeze the agent flake and its lock, rather than following subsequent edits.
     nix flake metadata --json "$agent" > "$root/flake.json"
-    frozen=$(nix eval --raw --expr "(builtins.fromJSON (builtins.readFile $root/flake.json)).path")
+    frozen=$(nix eval --impure --raw --expr "(builtins.fromJSON (builtins.readFile $root/flake.json)).path")
     printf '%s\n' "$frozen" > "$root/agent-flake"
+    nix-store --realise "$frozen" --add-root "$root/flake-source" >/dev/null
     nix eval --raw "$frozen#chromium-agent.browser.drvPath" > "$root/browser-drv"
     nix derivation show "$(cat "$root/browser-drv")" > "$root/derivation.json"
     ccache=$(nix eval --impure --raw --expr "(builtins.getFlake \"$frozen\").inputs.chromium-nixpkgs.legacyPackages.\${builtins.currentSystem}.ccache.outPath")
@@ -23,6 +24,8 @@ case ${1:-build} in
     nix develop "$frozen#chromium-agent.browser" --profile "$root/environment" --command bash "$script" _setup
     ;;
   _setup)
+    # stdenv hooks are written for Bash without nounset.
+    set +u
     cd "$root"
     export NIX_BUILD_CORES=$jobs
     export CCACHE_DIR="$root/ccache"

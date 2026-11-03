@@ -4,3 +4,5 @@
 /.worktrees
 bench/arms/node_modules/
 bench/.harness.lock
+
+/chromium-build/
