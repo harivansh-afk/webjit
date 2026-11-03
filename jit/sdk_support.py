@@ -79,6 +79,8 @@ def _invoke(endpoint, values, row_type):
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
+        raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
     rows = _path(response, endpoint['row_path'])
     if not isinstance(rows, list): rows = [rows]

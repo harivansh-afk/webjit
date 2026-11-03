@@ -103,6 +103,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(ns[es[0]['function']](*example_args(es[0])))
         with self.assertRaisesRegex(ValueError,'Replay miss'):
             ns[es[0]['function']]('unseen')
+    def test_graphql_error_payload_is_not_a_data_row(self):
+        r=record('/graphql',value={'errors':[{'message':'backend failed'}]},method='POST',body='{"query":"query { items }"}')
+        es=labelled([r]);generate(es)
+        self.assertFalse(es[0]['generated'])
     def test_graphql_body_variables(self):
         body=json.dumps({'operationName':'Search','query':'query Search($q:String){items(q:$q){id}}','variables':{'q':'123'}})
         r=record('/graphql',method='POST',body=body)

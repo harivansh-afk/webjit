@@ -17,6 +17,7 @@ def replay_reason(e):
     if e.get('semantics') in ('telemetry', 'auth', 'config', 'write'): return 'non-data or write semantics'
     if not e.get('response_samples'): return 'no successful complete response sample'
     if e.get('graphql'):
+        if all(isinstance(s,dict) and s.get('errors') for s in e['response_samples']): return 'no error-free GraphQL response sample'
         if not gql_safe(e['graphql']): return 'GraphQL is not a proven query'
     elif e['method'] not in ('GET', 'HEAD'):
         if e['method'] != 'POST' or not e.get('safe') or e.get('safe_probability',0)<=.9:
@@ -25,6 +26,12 @@ def replay_reason(e):
 
 
 def row_shape(schema, path=()):
+    if 'data' in schema.get('properties', {}):
+        inner = schema['properties']['data']
+        props = inner.get('properties', {})
+        if len(props)==1:
+            key, entity = next(iter(props.items()))
+            if entity.get('type')=='object': return list(path+('data',key)), entity
     candidates = []
     def visit(s, p):
         if s.get('type') == 'array':
@@ -35,6 +42,7 @@ def row_shape(schema, path=()):
                 score += 50
             candidates.append((score-len(p), list(p), item))
         for key, sub in s.get('properties', {}).items():
+            if key == 'errors': continue
             visit(sub, p+(key,))
     visit(schema, path)
     if candidates:
