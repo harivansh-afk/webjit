@@ -56,6 +56,7 @@ def report(root, assessments_path):
         dest=results/'atlas'/host
         endpoints=json.loads((dest/'endpoints.json').read_text())
         runtime=FakeRuntime(records);ns=runtime.load((dest/'sdk.py').read_text())
+        assessment=assessments.get(host,dict(answerable=False,reason='Hand review pending'))
         calls=[]
         for e in endpoints:
             if not e['generated']: continue
@@ -63,7 +64,7 @@ def report(root, assessments_path):
                 arguments=recorded_args(e,records)
                 rows=ns[e['function']](*arguments)
                 calls.append(dict(id=e['id'],function=e['function'],semantics=e['semantics'],template=e['template'],
-                                  arguments=arguments,row_count=len(rows),rows=excerpt([dataclasses.asdict(r) for r in rows[:3]],actions['term']),ok=True))
+                                  arguments=arguments,row_count=len(rows),rows=excerpt([dataclasses.asdict(r) for r in rows[:3]],assessment.get('excerpt_term',actions['term'])),ok=True))
             except Exception as ex:
                 calls.append(dict(id=e['id'],function=e['function'],semantics=e['semantics'],template=e['template'],ok=False,error=str(ex)))
                 failures.append(host+': '+e['function']+': '+str(ex))
@@ -77,16 +78,16 @@ def report(root, assessments_path):
                     '\nSDK signatures:\n```python\n'+'\n'.join(e['signature'] for e in endpoints if e['generated'])+'\n```',
                     '\nSearch/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):']
         search=[c for c in calls if c['semantics'] in ('search','suggest','detail')]
-        if not search: details.append('\nNo generated search or suggestion endpoint; the recording cannot establish a search SDK answer.')
+        if not search: details.append('\nNo generated search or suggestion endpoint; any available recorded detail call is assessed separately above.')
         for c in search: details.append('\n```json\n'+json.dumps(c,indent=2,ensure_ascii=False)+'\n```')
     text=['# Compiler collection and replay report',
-          '\nThis is compiler validation on one recording per site, not the repeated UI/jit-warm experiment in docs/JIT.md. Answerable means a hand review found the complete Easy-task answer in replayed search rows. Successful Input dispatch or replay alone does not establish task completion.',
+          '\nThis is compiler validation on one recording per site, not the repeated UI/jit-warm experiment in docs/JIT.md. Answerable means a hand review found the complete Easy-task answer in replayed search or recorded result-detail rows. Successful Input dispatch or replay alone does not establish task completion.',
           '\n| Site | Requests | Endpoints | Labelled data | SDK functions | Task answerable |\n|---|---:|---:|---:|---:|---|']
     text += [f"| {s['host']} | {s['requests']} | {s['endpoints']} | {s['data_endpoints']} | {s['sdk_functions']} | {'yes' if s['answerable'] else 'no'} |" for s in summaries]
     text += [f'\nAll-call Decisions input tokens: {input_tokens:,}. Estimated total: **${total:.6f}** (including superseded audited batches; failed requests without usage cannot be priced). Standard rates: $0.10/M uncached, $0.01/M read, $0.125/M cache write; output free; 2x above 272k input tokens. No regional premium assumed. This is an estimate, not an invoice.',
              '\n## Decisions latency per batch\n\n| Site | Audit file | HTTP | Seconds | Input tokens | Estimated USD |\n|---|---|---:|---:|---:|---:|',*batch_rows,
              '\n## Validation\n\nCommands (from this worktree):\n```sh\nuv run --project jit python -m unittest discover -s jit/tests -v\nuv run --project jit jit collect --tasks bench/omw-easy.json --out bench/results/recordings\nuv run --project jit jit compile bench/results/recordings --out bench/results/atlas\nuv run --project jit jit report\ngit diff --check\n```',
-             '\nReplay: '+str(sum(s['replay_pass'] for s in summaries))+'/'+str(sum(s['sdk_functions'] for s in summaries))+' generated functions returned schema-valid rows for their recorded example arguments.',
+             '\nReplay: '+str(sum(s['replay_pass'] for s in summaries))+'/'+str(sum(s['sdk_functions'] for s in summaries))+' generated functions returned schema-valid rows for their recorded search-action arguments (falling back to complete examples).',
              '\nFailures: '+ ('; '.join(failures) if failures else 'No generated-function replay failures.'),*details]
     (root/'jit/report.md').write_text('\n'.join(text)+'\n')
     (results/'atlas/summary.json').write_text(json.dumps(summaries,indent=2))
