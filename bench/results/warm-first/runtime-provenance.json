@@ -1,0 +1,9 @@
+{
+  "control_runtime_commit": "8fe5adf",
+  "candidate_runtime_commit": "df3ddad",
+  "source_commit_at_build": "b0fab3386d375228823a7149ab6088d88db74ae9",
+  "control_sha256": "abda814553d60f5ca63a3dcdac2e4addd63beba5c9b2bd0a59d0b63cb7ffda89",
+  "candidate_sha256": "123342f37c8c35249bff4ca44d4992c678dd555a0b6103dbe939358f8171f3f4",
+  "runtime_delta": "Restore application/json for serialized SDK bodies; control made zero SDK calls.",
+  "flag_off_equivalence": "Identical planner requests and answers against main and the measured control, for flag unset and 0."
+}

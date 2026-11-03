@@ -1,0 +1,23 @@
+{
+  "identical_planner_requests": true,
+  "runs": [
+    {
+      "sha256": "abda814553d60f5ca63a3dcdac2e4addd63beba5c9b2bd0a59d0b63cb7ffda89",
+      "flag": null,
+      "answer": "Verified local fact",
+      "model_calls": 1
+    },
+    {
+      "sha256": "123342f37c8c35249bff4ca44d4992c678dd555a0b6103dbe939358f8171f3f4",
+      "flag": null,
+      "answer": "Verified local fact",
+      "model_calls": 1
+    },
+    {
+      "sha256": "123342f37c8c35249bff4ca44d4992c678dd555a0b6103dbe939358f8171f3f4",
+      "flag": "0",
+      "answer": "Verified local fact",
+      "model_calls": 1
+    }
+  ]
+}
