@@ -383,8 +383,14 @@ impl Executor {
             self.sdk_calls += 1;
             let surface = self.surface.clone();
             // Share the browser origin/redirect policy with ordinary fetch.
+            // Generated SDK bodies can already be serialized JSON strings.
+            let headers = if body.is_null() {
+                serde_json::Value::Null
+            } else {
+                serde_json::json!({"Content-Type":"application/json"})
+            };
             let response = self
-                .env(surface.fetch(&url, &method, body, serde_json::Value::Null, true))
+                .env(surface.fetch(&url, &method, body, headers, true))
                 .await?;
             let status = response["status"].as_u64().unwrap_or(0);
             let response = if (200..300).contains(&status) {

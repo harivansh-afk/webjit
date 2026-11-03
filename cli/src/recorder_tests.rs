@@ -106,7 +106,13 @@ async fn recorder_headless_chrome() -> Result<()> {
                     "/text" => ("text/plain", "hello".into()),
                     _ => ("application/json", r#"{"items":[1,"two",true,null],"count":4}"#.into()),
                 };
-                let response = if path == "/allowed-redirect" {
+                let response = if path == "/sdk-json"
+                    && !request
+                        .to_ascii_lowercase()
+                        .contains("content-type: application/json")
+                {
+                    "HTTP/1.1 415 Unsupported Media Type\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                } else if path == "/allowed-redirect" {
                     "HTTP/1.1 302 Found\r\nLocation: /api/search\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
                 } else if path == "/redirect" {
                     format!("HTTP/1.1 302 Found\r\nLocation: {redirect_origin}/forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
@@ -207,6 +213,29 @@ done('verified')
         result.reason
     );
     assert_eq!(result.answer, "verified");
+    let endpoints = vec![
+        json!({"id":"json-post","function":"json_post","generated":true,
+        "params":[],"origin":root,"observed_origins":[root],"template":"/sdk-json","method":"POST",
+        "body":"{\"query\":\"read only\"}","safe":true,"safe_probability":1.0,"response_format":"json",
+        "response_schema":{"type":"object"}}),
+    ];
+    let sdk = bdu_program::sdk::Sdk {
+        source: bdu_program::sdk::prelude(&endpoints).map_err(anyhow::Error::msg)?,
+        endpoints,
+    };
+    let mut sdk_exec = bdu_program::Executor::new(surface.clone()).with_sdk(Some(sdk));
+    let sdk_result = sdk_exec
+        .run_python(
+            "rows = site.json_post()\nassert rows[0]['count'] == 4\ndone('JSON header preserved')",
+        )
+        .await;
+    assert_eq!(
+        sdk_result.status,
+        bdu_program::Status::Done,
+        "{}",
+        sdk_result.reason
+    );
+
     assert_eq!(
         remote_hits.load(std::sync::atomic::Ordering::SeqCst),
         0,
