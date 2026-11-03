@@ -278,3 +278,6 @@ async fn go(cli: &Cli) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod recorder_tests;
