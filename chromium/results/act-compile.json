@@ -6,5 +6,8 @@
   "patches": [
     "0001-agent-cdp-domain.patch",
     "0002-agent-act.patch"
-  ]
+  ],
+  "pid": 3474603,
+  "expected_output": "/nix/store/3sd5sbs4rshgphi219zhs3h333944zwr-chromium-agent-handler-check-149.0.7827.114",
+  "patch_sha256": "ae7d59ed8573bf64e886aa1600796f678264934736deab4c4065177ce652ded1"
 }
