@@ -42,3 +42,9 @@ Compiled from baseline Rust sources (runner/docs commit `9ea4e98`).
 Verification after push: `cargo fmt --all -- --check`, `git diff --check`,
 `cargo test --workspace` (215 passed, 6 ignored),
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --release`.
+
+OMW decision convention (set before the Python arm): report judge A, judge B,
+and their intersection. Require Python to be no lower under **each** judge,
+with no more calls. This avoids choosing the favorable judge after seeing the
+results. `367d843c640637745e8fafa741cca13b` (Houston condo) produced the first
+DSL disagreement: A passed, B failed.
