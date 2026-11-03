@@ -92,7 +92,16 @@
    if (invoke_callback_ || stable_callback_) {
      callback->sendFailure(
          protocol::Response::ServerError("Agent request in progress"));
-@@ -314,3 +317,320 @@
+@@ -285,7 +288,7 @@
+     return;
+   }
+   if (!monitor_.is_bound()) {
+-    auto *frame = FindFrame(std::nullopt);
++    auto *frame = FindFrame(act_callback_ ? act_frame_id_ : std::nullopt);
+     if (!frame) {
+       callback->sendFailure(
+           protocol::Response::ServerError("Target frame unavailable"));
+@@ -314,3 +317,322 @@
    auto callback = std::move(stable_callback_);
    callback->sendSuccess(reason);
  }
@@ -382,6 +391,8 @@
 +    act_navigation_loaded_ = false;
 +    act_navigation_activity_ = base::TimeTicks::Now();
 +    ++act_navigation_generation_;
++    if (act_phase_ == ActPhase::kContent)
++      WaitForActNavigation();
 +  }
 +}
 +
