@@ -164,5 +164,145 @@
     "exit": 0,
     "stdout": "{\"pid\":3192992,\"port\":19223,\"profile\":\"/home/rathi/.local/share/bdu/profile\",\"running\":true,\"tabs\":1,\"text\":\"Chrome/149.0.7827.114 port=19223 profile=/home/rathi/.local/share/bdu/profile tabs=1 pid=3192992\",\"version\":\"Chrome/149.0.7827.114\"}\n",
     "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "browser",
+      "start"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated"
+    },
+    "exit": 0,
+    "stdout": "{\"pid\":3330144,\"port\":19223,\"profile\":\"/home/rathi/.local/share/bdu/profile\",\"running\":true,\"tabs\":1,\"text\":\"Chrome/149.0.7827.114 port=19223 profile=/home/rathi/.local/share/bdu/profile tabs=1 pid=3330144\",\"version\":\"Chrome/149.0.7827.114\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "browser",
+      "start"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated"
+    },
+    "exit": 0,
+    "stdout": "{\"pid\":3330144,\"port\":19223,\"profile\":\"/home/rathi/.local/share/bdu/profile\",\"running\":true,\"tabs\":1,\"text\":\"Chrome/149.0.7827.114 port=19223 profile=/home/rathi/.local/share/bdu/profile tabs=1 pid=3330144\",\"version\":\"Chrome/149.0.7827.114\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "browser",
+      "status"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated"
+    },
+    "exit": 0,
+    "stdout": "{\"pid\":3330144,\"port\":19223,\"profile\":\"/home/rathi/.local/share/bdu/profile\",\"running\":true,\"tabs\":1,\"text\":\"Chrome/149.0.7827.114 port=19223 profile=/home/rathi/.local/share/bdu/profile tabs=1 pid=3330144\",\"version\":\"Chrome/149.0.7827.114\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "open",
+      "data:text/html,<title>Integrated launcher</title><input aria-label=\"Name\">"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated"
+    },
+    "exit": 0,
+    "stdout": "{\"quiet\":true,\"title\":\"Integrated launcher\",\"url\":\"data:text/html,<title>Integrated launcher</title><input aria-label=\\\"Name\\\">\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "fill",
+      "textbox \"Name\"",
+      "integrated native action"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated",
+      "BDU_ENGINE": "agent"
+    },
+    "exit": 0,
+    "stdout": "{\"effect\":{\"dom_mutated\":false,\"focus_moved\":true,\"navigation_started\":false,\"request_started\":false,\"url_changed\":false,\"value_changed\":true},\"filled\":2,\"quiet\":true}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "snapshot",
+      "-i"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated",
+      "BDU_ENGINE": "agent"
+    },
+    "exit": 0,
+    "stdout": "{\"nodes\":3,\"text\":\"url data:text/html,<title>Integrated launcher</title><input aria-label=\\\"Name\\\">\\ntitle \\\"Integrated launcher\\\"\\n\\ne1 document \\\"Integrated launcher\\\" [focused]\\n  e2 textbox \\\"Name\\\" = \\\"integrated native action\\\" [focused]\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "close"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated",
+      "BDU_ENGINE": "agent"
+    },
+    "exit": 0,
+    "stdout": "{\"closed\":true}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "browser",
+      "stop"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated",
+      "BDU_ENGINE": "agent"
+    },
+    "exit": 0,
+    "stdout": "{\"running\":false,\"text\":\"owned browser stopped\"}\n",
+    "stderr": ""
+  },
+  {
+    "stage": "integrated current main 889a747",
+    "args": [
+      "--json",
+      "browser",
+      "status"
+    ],
+    "env": {
+      "WAYLAND_DISPLAY": "wayland-1",
+      "BDU_SESSION": "own-integrated",
+      "BDU_ENGINE": "agent"
+    },
+    "exit": 0,
+    "stdout": "{\"running\":false,\"text\":\"owned browser stopped\"}\n",
+    "stderr": ""
   }
 ]
