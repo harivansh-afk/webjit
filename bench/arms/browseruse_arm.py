@@ -51,9 +51,19 @@ async def run(config):
         timeout=180,
         **auth,
     )
-    browser = Browser(cdp_url=config["cdp_url"], keep_alive=True)
+    original_tabs = set()
+
+    class BenchmarkBrowser(Browser):
+        async def get_tabs(self):
+            return [
+                tab
+                for tab in await super().get_tabs()
+                if tab.target_id not in original_tabs
+            ]
+
+    browser = BenchmarkBrowser(cdp_url=config["cdp_url"], keep_alive=True)
     await browser.start()
-    original_tabs = {p._target_id for p in await browser.get_pages()}
+    original_tabs.update(p._target_id for p in await browser.get_pages())
     page = await browser.new_page("about:blank")
     from browser_use.browser.events import SwitchTabEvent
 
