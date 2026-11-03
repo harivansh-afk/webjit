@@ -65,6 +65,7 @@ def compile_program(source):
 
 def sdk_signatures(source):
     tree = ast.parse(source)
+    tree.body = [n for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and not n.name.startswith('_')]
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             doc = ast.get_docstring(node)
@@ -284,7 +285,7 @@ def run_jit(task, arm, model, metrics, binary):
                 runtime.observations = []
                 error = None
                 namespace = runtime.hosts()
-                allowed = ['str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'len', 'range', 'enumerate', 'zip', 'sorted', 'sum', 'min', 'max', 'any', 'all', 'abs', 'round', 'isinstance', 'Exception', 'ValueError', 'TypeError', 'print']
+                allowed = ['str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'len', 'range', 'enumerate', 'zip', 'sorted', 'sum', 'min', 'max', 'any', 'all', 'abs', 'round', 'isinstance', 'Exception', 'ValueError', 'TypeError', 'print', 'chr', 'ord', 'format', 'object', 'type']
                 namespace['__builtins__'] = {n: getattr(builtins, n) for n in allowed}
                 namespace['__name__'] = '__jit_sdk__'
                 namespace['__builtins__']['__build_class__'] = builtins.__build_class__
