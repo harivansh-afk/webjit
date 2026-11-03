@@ -480,6 +480,10 @@ pub trait Surface: Send + Sync {
             None => body.to_string(),
         })
     }
+    /// HTTP status of the current top-level document, when observed by the backend.
+    async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
+        Ok(None)
+    }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;

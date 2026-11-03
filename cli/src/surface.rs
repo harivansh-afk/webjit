@@ -20,6 +20,8 @@ pub struct ChromeSurface {
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
+    document_events: Mutex<tokio::sync::broadcast::Receiver<bdu_cdp::Event>>,
+    document_responses: Mutex<std::collections::HashMap<String, u16>>,
 }
 
 impl ChromeSurface {
@@ -31,7 +33,10 @@ impl ChromeSurface {
         )
         .await?;
         let settler = Settler::attach(page.clone()).await?;
+        let document_events = Mutex::new(page.conn.subscribe());
         Ok(Self {
+            document_events,
+            document_responses: Mutex::new(Default::default()),
             page,
             settler,
             cache: Mutex::new(None),
@@ -227,6 +232,42 @@ impl Surface for ChromeSurface {
                 None => brief,
             },
         )
+    }
+
+    async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
+        // CDP's loader id identifies the committed document, excluding iframe responses,
+        // subresource failures and responses from earlier documents (including redirects).
+        let frame = self
+            .page
+            .cmd("Page.getFrameTree", json!({}))
+            .await
+            .map_err(err)?;
+        let loader = frame["frameTree"]["frame"]["loaderId"]
+            .as_str()
+            .unwrap_or_default();
+        let mut events = self.document_events.lock().await;
+        let mut responses = self.document_responses.lock().await;
+        loop {
+            match events.try_recv() {
+                Ok(event)
+                    if event.session.as_deref() == Some(&self.page.session)
+                        && event.method == "Network.responseReceived"
+                        && event.params["type"] == "Document" =>
+                {
+                    if let (Some(id), Some(status)) = (
+                        event.params["loaderId"].as_str(),
+                        event.params["response"]["status"].as_u64(),
+                    ) {
+                        responses.insert(id.to_string(), status as u16);
+                    }
+                }
+                Ok(_) | Err(tokio::sync::broadcast::error::TryRecvError::Lagged(_)) => continue,
+                Err(_) => break,
+            }
+        }
+        let status = responses.get(loader).copied();
+        responses.retain(|id, _| id == loader);
+        Ok(status)
     }
 
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {

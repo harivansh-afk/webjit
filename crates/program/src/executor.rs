@@ -122,9 +122,25 @@ fn repr(s: &str) -> String {
     format!("{quote}{escaped}{quote}")
 }
 
+/// Shared across model re-entry and parallel navigation segments in a single goal run.
+#[derive(Default)]
+struct NavigationPolicy {
+    origin: Option<url::Origin>,
+    seen: std::collections::HashSet<String>,
+}
+type SharedNavigationPolicy = Arc<std::sync::Mutex<NavigationPolicy>>;
+
+fn address(value: &str, base: &str) -> Option<url::Url> {
+    let url = url::Url::parse(value)
+        .or_else(|_| url::Url::parse(base)?.join(value))
+        .ok()?;
+    matches!(url.scheme(), "http" | "https").then_some(url)
+}
+
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
     strict_effects: bool,
     surface: Arc<dyn Surface>,
@@ -147,6 +163,7 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            navigation_policy: None,
             effects: Vec::new(),
             strict_effects: true,
             surface,
@@ -165,6 +182,102 @@ impl Executor {
             capture: None,
         }
     }
+    /// Enable the goal-run URL policy; standalone program execution remains unrestricted.
+    pub fn with_navigation_policy(mut self, goal_url: Option<&str>) -> Self {
+        if std::env::var("BDU_ALLOW_URL_GUESS").as_deref() != Ok("1") {
+            self.navigation_policy = Some(Arc::new(std::sync::Mutex::new(NavigationPolicy {
+                origin: goal_url.and_then(|u| address(u, "")).map(|u| u.origin()),
+                ..Default::default()
+            })));
+        }
+        self
+    }
+
+    fn remember_hrefs(&self, text: &str, base: &str) {
+        let Some(policy) = &self.navigation_policy else {
+            return;
+        };
+        let mut policy = policy.lock().unwrap();
+        for line in text.lines() {
+            if let Some((_, href)) = line.split_once(" -> ") {
+                if let Some(url) = href
+                    .split_whitespace()
+                    .next()
+                    .and_then(|h| address(h, base))
+                {
+                    policy.seen.insert(url.to_string());
+                }
+            }
+        }
+    }
+
+    fn allow_navigation(&self, value: &str, base: &str) -> Result<(), String> {
+        let Some(policy) = &self.navigation_policy else {
+            return Ok(());
+        };
+        let policy = policy.lock().unwrap();
+        if let Some(url) = address(value, base) {
+            if (policy.origin.as_ref() == Some(&url.origin()) && url.path() == "/")
+                || policy.seen.contains(url.as_str())
+            {
+                return Ok(());
+            }
+        }
+        // Stable ranking by shared URL components, then lexical order, bounded for re-entry.
+        let words: std::collections::HashSet<_> = value
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|s| !s.is_empty())
+            .collect();
+        let mut seen: Vec<_> = policy.seen.iter().collect();
+        seen.sort_by_key(|href| {
+            (
+                std::cmp::Reverse(
+                    href.split(|c: char| !c.is_alphanumeric())
+                        .filter(|s| words.contains(s))
+                        .count(),
+                ),
+                *href,
+            )
+        });
+        let seen = seen
+            .into_iter()
+            .take(15)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ");
+        Err(format!("navigate to {value} not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: {seen})"))
+    }
+
+    async fn check_landing(&mut self) -> Result<(), String> {
+        self.observe().await?;
+        let s = self.surface.clone();
+        let status = self.env(s.document_status()).await?;
+        let tree = self.tree.as_ref().unwrap();
+        let main = tree
+            .root
+            .walk()
+            .find(|n| n.role == "main")
+            .unwrap_or(&tree.root);
+        let heading = main
+            .walk()
+            .find(|n| n.role == "heading")
+            .map(|n| n.name.as_str())
+            .unwrap_or("");
+        let error = [tree.title.as_str(), heading].iter().any(|text| {
+            let text = text.to_lowercase();
+            ["not found", "404", "page not found", "no longer available"]
+                .iter()
+                .any(|s| text.contains(s))
+        });
+        if error || status.is_some_and(|s| (400..600).contains(&s)) {
+            return Err(format!(
+                "landed on an error page ({}); go back and use the site's own navigation",
+                tree.title
+            ));
+        }
+        Ok(())
+    }
+
     pub fn with_capture(mut self, capture: Capture) -> Self {
         self.capture = Some(capture);
         self
@@ -176,6 +289,7 @@ impl Executor {
             .filter_map(|l| l.split_whitespace().next()?.strip_prefix('e')?.parse().ok())
             .collect();
         let tree = self.surface.tree().await?;
+        self.remember_hrefs(brief, &tree.url);
         self.brief_refs = tree
             .root
             .walk()
@@ -416,6 +530,7 @@ impl Executor {
         // target cannot leave an otherwise valid prefix partially executed.
         self.observe().await?;
         let tree = self.tree.as_ref().unwrap();
+        let previous_url = tree.url.clone();
         let refs = batch
             .iter()
             .map(|stmt| match stmt {
@@ -548,7 +663,13 @@ impl Executor {
             s.settle().await?;
             Ok(())
         })
-        .await
+        .await?;
+        if batch.iter().any(|stmt| matches!(stmt, Stmt::Click { .. }))
+            && self.env(s.url()).await? != previous_url
+        {
+            self.check_landing().await?;
+        }
+        Ok(())
     }
 
     async fn check(&mut self, stmt: &Stmt) -> Result<(), String> {
@@ -674,15 +795,18 @@ impl Executor {
         let start = Instant::now();
         let wait = self.expect_wait;
         let strict = self.strict_effects;
+        let policy = self.navigation_policy.clone();
         let results = join_all(group.iter().map(|&(a, b)| {
             let sem = &sem;
             let free = &free;
+            let policy = policy.clone();
             async move {
                 let _permit = sem.acquire().await.expect("semaphore remains open");
                 let surface = free.lock().await.pop().unwrap();
                 let mut sub = Executor::new(surface.clone())
                     .with_expect_wait(wait)
                     .with_strict_effects(strict);
+                sub.navigation_policy = policy.clone();
                 let mut program = Program {
                     steps: steps[a..b].to_vec(),
                 };
@@ -744,6 +868,9 @@ impl Executor {
                 }
                 match &program.steps[i] {
                     Stmt::Navigate { url } => {
+                        let s = self.surface.clone();
+                        let base = self.env(s.url()).await?;
+                        self.allow_navigation(url, &base)?;
                         self.line_targets.clear();
                         self.tree = None;
                         let s = self.surface.clone();
@@ -753,6 +880,7 @@ impl Executor {
                             Ok(())
                         })
                         .await?;
+                        self.check_landing().await?;
                     }
                     stmt if stmt.is_action() => {
                         let mut j = i;
@@ -835,6 +963,7 @@ impl Executor {
                                 }
                             }
                         };
+                        self.remember_hrefs(&value, &self.tree.as_ref().unwrap().url);
                         self.line_targets.remove(var);
                         if let Stmt::Read {
                             target: Some(target),
@@ -1047,6 +1176,7 @@ impl Executor {
                     let strict = self.strict_effects;
                     let start = pending_start;
                     let progress = self.progress.clone();
+                    let policy = self.navigation_policy.clone();
                     let task = tokio::spawn(async move {
                         let _permit = sem.acquire().await.expect("stream semaphore open");
                         let began = Instant::now();
@@ -1079,6 +1209,7 @@ impl Executor {
                         })
                         .with_expect_wait(wait)
                         .with_strict_effects(strict);
+                        sub.navigation_policy = policy;
                         let count = steps.len();
                         if let Some(p) = progress {
                             sub.progress = Some(Arc::new(move |i, s| {

@@ -40,6 +40,9 @@ Example:
   read greeting = heading "Welcome"
   return {greeting}
 
+Never type a deep URL you have not seen on the site. Start from the given site and
+follow its links, search boxes or menus; a guessed URL is a deopt.
+
 Rules:
 - Write the WHOLE task in one program when you can. Put an `expect` after each navigation or
   submit so a wrong page fails fast instead of acting blindly.
