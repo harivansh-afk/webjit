@@ -213,63 +213,80 @@ async fn program_observations_trace() -> Result<()> {
                     "read final = heading\nreturn Observed heading: {final}".to_string(),
                 ]
             };
-            let listener = TcpListener::bind("127.0.0.1:0").await?;
-            let base = format!("http://{}", listener.local_addr()?);
-            let server = tokio::spawn(mock(listener, false, programs.clone(), language));
-            let output = Command::new(env!("CARGO_BIN_EXE_bdu"))
-                .args([
-                    "--json",
-                    "--session",
-                    &session,
-                    "run",
-                    "Report the heading.",
-                    "--max-calls",
-                    "2",
-                ])
-                .env("BDU_CDP", &cdp)
-                .env("BDU_NO_REGISTRY", "1")
-                .env("BDU_NO_SCREENSHOT", "1")
-                .env("BDU_PROVIDER", "anthropic")
-                .env("BDU_LANG", language)
-                .env("ANTHROPIC_API_KEY", "mock")
-                .env_remove("ANTHROPIC_AUTH_TOKEN")
-                .env("ANTHROPIC_BASE_URL", &base)
-                .output()
-                .await?;
-            ensure!(
-                output.status.success(),
-                "{}",
-                String::from_utf8_lossy(&output.stderr)
-            );
-            let result: Value = serde_json::from_slice(&output.stdout)?;
-            assert_eq!(result["success"], true, "{result}");
-            let requests = server.await??;
-            let feedback = requests[1]["messages"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter_map(|message| message["content"].as_array())
-                .flatten()
-                .find(|block| block["type"] == "tool_result")
-                .unwrap()["content"]
-                .as_str()
-                .unwrap()
-                .to_string();
-            assert!(feedback.contains("Trace heading"));
-            let trace = result["trace"].as_array().unwrap();
-            assert_eq!(trace.len(), 2);
-            assert_eq!(trace[0]["program"], programs[0]);
-            assert_eq!(
-                trace[0]["tool_result"],
-                feedback.chars().take(4000).collect::<String>()
-            );
-            assert_eq!(trace[0]["returned_to_model"], true);
-            assert_eq!(trace[1]["returned_to_model"], false);
-            assert_eq!(trace[1]["program_index"], 2);
-            assert!(trace[1]["tool_result"]
-                .as_str()
-                .unwrap()
-                .contains("Trace heading"));
+            for max_calls in [1, 2] {
+                let listener = TcpListener::bind("127.0.0.1:0").await?;
+                let base = format!("http://{}", listener.local_addr()?);
+                let server = tokio::spawn(mock(
+                    listener,
+                    false,
+                    programs[..max_calls].to_vec(),
+                    language,
+                ));
+                let output = Command::new(env!("CARGO_BIN_EXE_bdu"))
+                    .args([
+                        "--json",
+                        "--session",
+                        &session,
+                        "run",
+                        "Report the heading.",
+                        "--max-calls",
+                        &max_calls.to_string(),
+                    ])
+                    .env("BDU_CDP", &cdp)
+                    .env("BDU_NO_REGISTRY", "1")
+                    .env("BDU_NO_SCREENSHOT", "1")
+                    .env("BDU_PROVIDER", "anthropic")
+                    .env("BDU_LANG", language)
+                    .env("ANTHROPIC_API_KEY", "mock")
+                    .env_remove("ANTHROPIC_AUTH_TOKEN")
+                    .env("ANTHROPIC_BASE_URL", &base)
+                    .output()
+                    .await?;
+                ensure!(
+                    output.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                let result: Value = serde_json::from_slice(&output.stdout)?;
+                assert_eq!(result["success"], max_calls == 2, "{result}");
+                let requests = server.await??;
+                if max_calls == 1 {
+                    assert_eq!(requests.len(), 1);
+                    assert_eq!(result["trace"].as_array().unwrap().len(), 1);
+                    assert_eq!(result["trace"][0]["returned_to_model"], false);
+                    assert!(result["trace"][0]["tool_result"]
+                        .as_str()
+                        .unwrap()
+                        .contains("Trace heading"));
+                    continue;
+                }
+                let feedback = requests[1]["messages"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(|message| message["content"].as_array())
+                    .flatten()
+                    .find(|block| block["type"] == "tool_result")
+                    .unwrap()["content"]
+                    .as_str()
+                    .unwrap()
+                    .to_string();
+                assert!(feedback.contains("Trace heading"));
+                let trace = result["trace"].as_array().unwrap();
+                assert_eq!(trace.len(), 2);
+                assert_eq!(trace[0]["program"], programs[0]);
+                assert_eq!(
+                    trace[0]["tool_result"],
+                    feedback.chars().take(4000).collect::<String>()
+                );
+                assert_eq!(trace[0]["returned_to_model"], true);
+                assert_eq!(trace[1]["returned_to_model"], false);
+                assert_eq!(trace[1]["program_index"], 2);
+                assert!(trace[1]["tool_result"]
+                    .as_str()
+                    .unwrap()
+                    .contains("Trace heading"));
+            }
         }
         Ok(())
     }

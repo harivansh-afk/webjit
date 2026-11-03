@@ -387,7 +387,8 @@ pub async fn run(
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
             let feedback = "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.";
-            record_trace(&mut r, None, feedback, true);
+            let reentry = (r.model_calls as usize) < max_calls;
+            record_trace(&mut r, None, feedback, reentry);
             messages.extend(tool_result(&reply.content, None, feedback));
             failures.observe(0, "missing run_program");
             if crate::screenshot::always() && !crate::screenshot::disabled() {
@@ -499,7 +500,8 @@ pub async fn run(
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, outcome.reason, next_brief
             );
-        record_trace(&mut r, Some(&src), &feedback, true);
+        let reentry = (r.model_calls as usize) < max_calls;
+        record_trace(&mut r, Some(&src), &feedback, reentry);
         messages.extend(tool_result(&reply.content, Some(&tool_id), &feedback));
         attach_pending(
             &pending,
