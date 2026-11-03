@@ -141,7 +141,7 @@ async def collect_tasks(tasks_path,out,binary,only=None,timeout=300):
             if only and host!=only:continue
             # Port 19226 is exclusively this job's scratch browser.
             for t in (await http.get(env['BDU_CDP']+'/json/list')).json():
-                if t['type']=='page':await http.get(env['BDU_CDP']+'/json/close/'+t['id'])
+                if t['type']=='page' and t['url']!='about:blank':await http.get(env['BDU_CDP']+'/json/close/'+t['id'])
             old=out/f'{host}.jsonl';backup=out/f'{host}.generic.jsonl'
             if old.exists() and not backup.exists():
                 shutil.copy2(old,backup)
