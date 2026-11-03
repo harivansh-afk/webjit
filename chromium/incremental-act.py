@@ -60,11 +60,15 @@ def accept(status):
         probe.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
         probe.bind(('127.0.0.1',19231))
     binary=TREE/'src/out/Release/chrome'
+    # The nixpkgs-patched raw ELF requires the variable normally set by its wrapper.
+    # User namespaces remain enabled; do not disable Chromium's sandbox.
+    environment = os.environ.copy()
+    environment.setdefault('CHROME_DEVEL_SANDBOX', '/nix/store/ixq7i1nsixqbjv4j94nyn3mcpa6vrc7f-chromium-149.0.7827.114-sandbox/bin/__chromium-suid-sandbox')
     with tempfile.TemporaryDirectory(prefix='chromium-fused-agent-') as profile:
         with open('/tmp/chromium-agent-act-incremental-browser.log','ab',buffering=0) as log:
             browser=subprocess.Popen([str(binary),'--headless','--ozone-platform=headless','--password-store=basic','--enable-logging=stderr',
                 '--remote-debugging-address=127.0.0.1','--remote-debugging-port=19231',
-                '--user-data-dir='+profile,'--enable-agent-protocol','about:blank'],stdout=log,stderr=log,start_new_session=True)
+                '--user-data-dir='+profile,'--enable-agent-protocol','about:blank'],stdout=log,stderr=log,start_new_session=True,env=environment)
             try:
                 for _ in range(200):
                     if browser.poll() is not None:raise RuntimeError(f'incremental binary exited before CDP startup: {browser.returncode}')
