@@ -69,9 +69,19 @@ impl Client {
         }
         let a = &answers[0];
         let function = a["choice"].as_str().context("missing routing choice")?;
-        let p = a["probability"]
+        let probabilities = a["probabilities"]
+            .as_array()
+            .context("missing routing probabilities")?;
+        let matches: Vec<_> = probabilities
+            .iter()
+            .filter(|v| v["value"] == function)
+            .collect();
+        if matches.len() != 1 {
+            bail!("missing or duplicate routing probability");
+        }
+        let p = matches[0]["probability"]
             .as_f64()
-            .context("missing routing probability")?;
+            .context("invalid routing probability")?;
         if !(0.0..=1.0).contains(&p) || !p.is_finite() {
             bail!("invalid routing probability");
         }

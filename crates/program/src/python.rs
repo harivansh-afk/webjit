@@ -359,6 +359,7 @@ impl Executor {
                 r#"(async()=>{{const a={a}; const r=await fetch(a.url,{{method:a.method,body:a.body,credentials:'include',mode:'cors',redirect:'error'}}); if(!r.ok) throw Error('SDK HTTP '+r.status); const t=await r.text(); try{{return JSON.parse(t)}}catch{{return t}}}})()"#
             );
             let value = self.env(surface.js(&expr)).await?;
+            self.sdk_responses.insert(id, (url, value.clone()));
             self.sdk_calls += 1;
             return Ok(json_object(&value));
         }
@@ -372,14 +373,31 @@ impl Executor {
                 serde_json::json!(url)
             );
             let surface = self.surface.clone();
-            return Ok(json_object(&self.env(surface.js(&expr)).await?));
+            let id = self
+                .sdk_responses
+                .iter()
+                .find(|(_, (u, v))| u == &url && v.as_str() == Some(&html))
+                .map(|(id, _)| id.clone())
+                .ok_or("HTML lift must use the fetched SDK response")?;
+            let value = self.env(surface.js(&expr)).await?;
+            self.sdk_responses.insert(id, (url, value.clone()));
+            return Ok(json_object(&value));
         }
         if name == "_sdk_result" {
-            self.sdk.as_ref().ok_or("no SDK loaded")?.endpoint(&s(0)?)?;
-            let value = arg(args, 1, "rows")
+            let id = s(0)?;
+            let endpoint = self.sdk.as_ref().ok_or("no SDK loaded")?.endpoint(&id)?;
+            let (_, response) = self
+                .sdk_responses
+                .remove(&id)
+                .ok_or("SDK result requires a live fetch in this run")?;
+            let value = crate::sdk::rows(endpoint, &response)?;
+            let claimed = arg(args, 1, "rows")
                 .map(|v| object_json(v, 0))
                 .transpose()?
                 .ok_or("missing SDK rows")?;
+            if value != claimed {
+                return Err("SDK result differs from fetched response".into());
+            }
             let key = format!(
                 "sdk{}",
                 vars.keys().filter(|k| k.starts_with("sdk")).count() + 1
@@ -596,6 +614,7 @@ impl Executor {
         mut lines: tokio::sync::mpsc::Receiver<String>,
     ) -> Outcome {
         self.begin_evidence_run();
+        self.sdk_responses.clear();
         let deadline = Instant::now() + LIMIT;
         let limits = ResourceLimits {
             max_memory: Some(64 * 1024 * 1024),

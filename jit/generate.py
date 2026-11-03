@@ -134,6 +134,7 @@ def generate_monty(endpoints):
     support = Path(__file__).with_name('sdk_support.py').read_text()
     support = support[support.index('def _validate'):support.index('def _copy')]
     support = support.replace('Deopt', 'ValueError')
+    support = support.replace("path + ':", "'SDK schema mismatch at ' + path + ':")
     support = support.replace("response = fetch(url, endpoint['method'], body)",
         "response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)")
     support = support.replace('result.append(row_type(**values))', 'result.append(values)')
