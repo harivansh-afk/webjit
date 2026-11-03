@@ -55,7 +55,7 @@ including redirects. This permits observed API/CDN/provider origins; it is not a
 CORS bypass or proof that an offline replay will work live. The runtime must use
 the page context and its own observed request headers/credentials. Body is a JSON string or the recorded POST string. Standard
 Python replay is supplied by `fake_runtime.py`; adapting the restricted Rust program
-interpreter to dataclasses is an integration task, not implemented by this compiler.
+interpreter is handled by the Monty target and the bdu Python runtime.
 
 The SDK validates every response against its inferred schema and raises `Deopt`
 on mismatches or GraphQL error payloads. It URL-encodes parameter values, rejects dot-path traversal, rejects
@@ -149,8 +149,8 @@ purpose, raw parameter mapping/examples, output fields/samples (300 characters
 per sample), and known triggering action. `sdk_brief.md` exposes only this public
 interface, without embedded schemas or implementation helpers.
 
-`jit compile RECORDINGS --target monty` emits `sdk_monty.py`: dictionary rows,
-plain functions, no imports or class definitions. `jit evaluate` emits it alongside
+`jit compile RECORDINGS --target monty` emits `sdk.monty.py`: dictionary rows,
+methods on `site`, JSON-decoded metadata, and host-recorded SDK evidence. `jit evaluate` emits it alongside
 `sdk.py` and compares replay results. This checks Python execution of the restricted
 source shape; execution by Rust's Monty interpreter is not established here.
 The host still supplies `fetch` and `lift_html` for HTML.

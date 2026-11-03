@@ -116,9 +116,9 @@ def run(root):
             e['actions']=[r['action'] for r in records if r['request']['url'] in urls and r.get('action')][:3]
         source=generate(eps);(dest/'sdk.py').write_text(source)
         import copy
-        (dest/'sdk_monty.py').write_text(generate(copy.deepcopy(eps),'monty'))
+        (dest/'sdk.monty.py').write_text(generate(copy.deepcopy(eps),'monty'))
         runtime=FakeRuntime(records);ns=runtime.load(source)
-        monty=FakeRuntime(records).load((dest/'sdk_monty.py').read_text())
+        monty=FakeRuntime(records).load((dest/'sdk.monty.py').read_text())
         goal=task['goal'];choices=noun_choices(goal)
         term_answer=decide(dict(model='gpt-6-luna',input=goal,questions=[question('term','Choose the noun or noun phrase from this goal best suited as the site search query.',choices)]),dest/'answerability-decisions')[0]
         term=term_answer.get('choice')
@@ -126,7 +126,7 @@ def run(root):
         for i,c in enumerate(results):
             try:
                 rows=[dataclasses.asdict(x) for x in ns[c['function']](*c['args'])]
-                if monty[c['function']](*c['args'])!=rows:raise ValueError('Monty dictionary output differs')
+                if getattr(monty['site'],c['function'])(*c['args'])!=rows:raise ValueError('Monty dictionary output differs')
                 c['rows']=rows;c['replayed']=True
                 evidence=json.dumps(rows,ensure_ascii=False)
                 c['evidence_truncated']=len(evidence)>900000
@@ -148,7 +148,7 @@ def run(root):
         (dest/'endpoints.json').write_text(json.dumps(eps,indent=2))
         (dest/'answerability.json').write_text(json.dumps(dict(goal=goal,term=term,term_answer=term_answer,answerable=answer,candidates=results),indent=2))
         target=Path.home()/'.local/share/bdu/atlas'/host;target.mkdir(parents=True,exist_ok=True)
-        for name in ('sdk.py','sdk_monty.py','endpoints.json','labels.json','answerability.json','sdk_brief.md'):shutil.copy2(dest/name,target/name)
+        for name in ('sdk.py','sdk.monty.py','endpoints.json','labels.json','answerability.json','sdk_brief.md'):shutil.copy2(dest/name,target/name)
         row=dict(host=host,requests=len(records),endpoints=len(eps),functions=sum(e.get('generated',False) for e in eps),old_hand=old.get(host),answerable=answer,candidates=len(results),replayed=sum(c.get('replayed',False) for c in results))
         summary.append(row);print(host,answer['function'],round(answer['p'],4),flush=True)
         (base/'answerability-summary.json').write_text(json.dumps(summary,indent=2))

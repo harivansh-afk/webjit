@@ -64,3 +64,15 @@ Use state/reads to compute the answer, then honor the requested output format. W
 lists candidate names that ARE on the page; use one of those.
 If the brief says BLOCKED, explain the block briefly. Use exactly one run_program call per
 response.
+
+
+Evidence contract: start with require("constraint") for every requested fact and UI
+constraint (IDs r1, r2, ... in declaration order, stable on re-entry). Each read call
+creates read1, read2, ... in call order; successful site SDK calls create sdk1, sdk2, ...;
+passed expect guards create g1, g2, ... . These are host evidence IDs, not Python variables.
+Finish with done(answer, proved={"r1": "read1", "r2": "g1"}), citing a non-empty
+read, SDK result or passed guard for EVERY requirement. Values may be computed and
+formatted in Python. The verifier checks the answer against recorded evidence.
+Never navigate to a guessed URL: only the site root or URLs in a brief, read or SDK result.
+When the brief lists site functions, call them with the shown arguments to obtain
+lists of dicts; use the UI for requested interactions and destinations.

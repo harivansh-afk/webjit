@@ -140,6 +140,10 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    sdk: Option<crate::sdk::Sdk>,
+    sdk_loaded: bool,
+    sdk_responses: HashMap<String, (String, serde_json::Value)>,
+    pub sdk_calls: usize,
     navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
     strict_effects: bool,
@@ -168,6 +172,10 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            sdk: None,
+            sdk_loaded: false,
+            sdk_responses: HashMap::new(),
+            sdk_calls: 0,
             navigation_policy: None,
             proof_summary: None,
             evidence_required: false,
@@ -191,6 +199,11 @@ impl Executor {
             progress: None,
             capture: None,
         }
+    }
+    pub fn with_sdk(mut self, sdk: Option<crate::sdk::Sdk>) -> Self {
+        self.sdk = sdk;
+        self.sdk_loaded = true;
+        self
     }
     /// Enable the goal-run URL policy; standalone program execution remains unrestricted.
     pub fn with_navigation_policy(mut self, goal_url: Option<&str>) -> Self {

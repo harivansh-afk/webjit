@@ -1,0 +1,86 @@
+{
+  "binary_sha256": "d63fa5fb47210368f023100ecec8499a0b3fe778e42c776e346e89d4d3bcbeb2",
+  "python": {
+    "answer": "ready",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "call_usage": [],
+    "deopts": [],
+    "effects": [],
+    "env_ms": 22,
+    "input_tokens": 0,
+    "languages": [
+      "py"
+    ],
+    "model_calls": 0,
+    "model_ms": 0,
+    "models": [],
+    "output_tokens": 0,
+    "overlap_ms": 0,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 0.0,
+      "close": 0.0,
+      "connect": 0.0,
+      "first_navigate": 0.0,
+      "first_settle": 0.0
+    },
+    "programs": [
+      "navigate(\"data:text/html,%3Cmain%3Eready%3C/main%3E\")\ndone(read(\"main\"))\n"
+    ],
+    "registry_path": null,
+    "replayed": false,
+    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737637737108745-2939512/requests.jsonl",
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "sdk_invoked": 0,
+    "success": true,
+    "trace": [],
+    "unattributed_ms": 0.0,
+    "wall_s": 0.025194355
+  },
+  "dsl": {
+    "answer": "ready",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "call_usage": [],
+    "deopts": [],
+    "effects": [],
+    "env_ms": 1,
+    "input_tokens": 0,
+    "languages": [
+      "dsl"
+    ],
+    "model_calls": 0,
+    "model_ms": 0,
+    "models": [],
+    "output_tokens": 0,
+    "overlap_ms": 0,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 0.0,
+      "close": 0.0,
+      "connect": 0.0,
+      "first_navigate": 0.0,
+      "first_settle": 0.0
+    },
+    "programs": [
+      "read text = main\nreturn {text}\n"
+    ],
+    "registry_path": null,
+    "replayed": false,
+    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737637754701540-2939534/requests.jsonl",
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "sdk_invoked": 0,
+    "success": true,
+    "trace": [],
+    "unattributed_ms": 0.0,
+    "wall_s": 0.001869978
+  },
+  "session_closed": true
+}

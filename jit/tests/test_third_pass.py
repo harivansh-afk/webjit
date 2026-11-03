@@ -42,4 +42,5 @@ class ThirdPass(unittest.TestCase):
         fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='detail_recipe')
         self.assertIn('Bread',ast.get_docstring(fn));self.assertIn('title',ast.get_docstring(fn))
         monty=ast.parse(generate(copy.deepcopy(es),'monty'))
-        self.assertFalse(any(isinstance(n,ast.ClassDef) for n in ast.walk(monty)))
+        self.assertEqual([n.name for n in ast.walk(monty) if isinstance(n,ast.ClassDef)], ['Site'])
+        self.assertFalse(any(isinstance(n,(ast.Yield,ast.YieldFrom)) for n in ast.walk(monty)))

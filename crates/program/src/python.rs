@@ -14,6 +14,10 @@ use ruff_python_parser::parse_module;
 use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
+    "require",
+    "_sdk_fetch",
+    "_sdk_result",
+    "lift_html",
     "requests",
     "fetch",
     "js",
@@ -141,7 +145,9 @@ fn exception(message: String) -> MontyException {
         "TypeError" => ExcType::TypeError,
         "LookupError" => ExcType::LookupError,
         "AssertionError" => ExcType::AssertionError,
-        _ => ExcType::RuntimeError,
+        "RuntimeError" | "NameError" | "ValueError" | "ImportError" | "TimeoutError"
+        | "MemoryError" => ExcType::RuntimeError,
+        _ => return MontyException::new(ExcType::RuntimeError, Some(message)),
     };
     MontyException::new(ty, Some(text.into()))
 }
@@ -219,6 +225,27 @@ fn node_dict(n: &bdu_core::Node) -> Obj {
 }
 
 impl Executor {
+    fn remember_json_urls(&self, value: &serde_json::Value, base: &str) {
+        match value {
+            serde_json::Value::String(s)
+                if s.starts_with("http://") || s.starts_with("https://") || s.starts_with('/') =>
+            {
+                self.remember_hrefs(&format!("link -> {s}"), base)
+            }
+            serde_json::Value::Array(a) => {
+                for v in a {
+                    self.remember_json_urls(v, base);
+                }
+            }
+            serde_json::Value::Object(o) => {
+                for v in o.values() {
+                    self.remember_json_urls(v, base);
+                }
+            }
+            _ => (),
+        }
+    }
+
     async fn python_host(
         &mut self,
         name: &str,
@@ -226,6 +253,10 @@ impl Executor {
         vars: &mut HashMap<String, String>,
     ) -> Result<Obj, String> {
         let names: &[&str] = match name {
+            "require" => &["label"],
+            "_sdk_fetch" => &["id", "url", "method", "body"],
+            "_sdk_result" => &["id", "rows"],
+            "lift_html" => &["html", "url"],
             "requests" => &["filter"],
             "fetch" => &["url", "method", "body", "headers", "allow_write"],
             "js" => &["expr"],
@@ -239,7 +270,7 @@ impl Executor {
             "expect_text" => &["s", "present"],
             "expect" => &["target", "present"],
             "read_re" => &["pattern"],
-            "done" => &["answer"],
+            "done" => &["answer", "proved"],
             "brief" | "screenshot" => &[],
             _ => return Err(format!("NameError: unknown host function {name}")),
         };
@@ -259,6 +290,127 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if name == "require" {
+            let label = s(0)?;
+            if !self.requirements.contains(&label) {
+                self.requirements.push(label);
+            }
+            return Ok(Obj::string(format!(
+                "r{}",
+                self.requirements
+                    .iter()
+                    .position(|v| v == &s(0).unwrap())
+                    .unwrap()
+                    + 1
+            )));
+        }
+        if name == "done" {
+            let answer = s(0)?;
+            if self.evidence_mode() {
+                let proofs = arg(args, 1, "proved")
+                    .map(|v| object_json(v, 0))
+                    .transpose()?
+                    .unwrap_or_default();
+                let proofs = proofs
+                    .as_object()
+                    .ok_or("proved must be a dict of requirement IDs to readN/sdkN/gN IDs")?;
+                let mut summary = std::collections::BTreeMap::new();
+                for (i, label) in self.requirements.iter().enumerate() {
+                    let id = format!("r{}", i + 1);
+                    let citation = proofs.get(&id).and_then(|v| v.as_str()).unwrap_or("");
+                    let read = self.evidence_reads.contains(citation)
+                        && vars.get(citation).is_some_and(|v| {
+                            !v.trim().is_empty() && v != "[]" && v != "null" && v != "{}"
+                        });
+                    let guard = citation
+                        .strip_prefix('g')
+                        .and_then(|n| n.parse::<usize>().ok())
+                        .is_some_and(|n| n > 0 && n <= self.guards.len());
+                    if !read && !guard {
+                        return Err(format!("Unproven requirements: {id}: {label}; cite a non-empty readN, sdkN or passed gN guard from this run"));
+                    }
+                    summary.insert(label.clone(), if read { "read" } else { "guard" }.into());
+                }
+                if self.requirements.is_empty() {
+                    return Err("No requirements declared. Start with require(label) for every goal constraint.".into());
+                }
+                if proofs.len() != self.requirements.len() {
+                    return Err("proved cites an unknown requirement".into());
+                }
+                self.proof_summary = Some(summary);
+            }
+            return Ok(Obj::string(answer));
+        }
+        if name == "_sdk_fetch" {
+            let id = s(0)?;
+            let url = s(1)?;
+            let method = s(2)?;
+            self.sdk
+                .as_ref()
+                .ok_or("no SDK loaded")?
+                .authorize(&id, &url, &method)?;
+            let body = arg(args, 3, "body")
+                .map(|v| object_json(v, 0))
+                .transpose()?
+                .unwrap_or_default();
+            self.sdk.as_ref().unwrap().authorize_body(&id, &body)?;
+            self.sdk_calls += 1;
+            let surface = self.surface.clone();
+            // The generated endpoint is read-safe and its origin was observed at compile time.
+            // Browser CORS still applies. Ordinary fetch retains its same-origin contract.
+            let a = serde_json::json!({"url":url,"method":method,"body":body});
+            let expr = format!(
+                r#"(async()=>{{const a={a}; const r=await fetch(a.url,{{method:a.method,body:a.body,headers:a.body===null?undefined:{{'Content-Type':'application/json'}},credentials:'include',mode:'cors',redirect:'error'}}); if(!r.ok) throw Error('SDK HTTP '+r.status); const t=await r.text(); try{{return JSON.parse(t)}}catch{{return t}}}})()"#
+            );
+            let value = self.env(surface.js(&expr)).await?;
+            self.sdk_responses.insert(id, (url, value.clone()));
+            return Ok(json_object(&value));
+        }
+        if name == "lift_html" {
+            let html = s(0)?;
+            let url = s(1)?;
+            let expr = format!(
+                "({})({}, {})",
+                include_str!("lift_html.js"),
+                serde_json::json!(html),
+                serde_json::json!(url)
+            );
+            let surface = self.surface.clone();
+            let id = self
+                .sdk_responses
+                .iter()
+                .find(|(_, (u, v))| u == &url && v.as_str() == Some(&html))
+                .map(|(id, _)| id.clone())
+                .ok_or("HTML lift must use the fetched SDK response")?;
+            let value = self.env(surface.js(&expr)).await?;
+            self.sdk_responses.insert(id, (url, value.clone()));
+            return Ok(json_object(&value));
+        }
+        if name == "_sdk_result" {
+            let id = s(0)?;
+            let endpoint = self.sdk.as_ref().ok_or("no SDK loaded")?.endpoint(&id)?;
+            let (_, response) = self
+                .sdk_responses
+                .remove(&id)
+                .ok_or("SDK result requires a live fetch in this run")?;
+            let value = crate::sdk::rows(endpoint, &response)?;
+            let claimed = arg(args, 1, "rows")
+                .map(|v| object_json(v, 0))
+                .transpose()?
+                .ok_or("missing SDK rows")?;
+            if value != claimed {
+                return Err("SDK result differs from fetched response".into());
+            }
+            let key = format!(
+                "sdk{}",
+                vars.keys().filter(|k| k.starts_with("sdk")).count() + 1
+            );
+            self.evidence_reads.insert(key.clone());
+            vars.insert(key, value.to_string());
+            let base = self.env(self.surface.clone().url()).await?;
+            self.remember_json_urls(&value, &base);
+            return Ok(json_object(&value));
+        }
         if matches!(name, "requests" | "fetch" | "js") {
             let surface = self.surface.clone();
             let value = match name {
@@ -306,8 +458,13 @@ impl Executor {
                     .await?
                 }
             };
-            let key = format!("read{}", vars.len() + 1);
-            self.evidence_reads.insert(key.clone());
+            let key = format!(
+                "read{}",
+                vars.keys().filter(|k| k.starts_with("read")).count() + 1
+            );
+            if name != "js" {
+                self.evidence_reads.insert(key.clone());
+            }
             vars.insert(key, value.to_string());
             return Ok(json_object(&value));
         }
@@ -402,7 +559,12 @@ impl Executor {
             return Ok(Obj::none());
         }
         let value = o.vars.get("value").cloned().unwrap_or_default();
-        vars.insert(format!("read{}", vars.len() + 1), value.clone());
+        let key = format!(
+            "read{}",
+            vars.keys().filter(|k| k.starts_with("read")).count() + 1
+        );
+        self.evidence_reads.insert(key.clone());
+        vars.insert(key, value.clone());
         if name == "read_all" {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
@@ -434,6 +596,11 @@ impl Executor {
                     }
                 })
                 .map_err(surface_error)?;
+            for n in node.walk() {
+                if let Some(href) = &n.href {
+                    self.remember_hrefs(&format!("link -> {href}"), &tree.url);
+                }
+            }
             return Ok(Obj::list(
                 node.walk()
                     .filter(|n| {
@@ -454,6 +621,8 @@ impl Executor {
         &mut self,
         mut lines: tokio::sync::mpsc::Receiver<String>,
     ) -> Outcome {
+        self.begin_evidence_run();
+        self.sdk_responses.clear();
         let deadline = Instant::now() + LIMIT;
         let limits = ResourceLimits {
             max_memory: Some(64 * 1024 * 1024),
@@ -471,6 +640,26 @@ impl Executor {
         let mut step = 1;
         let mut bytes = 0;
         let result: Result<String, String> = async {
+            if !self.sdk_loaded {
+                let url = self.env(self.surface.clone().url()).await?;
+                self.sdk = crate::sdk::Sdk::from_user_dir(&url)?;
+                self.sdk_loaded = true;
+            }
+            if let Some(sdk) = &self.sdk {
+                let inputs: Vec<(String, Obj)> = FUNCTIONS
+                    .iter()
+                    .map(|n| (n.to_string(), Obj::function(n.to_string(), None)))
+                    .collect();
+                let state = repl
+                    .take()
+                    .unwrap()
+                    .feed_start(&sdk.source, inputs, PrintWriter::Disabled)
+                    .map_err(|e| format!("SDK prelude: {}", e.error))?;
+                match state {
+                    ReplProgress::Complete { repl: next, .. } => repl = Some(next),
+                    _ => return Err("SDK prelude must only define functions".into()),
+                }
+            }
             loop {
                 let line = tokio::time::timeout_at(deadline.into(), lines.recv())
                     .await
