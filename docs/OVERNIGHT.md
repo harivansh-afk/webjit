@@ -1,0 +1,119 @@
+# Overnight plan: past SOTA on Online-Mind2Web Easy
+
+Written 2026-11-03 04:00. Workers run until the gates below hold or the morning.
+
+## Where we stand (measured today, main, user's Chrome on 19222)
+
+| arm | tasks | judge pass | median wall | median env | calls |
+|---|---|---|---|---|---|
+| bdu main, Sonnet 5.5 | OMW easy 10 | 6/10 | 23.7 s | 10.5 s | 49 |
+| Browser Use Cloud ultrafast (vendor) | OMW | ~ | 22 s | | |
+| bdu main, Sonnet 5.5 | 30-task smoke | 30/30 | 5.4 s | | 42 |
+
+Wall on a real-site task is roughly one third model, one third browser waiting
+(settle caps, focus-throttled stability), one third first navigate + settle.
+Five model calls per easy task where the design wants one: the calls are deopts,
+not reasoning.
+
+## Headline benchmark (from the user's note)
+
+Online-Mind2Web **Easy split, all tasks** (official `level` field from the
+Stagehand mirror), Sonnet 5.5 agent, Opus 5.5 WebJudge-style judge, 12 model
+calls cap, three repeats, user's Chrome only. Report judge pass, median wall,
+calls and tokens per task. Tasks where the site shows a captcha or a bot wall
+are tagged `ineligible` and reported separately, never counted as passes.
+
+## Gates (all on the Easy split, user's Chrome)
+
+| gate | target | why |
+|---|---|---|
+| G1 judge pass | >= 80% of eligible | above the public 79.6 on BU Bench v2.1 and the Easy-split papers |
+| G2 median wall | <= 12 s | Browser Use Cloud ultrafast reports 22 s |
+| G3 model calls | median <= 2 | one program, at most one deopt |
+| G4 tokens | median <= 30k per task | agent-browser used 433k/30 tasks; Browser Use 1.37M |
+
+## Work, in order of expected gain
+
+1. **One-shot rate (G3, drives G1 and G2).** Profile today's easy run with
+   `bench/profile.py`, fix the two largest deopt causes in core/program/prompt,
+   re-run the 10 easy tasks. Owner: `oneshot-easy`.
+2. **Speed branch safe half (G2).** Hit-test coordinate fix, bounded load
+   barrier, scoped settle behind a flag. Merge PR #12 when the same-day easy
+   slice is not worse than main. Confirm prompt caching reads through the
+   gateway (`cache_read_input_tokens`). Owner: speed thread.
+3. **Python default (G3, G4).** Real-Chrome run of `whole-py` vs `whole` on the
+   30-task set and the 18 hard tasks. Flip the default and open the trim PR
+   (DSL parser, line streaming, glob, three prompt files, formatting re-entry)
+   if Python is not worse at fewer calls. Owner: `python-default`.
+4. **Easy-split infrastructure and baseline (all gates).** Loader for the full
+   split, Chrome lock, ineligible tag, repeats, report with the SOTA rows,
+   baseline of main. Owner: `bench-easy83`.
+5. **Chromium build 3 and the native path (G2).** Callback ownership fix,
+   `BDU_ENGINE=agent` using `Agent.invoke` + `Agent.waitStable` instead of the
+   injected settle, measured per-action env on the patched binary. Then patch
+   0002: a fused `Agent.act` that acts, waits for stability and returns the
+   annotated-content delta in one reply. Owner: chromium thread.
+6. **Final run.** Easy split x3 on the best merged main, plus Browser Use OSS
+   x1 on the same Chrome and judge for the comparison row. Owner: `bench-easy83`.
+
+## Chrome lock
+
+Every process that touches `http://127.0.0.1:19222` runs under
+`flock /tmp/bdu-chrome-19222.lock`, including harness runs and one-off
+`bdu` commands. Idle `bdu mcp` servers are exempt. Headless Chrome is fine for
+mechanism tests but is blocked by Cloudflare and Akamai on real sites, so it
+never produces accuracy numbers.
+
+## Chromium changes that matter, ranked
+
+1. Native stability (`Agent.waitStable`, PageStabilityMonitor) replaces the
+   injected MutationObserver + 200 ms quiet + 5 s cap. Chrome knows about
+   pending navigations, requests, layout and animations; we guess. Expected:
+   env per action from 2.5-5 s to a few hundred ms.
+2. Trusted actions on hidden tabs (`Agent.invoke`, verified today: `isTrusted`
+   true with `document.hidden` true). Removes the foreground requirement and
+   frame throttling, and allows N tasks on N tabs in one browser.
+3. Fused act (patch 0002): one message does act + wait + annotated-content
+   delta. One round trip per step instead of three to five.
+4. Agent tabs exempt from background timer and raster throttling; animations
+   forced to end state during settle so transitions never hold the quiet timer.
+5. Prerender of the goal URL via speculation rules the moment the program names
+   it, so the first navigate overlaps the model call.
+6. Incremental annotated content: only the changed subtree after an action.
+
+Not planned: fingerprint changes to evade bot walls. Accuracy numbers come from
+the user's real profile. To measure the patched binary on real sites, the user's
+Chrome itself has to run it; the chromium thread stages a one-command switch and
+the user decides in the morning.
+
+## Protocol and transport
+
+CDP JSON over a local WebSocket costs well under a millisecond per message; the
+cost is serial round trips and waiting, not framing. Items 3 and 1 above remove
+the round trips. After that: launch Chromium from Rust over
+`--remote-debugging-pipe` (no WebSocket, no port discovery, process owned by
+bdu), keep one persistent connection per browser, decode annotated content
+zero-copy with prost. These are worth doing once the larger waits are gone;
+they are not what stands between 24 s and 12 s today.
+
+## Known now vs likely found overnight
+
+Known and actionable now: hit-test coordinate bug; load barrier hitting the
+cap; five calls per easy task; brief budget stays at 1.5k; Python better on the
+failed eight; Agent domain works; one callback bug blocks persistent sessions.
+
+Likely to surface overnight: whether PageStabilityMonitor sees SPA XHR after a
+click the way the injected settle does; how many Easy tasks are ineligible on
+real sites regardless of agent; whether one-shot programs hold at 83-task
+scale; judge agreement across repeats; the model-latency floor on the gateway
+and whether caching is honoured; profile-switch friction for the patched
+binary.
+
+## The shape of the end state
+
+Browser as a library owned by Rust: Chromium launched over a pipe, the page a
+typed value (annotated content), actions trusted and renderer-side with native
+stability, one Python program per task, registry replay with no model, hundreds
+of hidden tabs in parallel. Floor per task is the site's own load time plus one
+model call, about 5-8 s on real sites. Browser Use Cloud's 22 s is far above
+that floor; the gates above are a waypoint, not the end.
