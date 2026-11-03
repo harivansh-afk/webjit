@@ -62,12 +62,12 @@ def accept(status):
     binary=TREE/'src/out/Release/chrome'
     with tempfile.TemporaryDirectory(prefix='chromium-fused-agent-') as profile:
         with open('/tmp/chromium-agent-act-incremental-browser.log','ab',buffering=0) as log:
-            browser=subprocess.Popen([str(binary),'--headless','--ozone-platform=headless','--password-store=basic',
+            browser=subprocess.Popen([str(binary),'--headless','--ozone-platform=headless','--password-store=basic','--enable-logging=stderr',
                 '--remote-debugging-address=127.0.0.1','--remote-debugging-port=19231',
                 '--user-data-dir='+profile,'--enable-agent-protocol','about:blank'],stdout=log,stderr=log,start_new_session=True)
             try:
                 for _ in range(200):
-                    if browser.poll() is not None:raise RuntimeError('incremental binary exited before CDP startup')
+                    if browser.poll() is not None:raise RuntimeError(f'incremental binary exited before CDP startup: {browser.returncode}')
                     try:
                         with urllib.request.urlopen('http://127.0.0.1:19231/json/version',timeout=1) as response:
                             status['version']=json.load(response)
@@ -78,7 +78,8 @@ def accept(status):
                     '/tmp/chromium-agent-act-incremental-native.log',REPO,180)
                 run(['uv','run','chromium/verify-act.py'], '/tmp/chromium-agent-act-incremental-acceptance.log',REPO,240)
             finally:
-                os.killpg(browser.pid,signal.SIGTERM)
+                try:os.killpg(browser.pid,signal.SIGTERM)
+                except ProcessLookupError:pass
                 try:browser.wait(timeout=10)
                 except subprocess.TimeoutExpired:os.killpg(browser.pid,signal.SIGKILL);browser.wait()
                 status['owned_browser_stopped']=True
