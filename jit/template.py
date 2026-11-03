@@ -62,12 +62,30 @@ def templates(records):
         graph = gql(req)
         # Keep the static parent path; infer varying sibling segments within a route.
         shape = tuple('{}' if DYNAMIC.fullmatch(s) else s for s in segments)
-        parent = shape[:-1]
-        key = (u.scheme, u.netloc, req['method'], parent, len(shape), tuple(sorted(parse_qs(u.query, keep_blank_values=True))),
+        key = (u.scheme, u.netloc, req['method'], len(shape), tuple(sorted(parse_qs(u.query, keep_blank_values=True))),
                graph.get('operationName') if graph else None, bool(graph), record['response'].get('mime', ''))
         buckets[key].append(record)
+    # Split broad shape buckets into routes differing at at most one literal
+    # position; numeric/UUID/hex slots were already normalized independently.
+    groups = []
+    for candidates in buckets.values():
+        routes = []
+        for record in candidates:
+            parts = urlsplit(record['request']['url']).path.split('/')
+            shape = ['{}' if DYNAMIC.fullmatch(s) else s for s in parts]
+            for route in routes:
+                positions = [set(col) | {part} for col,part in zip(route[0],shape)]
+                varying = sum(len(col - {'{}'}) > 1 for col in positions)
+                anchored = any(len(col)==1 and next(iter(col)) not in ('','{}') for col in positions)
+                if varying <= 1 and (anchored or all(len(col)==1 for col in positions)):
+                    route[0] = positions
+                    route[1].append(record)
+                    break
+            else:
+                routes.append([[{s} for s in shape],[record]])
+        groups.extend(route[1] for route in routes)
     output = []
-    for bucket in buckets.values():
+    for bucket in groups:
         first = bucket[0]
         req = first['request']
         u = urlsplit(req['url'])
@@ -78,7 +96,7 @@ def templates(records):
             if part and (DYNAMIC.fullmatch(part) or len(set(vals)) > 1):
                 name = f'path_{i}'
                 segments.append('{'+name+'}')
-                params.append(dict(name=name, location='path', type=value_type(part), example=part, required=True, semantics='other'))
+                params.append(dict(name=name, location='path', type=value_type(part) if len({value_type(v) for v in vals})==1 else 'str', example=part, required=True, semantics='other'))
             else: segments.append(part)
         query = parse_qs(u.query, keep_blank_values=True)
         for k, vals in sorted(query.items()):

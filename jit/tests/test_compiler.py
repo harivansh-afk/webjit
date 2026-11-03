@@ -39,6 +39,10 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(len(es),1)
             self.assertIn('{path_3}',es[0]['template'])
         self.assertEqual(len(templates([record('/api?q=x'),record('/api?sort=x')])),2)
+    def test_varying_middle_segment(self):
+        es=templates([record('/api/books/blue/details'),record('/api/books/red/details')])
+        self.assertEqual(len(es),1)
+        self.assertEqual(es[0]['template'],'/api/books/{path_3}/details')
     def test_graphql_operations(self):
         rows=[record('/graphql',method='POST',body=json.dumps({'operationName':op,'query':'query '+op+'($q:String){items(q:$q){id}}','variables':{'q':'book'}})) for op in ['Search','Detail']]
         self.assertEqual(len(templates(rows)),2)
