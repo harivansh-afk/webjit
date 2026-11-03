@@ -522,8 +522,9 @@ CHROME_LOCK = Path("/tmp/bdu-chrome-19222.lock")
 def challenge_text(text):
     """Remove explicit negative findings before looking for challenge evidence."""
     return re.sub(
-        r"(?:no evidence (?:of|that)|(?:did|does|do) not (?:encounter|show|reach|display)|no|without(?: any)?|not a)"
-        r"[^.!?;,]{0,45}?(?:captcha|bot wall|bot challenge|security challenge|challenge page)",
+        r"\b(?:no|without(?: (?:a|any))?|not a) (?:captcha|bot wall|bot challenge|security challenge|challenge page)"
+        r"|(?:no evidence (?:of|that)|(?:did|does|do) not (?:encounter|show|reach|display))"
+        r"[^.!?;,]{0,60}?(?:captcha|bot wall|bot challenge|security challenge|challenge page)",
         "",
         text,
         flags=re.IGNORECASE,

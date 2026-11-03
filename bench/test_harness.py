@@ -355,6 +355,7 @@ class HarnessTests(unittest.TestCase):
             {"answer": "Access denied"},
             {"answer": "Cloudflare verification blocked the task"},
             {"answer": "The site uses anti-bot protection"},
+            {"answer": "No data because the page showed a captcha"},
             {"judge_b": {"reached_captcha": True, "verdict": True}},
             {"judge_stages": {"evidence": "Page displayed a captcha challenge"}},
         ]:
