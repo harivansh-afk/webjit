@@ -23,6 +23,8 @@ pub struct Event {
     pub session: Option<String>,
 }
 
+type DocumentResponses = HashMap<(String, String), (String, u16)>;
+
 pub struct Connection {
     tx: mpsc::Sender<String>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>,
@@ -30,7 +32,7 @@ pub struct Connection {
     next_id: AtomicU64,
     pub timeout: Duration,
     /// Latest document response per session/frame; retained outside the lossy event channel.
-    document_responses: Arc<Mutex<HashMap<(String, String), (String, u16)>>>,
+    document_responses: Arc<Mutex<DocumentResponses>>,
 }
 
 #[derive(Deserialize)]

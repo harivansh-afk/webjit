@@ -902,7 +902,10 @@ impl Executor {
                             .map(|s| self.bind_targets(s, &vars))
                             .collect::<Result<Vec<_>, _>>()?;
                         if let Err(e) = self.act(&batch, i).await {
-                            if e.starts_with("click had no effect") || e.starts_with("ref e") {
+                            if e.starts_with("click had no effect")
+                                || e.starts_with("ref e")
+                                || e.starts_with("landed on an error page (")
+                            {
                                 if let Some(last) = self.effects.last() {
                                     i = last.step;
                                 }

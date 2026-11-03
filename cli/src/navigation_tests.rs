@@ -66,6 +66,8 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
             )
             .await;
         assert_eq!(o.status, Status::Done, "{}", o.reason);
+        // Start another goal run so a failure brief cannot supply these read-only links.
+        let mut exec = Executor::new(surface.clone()).with_navigation_policy(Some(&root));
         let o = exec
             .run(
                 &parse(&format!("navigate {root}\nread lines links = main"))?,
