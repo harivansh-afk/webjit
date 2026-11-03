@@ -12,6 +12,10 @@ the homepage, and both browsers serving a 530 px viewport all night. The desktop
 `jit-experiment`, `jit-verifier`, each on its own browser port, each with a measured
 finish line from the spec's protocol.
 
+**Evening results so far**
+- Compiler (PR #31): 12 sites recorded, 33 SDK functions that replay, Decisions API at about 1 s per batched labelling call and $1.32 for 241 calls. Only 2 of 12 tasks answerable from the JSON-only SDK after a generic search; second pass admits first-party APIs on other origins, records during the real task, and templates server-rendered result pages as endpoints.
+- Verifier (PR #29, `BDU_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on is in flight on port 19229.
+
 ## Morning report
 
 Status at 13:00 UTC. All workers finished; nothing is running.
