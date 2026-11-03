@@ -67,7 +67,10 @@ class Recorder:
         await self.call('Runtime.addBinding',sid,name='__jit_action')
         await self.call('Page.enable',sid)
         await self.call('Page.addScriptToEvaluateOnNewDocument',sid,source=ACTION_SCRIPT)
-        await self.call('Runtime.evaluate',sid,expression=ACTION_SCRIPT)
+        # A newly attached paused frame may not have an execution context yet.
+        # The new-document script installs the binding when that context exists.
+        try:await self.call('Runtime.evaluate',sid,expression=ACTION_SCRIPT)
+        except RuntimeError:pass
         if info['type']=='page':
             await self.call('Emulation.setDeviceMetricsOverride',sid,width=1280,height=900,deviceScaleFactor=1,mobile=False)
             await self.call('Emulation.setFocusEmulationEnabled',sid,enabled=True)
