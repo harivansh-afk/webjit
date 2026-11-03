@@ -3,6 +3,7 @@
 # requires-python = ">=3.12"
 # ///
 """Wait for the sibling's completed handoff, then build/test fused Agent.act."""
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -84,6 +85,21 @@ def accept(status):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--accept-only', action='store_true', help='Test the already-built dev binary on an owned fresh profile; do not wait, patch or rebuild')
+    args = parser.parse_args()
+    if args.accept_only:
+        status = dict(stage='accepting', started=now(), binary=str(TREE/'src/out/Release/chrome'), models_called=0)
+        try:
+            accept(status)
+            status['stage'] = 'complete'
+        except Exception as error:
+            status.update(stage='failed', error=str(error))
+            raise
+        finally:
+            status['finished'] = now()
+            (REPO/'chromium/results/incremental-act-runtime.json').write_text(json.dumps(status, indent=2)+'\n')
+        return
     status=dict(stage='waitingForIncrementalHandoff',started=now(),poll_seconds=600,
                 tree=str(TREE),build_log=str(LOG),models_called=0,nix_builds_started=0)
     save(status)
