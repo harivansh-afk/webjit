@@ -26,6 +26,26 @@ from harness import (
 from report import load_rows, stats
 
 
+class CompetitorCleanupTests(unittest.TestCase):
+    def test_disappearing_target_does_not_abort_remaining_cleanup(self):
+        from urllib.error import URLError
+
+        def close(url, **kwargs):
+            if url.endswith("/gone"):
+                raise URLError("target already disappeared")
+            return nullcontext(SimpleNamespace(read=lambda: b"closed"))
+
+        with (
+            patch.object(harness, "competitor_pages", side_effect=[
+                {"existing", "gone", "new"}, {"existing"}]),
+            patch("urllib.request.urlopen", side_effect=close) as urlopen,
+            patch.object(harness.time, "sleep"),
+        ):
+            harness.close_competitor_pages({"existing"})
+        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in urlopen.call_args_list},
+                         {"gone", "new"})
+
+
 class Block:
     type = "tool_use"
     id = "tool-1"
@@ -680,6 +700,17 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(metrics["log_tail"], "arm log")
                 self.assertNotIn("error", metrics)
                 killpg.assert_not_called()
+
+    def test_competitor_step_override_and_judge_history(self):
+        raw = {"completed": True, "answer": "answer", "steps": 2,
+               "action_history": [{"navigate": {"url": "https://example.com"}}]}
+        with patch.dict(harness.os.environ, {"BENCH_MAX_STEPS": "12", "BDU_CDP": "http://127.0.0.1:19223"}):
+            popen, calls = self.fake_popen(raw)
+            metrics, _ = self.run_arm("browser-use", popen)
+        config = json.loads(calls[0][0][-1])
+        self.assertEqual(config["max_steps"], 12)
+        self.assertEqual(config["cdp_url"], "http://127.0.0.1:19223")
+        self.assertEqual(metrics["action_history"], raw["action_history"])
 
     def test_competitor_error_and_missing_result(self):
         popen, _ = self.fake_popen({"completed": False, "answer": "", "error": "boom"})

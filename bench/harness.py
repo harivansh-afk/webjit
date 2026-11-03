@@ -163,6 +163,40 @@ def page_count(cdp=None):
         return None
 
 
+def competitor_pages():
+    """Snapshot targets so cleanup touches only pages created by this run."""
+    from urllib.request import urlopen
+    with urlopen(BDU_CDP + "/json", timeout=5) as response:
+        return {t["id"] for t in json.load(response) if t.get("type") == "page"}
+
+
+def close_competitor_pages(before):
+    """Close every new page, tolerating targets that disappear during teardown."""
+    from urllib.request import urlopen
+
+    deadline = time.monotonic() + 5
+    last_error = None
+    while True:
+        try:
+            remaining = competitor_pages() - before
+        except OSError as exc:
+            last_error = exc
+            remaining = None
+        if remaining == set():
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError("could not verify competitor page cleanup") from last_error
+        for target in remaining or ():
+            try:
+                with urlopen(BDU_CDP + "/json/close/" + target, timeout=1) as response:
+                    response.read()
+            except OSError as exc:
+                # Another close can remove a target after the snapshot. Keep closing
+                # the other targets and use the next snapshot as the source of truth.
+                last_error = exc
+        time.sleep(0.05)
+
+
 def command_args(line):
     """Parse the documented shell-script subset without invoking a host shell."""
     args = shlex.split(line)
@@ -494,11 +528,11 @@ def run_competitor(task, arm, model, metrics, cwd):
     config = {
         "goal": task["goal"],
         "model": model,
-        "max_steps": COMMAND_LIMIT,
+        "max_steps": int(os.environ.get("BENCH_MAX_STEPS", COMMAND_LIMIT)),
         "timeout_s": timeout_s,
         "timeout_ms": timeout_s * 1000,
         "chromium": chromium,
-        "cdp_url": BDU_CDP,
+        "cdp_url": os.environ.get("BDU_CDP", BDU_CDP),
         "chromium_args": CHROMIUM_ARGS,
         "out": str(out),
     }
@@ -542,7 +576,9 @@ def run_competitor(task, arm, model, metrics, cwd):
     metrics["completed"] = bool(raw.get("completed"))
     for key in ("model_calls", "input_tokens", "output_tokens", "model_ms"):
         metrics[key] = raw.get(key) or 0
-    metrics["action_history"] = raw.get("action_history", [])
+    metrics["action_history"] = raw.get("action_history") or raw.get("actions") or []
+    metrics["competitor_max_steps"] = config["max_steps"]
+    metrics["competitor_cdp_url"] = config["cdp_url"]
     metrics["env_ms"] = raw.get("env_ms")
     metrics["commands"] = raw.get("steps") or 0
     metrics["arm_wall_s"] = raw.get("wall_s")
@@ -685,6 +721,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             (cwd / "agent-browser.config.json").write_text("{}\n")
             browser = AgentBrowser(task["id"], cwd, metrics)
         browser_created = False
+        owned_pages = competitor_pages() if arm in COMPETITORS else None
         metrics["pages_before"] = page_count()
         start = time.perf_counter()
         previous_handler = signal.signal(signal.SIGALRM, deadline_expired)
@@ -734,6 +771,8 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         timeout=30,
                     )
                 elif arm in COMPETITORS:
+                    if owned_pages is not None:
+                        close_competitor_pages(owned_pages)
                     proc = None
                 else:
                     proc = subprocess.run(
