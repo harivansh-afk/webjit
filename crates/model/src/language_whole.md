@@ -10,6 +10,7 @@ Lines starting with `form` summarize forms and their fields. `... N more` marks 
 
 Set run_program language="dsl". Write a program as plain lines (the `program` string of the run_program tool), one statement
 per line, nothing else:
+  require <opaque requirement label>    (r1, r2, ... in order; start with these)
   navigate <url>
   click <target>
   fill <target> = "text"            fill <target> = "text" submit
@@ -19,7 +20,7 @@ per line, nothing else:
   expect !text "substring"          expect !<target>              (must be absent)
   read <var> = <target>             read all <var> = <target>     read <var> = /regex/
   read lines <var> = <target>       (structured: role "name" = value -> href per node)
-  return <answer; {var} placeholders are substituted; may continue on following lines>
+  return <answer with {var} placeholders> proved r1=var, r2=g1, ...
   The text after `return` IS the answer the user sees. It must answer the goal in full;
   never `return done`.
 
@@ -32,13 +33,31 @@ expect to exist. Every action waits for the page to settle; never add waits.
 A target may also be `{var}` from an earlier read; `read lines` targets use the first line's ref.
 Use `select combobox = "Option 1"` for native dropdowns; their options are not clickable.
 
-Example:
-  navigate https://example.com/login
-  fill textbox "Username" = "ann"
-  fill textbox "Password" = "s3cret" submit
-  expect url **/dashboard*
-  read greeting = heading "Welcome"
-  return {greeting}
+Requirements and proof:
+Start with one `require` per concrete goal constraint/filter, requested fact, and destination
+page. IDs r1, r2, ... follow declaration order and survive re-entry; repeat the same labels
+only (do not drop or rename them). The executor treats labels as opaque, not semantic checks.
+Each return must cite EVERY requirement after ` proved `: r1=read_variable, r2=g1, ... .
+A proof must be a non-empty variable read THIS program, or a guard passed THIS program.
+Guards are numbered g1, g2, ... in expect order, reset on each program. Recheck earlier
+work as needed. Missing/invalid proofs deopt in the same tab with the current brief and reads.
+Answer facts must be {read_variable} placeholders. Only short connective text is allowed
+(up to six words per placeholder, twelve total); free-prose answers deopt.
+
+Example goal: Find tenure-track jobs in California and report one title.
+  require filter "Tenure-track"
+  require filter "California"
+  require job title on detail page
+  click checkbox "Tenure-track"
+  expect text "Tenure-track" 
+  click checkbox "California"
+  expect text "California"
+  read job = link "Assistant Professor"
+  click {job}
+  expect heading "Assistant Professor"
+  read title = heading "Assistant Professor"
+  return Job: {title}. proved r1=g1, r2=g2, r3=title
+Guards must confirm APPLIED filters/selected state, not merely that a filter option exists.
 
 Never type a deep URL you have not seen on the site. Start from the given site and
 follow its links, search boxes or menus; a guessed URL is a deopt.
@@ -50,16 +69,18 @@ Rules:
   article, main) returns readable text: headings and list items on their own lines, table rows
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
-- If the brief already answers the goal, return immediately.
-- Prefer ONE program that reads everything and returns with {var} placeholders. A program
-  cannot compute, so only when the answer truly needs sorting, filtering, counting or
-  rewording, END the program after the reads WITHOUT a return: you get the values back and
-  answer with a one-statement program `return {answer}`. Every re-entry costs a model call.
+- Reaching the first results page is never the end. Apply every goal filter, open every
+  requested detail page, and perform every requested sort; guard each resulting state.
+  Read even facts visible in the brief before citing them.
+- Prefer ONE program that reads specific answer facts and returns with {var} placeholders.
+  If you need to inspect reads to choose a target, end without return, then continue from
+  that state; retain requirements and use fresh reads/guards to prove the final return.
 - Read specific containers (table, list, article) rather than `main` when you can; a `main`
   read on a large page is long.
 - Never perform destructive or irreversible actions beyond what the goal asks.
 - If a program fails, you get the failed step, the reason and a new brief; write a program for
-  the REMAINING work only. Values already read are shown; copy them into your return.
+  the REMAINING work only. Values already read are shown and remain usable as answer placeholders;
+  proof citations need reads or guards executed in the current program.
 - When a target is not found, the DEOPT reason lists candidate names that ARE on the page;
   pick one of those instead of guessing another name.
 

@@ -9,7 +9,15 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 - Prompt caching confirmed through the gateway: every second call reads cached tokens; median time-to-first-token 2.3 s, total 2.9 s per call.
 - `bdu browser start|status|stop`: bdu owns a persistent headful patched Chromium on 19223; commands prefer it when running.
 
+**Merged, accuracy**
+- Evidence-return contract (PR #21): programs declare `require` lines and a `return` must cite a read or guard per requirement, or it is a deopt. Medium+hard 1/18 to 4/18 (judge B 0 to 3), held-out easy seed 31 5/10 to 6/10 (judge B 0 to 7/10). Cost: calls 22 to 47 and wall 15.5 s to 33.9 s on the easy slice. Accuracy was the gap; the Chromium path is where the time comes back.
+
+**Easy split, 83 tasks, owned browser (first full runs)**
+- Main before evidence-return: 12 of 83 ineligible (captcha, access denied). Judge A about 38% of eligible on a judge that could not see observations; a re-judge with observations and the run on the new main are in flight. Median wall 17.6 s, median 2 calls.
+- Failure clusters on the 32 judged failures: no observed evidence exported to the judge (about 12, partly a measurement artifact now fixed), guessed deep URLs landing on 404 or a hub page (6, worker `no-guess-urls` in flight), stopped at the landing or results page without applying the goal's filters (about 10, addressed by evidence-return), silent action failures (3), carousel content lifted as "Slide 1, Slide 2" (1).
+
 **Measured and withheld**
+- Read-settle (wait where the program reads): slower and no more accurate on tuned or held-out slices. PR #17 unmerged.
 - Fast settle (DOMContentLoaded + 300 ms, 2 s cap): wall 23.7 s to 7.9 s but passes 6 to 4 of 10, because programs read loading shells. Follow-up `read-settle` waits where the program reads instead.
 - Prompt tuning for one-shot: no gain over main on the easy slice; the dominant deopt is programs ending without a return, often because the DSL cannot filter or compute over what it read. That points at Python, which the `python-default` worker is deciding.
 - Tracker blocking (`BDU_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.

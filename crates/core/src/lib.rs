@@ -346,6 +346,10 @@ pub struct Target {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
+    /// Opaque goal requirement, numbered r1, r2, ... in declaration order.
+    Require {
+        label: String,
+    },
     Screenshot,
     Navigate {
         url: String,
@@ -394,6 +398,7 @@ pub enum Stmt {
 impl Stmt {
     pub fn op(&self) -> &'static str {
         match self {
+            Stmt::Require { .. } => "require",
             Stmt::Screenshot => "screenshot",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",

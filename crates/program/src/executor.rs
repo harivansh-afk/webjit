@@ -159,11 +159,19 @@ pub struct Executor {
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
+    evidence_required: bool,
+    requirements: Vec<String>,
+    evidence_reads: std::collections::HashSet<String>,
+    guards: Vec<String>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
             navigation_policy: None,
+            evidence_required: false,
+            requirements: Vec::new(),
+            evidence_reads: Default::default(),
+            guards: Vec::new(),
             effects: Vec::new(),
             strict_effects: true,
             surface,
@@ -278,6 +286,143 @@ impl Executor {
         Ok(())
     }
 
+    /// Enforce the evidence contract for the whole DSL, including missing declarations.
+    pub fn with_evidence_required(mut self, required: bool) -> Self {
+        self.evidence_required = required;
+        self
+    }
+    fn evidence_mode(&self) -> bool {
+        self.evidence_required || !self.requirements.is_empty()
+    }
+    fn begin_evidence_run(&mut self) {
+        self.evidence_reads.clear();
+        self.guards.clear();
+    }
+    /// Stable IDs survive deopts; observations used as proofs must be from this run.
+    pub fn evidence_brief(&self) -> String {
+        if !self.evidence_mode() {
+            return String::new();
+        }
+        let requirements = self
+            .requirements
+            .iter()
+            .enumerate()
+            .map(|(i, label)| format!("  r{}: {label}", i + 1))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let guards = self
+            .guards
+            .iter()
+            .enumerate()
+            .map(|(i, label)| format!("  g{}: {label}", i + 1))
+            .collect::<Vec<_>>()
+            .join("\n");
+        format!(
+            "Requirements (retain these IDs):\n{requirements}\nPassed guards this run:\n{guards}"
+        )
+    }
+    fn checked_answer(
+        &self,
+        source: &str,
+        vars: &HashMap<String, String>,
+    ) -> Result<String, String> {
+        let source = if self.evidence_mode() {
+            let (answer, proofs) = source.rsplit_once(" proved ").unwrap_or((source, ""));
+            let mut cited = HashMap::new();
+            for item in proofs.split(',').filter(|s| !s.trim().is_empty()) {
+                let (id, evidence) = item
+                    .trim()
+                    .split_once('=')
+                    .ok_or("invalid proved citation; use r1=var, r2=g1")?;
+                if cited
+                    .insert(id.trim(), evidence.trim().trim_matches(['{', '}']))
+                    .is_some()
+                {
+                    return Err(format!("duplicate proof for {}", id.trim()));
+                }
+            }
+            let valid = |value: &str| {
+                (self.evidence_reads.contains(value)
+                    && vars.get(value).is_some_and(|v| !v.trim().is_empty()))
+                    || value
+                        .strip_prefix('g')
+                        .and_then(|n| n.parse::<usize>().ok())
+                        .is_some_and(|n| n > 0 && n <= self.guards.len())
+            };
+            let unproven = self
+                .requirements
+                .iter()
+                .enumerate()
+                .filter_map(|(i, label)| {
+                    let id = format!("r{}", i + 1);
+                    (!cited.get(id.as_str()).is_some_and(|v| valid(v)))
+                        .then(|| format!("{id}: {label}"))
+                })
+                .collect::<Vec<_>>();
+            if self.requirements.is_empty() {
+                return Err("No requirements declared. Start with require lines for every goal constraint, fact and destination.".into());
+            }
+            if !unproven.is_empty() {
+                return Err(format!("Unproven requirements:\n{}\nContinue from this tab; apply missing filters/sorts and open required detail pages. Cite non-empty reads or passed gN guards from this run.", unproven.join("\n")));
+            }
+            if cited.keys().any(|id| {
+                !self
+                    .requirements
+                    .iter()
+                    .enumerate()
+                    .any(|(i, _)| **id == format!("r{}", i + 1))
+            }) {
+                return Err("proved cites an unknown requirement".into());
+            }
+            // Facts belong in observed placeholders. Allow up to twelve connective words,
+            // and at most six per placeholder, before substitution (independent of read size).
+            let mut plain = String::new();
+            let mut rest = answer;
+            let mut count = 0;
+            while let Some((before, tail)) = rest.split_once('{') {
+                plain.push_str(before);
+                let (var, tail) = tail.split_once('}').ok_or("unclosed answer placeholder")?;
+                if !vars.get(var).is_some_and(|v| !v.trim().is_empty()) {
+                    return Err(format!("ungrounded answer placeholder {{{var}}}"));
+                }
+                count += 1;
+                rest = tail;
+            }
+            plain.push_str(rest);
+            let words = plain
+                .split_whitespace()
+                .filter(|w| w.chars().any(char::is_alphanumeric))
+                .count();
+            if count == 0 || words > 12.min(count * 6) {
+                return Err("Ungrounded answer: use {read_variable} placeholders with only short connective text.".into());
+            }
+            answer
+        } else {
+            source
+        };
+        // Substitute once: page content containing braces is data, not another placeholder.
+        let mut answer = String::new();
+        let mut rest = source;
+        while let Some((before, tail)) = rest.split_once('{') {
+            answer.push_str(before);
+            let Some((var, tail)) = tail.split_once('}') else {
+                answer.push('{');
+                rest = tail;
+                break;
+            };
+            match vars.get(var) {
+                Some(value) => answer.push_str(value),
+                None => {
+                    answer.push('{');
+                    answer.push_str(var);
+                    answer.push('}');
+                }
+            }
+            rest = tail;
+        }
+        answer.push_str(rest);
+        Ok(answer)
+    }
     pub fn with_capture(mut self, capture: Capture) -> Self {
         self.capture = Some(capture);
         self
@@ -842,6 +987,7 @@ impl Executor {
         Ok(())
     }
     pub async fn run(&mut self, program: &Program, vars: HashMap<String, String>) -> Outcome {
+        self.begin_evidence_run();
         self.run_impl(program, vars, true).await
     }
     async fn run_impl(
@@ -850,7 +996,13 @@ impl Executor {
         mut vars: HashMap<String, String>,
         failure_brief: bool,
     ) -> Outcome {
-        let groups: HashMap<_, _> = if self.tabs.is_some() {
+        let groups: HashMap<_, _> = if self.tabs.is_some()
+            && !self.evidence_mode()
+            && !program
+                .steps
+                .iter()
+                .any(|s| matches!(s, Stmt::Require { .. }))
+        {
             parallel_groups(&program.steps).into_iter().collect()
         } else {
             HashMap::new()
@@ -867,6 +1019,11 @@ impl Executor {
                     self.progress(i, &program.steps[i]);
                 }
                 match &program.steps[i] {
+                    Stmt::Require { label } => {
+                        if !self.requirements.contains(label) {
+                            self.requirements.push(label.clone());
+                        }
+                    }
                     Stmt::Navigate { url } => {
                         let s = self.surface.clone();
                         let base = self.env(s.url()).await?;
@@ -950,6 +1107,9 @@ impl Executor {
                                 }
                             }
                         }
+                        self.guards.push(crate::unparse(&Program {
+                            steps: vec![stmt.clone()],
+                        }));
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.observe().await?;
@@ -983,6 +1143,7 @@ impl Executor {
                                 }
                             }
                         }
+                        self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value);
                     }
                     Stmt::Screenshot => {
@@ -993,15 +1154,11 @@ impl Executor {
                         capture().await?;
                     }
                     Stmt::Return { answer } => {
-                        let mut answer = answer.clone();
-                        // Stable ordering avoids randomized HashMap iteration. Normal
-                        // placeholders behave identically; nested values are unspecified.
-                        let mut keys: Vec<_> = vars.keys().collect();
-                        keys.sort();
-                        for k in keys {
-                            answer = answer.replace(&format!("{{{k}}}"), &vars[k]);
-                        }
-                        return Ok(answer);
+                        return if failure_brief {
+                            self.checked_answer(answer, &vars)
+                        } else {
+                            Ok(String::new())
+                        };
                     }
                     _ => unreachable!("all statement variants handled"),
                 }
@@ -1141,6 +1298,7 @@ impl Executor {
         mut lines: tokio::sync::mpsc::Receiver<String>,
         mut vars: HashMap<String, String>,
     ) -> Outcome {
+        self.begin_evidence_run();
         let sem = Arc::new(Semaphore::new(self.max_parallel));
         let free = Arc::new(Mutex::new(std::mem::take(&mut self.pool)));
         let mut running = Vec::new();
@@ -1170,7 +1328,11 @@ impl Executor {
                 let pure = pending
                     .first()
                     .is_some_and(|s| matches!(s, Stmt::Navigate { .. }));
-                if pure && matches!(stmt, Stmt::Navigate { .. }) && self.tabs.is_some() {
+                if pure
+                    && matches!(stmt, Stmt::Navigate { .. })
+                    && self.tabs.is_some()
+                    && !self.evidence_mode()
+                {
                     let steps = std::mem::take(&mut pending);
                     let tabs = self.tabs.clone().unwrap();
                     let sem = sem.clone();
@@ -1243,7 +1405,10 @@ impl Executor {
                     pending.clear();
                 }
                 // Read-only candidates remain buffered until their boundary is known.
-                if matches!(stmt, Stmt::Navigate { .. }) && self.tabs.is_some() {
+                if matches!(stmt, Stmt::Navigate { .. })
+                    && self.tabs.is_some()
+                    && !self.evidence_mode()
+                {
                     pending_start = step;
                     pending.push(stmt);
                 } else if stmt.is_action() {
@@ -1273,12 +1438,7 @@ impl Executor {
                             answer.push_str(&line);
                         }
                         answer = answer.trim().into();
-                        let mut keys: Vec<_> = vars.keys().collect();
-                        keys.sort();
-                        for k in keys {
-                            answer = answer.replace(&format!("{{{k}}}"), &vars[k]);
-                        }
-                        return Ok(answer);
+                        return self.checked_answer(&answer, &vars).map_err(|e| (step, e));
                     }
                     self.stream_chunk(&[stmt], step, &mut vars).await?;
                 }
