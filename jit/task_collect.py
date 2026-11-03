@@ -130,7 +130,7 @@ class Recorder:
                     else:r['response']['error']=p.get('errorText')
 
 
-async def collect_tasks(tasks_path,out,binary,only=None,timeout=300):
+async def collect_tasks(tasks_path,out,binary,only=None,timeout=300,max_calls=12):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     tasks=[];seen=set()
     for t in json.loads(Path(tasks_path).read_text()):
@@ -156,7 +156,7 @@ async def collect_tasks(tasks_path,out,binary,only=None,timeout=300):
                 reader=asyncio.create_task(rec.read());consumer=asyncio.create_task(rec.consume())
                 await rec.call('Target.setAutoAttach',autoAttach=True,waitForDebuggerOnStart=True,flatten=True,
                                filter=[{'type':'page','exclude':False},{'type':'iframe','exclude':False},{'exclude':True}])
-                command=[str(Path(binary).resolve()),'--session','jit-task-'+host,'--json','run',task['goal']]
+                command=[str(Path(binary).resolve()),'--session','jit-task-'+host,'--json','run','--max-calls',str(max_calls),task['goal']]
                 begin=time.monotonic();proc=await asyncio.create_subprocess_exec(*command,env=env,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
                 timed_out=False
                 try:stdout,stderr=await asyncio.wait_for(proc.communicate(),timeout)
