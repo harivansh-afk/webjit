@@ -2,7 +2,7 @@
 
 mod openai;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -52,6 +52,12 @@ pub struct Usage {
     pub cache_read_input_tokens: u64,
     #[serde(default)]
     pub cache_creation_input_tokens: u64,
+    /// Request start to first nonempty generated content delta (not SSE headers).
+    #[serde(default)]
+    pub ttft_ms: Option<f64>,
+    /// Request start through the complete response stream.
+    #[serde(default)]
+    pub total_ms: Option<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -77,6 +83,8 @@ pub struct Client {
     auth: (String, String),
     pub model: String,
     pub fast_model: String,
+    system: Value,
+    tools: Value,
 }
 
 impl Client {
@@ -137,6 +145,8 @@ impl Client {
             auth,
             model,
             fast_model,
+            system: json!([{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}]),
+            tools: json!([Self::tool()]),
         })
     }
 
@@ -151,6 +161,20 @@ impl Client {
         })
     }
 
+    /// Captured once per client: re-entries change only messages, never the cached prefix.
+    fn request_body(&self, model: &str, messages: &[Value]) -> Value {
+        json!({"model": model, "max_tokens": 4096, "system": self.system,
+            "tools": self.tools, "messages": messages})
+    }
+
+    pub fn prefix_fingerprint(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut hash = std::collections::hash_map::DefaultHasher::new();
+        self.system.to_string().hash(&mut hash);
+        self.tools.to_string().hash(&mut hash);
+        hash.finish()
+    }
+
     /// Stream program lines while retaining the complete assistant turn.
     pub async fn call_stream(
         &self,
@@ -162,20 +186,30 @@ impl Client {
             return self.openai_stream(model, messages, on_line).await;
         }
         use futures_util::StreamExt;
-        let resp = self.http.post(format!("{}/v1/messages", self.base))
+        let started = Instant::now();
+        let resp = self
+            .http
+            .post(format!("{}/v1/messages", self.base))
             .header(&self.auth.0, &self.auth.1)
             .header("anthropic-version", "2023-06-01")
             // Without this beta, tool input arrives as one delta at the end and nothing overlaps.
             .header("anthropic-beta", "fine-grained-tool-streaming-2025-05-14")
-            .json(&json!({"model": model, "max_tokens": 4096, "stream": true,
-                "system": [{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}],
-                "tools": [Self::tool()], "messages": messages}))
-            .send().await.context("anthropic request")?;
+            .json(&{
+                let mut body = self.request_body(model, messages);
+                body["stream"] = json!(true);
+                body
+            })
+            .send()
+            .await
+            .context("anthropic request")?;
         let status = resp.status();
         if !status.is_success() {
             bail!("anthropic {}: {}", status, resp.text().await?);
         }
-        let mut parser = StreamParser::default();
+        let mut parser = StreamParser {
+            started: Some(started),
+            ..Default::default()
+        };
         let mut bytes = resp.bytes_stream();
         while let Some(chunk) = bytes.next().await {
             parser.feed(&chunk?, &mut on_line)?;
@@ -188,13 +222,7 @@ impl Client {
         if self.provider == Provider::OpenAi {
             return self.openai_stream(model, messages, |_| {}).await;
         }
-        let body = json!({
-            "model": model,
-            "max_tokens": 4096,
-            "system": [{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}],
-            "tools": [Self::tool()],
-            "messages": messages,
-        });
+        let body = self.request_body(model, messages);
         let resp = self
             .http
             .post(format!("{}/v1/messages", self.base))
@@ -474,6 +502,8 @@ impl ProgramLines {
 
 #[derive(Default)]
 struct StreamParser {
+    started: Option<Instant>,
+    ttft_ms: Option<f64>,
     pending: Vec<u8>,
     data: Vec<String>,
     event_name: String,
@@ -509,6 +539,16 @@ impl StreamParser {
         Ok(())
     }
     fn event(&mut self, v: Value, emit: &mut impl FnMut(StreamEvent)) -> Result<()> {
+        if self.ttft_ms.is_none()
+            && v["type"] == "content_block_delta"
+            && ["text", "partial_json", "thinking"]
+                .iter()
+                .any(|key| v["delta"][key].as_str().is_some_and(|s| !s.is_empty()))
+        {
+            self.ttft_ms = self
+                .started
+                .map(|start| start.elapsed().as_secs_f64() * 1000.0);
+        }
         let index = v["index"].as_u64().unwrap_or_default() as usize;
         match v["type"].as_str() {
             Some("error") => bail!("anthropic stream: {}", v["error"]),
@@ -606,11 +646,16 @@ impl StreamParser {
                     b["input"]["program"].as_str().unwrap_or_default().into(),
                 )
             });
+        let mut usage: Usage = serde_json::from_value(self.usage).unwrap_or_default();
+        usage.ttft_ms = self.ttft_ms;
+        usage.total_ms = self
+            .started
+            .map(|start| start.elapsed().as_secs_f64() * 1000.0);
         Ok(Reply {
             content: json!(self.content),
             text,
             program,
-            usage: serde_json::from_value(self.usage).unwrap_or_default(),
+            usage,
             model: model.into(),
         })
     }
@@ -691,7 +736,10 @@ mod stream_tests {
                 )
             })
             .collect::<String>();
-        let mut parser = StreamParser::default();
+        let mut parser = StreamParser {
+            started: Some(Instant::now()),
+            ..Default::default()
+        };
         let mut got = Vec::new();
         for chunk in wire.as_bytes().chunks(3) {
             parser.feed(chunk, &mut |e| got.push(e)).unwrap();
@@ -717,6 +765,8 @@ mod stream_tests {
         assert_eq!(reply.usage.input_tokens, 12);
         assert_eq!(reply.usage.cache_read_input_tokens, 4);
         assert_eq!(reply.usage.output_tokens, 19);
+        assert!(reply.usage.ttft_ms.is_some());
+        assert!(reply.usage.total_ms.unwrap() >= reply.usage.ttft_ms.unwrap());
     }
 
     #[test]
@@ -823,6 +873,36 @@ mod language_tests {
             })
             .unwrap();
         assert!(events.contains(&StreamEvent::Language("py".into())));
+    }
+}
+
+#[cfg(test)]
+mod prefix_tests {
+    use super::*;
+    #[test]
+    fn reentries_keep_system_and_tools_byte_identical() {
+        let client = Client {
+            provider: Provider::Anthropic,
+            http: reqwest::Client::new(),
+            base: String::new(),
+            auth: (String::new(), String::new()),
+            model: "test".into(),
+            fast_model: "test".into(),
+            system: json!([{"type":"text", "text":LANGUAGE, "cache_control":{"type":"ephemeral"}}]),
+            tools: json!([Client::tool()]),
+        };
+        let first =
+            client.request_body("test", &[json!({"role":"user","content":"initial brief"})]);
+        let reentry =
+            client.request_body("test", &[json!({"role":"user","content":"changed brief"})]);
+        for field in ["system", "tools"] {
+            assert_eq!(
+                serde_json::to_vec(&first[field]).unwrap(),
+                serde_json::to_vec(&reentry[field]).unwrap()
+            );
+        }
+        assert_eq!(first["system"][0]["cache_control"]["type"], "ephemeral");
+        assert_ne!(first["messages"], reentry["messages"]);
     }
 }
 

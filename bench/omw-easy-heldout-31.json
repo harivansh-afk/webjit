@@ -1,0 +1,82 @@
+[
+  {
+    "id": "005be9dd91c95669d6ddde9ae667125c",
+    "task_id": "005be9dd91c95669d6ddde9ae667125c",
+    "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+    "website": "https://www.qatarairways.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "7b182a5087347d494b48a29dbc0f1d3e",
+    "task_id": "7b182a5087347d494b48a29dbc0f1d3e",
+    "goal": "Go to https://www.adoptapet.com/ and Find a shelter or rescue group near zip code 90011.",
+    "website": "https://www.adoptapet.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "26a0e5c21c145dd8448aa92f35bec5ea",
+    "task_id": "26a0e5c21c145dd8448aa92f35bec5ea",
+    "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+    "website": "https://www.healthgrades.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "c09721cc937d4dcfb391a0bc2c574b28",
+    "task_id": "c09721cc937d4dcfb391a0bc2c574b28",
+    "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "662ae0f2d3ac851dbcdd245f908277e3",
+    "task_id": "662ae0f2d3ac851dbcdd245f908277e3",
+    "goal": "Go to https://wanderlog.com/ and What is the second stop among the best stops along the road trip from Yellowstone National Park to Las Vegas?",
+    "website": "https://wanderlog.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "34992feb69eb8e788faa06868b365c49",
+    "task_id": "34992feb69eb8e788faa06868b365c49",
+    "goal": "Go to https://www.dmv.virginia.gov/ and Submit a request for vehicle registration renewal with title number X123456 and last 4 digits of VIN is 1234.",
+    "website": "https://www.dmv.virginia.gov/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+    "task_id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+    "goal": "Go to https://www.foxsports.com/ and Check the current standings for MLS on Fox Sports.",
+    "website": "https://www.foxsports.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "180ed2ec377ef3a4af9035a21522091a",
+    "task_id": "180ed2ec377ef3a4af9035a21522091a",
+    "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+    "website": "https://umich.edu/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "29526b17a32485742b5ab63507e99417",
+    "task_id": "29526b17a32485742b5ab63507e99417",
+    "goal": "Go to https://www.drugs.com/ and Browse Humira dosage information.",
+    "website": "https://www.drugs.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "f00e7accfb4a5e09680bdb326e6274ad",
+    "task_id": "f00e7accfb4a5e09680bdb326e6274ad",
+    "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 3
+  }
+]

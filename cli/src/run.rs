@@ -16,6 +16,23 @@ use tokio::sync::Mutex;
 use crate::profile::span;
 use crate::surface::{ChromeSurface, ChromeTabs};
 
+/// Non-executor phases, in milliseconds. Model/environment overlap is subtracted
+/// when reconciling these with wall time; residual overhead remains explicit.
+#[derive(Serialize, Default)]
+pub struct Phases {
+    pub connect: f64,
+    pub first_navigate: f64,
+    pub first_settle: f64,
+    pub brief: f64,
+    pub close: f64,
+}
+
+impl Phases {
+    pub fn total(&self) -> f64 {
+        self.connect + self.first_navigate + self.first_settle + self.brief + self.close
+    }
+}
+
 #[derive(Serialize, Default)]
 pub struct RunResult {
     pub effects: Vec<bdu_program::StepEffect>,
@@ -28,6 +45,11 @@ pub struct RunResult {
     pub env_ms: u64,
     pub model_ms: u64,
     pub overlap_ms: u64,
+    pub phases: Phases,
+    pub unattributed_ms: f64,
+    pub cache_read_input_tokens: u64,
+    pub cache_creation_input_tokens: u64,
+    pub call_usage: Vec<bdu_model::Usage>,
     /// True when the answer came from a stored program with no model call.
     pub replayed: bool,
     /// Registry file the run replayed from or compiled into.
@@ -38,9 +60,28 @@ pub struct RunResult {
     pub models: Vec<String>,
     pub programs: Vec<String>,
     pub languages: Vec<String>,
+    /// Resolved compiled default or explicit BDU_PROMPT, so a stale binary's prompt is visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_variant: Option<String>,
+    pub trace: Vec<Value>,
     pub deopts: Vec<Value>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
+}
+
+// Trace is diagnostic only: do not truncate or otherwise change the actual model feedback.
+fn record_trace(result: &mut RunResult, program: Option<&str>, feedback: &str, returned: bool) {
+    const LIMIT: usize = 4000;
+    result.trace.push(json!({
+        "kind": "bdu_program",
+        "call": result.model_calls,
+        "program_index": program.map(|_| result.programs.len()),
+        "program": program.map(|s| s.chars().take(LIMIT).collect::<String>()),
+        "program_truncated": program.is_some_and(|s| s.chars().count() > LIMIT),
+        "tool_result": feedback.chars().take(LIMIT).collect::<String>(),
+        "tool_result_truncated": feedback.chars().count() > LIMIT,
+        "returned_to_model": returned,
+    }));
 }
 
 fn find_url(goal: &str) -> Option<String> {
@@ -110,6 +151,7 @@ pub async fn run(
     verbose: bool,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    let mut phases = Phases::default();
     let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
         None
     } else {
@@ -121,8 +163,12 @@ pub async fn run(
     if let Some(bound) = registry.as_ref().and_then(|r| r.find(goal)) {
         let _s = span("replay");
         if let Some(url) = find_url(goal) {
+            let t = Instant::now();
             surface.navigate(&url).await.context("navigate")?;
+            phases.first_navigate += t.elapsed().as_secs_f64() * 1000.0;
+            let t = Instant::now();
             surface.settle().await?;
+            phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
         }
         let replay = if bound.capability.language == "py" {
             Ok(None)
@@ -132,14 +178,21 @@ pub async fn run(
         match replay {
             Ok(program) => {
                 let (mut exec, tabs) = executor(browser.clone(), surface.clone());
+                exec = exec.with_navigation_policy(find_url(goal).as_deref());
+                exec.remember_brief(&surface.verified_brief(1500).await?)
+                    .await?;
                 let outcome = if let Some(program) = program {
                     exec.run(&program, HashMap::new()).await
                 } else {
                     exec.run_python(&bound.program).await
                 };
+                let t = Instant::now();
                 tabs.close_all().await;
+                phases.close += t.elapsed().as_secs_f64() * 1000.0;
                 let reg = registry.as_ref().unwrap();
+                let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
+                phases.brief += t.elapsed().as_secs_f64() * 1000.0;
                 if outcome.status == Status::Done
                     && !invalid_answer(goal, &outcome.answer)
                     && block_header(&replay_brief).is_none()
@@ -158,6 +211,7 @@ pub async fn run(
                         programs: vec![bound.program.clone()],
                         languages: vec![bound.capability.language.clone()],
                         replayed: true,
+                        phases,
                         registry_path: Some(bound.path.display().to_string()),
                         ..Default::default()
                     });
@@ -179,21 +233,37 @@ pub async fn run(
     }
     let language = bdu_model::language();
     let client = Arc::new(Client::from_env()?);
+    if verbose {
+        eprintln!(
+            "[cache] immutable system+tools prefix={:016x}",
+            client.prefix_fingerprint()
+        );
+    }
     if let Some(url) = find_url(goal) {
         let _s = span("first navigate");
+        let t = Instant::now();
         surface.navigate(&url).await.context("navigate")?;
+        phases.first_navigate += t.elapsed().as_secs_f64() * 1000.0;
+        let t = Instant::now();
         surface.settle().await?;
+        phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
     let brief = {
         let _s = span("brief");
-        surface.verified_brief(1500).await?
+        let t = Instant::now();
+        let brief = surface.verified_brief(1500).await?;
+        phases.brief += t.elapsed().as_secs_f64() * 1000.0;
+        brief
     };
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec = exec.with_capture(crate::screenshot::callback(
-        surface.clone(),
-        pending.clone(),
-    ));
+    let mut exec = exec
+        .with_navigation_policy(find_url(goal).as_deref())
+        .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
+        .with_capture(crate::screenshot::callback(
+            surface.clone(),
+            pending.clone(),
+        ));
     let mut failures = crate::screenshot::FailureDetector::default();
     exec.remember_brief(&brief).await?;
     if verbose {
@@ -205,6 +275,8 @@ pub async fn run(
     let mut previous_segments = 0;
     let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut r = RunResult {
+        prompt_variant: Some(bdu_model::variant().to_string()),
+        phases,
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
         ..Default::default()
@@ -308,11 +380,22 @@ pub async fn run(
             + reply.usage.cache_read_input_tokens
             + reply.usage.cache_creation_input_tokens;
         r.output_tokens += reply.usage.output_tokens;
+        r.cache_read_input_tokens += reply.usage.cache_read_input_tokens;
+        r.cache_creation_input_tokens += reply.usage.cache_creation_input_tokens;
+        if verbose {
+            eprintln!("[cache] call={} cache_read_input_tokens={} cache_creation_input_tokens={} input_tokens={}",
+                r.model_calls, reply.usage.cache_read_input_tokens,
+                reply.usage.cache_creation_input_tokens, reply.usage.input_tokens);
+        }
+        r.call_usage.push(reply.usage.clone());
         messages.push(assistant_reply(&reply));
         let Some((tool_id, src)) = reply.program.clone() else {
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
-            messages.extend(tool_result(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            let feedback = "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.";
+            let reentry = (r.model_calls as usize) < max_calls;
+            record_trace(&mut r, None, feedback, reentry);
+            messages.extend(tool_result(&reply.content, None, feedback));
             failures.observe(0, "missing run_program");
             if crate::screenshot::always() && !crate::screenshot::disabled() {
                 match crate::screenshot::capture(&surface).await {
@@ -337,7 +420,10 @@ pub async fn run(
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.
         if outcome.brief.is_empty() {
+            let t = Instant::now();
+            let _s = span("brief");
             outcome.brief = surface.verified_brief(1500).await?;
+            r.phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         }
         exec.remember_brief(&outcome.brief).await?;
         let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
@@ -349,6 +435,20 @@ pub async fn run(
         let explicit_shots = !pending.lock().await.is_empty();
         if let Some(answer) = returned_answer(&reply, &outcome).filter(|_| !explicit_shots) {
             if !invalid_answer(goal, &answer) && !newly_blocked {
+                // Terminal execution has no next model turn. Preserve its observations
+                // separately from the model-authored answer and label that distinction.
+                let mut values: Vec<_> = vars.iter().collect();
+                values.sort_by_key(|(key, _)| *key);
+                let observed = values
+                    .iter()
+                    .map(|(key, value)| format!("  {key} = {value}"))
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                let feedback = format!(
+                    "Program completed.\nValues read:\n{observed}\n\nFinal page brief:\n{}",
+                    outcome.brief
+                );
+                record_trace(&mut r, Some(&src), &feedback, false);
                 r.success = true;
                 r.answer = answer;
                 break;
@@ -356,7 +456,7 @@ pub async fn run(
             outcome.reason = if newly_blocked {
                 "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
             } else {
-                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
+                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text."
             }.into();
         }
         if explicit_shots && outcome.status == Status::Done {
@@ -392,6 +492,7 @@ pub async fn run(
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
+            ("whole", "dsl") => "Write a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state.",
             _ => "Write a program for the remaining work.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
@@ -401,15 +502,14 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.extend(tool_result(
-            &reply.content,
-            Some(&tool_id),
-            &format!(
+        let feedback = format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
-                outcome.step, outcome.reason, next_brief
-            ),
-        ));
+                outcome.step, evidence_reason(&outcome.reason, &exec.evidence_brief()), next_brief
+            );
+        let reentry = (r.model_calls as usize) < max_calls;
+        record_trace(&mut r, Some(&src), &feedback, reentry);
+        messages.extend(tool_result(&reply.content, Some(&tool_id), &feedback));
         attach_pending(
             &pending,
             &mut messages,
@@ -419,8 +519,12 @@ pub async fn run(
         )
         .await;
     }
-    tabs.close_all().await;
-    r.wall_s = start.elapsed().as_secs_f64();
+    let t = Instant::now();
+    {
+        let _s = span("close");
+        tabs.close_all().await;
+    }
+    r.phases.close += t.elapsed().as_secs_f64() * 1000.0;
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if r.success && !r.blocked && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
@@ -442,6 +546,7 @@ pub async fn run(
             }
         }
     }
+    r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
 }
 
@@ -570,6 +675,14 @@ fn truncate(s: &str, n: usize) -> String {
     }
 }
 
+fn evidence_reason(reason: &str, evidence: &str) -> String {
+    if evidence.is_empty() {
+        reason.to_string()
+    } else {
+        format!("{reason}\n{evidence}\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.")
+    }
+}
+
 // Only a completed program can supply an executed answer.
 fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
@@ -578,6 +691,39 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn evidence_deopt_message_retains_unproven_requirements() {
+        let text = evidence_reason("Unproven requirements:\nr2: California", "Requirements (retain these IDs):\n  r1: title\n  r2: California\nPassed guards this run:\n  g1: expect text title");
+        assert!(text.contains("Unproven requirements:\nr2: California"));
+        assert!(text.contains("r1: title"));
+        assert!(text.contains("same tab and state"));
+        assert!(text.contains("proof citations need reads or passing guards in this run"));
+        assert_eq!(evidence_reason("ordinary failure", ""), "ordinary failure");
+    }
+
+    #[test]
+    fn trace_bounds_unicode_and_distinguishes_terminal_observations() {
+        let mut result = RunResult {
+            model_calls: 2,
+            programs: vec!["read x = main".into()],
+            ..Default::default()
+        };
+        let long = "é".repeat(4001);
+        record_trace(&mut result, Some(&long), &long, false);
+        let entry = &result.trace[0];
+        assert_eq!(entry["program"].as_str().unwrap().chars().count(), 4000);
+        assert_eq!(entry["tool_result"].as_str().unwrap().chars().count(), 4000);
+        assert_eq!(entry["program_index"], 1);
+        assert_eq!(entry["call"], 2);
+        assert_eq!(entry["returned_to_model"], false);
+        assert_eq!(entry["tool_result_truncated"], true);
+        result.model_calls = 3;
+        record_trace(&mut result, None, "missing tool feedback", true);
+        assert!(result.trace[1]["program"].is_null());
+        assert!(result.trace[1]["program_index"].is_null());
+        assert_eq!(result.trace[1]["tool_result"], "missing tool feedback");
+    }
 
     #[test]
     fn rejects_labels_and_filter_dumps() {
@@ -692,3 +838,7 @@ mod tests {
         assert_eq!(returned_answer(&reply, &outcome), None);
     }
 }
+
+#[cfg(test)]
+#[path = "navigation_tests.rs"]
+mod navigation_policy_tests;

@@ -1,0 +1,16 @@
+    at ms     dur ms  span
+      0.0     2562.0  total
+      0.0        7.9    connect
+      7.9      130.2    lift
+    138.5     2400.6    click
+    138.5        3.5      front
+    147.0        1.7      scroll
+    148.8        1.4      stable
+    150.1       45.4      stable
+    195.6        6.8      hit
+    202.4       51.8      dispatch
+    254.4     2001.1      settle
+    254.4     1912.2        document
+   2166.5       25.7        document
+   2192.2       63.2        document
+   2255.5      283.6      effect

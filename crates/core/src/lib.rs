@@ -346,6 +346,10 @@ pub struct Target {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
+    /// Opaque goal requirement, numbered r1, r2, ... in declaration order.
+    Require {
+        label: String,
+    },
     Screenshot,
     Navigate {
         url: String,
@@ -394,6 +398,7 @@ pub enum Stmt {
 impl Stmt {
     pub fn op(&self) -> &'static str {
         match self {
+            Stmt::Require { .. } => "require",
             Stmt::Screenshot => "screenshot",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",
@@ -479,6 +484,10 @@ pub trait Surface: Send + Sync {
             Some(marker) => format!("BLOCKED: {marker}\n{body}"),
             None => body.to_string(),
         })
+    }
+    /// HTTP status of the current top-level document, when observed by the backend.
+    async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
+        Ok(None)
     }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;

@@ -84,6 +84,73 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["blocked_text"], "access denied")
         self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
 
+    def test_bdu_trace_records_calls_and_bounds_unicode_feedback(self):
+        program = "é" * 4003
+        feedback = "Observed heading: Example\n" + "界" * 4003
+        raw = dict(success=True, answer="Example", model_calls=2, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
+                   programs=[program], trace=[
+                       {"kind": "bdu_program", "call": 1, "program_index": 1,
+                        "program": program, "tool_result": feedback,
+                        "returned_to_model": False, "reasoning": "PRIVATE"},
+                       {"kind": "bdu_program", "call": 2, "program_index": None,
+                        "program": None, "tool_result": "Use run_program", "returned_to_model": True},
+                       {"response": "PRIVATE"}])
+        metrics = {}
+        with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
+            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertEqual(len(metrics["trace"]), 2)
+        first, missing = metrics["trace"]
+        self.assertEqual(first["program"], program[:4000])
+        self.assertEqual(first["tool_result"], feedback[:4000])
+        self.assertTrue(first["tool_result_truncated"])
+        self.assertFalse(first["returned_to_model"])
+        self.assertNotIn("reasoning", first)
+        self.assertIsNone(missing["program"])
+        self.assertEqual(missing["call"], 2)
+        self.assertEqual(missing["tool_result"], "Use run_program")
+        legacy = harness.bdu_trace({"programs": ["read x = main"]})[0]
+        self.assertIsNone(legacy["tool_result"])
+        self.assertFalse(legacy["trace_available"])
+
+    def test_bdu_invocation_provenance_survives_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "bdu"
+            binary.write_bytes(b"frozen control")
+            metrics = {}
+            with (patch.dict("os.environ", {"BDU_PROMPT": "whole"}),
+                  patch("harness.subprocess.run", side_effect=TimeoutError("deadline")),
+                  self.assertRaises(TimeoutError)):
+                run_bdu({"goal": "Read"}, "model", metrics, binary)
+            self.assertEqual(metrics["prompt_variant"], "whole")
+            self.assertEqual(metrics["binary_sha256"], harness.hashlib.sha256(b"frozen control").hexdigest())
+
+    def test_loadavg_is_recorded_at_both_task_boundaries(self):
+        def complete(task, model, metrics, binary):
+            metrics.update(answer="Title", completed=True, action_history=["read title"])
+        with (patch("harness.read_loadavg", side_effect=["1 2 3 4/5 6", "7 8 9 1/2 3"]),
+              patch("harness.page_count", return_value=None),
+              patch("harness.run_bdu", side_effect=complete),
+              patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0))):
+            row = run_one({"id": "read", "goal": "Read title"}, "bdu", 1, "model", Path("bdu"))
+        self.assertEqual(row["loadavg_start"], "1 2 3 4/5 6")
+        self.assertEqual(row["loadavg_end"], "7 8 9 1/2 3")
+
+    def test_bdu_execution_and_cleanup_respect_dedicated_cdp(self):
+        raw = dict(success=True, answer="Read title", blocked=False,
+                   blocked_text=None, model_calls=1, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
+                   programs=['return Read title'])
+        proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
+        with (patch.dict("os.environ", {"BDU_CDP": "http://127.0.0.1:19230"}),
+              patch("harness.page_count", return_value=1),
+              patch("harness.subprocess.run", return_value=proc) as run):
+            run_one({"id": "read", "goal": "Read a title"}, "bdu", 1,
+                    "model", Path("bdu"))
+        self.assertEqual(len(run.call_args_list), 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.kwargs["env"]["BDU_CDP"], "http://127.0.0.1:19230")
+
     def test_task_suite_and_commands(self):
         self.assertEqual(len(load_tasks()), 30)
         self.assertEqual(
@@ -381,6 +448,44 @@ class HarnessTests(unittest.TestCase):
                 {"answer": "No captcha, but access denied by the bot wall"}
             )["ineligible"]
         )
+
+    def test_chrome_locks_are_scoped_to_cdp_port(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [harness.chrome_lock_path(f"http://127.0.0.1:{port}")
+                     for port in range(19222, 19226)]
+            self.assertEqual([p.name for p in paths],
+                             [f"bdu-chrome-{port}.lock" for port in range(19222, 19226)])
+            self.assertEqual(harness.chrome_lock_path("ws://localhost:19223/devtools/browser/id"), paths[1])
+            self.assertEqual(harness.chrome_lock_path("https://localhost").name,
+                             "bdu-chrome-443.lock")
+            # Use temporary files with the production names; never touch real browser locks.
+            from contextlib import ExitStack
+            with ExitStack() as stack:
+                for path in paths:
+                    lock = stack.enter_context((Path(tmp) / path.name).open("a"))
+                    harness.fcntl.flock(lock, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+                with (Path(tmp) / paths[0].name).open("a") as duplicate:
+                    with self.assertRaises(BlockingIOError):
+                        harness.fcntl.flock(duplicate, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+
+    def test_result_locks_allow_distinct_files_and_protect_same_file(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(harness.os.environ):
+            harness.os.environ.pop("HARNESS_LOCK", None)
+            first = Path(tmp) / "a.jsonl"
+            second = Path(tmp) / "b.jsonl"
+            a = harness.harness_lock_path(first)
+            b = harness.harness_lock_path(second)
+            self.assertNotEqual(a, b)
+            self.assertEqual(a, harness.harness_lock_path(first.parent / "." / first.name))
+            with a.open("a") as one, b.open("a") as two, a.open("a") as duplicate:
+                for lock in (one, two):
+                    harness.fcntl.flock(lock, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+                with self.assertRaises(BlockingIOError):
+                    harness.fcntl.flock(duplicate, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+            override = Path(tmp) / "shared.lock"
+            harness.os.environ["HARNESS_LOCK"] = str(override)
+            self.assertEqual(harness.harness_lock_path(first), override)
+            self.assertEqual(harness.harness_lock_path(second), override)
 
     def test_task_lock_wraps_cleanup_and_releases(self):
         with tempfile.TemporaryDirectory() as tmp:

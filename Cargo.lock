@@ -200,6 +200,8 @@ dependencies = [
  "bdu-settle",
  "clap",
  "directories",
+ "libc",
+ "reqwest",
  "rmcp",
  "serde",
  "serde_json",
@@ -277,6 +279,7 @@ dependencies = [
  "serde_json",
  "thiserror 1.0.69",
  "tokio",
+ "url",
 ]
 
 [[package]]

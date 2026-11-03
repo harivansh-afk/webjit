@@ -1,5 +1,53 @@
 # Overnight plan: past SOTA on Online-Mind2Web Easy
 
+## Morning report (in progress, updated as workers finish)
+
+Status at 05:00 UTC. Final Easy-split numbers are not in yet.
+
+**Merged to main tonight**
+- Hit-test coordinate fix and per-phase timing diagnostics (from the speed branch).
+- Prompt caching confirmed through the gateway: every second call reads cached tokens; median time-to-first-token 2.3 s, total 2.9 s per call.
+- `bdu browser start|status|stop`: bdu owns a persistent headful patched Chromium on 19223; commands prefer it when running.
+
+**Merged, accuracy**
+- Evidence-return contract (PR #21): programs declare `require` lines and a `return` must cite a read or guard per requirement, or it is a deopt. Medium+hard 1/18 to 4/18 (judge B 0 to 3), held-out easy seed 31 5/10 to 6/10 (judge B 0 to 7/10). Cost: calls 22 to 47 and wall 15.5 s to 33.9 s on the easy slice. Accuracy was the gap; the Chromium path is where the time comes back.
+
+- No-guessed-URL rule (PR #22): a navigate to an address never seen on the site, or a landing on a 404/error page, is a deopt. Six guessed-URL failures 0/6 to 2/6; held-out seed 31 4/10 to 5/10; calls and wall up again. The combination with evidence-return had not been measured when merged; the headline run below measures it.
+
+**Easy split, 83 tasks, owned browser (first full runs)**
+- Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
+- Evidence-return main (70fda1b): in flight. Combined main (b8ec6cc): queued behind it on the same browser.
+- Main before evidence-return: 12 of 83 ineligible (captcha, access denied). Judge A about 38% of eligible on a judge that could not see observations; a re-judge with observations and the run on the new main are in flight. Median wall 17.6 s, median 2 calls.
+- Failure clusters on the 32 judged failures: no observed evidence exported to the judge (about 12, partly a measurement artifact now fixed), guessed deep URLs landing on 404 or a hub page (6, worker `no-guess-urls` in flight), stopped at the landing or results page without applying the goal's filters (about 10, addressed by evidence-return), silent action failures (3), carousel content lifted as "Slide 1, Slide 2" (1).
+
+**Measured and withheld**
+- Read-settle (wait where the program reads): slower and no more accurate on tuned or held-out slices. PR #17 unmerged.
+- Fast settle (DOMContentLoaded + 300 ms, 2 s cap): wall 23.7 s to 7.9 s but passes 6 to 4 of 10, because programs read loading shells. Follow-up `read-settle` waits where the program reads instead.
+- Prompt tuning for one-shot: no gain over main on the easy slice; the dominant deopt is programs ending without a return, often because the DSL cannot filter or compute over what it read. That points at Python, which the `python-default` worker is deciding.
+- Tracker blocking (`BDU_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.
+
+**Decided tonight**
+- Program language stays the DSL. Python on real Chrome: 28/30 at 37 calls vs 26/30 at 42 on the smoke set, but 0/18 vs 1/18 on medium+hard and 2/10 vs 5/10 on held-out easy (seed 31). Cheaper and faster, not more accurate. PR #20 holds the evidence; no trim PR.
+- Prompt default stays `whole`: on held-out easy (seed 31) explore and whole both 5/10, whole at 22 calls and 15.5 s vs 52+ calls and 38 s.
+- The gap is accuracy on medium and hard, not speed: both languages score about 1/18 there. A competitor run (Browser Use, Stagehand, same 30 tasks, same model, same judge, same owned browser) is in flight to tell whether that is bdu, the model, or the judge.
+
+**Findings that change the picture**
+- The 6/10 baseline was built before the default prompt flipped to `whole`; rebuilt main scores 4/10 at 26 calls on the same slice. A three-variant held-out run (explore, whole, whole-py; seed 31) is in flight to settle it.
+- Owned browser with a fresh profile: same bot walls as the user's Chrome (BBB captcha, BoardGameGeek Cloudflare), none extra; accuracy at parity with rebuilt main. Routine benchmarks move to 19223.
+- The patched browser's native wait: 19 ms per action on justice.gov vs 2.4 s, but returned early on Hacker News; combined with a navigation barrier in the Chromium thread.
+- Host load averaged 45 on 20 cores all night (Chromium build 3 plus benchmarks); every wall-time number tonight is inflated and rows carry load averages.
+
+**Chromium**
+- Build 3 passed native acceptance (11,477 s): persistent sessions, trusted hidden-tab input, annotated content. Native wait plus navigation barrier settles a click in 0.7 s (Hacker News) and 1.0 s (justice.gov) with readyState complete 5/5, no caps. Patch 0002 (fused `Agent.act`) compile-checks; runtime verification waits for the incremental tree.
+- PR #23 merged: the owned browser defaults to build 3 with the agent protocol on, and bdu selects the native engine when the browser offers it (BDU_ENGINE=cdp forces the old path).
+- Your daily Chrome now runs the build-3 binary with your normal profile, 41 tabs restored, `Agent.waitStable` answering on 19222. Two things to know: my first attempt signalled the wrong process (pid 93982, a Chromium child with the port in its command line; one tab may have shown a crash page), and a week-old stale headless screenshot Chromium holding [::1]:19222 was killed as part of the cleanup. To go back to stock: close Chrome and run `chromium/run-patched.sh --stock` from the chromium-agent worktree, or launch the stock wrapper by hand.
+- Easy-split run with the native engine on a build-3 browser (port 19225) is in flight alongside the combined-main run.
+
+**Decisions for Hari**
+- Switch the daily Chrome to the patched binary (approved; done once build 3 passes acceptance).
+- Whether the Easy-split headline runs on the owned browser (recommended) or your Chrome.
+
+
 Written 2026-11-03 04:00. Workers run until the gates below hold or the morning.
 
 ## Where we stand (measured today, main, user's Chrome on 19222)
@@ -117,3 +165,30 @@ stability, one Python program per task, registry replay with no model, hundreds
 of hidden tabs in parallel. Floor per task is the site's own load time plus one
 model call, about 5-8 s on real sites. Browser Use Cloud's 22 s is far above
 that floor; the gates above are a waypoint, not the end.
+
+## Fresh sites: no gate on tuned tasks
+
+Any task a worker looked at while fixing something is a tuning task. A gate
+runs on a held-out slice the worker has not seen: a seeded sample from the Easy
+split disjoint from the tuning tasks (`bench/omw.py --split easy --seed <n>
+--exclude <ids>`), and the final report breaks out tuned versus untouched tasks
+separately. The 30-task smoke set and the 10-easy slice are tuning sets from
+now on; they are regression checks, not evidence. Each new round of fixes gets
+a new seed. A second held-out family (WebVoyager subset, then AssistantBench)
+is added once the Easy split holds, so the same sites are never the whole story.
+
+## Decision 2026-11-03 04:40: bdu owns the browser
+
+bdu launches its own patched Chromium (`bdu browser start|stop|status`) with a
+persistent profile under the user's data dir, headful on the user's display,
+hidden windows, loopback port (19223 by default; pipe transport once a daemon
+exists), launch flags owned by bdu. Attaching to a foreign Chrome stays
+supported for the skill and for logins the user already has, but every default,
+benchmark and design assumption from now on targets the owned browser. There
+are no constraints on what the patch set may change inside Chromium; the only
+test is measured speed and accuracy on real sites.
+
+First question to answer, tonight: does the owned browser with a fresh
+persistent profile see the same pages as the user's Chrome on the Easy slice
+(same ineligible set, same pass), or do bot walls treat it differently? That
+decides whether benchmarks move off 19222.

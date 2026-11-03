@@ -8,5 +8,7 @@
   ],
   "arm": "bdu",
   "repeat": 1,
-  "skipped": false
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
 }

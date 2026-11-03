@@ -98,6 +98,12 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
         let (op, rest) = line.split_once(' ').unwrap_or((line, ""));
         let rest = rest.trim();
         let stmt = match op.to_lowercase().as_str() {
+            "require" => {
+                if rest.is_empty() {
+                    return Err(ParseError("require needs a label".into()));
+                }
+                Stmt::Require { label: rest.into() }
+            }
             "screenshot" if rest.is_empty() => Stmt::Screenshot,
             "navigate" => Stmt::Navigate { url: unquote(rest) },
             "click" => Stmt::Click {
@@ -241,6 +247,7 @@ pub fn unparse(p: &Program) -> String {
     let mut out = Vec::new();
     for s in &p.steps {
         out.push(match s {
+            Stmt::Require { label } => format!("require {label}"),
             Stmt::Screenshot => "screenshot".into(),
             Stmt::Navigate { url } => format!("navigate {url}"),
             Stmt::Click { target } => format!("click {}", fmt_target(target)),

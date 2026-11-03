@@ -8,7 +8,7 @@ use anyhow::{anyhow, Context, Result};
 use async_trait::async_trait;
 use bdu_cdp::{Browser, Page};
 use bdu_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
-use bdu_settle::Settler;
+use bdu_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
 
@@ -17,6 +17,8 @@ use crate::profile::span;
 pub struct ChromeSurface {
     pub page: Page,
     settler: Settler,
+    navigation: Option<NavigationBarrier>,
+    native_settled: Mutex<Option<bool>>,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
@@ -30,10 +32,21 @@ impl ChromeSurface {
             json!({"enabled": true}),
         )
         .await?;
+        let use_agent = page
+            .use_agent(std::env::var("BDU_ENGINE").ok().as_deref())
+            .await?;
+        let navigation = if use_agent {
+            Some(NavigationBarrier::attach(page.clone()).await?)
+        } else {
+            None
+        };
+        // Keep the existing effect instrumentation on both engines.
         let settler = Settler::attach(page.clone()).await?;
         Ok(Self {
             page,
             settler,
+            navigation,
+            native_settled: Mutex::new(None),
             cache: Mutex::new(None),
             foreground,
         })
@@ -41,6 +54,7 @@ impl ChromeSurface {
 
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
+        *self.native_settled.lock().await = None;
     }
 
     async fn object(&self, r: Ref) -> Result<String> {
@@ -108,7 +122,11 @@ impl ChromeSurface {
                 })).and_then(Value::as_array).context("target has no visible content quad")?;
                 let x = (0..4).map(|i| q[2*i].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
                 let y = (0..4).map(|i| q[2*i+1].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
-                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": x.round() as i64, "y": y.round() as i64,
+                // Content quads and Input coordinates are viewport-relative; this Chrome's
+                // DOM hit test uses document CSS coordinates after scrolling.
+                let metrics = self.page.cmd("Page.getLayoutMetrics", json!({})).await?;
+                let (hit_x, hit_y) = document_hit_point(x, y, &metrics)?;
+                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": hit_x, "y": hit_y,
                     "includeUserAgentShadowDOM": true})).await?;
                 let hit = hit["backendNodeId"].as_u64().context("no hit target")?;
                 if hit == r { return Ok((x.round(), y.round(), oid)); }
@@ -131,10 +149,43 @@ impl ChromeSurface {
         result.unwrap_or_else(|_| Err(anyhow!("{reason}")))
     }
 
+    async fn prepare_action(&self) {
+        if let Some(navigation) = &self.navigation {
+            navigation.mark_action().await;
+        }
+    }
+
+    async fn wait(&self) -> Result<bool> {
+        if let Some(navigation) = &self.navigation {
+            Ok(navigation.settle(5000).await?.stable)
+        } else {
+            self.settler.settle().await
+        }
+    }
+
+    async fn actor_write(
+        &self,
+        r: Ref,
+        action: Value,
+        submit: bool,
+    ) -> Result<Effect, SurfaceError> {
+        self.prepare_action().await;
+        let oid = self.object(r).await.map_err(err)?;
+        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        self.page.agent_invoke(r, action).await.map_err(err)?;
+        if submit {
+            self.key_event("Enter", 0).await.map_err(err)?;
+        }
+        self.finish(mark).await
+    }
+
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
         self.settler.restart_quiet_window();
-        self.settler.settle().await.map_err(err)?;
+        let quiet = self.wait().await.map_err(err)?;
+        if self.navigation.is_some() {
+            *self.native_settled.lock().await = Some(quiet);
+        }
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
             .page
@@ -225,9 +276,26 @@ impl Surface for ChromeSurface {
         )
     }
 
+    async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
+        // CDP's loader id identifies the committed document, excluding iframe responses,
+        // subresource failures and responses from earlier documents (including redirects).
+        let frame = self
+            .page
+            .cmd("Page.getFrameTree", json!({}))
+            .await
+            .map_err(err)?;
+        let frame = &frame["frameTree"]["frame"];
+        Ok(self.page.conn.document_status(
+            &self.page.session,
+            frame["id"].as_str().unwrap_or_default(),
+            frame["loaderId"].as_str().unwrap_or_default(),
+        ))
+    }
+
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
         let _s = span("navigate");
         self.invalidate().await;
+        self.prepare_action().await;
         self.settler.restart_quiet_window();
         let r = self
             .page
@@ -241,6 +309,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"click":{"button":"left","count":1}}), false)
+                .await;
+        }
         let _s = span("click");
         if self.foreground {
             let _ = self.page.bring_to_front().await;
@@ -270,6 +343,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"type":{"text":text,"mode":"replace"}}), submit)
+                .await;
+        }
         let _s = span("fill");
         if self.foreground {
             let _ = self.page.bring_to_front().await;
@@ -318,6 +396,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"select":{"value":value}}), false)
+                .await;
+        }
         let _s = span("select");
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
@@ -346,6 +429,7 @@ impl Surface for ChromeSurface {
 
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError> {
         let _s = span("key");
+        self.prepare_action().await;
         let mark = self.settler.mark_action(None).await.map_err(err)?;
         let mut mods = 0;
         let mut key = keys;
@@ -364,6 +448,7 @@ impl Surface for ChromeSurface {
 
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError> {
         let _s = span("scroll");
+        self.prepare_action().await;
         let m = self
             .page
             .cmd("Page.getLayoutMetrics", json!({}))
@@ -390,8 +475,13 @@ impl Surface for ChromeSurface {
 
     async fn settle(&self) -> Result<bool, SurfaceError> {
         let _s = span("settle");
+        // Writes have already settled for their effect report. Preserve that
+        // outcome, including a navigation cap, for the one-shot caller.
+        if let Some(quiet) = self.native_settled.lock().await.take() {
+            return Ok(quiet);
+        }
         self.invalidate().await;
-        self.settler.settle().await.map_err(err)
+        self.wait().await.map_err(err)
     }
 
     async fn url(&self) -> Result<String, SurfaceError> {
@@ -433,5 +523,46 @@ impl ChromeTabs {
         for id in self.opened.lock().await.drain(..) {
             let _ = self.browser.close_target(&id).await;
         }
+    }
+}
+
+// Keep document coordinates confined to the DOM hit test; mouse dispatch stays in viewport CSS pixels.
+fn document_hit_point(x: f64, y: f64, metrics: &Value) -> Result<(i64, i64)> {
+    let viewport = &metrics["cssVisualViewport"];
+    let page_x = viewport["pageX"]
+        .as_f64()
+        .context("missing visual viewport pageX")?;
+    let page_y = viewport["pageY"]
+        .as_f64()
+        .context("missing visual viewport pageY")?;
+    Ok(((x + page_x).round() as i64, (y + page_y).round() as i64))
+}
+
+#[cfg(test)]
+mod hit_test_tests {
+    use super::*;
+
+    #[test]
+    fn hit_test_uses_document_css_offsets_without_device_scaling() {
+        let metrics = json!({"cssVisualViewport": {"pageX": 20.25, "pageY": 2000.5, "scale": 2},
+            "visualViewport": {"pageX": 40.5, "pageY": 4001}});
+        assert_eq!(
+            document_hit_point(100.4, 50.25, &metrics).unwrap(),
+            (121, 2051)
+        );
+        assert_eq!(
+            document_hit_point(
+                10.0,
+                20.0,
+                &json!({"cssVisualViewport": {"pageX": 0, "pageY": 0}})
+            )
+            .unwrap(),
+            (10, 20)
+        );
+    }
+
+    #[test]
+    fn missing_offsets_fail_instead_of_testing_the_wrong_point() {
+        assert!(document_hit_point(10.0, 20.0, &json!({})).is_err());
     }
 }

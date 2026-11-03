@@ -245,3 +245,9 @@ text-only adaptation, not official visual WebJudge.
 Browser Use reports teardown duration separately; headline wall includes process
 startup and browser attachment but subtracts teardown, matching bdu's cleanup
 boundary. Its CDP session is stopped after owned tabs close, leaving Chrome alive.
+
+Harness locking follows the selected browser and results file. The browser lock is
+`/tmp/bdu-chrome-<port>.lock`, using the port in `BDU_CDP` (including WebSocket URLs).
+Each results file has a sibling `.<filename>.harness.lock`; set `HARNESS_LOCK` to
+choose a shared or custom lock. Different results files and CDP ports can run
+concurrently from one checkout. Runs targeting the same browser remain serialized.

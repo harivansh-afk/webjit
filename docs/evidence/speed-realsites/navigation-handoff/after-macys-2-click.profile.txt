@@ -1,0 +1,17 @@
+    at ms     dur ms  span
+      0.0     2228.6  total
+      0.0        8.7    connect
+      8.7      111.5    lift
+    120.6     2107.9    click
+    120.6        5.3      front
+    128.9        0.8      scroll
+    129.7        0.6      stable
+    130.2       42.6      stable
+    172.9        4.6      hit
+    177.6       49.0      dispatch
+    226.7     2001.8      settle
+    226.7     2001.8        document
+Error: click
+
+Caused by:
+    action failed: navigation did not finish loading and become content-stable before settle deadline

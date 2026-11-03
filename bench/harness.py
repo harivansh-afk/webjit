@@ -20,6 +20,7 @@ import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 AB_ARMS = ("ab-step", "ab-batch")
@@ -150,10 +151,11 @@ def deadline_expired(signum, frame):
     raise TimeoutError("task exceeded wall-clock limit")
 
 
-def page_count(cdp=BDU_CDP):
+def page_count(cdp=None):
     """Open page targets in the attached Chrome, or None when CDP is unreachable."""
     from urllib.request import urlopen
 
+    cdp = cdp or os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
     try:
         with urlopen(cdp + "/json", timeout=2) as response:
             return sum(t.get("type") == "page" for t in json.load(response))
@@ -385,17 +387,56 @@ def run_ab(task, arm, model, metrics, browser):
     metrics["error"] = "model call limit reached without done"
 
 
+def bdu_trace(raw):
+    """Only executed programs and host feedback; never assistant reasoning.
+
+    Legacy binaries have programs but no exported tool results. Mark that absence
+    explicitly instead of reconstructing observations from model-authored answers.
+    """
+    if "trace" not in raw:
+        return [
+            {"kind": "bdu_program", "program_index": i,
+             "program": redact(program)[:4000], "tool_result": None,
+             "returned_to_model": None, "trace_available": False}
+            for i, program in enumerate(raw.get("programs", []), 1)
+        ]
+    result = []
+    for entry in raw["trace"]:
+        if not isinstance(entry, dict) or entry.get("kind") != "bdu_program":
+            continue
+        item = {key: entry[key] for key in (
+            "kind", "call", "program_index", "returned_to_model",
+            "program_truncated", "tool_result_truncated") if key in entry}
+        for key in ("program", "tool_result"):
+            value = entry.get(key)
+            item[key] = redact(value)[:4000] if isinstance(value, str) else None
+            if isinstance(value, str) and len(value) > 4000:
+                item[key + "_truncated"] = True
+        result.append(item)
+    return result
+
+
+def read_loadavg():
+    try:
+        return Path("/proc/loadavg").read_text().strip()
+    except OSError:
+        return None
+
+
 def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
         BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-        BDU_CDP=BDU_CDP,
+        BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
         ANTHROPIC_MODEL=model,
         BDU_MODEL=model,
         BDU_MODEL_FAST=model,
     )
+    # Capture invocation provenance before a timeout can discard the CLI's JSON.
+    metrics["prompt_variant"] = env.get("BDU_PROMPT")
+    metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     proc = subprocess.run(
-        [str(binary), "--json", "run", task["goal"], "--max-calls", "12"],
+        [str(binary), "--profile", "--json", "run", task["goal"], "--max-calls", "12"],
         env=env,
         check=False,
         capture_output=True,
@@ -412,6 +453,8 @@ def run_bdu(task, model, metrics, binary):
     metrics["blocked_text"] = raw.get("blocked_text")
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
+    metrics["trace"] = bdu_trace(raw)
+    metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
     for key in (
         "answer",
         "model_calls",
@@ -517,7 +560,22 @@ def redact(text):
     return text
 
 
-CHROME_LOCK = Path("/tmp/bdu-chrome-19222.lock")
+def chrome_lock_path(cdp):
+    endpoint = urlsplit(cdp)
+    port = endpoint.port
+    if port is None:
+        port = {"http": 80, "ws": 80, "https": 443, "wss": 443}[endpoint.scheme]
+    return Path(f"/tmp/bdu-chrome-{port}.lock")
+
+
+def harness_lock_path(results):
+    override = os.environ.get("HARNESS_LOCK")
+    return Path(override) if override else results.resolve().with_name(
+        f".{results.name}.harness.lock"
+    )
+
+
+CHROME_LOCK = chrome_lock_path(BDU_CDP)
 
 
 def challenge_text(text):
@@ -587,6 +645,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         "model": model,
         "task_sha256": fingerprint(task),
         "started_at": datetime.now(UTC).isoformat(),
+        "loadavg_start": read_loadavg(),
         "answer": "",
         "completed": False,
         "model_calls": 0,
@@ -611,6 +670,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             wall_s=0,
             agent_final_answer="",
         )
+        metrics["loadavg_end"] = read_loadavg()
         return metrics
     if skip_write:
         task = dict(
@@ -681,7 +741,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         env=dict(
                             os.environ,
                             BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-                            BDU_CDP=BDU_CDP,
+                            BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
                         ),
                         check=False,
                         capture_output=True,
@@ -693,6 +753,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
             metrics["pages_after"] = page_count()
+            metrics["loadavg_end"] = read_loadavg()
     if "log_tail" in metrics:
         metrics["log_tail"] = redact(metrics["log_tail"])
     folded = metrics["answer"].casefold()
@@ -780,14 +841,16 @@ def main():
         parser.error("set ANTHROPIC_MODEL (same model for every arm)")
     if not args.dry_run and "bdu" in arms and not args.bdu.is_file():
         parser.error(f"build bdu first: missing {args.bdu}")
-    # Lock across result files: bdu always shares the bench tab; AB shares task sessions.
+    # Protect result repair/appends; run_one separately locks the shared browser.
     lock = None
     if not args.dry_run:
-        lock = (ROOT / "bench/.harness.lock").open("w")
+        lock_path = harness_lock_path(args.results)
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock = lock_path.open("a")
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            parser.error("another harness run holds bench/.harness.lock")
+            parser.error(f"another harness run holds {lock_path}")
     rows = read_results(args.results, repair=not args.dry_run)
     seen = {(row["task"], row["arm"], row["repeat"]) for row in rows}
     for row in rows:
