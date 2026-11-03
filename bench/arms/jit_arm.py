@@ -5,6 +5,9 @@ Run only with a disposable browser and trusted benchmark goals/atlas files.
 """
 import ast
 import builtins
+import dataclasses
+import hashlib
+import typing
 import fnmatch
 import functools
 import json
@@ -224,7 +227,9 @@ def run_jit(task, arm, model, metrics, binary):
     from playwright.sync_api import sync_playwright
     if os.environ.get('BDU_CDP') != CDP:
         raise ValueError('JIT requires BDU_CDP=' + CDP)
-    metrics.update(atlas=False, sdk_calls=0, navigations_after_first=0)
+    metrics.update(atlas=False, sdk_calls=0, navigations_after_first=0,
+        binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+        jit_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
     env = dict(os.environ, BDU_CDP=CDP, BDU_SESSION='jit-experiment')
     subprocess.run([str(binary), 'open', 'about:blank'], env=env, capture_output=True, check=True, timeout=30)
     with sync_playwright() as pw:
@@ -271,12 +276,16 @@ def run_jit(task, arm, model, metrics, binary):
                 namespace = runtime.hosts()
                 allowed = ['str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'len', 'range', 'enumerate', 'zip', 'sorted', 'sum', 'min', 'max', 'any', 'all', 'abs', 'round', 'isinstance', 'Exception', 'ValueError', 'TypeError', 'print']
                 namespace['__builtins__'] = {n: getattr(builtins, n) for n in allowed}
-                namespace['__builtins__']['__import__'] = lambda name, *a, **kw: {'json': json, 're': re, 'math': math}[name]
+                namespace['__name__'] = '__jit_sdk__'
+                namespace['__builtins__']['__build_class__'] = builtins.__build_class__
+                namespace['__builtins__']['__import__'] = lambda name, *a, **kw: {'json': json, 're': re, 'math': math, 'dataclasses': dataclasses, 'typing': typing}[name]
+                namespace.update(dataclass=dataclasses.dataclass, field=dataclasses.field)
                 try:
                     if sdk:
                         exec(compile(sdk, str(sdk_path), 'exec'), namespace)
+                        sdk_names = {n.name for n in ast.parse(sdk).body if isinstance(n, ast.FunctionDef) and not n.name.startswith('_')}
                         for name, value in list(namespace.items()):
-                            if callable(value) and name not in runtime.hosts() and not name.startswith('_'):
+                            if name in sdk_names:
                                 def counted(*a, _fn=value, **kw):
                                     metrics['sdk_calls'] += 1
                                     return _fn(*a, **kw)
