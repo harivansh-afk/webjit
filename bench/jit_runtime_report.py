@@ -15,7 +15,7 @@ for block in (root/'jit/report.md').read_text().split('\n## '):
     if 'Hand check: **yes**' in block:
         goal=re.search(r'^Task: (.+)$',block,re.M).group(1)
         subset.update(r['task'] for r in raw if r['task_definition']['goal']==goal)
-print('| Scope | Arm | n | Judge A | Judge B | Median wall s | Calls | Tokens | SDK attempts (runs) | Routing used/selected |')
+print('| Scope | Arm | n | Judge A | Judge B | Median wall s | Calls | Tokens | SDK attempts (runs) | Routing selected (referenced) |')
 print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
 for scope in ['32 atlas tasks','8 compiler-answerable']:
     for arm in ['bdu-ui','bdu-sdk']:
@@ -27,7 +27,7 @@ for scope in ['32 atlas tasks','8 compiler-answerable']:
         sdk=[r.get('bdu',{}).get('sdk_invoked',0) for r in rows]
         routed=[r for r in rows if r.get('bdu',{}).get('routing')]
         hits=sum(any(re.search(r'\bsite\.'+re.escape(r['bdu']['routing']['function'])+r'\s*\(',p) for p in r.get('action_history',[])) for r in routed)
-        print(f"| {scope} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} | {sum(sdk)} ({sum(n>0 for n in sdk)}) | {hits}/{len(routed)} |")
+        print(f"| {scope} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} | {sum(sdk)} ({sum(n>0 for n in sdk)}) | {len(routed)} ({hits}) |")
 print('\nFailures:')
 for arm in ['bdu-ui','bdu-sdk']:
     rows=[r for r in raw if r['arm']==arm]
