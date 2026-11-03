@@ -2,7 +2,7 @@
 
 mod openai;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -52,6 +52,12 @@ pub struct Usage {
     pub cache_read_input_tokens: u64,
     #[serde(default)]
     pub cache_creation_input_tokens: u64,
+    /// Request start to first nonempty generated content delta (not SSE headers).
+    #[serde(default)]
+    pub ttft_ms: Option<f64>,
+    /// Request start through the complete response stream.
+    #[serde(default)]
+    pub total_ms: Option<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -180,6 +186,7 @@ impl Client {
             return self.openai_stream(model, messages, on_line).await;
         }
         use futures_util::StreamExt;
+        let started = Instant::now();
         let resp = self
             .http
             .post(format!("{}/v1/messages", self.base))
@@ -199,7 +206,10 @@ impl Client {
         if !status.is_success() {
             bail!("anthropic {}: {}", status, resp.text().await?);
         }
-        let mut parser = StreamParser::default();
+        let mut parser = StreamParser {
+            started: Some(started),
+            ..Default::default()
+        };
         let mut bytes = resp.bytes_stream();
         while let Some(chunk) = bytes.next().await {
             parser.feed(&chunk?, &mut on_line)?;
@@ -492,6 +502,8 @@ impl ProgramLines {
 
 #[derive(Default)]
 struct StreamParser {
+    started: Option<Instant>,
+    ttft_ms: Option<f64>,
     pending: Vec<u8>,
     data: Vec<String>,
     event_name: String,
@@ -527,6 +539,16 @@ impl StreamParser {
         Ok(())
     }
     fn event(&mut self, v: Value, emit: &mut impl FnMut(StreamEvent)) -> Result<()> {
+        if self.ttft_ms.is_none()
+            && v["type"] == "content_block_delta"
+            && ["text", "partial_json", "thinking"]
+                .iter()
+                .any(|key| v["delta"][key].as_str().is_some_and(|s| !s.is_empty()))
+        {
+            self.ttft_ms = self
+                .started
+                .map(|start| start.elapsed().as_secs_f64() * 1000.0);
+        }
         let index = v["index"].as_u64().unwrap_or_default() as usize;
         match v["type"].as_str() {
             Some("error") => bail!("anthropic stream: {}", v["error"]),
@@ -624,11 +646,16 @@ impl StreamParser {
                     b["input"]["program"].as_str().unwrap_or_default().into(),
                 )
             });
+        let mut usage: Usage = serde_json::from_value(self.usage).unwrap_or_default();
+        usage.ttft_ms = self.ttft_ms;
+        usage.total_ms = self
+            .started
+            .map(|start| start.elapsed().as_secs_f64() * 1000.0);
         Ok(Reply {
             content: json!(self.content),
             text,
             program,
-            usage: serde_json::from_value(self.usage).unwrap_or_default(),
+            usage,
             model: model.into(),
         })
     }
