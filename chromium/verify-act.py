@@ -128,7 +128,7 @@ def main():
         assert all(r['reason']=='monitorCompleted' for r in result['repeated_waits'])
         result['hidden_click_median_ms'] = statistics.median(row['elapsed_ms'] for row in rows if row['selector']=='#b')
         result['comparisons'] = []
-        for page, selector in [(url, '#b'), ('https://example.com/', 'h1')]:
+        for page, selector in [(url, '#b'), ('https://example.com/', 'p')]:
             result['comparisons'].append(compare(c, page, selector))
         result['passed'] = True
     except Exception as error:
