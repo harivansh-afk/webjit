@@ -20,3 +20,25 @@ median harness wall including failures, excluding lock waits and cleanup.
 Decision pending execution. Flip only if Python passes are no lower on each
 suite and calls are no higher. Any API/prompt fixes and failed-task reruns will
 be recorded separately from the initial comparison.
+
+## Initial smoke comparison
+
+| Arm | Pass | Reported calls | Reported tokens | Median wall s |
+|---|---:|---:|---:|---:|
+| whole | 26/30 | 42 | 199,798 | 5.12 |
+| whole-py | 27/30 | 35 | 169,098 | 4.76 |
+
+DSL failures: `checkboxes` (returned control dump instead of required format),
+`pypi` (description instead of release date), `wiki-table` (table lookup and
+regex failed, answer omitted 1991), `docs-dependencies` (wrong count/format).
+Python failures: `pypi` (read Dec 6, 2024 but returned debug output rather than
+YYYY-MM-DD), `books-category` (CDP discovery timed out before execution),
+`wiki-table` (WebSocket connection timeout). The last two have no usage JSON;
+their zero calls/tokens are unreported usage, not evidence of zero consumption.
+No prompt/API defect is established by the PyPI output-format failure.
+
+Binary SHA-256: `bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb`.
+Compiled from baseline Rust sources (runner/docs commit `9ea4e98`).
+Verification after push: `cargo fmt --all -- --check`, `git diff --check`,
+`cargo test --workspace` (215 passed, 6 ignored),
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --release`.
