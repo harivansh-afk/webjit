@@ -12,7 +12,18 @@
       "--password-store=basic",
       "--enable-agent-protocol",
       "about:blank"
-    ]
+    ],
+    "version": {
+      "Browser": "Chrome/149.0.7827.114",
+      "Protocol-Version": "1.3",
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+      "V8-Version": "14.9.207.27",
+      "WebKit-Version": "537.36 (@5be7af702aa73ed64f47858cecc86290e42f2a20)",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:19231/devtools/browser/3024fcc8-9f5e-458f-867e-d32b55aa7865"
+    },
+    "status": "stopped",
+    "profile_removed": true,
+    "stopped_at": "2026-11-03T04:00:07.751314+00:00"
   },
   {
     "port": 19232,
@@ -26,6 +37,17 @@
       "--ozone-platform=headless",
       "--password-store=basic",
       "about:blank"
-    ]
+    ],
+    "version": {
+      "Browser": "Chrome/149.0.7827.114",
+      "Protocol-Version": "1.3",
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+      "V8-Version": "14.9.207.27",
+      "WebKit-Version": "537.36 (@5be7af702aa73ed64f47858cecc86290e42f2a20)",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:19232/devtools/browser/83896ef7-6b9c-4ac2-adf5-32c3eaec4f38"
+    },
+    "status": "stopped",
+    "profile_removed": true,
+    "stopped_at": "2026-11-03T04:00:07.868664+00:00"
   }
 ]

@@ -17,6 +17,8 @@ headless profile ran on **19232**. The user's 19222 browser was not used for the
 measurements. Both `/json/version` endpoints reported `Chrome/149.0.7827.114`;
 launch paths, flags, profiles and process IDs are in `results/manual-browsers.json`.
 The version string itself does not distinguish the patch; successful Agent calls do.
+Both owned test browsers were stopped and their temporary profiles removed after
+measurement; the commands below start fresh instances.
 
 On the live `https://example.com/` page (title `Example Domain`), the first raw
 `Agent.waitStable {"timeoutMs":3000}` returned:
