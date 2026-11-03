@@ -14,6 +14,16 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 
 - No-guessed-URL rule (PR #22): a navigate to an address never seen on the site, or a landing on a 404/error page, is a deopt. Six guessed-URL failures 0/6 to 2/6; held-out seed 31 4/10 to 5/10; calls and wall up again. The combination with evidence-return had not been measured when merged; the headline run below measures it.
 
+**Competitors on the same tasks, model, judge and browser (PR #26)**
+
+| level | bdu (no replay) A / B | Browser Use A / B | Stagehand A / B | bdu wall, tokens | Browser Use wall, tokens | Stagehand wall, tokens |
+|---|---|---|---|---|---|---|
+| easy (10) | 6 / 6 | 3 / 0 | 5 / 1 | 26 s, 30k | 58 s, 115k | 23 s, 80k |
+| medium (10) | 1 / 3 | 2 / 0 | 2 / 2 | 74 s | 75 s, 202k | 39 s, 107k |
+| hard (10) | 1 / 1 | 2 / 0 | 1 / 0 | 71 s | 81 s, 210k | 49 s, 159k |
+
+Reading: with the same model and judge, bdu is at or above both frameworks on easy at a quarter of the tokens, and every framework fails medium and hard. Judge B sees observations only for bdu, so compare on judge A across frameworks. The medium/hard gap is the model and the text-only view, not something either competitor has solved with Sonnet. Defect found: default bdu replayed seven registry entries recorded before the evidence contract and lost two easy passes to them; the registry should only hold programs that passed the contract (fix queued for the morning).
+
 **Easy split, 83 tasks, owned browser (first full runs)**
 - Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
 - Second baseline from the Easy-split worker, same pre-change main, your Chrome: judge A 28/74 (38%), judge B 15/74 (20%), 9 ineligible, median wall 20.9 s, 3 calls, 18.7k tokens. Two environments, same number, so the baseline is solid.
