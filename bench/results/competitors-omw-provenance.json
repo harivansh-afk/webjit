@@ -55,11 +55,6 @@
   "all_finished_at": "2026-11-03T08:10:58Z",
   "final_browser_status": "Chrome/149.0.7827.114 port=19223 profile=/home/rathi/.local/share/bdu/profile tabs=3 pid=3716311",
   "final_cleanup": {
-    "preserved_original_page_ids": [
-      "018F32A2FD6ACDE63AAB4BE2C04714B5",
-      "B0BD7ED44FFAB2C892969073FD00BE05",
-      "E47BF66030F86C15BC144DD0BC13730F"
-    ],
     "closed_extra_page_ids": [
       "216BAEE758E561BFD289385827A2722F",
       "46CBD568F5F98B8E4EC45F8FC0B14F5F",
@@ -82,7 +77,13 @@
     ],
     "browser_started_by_this_job": false,
     "helper_sha256": "558a5f7b5af01c24255862c1a902b031e6f32d36b09c84afcaed9e438cc2683e",
-    "cleanup_source_revision": "c62b6705cf75fc95b870c86c4a176245c49200ef"
+    "cleanup_source_revision": "c62b6705cf75fc95b870c86c4a176245c49200ef",
+    "preserved_early_page_ids": [
+      "018F32A2FD6ACDE63AAB4BE2C04714B5",
+      "B0BD7ED44FFAB2C892969073FD00BE05",
+      "E47BF66030F86C15BC144DD0BC13730F"
+    ],
+    "page_id_snapshot_scope": "Earliest explicit target-ID snapshot during the first two tasks; only the initial page count was recorded before task execution."
   },
   "historical_cleanup_errors": [
     {

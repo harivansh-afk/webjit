@@ -498,3 +498,30 @@ apart. The substring judge is lenient and literal in both directions: ab-step "p
 ddg-search by naming `agent-browser` while explaining the bot wall, and Stagehand
 "failed" gh-repo with correct values and a different label. Both competitors run their
 own agent loops and prompts, as bdu does; agent-browser arms run a harness-written loop.
+
+## 2026-11-03, Online-Mind2Web matched three-arm comparison
+
+bdu no replay, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
+
+bdu no replay, judge B: **4/20**, above browser-use (0/20) and above stagehand (2/20).
+
+bdu default, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
+
+bdu default, judge B: **3/20**, above browser-use (0/20) and above stagehand (2/20).
+
+| Level | Arm | Pass A | Pass B | Median wall | Median calls / steps | Median tokens (in + out) | Total tokens (in / out) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| easy | bdu no replay | 6/10 | 6/10 | 26.11s | 4 / — | 30,337.0 | 477,185 / 11,922 |
+| easy | bdu default | 4/10 | 2/10 | 17.29s | 1.5 / — | 10,535.5 | 268,030 / 7,810 |
+| easy | browser-use | 3/10 | 0/10 | 58.46s | 5.5 / 6.5 | 114,710.5 | 1,219,062 / 39,372 |
+| easy | stagehand | 5/10 | 1/10 | 22.76s | 8 / 7 | 80,458.5 | 845,363 / 15,209 |
+| medium | bdu no replay | 1/10 | 3/10 | 74.22s | ≥8 / — | ≥93,171.5 | ≥1,411,886 / ≥23,412 |
+| medium | bdu default | 1/10 | 2/10 | 68.28s | ≥7.5 / — | ≥81,473.0 | ≥1,240,557 / ≥19,316 |
+| medium | browser-use | 2/10 | 0/10 | 75.46s | 9 / 10 | 202,452.0 | 1,932,746 / 43,061 |
+| medium | stagehand | 2/10 | 2/10 | 38.55s | 13 / 14 | 107,318.0 | 1,251,767 / 15,882 |
+| hard | bdu no replay | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
+| hard | bdu default | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
+| hard | browser-use | 2/10 | 0/10 | 80.88s | 10 / 11 | 210,048.5 | 2,027,441 / 62,714 |
+| hard | stagehand | 1/10 | 0/10 | 48.96s | 13.5 / 18.5 | 159,323.5 | 1,761,820 / 24,380 |
+
+Same owned headful browser on 19223, Sonnet 5.5, unchanged Opus 5.5 judges, one scored trial per task/arm/variant, all 30 tasks including the two earlier skipped cart tasks. Competitors capped at 12 steps, bdu at default 12 calls. The literal default bdu includes registry replays; the extra no-replay control replaces cache-affected rows only. Judge B has additional page observations only for bdu, so the evidence is asymmetric. Calls and steps differ; Stagehand steps here are action counts. ≥ marks resource undercounts after missing bdu JSON. Full protocol, source/artifact provenance, commands, failures, default/cold distinction and task matrix: [evidence/competitors-omw.md](evidence/competitors-omw.md).
