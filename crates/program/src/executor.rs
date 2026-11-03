@@ -536,13 +536,15 @@ impl Executor {
             }
         }
         if let Some(target) = target {
-            let present = resolve(tree, target).is_ok();
+            let resolved = resolve(tree, target);
+            let present = resolved.is_ok();
             if present == *absent {
                 return Err(format!(
-                    "AssertionError: expect failed: target {} {} {}",
+                    "AssertionError: expect failed: target {} {} {}{}",
                     target.role,
                     repr(&target.name),
-                    if present { "present" } else { "absent" }
+                    if present { "present" } else { "absent" },
+                    resolved.err().map(|e| format!("; {e}")).unwrap_or_default()
                 ));
             }
         }

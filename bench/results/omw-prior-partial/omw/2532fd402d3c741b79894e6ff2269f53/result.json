@@ -1,0 +1,21 @@
+{
+  "schema_version": "2",
+  "task": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+  "task_id": "2532fd402d3c741b79894e6ff2269f53",
+  "agent_final_answer": "",
+  "reference_length": 3,
+  "action_history": [
+    "agent-browser open https://www.thumbtack.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser fill \"input[type=text]\" \"electricians\"",
+    "agent-browser press Enter",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser get url",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

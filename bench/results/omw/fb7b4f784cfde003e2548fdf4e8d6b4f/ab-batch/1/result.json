@@ -1,0 +1,14 @@
+{
+  "task": "Go to https://www.discogs.com/ and Open the page with an overview of the submission of releases on Discogs.",
+  "task_id": "fb7b4f784cfde003e2548fdf4e8d6b4f",
+  "agent_final_answer": "",
+  "reference_length": 6,
+  "action_history": [
+    "agent-browser open https://www.discogs.com/",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

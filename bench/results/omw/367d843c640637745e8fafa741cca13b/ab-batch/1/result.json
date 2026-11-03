@@ -1,0 +1,16 @@
+{
+  "task": "Go to https://www.apartments.com/ and Find a condo for rent in Houston, TX, with a monthly rent of no more than 30% of an income of $8000. The condo should have a minimum area of 600 square feet, and the move-in date is the 1st of next month.",
+  "task_id": "367d843c640637745e8fafa741cca13b",
+  "agent_final_answer": "",
+  "reference_length": 15,
+  "action_history": [
+    "agent-browser open https://www.apartments.com/condos/houston-tx/under-2400/",
+    "agent-browser wait --load networkidle",
+    "agent-browser get url",
+    "agent-browser snapshot -i",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

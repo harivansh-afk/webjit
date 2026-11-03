@@ -1,0 +1,19 @@
+{
+  "task": "Go to https://www.drugs.com/ and Find the interactions between Eulexin and hepatic dysfunction.",
+  "task_id": "c3307a70bb12ebf56cc9ec926b368f15",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "agent-browser open https://www.drugs.com/",
+    "agent-browser open https://www.drugs.com/search.php?searchterm=eulexin+interactions",
+    "agent-browser wait --load networkidle",
+    "agent-browser snapshot -i",
+    "agent-browser open https://www.drugs.com/drug-interactions/flutamide.html",
+    "agent-browser wait --load networkidle",
+    "agent-browser get url",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

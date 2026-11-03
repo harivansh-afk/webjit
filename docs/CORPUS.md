@@ -91,3 +91,122 @@ The capture script runs `BDU_SESSION=corpus target/release/bdu --background open
 The Linux AX capture exceeded 8 MB and was discarded; no login or bot-wall pages were retained. Captured pages require no network or running browser during tests. Main-frame AX snapshots do not test child-frame document traversal, and no controls were activated during capture. Nothing was merged into main.
 
 Final validation: `cargo test --workspace` passed 132 tests with zero failures and one intentionally ignored report generator. `cargo test -p bdu-lift -- --ignored corpus_report` passed the report generator. `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, and `git diff --check` all exited 0. Capture was executed as `uv run --no-project /tmp/bdu-capture-corpus.py`; the identical script is checked in at `scripts/capture-corpus.py` for reproduction.
+
+## Annotated page content source
+
+`Page.getAnnotatedPageContent` was called through `bdu_cdp::Page::cmd` against
+Chrome 149 on `http://127.0.0.1:19222`, with
+`{"includeActionableInformation":true}`. The exact return shape is
+`{"content":"<base64>"}`: **binary protobuf encoded as a JSON string, not a
+JSON-ified protobuf**. The first Example Domain response had 4,252 base64
+characters / 3,189 decoded bytes. It decoded as `AnnotatedPageContent`, version
+1.0, actionable-elements mode. Public page responses vary with page content.
+The discovery example always creates and closes its own background tab:
+
+```sh
+cargo run -p bdu-lift --example apc_dump
+APC_DECODE=1 cargo run -p bdu-lift --example apc_dump -- https://example.com/
+```
+
+Schema: [Chromium common_quality_data.proto](https://chromium.googlesource.com/chromium/src/+/main/components/optimization_guide/proto/features/common_quality_data.proto).
+The exact fetched schema and Chromium BSD license are vendored in
+`crates/lift/proto/`. Generated Rust is committed; normal builds run no code
+generator and require no `protoc`. Regenerate with
+`cargo run -p bdu-lift --features regen --example regen`. The regeneration example
+uses vendored protoc and converts the Editions descriptor's explicit field
+presence to equivalent proto2 optional fields for prost-build 0.14.
+
+`bdu snapshot --source apc` overrides `BDU_LIFT`; `BDU_LIFT=apc` selects APC for
+all observations (CLI, executor and MCP). AX remains the default; unknown
+`BDU_LIFT` values fail with a descriptive error. `snapshot --raw --source apc`
+returns the original command result; `apc::tree_from_raw` decodes it offline.
+Unsupported APC commands or decoding errors are returned to the caller.
+
+| APC information | Tree mapping |
+| --- | --- |
+| root / main FrameData | document; Tree URL/title from FrameData |
+| heading | heading; `level=N` from DOM tag or aria-level |
+| anchor / AnchorData | link with URL; rendered descendant text or explicit label |
+| button controls / ARIA button | button, label or descendant name |
+| text-like form controls | textbox (searchbox/spinbutton for search/number), field value |
+| select-one / select-multiple | combobox / listbox; option children with values and selection/disabled states |
+| checkbox / radio | checkbox / radio; checked state |
+| table / row / cell | table / row / cell; explicit ARIA roles retained |
+| ordered/unordered list / item | list / listitem |
+| image / ImageInfo | image with caption/alt label |
+| iframe / IframeData.FrameData | frame with URL/title and extracted children; frame-local focus |
+| common_ancestor_dom_node_id | action ref; missing ids and option metadata use synthetic refs |
+| interaction / form / ARIA attributes | clickable, disabled, checked, focused, expanded, required, readonly, selected, pressed |
+| empty visible geometry / hidden annotated role | offscreen state; nodes retained. A zero-size node with a visible descendant (inline anchor around a positioned image) is not offscreen |
+| unnamed, non-clickable, unfocused container | spliced: children attach to the parent, as the AX lifter does for unnamed generics; clickable containers stay as `generic [clickable]` |
+| zero-size empty table/row/cell, empty text | dropped: CSS clearfix `display: table` pseudo-elements and whitespace text carry nothing |
+
+**Attribute enrichment and limits:** the current schema does not encode heading
+levels or all ARIA states and is not an accessibility-name algorithm.
+`apc::snapshot` therefore requests `DOMSnapshot.captureSnapshot` (display,
+visibility and generated `content` styles plus layout text) in parallel with APC
+for heading levels, ARIA attributes, associated labels and rendered names.
+APC alone determines tree membership, geometry, form values and action refs;
+DOM-only nodes are never added. Enrichment removes what AX omits:
+`aria-hidden="true"` subtrees (Hacker News comment navigation) and the
+non-summary content of a closed `<details>` (MDN sidebar), and renders `<wbr>` as
+a space (docs.rs item names). Pseudo-element text is placed by render position
+(`::before`/`::marker` first, `::after` last) because `DOMSnapshot` lists it next
+to its owner. The parity timings include this extra request,
+protobuf decoding, and mapping. They are not timings for the APC command alone.
+Offline `tree_from_raw` has only protobuf information. Rendered fragment
+geometry helps join names; exact AX names for generated CSS content, hidden
+name descendants and native widget internals remain a parity limitation.
+
+The schema is experimental and Chrome 149 predates the vendored main revision;
+unknown protobuf fields are tolerated. Offscreen nodes are retained with an
+`[offscreen]` state; native widget internals such as the time input's
+"Show time picker" button are AX-only. APC can include iframe interactive controls that
+main-frame AX does not observe. A legacy frameset can yield no APC frame nodes.
+The comparison retains these differences rather than filtering them to improve
+the score. No model or agent benchmark calls are used. No golden image, VM or
+snapshot is created by this work.
+
+## Live APC parity
+
+Set overlap is Jaccard: intersection / union of exact `(role, name)` pairs for button, link, textbox, combobox and checkbox; empty/empty is 100%. Both full lifters timed on the same loaded page, without model calls. Includes all 33 manifest URLs, including previously skipped Linux. Timings include CDP, decoding and mapping. AX is main-frame only; APC includes iframe descendants. Failed pages count against the 28-page gate.
+
+| Page | AX ms | APC ms | Interactive overlap % | APC iframe nodes | AX only | APC only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hn-front | 78.7 | 41.9 | 99.3 | 0 | 0 | 1 |
+| hn-comments | 104.0 | 134.4 | 98.8 | 0 | 0 | 1 |
+| wiki-linux | 486.0 | 551.4 | 99.2 | 0 | 4 | 10 |
+| wiki-short | 110.3 | 160.4 | 100.0 | 0 | 0 | 0 |
+| mdn-flatmap | 149.6 | 179.8 | 98.2 | 0 | 2 | 1 |
+| docsrs-serde | 25.2 | 23.1 | 100.0 | 0 | 0 | 0 |
+| pypi-httpx | 59.7 | 149.0 | 100.0 | 0 | 0 | 0 |
+| github-repo | 122.8 | 173.6 | 100.0 | 0 | 0 | 0 |
+| github-issues | 105.3 | 206.9 | 100.0 | 0 | 0 | 0 |
+| github-issue | 57.6 | 101.7 | 100.0 | 0 | 0 | 0 |
+| duckduckgo | 39.0 | 49.0 | 100.0 | 0 | 0 | 0 |
+| internet-login | 7.0 | 6.0 | 100.0 | 0 | 0 | 0 |
+| internet-dropdown | 3.7 | 2.3 | 100.0 | 0 | 0 | 0 |
+| internet-checkboxes | 4.3 | 3.7 | 100.0 | 0 | 0 | 0 |
+| internet-tables | 8.8 | 7.3 | 100.0 | 0 | 0 | 0 |
+| internet-dynamic_loading-2 | 2.5 | 2.6 | 100.0 | 0 | 0 | 0 |
+| internet-inputs | 3.2 | 2.1 | 100.0 | 0 | 0 | 0 |
+| internet-iframe | 8.5 | 9.0 | 100.0 | 1 | 0 | 0 |
+| books-list | 112.9 | 67.4 | 100.0 | 0 | 0 | 0 |
+| books-product | 6.6 | 6.3 | 100.0 | 0 | 0 | 0 |
+| crates-search | 47.8 | 36.0 | 100.0 | 0 | 0 | 0 |
+| wiki-long | 346.0 | 240.6 | 99.6 | 0 | 0 | 3 |
+| bbc | 88.3 | 128.4 | 95.4 | 1 | 6 | 3 |
+| apnews | 245.4 | 645.5 | 98.2 | 6 | 1 | 4 |
+| usa-gov | 22.4 | 30.6 | 100.0 | 0 | 0 | 0 |
+| example | 3.8 | 2.4 | 100.0 | 0 | 0 | 0 |
+| rust-book | 62.9 | 50.3 | 99.3 | 0 | 0 | 1 |
+| w3c-tables | 22.0 | 19.6 | 100.0 | 0 | 0 | 0 |
+| httpbin-forms | 7.9 | 4.5 | 90.0 | 0 | 1 | 0 |
+| internet-nested-frames | 1.2 | 2.1 | 100.0 | 0 | 0 | 0 |
+| internet-status | 3.8 | 2.4 | 100.0 | 0 | 0 | 0 |
+| quotes | 12.6 | 9.1 | 100.0 | 0 | 0 | 0 |
+| python-docs | 301.0 | 328.9 | 100.0 | 0 | 0 | 0 |
+
+32/33 pages reach 95%; median APC 36.0 ms. Order alternates AX-first/APC-first.
+
+Exact differing pairs: [APC differences](evidence/apc-diffs.md).

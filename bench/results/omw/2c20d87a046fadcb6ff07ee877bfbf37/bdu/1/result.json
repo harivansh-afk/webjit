@@ -1,0 +1,12 @@
+{
+  "task": "Go to https://www.irs.gov/ and Open the form 8843 for tax year 2022.",
+  "task_id": "2c20d87a046fadcb6ff07ee877bfbf37",
+  "agent_final_answer": "If you are an alien individual, file Form 8843 to explain the basis of your claim that you can exclude days present in the United States for purposes of the substantial presence test because you:\n• Were an exempt individual.\n• Were unable to leave the United States because of a medical condition or medical problem.\nCurrent revision\nForm 8843 PDF\nRecent developments\nNone at this time.\nOther items you may find useful\nAll Form 8843 revisions\nAbout Publication 519, U.S. Tax Guide for Aliens\nOther current products\nRelated\n• About Form 1040-NR, U.S. Nonresident Alien Income Tax Return\n• About Form 8840, Closer Connection Exception Statement for Aliens",
+  "reference_length": 8,
+  "action_history": [
+    "navigate https://www.irs.gov/forms-pubs/about-form-8843\nexpect text \"8843\"\nread links = main\nreturn {links}"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false
+}

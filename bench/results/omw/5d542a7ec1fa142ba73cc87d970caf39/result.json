@@ -1,0 +1,14 @@
+{
+  "task": "Go to https://dblp.org/ and Find the most cited publication at the 2022 CVPR main conference.",
+  "task_id": "5d542a7ec1fa142ba73cc87d970caf39",
+  "agent_final_answer": "The most cited paper at CVPR 2022 is almost certainly \"High-Resolution Image Synthesis with Latent Diffusion Models\" by Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser and Björn Ommer. dblp lists it on pages 10674-10685 of the CVPR 2022 proceedings (https://dblp.org/db/conf/cvpr/cvpr2022.html).\n\nI could not confirm this from dblp, because dblp doesn't show citation counts. I read its CVPR 2022 proceedings page (2,073 records). The ranking comes from my own recollection of citation counts elsewhere, such as Google Scholar, not from anything on the page.\n\nThe closest competitors on that list are, from memory, well behind it: \"Masked Autoencoders Are Scalable Vision Learners\" (He et al.), \"A ConvNet for the 2020s\" (Liu et al.), and \"Swin Transformer V2\" (Liu et al.).",
+  "reference_length": 6,
+  "action_history": [
+    "agent-browser open https://dblp.org/db/conf/cvpr/cvpr2022.html",
+    "agent-browser wait --load networkidle",
+    "agent-browser get text body"
+  ],
+  "arm": "ab-batch",
+  "repeat": 1,
+  "skipped": false
+}

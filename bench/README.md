@@ -83,10 +83,22 @@ removes inherited `AGENT_BROWSER_*` overrides. This bypasses local auto-connect
 settings and launches a separate headless Chromium rather than attaching to the
 user's Chrome. `close` runs in `finally`, including on interruption; cleanup
 errors are recorded. Session cleanup is outside the measured time.
+Both agent-browser arms attach to the same Chrome as bdu with
+`--cdp http://127.0.0.1:19222 --pin-tab --namespace eval-omw --session <task-id>`.
+Each run creates a temporary working directory containing an empty
+`agent-browser.config.json`, passes it explicitly with `--config`, and removes
+inherited `AGENT_BROWSER_*` overrides. The session is bootstrapped with
+`open about:blank` (first contact creates its own pinned tab) or, when a session
+left over from an earlier run points at a closed tab, with `tab new about:blank`.
+`tab close` (agent-browser) or `bdu close` runs in `finally`, including on
+interruption; cleanup errors are recorded and the attached Chrome's page-target
+count is stored before and after each run as `pages_before`/`pages_after`.
+Session cleanup is outside the measured time.
 
 Commands are `open`, `snapshot -i`, `click`, `fill`, `press`, `get text`, `get url`,
 `wait --load networkidle`, and `scroll`. Select dropdowns with keyboard keys.
-Only the public HTTPS hosts used by the tasks may be opened. No model receives
+Only public HTTPS hosts on port 443 may be opened (no loopback, private
+addresses or credentials in URLs). No model receives
 expected answers. SDK automatic retries are disabled. Tool choice is left at the API default: this
 model rejects forced `any`/`tool` choice; the prompt and response validation enforce
 one permitted tool per turn. Each command has a 60s
@@ -135,6 +147,21 @@ and prompts written for this harness, while bdu uses its own agent loop**.
 Browser configuration, warm caches, fixed arm order, prompts and startup cost
 also differ. This measures these implementations, not an intrinsic tool ranking.
 Two development tasks do not establish performance across the 30-task suite.
+
+## External benchmarks
+
+`bench/omw.py` samples 30 Online-Mind2Web tasks (10 per `reference_length`
+tier, seed 7) into `bench/omw-tasks.json`; `bench/webbench.py` samples 40
+WebBench READ tasks with distinct starting URLs into
+`bench/webbench-read-tasks.json`. Both files use the task schema above without
+`expect`, so the harness records `success: null` and leaves the verdict to
+`bench/judge.py`. `--tasks-file PATH` selects such a file, `--skip-write`
+marks tasks whose goal contains a purchase, booking, ordering, sign-up, login,
+posting, submission, checkout or add-to-cart verb as `skipped` without starting
+a browser or model, and `--timeout S` caps each run. `judge.py RESULTS` writes
+`RESULTS.judged.jsonl` with two fail-closed verdicts per row; `report.py
+--judged RESULTS` prints the per-level table and the judge agreement rate.
+See the "External benchmarks" section of `docs/BENCH.md` for the recorded run.
 
 ## Task inventory
 

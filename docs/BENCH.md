@@ -234,6 +234,184 @@ return {selected}
 It returned Option 1, In Her Wake at £12.84, and the book's full href. No whole 30-task
 suite, VM, snapshot, merge, or deployment was performed.
 
+## External benchmarks
+
+Online-Mind2Web slice (`bench/omw-tasks.json`): 30 tasks, 10 per difficulty tier by
+`reference_length` (easy 1-5, medium 6-10, hard 11+), seed 7, drawn by `bench/omw.py`. The
+goal is the benchmark's task text prefixed with "Go to <website> and ". The HF dataset
+`osunlp/Online-Mind2Web` (CC BY 4.0) is gated and returned 401 without a token, so the sample
+was drawn with `--mirror` from a pinned Stagehand redistribution of the same file
+(`bench/omw-source.json` records the URL and sampling rule). A WebBench READ slice of 40
+distinct starting URLs (`bench/webbench-read-tasks.json`, `bench/webbench.py`, pinned
+revision) is checked in but not yet run.
+
+Run 2026-11-02 on the user's Chrome 149 at `127.0.0.1:19222`, executor `claude-sonnet-5-5`
+for both arms (bdu formats with the same model, registry off), one repeat, 180 s cap per run,
+bdu built from `eval-omw` at 457a62b (main 9dbe410 merged), agent-browser 0.38.1. `ab-step`
+was not run. `--skip-write` marked two tasks `skipped` on both arms, both matching
+`add ... to my cart` (Costco Mac Studio 2c8ef01a, Macy's e-gift card 199be0b5); the other 28
+are read, browse, filter, calculator or quiz tasks. Each run opened one tab in the attached
+Chrome and closed it (`pages_before`/`pages_after` per row; no `about:blank` left behind).
+No run hit the 180 s cap (max 89 s); no captcha or impossible-task flags were raised.
+
+Judges: `bench/judge.py` with `claude-opus-5-5`, inputs restricted to task text, action
+history (bdu programs; agent-browser command lines) and final answer. (a) one-call Browser
+Use-style boolean verdict; (b) WebJudge-style three stages (key points, per-step evidence,
+verdict), adapted to text only: no screenshots or observed stdout are sent, so (b) sees
+intentions, not page states, and is stricter than the paper's protocol. Both fail closed: a
+run with an error, an empty answer or no actions is `ineligible` and counted as a failure.
+
+| Level | Arm | Judge a pass | Judge b pass | Skipped | Median wall | Median calls | Median tokens (in + out) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| easy | bdu | 8/10 | 6/10 | 0 | 15.76s | 1 | 4810 |
+| easy | ab-batch | 1/10 | 0/10 | 0 | 48.47s | 2 | 7348 |
+| medium | bdu | 0/9 | 0/9 | 1 | 18.21s | 2 | 5394 |
+| medium | ab-batch | 0/9 | 0/9 | 1 | 38.27s | 2 | 7760 |
+| hard | bdu | 0/9 | 0/9 | 1 | 12.76s | 2 | 8720 |
+| hard | ab-batch | 0/9 | 0/9 | 1 | 34.43s | 2 | 5395 |
+
+Totals over the 28 attempted tasks per arm: bdu 8/28 by (a), 6/28 by (b), 525 s total wall,
+56 model calls, 375k input + 16k output tokens; ab-batch 1/28 by (a), 0/28 by (b), 1113 s,
+61 calls, 580k input + 24k output tokens. Judge agreement where both judges graded: **31/34
+(91.2%)**; the three disagreements are all (a) pass / (b) fail, two of them because (b) found
+no execution evidence in a command-only history (justice.gov forms, Mayo Clinic fever page)
+and one a stricter reading of "open box" on Best Buy. Judge cost: 136 calls, 224k input +
+69k output tokens, 832 s. For scale, published full-set Online-Mind2Web numbers in
+`docs/evidence/benchmarks-landscape.md` are 30.0% for Browser Use with gpt-4o (paper, human
+evaluated), 40.0% for Browser Use with Claude Sonnet 4 (HAL) and 55.0% for Stagehand with
+Sonnet 4.5 (vendor); those use screenshots in judging and are not directly comparable with
+this text-only, single-sample slice.
+
+Failure modes, from the raw rows (`bench/results/omw-sonnet-5-5.jsonl`, judged sibling, and
+`bench/results/omw/<task_id>/result.json`; the top-level file is the last arm written, with
+per-arm copies under `<task_id>/<arm>/<repeat>/`):
+
+- bdu: 24 of 28 runs returned an answer; 4 (REI, Google Maps, Chronicle jobs, Kohl's)
+  exhausted the four-call limit after 3-4 deopts. Every medium and hard run that answered
+  was failed by both judges, mostly because the program could not apply the site's filters
+  (price, rating, color, playtime) and the answer reported an unfiltered or partial list.
+- ab-batch: 18 of 28 runs ended in a protocol violation, the model calling `script` a
+  second time (with `lines` as a JSON string) when only `done` was permitted. The smoke
+  matrix shows the same mode at 2/30 with Sonnet; live multi-step sites raise it to 18/28.
+  Of the 10 runs that answered, one passed (a) and none passed (b).
+
+Commands, from `.worktrees/eval-omw` with `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` set:
+
+```sh
+cargo build --release
+uv run bench/omw.py --mirror            # or without --mirror with an HF token
+uv run bench/omw.py --dry-run
+uv run bench/webbench.py
+export PATH=/nix/store/xizhyix8137yasasjw1jg6wk71mhmpl5-agent-browser-0.38.1/bin:$PATH
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 uv run --script bench/harness.py \
+  --tasks-file bench/omw-tasks.json --arms bdu,ab-batch --repeats 1 --skip-write \
+  --timeout 180 --results bench/results/omw-sonnet-5-5.jsonl --bdu target/release/bdu
+uv run --script bench/judge.py bench/results/omw-sonnet-5-5.jsonl
+uv run --script bench/report.py --judged bench/results/omw-sonnet-5-5.jsonl
+uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
+```
+
+
+### Exploration mode rerun (`hard-tasks`)
+
+Sonnet 5.5 executor, Opus 5.5 text judges, registry disabled, the same medium/hard
+slice and 180 s timeout. `--levels medium,hard` selected 20 rows: 18 attempts and the
+same two cart tasks skipped by `--skip-write`. No easy or agent-browser rows were run.
+The complete slice ran at `6967385`; IGN and Chase were rerun at `cce1d1c` after fixing
+false block detections for Zelda's "Forbidden City Entry" and retirement "403(b)"
+plans. The table therefore uses two executor revisions: 16 attempts from the complete
+run and the latest two affected attempts, replaced unconditionally before judging.
+It is a single sample per task in the combined results, with two targeted repairs.
+
+Evidence: `bench/results/omw-hard-tasks.jsonl` and `.judged.jsonl` are the combined
+20-row results; `omw-hard-tasks.before-block-fix.jsonl` preserves the complete original
+run and `omw-hard-tasks-block-fix.jsonl` preserves both replacement runs. An earlier
+four-row run was stopped after missing-tool-result API errors and is retained as
+`omw-hard-tasks.aborted.jsonl`; its rows are excluded from this table. The runner now
+acknowledges every tool call and explicitly reports additional programs as unexecuted.
+Judging began on the 18 unaffected rows while the two repairs ran, then resumed on the
+combined file for those two rows. The judges receive `blocked` and `blocked_text` in
+addition to the existing task, attempted programs and final answer whitelist.
+
+| Level | Run | Judge a pass | Judge b pass | Median calls | Median wall | Blocked flags |
+| --- | --- | --- | --- | --- | --- | --- |
+| medium | before | 0/9 | 0/9 | 2 | 18.21s | 0 |
+| medium | after | 2/9 | 0/9 | 6 | 35.70s | 1 |
+| hard | before | 0/9 | 0/9 | 2 | 12.76s | 0 |
+| hard | after | 0/9 | 0/9 | 3 | 19.82s | 2 |
+
+Judge-a passes rose from **0/18 to 2/18**, both medium (IRS 2022 Form 8843 PDF and IGN
+Breath of the Wild walkthrough). Judge b stayed at **0/18**. The **5/18 target was not
+met**. Both levels exclude one skipped task; all attempted failures remain in the
+medians and denominators. DBLP timed out at 180 s without emitting JSON: its real call
+count is unknown, while the harness records 0. The displayed medium median is therefore
+the median of reported counts; excluding that unknown count gives 6.5 calls. Baseline
+blocked flags are 0 because the old result schema had no detector, even though its
+answers described Apartments.com and Petfinder blocks.
+
+What changed: the default budget is 12 calls (CLI and MCP); both language prompts permit
+short exploration programs ending without a return; re-entry no longer assumes reads
+mean the task is done or accepts assistant prose as an executed answer. Large briefs
+send changed lines, metadata and removals when that is shorter; already compact briefs
+stay intact. Returns with a majority of role/quoted-name lines, or over 1,500 characters
+without sentence punctuation, deopt with a request for a written answer. The Macy's and
+Discogs structured dumps from the old judged file are regression fixtures. Missing
+targets and failed guards include up to five names for the role, ranked with the same
+normalized name tiers used by resolution. Brief headers expose detected blocks, and
+successful returns from a newly blocked page re-enter once for an explanation.
+
+Remaining failures and limits:
+
+- **Prose dumps evade the heuristic.** No live answer in this rerun triggered a raw-dump
+  rejection. Maps returned search results, with no station above 4.0 and no review sort;
+  Steam returned the awards page instead of negative reviews from 100-hour players;
+  Discogs returned menu labels and Ahri returned carousel text. Chase's repaired run
+  returned only "Personal current product / Business / Commercial". Punctuation and
+  plain prose pass this syntactic validator; semantic completion still needs work.
+- **Exploration can loop.** REI (12 calls, 144.24 s), Macy's (12, 41.87 s), and the quiz
+  (12, 72.20 s) exhausted the budget without an answer. DBLP timed out. The quiz's
+  embedded interaction remains incomplete. Four of 18 final attempts have empty answers.
+- **Filters remain unverified.** Chronicle's final selection text does not establish
+  tenure-track plus California; Ohio City apartments do not confirm parking or location;
+  Houston returns the filter panel without establishing area or move-in date. Cars.com
+  returns listings/filter text without identifying the cheapest matching V8.
+- **Blocks are explicit, not passes.** REI, Kohl's and Petfinder are flagged. Kohl's
+  explains Access Denied; Petfinder explains temporary unavailability. REI kept trying
+  after a block and ultimately returned no answer. Block matching remains heuristic;
+  regression tests cover HTTP 403 versus 403(b), Forbidden errors versus quest names,
+  and common human-check wording.
+- **Judge b lacks observations.** It rejected even IRS's correct PDF URL because attempted
+  navigate/expect/read programs and the answer do not prove observed page state. Its
+  result is the same text-only protocol described above, not the official visual judge.
+
+The harness closed the `hard-tasks` session after each run and reported no cleanup errors.
+A final explicit close left no session file; Chrome had 17 page targets both before and
+after all work. Intermediate page counts varied, so counts alone do not prove tab identity.
+Legacy per-task OMW exports were restored to preserve the earlier benchmark; the new
+JSONL files contain the full current evidence.
+
+Commands (from `.worktrees/hard-tasks`, existing `ANTHROPIC_*` credentials in the environment):
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --release
+cargo build --release
+uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
+export ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1
+export BDU_SESSION=hard-tasks BDU_CDP=http://127.0.0.1:19222
+uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
+  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks.jsonl
+uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
+  --tasks b320c68bffc1f3c7f2a8dc9d5478fb27,442a450e696a96085257db6297891a4d \
+  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks-block-fix.jsonl
+# Replace those two task IDs with their latest rows, retaining the original full file.
+uv run bench/judge.py bench/results/omw-hard-tasks.jsonl
+BDU_SESSION=hard-tasks target/release/bdu close
+```
+
+All required checks passed at `cce1d1c`: 186 Rust tests passed (four live-browser/report
+tests ignored by default), and 17 Python checks passed, including all 14 harness checks.
 ## 2026-11-03, competitors: Browser Use and Stagehand on the same 30 tasks (Sonnet 5.5)
 
 Two more arms in `bench/harness.py` run the two most-used open-source browser agents on the
