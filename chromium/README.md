@@ -47,8 +47,8 @@ is UTC; the build-3 native-acceptance cutoff for starting build 4 is 2026-11-03 
 ## Historical build-2 verification
 
 **Built Chromium 149 works with a bdu compatibility path. The native persistent
-session protocol is broken in build 2; the corrected C++ patch has not been
-rebuilt.** Manual verification was performed on 2026-11-03, after the automated
+session protocol was broken in build 2. Build 3 fixes it and passed native
+acceptance; see the overnight results above.** Manual verification was performed on 2026-11-03, after the automated
 runner stopped at acceptance. [PR #4](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/4).
 
 Build 2 succeeded in **9,366 s**. Its binary is
@@ -114,7 +114,7 @@ The error is a callback ownership bug in `AgentHandler::OnInvoked`,
 `OnInvokeFailed` and `OnStable`: `std::move(member)->sendSuccess(...)` does not
 move ownership out of the member. The completed callback stays non-null, so the
 next request hits the busy guard. The patch now moves each callback into a local
-`unique_ptr` before replying. The built binary still contains the old behavior.
+`unique_ptr` before replying. The historical build-2 binary contains the old behavior; build 3 fixes it.
 `verify.py` now explicitly checks repeated waits on the same session so a future
 build cannot pass acceptance with this bug.
 
