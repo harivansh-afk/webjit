@@ -254,12 +254,16 @@ def run_jit(task, arm, model, metrics, binary):
             for attempt in range(4):  # initial program + at most three re-entries
                 start = time.perf_counter()
                 metrics['model_calls'] += 1
-                reply = client.messages.create(model=model, max_tokens=6000, system=SYSTEM + SIGNATURES, messages=messages)
+                reply = client.messages.create(model=model, max_tokens=6000, system=SYSTEM + SIGNATURES, messages=messages,
+                    tools=[{'name': 'run_program', 'description': 'Execute the whole task as one Python program',
+                            'input_schema': {'type': 'object', 'properties': {'program': {'type': 'string'}}, 'required': ['program']}}],
+                    tool_choice={'type': 'tool', 'name': 'run_program', 'disable_parallel_tool_use': True})
                 metrics['model_ms'] += (time.perf_counter() - start) * 1000
                 u = reply.usage
                 metrics['input_tokens'] += u.input_tokens + (getattr(u, 'cache_read_input_tokens', 0) or 0) + (getattr(u, 'cache_creation_input_tokens', 0) or 0)
                 metrics['output_tokens'] += u.output_tokens
-                source = '\n'.join(b.text for b in reply.content if b.type == 'text').strip()
+                uses = [b for b in reply.content if b.type == 'tool_use' and b.name == 'run_program']
+                source = uses[0].input['program'] if len(uses) == 1 else '\n'.join(b.text for b in reply.content if b.type == 'text').strip()
                 source = re.sub(r'^```(?:python)?\s*\n|\n```$', '', source)
                 metrics['action_history'].append(source)
                 runtime.observations = []
