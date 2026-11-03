@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["anthropic>=0.79,<1", "playwright>=1.50,<2"]
+# dependencies = ["anthropic>=0.79,<1", "playwright>=1.50,<2", "selectolax>=1.0.2"]
 # ///
 """Run the browser arms serially; append one durable JSON record per run."""
 

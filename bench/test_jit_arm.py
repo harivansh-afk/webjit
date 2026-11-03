@@ -80,6 +80,15 @@ class HostTests(unittest.TestCase):
         self.assertIn('"redirect": "error"', r.js.call_args.args[0])
         self.assertIn('"credentials": "include"', r.js.call_args.args[0])
 
+    def test_html_lift_compiler_contract(self):
+        from arms.jit_html import lift_html
+        page = lift_html('<title>Fixture</title><main><h1>Data</h1><p>Observed</p><a href="/next">Next</a><table><tr><td colspan="2">23kg</td></tr></table></main>', 'https://example.org/')
+        self.assertEqual(page['title'], 'Fixture')
+        self.assertEqual(page['headings'], ['Data'])
+        self.assertEqual(page['links'], [{'text': 'Next', 'href': 'https://example.org/next'}])
+        self.assertEqual(page['tables'], [[['23kg', '23kg']]])
+        self.assertIn('Observed', page['text_blocks'])
+
     def test_sdk_quoted_dataclass_fields(self):
         ns = load_sdk("@dataclass\nclass Row:\n value: 'str' = None\ndef rows():\n return [Row(fetch('/api'))]", {'dataclass': dataclasses.dataclass, 'fetch': lambda _: 'observed'})
         try:

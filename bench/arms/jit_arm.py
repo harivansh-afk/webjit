@@ -270,6 +270,7 @@ class Runtime:
 
 def run_jit(task, arm, model, metrics, binary):
     import anthropic
+    from .jit_html import lift_html
     from playwright.sync_api import sync_playwright
     if os.environ.get('BDU_CDP') != CDP:
         raise ValueError('JIT requires BDU_CDP=' + CDP)
@@ -327,7 +328,7 @@ def run_jit(task, arm, model, metrics, binary):
                 namespace['__name__'] = '__jit_sdk__'
                 namespace['__builtins__']['__build_class__'] = builtins.__build_class__
                 namespace['__builtins__']['__import__'] = lambda name, *a, **kw: {'json': json, 're': re, 'math': math, 'dataclasses': dataclasses, 'typing': typing}[name]
-                namespace.update(dataclass=dataclasses.dataclass, field=dataclasses.field)
+                namespace.update(dataclass=dataclasses.dataclass, field=dataclasses.field, lift_html=lift_html)
                 try:
                     if sdk:
                         namespace = load_sdk(sdk, namespace, str(sdk_path))
