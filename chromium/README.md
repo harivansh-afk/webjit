@@ -12,7 +12,7 @@ strict Clippy, workspace tests (including three actor transport tests), and the
 release bdu build pass.
 
 <!-- build:start -->
-C++ compilation and patched runtime acceptance are pending while the detached Nix build runs.
+Pipeline stage: `buildFailed`. Nix build failed with exit 1; no completed binary.
 <!-- build:end -->
 
 Stock Chrome 149 at port 19222 returned 1,185 bytes of annotated page content from
