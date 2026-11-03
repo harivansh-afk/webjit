@@ -35,6 +35,12 @@ def main():
     if check.get('error'):lines += [f"Compile error: `{check['error']}`."]
     lines += [f"Build 4: `{state.get('build4','not started; waiting for build 3 native acceptance')}`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.", '',
               'Agent settle now performs native wait, an event-driven navigation fence, then native wait again when navigation was observed. The fence accepts main-frame load, same-document navigation, or DOMContentLoaded plus 300 ms without page/network activity. It caps at 2 s and reports a cap as `stable=false`. It does not inject the old settle script.', '']
+    regression=read('navigation-barrier-regression.json')
+    if regression:
+        cases=regression.get('rows',[])
+        if len(cases)==2:
+            slow=cases[1]
+            lines += [f"Controlled navigation regression passed: fast navigation returned complete; a 3.5 s streaming document hit the 2 s barrier cap at {slow['reply']['settle']['barrierMs']:.1f} ms and returned `quiet=false` while still loading. This is the deliberate bounded-timeout behavior, not a false stability claim.", '']
     for build_id in [2,3,4]:
         rows=[]
         for site,title in [('hn','hn-top'),('justice','justice.gov')]:

@@ -1,0 +1,65 @@
+{
+  "binary": "/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium",
+  "rows": [
+    {
+      "case": "Fast",
+      "reply": {
+        "actor": {
+          "effect": {
+            "executionEndTime": 1261645.926474,
+            "requiresPageStabilization": true
+          },
+          "message": "",
+          "result": "kOk",
+          "sessionWorkaround": true
+        },
+        "clicked": 6,
+        "quiet": true,
+        "settle": {
+          "barrierMs": 4.6173969999999995,
+          "barrierReason": "load",
+          "capped": false,
+          "finalReason": "monitorCompleted",
+          "firstReason": "monitorCompleted",
+          "navigationObserved": true
+        },
+        "url": "http://127.0.0.1:43687/fast"
+      },
+      "elapsed_ms": 1291.122046066448,
+      "observed": {
+        "url": "http://127.0.0.1:43687/fast",
+        "ready": "complete"
+      }
+    },
+    {
+      "case": "Slow",
+      "reply": {
+        "actor": {
+          "effect": {
+            "executionEndTime": 1261647.302545,
+            "requiresPageStabilization": true
+          },
+          "message": "",
+          "result": "kOk",
+          "sessionWorkaround": true
+        },
+        "clicked": 7,
+        "quiet": false,
+        "settle": {
+          "barrierMs": 2001.561306,
+          "barrierReason": "cap",
+          "capped": true,
+          "finalReason": "monitorCompleted",
+          "firstReason": "frameGone",
+          "navigationObserved": true
+        },
+        "url": "http://127.0.0.1:43687/slow"
+      },
+      "elapsed_ms": 2072.8341278154403,
+      "observed": {
+        "url": "http://127.0.0.1:43687/slow",
+        "ready": "loading"
+      }
+    }
+  ]
+}
