@@ -39,7 +39,7 @@ def infer(e,row_path):
         if p['type']=='dict':
             candidates.extend((i,path,path[-1]) for path,_ in leaves(p['example']) if path)
     for i,subpath,name in candidates:
-        if not any(s in name.lower().replace('_','') for s in ('cursor','after','pagetoken','continuation')):continue
+        if not any(s in name.lower().replace('_','') for s in ('cursor','after','pagetoken','continuation','startkey')):continue
         for (av,ar),(bv,br) in zip(pairs,pairs[1:]):
             old=at(av[i],subpath);new=at(bv[i],subpath)
             if new is None or new==old:continue
@@ -51,10 +51,10 @@ def infer(e,row_path):
                 else:vals[i]=None
                 return vals
             if mask(av)!=mask(bv):continue
-            paths=[p for p,v in leaves(ar) if p and v==new and any(s in p[-1].lower() for s in ('cursor','token','next'))]
+            paths=[p for p,v in leaves(ar) if p and v==new and any(s in p[-1].lower() for s in ('cursor','token','next','key'))]
             if paths:return dict(mode='cursor',param_index=i,param_path=subpath,response_path=paths[0],observed=True)
-    pages=[(i,p) for i,p in enumerate(e['params']) if p.get('semantics')=='page' and p['type']=='int']
-    sizes=[(i,p) for i,p in enumerate(e['params']) if p.get('semantics')=='size' and p['type']=='int']
+    pages=[(i,p) for i,p in enumerate(e['params']) if p.get('semantics')=='page' and p['type']=='int' and not any(k in p['name'].lower() for k in ('size','limit'))]
+    sizes=[(i,p) for i,p in enumerate(e['params']) if p['type']=='int' and (p.get('semantics')=='size' or any(k in p['name'].lower() for k in ('size','limit')))]
     if pages:
         i,p=pages[0]
         return dict(mode='offset' if p['name'].lower() in ('offset','start','from') else 'page',param_index=i,
