@@ -1,57 +1,132 @@
-# Easy one-shot investigation
+# Easy one-shot evidence
 
-Baseline: main `62ad4e5`, `bench/results/omw-easy-main-today.jsonl`, Sonnet 5.5,
-user Chrome on 19222. 10 tasks, 49 calls, 6/10 judge pass, median wall 23.7 s.
-`uv run bench/profile.py /home/rathi/Documents/Git/browser-dom-use/bench/results/omw-easy-main-today.jsonl`
-reports executor `success` as 0/10 because the harness reserves that field for deterministic
-expectations (these OMW tasks have none). Use the judged file for accuracy.
+Status: **do not merge**. Calls fell, but judge A fell from 6/10 to 5/10 and the
+30-task regression scored 26/30. The requested accuracy gate and median <= 2-call
+goal are not met. These are tuning/regression sets, not held-out accuracy evidence.
 
-## Ranked deopts
+## Ranked baseline causes
 
-40 events across 49 calls. Literal profile taxonomy: format 19, other 12, action 4,
-expect-text 3, no-match 2; expect-url, expect-target, stale-ref, parse, navigate: 0.
-The two largest *mechanisms* are incomplete programs and actionability failures;
-`other` hides six action failures because `DOM.getNodeForLocation` contains no action verb.
+Source: supplied `bench/results/omw-easy-main-today.jsonl`, copied with its judged
+companion to `bench/results/omw-easy-provided-baseline*.jsonl` for review. All 10
+per-task programs and deopts were inspected.
 
-1. **Incomplete program / format: 19 (47.5%).** Civil Division forms: calls 1–5
-   navigate, guard/read, and stop; calls 8–9 read and stop again. UPS: six programs
-   end after navigation/menu reads. Apple specs: call 1 only navigates and guards,
-   call 2 reads the table and returns. Best Buy: search + URL guard stops, then reads
-   the results in a second call. The whole-task prompt explicitly permitted ending
-   without return; it also prohibited container answers even for browse/list tasks.
-2. **Actionability: 10 (25%).** Six `DOM.getNodeForLocation` failures (BBB once,
-   UPS five times), plus four intercepted actions (DOJ form twice, Thumbtack div,
-   UPS heading). Document-vs-viewport coordinates are the primary actionable source:
-   after scrolling, a viewport point is hit-tested as a document point. This can
-   report no node or a completely unrelated form/heading. Real overlays remain errors.
-3. **Missing tool call: 4 (10%).** BBB, BoardGameGeek, Thumbtack: assistant emits no
-   run_program, causing an otherwise unnecessary retry. No fabricated tool result.
-4. **Text guard failures: 4 (10%).** BoardGameGeek: Hotness absent three times;
-   verification text present once. The profile puts the negative guard in `other`.
-5. **No match: 2 (5%).** Drugs searchbox role absent; UPS textbox Search absent.
-6. **Answer validation: 2 (5%).** Newly detected BBB block; Thumbtack raw page dump.
+```
+uv run bench/profile.py bench/results/omw-easy-provided-baseline.jsonl
+```
 
-All per-task programs and deopt reasons were inspected. The baseline JSONL has an empty
-`trace` for bdu and no `tool_results` field; saved per-task result.json files contain
-only action_history/final answer, also no tool_results. Re-entry payloads therefore
-cannot be reconstructed as observed evidence. The reasons above are executor diagnostics,
-not guessed tool output. `bench/oneshot-easy-tasks.json` preserves the exact 10 definitions.
+Literal taxonomy: format 19, other 12, action 4, expect-text 3, no-match 2;
+expect-url, expect-target, stale-ref, parse, navigate: zero. There are 40 deopts.
+The profile's `0/10 ok` is deterministic harness `success`, not judge accuracy:
+OMW tasks have no expected substrings. Use the judged records for pass counts.
 
-## Changes
+Ranked by actual mechanism (the taxonomy hides six action errors in `other`):
 
-- Whole DSL guidance requires actions, guards, reads, return in the same program;
-  specifically forbids stopping after navigate/expect just to get a brief. A complete
-  specs example demonstrates live reads after navigation. Computation may still need
-  a second call in DSL; this change does not change the Python default or interpreter.
-- Browse/list answers may include relevant container reads introduced by an answer
-  sentence. Prefer observed URLs and evidence-backed guards. Re-entry repeats the
-  complete-program requirement. Brief budget remains 1500.
-- Convert viewport CSS coordinates to document CSS coordinates only for DOM hit tests;
-  preserve viewport coordinates for trusted input. Unit coverage includes both axes,
-  fractional offsets, CSS-vs-device units, and missing metrics. Chrome acceptance adds
-  a target at (2200, 4000) to exercise automatic scrolling on both axes.
+| Rank | Cause | Count | Example |
+|---|---|---:|---|
+| 1 | Program ends without return | 19 | DOJ stops seven times; Apple navigates/guards, then reads/returns in call 2 |
+| 2 | Actionability | 10 | Six DOM.getNodeForLocation errors (BBB once, UPS five); four intercepted actions (DOJ form twice, Thumbtack div, UPS heading) |
+| 3 | Text guards | 4 | BoardGameGeek Hotness absent three times; verification text present once |
+| 4 | Missing run_program | 3 | BBB, BoardGameGeek, Thumbtack emit a non-tool response |
+| 5 | No match | 2 | Drugs searchbox role absent; UPS textbox Search absent |
+| 6 | Answer validation | 2 | BBB newly detected block; Thumbtack raw page dump |
 
-## Validation
+Eight format deopts occurred before any read: DOJ call 1, BoardGameGeek call 3,
+Thumbtack calls 2–3, Drugs calls 2–3, Best Buy call 1, Apple call 1. Eleven occurred
+after reads; some involve discovery or computation that DSL cannot express. Forcing
+all of those reads to return immediately made task completion worse.
 
-Pending: unit tests, headless actionability acceptance, locked 10-task run and judge,
-locked 30-task smoke regression. Merge requires fewer calls and judge pass >= 6/10.
+The JSONL has an empty bdu `trace` and no `tool_results` field. Saved per-task
+result.json files also contain only action_history/final answer. Tool results
+cannot be read or reconstructed as observed evidence. This matters for judging:
+the judge sees attempted programs and final answer, and can reject handwritten
+summaries as unsupported even when prior programs contained reads. No judge or
+pass criteria were relaxed.
+
+## Final changes
+
+- Whole DSL prompt: explain that reads resolve on the live page after preceding
+  actions; avoid navigation/guard-only interruption. Retain the original rules for
+  a second call when computation or rewording is required. Re-entry repeats the
+  read-after-navigation guidance and preserves filters, comparisons and output format.
+- Scrolled hit tests: add visual viewport CSS page offsets for DOM.getNodeForLocation,
+  while leaving trusted mouse input coordinates viewport-relative. Do not suppress
+  real overlay interception. Headless acceptance includes a target at (2200, 4000),
+  requiring scrolling on both axes. Unit tests cover offsets, rounding, CSS versus
+  device units and missing metrics.
+- Run JSON records the executable's resolved `prompt_variant` for future model runs.
+  Model-free program execution and registry replay omit it.
+- Brief budget stays **1500**; no Python default/interpreter change.
+
+## Results and rejected iterations
+
+Sonnet 5.5 agent, Opus 5.5 judges, user's Chrome 19222, one repeat, registry disabled.
+Judge A is the supplied 6/10 gate; judge B is reported separately.
+
+| Revision | Judge A | Judge B | Calls | Calls/task | Median calls | Median wall |
+|---|---:|---:|---:|---:|---:|---:|
+| Supplied baseline | 6/10 | 4/10 | 49 | 4.9 | 4 | 23.7 s |
+| 72178d8, rejected | 4/10 | 4/10 | 21 | 2.1 | 1 | 13.2 s |
+| 0375ec8, rejected | 5/10 | 4/10 | 21 | 2.1 | 1 | 15.1 s |
+| 2110c75, final behavior | 5/10 | 2/10 | 26 | 2.6 | 2.5 | 17.6 s |
+
+The first two prompts encouraged premature returns: DOJ returned unfiltered forms
+or navigation, Drugs returned general interactions, UPS returned a shipping menu.
+The final prompt is narrower. It still fails the gate: DOJ returns navigation;
+BBB, BoardGameGeek, Drugs, and UPS fail judge A. Final taxonomy: format 3,
+other 9, expect-text 3, action 1. Four tasks take one call, five take <= 2 calls.
+
+Final smoke: **26/30**, 46 calls, median wall **4.96 s** (historical main: 30/30,
+42 calls, 5.4 s). Failures: checkbox final-state formatting (both tasks), Wikipedia
+contents returning the collapsed toggle, Wikipedia table missing 1991. This is
+not a clean regression result. The exploratory first smoke overlapped a rebuild
+and is discarded; v2 and v3 use immutable binary copies.
+
+## Baseline provenance caveat and control
+
+The main release binary has mtime `2026-11-03 02:55:37 UTC`, preceding `5306403`
+(`Make the whole-program prompt the default`, `03:08:53 UTC`). At `16d19f5`,
+`variant()` fell back to explore; current source falls back to whole. The supplied
+run started at `03:40:08 UTC`, but records neither binary identity nor prompt.
+The stale binary/default is a likely confound, not proof of the original command
+or environment. The 49-to-26 reduction cannot all be attributed to this patch.
+
+A fresh-main control uses the Easy infrastructure worker's immutable
+`/tmp/bdu-easy83-main-62ad4e5` (mtime `04:10:14 UTC`, SHA-256
+`bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb`),
+explicit whole/dsl and the same 10 tasks. It is pending in
+`bench/results/omw-easy-fresh-main.jsonl`.
+
+A four-task fresh-main smoke control failed both checkbox formats, passed normal
+dependency count, and could not execute wiki-table because Chrome's version
+endpoint timed out. The supplied historical 30/30 is therefore not reproducible
+on all checked cases today; the transport error does not establish parity.
+
+## Verification and exact commands
+
+Passed: 70 unit tests, 93 executor tests, 47 parser tests, and headless actionability
+acceptance. Final metadata change reran all nine CLI unit tests. Release builds and
+format check passed. The test Chrome was terminated with the bracket-safe pattern
+`pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-oneshot-easy-chrome'`.
+
+Behavioral binary v3: `2110c75`, SHA-256
+`e578913aca9f143cf539487234bcb23582aa09bcdf0c8ff84027bcfd1866a9a3`,
+`target/release/bdu-oneshot-v3`. Later `0fa1c22` only adds prompt result metadata;
+its CLI unit tests and release build pass, with no behavioral benchmark rerun.
+
+Commands from `.worktrees/oneshot-easy`; gateway credentials inherited from env:
+
+```sh
+cargo test --workspace --lib --bins
+cargo test -p bdu-program --test executor --test parser
+BDU_CDP=http://127.0.0.1:19327 cargo test -p bdu --test actionability -- --ignored --nocapture
+cargo build --release -p bdu
+cargo test -p bdu --bin bdu
+cargo fmt --all --check
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-v3 BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/oneshot-easy-tasks.json --arms bdu --repeats 1 --bdu target/release/bdu-oneshot-v3 --results bench/results/omw-easy-oneshot-easy-v3.jsonl
+uv run bench/judge.py bench/results/omw-easy-oneshot-easy-v3.jsonl
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-smoke-v3 BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/tasks.json --arms bdu --repeats 1 --bdu target/release/bdu-oneshot-v3 --results bench/results/smoke-oneshot-easy-v3.jsonl
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-fresh-main BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/oneshot-easy-tasks.json --arms bdu --repeats 1 --bdu /tmp/bdu-easy83-main-62ad4e5 --results bench/results/omw-easy-fresh-main.jsonl
+```
+
+All harness invocations on 19222, including controls and rejected iterations,
+held `/tmp/bdu-chrome-19222.lock` for the entire invocation. No VM was created.
