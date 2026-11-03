@@ -12,7 +12,7 @@ All 12 installed preludes compile in Monty. Workspace tests: 260 passed; 10 inte
 
 ## Measurement protocol
 
-- Exactly 32 tasks were selected by matching `bench/omw-easy.json` website hosts to installed atlases. The eight compiler-answerable tasks are the exact goals marked yes in `jit/report.md`, not every task on those hosts.
+- Exactly 32 tasks were selected by matching `bench/omw-easy.json` website hosts to installed atlases. The eight compiler-answerable tasks are the exact goals marked yes in the pre-measurement `jit/report.md`, frozen in `bench/jit-runtime-answerable.json`, not every task on those hosts.
 - Two repeats per arm, with arm order alternating by task and reversed for repeat two. Every result, including incomplete runs and rejected answers, stays in the denominator. No task-specific runtime or prompt tuning was made during measurement.
 - Both arms: `BDU_PROMPT=whole-py BDU_VERIFY=1 BDU_NO_REGISTRY=1`, planner `claude-sonnet-5-5`, 12 planner calls maximum, 180-second harness timeout.
 - SDK arm: `BDU_BRIEF_SDK=1 BDU_BRIEF_DATA=1 BDU_SDK=1`. Control: both brief flags unset and `BDU_SDK=0`, explicitly disabling the otherwise automatic Python prelude.
@@ -130,3 +130,10 @@ uv run --project jit python -m unittest discover -s bench -p 'test_jit*.py'
 uv run bench/jit_runtime_smoke.py
 git diff --check
 ```
+
+
+### Compiler integration after measurement
+
+Main subsequently merged compiler PR #36 (b7fbe8f), which introduced semantic function names and richer docstrings and rewrote the local atlases near the end of measurement. Integrated those changes with the tested Monty `site` namespace, host proof hooks, and JSON metadata loading. Compilation and automatic answerability replay now use the same `sdk.monty.py` convention; the replay adapter supports the host hooks without live network. Both targets and matching metadata were regenerated for the 12 measured hosts after measurement. The historical benchmark records were not rerun or rewritten.
+
+After this integration, all 32 compiler tests, 22 benchmark tests, workspace tests, strict Clippy/fmt, and all 12 installed-prelude compatibility checks passed. Rust runtime code and the final release binary did not change in this compiler merge. The final flags-off browser smoke was repeated successfully. The original eight-task subset is frozen in `bench/jit-runtime-answerable.json`, and the report script reproduces the exact same results after the upstream report replacement.

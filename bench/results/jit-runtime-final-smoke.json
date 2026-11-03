@@ -9,7 +9,7 @@
     "call_usage": [],
     "deopts": [],
     "effects": [],
-    "env_ms": 12,
+    "env_ms": 22,
     "input_tokens": 0,
     "languages": [
       "py"
@@ -32,14 +32,14 @@
     ],
     "registry_path": null,
     "replayed": false,
-    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737486780054413-2931489/requests.jsonl",
+    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737637737108745-2939512/requests.jsonl",
     "screenshot_bytes": 0,
     "screenshots": 0,
     "sdk_invoked": 0,
     "success": true,
     "trace": [],
     "unattributed_ms": 0.0,
-    "wall_s": 0.01808901
+    "wall_s": 0.025194355
   },
   "dsl": {
     "answer": "ready",
@@ -73,14 +73,14 @@
     ],
     "registry_path": null,
     "replayed": false,
-    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737486793467558-2931511/requests.jsonl",
+    "requests_path": "/home/rathi/.local/share/bdu/runs/1793737637754701540-2939534/requests.jsonl",
     "screenshot_bytes": 0,
     "screenshots": 0,
     "sdk_invoked": 0,
     "success": true,
     "trace": [],
     "unattributed_ms": 0.0,
-    "wall_s": 0.002435949
+    "wall_s": 0.001869978
   },
   "session_closed": true
 }
