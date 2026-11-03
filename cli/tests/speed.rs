@@ -391,7 +391,10 @@ async fn navigation_handoff_does_not_wait_for_ads_or_endless_content() -> anyhow
     );
     assert!(routed["url"].as_str().unwrap().ends_with("/routed"));
     assert!(
-        start.elapsed() < Duration::from_millis(2200),
+        // Include process startup, input dispatch and scheduler overhead. A full
+        // fetch drain plus content quiet would exceed 3.1 s; quiet=false above
+        // independently proves this was a capped handoff.
+        start.elapsed() < Duration::from_millis(2800),
         "SPA route drained pending fetch"
     );
     ok(&["open", &format!("http://{addr}/spa-ready")]);
