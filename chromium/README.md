@@ -3,12 +3,14 @@
 <!-- overnight:start -->
 ## Overnight native-path work (2026-11-03)
 
-Build 3: `waitingForBuild3`; log `/tmp/chromium-agent-build-3.log`.
-Native repeated-session acceptance is pending.
+Build 3: `complete`; log `/tmp/chromium-agent-build-3.log`.
+Nix exit `0`, wall time **11477 s**.
+Native acceptance passed: repeated waits and repeated actions use one persistent session; hidden click/type/select, stale/occluded target rejection and patched APC all passed.
+Morning switch binary: `/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium` (native-accepted build 3).
 
 Patch 0002 handler compile: `passed`; log `/tmp/chromium-agent-act-syntax.log`.
 Compile exit `0`; object `/nix/store/3sd5sbs4rshgphi219zhs3h333944zwr-chromium-agent-handler-check-149.0.7827.114/agent_handler.o`.
-Build 4: `notStarted: 05:30 UTC native-acceptance cutoff passed while build 3 was compiling`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.
+Build 4: `notStarted: build 3 native acceptance was after 05:30 UTC`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.
 
 Agent settle now performs native wait, an event-driven navigation fence, then native wait again when navigation was observed. The fence accepts main-frame load, same-document navigation, or DOMContentLoaded plus 300 ms without page/network activity. It caps at 2 s and reports a cap as `stable=false`. It does not inject the old settle script.
 
@@ -20,6 +22,13 @@ Controlled navigation regression passed: fast navigation returned complete; a 3.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | hn-top | 135.323 | not sampled | not sampled | 5/5 | 0 | 5 |
 | justice.gov | 26.573 | not sampled | not sampled | 5/5 | 0 | 5 |
+
+**Build 3: native persistent-session path**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. Measurements ran while the background Chromium work used CPU, so they are mechanism checks, not OMW accuracy or controlled speed claims.
+
+| Site | Combined settle ms | Invoke ms | Invoke + settle ms | readyState complete | Barrier caps | Fresh-session workarounds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hn-top | 718.752 | 15.797 | 734.549 | 5/5 | 0 | 0 |
+| justice.gov | 1005.361 | 24.408 | 1028.294 | 5/5 | 0 | 0 |
 
 Patch 0002 adds `Agent.act` with the same target/action fields as invoke. One CDP reply includes the actor result/message/effect, final acted-frame URL, actionable APC bytes, stability reason and navigation-barrier outcome. Browser WebContents navigation/load/resource signals fence navigation, with a 300 ms DCL quiet fallback and 2 s cap; native stability runs again afterwards. APC is collected through the same delegate API as Page.getAnnotatedPageContent. A navigation racing APC invalidates that snapshot and re-arms the fence.
 

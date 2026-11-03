@@ -1,8 +1,16 @@
 {
-  "stage": "waitingForBuild3",
+  "stage": "complete",
   "started": "2026-11-03T04:27:42.726484+00:00",
   "build4_acceptance_cutoff": "2026-11-03T05:30:00+00:00",
   "models_called": 0,
-  "build4": "notStarted: 05:30 UTC native-acceptance cutoff passed while build 3 was compiling",
-  "spark_timezone_verified": "UTC"
+  "build3": {
+    "exit_code": 0,
+    "seconds": 11477,
+    "started": "2026-11-03T04:03:54Z",
+    "finished": "2026-11-03T07:15:11Z",
+    "log": "/tmp/chromium-agent-build-3.log"
+  },
+  "build3_native_accepted": "2026-11-03T07:15:17.477659+00:00",
+  "build4": "notStarted: build 3 native acceptance was after 05:30 UTC",
+  "finished": "2026-11-03T07:15:40.714416+00:00"
 }
