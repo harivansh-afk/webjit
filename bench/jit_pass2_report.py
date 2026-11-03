@@ -29,8 +29,12 @@ def table(groups):
 
 
 def examples(warm):
-    one = [r for r in warm if r['judge_b']['verdict'] and r.get('planner_calls')==1 and r.get('sdk_calls',0)>0]
-    repaired = [r for r in warm if r['judge_b']['verdict'] and any(not v['accepted'] for v in r.get('verifications',[]))]
+    def sdk_returned(r):
+        return any(o.get('function','').startswith('site.') and 'value' in o for t in r.get('trace',[]) for o in t.get('host_results',[]))
+    one = [r for r in warm if r['judge_b']['verdict'] and r.get('planner_calls')==1 and sdk_returned(r)]
+    def rejected_answer(v):
+        return not v['accepted'] and any(name != 'loading' and a['probability'] < .5 for name,a in v.get('answers',{}).items())
+    repaired = [r for r in warm if r['judge_b']['verdict'] and any(rejected_answer(v) for v in r.get('verifications',[]))]
     failures = [r for r in warm if not r['judge_b']['verdict'] and r.get('trace')]
     out = []
     for label, candidates, mode in [('SDK one-planner-call pass',one,'last'),('Verifier rejection repaired on re-entry',repaired,'repair'),('Failure',failures,'last')]:
@@ -38,11 +42,11 @@ def examples(warm):
         if not candidates:
             out.append('No run met this category. No example is fabricated or substituted.\n')
             continue
-        row = min(candidates,key=lambda r:sum(len(t['program']) for t in r['trace']))
+        row = min(candidates,key=lambda r:(r.get('navigations_after_first',0)>0 if mode=='last' and label.startswith('SDK') else False, sum(len(t['program']) for t in r['trace'])))
         out.append(f"Task `{row['task']}`, repeat {row['repeat']}: {row['task_definition']['goal']}\n\nJudge A/B: {row['judge_a']['verdict']}/{row['judge_b']['verdict']}; planner calls {row.get('planner_calls')}, total calls {row['model_calls']}, SDK calls {row['sdk_calls']}.\n")
         selected = [row['trace'][-1]]
         if mode == 'repair':
-            first = next(t for t in row['trace'] if t.get('verification') and not t['verification']['accepted'])
+            first = next(t for t in row['trace'] if t.get('verification') and rejected_answer(t['verification']))
             out.append('Rejected candidate: '+json.dumps(first['verification'],ensure_ascii=False)[:1800]+'\n')
             selected = [first,row['trace'][-1]]
         if not row['judge_b']['verdict']:
@@ -95,6 +99,7 @@ def main():
     for label, count in [('Independent rejections',sum(not v['accepted'] for r in warm for v in r.get('verifications',[]))),('Read-to-brief fallbacks',sum(r.get('read_fallbacks',0) for r in warm)),('Terminal execution failures',sum(bool(r.get('error')) for r in warm)),('Blocked/ineligible',sum(bool(r.get('ineligible')) for r in warm))]:
         section+=f'- {label}: {count}.\n'
     errors=collections.Counter(t['error'].strip().splitlines()[-1][:180] for r in warm for t in r.get('trace',[]) if t.get('error'))
+    section+=f"\nSuccessful SDK returns (not just attempts): {sum(any(o.get('function','').startswith('site.') and 'value' in o for t in r.get('trace',[]) for o in t.get('host_results',[])) for r in warm)}/64 runs.\n"
     section+='\nProgram/re-entry failures:\n\n'+ '\n'.join(f'- {n}: `{error}`' for error,n in errors.most_common())+'\n'
     section+='\n### Method and limitations\n\nThe program pre-imports re/json/math and declares stable requirements before any host call. Empty, unrecorded, or stale proof citations fail locally. The independent verifier receives the goal, requirements, actual host reads (including typed SDK results), passed guards, final brief, and final answer; only already-grounded proof excerpts are added to its read context. It never receives the planner\'s unsupported proof claims as observed facts. Request shape and name/probability validation follow `crates/verify/src/lib.rs`. Requirement/support probabilities below 0.5 reject; the positive loading predicate is inverted, so loading probability above 0.5 rejects. Transport/schema failures fail closed after one retry. At most three planner re-entries remain.\n\nThe router makes one choice for each task/site before planning, with SDK signatures/docstrings as evidence. A choice above 0.6 is prioritized as site.<fn>. `require` declarations and verifier acceptance do not replace the existing independent benchmark judges. Navigation is limited to the task root or URLs observed in briefs/reads; direct JS navigation/actions are rejected. Existing same-origin replay restrictions remain, so the compiler\'s external-origin answerability claims are not all executable by this arm.\n\nAtlas SDKs and the policy fields consumed by the runtime were frozen from the user atlas before either repeat. Historical UI is not a simultaneous control; browser/site state and other host jobs remain confounders. Two repeats satisfy the requested measurement, not the three-repeat default rollout gate.\n'
     section+='\n### Actual program examples\n\n'+examples(warm)
