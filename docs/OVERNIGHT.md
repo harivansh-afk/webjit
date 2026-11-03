@@ -37,6 +37,12 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 - The patched browser's native wait: 19 ms per action on justice.gov vs 2.4 s, but returned early on Hacker News; combined with a navigation barrier in the Chromium thread.
 - Host load averaged 45 on 20 cores all night (Chromium build 3 plus benchmarks); every wall-time number tonight is inflated and rows carry load averages.
 
+**Chromium**
+- Build 3 passed native acceptance (11,477 s): persistent sessions, trusted hidden-tab input, annotated content. Native wait plus navigation barrier settles a click in 0.7 s (Hacker News) and 1.0 s (justice.gov) with readyState complete 5/5, no caps. Patch 0002 (fused `Agent.act`) compile-checks; runtime verification waits for the incremental tree.
+- PR #23 merged: the owned browser defaults to build 3 with the agent protocol on, and bdu selects the native engine when the browser offers it (BDU_ENGINE=cdp forces the old path).
+- Your daily Chrome now runs the build-3 binary with your normal profile, 41 tabs restored, `Agent.waitStable` answering on 19222. Two things to know: my first attempt signalled the wrong process (pid 93982, a Chromium child with the port in its command line; one tab may have shown a crash page), and a week-old stale headless screenshot Chromium holding [::1]:19222 was killed as part of the cleanup. To go back to stock: close Chrome and run `chromium/run-patched.sh --stock` from the chromium-agent worktree, or launch the stock wrapper by hand.
+- Easy-split run with the native engine on a build-3 browser (port 19225) is in flight alongside the combined-main run.
+
 **Decisions for Hari**
 - Switch the daily Chrome to the patched binary (approved; done once build 3 passes acceptance).
 - Whether the Easy-split headline runs on the owned browser (recommended) or your Chrome.
