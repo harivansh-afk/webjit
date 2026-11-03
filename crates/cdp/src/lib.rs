@@ -337,6 +337,25 @@ pub struct Page {
     pub target: String,
 }
 
+// Disable interception even if an executor deadline cancels an in-flight fetch.
+struct FetchGuard {
+    page: Page,
+    task: tokio::task::JoinHandle<()>,
+    armed: bool,
+}
+impl Drop for FetchGuard {
+    fn drop(&mut self) {
+        self.task.abort();
+        if !self.armed {
+            return;
+        }
+        let page = self.page.clone();
+        tokio::spawn(async move {
+            let _ = page.cmd("Fetch.disable", json!({})).await;
+        });
+    }
+}
+
 impl Page {
     pub async fn cmd(&self, method: &str, params: Value) -> Result<Value> {
         self.conn.send(method, params, Some(&self.session)).await
@@ -521,7 +540,7 @@ impl Page {
         let page = self.clone();
         let origins = allowed.clone();
         let initial = target.to_string();
-        let guard = tokio::spawn(async move {
+        let task = tokio::spawn(async move {
             let mut chain = std::collections::HashSet::<String>::new();
             let mut network = std::collections::HashSet::<String>::new();
             while let Ok(event) = events.recv().await {
@@ -560,6 +579,11 @@ impl Page {
                 let _ = page.cmd(method, args).await;
             }
         });
+        let mut guard = FetchGuard {
+            page: self.clone(),
+            task,
+            armed: true,
+        };
         let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed});
         let result = self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
@@ -574,7 +598,7 @@ impl Page {
             return {{status:r.status, body:data}};
         }})()"#)).await;
         let _ = self.cmd("Fetch.disable", json!({})).await;
-        guard.abort();
+        guard.armed = false;
         result.map_err(|e| anyhow!("{e}; allowed origins: {}", allowed.join(", ")))
     }
 
