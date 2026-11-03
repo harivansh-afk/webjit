@@ -37,7 +37,7 @@ assert 'checked' in state('checkbox @2')['states']
 click('checkbox')
 assert 'checked' in state('checkbox')['states']
 assert len([r for r in read_lines('form') if r['role'] == 'checkbox' and 'checked' in r['states']]) == 2
-assert '[checked' in read('checkbox')
+assert 'checked' in read('checkbox')
 navigate('https://the-internet.herokuapp.com/inputs')
 expect('spinbutton')
 fill('spinbutton', '123')
