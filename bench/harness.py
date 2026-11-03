@@ -544,7 +544,7 @@ def run_competitor(task, arm, model, metrics, cwd):
 
 def redact(text):
     """Never persist credentials, even when an SDK echoes them in an error."""
-    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL"):
         secret = os.environ.get(key)
         if secret:
             text = text.replace(secret, "[redacted]")

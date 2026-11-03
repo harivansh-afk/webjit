@@ -473,8 +473,8 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["model_calls"], 0)
 
     def test_redaction_hides_credentials(self):
-        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret"}):
-            self.assertEqual(redact("auth sk-secret failed"), "auth [redacted] failed")
+        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret", "ANTHROPIC_BASE_URL": "https://private-gateway.example"}):
+            self.assertEqual(redact("auth sk-secret failed at https://private-gateway.example"), "auth [redacted] failed at [redacted]")
 
     def test_report_merges_several_results_files(self):
         def row(task, arm, sha="abc"):

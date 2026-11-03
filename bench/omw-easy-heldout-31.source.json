@@ -65,7 +65,7 @@
   ],
   "main_commit": "ae12c679408c5bb7f081e2019b89e09e08018a9c",
   "binary_sha256": "1a785976906fe157033188291bcf535b20cca14c11f7be0f8b2ec346f54595da",
-  "harness_sha256": "f817d7a53bc42a3f73f4114c96e655e72c117190246df457525e6723892cc497",
+  "harness_sha256": "c2c732e3cfde9337aa9137498ee445ba8d6897d6046c0773d997d825a9e46b8a",
   "judge_sha256": "8fb24492188c070f423d88ac040afd9086e86daf4f09c39e5a184e6ea2cb3dc0",
   "dataset": "osunlp/Online-Mind2Web",
   "license": "CC BY 4.0",
