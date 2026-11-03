@@ -188,3 +188,92 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
     cli(&cdp, &session, &["close"]).await?;
     result
 }
+
+#[tokio::test]
+#[ignore = "requires disposable headless Chromium at BDU_CDP; local mock model, no tokens"]
+async fn program_observations_trace() -> Result<()> {
+    let cdp = std::env::var("BDU_CDP")?;
+    let session = format!("trace-live-{}", std::process::id());
+    cli(
+        &cdp,
+        &session,
+        &["open", "data:text/html,<main><h1>Trace heading</h1></main>"],
+    )
+    .await?;
+    let result: Result<()> = async {
+        for language in ["dsl", "py"] {
+            let programs = if language == "py" {
+                vec![
+                    "observed = read('heading')".to_string(),
+                    "final = read('heading')\ndone(f'Observed heading: {final}')".to_string(),
+                ]
+            } else {
+                vec![
+                    "read observed = heading".to_string(),
+                    "read final = heading\nreturn Observed heading: {final}".to_string(),
+                ]
+            };
+            let listener = TcpListener::bind("127.0.0.1:0").await?;
+            let base = format!("http://{}", listener.local_addr()?);
+            let server = tokio::spawn(mock(listener, false, programs.clone(), language));
+            let output = Command::new(env!("CARGO_BIN_EXE_bdu"))
+                .args([
+                    "--json",
+                    "--session",
+                    &session,
+                    "run",
+                    "Report the heading.",
+                    "--max-calls",
+                    "2",
+                ])
+                .env("BDU_CDP", &cdp)
+                .env("BDU_NO_REGISTRY", "1")
+                .env("BDU_NO_SCREENSHOT", "1")
+                .env("BDU_PROVIDER", "anthropic")
+                .env("BDU_LANG", language)
+                .env("ANTHROPIC_API_KEY", "mock")
+                .env_remove("ANTHROPIC_AUTH_TOKEN")
+                .env("ANTHROPIC_BASE_URL", &base)
+                .output()
+                .await?;
+            ensure!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let result: Value = serde_json::from_slice(&output.stdout)?;
+            assert_eq!(result["success"], true, "{result}");
+            let requests = server.await??;
+            let feedback = requests[1]["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|message| message["content"].as_array())
+                .flatten()
+                .find(|block| block["type"] == "tool_result")
+                .unwrap()["content"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert!(feedback.contains("Trace heading"));
+            let trace = result["trace"].as_array().unwrap();
+            assert_eq!(trace.len(), 2);
+            assert_eq!(trace[0]["program"], programs[0]);
+            assert_eq!(
+                trace[0]["tool_result"],
+                feedback.chars().take(4000).collect::<String>()
+            );
+            assert_eq!(trace[0]["returned_to_model"], true);
+            assert_eq!(trace[1]["returned_to_model"], false);
+            assert_eq!(trace[1]["program_index"], 2);
+            assert!(trace[1]["tool_result"]
+                .as_str()
+                .unwrap()
+                .contains("Trace heading"));
+        }
+        Ok(())
+    }
+    .await;
+    cli(&cdp, &session, &["close"]).await?;
+    result
+}
