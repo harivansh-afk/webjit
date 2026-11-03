@@ -1,131 +1,190 @@
 # chromium-agent
 
-Chromium 149.0.7827.114 with a Chrome-layer CDP `Agent` domain that calls the
-existing renderer actor. Enable with `--enable-agent-protocol`; bdu opts in with
-`BDU_ENGINE=agent`. The regular engine remains the default.
+**Built Chromium 149 works with a bdu compatibility path. The native persistent
+session protocol is broken in build 2; the corrected C++ patch has not been
+rebuilt.** Manual verification was performed on 2026-11-03, after the automated
+runner stopped at acceptance. [PR #4](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/4).
 
-## Current verification
+Build 2 succeeded in **9,366 s**. Its binary is
+`/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`.
+`/tmp/chromium-agent-build-2.log` is the build log. The first build's unrelated
+compile error and 7,768-second failure are preserved in `results/build-1-failure.json`.
 
-The patch applies to the nixpkgs 149 source. Chromium's own protocol generator
-accepts the PDL and produces matching C++ backend signatures. Rust formatting,
-strict Clippy, workspace tests (including three actor transport tests), and the
-release bdu build pass. The repaired handler also passes an actual targeted Nix
-compilation (`nix build .#chromium-agent-syntax -L --out-link result-agent-syntax`,
-exit 0, completed 2026-11-03 00:50 UTC). It compiles 11,913 prerequisite steps
-instead of linking the 56,367-step browser. Evidence is in
-`results/handler-check.json`; the 94 KiB compiled object is
-`/nix/store/xy2s9avh6129x68dhgbbl1nsgyxbkdij-chromium-agent-handler-check-149.0.7827.114/agent_handler.o`.
+## Raw protocol: registered, but one completed request per session
 
-<!-- build:start -->
-Pipeline stage: `verificationFailed`. Nix build succeeded in 9366 seconds; binary: `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`. Runtime acceptance is incomplete.
-<!-- build:end -->
+A fresh headless patched profile ran on **19231**, and a separate fresh stock
+headless profile ran on **19232**. The user's 19222 browser was not used for these
+measurements. Both `/json/version` endpoints reported `Chrome/149.0.7827.114`;
+launch paths, flags, profiles and process IDs are in `results/manual-browsers.json`.
+The version string itself does not distinguish the patch; successful Agent calls do.
 
-Stock Chrome 149 at port 19222 returned 1,185 bytes of annotated page content from
-an owned disposable fixture (`results/stock-acceptance.json`). This confirms the
-existing command on stock; confirmation on the patched binary is still pending.
-
-## Build
-
-The flake uses a separate `chromium-nixpkgs` input pinned to
-`3e41b24abd260e8f71dbe2f5737d24122f972158`, the host's Chromium 149 revision.
-The existing bdu nixpkgs input is unchanged. `default.nix` overrides the inner
-`mkChromiumDerivation` through `newScope`, appends the patch to its existing
-patches, and retains nixpkgs' runtime and sandbox wrapper.
-
-```sh
-# Cheap check: generate headers and compile the real handler translation unit.
-nix build .#chromium-agent-syntax -L --out-link result-agent-syntax
-nix build .#chromium-agent -L --keep-going 2>&1 | tee /tmp/chromium-agent-build-2.log
-# Or run chromium/build.sh under nohup in a detached session.
-```
-
-`build.sh` records start/end UTC, build commit, elapsed seconds, exit code and
-successful output in `/tmp/chromium-agent-build.{started,finished,commit,seconds,exit,output}`.
-Rebuild 2 uses the prefix `/tmp/chromium-agent-build-2` for the log, PID, and
-status files. `bash chromium/build.sh /tmp/chromium-agent-build-2` selects that
-prefix; `uv run chromium/after-build.py --build-prefix /tmp/chromium-agent-build-2`
-waits for that attempt only. The original log and 7,768-second failure record
-remain intact. Full builds also compile `agent_handler.o` first, before the
-remaining Chromium objects.
-
-The first build failed at `/tmp/chromium-agent-build.log:92883` with
-`no member named 'ActionResultCodeToString' in namespace 'actor::mojom'`, in
-`AgentHandler::OnInvoked` (handler line 255). The generated enum helper is not
-publicly declared. The fix includes `base/strings/to_string.h` and uses
-`base::ToString(result->code)`, matching Chromium's own `actor/action_result.cc`.
-The cheap check uses the actual nixpkgs compiler flags and generated headers,
-not a substitute header or a standalone mock.
-Expected outputs (evaluated derivations; **not completed binaries**):
-
-- Wrapper: `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`
-- Inner binary: `/nix/store/rizrvn522bff6ibw13y1zjrczfaha4k7-chromium-unwrapped-149.0.7827.114/libexec/chromium/chromium`
-
-Source acquisition used `nix build nixpkgs#chromium.browser.chromiumDeps.src
---no-link --print-out-paths` (this nixpkgs revision has no `.browser.src`). The
-1.3 GiB cached source archive is
-`/nix/store/zj85ml9i1ygn4cvslp73a0718ijc5al1-source.tar.zstd`, extracted once to
-`/home/rathi/chromium-src`. That copy is unmodified. No global config was changed.
-
-## Protocol and patch surface
-
-`Agent.invoke` accepts exactly one target (`nodeId`, a DOM backend node id, or
-integer `x,y` in local-root widget DIPs) and one action:
+On the live `https://example.com/` page (title `Example Domain`), the first raw
+`Agent.waitStable {"timeoutMs":3000}` returned:
 
 ```json
-{"nodeId":42,"action":{"click":{"button":"left","count":1}}}
-{"nodeId":43,"action":{"type":{"text":"hello","mode":"replace","submit":false}}}
-{"nodeId":44,"action":{"select":{"value":"b"}}}
-{"x":100,"y":100,"action":{"scroll":{"dx":0,"dy":500}}}
-{"nodeId":42,"action":{"dragAndRelease":{"nodeId":45}}}
-{"x":100,"y":100,"action":{"mouseMove":{}}}
+{"reason":"monitorCompleted"}
 ```
 
-Type modes: `replace`, `prepend`, `append`. Click supports left/right and one/two
-clicks. Scroll supports one nonzero axis per invocation, matching the actor;
-diagonal and zero scrolls return invalid parameters. Drag destination uses the
-same nodeId or x,y shape. Optional `frameId` is the CDP frame id, restricted to the
-target tab's primary frame tree and routed to its renderer local root. Cross
-process frames require the caller to supply frameId; bdu's existing ref model is
-unchanged. No browser-side DOM click or injected input fallback is used.
+A second command on that same session, whether `Agent.waitStable` or
+`Agent.invoke`, returned this exact protocol error:
 
-The actor performs its existing target resolution, hit testing and revalidation.
-In 149, its TOCTOU failure feature defaults off; the opt-in switch is propagated
-to renderers and enables those existing failures. Optional
-`observedTarget: {nodeId, bounds?: {x,y,width,height}}` supplies observation-time
-identity/geometry. Without it, node actions still check live occlusion, but
-coordinate actions have no observation identity to compare. Upstream geometry
-mismatch checks still only journal their findings; this patch does not claim
-stronger geometry validation than the actor implements.
+```json
+{"code":-32000,"message":"Agent request in progress"}
+```
 
-Response: `{result,message,effect}`. `result` is the actual ActionResultCode name
-(e.g. `kOk`, `kInvalidDomNodeId`); effect preserves
-`requiresPageStabilization` and optional `executionEndTime` (monotonic seconds).
-Script tools are outside this domain. bdu treats every non-kOk result as an error.
-One outstanding invoke/wait is allowed per session; invocation has a 30-second
-browser watchdog, cancels on timeout/session destruction, and reports renderer
-disconnection. This interface should be used on tabs owned by the CDP client;
-Chrome's renderer monitor is shared with the in-tree actor.
+On an owned HTML fixture, raw `Agent.invoke` click/type/select each succeeded on
+a fresh session. A click returned this result shape (the monotonic timestamp
+varies):
 
-`Agent.waitStable {timeoutMs}` uses `CreatePageStabilityMonitor` and
-`NotifyWhenStable`, with paint support, arming before an invoked action.
-`timeoutMs` is a browser deadline (1..120000). Reasons are `monitorCompleted`,
-`timeout`, `frameGone`. **The upstream void completion includes renderer timeout
-and navigation, so monitorCompleted is not proof of strict quiescence.** The
-actor races paint stability with network/main-thread idle; it does not require
-all three. Upstream's minimum wait is **1 second**. In a browser explicitly launched
-with `--enable-agent-protocol`, this patch removes that artificial minimum (zero);
-all stability signals and the 4-second renderer timeout are retained. This also
-applies to in-tree actor calls in the opt-in browser. Ordinary browsers keep the
-upstream minimum. Under-20-ms quiet-page completion remains a measured target,
-not a guarantee. Background delivery still requires
-runtime verification; no input-delivery code is patched.
+```json
+{"result":"kOk","message":"","effect":{"executionEndTime":1259055.333215,"requiresPageStabilization":true}}
+```
 
-There is no `Agent.getPageContent` alias; use `Page.getAnnotatedPageContent`.
-Trusted CDP clients and the switch are required for the new domain. The domain
-is added to Chrome's protocol generation; the content-layer `/json/protocol`
-schema may not advertise it, so bdu uses explicit opt-in rather than discovery.
+Independent DOM readbacks confirmed: one click, `event.isTrusted === true`, input
+value `hello`, and selected value `b`. The fixture was **hidden** behind another
+tab (`document.hidden === true`) during these actions, so hidden click/type/select
+were delivered. `Page.getAnnotatedPageContent` also returned a nonempty protobuf
+on this patched binary. Exact requests, replies, IDs and readbacks are in
+`results/manual-raw.json`; reproduce with `uv run chromium/manual-raw.py`.
 
-Patch surface: **10 upstream files, +444/-3 lines** (`git apply --numstat`):
+The error is a callback ownership bug in `AgentHandler::OnInvoked`,
+`OnInvokeFailed` and `OnStable`: `std::move(member)->sendSuccess(...)` does not
+move ownership out of the member. The completed callback stays non-null, so the
+next request hits the busy guard. The patch now moves each callback into a local
+`unique_ptr` before replying. The built binary still contains the old behavior.
+`verify.py` now explicitly checks repeated waits on the same session so a future
+build cannot pass acceptance with this bug.
+
+**No third Chromium build was started.** Only
+`chrome/browser/devtools/protocol/agent_handler.cc` changed upstream for this
+repair. To use persistent sessions with one invoke/wait round trip, rebuild
+`nix build .#chromium-agent -L --keep-going` with the current patch, then run the
+native acceptance script. Nix will rebuild Chromium for the changed patch; the
+existing store binary is immutable. The new ownership fix applies cleanly but
+has not been C++ compiled or runtime verified. The earlier handler compile check
+in `results/handler-check.json` verified build 2's source, not this repair.
+
+## bdu: clicks and fills verified with effect reports
+
+bdu first tries the existing session. Only the exact pre-dispatch busy error
+above enables a compatibility path: attach a fresh session, send the Agent
+command, then detach. It never replays a successful action, an actor failure, or
+a lost/timeout reply. Subsequent calls on that Page use three round trips rather
+than one. A unit test covers the transition and checks the exact command sequence.
+A rebuilt fixed browser will retain the direct path without this fallback.
+
+One-shot click/fill/select JSON now includes the actor's full `{result,message,
+effect}` and `sessionWorkaround` flag. On live Heroku login, manual bdu commands
+confirmed all of the following (`results/manual-bdu-login.json`):
+
+- `open` and `snapshot -i` exposed Username, Password and Login refs.
+- Clicking Username moved actual DOM focus to `#username`.
+- Filling Username set its actual value to `tomsmith`; filling Password set its value.
+- Clicking Login reached `/secure`, displaying `You logged into a secure area!`.
+- Each action reported `kOk`, `requiresPageStabilization:true`, a monotonic
+  execution timestamp, and `sessionWorkaround:true`.
+
+```sh
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
+  target/release/bdu --json open https://the-internet.herokuapp.com/login
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
+  target/release/bdu --json snapshot -i
+# Use current refs from that snapshot:
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
+  target/release/bdu --json click e2
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
+  target/release/bdu --json fill e2 tomsmith
+```
+
+The compatibility path drops the invoke session's paint monitor when detaching;
+wait creates a new monitor after the action. These are **compatibility results**,
+not validation of the intended single-session, pre-armed monitor design.
+
+## Comparison and settle latency
+
+One fresh run per engine/task, Sonnet 5.5 for all model calls,
+`BDU_NO_REGISTRY=1`; no registry replays occurred. Agent used 19231 and stock used
+19232. The agent needed 18 model calls total, stock 10; wall time therefore is not
+an isolated engine-speed comparison. Environment time is bdu's own `env_ms`.
+Pass means bdu completed and its answer contains every existing task expectation,
+matching `bench/harness.py`; it is not an independent semantic grading system.
+
+<!-- results:start -->
+Measurements pending.
+<!-- results:end -->
+
+Both engines passed **7/8**. No CDP error occurred in either failed task:
+
+- Agent `books-next`: answer lacked `In Her Wake` and `12.84`. Its generated
+  program read `list @3`, the category navigation, rather than the books.
+- Stock `checkboxes`: answer lacked `checkbox 1: checked` and
+  `checkbox 2: unchecked`; it returned only `text "checkbox 1"` /
+  `text "checkbox 2"`. Reading the form's lines omitted checkbox state.
+
+Replaying those exact programs without a model and reading the DOM independently
+confirmed that the stock checkboxes were `[true,false]` and the agent had reached
+`/catalogue/page-2.html`, whose first book was `In Her Wake`, priced `£12.84`.
+The failed grades are retained; backend effects do not repair the model answers.
+See `results/manual-failure-readback.json` for this diagnostic replay.
+
+Latency uses real site interactions: the first HN story's comments link
+(`a[href^="item?id="]`), and Justice's “Here's how you know” banner toggle
+(`button[aria-controls="gov-banner"]`). Each of 5 samples reloads the source,
+waits for document load plus an unmeasured 500 ms, and performs an unmeasured
+initial settle. Click dispatch is excluded from settle timing. Stock uses the
+actual `bdu_settle::Settler`, including ChromeSurface's action mark.
+Agent command-only timing excludes session attach/detach; the adjacent column
+includes them, matching the steady-state compatibility path.
+
+**These settle guarantees differ.** On HN, Agent returned `monitorCompleted`
+while the destination document was still `loading` in **5/5** after-click samples;
+stock returned with `complete` in **5/5**. On Justice, the banner was expanded and
+the document was `complete` for both engines in all after-click samples. Neither
+`monitorCompleted` nor a fast response proves all page activity has finished.
+The quiet-page command latency was below 20 ms, but the intended strict
+“act and fully settle in one round trip each” goal is not achieved by build 2.
+
+## Reproduce
+
+Start two disposable headless browsers (ports default to loopback):
+
+```sh
+agent_profile=$(mktemp -d /tmp/chromium-agent-manual-XXXXXX)
+stock_profile=$(mktemp -d /tmp/chromium-stock-manual-XXXXXX)
+/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium \
+  --headless --ozone-platform=headless --password-store=basic \
+  --remote-debugging-port=19231 --user-data-dir="$agent_profile" --enable-agent-protocol about:blank
+# In another terminal:
+/run/current-system/sw/bin/chromium --headless --ozone-platform=headless --password-store=basic \
+  --remote-debugging-port=19232 --user-data-dir="$stock_profile" about:blank
+curl localhost:19231/json/version
+uv run chromium/manual-raw.py
+# Use new output paths to avoid resuming the recorded runs:
+uv run chromium/compare.py --engine agent --endpoint http://127.0.0.1:19231 --output /tmp/agent-comparison.jsonl
+uv run chromium/compare.py --engine stock --endpoint http://127.0.0.1:19232 --output /tmp/stock-comparison.jsonl
+cargo build --release -p bdu-settle --example latency
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
+BDU_ENGINE=stock BDU_CDP=http://127.0.0.1:19232 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
+BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
+BDU_ENGINE=stock BDU_CDP=http://127.0.0.1:19232 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
+uv run chromium/report.py
+```
+
+Model-backed comparisons above are explicitly requested benchmarks. The raw,
+latency and failure-readback checks do not call a model. All 16 model runs and
+per-sample latency observations are preserved under `results/manual-*`.
+
+## Patch and build surface
+
+The flake pins a separate `chromium-nixpkgs` input to
+`3e41b24abd260e8f71dbe2f5737d24122f972158` for Chromium 149; bdu's nixpkgs input is
+unchanged. `default.nix` appends the patch to the inner `mkChromiumDerivation`
+through `newScope`, retaining the runtime/sandbox wrapper. Full builds compile
+`agent_handler.o` first. Source is extracted, unmodified, under
+`/home/rathi/chromium-src` from `chromium.browser.chromiumDeps.src`; no global
+configuration was changed.
+
+Current upstream patch: **10 files, +445/-3 lines**:
 
 | Upstream file | Added | Removed |
 | --- | ---: | ---: |
@@ -135,83 +194,36 @@ Patch surface: **10 upstream files, +444/-3 lines** (`git apply --numstat`):
 | chrome/browser/devtools/chrome_devtools_session.h | 2 | 0 |
 | chrome/browser/devtools/inspector_protocol_config.json | 5 | 0 |
 | chrome/browser/devtools/protocol/agent.pdl | 36 | 0 |
-| chrome/browser/devtools/protocol/agent_handler.cc | 315 | 0 |
+| chrome/browser/devtools/protocol/agent_handler.cc | 316 | 0 |
 | chrome/browser/devtools/protocol/agent_handler.h | 57 | 0 |
 | chrome/renderer/actor/page_stability_monitor_delegate.cc | 7 | 0 |
 | chrome/renderer/actor/tool_base.cc | 7 | 3 |
 
-## Runtime and measurements
+`--enable-agent-protocol` enables the trusted-client Chrome-layer domain,
+propagates to renderers to enforce existing TOCTOU failures, and removes the
+actor's artificial one-second minimum wait in that opt-in browser. Normal
+browsers retain it. The actor races paint stability against network/main-thread
+idle and has its own 4-second timeout. Its void completion also covers renderer
+timeout/navigation; the API deliberately calls the reason `monitorCompleted`.
+`timeout` and `frameGone` are browser-side reasons.
+
+`invoke` accepts nodeId or integer widget-DIP x,y, optional CDP frameId, and one
+of click (left/right, count 1/2), type (replace/prepend/append, optional submit),
+select(value), one-axis scroll(dx,dy), dragAndRelease(nodeId or x,y), mouseMove.
+Optional observedTarget supplies nodeId and widget-DIP bounds. Without it,
+coordinate calls have no observation identity to validate; node calls still
+hit-test live occlusion. Upstream geometry mismatch checks only journal findings.
+No `Agent.getPageContent` alias was added. No JavaScript input fallback is used.
+Script tools and a full browser-side navigation/load settle are outside the patch.
+
+Rust validation after the compatibility/effect-report changes:
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+`cargo test --workspace`, `cargo build --release`. Two existing integration tests
+remain ignored. The C++ ownership repair is only dry-apply checked:
 
 ```sh
-./result/bin/chromium --headless --remote-debugging-port=19231 \
-  --user-data-dir=/tmp/chromium-agent-profile --enable-agent-protocol about:blank
-uv run chromium/verify.py
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_NO_REGISTRY=1 \
-  target/release/bdu --json open https://the-internet.herokuapp.com/dropdown
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_NO_REGISTRY=1 \
-  target/release/bdu --json snapshot -i
-# Use a ref from the snapshot for click/fill/select one-shot checks.
-uv run chromium/compare.py --engine stock
-uv run chromium/compare.py --engine agent
-cargo run --release -p bdu-settle --example latency > chromium/results/stock-latency.json
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 \
-  cargo run --release -p bdu-settle --example latency > chromium/results/agent-latency.json
-uv run chromium/report.py
-```
-
-The comparison runner sets `ANTHROPIC_MODEL=claude-sonnet-5-5`,
-`BDU_MODEL_FAST=claude-sonnet-5-5`, and `BDU_NO_REGISTRY=1`, isolates each task's
-session, and closes owned tabs. Results append durably and resume by task ID.
-Use a fresh output file to rerun a task. It never loads or prints secrets.
-
-<!-- results:start -->
-One run per task, Sonnet 5.5, registry disabled. Pass requires bdu success and every expected answer fragment (same criterion as bench/harness.py). These are model-dependent samples, not statistical estimates.
-
-| Task | Stock pass | Stock wall s | Stock env ms | Agent pass | Agent wall s | Agent env ms |
-| --- | --- | ---: | ---: | --- | ---: | ---: |
-| dropdown | PASS | 4.462 | 522 | pending | — | — |
-| checkboxes | PASS | 6.426 | 802 | pending | — | — |
-| form-multi | PASS | 7.943 | 881 | pending | — | — |
-| add-remove | PASS | 9.426 | 976 | pending | — | — |
-| dynamic-loading | PASS | 7.474 | 3012 | pending | — | — |
-| httpbin-form | PASS | 70.825 | 623 | pending | — | — |
-| hn-top | PASS | 16.939 | 4983 | pending | — | — |
-| books-next | PASS | 4.496 | 723 | pending | — | — |
-
-Settle latency uses 20 samples per condition on a disposable fixture, the actual `bdu_settle::Settler`, and the same action mark that `ChromeSurface::settle` applies. Timing excludes click dispatch and connection setup.
-
-| Engine | Already quiet median ms | After click median ms |
-| --- | ---: | ---: |
-| stock | 220.348 | 219.272 |
-| agent | pending | pending |
-<!-- results:end -->
-
-The detached `after-build.py` runner waits for Nix, launches only the resulting
-headless browser, checks native CDP and bdu one-shot actions, measures settle, and
-runs the agent half of the comparison. It records `results/pipeline.json`, stops
-the browser it starts, refreshes this report, and commits/pushes generated evidence
-only if the branch and HEAD have not changed during the wait. Its process log is
-`/tmp/chromium-agent-after-build-2.log`. A failed acceptance check stops the model
-comparison; inspect the status before rerunning. Immediately before model runs,
-the runner checks the Heroku dropdown URL. If unavailable, it defers the five
-Heroku tasks and runs a fresh stock/agent comparison on `hn-top`, `books-next`,
-`wiki-search`, `ddg-search`, and `github-prs`, recorded in separate
-`results/non-heroku-{stock,agent}.jsonl` files. The comparison runner also accepts
-an explicit `--tasks id,id,...` list.
-
-## Local checks
-
-Run after committing/pushing changes:
-
-```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --release
 patch --dry-run -p1 -d /home/rathi/chromium-src < chromium/patches/0001-agent-cdp-domain.patch
+# Not run after the ownership repair:
+nix build .#chromium-agent-syntax -L --out-link result-agent-syntax
+nix build .#chromium-agent -L --keep-going
 ```
-
-The protocol generator was additionally run with `use_embedder_types=true` using
-Chromium's `third_party/inspector_protocol/code_generator.py`, the new PDL and the
-Agent entry in `inspector_protocol_config.json`. Its outputs are ignored under
-`.generated/`; editable scratch patch copies are ignored under `.patch-src/`.

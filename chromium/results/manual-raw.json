@@ -15,42 +15,42 @@
     },
     {
       "request": {
-        "id": 8,
+        "id": 14,
         "method": "Agent.waitStable",
         "params": {
           "timeoutMs": 3000
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       },
       "response": {
-        "id": 8,
+        "id": 14,
         "result": {
           "reason": "monitorCompleted"
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       }
     },
     {
       "request": {
-        "id": 9,
+        "id": 15,
         "method": "Agent.waitStable",
         "params": {
           "timeoutMs": 3000
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       },
       "response": {
-        "id": 9,
+        "id": 15,
         "error": {
           "code": -32000,
           "message": "Agent request in progress"
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       }
     },
     {
       "request": {
-        "id": 10,
+        "id": 16,
         "method": "Agent.invoke",
         "params": {
           "x": 10,
@@ -59,20 +59,23 @@
             "mouseMove": {}
           }
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       },
       "response": {
-        "id": 10,
+        "id": 16,
         "error": {
           "code": -32000,
           "message": "Agent request in progress"
         },
-        "sessionId": "69D87B1B23DA03D85437883A2B651CBB"
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
       }
     },
     {
+      "hidden": true
+    },
+    {
       "request": {
-        "id": 18,
+        "id": 28,
         "method": "Agent.invoke",
         "params": {
           "nodeId": 7,
@@ -83,27 +86,28 @@
             }
           }
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       },
       "response": {
-        "id": 18,
+        "id": 28,
         "result": {
           "result": "kOk",
           "message": "",
           "effect": {
-            "executionEndTime": 1258458.161349,
+            "executionEndTime": 1259055.326239,
             "requiresPageStabilization": true
           }
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       }
     },
     {
-      "clicked": 1
+      "clicked": 1,
+      "trustedClick": true
     },
     {
       "request": {
-        "id": 23,
+        "id": 34,
         "method": "Agent.invoke",
         "params": {
           "nodeId": 2,
@@ -114,38 +118,38 @@
             }
           }
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       },
       "response": {
-        "id": 23,
+        "id": 34,
         "error": {
           "code": -32000,
           "message": "Agent request in progress"
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       }
     },
     {
       "request": {
-        "id": 24,
+        "id": 35,
         "method": "Agent.waitStable",
         "params": {
           "timeoutMs": 3000
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       },
       "response": {
-        "id": 24,
+        "id": 35,
         "error": {
           "code": -32000,
           "message": "Agent request in progress"
         },
-        "sessionId": "BAB5D3EF805151F7232F55708D31BA5C"
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
       }
     },
     {
       "request": {
-        "id": 26,
+        "id": 37,
         "method": "Agent.invoke",
         "params": {
           "nodeId": 2,
@@ -156,19 +160,19 @@
             }
           }
         },
-        "sessionId": "8D33FA5EFB4EBD8885FFC0FFC5F7226E"
+        "sessionId": "EDBBFD754EA4592192B330A31B896D18"
       },
       "response": {
-        "id": 26,
+        "id": 37,
         "result": {
           "result": "kOk",
           "message": "",
           "effect": {
-            "executionEndTime": 1258458.435838,
+            "executionEndTime": 1259055.60227,
             "requiresPageStabilization": true
           }
         },
-        "sessionId": "8D33FA5EFB4EBD8885FFC0FFC5F7226E"
+        "sessionId": "EDBBFD754EA4592192B330A31B896D18"
       }
     },
     {
@@ -176,7 +180,7 @@
     },
     {
       "request": {
-        "id": 32,
+        "id": 43,
         "method": "Agent.invoke",
         "params": {
           "nodeId": 3,
@@ -186,19 +190,19 @@
             }
           }
         },
-        "sessionId": "9EC4FE624CD462FCDE1690DA9845DA67"
+        "sessionId": "F8C65E8078D605001D1303162EEBE8EE"
       },
       "response": {
-        "id": 32,
+        "id": 43,
         "result": {
           "result": "kOk",
           "message": "",
           "effect": {
-            "executionEndTime": 1258458.441298,
+            "executionEndTime": 1259055.617472,
             "requiresPageStabilization": true
           }
         },
-        "sessionId": "9EC4FE624CD462FCDE1690DA9845DA67"
+        "sessionId": "F8C65E8078D605001D1303162EEBE8EE"
       }
     },
     {
@@ -206,36 +210,36 @@
     },
     {
       "request": {
-        "id": 35,
+        "id": 46,
         "method": "Agent.waitStable",
         "params": {
           "timeoutMs": 3000
         },
-        "sessionId": "9BB6B4AE1868C56304CFAA4131FDB565"
+        "sessionId": "0F116B69682D11FFD67C0C70B467952B"
       },
       "response": {
-        "id": 35,
+        "id": 46,
         "result": {
           "reason": "monitorCompleted"
         },
-        "sessionId": "9BB6B4AE1868C56304CFAA4131FDB565"
+        "sessionId": "0F116B69682D11FFD67C0C70B467952B"
       }
     },
     {
       "request": {
-        "id": 37,
+        "id": 48,
         "method": "Page.getAnnotatedPageContent",
         "params": {
           "includeActionableInformation": true
         },
-        "sessionId": "94AB7A6ACAA82DB99BC2828E4EBD1561"
+        "sessionId": "5C04D7A21E1411BF79FC21B3C11FBAFB"
       },
       "response": {
-        "id": 37,
+        "id": 48,
         "result": {
-          "content": "CAESowYK6gUKqgUKlQEKRxJFEAgYFCIUCggIEBALGCAgDxIICBAQCxggIA9SEwoFQ2xpY2saCggAEAAYgICA+A+qAQ04AGgFgAEAkAEAmAEA4AEA6AEAEkoQBxgYIhQKCAgIEAgYMCAVEggICBAIGDAgFYIBAKIBDAoAGBEwADgAQABYAKoBETgBaAR6AgABgAEAkAEBmAEA0AG1AeABAOgBAAriAQqHAQpHEkUQExgUIhQKCAg7EAsYISAPEggIOxALGCEgD1ITCgVoZWxsbxoKCAAQABiAgID4D6oBDTgAaAiAAQCQAQCYAQDgAQDoAQASPBASGAIiFgoJCDsQCxisASAPEgkIOxALGKwBIA+CAQCqARA4AGgHegEEgAEAkAEAmAEA0AG1AeABAOgBABJWEAIYGCIWCgkINxAIGLQBIBUSCQg3EAgYtAEgFYIBBFRleHSiARMKABIFaGVsbG8YCjAAOABAAFgAqgEQOAFoBnoBAIABAJABAZgBANABtQHgAQDoAQAK7QEKggEKRRJDEBUYFCIWCgkI7wEQCxgKIA8SCQjvARALGAogD1IPCgFCGgoIABAAGICAgPgPqgENOABoC4ABAJABAJgBAOABAOgBABI5EBQYAiIWCgkI7wEQChgLIBESCQjvARAKGAsgEYIBAKoBDTgAaAqAAQCQAQCYAQDQAbUB4AEA6AEAEmYQAxgYIhYKCQjqARAJGCEgExIJCOoBEAkYISATggEGQ2hvaWNlogEgCgAYDCIICgFhEgFBGAAiCAoBYhIBQhgBMAA4AEAAWACqARE4AWgJegIADoABAJABAZgBANABtQHgAQDoAQASOxAGGAIiGAoKCAgQCBj8BSDdAxIKCAgQCBj8BSDdA4IBAKoBDTgAaAOAAQCQAQCYAQDQAbUB4AEA6AEAEjsQBBgCIhgKCggAEAAYjAYg7QMSCggAEAAYjAYg7QOCAQCqAQ04AGgCgAEAkAEAmAEA0AG1AeABAOgBABI0EAEYASIYCgoIABAAGIwGIO0DEgoIABAAGIwGIO0DqgENOABoAYABAJABAJgBAOABAOgBABpVCiQIARIgQUNEOTdDQTg2QTMxMDNEM0E0OTYxMEVDRjdCRTI0OEQSAhACGiIKIDI0RkM1MjA5QjU1NEI2NDQ0MjczQzA4QjgyNEExMzAyIgVkYXRhOiItCAIaBQiRARASIiIKIDI0RkM1MjA5QjU1NEI2NDQ0MjczQzA4QjgyNEExMzAyKgoIABAAGIwGIO0DMAFKAgoA"
+          "content": "CAESowYK6gUKqgUKlQEKRxJFEAgYFCIUCggIEBALGCAgDxIICBAQCxggIA9SEwoFQ2xpY2saCggAEAAYgICA+A+qAQ04AGgFgAEAkAEAmAEA4AEA6AEAEkoQBxgYIhQKCAgIEAgYMCAVEggICBAIGDAgFYIBAKIBDAoAGBEwADgAQABYAKoBETgBaAR6AgABgAEAkAEBmAEA0AG1AeABAOgBAAriAQqHAQpHEkUQExgUIhQKCAg7EAsYISAPEggIOxALGCEgD1ITCgVoZWxsbxoKCAAQABiAgID4D6oBDTgAaAiAAQCQAQCYAQDgAQDoAQASPBASGAIiFgoJCDsQCxisASAPEgkIOxALGKwBIA+CAQCqARA4AGgHegEEgAEAkAEAmAEA0AG1AeABAOgBABJWEAIYGCIWCgkINxAIGLQBIBUSCQg3EAgYtAEgFYIBBFRleHSiARMKABIFaGVsbG8YCjAAOABAAFgAqgEQOAFoBnoBAIABAJABAZgBANABtQHgAQDoAQAK7QEKggEKRRJDEBUYFCIWCgkI7wEQCxgKIA8SCQjvARALGAogD1IPCgFCGgoIABAAGICAgPgPqgENOABoC4ABAJABAJgBAOABAOgBABI5EBQYAiIWCgkI7wEQChgLIBESCQjvARAKGAsgEYIBAKoBDTgAaAqAAQCQAQCYAQDQAbUB4AEA6AEAEmYQAxgYIhYKCQjqARAJGCEgExIJCOoBEAkYISATggEGQ2hvaWNlogEgCgAYDCIICgFhEgFBGAAiCAoBYhIBQhgBMAA4AEAAWACqARE4AWgJegIADoABAJABAZgBANABtQHgAQDoAQASOxAGGAIiGAoKCAgQCBj8BSDdAxIKCAgQCBj8BSDdA4IBAKoBDTgAaAOAAQCQAQCYAQDQAbUB4AEA6AEAEjsQBBgCIhgKCggAEAAYjAYg7QMSCggAEAAYjAYg7QOCAQCqAQ04AGgCgAEAkAEAmAEA0AG1AeABAOgBABI0EAEYASIYCgoIABAAGIwGIO0DEgoIABAAGIwGIO0DqgENOABoAYABAJABAJgBAOABAOgBABpVCiQIARIgMkIwNzA2N0UzN0M0MjMwQ0FBMDgwNjRFNThGRUEyNkYSAhACGiIKIEU4MTYxMjQ4N0ZFRDMwMTY3QjgyQzkwMzhEQzcxRDkxIgVkYXRhOiItCAIaBQiRARASIiIKIEU4MTYxMjQ4N0ZFRDMwMTY3QjgyQzkwMzhEQzcxRDkxKgoIABAAGIwGIO0DMAFKAgoA"
         },
-        "sessionId": "94AB7A6ACAA82DB99BC2828E4EBD1561"
+        "sessionId": "5C04D7A21E1411BF79FC21B3C11FBAFB"
       }
     }
   ]
