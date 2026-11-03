@@ -398,7 +398,10 @@ impl Page {
         if let Some(e) = r.get("exceptionDetails") {
             bail!(
                 "evaluate: {}",
-                e.get("text").and_then(Value::as_str).unwrap_or("exception")
+                e["exception"]["description"]
+                    .as_str()
+                    .or_else(|| e.get("text").and_then(Value::as_str))
+                    .unwrap_or("exception")
             );
         }
         Ok(r["result"]["value"].clone())

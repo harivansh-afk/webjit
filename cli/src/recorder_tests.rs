@@ -71,7 +71,11 @@ async fn recorder_headless_chrome() -> Result<()> {
                 } else {
                     format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nSet-Cookie: secret=private-test; Path=/\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
                 };
-                let _ = socket.write_all(response.as_bytes()).await;
+                let sent = socket.write_all(response.as_bytes()).await;
+                if path == "/large" {
+                    eprintln!("large fixture write: {sent:?}, bytes {}", response.len());
+                }
+                let _ = socket.shutdown().await;
             });
         }
     });
