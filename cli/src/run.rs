@@ -502,7 +502,7 @@ pub async fn run(
         let feedback = format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
-                outcome.step, format!("{}\n{}", outcome.reason, exec.evidence_brief()), next_brief
+                outcome.step, evidence_reason(&outcome.reason, &exec.evidence_brief()), next_brief
             );
         let reentry = (r.model_calls as usize) < max_calls;
         record_trace(&mut r, Some(&src), &feedback, reentry);
@@ -673,6 +673,14 @@ fn truncate(s: &str, n: usize) -> String {
 }
 
 // Only a completed program can supply an executed answer.
+fn evidence_reason(reason: &str, evidence: &str) -> String {
+    if evidence.is_empty() {
+        reason.to_string()
+    } else {
+        format!("{reason}\n{evidence}\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.")
+    }
+}
+
 fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
 }
@@ -680,6 +688,16 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn evidence_deopt_message_retains_unproven_requirements() {
+        let text = evidence_reason("Unproven requirements:\nr2: California", "Requirements (retain these IDs):\n  r1: title\n  r2: California\nPassed guards this run:\n  g1: expect text title");
+        assert!(text.contains("Unproven requirements:\nr2: California"));
+        assert!(text.contains("r1: title"));
+        assert!(text.contains("same tab and state"));
+        assert!(text.contains("proof citations need reads or passing guards in this run"));
+        assert_eq!(evidence_reason("ordinary failure", ""), "ordinary failure");
+    }
 
     #[test]
     fn trace_bounds_unicode_and_distinguishes_terminal_observations() {
