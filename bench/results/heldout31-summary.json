@@ -1,0 +1,79 @@
+{
+  "main_commit": "ae12c679408c5bb7f081e2019b89e09e08018a9c",
+  "binary_sha256": "1a785976906fe157033188291bcf535b20cca14c11f7be0f8b2ec346f54595da",
+  "judge_b_evidence_version": 1,
+  "arms": {
+    "explore": {
+      "tasks": 10,
+      "pass_a": 5,
+      "pass_b": 0,
+      "recorded_calls": 52,
+      "unknown_call_rows": 1,
+      "call_upper_bound": 64,
+      "median_wall_s": 38.09888493688777,
+      "errors": 1,
+      "cleanup_errors": 0,
+      "judge_a_statuses": {
+        "ineligible": 2,
+        "graded": 8
+      },
+      "judge_b_statuses": {
+        "ineligible": 2,
+        "graded": 8
+      },
+      "judge_b_tool_result_count": 0,
+      "median_loadavg_1m_start": 39.445,
+      "loadavg_1m_start_range": [
+        33.86,
+        52.47
+      ]
+    },
+    "whole": {
+      "tasks": 10,
+      "pass_a": 5,
+      "pass_b": 0,
+      "recorded_calls": 22,
+      "unknown_call_rows": 0,
+      "call_upper_bound": 22,
+      "median_wall_s": 15.536572785465978,
+      "errors": 0,
+      "cleanup_errors": 0,
+      "judge_a_statuses": {
+        "graded": 10
+      },
+      "judge_b_statuses": {
+        "graded": 10
+      },
+      "judge_b_tool_result_count": 0,
+      "median_loadavg_1m_start": 37.05,
+      "loadavg_1m_start_range": [
+        33.29,
+        42.46
+      ]
+    },
+    "whole-py": {
+      "tasks": 10,
+      "pass_a": 2,
+      "pass_b": 0,
+      "recorded_calls": 19,
+      "unknown_call_rows": 0,
+      "call_upper_bound": 19,
+      "median_wall_s": 11.732408936019056,
+      "errors": 0,
+      "cleanup_errors": 0,
+      "judge_a_statuses": {
+        "graded": 10
+      },
+      "judge_b_statuses": {
+        "graded": 9,
+        "ungraded": 1
+      },
+      "judge_b_tool_result_count": 0,
+      "median_loadavg_1m_start": 36.215,
+      "loadavg_1m_start_range": [
+        35.15,
+        36.81
+      ]
+    }
+  }
+}
