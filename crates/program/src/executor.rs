@@ -142,6 +142,7 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
 pub struct Executor {
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
+    sdk_responses: HashMap<String, (String, serde_json::Value)>,
     pub sdk_calls: usize,
     navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
@@ -173,6 +174,7 @@ impl Executor {
         Self {
             sdk: None,
             sdk_loaded: false,
+            sdk_responses: HashMap::new(),
             sdk_calls: 0,
             navigation_policy: None,
             proof_summary: None,
