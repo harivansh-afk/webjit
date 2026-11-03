@@ -1,5 +1,5 @@
 //! Local-only acceptance: an owned headless Chrome and an ephemeral HTTP fixture.
-use anyhow::Result;
+use anyhow::{Context, Result};
 use bdu_core::{resolve, Surface};
 use serde_json::{json, Value};
 use std::{
@@ -76,13 +76,16 @@ async fn recorder_headless_chrome() -> Result<()> {
         }
     });
     let browser = Arc::new(bdu_cdp::Browser::connect(&format!("http://127.0.0.1:{port}")).await?);
-    let id = browser.new_target("about:blank", true).await?;
+    let id = browser.new_target("about:blank", false).await?;
     let surface = Arc::new(crate::surface::ChromeSurface::attach(&browser, &id, false).await?);
-    surface.navigate(&root).await?;
-    surface.settle().await?;
+    surface
+        .navigate(&root)
+        .await
+        .context("fixture navigation")?;
+    surface.settle().await.context("fixture settle")?;
     let tree = surface.tree().await?;
     let node = resolve(&tree, &bdu_program::parse_target("button Search")?)?;
-    surface.click(node.r#ref).await?;
+    surface.click(node.r#ref).await.context("fixture click")?;
     let rows = surface.requests(Some("/api/search")).await?;
     assert_eq!(rows[0]["action"], 1, "{rows}");
     assert_eq!(rows[0]["body"]["count"], 4);
@@ -151,7 +154,7 @@ done('verified')
     surface
         .fetch("/large", "GET", Value::Null, Value::Null, false)
         .await?;
-    surface.settle().await?;
+    surface.settle().await.context("fixture settle")?;
     let session = format!("recorder-test-{stamp}");
     let path = crate::session::persist_requests(&session, &browser.conn).await?;
     assert_eq!(
