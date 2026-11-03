@@ -23,6 +23,7 @@ case ${1:-build} in
     nix derivation show "$(cat "$root/browser-drv")" > "$root/derivation.json"
     ccache=$(nix eval --impure --raw --expr "(builtins.getFlake \"$frozen\").inputs.chromium-nixpkgs.legacyPackages.\${builtins.currentSystem}.ccache.outPath")
     nix-store --realise "$ccache" --add-root "$root/ccache-package" >/dev/null
+    cd "$root"
     nix print-dev-env "$frozen#chromium-agent.browser" --profile "$root/environment" > "$root/environment.sh"
     nix develop "$root/environment" --command bash "$script" _setup
     ;;
@@ -54,6 +55,7 @@ case ${1:-build} in
     ;;
   build)
     [[ -f $root/ready ]] || { echo 'Run chromium/dev-build.sh setup first' >&2; exit 1; }
+    cd "$root"
     exec nice -n 15 nix develop "$root/environment" --command bash "$script" _build
     ;;
   _build)
@@ -79,6 +81,7 @@ case ${1:-build} in
     exec taskset -c "$cpu_list" ninja -C out/Release -j "$jobs" chrome
     ;;
   shell)
+    cd "$root/src"
     exec nix develop "$root/environment"
     ;;
   *) echo 'Usage: chromium/dev-build.sh [setup|build|shell]' >&2; exit 2 ;;
