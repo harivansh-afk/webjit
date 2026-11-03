@@ -7,7 +7,7 @@ runner stopped at acceptance. [PR #4](https://git.harivan.sh/harivansh-afk/brows
 
 Build 2 succeeded in **9,366 s**. Its binary is
 `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`.
-`/tmp/chromium-agent-build-2.log` is the build log. The first build's unrelated
+`/tmp/chromium-agent-build-2.log` is the build log. The first build's now-fixed
 compile error and 7,768-second failure are preserved in `results/build-1-failure.json`.
 
 ## Raw protocol: registered, but one completed request per session
@@ -37,7 +37,7 @@ a fresh session. A click returned this result shape (the monotonic timestamp
 varies):
 
 ```json
-{"result":"kOk","message":"","effect":{"executionEndTime":1259055.333215,"requiresPageStabilization":true}}
+{"result":"kOk","message":"","effect":{"executionEndTime":1259055.326239,"requiresPageStabilization":true}}
 ```
 
 Independent DOM readbacks confirmed: one click, `event.isTrusted === true`, input
@@ -110,7 +110,25 @@ Pass means bdu completed and its answer contains every existing task expectation
 matching `bench/harness.py`; it is not an independent semantic grading system.
 
 <!-- results:start -->
-Measurements pending.
+| Task | Agent pass | Agent wall s | Agent env ms | Stock pass | Stock wall s | Stock env ms |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| dropdown | PASS | 4.082 | 103 | PASS | 2.830 | 516 |
+| checkboxes | PASS | 15.624 | 409 | FAIL | 3.183 | 754 |
+| form-multi | PASS | 9.482 | 2261 | PASS | 3.241 | 835 |
+| add-remove | PASS | 3.528 | 157 | PASS | 5.399 | 1005 |
+| dynamic-loading | PASS | 10.354 | 211 | PASS | 9.333 | 2996 |
+| httpbin-form | PASS | 5.244 | 1440 | PASS | 3.615 | 615 |
+| hn-top | PASS | 19.358 | 1282 | PASS | 14.526 | 1940 |
+| books-next | FAIL | 2.811 | 257 | PASS | 4.944 | 763 |
+
+Medians in milliseconds, 5 samples per condition:
+
+| Site | Condition | Agent command only | Agent with session attach/detach | Stock injected settle |
+| --- | --- | ---: | ---: | ---: |
+| hn-top | already quiet | 1.170 | 2.797 | 220.450 |
+| hn-top | after click | 181.205 | 182.295 | 931.595 |
+| justice.gov | already quiet | 0.683 | 1.316 | 221.321 |
+| justice.gov | after click | 18.914 | 19.946 | 2418.263 |
 <!-- results:end -->
 
 Both engines passed **7/8**. No CDP error occurred in either failed task:
