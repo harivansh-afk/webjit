@@ -742,3 +742,96 @@ and guard retry accounting; rAF removal alone does not achieve the requested tar
 `git diff --check` pass. All owned measurement session tabs were closed; disposable
 headless Chromium and its temporary profile were removed. No VMs or snapshots
 were created. See [summary.json](speed-realsites/summary.json) for reproducible aggregates.
+
+## Overnight same-day regression gate (2026-11-03)
+
+This section supersedes the historical merge recommendations above. The requested
+comparison uses the exact ten easy tasks in `bench/omw-tasks.json`, the user's
+Chrome on 19222, Sonnet 5.5 for execution, and `bench/judge.py` (Opus 5.5).
+These tasks are a tuning/regression set, not held-out accuracy evidence or a
+leaderboard claim. The subsequently added held-out policy in `docs/OVERNIGHT.md`
+is respected by making no generalization beyond this requested regression gate.
+All harness invocations, including their cleanup, hold the shared Chrome flock.
+FAST and STRICT are unset. Registry replay is disabled. No real-site accuracy
+numbers come from headless Chrome.
+
+| Arm | Judge-a pass | Median wall | Median env | Calls | Gate |
+|---|---:|---:|---:|---:|---|
+| Same-day main (`62ad4e5`) | 6/10 | 23.709 s | 10.524 s | 49 | baseline |
+| Rebased speed, first run | 5/10 | 11.947 s | 2.183 s | 30 | fail: accuracy |
+
+The gate requires judge-a passes >= main and median executor environment time
+< main. Environment time uses the harness's existing `env_ms` definition in
+both arms; first navigation, first settle, brief, connection and close costs
+are separately exposed under `bdu.phases`, not folded into that metric. Wall
+time includes them. [Gate JSON](speed-realsites/overnight-gate-1.json) contains
+the paired per-task phases, failures and deopts. The baseline JSONL files are
+copied verbatim from the main checkout's same-day measurements.
+
+First-run diagnosis: Justice returned navigation links after a failed forms
+guard; its navigation settle was 445 ms, while three later conservative settles
+each consumed ~5 s. BGG took 112.50 s / 12 calls / 64.364 s executor environment
+time, with missing-content guards, unsuccessful reads and a security-verification
+page. Thumbtack's final answer still contained `Loading`, after a click-intercept
+repair. Best Buy returned its search shell without products. UPS returned a
+missing-page message. The latter two were already failures in main; Justice and
+Thumbtack regressed while BBB changed from fail to pass.
+
+The one permitted retry adds an additional pending-Fetch/XHR condition within
+the *same* DOMContentLoaded + 300 ms stable / 2 s navigation budget. A route can
+otherwise expose a stable loading shell while its data is in flight. Images do
+not hold this condition; Fetch/XHR are classified by resource type, never host.
+The retry adds a local SPA regression whose data arrives after 600 ms, alongside
+the slow-fetch capped/non-quiet case. All four headless mechanism tests pass.
+An initial headless retry failed the whole-command <2.2 s check with a 2.235 s
+settle under build contention; its raw log is retained in
+`speed-realsites/overnight-retry-headless-initial.txt`. The outer SPA check now
+allows input/process/scheduling overhead, retains the non-quiet assertion, and
+the separate uncommitted-navigation test still asserts the settle span's range.
+
+Gateway caching is already functioning: all six second model calls in run 1
+have nonzero `cache_read_input_tokens` (2,100–4,741). Justice call 1 created
+4,493 cache tokens, and call 2 read those 4,493 tokens. No cache header, placement
+or minimum-size workaround was necessary. The captured system/tools prefix is
+immutable over re-entry. Call 2's new messages therefore extend the same prefix.
+
+[Every run-1 model call](speed-realsites/overnight-gate-1.calls.csv) records task,
+call index, uncached input, cache creation/read tokens, output tokens, first-token
+latency and total response latency. Across 30 calls, median client-observed TTFT
+is 2,332.840 ms and median total is 2,872.083 ms. TTFT starts before HTTP send and
+ends at the first nonempty generated text, tool-JSON or thinking delta; it
+excludes SSE metadata and includes gateway buffering. Total ends when the
+complete response stream is consumed. The baseline did not record per-call
+latencies, so it cannot support a TTFT comparison.
+
+Judging was resumed incrementally. Two rows (Drugs.com and Best Buy) were
+redundantly judged when an earlier invocation was still finishing; both repeats
+had identical judge-a/b verdicts. The canonical file retains the *first* judgment
+for each task, in harness order. All 12 raw attempts are archived in
+`bench/results/omw-easy-speed-overnight-1.judge-attempts.jsonl`; no verdict was
+selected by outcome.
+
+Exact commands (from `.worktrees/speed-realsites`; repeat `N=1` then `N=2`):
+
+```sh
+cargo build --release
+cargo test --workspace
+uv run bench/headless_speed.py
+N=1
+env ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 \
+  BDU_CDP=http://127.0.0.1:19222 BDU_SESSION=speed-overnight BDU_NO_REGISTRY=1 \
+  flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py \
+  --tasks-file bench/omw-tasks.json --levels easy --arms bdu --repeats 1 \
+  --bdu target/release/bdu --results bench/results/omw-easy-speed-overnight-${N}.jsonl
+uv run bench/judge.py bench/results/omw-easy-speed-overnight-${N}.jsonl
+uv run bench/speed_gate_report.py bench/results/omw-easy-main-today.judged.jsonl \
+  bench/results/omw-easy-speed-overnight-${N}.judged.jsonl \
+  --output docs/evidence/speed-realsites/overnight-gate-${N}.json
+```
+
+Run-1 binary SHA256: `f8e6e4f0750f41fcbf846e5a924ea5bca3d4065cc24646d432e02d11aa3e8528`.
+Retry binary SHA256: `1504b183ef083d12c006b083e9133dfe7524c59fbe8c0549f8e70912e42b08cd`.
+The second rebase only incorporated the newer overnight-plan document; it did
+not change the measured runtime. Rust workspace tests pass: 218 passed,
+10 intentionally ignored opt-in tests. The headless mechanism run executes its
+four ignored tests explicitly on a disposable profile and random CDP port.
