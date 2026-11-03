@@ -104,11 +104,18 @@ const result: Record<string, unknown> = {
 const started = performance.now();
 let stagehand: Stagehand | undefined;
 try {
+  // Stagehand 3 expects a WebSocket endpoint; BDU_CDP is an HTTP discovery URL.
+  let cdpUrl = config.cdp_url;
+  if (cdpUrl?.startsWith("http")) {
+    const response = await realFetch(cdpUrl.replace(/\/+$/, "") + "/json/version");
+    if (!response.ok) throw new Error(`CDP discovery returned ${response.status}`);
+    cdpUrl = (await response.json()).webSocketDebuggerUrl;
+  }
   stagehand = new Stagehand({
     env: "LOCAL",
     localBrowserLaunchOptions: {
       headless: false,
-      ...(config.cdp_url ? { cdpUrl: config.cdp_url } : {}),
+      ...(cdpUrl ? { cdpUrl } : {}),
       ...(config.profile ? { userDataDir: config.profile, preserveUserDataDir: true } : {}),
       ...(config.chromium ? { executablePath: config.chromium } : {}),
       ...(config.chromium_args ? { args: config.chromium_args } : {}),

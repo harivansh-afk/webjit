@@ -465,6 +465,17 @@ class HarnessTests(unittest.TestCase):
                 self.assertNotIn("error", metrics)
                 killpg.assert_not_called()
 
+    def test_competitor_step_override_and_judge_history(self):
+        raw = {"completed": True, "answer": "answer", "steps": 2,
+               "action_history": [{"navigate": {"url": "https://example.com"}}]}
+        with patch.dict(harness.os.environ, {"BENCH_MAX_STEPS": "12", "BDU_CDP": "http://127.0.0.1:19223"}):
+            popen, calls = self.fake_popen(raw)
+            metrics, _ = self.run_arm("browser-use", popen)
+        config = json.loads(calls[0][0][-1])
+        self.assertEqual(config["max_steps"], 12)
+        self.assertEqual(config["cdp_url"], "http://127.0.0.1:19223")
+        self.assertEqual(metrics["action_history"], raw["action_history"])
+
     def test_competitor_error_and_missing_result(self):
         popen, _ = self.fake_popen({"completed": False, "answer": "", "error": "boom"})
         metrics, _ = self.run_arm("stagehand", popen)
