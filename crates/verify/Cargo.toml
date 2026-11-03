@@ -12,3 +12,7 @@ anyhow.workspace = true
 
 [dev-dependencies]
 tokio.workspace = true
+
+[[example]]
+name = "measure"
+path = "examples/measure.rs"
