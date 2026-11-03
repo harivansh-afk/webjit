@@ -1,6 +1,8 @@
 # Easy one-shot evidence
 
-Status: **goal not met; PR #16 remains unmerged**. The rejected prompt candidate
+Historical tuning result: **the original one-shot goal was not met**.
+The user subsequently authorized merging retained changes after passing tests and
+the [held-out seed-31 / trace follow-up](oneshot-easy-heldout31.md). The rejected prompt candidate
 scored 5/10 versus the supplied 6/10, and its smoke run scored 26/30. Rebuilt
 62ad4e5 also used 26 calls, so the prompt edits did not demonstrate a call benefit
 and are reverted. These are tuning/regression sets, not held-out accuracy evidence.
@@ -142,11 +144,12 @@ held `/tmp/bdu-chrome-19222.lock` for the entire invocation. No VM was created.
 
 ## Integration state
 
-PR #16 is open and must remain unmerged. The parallel speed thread landed the same
+The original tuning was held unmerged; the later user-authorized follow-up supersedes
+that merge hold for retained diagnostics and trace changes. The parallel speed thread landed the same
 coordinate fix on main while these runs were in progress. The branch integrates
 `ae8b17b` without changing its speed policy, caching, phase accounting or answer
-validation. Only prompt provenance metadata, coordinate refactoring/test coverage,
-and this investigation remain relative to main. Prompt tuning is reverted because
+validation. Before the follow-up, only prompt provenance metadata, coordinate refactoring/test
+coverage and this investigation remained relative to main. Prompt tuning is reverted because
 it failed the historical accuracy gate and did not reduce calls against rebuilt
 62ad4e5. The tables describe pinned experimental binaries, not an accuracy run of
 the integrated PR head. After integration, 71 workspace unit tests and the headless actionability test
