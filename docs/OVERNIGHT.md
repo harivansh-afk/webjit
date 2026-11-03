@@ -33,7 +33,7 @@ Reading: with the same model and judge, bdu is at or above both frameworks on ea
 | + URL rule (b8ec6cc) | stock | 72 | 39 (54%) | 44 (61%) | 35.1 s | 9.7 s | 6 | 54k |
 | + URL rule, build 3 (0eee380) | native | 74 | 38 (51%) | 36 (49%) | 25.6 s | 6.1 s | 5 | 54k |
 
-Reading: the evidence contract is the accuracy gain of the night (judge B 20% to 65%). The URL rule's prompt paragraph adds 10 s and 2.5 calls for no accuracy; a revert of that paragraph (executor checks kept) is being gated on 20 easy tasks now. The native engine removes 3.5 s of browser time on identical code; wall then follows model calls.
+Reading: the evidence contract is the accuracy gain of the night (judge B 20% to 65%). The URL-rule run cost 10 s and 2.5 calls more for the same accuracy, but a gated revert of its prompt paragraph (branch `url-prompt-revert`, 20 tasks: judge A 9, B 8, 7 calls) did worse than either main on the same tasks (combined 13/15 at 6 calls, evidence-only 12/12 at 4), so the extra cost is not the paragraph and main keeps PR #22. Between-run variance from live sites and the judge is larger than the differences being chased here; the next comparisons need 3 repeats, which the merged harness now supports. The native engine removes 3.5 s of browser time on identical code; wall then follows model calls.
 
 **Easy split, 83 tasks, owned browser (first full runs)**
 - Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
