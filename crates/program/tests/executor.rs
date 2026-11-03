@@ -1276,6 +1276,7 @@ async fn screenshot_captures_in_place_in_both_languages_and_streaming() {
 #[tokio::test]
 async fn python_control_reads_preserve_states_and_unnamed_controls() {
     let mut tree = fixture();
+    tree.root.children.retain(|n| n.role != "combobox");
     for (i, role) in ["checkbox", "radio", "combobox", "spinbutton"]
         .iter()
         .enumerate()
