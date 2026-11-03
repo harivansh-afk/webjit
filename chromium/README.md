@@ -333,3 +333,8 @@ handoff log `/tmp/chromium-agent-act-handoff.log`; incremental build log
 `/tmp/chromium-agent-act-incremental.log`. The direct native transport and default
 are already merged in PR #23. PR #24 preserves the first native write settle
 outcome so a capped navigation remains `quiet=false` for one-shot commands.
+`results/default-b3-smoke.json` records automatic Agent and forced-CDP
+click/fill/select with actual trusted-click/value/selection readbacks.
+`results/navigation-current-main.json` records a fast complete navigation and a
+slow streaming document returning `quiet=false` in 2,050 ms while loading.
+The rebased workspace tests, strict Clippy, fmt and diff checks passed.
