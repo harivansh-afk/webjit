@@ -91,3 +91,31 @@ class LiveCandidates(unittest.TestCase):
         self.assertNotIn('STALE RECORDING TITLE',json.dumps(captured))
         self.assertIn('4.8',json.dumps(r['rows']))
         self.assertLessEqual(len(r['candidates']),8)
+
+class SessionReuse(unittest.IsolatedAsyncioTestCase):
+    async def test_borrowed_session_never_opens_navigates_or_closes(self):
+        import tempfile
+        from pathlib import Path
+        from jit.live import LiveAnswer
+        calls=[]
+        class Runner(LiveAnswer):
+            async def command(self,args,timeout):calls.append(args);return {}
+            async def work(self):await self.open_site()
+        with tempfile.TemporaryDirectory() as tmp:
+            runner=Runner('goal','https://example.com','unused',Path(tmp),'unused',audit=Path(tmp),session='shared',timeout=12)
+            await runner.run()
+        self.assertEqual(calls,[])
+        self.assertEqual(runner.env['BDU_SESSION'],'shared')
+
+    async def test_open_uses_ten_seconds(self):
+        import tempfile
+        from pathlib import Path
+        from jit.live import LiveAnswer
+        calls=[]
+        class Runner(LiveAnswer):
+            async def command(self,args,timeout):calls.append((args,timeout));return {}
+            async def execute(self,source,timeout):return None
+        with tempfile.TemporaryDirectory() as tmp:
+            runner=Runner('goal','https://example.com','unused',Path(tmp),'unused',audit=Path(tmp))
+            await runner.open_site()
+        self.assertEqual(calls,[(['open','about:blank'],10)])
