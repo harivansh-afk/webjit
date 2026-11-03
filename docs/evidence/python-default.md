@@ -17,9 +17,11 @@ Smoke uses the checked-in substring judge; OMW reports both fail-closed judges.
 Calls and tokens are totals (input includes cache reads/creation); wall is the
 median harness wall including failures, excluding lock waits and cleanup.
 
-Decision pending execution. Flip only if Python passes are no lower on each
-suite and calls are no higher. Any API/prompt fixes and failed-task reruns will
-be recorded separately from the initial comparison.
+**Decision: keep DSL as default.** Python wins smoke and efficiency, but loses
+medium/hard under judge A (0/18 versus 1/18). Judge B is tied at 0/18. The
+predeclared non-regression rule therefore fails. No default flip was made;
+no conditional trim branch/PR or merge is warranted. See the failure analysis
+and transport-only retry below.
 
 ## Initial smoke comparison
 
@@ -54,7 +56,7 @@ DSL disagreement: A passed, B failed.
 | Arm | Judge A | Judge B | Both | Reported calls | Reported tokens | Median wall s |
 |---|---:|---:|---:|---:|---:|---:|
 | whole | 1/18 | 0/18 | 0/18 | 81 | 1,483,739 | 28.49 |
-| whole-py | pending | pending | pending | pending | pending | pending |
+| whole-py | 0/18 | 0/18 | 0/18 | 68 | 838,933 | 16.93 |
 
 ### DSL task verdicts
 
@@ -108,3 +110,77 @@ DBLP is the only row without usage JSON. Even assigning its entire configured
 12-call maximum to Python yields **at most 80 calls**, below DSL's **81 reported
 calls**; thus the call non-regression is robust to this missing usage. Tokens
 remain reported totals, without an inferred upper bound.
+
+## Python failure analysis
+
+| Task | A/B | Cause (judge B or transport error) |
+|---|---|---|
+| `d730f4ff450da1bd60a836163736ef6a` | 0/0 | The agent hit REI's human-verification block ('Access to this page has been denied') and could not load product listings or search results. No GORE-TEX men's hiking shoe in the $100–$199.99 range with 4+ stars was identified. No most helpful comment was shown. |
+| `5d542a7ec1fa142ba73cc87d970caf39` | 0/0 | ValueError: bdu returned non-JSON (exit 1): Error: action failed: CDP Accessibility.getFullAXTree did not answer within 30s |
+| `0e42c3a73f2aece1f854e0ba55b7c8b0` | 0/0 | The agent only searched and scraped the results list. It did not pick a Manhattan gas station rated above 4.0, since all visible ratings were 4.0 or lower. It never opened a station's reviews or sorted them by lowest rating. |
+| `2c20d87a046fadcb6ff07ee877bfbf37` | 0/0 | The agent only listed links on the Form 8843 'about' page and never opened any form. The only direct PDF link it found was the current-year version, not the 2022 revision. No evidence shows the tax year 2022 Form 8843 being opened. |
+| `b922508886ded315c9835457a6eb43ea` | 0/0 | The agent never applied the tenured/tenure-track, Computer Sciences & Technology, or California location filters. It only returned keyword-matched links from the generic faculty positions page. None of the listed jobs is confirmed to be tenure-track, in Computer Sciences & Tec... |
+| `b320c68bffc1f3c7f2a8dc9d5478fb27` | 0/0 | The agent never identified or opened a walkthrough for the main game, such as IGN's Breath of the Wild wiki walkthrough. It only listed search-result links, mostly overview pages plus Champions' Ballad DLC segment videos. There are no observations confirming that the page load... |
+| `207e933d1bba815bcb58664b5d82c085` | 0/0 | The filtered URL looks correct, but the returned listings come from an overly broad link scrape and include many properties outside Ohio City, such as Terminal Tower Residences, 75 Public Square, and Flats at East Bank. No observed output confirms that the listed apartments ar... |
+| `636b07af4dd97c1793733db1fd1b90b8` | 0/0 | The agent never applied the blue color filter; the final state shows 'Blue' as an unselected button. No polyester or material filter was attempted, and no price filter under $100 was applied. The evening-bags requirement was handled only by a keyword search, not a confirmed ha... |
+| `fb7b4f784cfde003e2548fdf4e8d6b4f` | 0/0 | The agent never navigated to or opened the page with an overview of submitting releases on Discogs. It only extracted and listed footer links, none of which relate to submitting releases. The final answer does not show the target page was reached. |
+| `c801d1c951f59297f526bab84fa86c6e` | 0/0 | The agent never identified the 2023 VR Game of the Year winner; the excerpt shows only 'WINNER' with no title. It never opened that game's reviews or applied the negative, over-100-hours and most-recent filters. No reviews were browsed or reported, and the final answer is just... |
+| `1ab384fb3a791edfb410213cc6b82151` | 0/0 | The agent never showed that it configured a nucleus with 6 protons and 4 neutrons, and never triggered a proton emission decay. The final answer is an uninterpretable list of unnamed UI element states, not a decay result. The agent also failed to notice that 6 protons and 4 ne... |
+| `367d843c640637745e8fafa741cca13b` | 0/0 | There is no evidence the December 1, 2026 move-in date was applied; the step meant to set it likely failed with a Python syntax error. The 600 sq ft minimum filter was never confirmed, and done() was called early in step 7. The final answer lists several listings without confi... |
+| `824eb7bb0ef1ce40bfd49c12182d9428` | 0/0 | The agent did not identify any swimsuit, so it did not find the lowest priced black women's plus size one piece with a rating of at least 5. It says Kohls.com returned 'Access Denied', but no observation in the history confirms this. None of the task's product criteria were ad... |
+| `fcf4952d2a1d80ea505c555c3c3b54e7` | 0/0 | The agent never got past Cloudflare's security verification, so no search results were seen. The 8-cylinder requirement was never applied. No cheapest matching BMW listing was identified, and the final answer only repeats the challenge page text. |
+| `c39d6c245f8243993e707d54d2f4acec` | 0/0 | The agent never advanced the skin carousel to the final skin. The last observed state shows the carousel at item 1 of 22 (the base Ahri skin) after a click error (DOM.getNodeForLocation). There is no evidence the 22nd skin was browsed. |
+| `f707d765bca668830745d20807d7bee6` | 0/0 | Incomplete run, execution error, empty final answer, or no browser actions |
+| `1223b07536a87e0170ff87cbbebd1d3c` | 0/0 | The agent never accessed or interacted with the quiz content inside the iframe, as it acknowledged itself. There is no evidence it selected the 11-12 facts, 10 questions or unlimited time, answered any questions, or scored 10/10. The final answer is only a dump of the iframe s... |
+| `442a450e696a96085257db6297891a4d` | 0/0 | The agent never opened or used a 401(k) calculator on the Chase website. It only scanned home-page links, found no 401(k) calculator, and computed an approximate value with its own formula. None of the inputs (ages, rate of return, contributions) were entered into a Chase tool... |
+
+The decisive regression is Houston condo
+`367d843c640637745e8fafa741cca13b`. DSL returned a specific listing under $2,400
+and over 600 sq ft; judge A accepted its availability inference, while B rejected
+the unconfirmed December 1 move-in date. Python returned eight listings prefixed
+"Filters set", without confirming a move-in date or identifying one qualifying
+condo. Its nine calls included an absent `main` guard, exploratory `print` programs
+without `done()`, a raw-dump rejection, and an unmatched quote/parenthesis.
+Both judges rejected it. This establishes a judged regression under the stated
+rule, not a statistically reliable estimate of the language's intrinsic accuracy.
+
+Judge A's Python reasoning suggests the syntax error prevented all preceding
+statements in that program from running. That is not guaranteed: Monty executes
+complete top-level statements incrementally. The final answer nevertheless lacks
+confirmation of the date, and judge B also fails it. No judge prompt was changed
+or judge failure rerolled. All 36 records have two verdicts, with no judge API or
+schema errors; ineligible/incomplete runs fail closed.
+
+No demonstrated Python API/prompt defect was found in the failures. The host
+functions ran and the current prompt already requests one whole program, guards,
+all requested details, explicit imports, no exploratory raw dumps, and `done()`.
+Observed causes are model omissions (including missing `import re`, malformed
+syntax, partial filters, premature/absent `done()`), site blocks/unavailable state,
+and shared CDP/action failures (`DOM.getNodeForLocation`, intercepted clicks,
+`Runtime.callFunctionOn`, DBLP AX-tree timeout). These are recorded rather than
+"fixed" by weakening guards or tuning the judge. No source/prompt change was
+justified, so no model-failure rerun was made. Only the two smoke transport failures
+were retried once, as documented above.
+
+## Completion and limits
+
+The branch contains the reproducible locked runner, untouched initial raw trials,
+transport-retry records, both OMW judges, and this analysis. Rust runtime, default,
+DSL support, prompts, and registry replay remain unchanged. The conditional
+`trim-dsl` PR is not opened because its prerequisite failed. Nothing is merged.
+
+Exact run commands: `cargo build --release` then
+`uv run --no-project bench/python_default.py`; the runner invokes each suite/arm
+through `flock /tmp/bdu-chrome-19222.lock uv run --script bench/harness.py ...`
+and OMW judging through `uv run --script bench/judge.py RESULTS`. The script
+contains all task selection and environment settings, never credential values.
+Validation commands and totals are listed above. All model-backed work ran on
+the explicitly requested user's Chrome, not headless or a new profile. No VM,
+snapshot or daemon was created by this branch. Harness tab cleanup errors and
+page counts are retained in every raw record.
+
+One repeat per task, serialized suite order, changing live pages, warm caches,
+text-only judging, and substantial external Chrome lock waits limit causal
+interpretation. Lock waits are outside reported wall. No statistical superiority
+or official benchmark score is claimed. The run is pinned to baseline Rust
+sources at `62ad4e5`; later main changes were not included in either arm.
