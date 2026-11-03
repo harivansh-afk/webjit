@@ -102,25 +102,18 @@ async fn main() -> Result<()> {
                     barrier_report = result.report;
                     (if result.stable { "monitorCompleted" } else { "barrierCap" }.into(), total_start.elapsed().as_secs_f64() * 1000.0)
                 } else if agent {
-                    // Build 2 needs a fresh handler. Record both the one-command wire
-                    // latency and the real attach + wait + detach compatibility cost.
-                    let attached = page.conn.send("Target.attachToTarget", json!({"targetId": target, "flatten": true}), None).await?;
-                    let session = attached["sessionId"].as_str().context("sessionId")?;
                     let start = Instant::now();
-                    let reply = page.conn.send("Agent.waitStable", json!({"timeoutMs":10000}), Some(session)).await;
-                    let wire_ms = start.elapsed().as_secs_f64() * 1000.0;
-                    let cleanup = page.conn.send("Target.detachFromTarget", json!({"sessionId":session}), None).await;
-                    let reply = reply?; cleanup?;
-                    (reply["reason"].as_str().context("reason")?.to_owned(), wire_ms)
+                    let reason = page.agent_wait_stable(10000).await?;
+                    (reason, start.elapsed().as_secs_f64() * 1000.0)
                 } else {
                     let settler = settler.as_ref().unwrap();
-                    settler.mark_action();
+                    settler.restart_quiet_window();
                     let stable = settler.settle().await?;
                     (if stable { "stable" } else { "timeout" }.into(), total_start.elapsed().as_secs_f64() * 1000.0)
                 };
                 let elapsed_ms = total_start.elapsed().as_secs_f64() * 1000.0;
                 let observed = page.eval("({url:location.href,ready:document.readyState,bannerExpanded:document.querySelector('[aria-controls=\"gov-banner\"]')?.getAttribute('aria-expanded')})").await?;
-                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed,"barrier":barrier_report,"sessionWorkaround":page.agent_uses_fresh_sessions(),"actionMs":action_ms,"settleMs":elapsed_ms}));
+                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed,"barrier":barrier_report,"sessionWorkaround":false,"actionMs":action_ms,"settleMs":elapsed_ms}));
                 ensure!(reason == "monitorCompleted" || reason == "stable" || reason == "barrierCap", "settle {reason}");
                 if click { action_and_settle.push(action_ms + elapsed_ms); after_click.push(elapsed_ms); after_click_wire.push(wire_ms); }
                 else { quiet.push(elapsed_ms); quiet_wire.push(wire_ms); }

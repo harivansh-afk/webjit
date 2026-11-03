@@ -311,3 +311,7 @@ patch --dry-run -p1 -d /home/rathi/chromium-src < chromium/patches/0001-agent-cd
 nix build .#chromium-agent-syntax -L --out-link result-agent-syntax
 nix build .#chromium-agent -L --keep-going
 ```
+
+## Current-main integration (2026-11-03)
+
+[PR #23](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/23) merged the build-3 default and native engine selection independently. Attach probes Agent once; `BDU_ENGINE=cdp` forces the original path. Existing effect observation instrumentation is retained. Build-2 busy-session compatibility is removed from current code; historical results above retain its costs and limitations. PR #4 is rebased on current main and retains the Chromium patches, build expressions and mechanism evidence. The latency example now measures persistent native sessions; use the historical revision for reproducing build-2 compatibility timings.
