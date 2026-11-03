@@ -62,7 +62,7 @@ class Recorder:
 
     async def attach(self,sid,info):
         self.targets[sid]=info
-        await self.call('Network.enable',sid,maxTotalBufferSize=100*LIMIT,maxResourceBufferSize=2*LIMIT,maxPostDataSize=LIMIT)
+        await self.call('Network.enable',sid,maxTotalBufferSize=100*LIMIT,maxResourceBufferSize=2*LIMIT,maxPostDataSize=LIMIT,enableDurableMessages=True)
         await self.call('Runtime.enable',sid)
         await self.call('Runtime.addBinding',sid,name='__jit_action')
         await self.call('Page.enable',sid)

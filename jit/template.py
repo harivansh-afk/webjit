@@ -43,7 +43,7 @@ def gql_safe(body):
 
 
 def is_ssr(record):
-    return record['request'].get('resource_type')=='Document' and 'html' in record['response'].get('mime','')
+    return record['request'].get('resource_type') in ('Document','XHR','Fetch') and 'html' in record['response'].get('mime','')
 
 
 def response_value(record):
