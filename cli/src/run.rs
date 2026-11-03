@@ -316,9 +316,12 @@ pub async fn run(
     }
     let mut previous_env_ms = 0;
     let mut previous_segments = 0;
-    let mut messages: Vec<Value> = vec![user_text(&format!(
-        "GOAL: {goal}\n\nBRIEF:\n{brief}\n{routing_prompt}"
-    ))];
+    let mut initial = format!("GOAL: {goal}\n\nBRIEF:\n{brief}");
+    if !routing_prompt.is_empty() {
+        initial.push('\n');
+        initial.push_str(&routing_prompt);
+    }
+    let mut messages: Vec<Value> = vec![user_text(&initial)];
     let mut r = RunResult {
         routing,
         prompt_variant: Some(bdu_model::variant().to_string()),
