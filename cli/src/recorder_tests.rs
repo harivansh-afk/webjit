@@ -186,6 +186,15 @@ done('verified')
     );
     assert_eq!(result.answer, "\"Recorder\"");
     eprintln!("fixture DSL passed");
+    surface.page.cmd("Network.disable", json!({})).await?;
+    surface
+        .page
+        .eval("fetch('/large').then(r=>r.text()).then(t=>t.length)")
+        .await
+        .context("large fetch without Network")?;
+    eprintln!("large without Network passed");
+    surface.page.cmd("Network.enable", json!({})).await?;
+
     assert_eq!(
         surface
             .page
