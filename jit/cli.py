@@ -1,0 +1,24 @@
+import argparse
+import asyncio
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Compile recorded site requests into typed SDKs')
+    sub = parser.add_subparsers(dest='command', required=True)
+    c = sub.add_parser('collect')
+    c.add_argument('--tasks', default='../bench/omw-easy.json')
+    c.add_argument('--out', default='../bench/results/recordings')
+    c.add_argument('--host')
+    c = sub.add_parser('compile')
+    c.add_argument('recordings', type=Path)
+    c.add_argument('--out', type=Path, default=Path('../bench/results/atlas'))
+    c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
+    c.add_argument('--host')
+    args = parser.parse_args()
+    if args.command == 'collect':
+        from .collect import collect
+        asyncio.run(collect(args.tasks, args.out, args.host))
+    else:
+        from .pipeline import compile_all
+        compile_all(args.recordings, args.out, args.atlas, args.host)
