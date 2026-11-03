@@ -134,7 +134,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                 .env("BDU_CDP", &cdp)
                 .env("BDU_NO_REGISTRY", "1")
                 .env("BDU_PROVIDER", if openai { "openai" } else { "anthropic" })
-                .env("BDU_LANGUAGE", language)
+                .env("BDU_LANG", language)
                 .env("OPENAI_API_KEY", "mock")
                 .env("ANTHROPIC_API_KEY", "mock")
                 .env("OPENAI_BASE_URL", &base)
