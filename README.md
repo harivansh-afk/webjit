@@ -124,7 +124,8 @@ ping, WebSocket, EventSource and media), and 200 ms without global DOM/network
 activity, with a 5 s in-page cap. Requests are never excluded by host. New-document
 navigation waits for commit + DOMContentLoaded and
 one 300 ms content-stable window, with a hard 2 s cap. It does not wait for load
-or drain ad/analytics requests before handing off to the brief/actionability path.
+or drain images before handing off to the brief/actionability path. Pending Fetch/XHR
+data requests share this same 2 s budget, so a stable loading shell is not quiet.
 A capped handoff returns `quiet=false`; it does not assert navigation completed.
 The next lift and URL/element guards inspect the current document. Geometry stability
 uses quad reads, independent of animation-frame delivery.

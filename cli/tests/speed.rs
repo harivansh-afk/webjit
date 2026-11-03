@@ -304,6 +304,11 @@ async fn navigation_handoff_does_not_wait_for_ads_or_endless_content() -> anyhow
                 let body = if request.starts_with("GET /ad ") {
                     tokio::time::sleep(Duration::from_millis(2800)).await;
                     "ad"
+                } else if request.starts_with("GET /data ") {
+                    tokio::time::sleep(Duration::from_millis(600)).await;
+                    "Route data ready"
+                } else if request.starts_with("GET /spa-ready ") {
+                    "<main><a href=/routed-ready onclick=\"event.preventDefault();history.pushState({},'',this.href);m.textContent='Loading';fetch('/data').then(r=>r.text()).then(t=>m.textContent=t)\">Data route</a><p id=m>Initial</p></main>"
                 } else if request.starts_with("GET /spa ") {
                     "<main><a href=/routed onclick=\"event.preventDefault();history.pushState({},'',this.href);fetch('/ad')\">SPA route</a></main>"
                 } else if request.starts_with("GET /commit ") {
@@ -380,12 +385,31 @@ async fn navigation_handoff_does_not_wait_for_ads_or_endless_content() -> anyhow
     ok(&["open", &format!("http://{addr}/spa")]);
     let start = Instant::now();
     let routed = ok(&["click", "link \"SPA route\""]);
-    assert_eq!(routed["quiet"], true);
+    assert_eq!(
+        routed["quiet"], false,
+        "pending route data must cap rather than assert quiet"
+    );
     assert!(routed["url"].as_str().unwrap().ends_with("/routed"));
     assert!(
         start.elapsed() < Duration::from_millis(2200),
         "SPA route drained pending fetch"
     );
+    ok(&["open", &format!("http://{addr}/spa-ready")]);
+    let start = Instant::now();
+    let routed = ok(&["click", "link \"Data route\""]);
+    assert_eq!(routed["quiet"], true);
+    assert!(
+        start.elapsed() >= Duration::from_millis(850),
+        "returned a stable loading shell before route data"
+    );
+    assert!(
+        start.elapsed() < Duration::from_millis(2200),
+        "route data exceeded the handoff budget"
+    );
+    assert!(ok(&["snapshot", "--full"])["text"]
+        .as_str()
+        .unwrap()
+        .contains("Route data ready"));
     let start = Instant::now();
     assert_eq!(
         ok(&["open", &format!("http://{addr}/ticker")])["quiet"],
