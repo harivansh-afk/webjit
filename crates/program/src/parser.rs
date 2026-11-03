@@ -98,6 +98,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
         let (op, rest) = line.split_once(' ').unwrap_or((line, ""));
         let rest = rest.trim();
         let stmt = match op.to_lowercase().as_str() {
+            "screenshot" if rest.is_empty() => Stmt::Screenshot,
             "navigate" => Stmt::Navigate { url: unquote(rest) },
             "click" => Stmt::Click {
                 target: target(rest, line)?,
@@ -240,6 +241,7 @@ pub fn unparse(p: &Program) -> String {
     let mut out = Vec::new();
     for s in &p.steps {
         out.push(match s {
+            Stmt::Screenshot => "screenshot".into(),
             Stmt::Navigate { url } => format!("navigate {url}"),
             Stmt::Click { target } => format!("click {}", fmt_target(target)),
             Stmt::Fill {

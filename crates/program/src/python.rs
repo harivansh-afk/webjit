@@ -14,6 +14,7 @@ use ruff_python_parser::parse_module;
 use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
+    "screenshot",
     "navigate",
     "click",
     "fill",
@@ -159,7 +160,7 @@ impl Executor {
             "expect" => &["target", "present"],
             "read_re" => &["pattern"],
             "done" => &["answer"],
-            "brief" => &[],
+            "brief" | "screenshot" => &[],
             _ => return Err(format!("NameError: unknown host function {name}")),
         };
         if args.args().len() > names.len() {
@@ -180,6 +181,7 @@ impl Executor {
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
         let mut read = false;
         let stmt = match name {
+            "screenshot" => Stmt::Screenshot,
             "navigate" => Stmt::Navigate { url: s(0)? },
             "click" => Stmt::Click { target: target()? },
             "fill" => Stmt::Fill {

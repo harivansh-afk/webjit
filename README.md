@@ -109,3 +109,9 @@ fast model and otherwise follows the selected model. For example:
 ```sh
 BDU_PROVIDER=openai BDU_MODEL=gpt-5-mini bdu --json run "Go to https://example.com and report the page heading"
 ```
+
+## Screenshots
+
+`bdu screenshot [--out file.jpg]` saves a viewport JPEG (quality 60, at most 1280 px wide) and prints its path. `--json` reports `{path, width, height, bytes}`. MCP exposes `screenshot` as an image tool.
+
+Use DSL `screenshot` or Python `screenshot()` only when the brief cannot describe what matters (images, charts, icon-only controls, canvas). Capture happens immediately; images accompany the brief on the next model turn, including when a program ends without return. Two consecutive lookup/guard failures at the same step and target also attach a screenshot. `BDU_NO_SCREENSHOT=1` disables attachments; `BDU_SCREENSHOT_ALWAYS=1` attaches on every re-entry. JSON run results include `screenshots` and `screenshot_bytes`.

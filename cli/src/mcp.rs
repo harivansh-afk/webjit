@@ -152,6 +152,17 @@ impl Mcp {
                 .await,
         )
     }
+    #[tool(description = "Capture the viewport as a JPEG image (at most 1280 pixels wide).")]
+    async fn screenshot(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
+        let session = p.session.as_deref().unwrap_or(&self.default_session);
+        match self.ops.capture(session).await {
+            Ok(shot) => CallToolResult::success(vec![rmcp::model::ContentBlock::image(
+                shot.data,
+                "image/jpeg",
+            )]),
+            Err(e) => result(Err(e)),
+        }
+    }
     #[tool(description = "Click a ref (e42) or role and name.")]
     async fn click(&self, Parameters(p): Parameters<Click>) -> CallToolResult {
         let session = p.session.as_deref().unwrap_or(&self.default_session);

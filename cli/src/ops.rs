@@ -55,6 +55,27 @@ impl Ops {
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
     }
 
+    pub async fn capture(&self, name: &str) -> Result<crate::screenshot::Shot> {
+        let (_b, s) = self.open_session(name, None).await?;
+        crate::screenshot::capture(&s).await
+    }
+
+    pub async fn screenshot(&self, name: &str, out: Option<&str>) -> Result<Value> {
+        let shot = self.capture(name).await?;
+        let path = out.map(std::path::PathBuf::from).unwrap_or_else(|| {
+            std::env::temp_dir().join(format!(
+                "bdu-screenshot-{}-{}.jpg",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_nanos()
+            ))
+        });
+        std::fs::write(&path, &shot.bytes)?;
+        Ok(json!({"path":path, "width":shot.width, "height":shot.height, "bytes":shot.bytes.len()}))
+    }
+
     pub async fn snapshot(
         &self,
         name: &str,
