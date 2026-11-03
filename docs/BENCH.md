@@ -463,3 +463,120 @@ All required checks passed at `b3d3862`: 189 Rust tests (four live-browser/repor
 checks ignored by default) and 17 Python tests. The full slice uses that executor
 revision, Sonnet 5.5, no registry, and the existing 180-second per-task timeout.
 
+Evidence: `bench/results/omw-self-check.jsonl` and `.judged.jsonl` contain the
+complete 20-row slice (18 attempts, two cart skips). Both text judges ran unchanged
+with Opus 5.5. The table excludes the two partial runs above and all skipped rows.
+
+| Run | Judge a pass | Judge b pass | Median reported calls | Median wall | Self-check P/F | Screenshots | Stalls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| hard-tasks (before) | 2/18 | 0/18 | 3.5 | 30.01s | 0/0 | 0 | 0 |
+| self-check (after) | 0/18 | 0/18 | 12 | 63.00s | 4/15 | 17 | 16 |
+
+**Judge a fell from 2/18 to 0/18; judge b stayed at 0/18. The 6/18 target was not
+met.** This run does not demonstrate a task-completion improvement. Median wall
+rose from 30.01 s to 63.00 s. Empty answers rose from 4/18 to 11/18. Internal
+self-checks passed four times (IRS, Chronicle, IGN, Petfinder), but none of those
+rows passed either judge. Chronicle's accepted answer was empty.
+
+DBLP timed out without JSON in both runs. The harness reports zero calls, but the
+actual calls, tokens, self-checks, screenshots and stalls are unknown. The aggregate
+call medians above include those reported zeros for consistency with earlier tables;
+excluding DBLP gives 4 before and 12 after. Unknown intervention counts are excluded
+from totals, so these are measured totals for 17 reporting tasks. The old executor
+had none of these interventions. Medium medians changed from 6 calls / 35.70 s to
+9 / 45.93 s; hard changed from 3 / 19.82 s to 12 / 69.79 s. All failures remain in
+the wall medians and pass denominators.
+
+P/F means pass/fail; each judge pair is a/b. Calls include review calls, and SC is
+self-check passes/fails. `?` means unavailable, not zero. Short IDs identify the
+full task IDs in the JSONL evidence.
+
+| Task (ID prefix) | Level | Before a/b | After a/b | SC P/F | Shots | Stalls | Calls | Wall | Remaining failure |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| REI shoes (`d730f4ff`) | medium | F/F | F/F | 0/1 | 1 | 0 | 13 | 89.42s | Bot check; budget exhausted |
+| DBLP CVPR (`5d542a7e`) | medium | F/F | F/F | ? | ? | ? | ? | 180.23s | 180 s timeout; no JSON |
+| Maps gas station (`0e42c3a7`) | medium | F/F | F/F | 0/2 | 2 | 1 | 9 | 41.54s | Unlabeled ratings; no sorted reviews |
+| IRS Form 8843 (`2c20d87a`) | medium | P/F | F/F | 1/0 | 0 | 0 | 4 | 22.51s | PDF load not established in judge evidence |
+| Chronicle jobs (`b9225088`) | medium | F/F | F/F | 1/0 | 0 | 1 | 9 | 42.01s | Empty answer despite passing check |
+| IGN walkthrough (`b320c68b`) | medium | P/F | F/F | 1/0 | 0 | 0 | 5 | 38.35s | Walkthrough load not established in judge evidence |
+| Ohio City apartments (`207e933d`) | medium | F/F | F/F | 0/1 | 3 | 1 | 13 | 56.29s | Amenity filters not applied; budget exhausted |
+| Macy's bags (`636b07af`) | medium | F/F | F/F | 0/0 | 0 | 1 | 12 | 93.47s | Filter interaction loop; budget exhausted |
+| Discogs submissions (`fb7b4f78`) | medium | F/F | F/F | 0/0 | 0 | 2 | 12 | 45.93s | Navigation loop; budget exhausted |
+| Steam reviews (`c801d1c9`) | hard | F/F | F/F | 0/2 | 2 | 0 | 14 | 93.65s | Missing winner/reviews; budget exhausted |
+| PhET decay (`1ab384fb`) | hard | F/F | F/F | 0/1 | 1 | 2 | 13 | 154.58s | Nucleus/decay result unverified; budget exhausted |
+| Houston condo (`367d843c`) | hard | F/F | F/F | 0/2 | 2 | 1 | 15 | 75.14s | Rent/area/date evidence insufficient |
+| Kohl's swimsuit (`824eb7bb`) | hard | F/F | F/F | 0/2 | 2 | 0 | 14 | 77.79s | Access Denied; budget exhausted |
+| Cars.com BMW (`fcf4952d`) | hard | F/F | F/F | 0/2 | 2 | 2 | 12 | 62.39s | Filter dump; cheapest car/price missing |
+| Ahri skin (`c39d6c24`) | hard | F/F | F/F | 0/2 | 2 | 2 | 11 | 38.67s | Data Dragon dump; final website skin not browsed |
+| Petfinder rabbits (`f707d765`) | hard | F/F | F/F | 1/0 | 0 | 0 | 9 | 69.79s | Female filter/zero-results claim unverified |
+| Multiplication quiz (`1223b075`) | hard | F/F | F/F | 0/0 | 0 | 2 | 12 | 44.48s | Embedded quiz unfinished; budget exhausted |
+| Chase calculator (`442a450e`) | hard | F/F | F/F | 0/0 | 0 | 1 | 12 | 63.62s | Calculator not completed; budget exhausted |
+
+Review-only overhead (included in the main counters; excludes subsequent repair
+programs and screenshot costs):
+
+| Task | Extra calls | Input tokens | Output tokens | Review model time |
+| --- | --- | --- | --- | --- |
+| REI shoes | 1 | 1,833 | 218 | 3.538s |
+| DBLP CVPR | ? | ? | ? | ? |
+| Maps gas station | 2 | 9,051 | 472 | 5.137s |
+| IRS Form 8843 | 1 | 1,351 | 151 | 2.198s |
+| Chronicle jobs | 1 | 3,767 | 365 | 3.495s |
+| IGN walkthrough | 1 | 4,132 | 82 | 1.467s |
+| Ohio City apartments | 1 | 1,910 | 260 | 2.477s |
+| Macy's bags | 0 | 0 | 0 | 0.000s |
+| Discogs submissions | 0 | 0 | 0 | 0.000s |
+| Steam reviews | 2 | 11,240 | 663 | 7.261s |
+| PhET decay | 1 | 2,284 | 340 | 4.806s |
+| Houston condo | 2 | 9,001 | 1,087 | 10.280s |
+| Kohl's swimsuit | 2 | 3,288 | 433 | 4.239s |
+| Cars.com BMW | 2 | 11,090 | 641 | 6.110s |
+| Ahri skin | 2 | 7,041 | 479 | 5.318s |
+| Petfinder rabbits | 1 | 4,483 | 1,104 | 9.929s |
+| Multiplication quiz | 0 | 0 | 0 | 0.000s |
+| Chase calculator | 0 | 0 | 0 | 0.000s |
+| **Measured total (17 tasks)** | **19** | **70,471** | **6,295** | **66.255s** |
+
+Across the 17 reporting tasks, mean review overhead was **1.12 calls, 4,516 tokens
+(4,145 input + 370 output, rounded), and 3.90 s per task**. Median review overhead
+was 1 call, 3,721 tokens and 3.54 s. Thirteen tasks reached a review;
+the remaining four reporting tasks used none. These are measured review costs,
+not a causal estimate of the whole-run slowdown: repair programs, screenshot inputs,
+longer exploration and site variability also affect the run. No dollar estimate is
+made because provider pricing was not measured.
+
+Remaining causes and limits:
+
+- **Detection did not yield completion.** Fifteen failed checks named
+  missing work, including Maps' >4.0 station and lowest-rating sort, Ohio City's
+  three amenities, and Cars.com's missing cheapest qualifying listing. The runner
+  still exhausted budgets or returned incomplete results. Eleven attempts ended
+  with empty answers (including DBLP's timeout), versus four previously.
+- **Passing checks can be wrong or insufficient.** Chronicle returned an empty
+  `read jobs = list @7` value and passed. Petfinder's answer claimed zero female
+  matches but the judges found no evidence the Female filter was applied. These
+  false positives remain; this change is not a proof of goal satisfaction.
+- **The two-check cap permits bad final answers.** Maps returned unlabeled ratings,
+  Cars.com returned chips and a link without a price, and Ahri returned 15,373
+  characters of Data Dragon JSON after both checks were spent. The syntactic dump
+  heuristic still accepts these forms. Houston used 15 total calls (13 program
+  calls + 2 reviews): a failed review at the program budget boundary got the
+  guaranteed repair turn, but availability was still not established.
+- **Screenshots and stall hints are insufficient for control failures.** Ohio City
+  captured three screenshots; Discogs and the quiz had two stalls each. None
+  completed. Macy's alternated lookup/action errors and exploration, avoiding the
+  consecutive matching-failure trigger. Screenshots supply visual context, but
+  action targeting still depends on the brief's named elements/refs.
+- **Access and embedded interactions remain blockers.** REI encountered a bot
+  check, Kohl's returned Access Denied, DBLP timed out, and PhET/the quiz did not
+  establish the requested simulation/quiz state. Honest block explanations are
+  still failures of the original task.
+- **Judge evidence remains limited and variable.** Both judges rejected IRS and
+  IGN for missing observed page/load evidence in the whitelisted action history
+  and answer, even though judge a accepted them previously. Self-check sees the
+  final brief; judges do not. The judges remain text-only, not the official visual
+  protocol. We retained every new verdict without replacements or reranking.
+
+The harness reported no cleanup errors. A final explicit `bdu close` left exactly
+the same 17 page target IDs as the initial snapshot: zero missing and zero new.
+Legacy per-task OMW exports were restored; the new JSONL files preserve this run.
