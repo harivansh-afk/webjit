@@ -217,10 +217,10 @@ the rejection log documents the setup failure separately.
 `bench/omw-easy.json`, selected by the dataset `level` field. The old 30-task
 reference-length sample remains a separate smoke suite.
 
-Every task in the harness acquires `flock /tmp/bdu-chrome-19222.lock` before
+Every task in the harness acquires `flock /tmp/bdu-chrome-<port>.lock` before
 browser setup, holds it through cleanup, and releases it before the next task.
-All other workers touching port 19222 must use this same lock, including one-off
-commands. Waiting for the lock is outside task wall time. Idle MCP servers are
+The port comes from `BDU_CDP` (19222 by default). All other workers touching the
+same port must use this same lock, including one-off commands. Waiting for the lock is outside task wall time. Idle MCP servers are
 exempt. Browser Use now attaches to this same Chrome with `keep_alive=True`;
 it uses the identical `ANTHROPIC_MODEL`. `--competitor browser-use` selects it.
 No headless real-site accuracy results are valid for the headline run.
