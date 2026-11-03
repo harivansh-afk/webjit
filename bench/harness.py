@@ -162,6 +162,35 @@ def page_count(cdp=None):
         return None
 
 
+def session_target():
+    """Read only the target owned by this bdu session, without exposing page URLs."""
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    folder = Path(runtime) / "bdu" if runtime is not None else Path("/tmp") / ("bdu-" + os.environ.get("USER", "user"))
+    try:
+        value = json.loads((folder / (os.environ.get("BDU_SESSION", "hard-tasks") + ".json")).read_text())
+        return value["target"] if value["cdp"] == BDU_CDP else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def target_closed(target):
+    """Confirm close independently; the CLI's close command ignores CDP errors."""
+    from urllib.request import urlopen
+
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            with urlopen(BDU_CDP + "/json", timeout=2) as response:
+                present = any(t.get("id") == target for t in json.load(response))
+        except Exception:
+            return None
+        if not present:
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
+
+
 def command_args(line):
     """Parse the documented shell-script subset without invoking a host shell."""
     args = shlex.split(line)
@@ -593,6 +622,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             metrics["wall_s"] = time.perf_counter() - start
             metrics["loadavg_end"] = Path("/proc/loadavg").read_text().strip()
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
+            owned_target = None
             try:
                 if browser and not browser_created:
                     proc = None
@@ -609,6 +639,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                 elif arm in COMPETITORS:
                     proc = None
                 else:
+                    owned_target = session_target()
                     proc = subprocess.run(
                         [str(binary), "close"],
                         env=dict(
@@ -625,6 +656,9 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                     metrics["cleanup_error"] = f"close exited {proc.returncode}"
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
+            if owned_target:
+                metrics["owned_target"] = owned_target
+                metrics["owned_target_closed"] = target_closed(owned_target)
             metrics["pages_after"] = page_count()
     if "log_tail" in metrics:
         metrics["log_tail"] = redact(metrics["log_tail"])
