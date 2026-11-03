@@ -50,7 +50,7 @@ def summarize(rows, legacy_gate=False):
         "precision": (sum(r["judge_b"]["verdict"] is True for r in verified) / len(verified)
                       if verified else 0),
         "errors": sum(bool(r.get("error")) for r in rows),
-        "judge_errors": sum(r[j].get("status") == "error" for r in rows for j in ("judge_a", "judge_b")),
+        "judge_errors": sum(r[j].get("status") == "ungraded" for r in rows for j in ("judge_a", "judge_b")),
     }
 
 
