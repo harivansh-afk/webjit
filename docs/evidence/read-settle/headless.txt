@@ -1,37 +1,38 @@
 warning: method `document_handoff` is never used
-  --> cli/tests/../src/surface.rs:83:12
-   |
-28 | impl ChromeSurface {
-   | ------------------ method in this implementation
+   --> cli/tests/../src/surface.rs:180:12
+    |
+ 28 | impl ChromeSurface {
+    | ------------------ method in this implementation
 ...
-83 |     pub fn document_handoff(&self) {
-   |            ^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+180 |     pub fn document_handoff(&self) {
+    |            ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: struct `ChromeTabs` is never constructed
-   --> cli/tests/../src/surface.rs:544:12
+   --> cli/tests/../src/surface.rs:584:12
     |
-544 | pub struct ChromeTabs {
+584 | pub struct ChromeTabs {
     |            ^^^^^^^^^^
 
 warning: method `close_all` is never used
-   --> cli/tests/../src/surface.rs:566:18
+   --> cli/tests/../src/surface.rs:606:18
     |
-565 | impl ChromeTabs {
+605 | impl ChromeTabs {
     | --------------- method in this implementation
-566 |     pub async fn close_all(&self) {
+606 |     pub async fn close_all(&self) {
     |                  ^^^^^^^^^
 
 warning: `bdu` (test "read_settle") generated 3 warnings
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
      Running tests/read_settle.rs (target/debug/deps/read_settle-7d075be1f96f93c6)
 
-running 5 tests
+running 6 tests
 test aria_busy_toggles ... ok
 test never_finishing_spinner_fails_closed ... ok
+test read_all_waits_for_matches_across_landmarks ... ok
 test route_data_after_600ms ... ok
 test scoped_read_ignores_other_landmark_and_hidden_loading ... ok
 test skeleton_swaps_to_content ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.14s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.90s

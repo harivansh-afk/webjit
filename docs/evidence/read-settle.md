@@ -11,8 +11,8 @@ Program reads (including all/lines/regex), text/target guards, CLI text retrieva
 and model briefs wait for content readiness. URL-only guards do not wait.
 A target read checks its target; whole-page reads and briefs use the largest
 visible main, then the largest visible article/region/form landmark, then body.
-Read-all uses this whole-page scope so every matching node is read from one fresh
-observation. Missing or replaced targets fall back to the main scope before
+Read-all waits on the lowest common DOM ancestor of every matched target, so
+matches spanning multiple landmarks are covered by one scoped quiet window. Missing or replaced targets fall back to the main scope before
 the executor resolves them again.
 
 The boundary requires no visible busy text, skeleton/placeholder/spinner class,
@@ -78,10 +78,11 @@ and unsets policy overrides, prompt/language overrides and engine overrides.
 
 ## Mechanism verification
 
-Workspace: 218 passed, 12 opt-in ignored. Five explicit headless tests passed:
+Workspace: 218 passed, 13 opt-in ignored. Six explicit headless tests passed:
 data arriving after 600 ms; skeleton replaced by content; aria-busy toggling;
 a permanent progressbar failing at the 5 s cap; and a scoped read ignoring
-a different landmark's spinner plus hidden Loading text.
+a different landmark's spinner plus hidden Loading text; and a read-all whose
+second match is busy in another landmark.
 [Raw headless log](read-settle/headless.txt).
 
 The first workspace run exposed extra observations on fake surfaces whose

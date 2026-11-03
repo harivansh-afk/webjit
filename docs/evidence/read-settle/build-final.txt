@@ -1,0 +1,6 @@
+   Compiling bdu-core v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/crates/core)
+   Compiling bdu-registry v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/crates/registry)
+   Compiling bdu-lift v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/crates/lift)
+   Compiling bdu-program v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/crates/program)
+   Compiling bdu v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/cli)
+    Finished `release` profile [optimized] target(s) in 1m 01s
