@@ -39,6 +39,8 @@ pub struct RunResult {
     pub programs: Vec<String>,
     pub languages: Vec<String>,
     pub deopts: Vec<Value>,
+    pub screenshots: u32,
+    pub screenshot_bytes: u64,
 }
 
 fn find_url(goal: &str) -> Option<String> {
@@ -67,7 +69,9 @@ pub async fn execute(
     language: &str,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    let (mut exec, tabs) = executor(browser, surface);
+    let pending = crate::screenshot::Pending::default();
+    let (exec, tabs) = executor(browser, surface.clone());
+    let mut exec = exec.with_capture(crate::screenshot::callback(surface, pending.clone()));
     let outcome = if language == "py" {
         exec.run_python(src).await
     } else {
@@ -75,7 +79,10 @@ pub async fn execute(
         exec.run(&program, HashMap::new()).await
     };
     tabs.close_all().await;
+    let shots = pending.lock().await;
     Ok(RunResult {
+        screenshots: shots.len() as u32,
+        screenshot_bytes: shots.iter().map(|s| s.bytes.len() as u64).sum(),
         success: outcome.status == Status::Done,
         answer: if outcome.status == Status::Done {
             outcome.answer
@@ -181,7 +188,13 @@ pub async fn run(
         let _s = span("brief");
         surface.verified_brief(1500).await?
     };
-    let (mut exec, tabs) = executor(browser, surface.clone());
+    let pending = crate::screenshot::Pending::default();
+    let (exec, tabs) = executor(browser, surface.clone());
+    let mut exec = exec.with_capture(crate::screenshot::callback(
+        surface.clone(),
+        pending.clone(),
+    ));
+    let mut failures = crate::screenshot::FailureDetector::default();
     exec.remember_brief(&brief).await?;
     if verbose {
         exec = exec.with_progress(move |step, stmt| {
@@ -300,6 +313,22 @@ pub async fn run(
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
             messages.extend(tool_result(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            failures.observe(0, "missing run_program");
+            if crate::screenshot::always() && !crate::screenshot::disabled() {
+                match crate::screenshot::capture(&surface).await {
+                    Ok(shot) => pending.lock().await.push(shot),
+                    Err(e) if verbose => eprintln!("[screenshot] {e}"),
+                    Err(_) => {}
+                }
+            }
+            attach_pending(
+                &pending,
+                &mut messages,
+                &mut r,
+                reply.content.is_object(),
+                verbose,
+            )
+            .await;
             continue;
         };
         r.programs.push(src.clone());
@@ -316,7 +345,9 @@ pub async fn run(
             r.blocked = true;
             r.blocked_text = Some(text);
         }
-        if let Some(answer) = returned_answer(&reply, &outcome) {
+        let repeated = failures.observe(outcome.step, &outcome.reason);
+        let explicit_shots = !pending.lock().await.is_empty();
+        if let Some(answer) = returned_answer(&reply, &outcome).filter(|_| !explicit_shots) {
             if !invalid_answer(goal, &answer) && !newly_blocked {
                 r.success = true;
                 r.answer = answer;
@@ -327,6 +358,20 @@ pub async fn run(
             } else {
                 "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
             }.into();
+        }
+        if explicit_shots && outcome.status == Status::Done {
+            outcome.reason =
+                "Screenshot captured. Inspect the image before returning the final answer.".into();
+        }
+        if !crate::screenshot::disabled()
+            && (repeated || crate::screenshot::always())
+            && !explicit_shots
+        {
+            match crate::screenshot::capture(&surface).await {
+                Ok(shot) => pending.lock().await.push(shot),
+                Err(e) if verbose => eprintln!("[screenshot] {e}"),
+                Err(_) => {}
+            }
         }
         r.deopts
             .push(json!({"call": r.model_calls, "step": outcome.step, "reason": outcome.reason}));
@@ -364,6 +409,14 @@ pub async fn run(
                 outcome.step, outcome.reason, next_brief
             ),
         ));
+        attach_pending(
+            &pending,
+            &mut messages,
+            &mut r,
+            reply.content.is_object(),
+            verbose,
+        )
+        .await;
     }
     tabs.close_all().await;
     r.wall_s = start.elapsed().as_secs_f64();
@@ -389,6 +442,30 @@ pub async fn run(
         }
     }
     Ok(r)
+}
+
+async fn attach_pending(
+    pending: &crate::screenshot::Pending,
+    messages: &mut Vec<Value>,
+    r: &mut RunResult,
+    openai: bool,
+    verbose: bool,
+) {
+    let mut shots = pending.lock().await;
+    if crate::screenshot::disabled() {
+        shots.clear();
+    }
+    for shot in shots.drain(..) {
+        r.screenshots += 1;
+        r.screenshot_bytes += shot.bytes.len() as u64;
+        messages.push(bdu_model::screenshot_message(&shot.data, &shot.url, openai));
+        if verbose {
+            eprintln!(
+                "[screenshot] re-entry: 1 image block ({} bytes)",
+                shot.bytes.len()
+            );
+        }
+    }
 }
 
 fn block_header(brief: &str) -> Option<String> {

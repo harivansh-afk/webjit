@@ -336,6 +336,7 @@ pub struct Target {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
+    Screenshot,
     Navigate {
         url: String,
     },
@@ -383,6 +384,7 @@ pub enum Stmt {
 impl Stmt {
     pub fn op(&self) -> &'static str {
         match self {
+            Stmt::Screenshot => "screenshot",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",
             Stmt::Fill { .. } => "fill",

@@ -236,6 +236,48 @@ pub fn user_text(text: &str) -> Value {
     json!({"role": "user", "content": text})
 }
 
+/// Build provider-native image content; native assistant shape selects the provider.
+pub fn image_block(data: &str, openai: bool) -> Value {
+    if openai {
+        json!({"type":"image_url", "image_url":{"url":format!("data:image/jpeg;base64,{data}")}})
+    } else {
+        json!({"type":"image", "source":{"type":"base64", "media_type":"image/jpeg", "data":data}})
+    }
+}
+
+/// Images belong in a user turn after all tool acknowledgements, for both providers.
+pub fn screenshot_message(data: &str, url: &str, openai: bool) -> Value {
+    json!({"role":"user", "content":[
+        {"type":"text", "text":format!("SCREENSHOT attached (viewport at {url})")},
+        image_block(data, openai)
+    ]})
+}
+
+#[cfg(test)]
+mod image_tests {
+    use super::*;
+    #[test]
+    fn provider_image_blocks() {
+        let a = image_block("/9j/example", false);
+        assert_eq!(
+            a,
+            json!({"type":"image", "source":{"type":"base64", "media_type":"image/jpeg", "data":"/9j/example"}})
+        );
+        let o = image_block("/9j/example", true);
+        assert_eq!(
+            o,
+            json!({"type":"image_url", "image_url":{"url":"data:image/jpeg;base64,/9j/example"}})
+        );
+        assert_eq!(
+            screenshot_message("x", "about:blank", false)["content"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+    }
+}
+
 /// Replay the native assistant turn without losing tool-call ids or argument strings.
 pub fn assistant_reply(reply: &Reply) -> Value {
     if reply.content.is_array() {

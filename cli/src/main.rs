@@ -4,6 +4,7 @@ mod mcp;
 mod ops;
 mod profile;
 mod run;
+mod screenshot;
 mod session;
 mod surface;
 
@@ -81,6 +82,11 @@ enum Cmd {
         /// Raw source CDP JSON (AX also includes URL and title), for fixtures
         #[arg(long)]
         raw: bool,
+    },
+    /// Capture the viewport as a JPEG
+    Screenshot {
+        #[arg(long)]
+        out: Option<String>,
     },
     /// Click an element: a ref (e42) or `role "name"`
     Click { target: Vec<String> },
@@ -168,6 +174,7 @@ async fn go(cli: &Cli) -> Result<()> {
             ops.snapshot(name, *interactive, *budget, *full, *raw)
                 .await?
         }
+        Cmd::Screenshot { out } => ops.screenshot(name, out.as_deref()).await?,
         Cmd::Click { target } => ops.click(name, &target.join(" ")).await?,
         Cmd::Fill {
             target,
@@ -223,6 +230,7 @@ async fn go(cli: &Cli) -> Result<()> {
                 value["title"].as_str().unwrap(),
                 value["url"].as_str().unwrap()
             ),
+            Cmd::Screenshot { .. } => value["path"].as_str().unwrap().into(),
             Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),
             Cmd::Click { .. } => format!("clicked e{}", value["clicked"]),
             Cmd::Fill { .. } => format!("filled e{}", value["filled"]),

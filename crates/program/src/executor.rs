@@ -38,6 +38,10 @@ pub struct Outcome {
     pub parallel_segments: u32,
 }
 
+pub type Capture = Arc<
+    dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync,
+>;
+
 type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
 
 type Group = (usize, Vec<(usize, usize)>);
@@ -133,6 +137,7 @@ pub struct Executor {
     parallel_segments: u32,
     expect_wait: std::time::Duration,
     progress: Option<Progress>,
+    capture: Option<Capture>,
     /// First emitted node of a structured read, paired with the value to reject stale bindings.
     line_targets: HashMap<String, (String, bdu_core::Ref)>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
@@ -157,7 +162,12 @@ impl Executor {
             brief_refs: Default::default(),
             line_targets: Default::default(),
             progress: None,
+            capture: None,
         }
+    }
+    pub fn with_capture(mut self, capture: Capture) -> Self {
+        self.capture = Some(capture);
+        self
     }
     /// Cache identities only for refs actually shown to the model, using full names.
     pub async fn remember_brief(&mut self, brief: &str) -> Result<(), SurfaceError> {
@@ -842,6 +852,13 @@ impl Executor {
                             }
                         }
                         vars.insert(var.clone(), value);
+                    }
+                    Stmt::Screenshot => {
+                        let capture = self
+                            .capture
+                            .as_ref()
+                            .ok_or("screenshot capture unavailable")?;
+                        capture().await?;
                     }
                     Stmt::Return { answer } => {
                         let mut answer = answer.clone();
