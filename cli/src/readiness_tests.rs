@@ -82,6 +82,14 @@ async fn delayed_document_xhr_read_and_spinner_cap() -> Result<()> {
             assert!(began.elapsed() >= Duration::from_millis(500));
             assert!(began.elapsed() < Duration::from_secs(3));
         }
+        // DOM can become ready inside the normal 500 ms snapshot cache window.
+        surface.navigate(&format!("{root}/timer")).await?;
+        surface.settle().await?;
+        surface.tree().await?;
+        surface.page.eval("setTimeout(()=>document.querySelector('main').innerHTML='<ul><li>Cached race result</li></ul>',100)").await?;
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        let fresh = surface.read_tree(None, false, None).await?;
+        assert!(fresh.root.text().contains("Cached race result"));
         surface.navigate(&format!("{root}/xhr")).await?;
         surface.settle().await?;
         let outcome = Executor::new(surface.clone())
