@@ -21,5 +21,8 @@
     "bench/results/easy83-owned-verify-r1.judged.jsonl"
   ],
   "judging": "Resumable bench/judge.py over completed rows; early batches overlap browser execution. Final pass covers remaining rows.",
-  "timing_note": "Historical controls, fresh profile; host load recorded per row. Other runtime worker also active."
+  "timing_note": "Historical controls, fresh profile; host load recorded per row. Other runtime worker also active.",
+  "final_rebase_base": "30893da",
+  "post_rebase_validation": "21 CLI tests passed, 1 pre-existing integration test ignored; 7 verifier tests passed",
+  "browser_stopped": true
 }

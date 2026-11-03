@@ -60,3 +60,32 @@ The gate uses per-repeat eligible tasks (the same denominators as the prior
 Require B >= 56%, median wall no more than 15% above either off repeat
 (the stricter bound is 30.996 s), and B on verified=true >= 70%.
 Default stays off regardless of the gate outcome.
+
+## Final source and execution audit
+
+The submitted branch was subsequently rebased onto main `30893da` (SDK pass two).
+The measured binary remains the recorded pre-rebase build; all 83 executions used
+DSL, SDK loading/routing was disabled, and upstream changes in the shared run path
+add SDK diagnostics and flag-gated examples. The grading diff is confined to the
+verifier/terminal-return path. CLI/verifier unit tests passed again after rebase:
+21 CLI tests passed (one pre-existing navigation integration test ignored), seven
+verifier tests passed. Harness/report tests: 34 passed.
+
+All 83 task IDs appear exactly once. No run exceeded 12 planner calls or two
+verifier checks. There were 613 planner calls and 112 verifier checks. Terminal
+labels: 42 true (28 first-check acceptances, 14 after repair), 28 false (26 after
+two checks, two first candidates arriving at call 12), 13 unassessed (including
+two repairs which never produced another verifiable return). No transport/schema
+abstentions occurred. One navigation failed with `net::ERR_TOO_MANY_REDIRECTS`.
+The answer remains the executor's answer, with no added trust-label prefix.
+
+The scratch browser was stopped with the bracket-safe command above; a subsequent
+process and listening-socket check confirmed no browser/profile process or listener
+on 19231. Generated compatibility copies under `bench/results/omw` were restored/
+removed; the canonical raw and judged JSONL files are retained. Artifact scans
+found no supplied API credentials.
+
+Early resumable judge batches overlapped browser execution; another SDK worker
+also ran on this host. Per-row host load and binary hashes are retained.
+Historical controls and concurrent host/provider load limit causal attribution;
+the numerical gate is still applied without adjustment or selective retries.
