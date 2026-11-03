@@ -1,0 +1,447 @@
+{
+  "task": {
+    "id": "2532fd402d3c741b79894e6ff2269f53",
+    "task_id": "2532fd402d3c741b79894e6ff2269f53",
+    "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+    "website": "https://www.thumbtack.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  "command": [
+    "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+    "--session",
+    "jit-task-www.thumbtack.com",
+    "--json",
+    "run",
+    "Go to https://www.thumbtack.com/ and find electricians near 10203."
+  ],
+  "model": "claude-sonnet-5-5",
+  "binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+  "elapsed_s": 35.92410455807112,
+  "exit_code": 0,
+  "timed_out": false,
+  "result": {
+    "answer": "Electricians near textbox \"Zip code\" = \"10203\" 10203 include Unlimited Electrical Solutions Group inc., Pro Grid Electric, and FIXSERVICE LLC.",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 13525,
+    "cache_read_input_tokens": 19628,
+    "call_usage": [
+      {
+        "cache_creation_input_tokens": 5100,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 1,
+        "output_tokens": 231,
+        "total_ms": 2439.0936619999998,
+        "ttft_ms": 1472.8439500000002
+      },
+      {
+        "cache_creation_input_tokens": 1397,
+        "cache_read_input_tokens": 5100,
+        "input_tokens": 2,
+        "output_tokens": 247,
+        "total_ms": 2426.8070239999997,
+        "ttft_ms": 2222.513021
+      },
+      {
+        "cache_creation_input_tokens": 1534,
+        "cache_read_input_tokens": 6497,
+        "input_tokens": 2,
+        "output_tokens": 256,
+        "total_ms": 2555.8554879999997,
+        "ttft_ms": 2009.528597
+      },
+      {
+        "cache_creation_input_tokens": 5494,
+        "cache_read_input_tokens": 8031,
+        "input_tokens": 2,
+        "output_tokens": 526,
+        "total_ms": 5352.698632,
+        "ttft_ms": 4365.913909
+      }
+    ],
+    "deopts": [
+      {
+        "call": 1,
+        "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
+        "step": 3
+      },
+      {
+        "call": 2,
+        "reason": "AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"",
+        "step": 5
+      },
+      {
+        "call": 3,
+        "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text.",
+        "step": 8
+      }
+    ],
+    "effects": [
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": false,
+          "request_started": true,
+          "url_changed": false,
+          "value_changed": true
+        },
+        "step": 3
+      },
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": false,
+          "request_started": true,
+          "url_changed": false,
+          "value_changed": false
+        },
+        "step": 3
+      },
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": false,
+          "navigation_started": false,
+          "request_started": true,
+          "url_changed": false,
+          "value_changed": true
+        },
+        "step": 4
+      },
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 5
+      }
+    ],
+    "env_ms": 10753,
+    "input_tokens": 33160,
+    "languages": [
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl"
+    ],
+    "model_calls": 4,
+    "model_ms": 12772,
+    "models": [
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "output_tokens": 1260,
+    "overlap_ms": 253,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 102.754595,
+      "close": 0.000736,
+      "connect": 51.069882,
+      "first_navigate": 453.917869,
+      "first_settle": 1143.08107
+    },
+    "programs": [
+      "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nfill combobox \"Describe your project or problem \u2014 be as detailed as you\u2019d like!\" = \"Electrician\"\nfill textbox \"Zip code\" = \"10203\"\nexpect textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near 10203: {results} proved r1=g1, r2=g2, r3=results",
+      "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nclick option \"Electricians\"\nfill textbox \"Zip code\" = \"10203\"\nexpect textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near 10203: {results} proved r1=g1, r2=g2, r3=results",
+      "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nread zip = textbox \"Zip code\"\nread svc = combobox \"Describe your project or problem \u2014 be as detailed as you\u2019d like!\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near {zip}: {results} proved r1=svc, r2=zip, r3=results",
+      "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nexpect text \"Matching electricians\"\nread zip = textbox \"Zip code\"\nread svc = combobox \"Search on Thumbtack\"\nread p1 = /Unlimited Electrical Solutions Group inc\\./\nread p2 = /Pro Grid Electric/\nread p3 = /FIXSERVICE LLC/\nreturn Electricians near {zip} include {p1}, {p2}, and {p3}. proved r1=svc, r2=zip, r3=g1"
+    ],
+    "prompt_variant": "whole",
+    "registry_path": null,
+    "replayed": false,
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "success": true,
+    "trace": [
+      {
+        "call": 1,
+        "kind": "bdu_program",
+        "program": "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nfill combobox \"Describe your project or problem \u2014 be as detailed as you\u2019d like!\" = \"Electrician\"\nfill textbox \"Zip code\" = \"10203\"\nexpect textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near 10203: {results} proved r1=g1, r2=g2, r3=results",
+        "program_index": 1,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 3 (fill): RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.\nRequirements (retain these IDs):\n  r1: search for electricians\n  r2: zip code 10203\n  r3: results page with electricians\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  (none)\n\nBRIEF now:\n(brief diff: unchanged lines omitted; - lines no longer apply)\n- structure: dialog \"Search on Thumbtack\" | dialog \"Modal\" | dialog x2, region x2 | lists: 6 (3, 3, 7, 6, 7, 7 items) | forms: 1 (combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\", textbox \"Zip code\", button \"Find a pro\") | headings: 14\n-     e44 combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\" [hasPopup=listbox]\n-   e2576 list\n-     e2577 listitem\n-       e2578 link \"About\" -> https://www.thumbtack.com/about\n-     e2579 listitem\n-       e2580 link \"Partner with us\" -> https://developers.thumbtack.com/\n-     e2581 listitem\n-       e2582 link \"For developers\" -> https://developers.thumbtack.com/docs\n-     e2583 listitem\n-       e2584 link \"Careers\" -> https://careers.thumbtack.com/\n-     e2585 listitem\n-       e2586 link \"Press\" -> https://www.thumbtack.com/press/\n-     e2587 listitem\n-       e2588 link \"Blog\" -> https://blog.thumbtack.com/\n- ... 56 more lines (use focus or full)\nurl https://www.thumbtack.com/\ntitle \"Thumbtack | Care for Your Home | Find Local Pros & Reviews\"\nstructure: dialog \"Search on Thumbtack\" | dialog \"Modal\" | dialog x2, region x2 | lists: 6 (3, 3, 7, 6, 7, 7 items) | forms: 1 (combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\", listbox \"\", option \"Electricians\", option \"Residential Electrical Wiring\", option \"Home Electronics Specialist\", option \"Electrical Appliance Installation\") | headings: 14\n    e44 combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\" = \"Electrician\" [focused, hasPopup=listbox, expanded]\n    e2933 listbox\n      e3044 option \"Electricians\"\n        e3040 paragraph\n      e3029 option \"Residential Electrical Wiring\"\n        e3024 paragraph\n      e3055 option \"Home Electronics Specialist\"\n        e3051 paragraph\n      e3028 option \"Electrical Appliance Installation\"\n        e3022 paragraph\n      e3056 option \"Engineers\"\n        e3053 paragraph\n... 69 more lines (use focus or full)\n\nGOAL (unchanged): Go to https://www.thumbtack.com/ and find electricians near 10203.\nWrite a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state. The text after `return` is the answer the user sees; it must answer the GOAL in full. Never return a bare \"done\".",
+        "tool_result_truncated": false
+      },
+      {
+        "call": 2,
+        "kind": "bdu_program",
+        "program": "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nclick option \"Electricians\"\nfill textbox \"Zip code\" = \"10203\"\nexpect textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near 10203: {results} proved r1=g1, r2=g2, r3=results",
+        "program_index": 2,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 5 (expect): AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"\nRequirements (retain these IDs):\n  r1: search for electricians\n  r2: zip code 10203\n  r3: results page with electricians\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  (none)\n\nBRIEF now:\n(brief diff: unchanged lines omitted; - lines no longer apply)\n- structure: dialog \"Search on Thumbtack\" | dialog \"Modal\" | dialog x2, region x2 | lists: 6 (3, 3, 7, 6, 7, 7 items) | forms: 1 (combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\", listbox \"\", option \"Electricians\", option \"Residential Electrical Wiring\", option \"Home Electronics Specialist\", option \"Electrical Appliance Installation\") | headings: 14\n-     e44 combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\" = \"Electrician\" [focused, hasPopup=listbox, expanded]\n-     e2933 listbox\n-       e3044 option \"Electricians\"\n-         e3040 paragraph\n-       e3029 option \"Residential Electrical Wiring\"\n-         e3024 paragraph\n-       e3055 option \"Home Electronics Specialist\"\n-         e3051 paragraph\n-       e3028 option \"Electrical Appliance Installation\"\n-         e3022 paragraph\n-       e3056 option \"Engineers\"\n-         e3053 paragraph\n-     e49 textbox \"Zip code\" = \"22903\"\n-   e324 link \"PORCH REFRESH Covered porch, modern railing, built-in lighting\" -> https://www.thumbtack.com/home-resource-center/curb-appeal-ideas\n- ... 69 more lines (use focus or full)\nurl https://www.thumbtack.com/\ntitle \"Thumbtack | Care for Your Home | Find Local Pros & Reviews\"\nstructure: dialog \"Search on Thumbtack\" | dialog \"Modal\" | dialog x2, region x2 | lists: 6 (3, 3, 7, 6, 7, 7 items) | forms: 1 (combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\", textbox \"Zip code\", button \"Find a pro\") | headings: 14\n    e44 combobox \"Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!\" = \"Electricians\" [hasPopup=listbox]\n    e49 textbox \"Zip code\" = \"10203\" [focused]\n  e3094 link \"PORCH REFRESH Covered porch, modern railing, built-in lighting\" -> https://www.thumbtack.com/home-resource-center/curb-appeal-ideas\n  e2576 list\n    e2577 listitem\n      e2578 link \"About\" -> https://www.thumbtack.com/about\n    e2579 listitem\n      e2580 link \"Partner with us\" -> https://developers.thumbtack.com/\n    e2581 listitem\n      e2582 link \"For developers\" -> https://developers.thumbtack.com/docs\n    e2583 listitem\n      e2584 link \"Careers\" -> https://careers.thumbtack.com/\n    e2585 listitem\n      e2586 link \"Press\" -> https://www.thumbtack.com/press/\n    e2587 listitem\n    e2589 listitem\n... 56 more lines (use focus or full)\n\nGOAL (unchanged): Go to https://www.thumbtack.com/ and find electricians near 10203.\nWrite a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state. The text after `return` is the answer the user sees; it must answer the GOAL in full. Never return a bare \"done\".",
+        "tool_result_truncated": false
+      },
+      {
+        "call": 3,
+        "kind": "bdu_program",
+        "program": "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nread zip = textbox \"Zip code\"\nread svc = combobox \"Describe your project or problem \u2014 be as detailed as you\u2019d like!\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn Electricians near {zip}: {results} proved r1=svc, r2=zip, r3=results",
+        "program_index": 3,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 8 (return): The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text.\nRequirements (retain these IDs):\n  r1: search for electricians\n  r2: zip code 10203\n  r3: results page with electricians\nPassed guards this run:\n  g1: expect text \"lectrician\"\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  zip = textbox \"Zip code\" = \"10203\" [focused] 10203\n  results = logo\ncombobox \"Search on Thumbtack\" = \"Electricians\" textbox \"Zip code\" = \"10203\" 10203\nExplore Services Join as a pro Sign up Log in Electrical and Wiring Repair When do you want to start? radio \"Within 48 hours\" Within 48 hours radio \"Within a week\" Within a week radio \"Flexible on timeline\" Flexible on timeline radio \"Specific date(s)\" Specific date(s) Fixture type checkbox \"Outlets\" Outlets checkbox \"Wiring\" Wiring checkbox \"Lights\" Lights checkbox \"Circuit breaker panel or fuse box\" Circuit breaker panel or fuse box checkbox \"Switches\" Switches More Ceiling height radio \"Under 8 feet (low ceiling)\" Under 8 feet (low ceiling) radio \"8 - 10 feet (standard ceiling)\" 8 - 10 feet (standard ceiling) radio \"10 - 14 feet (high ceiling)\" 10 - 14 feet (high ceiling) radio \"Over 14 feet (lofty ceiling)\" Over 14 feet (lofty ceiling) radio \"I'm not sure\" I'm not sure Problem type radio \"Upgrade wiring, fixture, or equipment\" Upgrade wiring, fixture, or equipment radio \"Fixture or outlet not working\" Fixture or outlet not working radio \"Electrical not functioning normally\" Electrical not functioning normally radio \"Loss of power\" Loss of power radio \"Inconsistent power\" Inconsistent power More Property Ownership radio \"Owner\" Owner radio \"Renter, with owner's permission to do this job\" Renter, with owner's permission to do this job radio \"Renter, haven't discussed job yet with owner\" Renter, haven't discussed job yet with owner radio \"Buyer under contract\" Buyer under contract radio \"Property manager\" Property manager Property type radio \"House\" House radio \"Condo or apartment\" Condo or apartment radio \"Townhouse\" Townhouse radio \"Commercial\" Commercial Reset filters Matching electricians\nOur criteria\nGet quotes from your top 4 matches\nThese pros match your project, are highly-rated, and respond quickly.\nGet 4 quotes Super Services\nGreat 4.7\n4.5 stars out of 5 star rating (43) Licensed This pro has verified their business license with Thumbtack.\n85 hires on Thumbtack\nServes New York, NY\nResponds in about 3 min\nFan H. says, \"I highly recommend Super Services for all of your AC needs. I recently had an AC repaired and an AC replaced, and they did an excellent job. They were professional, efficient, and affordable.\n\nThey responded to my inquiries quickly. They answered my questions in details. They also provided me with a competitive estimate.\n\nI am very happy with the new AC unit that Super Services installed. It is working great. I would definitely recommend Super Services to anyone looking for an AC contractor.\" See more\nView profile Unlimited Electrical Solutions Group inc. Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack.\nGreat 4.8\n5 stars out of 5 star rating (36) Limited Availability\n40 hires on Thumbtack\nServes New York, NY\nResponds in about 1 hour\nJoseph A. says, \" Georgie is amazing Found my electrician for life!! \" See more\nView profile Pro Grid Electric Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack.\nExcellent 4.9\n5 stars out of 5 star rating (227) Limited Availability\n354 hires on Thumbtack\nServes New York, NY\nResponds within a day\nAntony R. says, \" Was very knowledgeable and was able to explain everything to me in a understandable way... Very professional work... Will definitely be calling back for more projects and recommending to all my friends and family... He did such an amazing job! \" See more\nView profile FIXSERVICE LLC Top Pro T",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 4,
+        "kind": "bdu_program",
+        "program": "require search for electricians\nrequire zip code 10203\nrequire results page with electricians\nexpect text \"Matching electricians\"\nread zip = textbox \"Zip code\"\nread svc = combobox \"Search on Thumbtack\"\nread p1 = /Unlimited Electrical Solutions Group inc\\./\nread p2 = /Pro Grid Electric/\nread p3 = /FIXSERVICE LLC/\nreturn Electricians near {zip} include {p1}, {p2}, and {p3}. proved r1=svc, r2=zip, r3=g1",
+        "program_index": 4,
+        "program_truncated": false,
+        "returned_to_model": false,
+        "tool_result": "Program completed.\nValues read:\n  p1 = Unlimited Electrical Solutions Group inc.\n  p2 = Pro Grid Electric\n  p3 = FIXSERVICE LLC\n  results = logo\ncombobox \"Search on Thumbtack\" = \"Electricians\" textbox \"Zip code\" = \"10203\" 10203\nExplore Services Join as a pro Sign up Log in Electrical and Wiring Repair When do you want to start? radio \"Within 48 hours\" Within 48 hours radio \"Within a week\" Within a week radio \"Flexible on timeline\" Flexible on timeline radio \"Specific date(s)\" Specific date(s) Fixture type checkbox \"Outlets\" Outlets checkbox \"Wiring\" Wiring checkbox \"Lights\" Lights checkbox \"Circuit breaker panel or fuse box\" Circuit breaker panel or fuse box checkbox \"Switches\" Switches More Ceiling height radio \"Under 8 feet (low ceiling)\" Under 8 feet (low ceiling) radio \"8 - 10 feet (standard ceiling)\" 8 - 10 feet (standard ceiling) radio \"10 - 14 feet (high ceiling)\" 10 - 14 feet (high ceiling) radio \"Over 14 feet (lofty ceiling)\" Over 14 feet (lofty ceiling) radio \"I'm not sure\" I'm not sure Problem type radio \"Upgrade wiring, fixture, or equipment\" Upgrade wiring, fixture, or equipment radio \"Fixture or outlet not working\" Fixture or outlet not working radio \"Electrical not functioning normally\" Electrical not functioning normally radio \"Loss of power\" Loss of power radio \"Inconsistent power\" Inconsistent power More Property Ownership radio \"Owner\" Owner radio \"Renter, with owner's permission to do this job\" Renter, with owner's permission to do this job radio \"Renter, haven't discussed job yet with owner\" Renter, haven't discussed job yet with owner radio \"Buyer under contract\" Buyer under contract radio \"Property manager\" Property manager Property type radio \"House\" House radio \"Condo or apartment\" Condo or apartment radio \"Townhouse\" Townhouse radio \"Commercial\" Commercial Reset filters Matching electricians\nOur criteria\nGet quotes from your top 4 matches\nThese pros match your project, are highly-rated, and respond quickly.\nGet 4 quotes Super Services\nGreat 4.7\n4.5 stars out of 5 star rating (43) Licensed This pro has verified their business license with Thumbtack.\n85 hires on Thumbtack\nServes New York, NY\nResponds in about 3 min\nFan H. says, \"I highly recommend Super Services for all of your AC needs. I recently had an AC repaired and an AC replaced, and they did an excellent job. They were professional, efficient, and affordable.\n\nThey responded to my inquiries quickly. They answered my questions in details. They also provided me with a competitive estimate.\n\nI am very happy with the new AC unit that Super Services installed. It is working great. I would definitely recommend Super Services to anyone looking for an AC contractor.\" See more\nView profile Unlimited Electrical Solutions Group inc. Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack.\nGreat 4.8\n5 stars out of 5 star rating (36) Limited Availability\n40 hires on Thumbtack\nServes New York, NY\nResponds in about 1 hour\nJoseph A. says, \" Georgie is amazing Found my electrician for life!! \" See more\nView profile Pro Grid Electric Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack.\nExcellent 4.9\n5 stars out of 5 star rating (227) Limited Availability\n354 hires on Thumbtack\nServes New York, NY\nResponds within a day\nAntony R. says, \" Was very knowledgeable and was able to explain everything to me in a understandable way... Very professional work... Will definitely be calling back for more projects and recommending to all my friends and family... He did such an amazing job! \" See more\nView profile FIXSERVICE LLC Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack.\nExceptional 5.0\n5 stars out of 5 star rating (114) Limited Availability\n137 hires on Thumbtack\nServes New York, NY\nResponds in about 4 hours\nJeff S. says, \" I'm extremely happy with the results and would definitely recommend them to anyone looking for a trustworthy electrician ! \" See more\nView profile Why hire professionals on Thumbtack? Free to use",
+        "tool_result_truncated": true
+      }
+    ],
+    "unattributed_ms": 8887.648400999999,
+    "wall_s": 33.910472553
+  },
+  "stderr": "",
+  "actions": [
+    {
+      "index": 1,
+      "kind": "navigate",
+      "target": "https://www.thumbtack.com/",
+      "mark_ms": 60.96,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 2,
+      "kind": "navigate",
+      "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+      "mark_ms": 688.23,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "click",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 3,
+      "mark_ms": 4183.01,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 4,
+      "mark_ms": 4214.08,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 5,
+      "mark_ms": 4280.87,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 6,
+      "mark_ms": 4339.01,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 7,
+      "mark_ms": 4394.46,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 8,
+      "mark_ms": 4451.05,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 9,
+      "mark_ms": 4505.37,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 10,
+      "mark_ms": 4561.13,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 11,
+      "mark_ms": 4617.81,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 12,
+      "mark_ms": 4673.26,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 13,
+      "mark_ms": 4727.1,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 14,
+      "mark_ms": 4782.2,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "change",
+      "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 15,
+      "mark_ms": 8273.98,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "click",
+      "target": "P Electricians",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 16,
+      "mark_ms": 8318.97,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "click",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 17,
+      "mark_ms": 9384.43,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 18,
+      "mark_ms": 9412.09,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 19,
+      "mark_ms": 9466.05,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 20,
+      "mark_ms": 9519.67,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 21,
+      "mark_ms": 9573.69,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 22,
+      "mark_ms": 9627.11,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "change",
+      "target": "INPUT Zip code",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 23,
+      "mark_ms": 23277.14,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "kind": "click",
+      "target": "DIV Find a pro",
+      "page_url": "https://www.thumbtack.com/",
+      "index": 24,
+      "mark_ms": 23301.32,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 25,
+      "kind": "navigate",
+      "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+      "mark_ms": 23368.63,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 26,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 24892.19,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 27,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 25145.55,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 28,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 25150.54,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    },
+    {
+      "index": 29,
+      "kind": "navigate",
+      "target": "https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html",
+      "mark_ms": 30738.44,
+      "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+    }
+  ],
+  "target_count": 9,
+  "recorder_errors": [
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "",
+    "",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}"
+  ]
+}

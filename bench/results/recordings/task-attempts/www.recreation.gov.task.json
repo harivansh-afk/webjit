@@ -1,0 +1,675 @@
+{
+  "task": {
+    "id": "246d654fab7c31d9651007e39e75f74f",
+    "task_id": "246d654fab7c31d9651007e39e75f74f",
+    "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  "command": [
+    "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+    "--session",
+    "jit-task-www.recreation.gov",
+    "--json",
+    "run",
+    "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge."
+  ],
+  "model": "claude-sonnet-5-5",
+  "binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+  "elapsed_s": 99.28445734083652,
+  "exit_code": 0,
+  "timed_out": false,
+  "result": {
+    "answer": "",
+    "blocked": true,
+    "blocked_text": "captcha",
+    "cache_creation_input_tokens": 80496,
+    "cache_read_input_tokens": 462731,
+    "call_usage": [
+      {
+        "cache_creation_input_tokens": 5215,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 1,
+        "output_tokens": 202,
+        "total_ms": 2386.113335,
+        "ttft_ms": 1335.876705
+      },
+      {
+        "cache_creation_input_tokens": 6256,
+        "cache_read_input_tokens": 5215,
+        "input_tokens": 2,
+        "output_tokens": 193,
+        "total_ms": 3344.901733,
+        "ttft_ms": 2929.8844750000003
+      },
+      {
+        "cache_creation_input_tokens": 6960,
+        "cache_read_input_tokens": 11471,
+        "input_tokens": 2,
+        "output_tokens": 289,
+        "total_ms": 5581.575478,
+        "ttft_ms": 5027.924625
+      },
+      {
+        "cache_creation_input_tokens": 9354,
+        "cache_read_input_tokens": 18431,
+        "input_tokens": 2,
+        "output_tokens": 184,
+        "total_ms": 3179.9241110000003,
+        "ttft_ms": 2946.659486
+      },
+      {
+        "cache_creation_input_tokens": 9230,
+        "cache_read_input_tokens": 27785,
+        "input_tokens": 2,
+        "output_tokens": 264,
+        "total_ms": 2313.268227,
+        "ttft_ms": 1486.397282
+      },
+      {
+        "cache_creation_input_tokens": 6832,
+        "cache_read_input_tokens": 37015,
+        "input_tokens": 2,
+        "output_tokens": 407,
+        "total_ms": 5606.741478,
+        "ttft_ms": 4692.893319999999
+      },
+      {
+        "cache_creation_input_tokens": 6818,
+        "cache_read_input_tokens": 43847,
+        "input_tokens": 2,
+        "output_tokens": 293,
+        "total_ms": 4306.546813,
+        "ttft_ms": 3677.7645100000004
+      },
+      {
+        "cache_creation_input_tokens": 6765,
+        "cache_read_input_tokens": 50665,
+        "input_tokens": 2,
+        "output_tokens": 533,
+        "total_ms": 6304.877939,
+        "ttft_ms": 5978.682449
+      },
+      {
+        "cache_creation_input_tokens": 7792,
+        "cache_read_input_tokens": 57430,
+        "input_tokens": 2,
+        "output_tokens": 503,
+        "total_ms": 5013.001375,
+        "ttft_ms": 4414.981121000001
+      },
+      {
+        "cache_creation_input_tokens": 7425,
+        "cache_read_input_tokens": 65222,
+        "input_tokens": 2,
+        "output_tokens": 455,
+        "total_ms": 4390.579631,
+        "ttft_ms": 4378.708888
+      },
+      {
+        "cache_creation_input_tokens": 356,
+        "cache_read_input_tokens": 72647,
+        "input_tokens": 4,
+        "output_tokens": 557,
+        "total_ms": 5586.801256000001,
+        "ttft_ms": 4741.873136
+      },
+      {
+        "cache_creation_input_tokens": 7493,
+        "cache_read_input_tokens": 73003,
+        "input_tokens": 2,
+        "output_tokens": 570,
+        "total_ms": 22652.426764,
+        "ttft_ms": 22643.872325
+      }
+    ],
+    "deopts": [
+      {
+        "call": 1,
+        "reason": "program ended without return",
+        "step": 7
+      },
+      {
+        "call": 2,
+        "reason": "program ended without return",
+        "step": 8
+      },
+      {
+        "call": 3,
+        "reason": "LookupError: no element matches link \"Reviews\"; link on page: \"Click here to view available nearby campgrounds.\", \"Degray Lake\", \"Open Site 21 in a new tab\", \"Open Site 22 in a new tab\", \"Open Site 23 in a new tab\"",
+        "step": 7
+      },
+      {
+        "call": 4,
+        "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"Campsite List\", \"Seasons & Fees\", \"Rules & Cancellations\", \"Facility Information\", \"Ratings & Reviews\"",
+        "step": 5
+      },
+      {
+        "call": 5,
+        "reason": "RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]",
+        "step": 4
+      },
+      {
+        "call": 6,
+        "reason": "RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]",
+        "step": 4
+      },
+      {
+        "call": 7,
+        "reason": "RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]",
+        "step": 4
+      },
+      {
+        "call": 8,
+        "reason": "RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]",
+        "step": 5
+      },
+      {
+        "call": 9,
+        "reason": "program ended without return",
+        "step": 6
+      },
+      {
+        "call": 10,
+        "reason": "missing run_program"
+      },
+      {
+        "call": 11,
+        "reason": "RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]",
+        "step": 4
+      },
+      {
+        "call": 12,
+        "reason": "missing run_program"
+      }
+    ],
+    "effects": [
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 4
+      },
+      {
+        "effect": {
+          "dom_mutated": false,
+          "focus_moved": true,
+          "navigation_started": false,
+          "request_started": true,
+          "url_changed": false,
+          "value_changed": false
+        },
+        "step": 4
+      },
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 4
+      },
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": false,
+          "request_started": true,
+          "url_changed": false,
+          "value_changed": false
+        },
+        "step": 4
+      }
+    ],
+    "env_ms": 15966,
+    "input_tokens": 543252,
+    "languages": [
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl",
+      "dsl"
+    ],
+    "model_calls": 12,
+    "model_ms": 70661,
+    "models": [
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "output_tokens": 4450,
+    "overlap_ms": 1089,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 125.03992799999999,
+      "close": 0.0007999999999999999,
+      "connect": 64.53269300000001,
+      "first_navigate": 85.327338,
+      "first_settle": 3085.924469
+    },
+    "programs": [
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nfill combobox \"Search Recreation.gov\" = \"Alpine Ridge\" submit\nexpect text \"Alpine Ridge\"\nread results = main",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick link \"Alpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\"\nexpect text \"Alpine Ridge\"\nexpect text \"Reviews\"\nread page = main",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nnavigate https://www.recreation.gov/camping/campgrounds/233415\nexpect url *233415*\nexpect text \"Reviews\"\nread lines links = link \"Reviews\"\nread tabs = tablist",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick tab \"Ratings & Reviews\"\nexpect tab \"Ratings & Reviews\" [selected]\nread panel = tabpanel \"Ratings & Reviews\"",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"Sort by: Most Helpful\"\nexpect text \"Most Helpful\"\nclick button \"5   stars\"\nexpect text \"5 stars\"\nread reviews = list\nread heading = heading \"Guest Reviews\"\nreturn Alpine Ridge 5-star reviews sorted by most helpful: {reviews} proved r1=reviews, r2=heading, r3=g1, r4=g2",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"Most Helpful\"\nexpect text \"Most Helpful\"\nclick button \"5   stars\"\nread reviews = list\nread heading = heading \"Guest Reviews\"\nreturn Alpine Ridge 5-star reviews sorted by most helpful: {reviews} proved r1=reviews, r2=heading, r3=g1, r4=reviews",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick combobox \"Sort By\"\nclick option \"Sort by: Most Helpful\"\nexpect combobox \"Sort By\" = \"Sort by: Most Helpful\"\nclick button \"5   stars\"\nread reviews = list",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick button \"5   stars\"\nclick combobox \"Sort By\"\nkey ArrowDown\nkey Enter\nread sort = combobox \"Sort By\"\nread reviews = list",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nread sortbox = combobox \"Sort By\"\nread panel = tabpanel \"Ratings & Reviews\"",
+      "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"helpful\"\nread sortbox = combobox \"Sort By\"\nread panel = tabpanel \"Ratings & Reviews\""
+    ],
+    "prompt_variant": "whole",
+    "registry_path": null,
+    "replayed": false,
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "success": false,
+    "trace": [
+      {
+        "call": 1,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nfill combobox \"Search Recreation.gov\" = \"Alpine Ridge\" submit\nexpect text \"Alpine Ridge\"\nread results = main",
+        "program_index": 1,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 7 (end): program ended without return\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n  g1: expect text \"Alpine Ridge\"\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 165 reviews Mobile signal rating 2 $20 / night IRON MOUNTAI",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 2,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick link \"Alpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\"\nexpect text \"Alpine Ridge\"\nexpect text \"Reviews\"\nread page = main",
+        "program_index": 2,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 8 (end): program ended without return\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n  g1: expect text \"Alpine Ridge\"\n  g2: expect text \"Reviews\"\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 165 reviews Mobile signal ratin",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 3,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nnavigate https://www.recreation.gov/camping/campgrounds/233415\nexpect url *233415*\nexpect text \"Reviews\"\nread lines links = link \"Reviews\"\nread tabs = tablist",
+        "program_index": 3,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 7 (read): LookupError: no element matches link \"Reviews\"; link on page: \"Click here to view available nearby campgrounds.\", \"Degray Lake\", \"Open Site 21 in a new tab\", \"Open Site 22 in a new tab\", \"Open Site 23 in a new tab\"\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n  g1: expect url *233415*\n  g2: expect text \"Reviews\"\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $2",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 4,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick tab \"Ratings & Reviews\"\nexpect tab \"Ratings & Reviews\" [selected]\nread panel = tabpanel \"Ratings & Reviews\"",
+        "program_index": 4,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 5 (expect): AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"Campsite List\", \"Seasons & Fees\", \"Rules & Cancellations\", \"Facility Information\", \"Ratings & Reviews\"\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSAC",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 5,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"Sort by: Most Helpful\"\nexpect text \"Most Helpful\"\nclick button \"5   stars\"\nexpect text \"5 stars\"\nread reviews = list\nread heading = heading \"Guest Reviews\"\nreturn Alpine Ridge 5-star reviews sorted by most helpful: {reviews} proved r1=reviews, r2=heading, r3=g1, r4=g2",
+        "program_index": 5,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 4 (select): RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars ",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 6,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"Most Helpful\"\nexpect text \"Most Helpful\"\nclick button \"5   stars\"\nread reviews = list\nread heading = heading \"Guest Reviews\"\nreturn Alpine Ridge 5-star reviews sorted by most helpful: {reviews} proved r1=reviews, r2=heading, r3=g1, r4=reviews",
+        "program_index": 6,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 4 (select): RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars ",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 7,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick combobox \"Sort By\"\nclick option \"Sort by: Most Helpful\"\nexpect combobox \"Sort By\" = \"Sort by: Most Helpful\"\nclick button \"5   stars\"\nread reviews = list",
+        "program_index": 7,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 4 (click): RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 1",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 8,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nclick button \"5   stars\"\nclick combobox \"Sort By\"\nkey ArrowDown\nkey Enter\nread sort = combobox \"Sort By\"\nread reviews = list",
+        "program_index": 8,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 5 (click): RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Drive / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n4.1 stars 114 reviews Mobile signal rating 2 $20 / night Caddo Drive Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive Day Use DAY USE\nCaddo Drive Day Use / $50 per day / 3.7 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Caddo Valley , Arkansas\n2 miles point-to-point\n3.7 stars 3 reviews Mobile signal rating 2 $50 / day EDGEWOOD ENTER DATES FOR AVAILABILITY Add To Favorites: Edgewood CAMPING\nEdgewood / $24 \u2013 $48 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 207 reviews Mobile signal rating 2 $24 \u2013 $48 / night Oak Bower Group Use Area ENTER DATES FOR AVAILABILITY Add To Favorites: Oak Bower Group Use Area CAMPING\nOak Bower Group Use Area / $500 per night / 4.9 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.9 stars 7 reviews Mobile signal rating 2 $500 / night SHOUSE FORD ENTER DATES FOR AVAILABILITY Add To Favorites: Shouse Ford CAMPING\nShouse Ford / $20 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n3 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 1",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 9,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nread sortbox = combobox \"Sort By\"\nread panel = tabpanel \"Ratings & Reviews\"",
+        "program_index": 9,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 6 (end): program ended without return\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  panel = Ratings & Reviews\nGuest Reviews (204) Sort By combobox \"Sort By\" = \"Sort by: Most Recent\"\n5 out of 5 stars\n5 stars - Scott Submitted on 10/29/26 Loop: ALPINE RIDGE , Site: 28 Reservation Dates: 10/15/26 \u2013 10/22/26\nLove this campground....the host is awesome. Part reason we only campground here\nPhone Carrier: Verizon Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\n5 out of 5 stars\n5 stars - Darthur Submitted on 10/27/26 Loop: ALPINE RIDGE , Site: 44 Reservation Dates: 10/16/26 \u2013 10/19/26\nRelaxing atmosphere\nPhone Carrier: Verizon Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\n5 out of 5 stars\n5 stars - Kayla Submitted on 10/26/26 Loop: ALPINE RIDGE , Site: 37 Reservation Dates: 10/15/26 \u2013 10/19/26\nWe had a great time here! I\u2019m excited to come back!\nPhone Carrier: AT&T Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\nSee More Reviews 4.4 4.4 out of 5 stars\nReview Filter Showing Reviews with: 5 Stars Remove Filter 5 \u00a0 stars 118 4 \u00a0 stars 66 3 \u00a0 stars 12 2 \u00a0 stars 7 1 \u00a0 stars 1\nMobile Coverage Show coverage rating descriptions\nVerizon\n(66 reviews) 2.7 - Good Coverage\nSprint\n(4 reviews) 2.3 - Some Coverage\nT-Mobile\n(10 reviews) 2.9 - Good Coverage\nAT&T\n(93 reviews) 2.3 - Some Coverage\n  sortbox = combobox \"Sort By\" = \"Sort by: Most Recent\"\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / day CADDO DRIVE ENTER DATES FOR AVAILABILITY Add To Favorites: Caddo Drive CAMPING\nCaddo Driv",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 10,
+        "kind": "bdu_program",
+        "program": null,
+        "program_index": null,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.",
+        "tool_result_truncated": false
+      },
+      {
+        "call": 11,
+        "kind": "bdu_program",
+        "program": "require search for Alpine Ridge\nrequire open Alpine Ridge page\nrequire reviews sorted most helpful\nrequire 5-star filter applied\nselect combobox \"Sort By\" = \"helpful\"\nread sortbox = combobox \"Sort By\"\nread panel = tabpanel \"Ratings & Reviews\"",
+        "program_index": 10,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 4 (select): RuntimeError: action failed: actor kSelectNoSuchOption: SelectElement[SELECT id=\"reviews-sort\" class=\"sarsa-select\"]\nRequirements (retain these IDs):\n  r1: search for Alpine Ridge\n  r2: open Alpine Ridge page\n  r3: reviews sorted most helpful\n  r4: 5-star filter applied\nPassed guards this run:\n\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  panel = Ratings & Reviews\nGuest Reviews (204) Sort By combobox \"Sort By\" = \"Sort by: Most Recent\"\n5 out of 5 stars\n5 stars - Scott Submitted on 10/29/26 Loop: ALPINE RIDGE , Site: 28 Reservation Dates: 10/15/26 \u2013 10/22/26\nLove this campground....the host is awesome. Part reason we only campground here\nPhone Carrier: Verizon Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\n5 out of 5 stars\n5 stars - Darthur Submitted on 10/27/26 Loop: ALPINE RIDGE , Site: 44 Reservation Dates: 10/16/26 \u2013 10/19/26\nRelaxing atmosphere\nPhone Carrier: Verizon Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\n5 out of 5 stars\n5 stars - Kayla Submitted on 10/26/26 Loop: ALPINE RIDGE , Site: 37 Reservation Dates: 10/15/26 \u2013 10/19/26\nWe had a great time here! I\u2019m excited to come back!\nPhone Carrier: AT&T Coverage Strength: (3) Good Coverage Was this review helpful? Yes, 0 people No, 0 people Flag review\nSee More Reviews 4.4 4.4 out of 5 stars\nReview Filter Showing Reviews with: 5 Stars Remove Filter 5 \u00a0 stars 118 4 \u00a0 stars 66 3 \u00a0 stars 12 2 \u00a0 stars 7 1 \u00a0 stars 1\nMobile Coverage Show coverage rating descriptions\nVerizon\n(66 reviews) 2.7 - Good Coverage\nSprint\n(4 reviews) 2.3 - Some Coverage\nT-Mobile\n(10 reviews) 2.9 - Good Coverage\nAT&T\n(93 reviews) 2.3 - Some Coverage\n  sortbox = combobox \"Sort By\" = \"Sort by: Most Recent\"\n  results = Search Filters Search Recreation.gov combobox \"Search Recreation.gov\" = \"Alpine Ridge\" Clear search Check In and Check Out Dates Check In and Check Out Dates spinbutton \"month, Start Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, Start Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, Start Date, Check In and Check Out Dates\" = \"0\" yyyy spinbutton \"month, End Date, Check In and Check Out Dates\" = \"0\" mm spinbutton \"day, End Date, Check In and Check Out Dates\" = \"0\" dd spinbutton \"year, End Date, Check In and Check Out Dates\" = \"0\" yyyy Show filters Provide Feedback\nSearch Results near ALPINE RIDGE, Amity, Arkansas 1 - 20 results of 158 Sort By combobox \"Sort By\" = \"Best Match\" success We found these matching results for your search ALPINE RIDGE ENTER DATES FOR AVAILABILITY Add To Favorites: Alpine Ridge CAMPING\nAlpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n0 miles away\n1 Accessible Campsite Help tip\n4.4 stars 204 reviews Mobile signal rating 2 $24 / night Ouachita National Forest Add To Favorites: Ouachita National Forest RECREATION AREA\nOuachita National Forest (opens in a new tab)\nUsda Forest Service\nNear Hot Springs , Arkansas\n20 miles point-to-point\n5 Campgrounds\nHot Springs National Park Add To Favorites: Hot Springs National Park RECREATION AREA\nHot Springs National Park (opens in a new tab)\nNational Park Service\nNear Hot Springs , Arkansas\n21 miles point-to-point\n1 Campground\nARLIE MOORE ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore CAMPING\nArlie Moore / $24 per night / 4.1 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Amity , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.1 stars 186 reviews Mobile signal rating 2 $24 / night Arlie Moore Day Use ENTER DATES FOR AVAILABILITY Add To Favorites: Arlie Moore Day Use DAY USE\nArlie Moore Day Use / $50 per day / 4.3 stars (opens in a new tab)\nUSACE\nDegray Lake\nNear Bismarck , Arkansas\n2 miles point-to-point\n1 Accessible Campsite Help tip\n4.3 stars 3 reviews Mobile signal rating 2 $50 / da",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 12,
+        "kind": "bdu_program",
+        "program": null,
+        "program_index": null,
+        "program_truncated": false,
+        "returned_to_model": false,
+        "tool_result": "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.",
+        "tool_result_truncated": false
+      }
+    ],
+    "unattributed_ms": 8363.04998499999,
+    "wall_s": 97.261875213
+  },
+  "stderr": "",
+  "actions": [
+    {
+      "index": 1,
+      "kind": "navigate",
+      "target": "https://www.recreation.gov/",
+      "mark_ms": 82.05,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 2,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=fk5axuawjwci",
+      "mark_ms": 2717.21,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "click",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 3,
+      "mark_ms": 5327.37,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 4,
+      "mark_ms": 5391.95,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 5,
+      "mark_ms": 5464.47,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 6,
+      "mark_ms": 5527.49,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 7,
+      "mark_ms": 5592.31,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 8,
+      "mark_ms": 5662.58,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 9,
+      "mark_ms": 5725.91,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 10,
+      "mark_ms": 5792.1,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 11,
+      "mark_ms": 5850.73,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 12,
+      "mark_ms": 5923.78,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 13,
+      "mark_ms": 5985.92,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 14,
+      "mark_ms": 6041.32,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "input",
+      "target": "INPUT combobox",
+      "page_url": "https://www.recreation.gov/",
+      "index": 15,
+      "mark_ms": 6099.87,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "keydown",
+      "target": "INPUT combobox",
+      "key": "Enter",
+      "page_url": "https://www.recreation.gov/",
+      "index": 16,
+      "mark_ms": 6132.06,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 17,
+      "kind": "navigate",
+      "target": "https://www.recreation.gov/search?q=Alpine%20Ridge",
+      "mark_ms": 6183.29,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 18,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=9o1rnu6akesh",
+      "mark_ms": 7598.48,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "click",
+      "target": "A Alpine Ridge / $24 per night / 4.4 stars (opens in a new tab) Alpine Ridge",
+      "page_url": "https://www.recreation.gov/search?q=Alpine%20Ridge",
+      "index": 19,
+      "mark_ms": 14609.89,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 20,
+      "kind": "navigate",
+      "target": "https://www.recreation.gov/camping/campgrounds/233415",
+      "mark_ms": 14717.77,
+      "target_id": "DB5C90E9E7AD8E34F2748C2621A8B631"
+    },
+    {
+      "index": 21,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=hzat5qni92hq",
+      "mark_ms": 18003.91,
+      "target_id": "DB5C90E9E7AD8E34F2748C2621A8B631"
+    },
+    {
+      "index": 22,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&type=image&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&theme=light&size=invisible&badge=bottomright&anchor-ms=20000&execute-ms=30000&cb=gs6brdwx8pbz",
+      "mark_ms": 18019.02,
+      "target_id": "DB5C90E9E7AD8E34F2748C2621A8B631"
+    },
+    {
+      "index": 23,
+      "kind": "navigate",
+      "target": "https://www.recreation.gov/camping/campgrounds/233415",
+      "mark_ms": 22338.05,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 24,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=ckvg2kiqj89q",
+      "mark_ms": 23727.67,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 25,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&type=image&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&theme=light&size=invisible&badge=bottomright&anchor-ms=20000&execute-ms=30000&cb=ddzdlhflzmdd",
+      "mark_ms": 23734.54,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "click",
+      "target": "DIV Ratings & Reviews",
+      "page_url": "https://www.recreation.gov/camping/campgrounds/233415",
+      "index": 26,
+      "mark_ms": 27176.91,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 27,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&type=image&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&theme=light&size=invisible&badge=bottomright&anchor-ms=20000&execute-ms=30000&cb=ddzdlhflzmdd",
+      "mark_ms": 27256.93,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 28,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&type=image&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&theme=light&size=invisible&badge=bottomright&anchor-ms=20000&execute-ms=30000&cb=4oq2saggqkud",
+      "mark_ms": 27264.81,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "index": 29,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=hqs3mj96htx4",
+      "mark_ms": 38027.4,
+      "target_id": "DB5C90E9E7AD8E34F2748C2621A8B631"
+    },
+    {
+      "index": 30,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&type=image&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&theme=light&size=invisible&badge=bottomright&anchor-ms=20000&execute-ms=30000&cb=ah4w9gu4mois",
+      "mark_ms": 38034.53,
+      "target_id": "DB5C90E9E7AD8E34F2748C2621A8B631"
+    },
+    {
+      "index": 31,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdBIvUZAAAAAM02b8GWJew_1LffQJo9rNB5yVTU&co=aHR0cHM6Ly93d3cucmVjcmVhdGlvbi5nb3Y6NDQz&hl=en&v=bSuJ2xBC8cFy7pM4Z3Hu9boH&size=invisible&anchor-ms=20000&execute-ms=30000&cb=sdpqm93m711z",
+      "mark_ms": 43734.87,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    },
+    {
+      "kind": "click",
+      "target": "BUTTON 5\n\u00a0 stars",
+      "page_url": "https://www.recreation.gov/camping/campgrounds/233415?tab=ratings",
+      "index": 32,
+      "mark_ms": 58095.15,
+      "target_id": "459D6D8EF592A8EAC94601435135C502"
+    }
+  ],
+  "target_count": 14,
+  "recorder_errors": [
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}"
+  ]
+}

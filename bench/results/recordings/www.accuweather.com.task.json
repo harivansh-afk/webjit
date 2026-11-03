@@ -1,0 +1,260 @@
+{
+  "task": {
+    "id": "26810ed9c123a62992e3eed31db3c5ee",
+    "task_id": "26810ed9c123a62992e3eed31db3c5ee",
+    "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  "command": [
+    "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+    "--session",
+    "jit-task-www.accuweather.com",
+    "--json",
+    "run",
+    "Go to https://www.accuweather.com/ and Show daily weather for New York City."
+  ],
+  "model": "claude-sonnet-5-5",
+  "binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+  "elapsed_s": 9.372895125066862,
+  "exit_code": 0,
+  "timed_out": false,
+  "result": {
+    "answer": "Daily weather for New York City: For Business\n|\nWarnings\nData Suite\nForensics\nAdvertising\nSuperior Accuracy\u2122\nRain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right Severe weather to rumble through central US this week. Click for details. Chevron right\nNew York, NY 66\u00b0 F\ntextbox \"Search\"\nLocation Chevron right GET PREMIUM+\nTODAY HOURLY 10-DAY RADAR MINUTECAST\u00ae MONTHLY AIR QUALITY HEALTH & ACTIVITIES Advertisement\nTODAY'S WEATHER\nTUE, NOV 3\nSun and some clouds; dry for those heading to the polls Hi: 69\u00b0\nTonight: Mainly clear; fog late Lo: 56\u00b0\nCURRENT WEATHER\n1:06 PM\n66\u00b0 F RealFeel\u00ae 70\u00b0 Sunny MORE DETAILS RealFeel Shade\u2122 65\u00b0 Wind W 2 mph Wind Gusts 2 mph Air Quality Poor\nLOOKING AHEAD\nRain makes a return later this week\nNEW YORK WEATHER RADAR New York Weather Radar Clouds Temperature\nHOURLY WEATHER Chevron right 2 PM 68\u00b0 0% 3 PM 69\u00b0 0% 4 PM 68\u00b0 0% 5 PM 66\u00b0 0% 6 PM 64\u00b0 0% 7 PM 61\u00b0 0% 8 PM 61\u00b0 0% 9 PM 60\u00b0 0% 10 PM 60\u00b0 0% 11 PM 60\u00b0 0% 12 AM 59\u00b0 0% 1 AM 58\u00b0 0% Chevron right\n10-DAY WEATHER FORECAST\nTODAY\n11/3\n69\u00b0 56\u00b0\nSun and some clouds\nNight: Mainly clear; fog late\n0%\nWED\n11/4\n71\u00b0 59\u00b0\nFog in the a.m.; partly sunny\nMostly cloudy\n5%\nTHU\n11/5\n68\u00b0 62\u00b0\nA few afternoon showers\nCloudy, showers around; warm\n60%\nFRI\n11/6\n67\u00b0 57\u00b0\nRain\nRain tapering off\n98%\nSAT\n11/7\n65\u00b0 49\u00b0\nPartly sunny and less humid\nClear\n11%\nSUN\n11/8\n61\u00b0 49\u00b0\nMostly sunny\nClear to partly cloudy\n13%\nMON\n11/9\n56\u00b0 46\u00b0\nMostly cloudy, a little rain\nPartly cloudy\n56%\nTUE\n11/10\n55\u00b0 47\u00b0\nSunny\nMainly clear\n1%\nWED\n11/11\n56\u00b0 45\u00b0\nPartly sunny\nPartly cloudy\n5%\nTHU\n11/12\n54\u00b0 43\u00b0\nClouds and sunshine\nClear\n1%\nSUN & MOON 10 hrs 22 mins Rise 6:28 AM Set 4:50 PM Waning Crescent Rise 12:26 AM Set 2:03 PM\nAIR QUALITY SEE MORE Air Quality Poor\nThe air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation.\nALLERGY OUTLOOK SEE ALL Tree Pollen Low Ragweed Pollen Low Mold Moderate Grass Pollen Low Dust & Dander High Advertisement\nFLORIDA PLANE ENCOUNTERS THUNDERSTORM BEFORE TERRIBLE CRASH Unable to play media. Watch Now Unmute\nTop Stories\nSEVERE WEATHER\nSevere storms threaten Plains, Election Day plans\n4 hours ago\nWEATHER NEWS\nFlooding forces Election Day voting changes in Florida and Southwest\n46 minutes ago\nWEATHER FORECASTS\nNortheast rain to end weeks-long dry spell, bring travel delays\n1 hour ago\nWEATHER NEWS\nAtmospheric river floods over 100 homes as Southwest waterways surge\n23 hours ago\nWEATHER FORECASTS\nFlorida downpours to ease by Election Day; Atlantic bears watching\n1 hour ago\nMore Stories Advertisement\nFeatured Stories\nASTRONOMY\nNASA\u2019s Swift telescope expected to fall to Earth this week\n21 hours ago\nRECREATION\nDeputy follows bare footprints to rescue man lost for days\n1 day ago\nASTRONOMY\nNASA reveals a cosmic cat with a glowing eye 7,500 light-years away\n3 hours ago\nHEALTH\nNew York reports first known measles-associated death in over 30 years\n1 hour ago\nWEATHER NEWS\nSecret to more fireflies next summer is hiding under fallen leaves\n4 days ago\nWorld North America United States New York New York\nWeather Near New York:\nBridgeport, CT ;\nNewark, NJ ;\nPhiladelphia, PA\nCOMPANY Proven Superior Accuracy\u2122 About AccuWeather Digital Advertising Careers Press Contact Us PRODUCTS & SERVICES For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations APPS & DOWNLOADS iPhone App Android App See all Apps & Downloads SUBSCRIPTION SERVICES AccuWeather Premium AccuWeather Professional MORE AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center \u00a9 2026 AccuWeather, Inc. \"AccuWeather\" and sun design are registered trademarks of AccuWeather, Inc. All Rights Reserved. Terms of Use | Privacy Policy | Cookie Policy | About Your Privacy | Data Sources",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 5124,
+    "cache_read_input_tokens": 0,
+    "call_usage": [
+      {
+        "cache_creation_input_tokens": 5124,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 1,
+        "output_tokens": 167,
+        "total_ms": 3003.999538,
+        "ttft_ms": 2183.6038630000003
+      }
+    ],
+    "deopts": [],
+    "effects": [
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 2
+      }
+    ],
+    "env_ms": 3526,
+    "input_tokens": 5125,
+    "languages": [
+      "dsl"
+    ],
+    "model_calls": 1,
+    "model_ms": 3004,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "output_tokens": 167,
+    "overlap_ms": 8,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 49.60563199999999,
+      "close": 0.0009599999999999999,
+      "connect": 30.844619,
+      "first_navigate": 295.26597100000004,
+      "first_settle": 462.736276
+    },
+    "programs": [
+      "require destination New York City weather page\nrequire daily weather for New York City\nclick link \"New York New York 66\u00b0 F RealFeel\u00ae 70\u00b0\"\nexpect text \"New York\"\nread daily = main\nreturn Daily weather for New York City: {daily} proved r1=g1, r2=daily"
+    ],
+    "prompt_variant": "whole",
+    "registry_path": null,
+    "replayed": false,
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "success": true,
+    "trace": [
+      {
+        "call": 1,
+        "kind": "bdu_program",
+        "program": "require destination New York City weather page\nrequire daily weather for New York City\nclick link \"New York New York 66\u00b0 F RealFeel\u00ae 70\u00b0\"\nexpect text \"New York\"\nread daily = main\nreturn Daily weather for New York City: {daily} proved r1=g1, r2=daily",
+        "program_index": 1,
+        "program_truncated": false,
+        "returned_to_model": false,
+        "tool_result": "Program completed.\nValues read:\n  daily = For Business\n|\nWarnings\nData Suite\nForensics\nAdvertising\nSuperior Accuracy\u2122\nRain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right Severe weather to rumble through central US this week. Click for details. Chevron right\nNew York, NY 66\u00b0 F\ntextbox \"Search\"\nLocation Chevron right GET PREMIUM+\nTODAY HOURLY 10-DAY RADAR MINUTECAST\u00ae MONTHLY AIR QUALITY HEALTH & ACTIVITIES Advertisement\nTODAY'S WEATHER\nTUE, NOV 3\nSun and some clouds; dry for those heading to the polls Hi: 69\u00b0\nTonight: Mainly clear; fog late Lo: 56\u00b0\nCURRENT WEATHER\n1:06 PM\n66\u00b0 F RealFeel\u00ae 70\u00b0 Sunny MORE DETAILS RealFeel Shade\u2122 65\u00b0 Wind W 2 mph Wind Gusts 2 mph Air Quality Poor\nLOOKING AHEAD\nRain makes a return later this week\nNEW YORK WEATHER RADAR New York Weather Radar Clouds Temperature\nHOURLY WEATHER Chevron right 2 PM 68\u00b0 0% 3 PM 69\u00b0 0% 4 PM 68\u00b0 0% 5 PM 66\u00b0 0% 6 PM 64\u00b0 0% 7 PM 61\u00b0 0% 8 PM 61\u00b0 0% 9 PM 60\u00b0 0% 10 PM 60\u00b0 0% 11 PM 60\u00b0 0% 12 AM 59\u00b0 0% 1 AM 58\u00b0 0% Chevron right\n10-DAY WEATHER FORECAST\nTODAY\n11/3\n69\u00b0 56\u00b0\nSun and some clouds\nNight: Mainly clear; fog late\n0%\nWED\n11/4\n71\u00b0 59\u00b0\nFog in the a.m.; partly sunny\nMostly cloudy\n5%\nTHU\n11/5\n68\u00b0 62\u00b0\nA few afternoon showers\nCloudy, showers around; warm\n60%\nFRI\n11/6\n67\u00b0 57\u00b0\nRain\nRain tapering off\n98%\nSAT\n11/7\n65\u00b0 49\u00b0\nPartly sunny and less humid\nClear\n11%\nSUN\n11/8\n61\u00b0 49\u00b0\nMostly sunny\nClear to partly cloudy\n13%\nMON\n11/9\n56\u00b0 46\u00b0\nMostly cloudy, a little rain\nPartly cloudy\n56%\nTUE\n11/10\n55\u00b0 47\u00b0\nSunny\nMainly clear\n1%\nWED\n11/11\n56\u00b0 45\u00b0\nPartly sunny\nPartly cloudy\n5%\nTHU\n11/12\n54\u00b0 43\u00b0\nClouds and sunshine\nClear\n1%\nSUN & MOON 10 hrs 22 mins Rise 6:28 AM Set 4:50 PM Waning Crescent Rise 12:26 AM Set 2:03 PM\nAIR QUALITY SEE MORE Air Quality Poor\nThe air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation.\nALLERGY OUTLOOK SEE ALL Tree Pollen Low Ragweed Pollen Low Mold Moderate Grass Pollen Low Dust & Dander High Advertisement\nFLORIDA PLANE ENCOUNTERS THUNDERSTORM BEFORE TERRIBLE CRASH Unable to play media. Watch Now Unmute\nTop Stories\nSEVERE WEATHER\nSevere storms threaten Plains, Election Day plans\n4 hours ago\nWEATHER NEWS\nFlooding forces Election Day voting changes in Florida and Southwest\n46 minutes ago\nWEATHER FORECASTS\nNortheast rain to end weeks-long dry spell, bring travel delays\n1 hour ago\nWEATHER NEWS\nAtmospheric river floods over 100 homes as Southwest waterways surge\n23 hours ago\nWEATHER FORECASTS\nFlorida downpours to ease by Election Day; Atlantic bears watching\n1 hour ago\nMore Stories Advertisement\nFeatured Stories\nASTRONOMY\nNASA\u2019s Swift telescope expected to fall to Earth this week\n21 hours ago\nRECREATION\nDeputy follows bare footprints to rescue man lost for days\n1 day ago\nASTRONOMY\nNASA reveals a cosmic cat with a glowing eye 7,500 light-years away\n3 hours ago\nHEALTH\nNew York reports first known measles-associated death in over 30 years\n1 hour ago\nWEATHER NEWS\nSecret to more fireflies next summer is hiding under fallen leaves\n4 days ago\nWorld North America United States New York New York\nWeather Near New York:\nBridgeport, CT ;\nNewark, NJ ;\nPhiladelphia, PA\nCOMPANY Proven Superior Accuracy\u2122 About AccuWeather Digital Advertising Careers Press Contact Us PRODUCTS & SERVICES For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations APPS & DOWNLOADS iPhone App Android App See all Apps & Downloads SUBSCRIPTION SERVICES AccuWeather Premium AccuWeather Professional MORE AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center \u00a9 2026 AccuWeather, Inc. \"AccuWeather\" and sun design are registered trademarks of AccuWeather, Inc. All Rights Reserved. Terms of Use | Privacy Policy | Cookie Policy | About Your Privacy | Data Sources\n\nFinal page brief:\nurl https://www.accuweather.com/en/us/new-york/",
+        "tool_result_truncated": true
+      }
+    ],
+    "unattributed_ms": 2.6776669999999285,
+    "wall_s": 7.363131125
+  },
+  "stderr": "",
+  "actions": [
+    {
+      "index": 1,
+      "kind": "navigate",
+      "target": "https://www.accuweather.com/",
+      "mark_ms": 39.26,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 2,
+      "kind": "navigate",
+      "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2F",
+      "mark_ms": 980.86,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 3,
+      "kind": "navigate",
+      "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 1039.9,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 4,
+      "kind": "navigate",
+      "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+      "mark_ms": 1125.73,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 5,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/api2/aframe",
+      "mark_ms": 1131.2,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 6,
+      "kind": "navigate",
+      "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 1832.76,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 7,
+      "kind": "navigate",
+      "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 1866.29,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "kind": "click",
+      "target": "SPAN 66\u00b0 F",
+      "page_url": "https://www.accuweather.com/",
+      "index": 8,
+      "mark_ms": 3879.04,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 9,
+      "kind": "navigate",
+      "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+      "mark_ms": 3886.65,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 10,
+      "kind": "navigate",
+      "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+      "mark_ms": 4009.01,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 11,
+      "kind": "navigate",
+      "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&us_privacy=1---&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2Fen%2Fus%2Fnew-york%2F10021%2Fweather-forecast%2F349727%3Ftype%3Dlocality",
+      "mark_ms": 5065.05,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 12,
+      "kind": "navigate",
+      "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 5118.87,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 13,
+      "kind": "navigate",
+      "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+      "mark_ms": 5130.87,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 14,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/api2/aframe",
+      "mark_ms": 5135.54,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 15,
+      "kind": "navigate",
+      "target": "https://www.awxcdn.com/safeframe/1-0-0/html/container.html",
+      "mark_ms": 5916.9,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 16,
+      "kind": "navigate",
+      "target": "https://securepubads.g.doubleclick.net/gampad/adx?iu=/6581/web/postbid/bottom/weather/local_home&sz=1x1&c=1793729191&t=hb_bidder%3Dcriteo%26hb_adid%3D3dbf8a6e9eebcd%26hb_pb%3D0.17%26hb_size%3D970x250%26hb_source%3Dclient%26hb_format%3Dbanner%26hb_adomain%3Dbestbuy.com%26hb_acat%3DIAB22%26hb_dsp%3DCriteo%26hb_crid%3D12491621%26fdate%3D20261103%26lang%3Den-us%26ut%3D0%26advelvet%3D4%26inview%3Denhurricane%3Amt%26bot%3D0%26pgview%3D7%26partner%3Daccuweather%26ufdb%3DNYC%26asn%3D7922%26city%3DNew%20York%26country%3DUS%26state%3DNY%26dma%3D501%26key%3D349727%26region%3Dnam%26lat%3D40.779%26lon%3D-73.969%26zip%3D10021%26browser%3Dchrome%26connection%3Dcable_vhigh_5000%26wx_seg%3D998100103%2C998104100%2C109103102%2C108102100%2C103101102%2C102104102%2C107100102%2C104101101%2C101102102%2C108100102%2C107101102%2C108101102%2C103100102%2C109102102%2C101107101%2C101106102%2C109106102%2C105100102%2C101100101%2C109100102%2C114105104%2C108105100%2C998108101%2C100111103%2C102103100%2C998110100%2C100114106%2C104100104%2C998102101%2C998101110%2C998101109%2C998102102%2C998100102%2C109101100%2C998100104%2C998101107%2C998103101%2C998101108%2C998100101%2C998106102%2C101105100%2C998110102%2C998108100%2C998106101%2C102101100%2C999100006%2C108103102%2C108104103%2C998109102%2C102102101%2C110100100%2C100108100%2C101104100%2C101103100%2C100114101%2C101101101%2C110102102%2C999100000%2C998110101%2C998108102%2C100106102%2C100113102%2C107103102%2C100106105%2C109105102%2C100109109%2C109104102%2C110101101%2C100114107%2C100109103%2C101108100%2C102100100%26cuhd%3D41%26cuhi%3D66%26cuuv%3D3%26cuwd%3D2%26cuwx%3D1%26realfeel%3D70%2Ca70%2Cb75%2Cc70%2Cd65%26cuaq%3D3%26fc1hi%3D69%26fc1lo%3D56%26fc1wx%3D3%26lfscategory%3Drain%26lfsday%3D3%26lfsseverity%3D1%26lfs%3D1_rain_3%26pt%3D2%26userid%3Dactive%26userid3p%3Dactive%26sub%3Dfree%26auth%3Dfalse%26site%3Ddesktop%26hour%3D18%26viewport%3D1280x900%26iabctax%3DIAB15-10%2CIAB20-8%2C390%2C660%26from%3D%26interstitial%3D0%26idgraph%3Did5%2Ctdid%2Ccrt%2Cstr%2Cgg%26cugrp%3Dtemp_60s%2Crf_70s%2Chum_comfortable%2Cuv_moderate%2Cwind_calm%2Ccond_sunny%26content%3D%26upr%3D0.30%26ppid%3D5659e1acxe0d4x4017x867bx6a9d47e0a928",
+      "mark_ms": 5920.44,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 17,
+      "kind": "navigate",
+      "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 5933.31,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 18,
+      "kind": "navigate",
+      "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 5939.35,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 19,
+      "kind": "navigate",
+      "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 5957.77,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    },
+    {
+      "index": 20,
+      "kind": "navigate",
+      "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+      "mark_ms": 6132.54,
+      "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+    }
+  ],
+  "target_count": 18,
+  "recorder_errors": [
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}"
+  ]
+}

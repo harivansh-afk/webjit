@@ -1,0 +1,373 @@
+{
+  "task": {
+    "id": "2207bb4f21786690cfed20b37253fb8b",
+    "task_id": "2207bb4f21786690cfed20b37253fb8b",
+    "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  "command": [
+    "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+    "--session",
+    "jit-task-www.theweathernetwork.com",
+    "--json",
+    "run",
+    "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta."
+  ],
+  "model": "claude-sonnet-5-5",
+  "binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+  "elapsed_s": 20.004839177941903,
+  "exit_code": 0,
+  "timed_out": false,
+  "result": {
+    "answer": "Current Calgary wind: Wind 11 km/h E Gust: 17 km/h",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 5128,
+    "cache_read_input_tokens": 0,
+    "call_usage": [
+      {
+        "cache_creation_input_tokens": 5128,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 1,
+        "output_tokens": 176,
+        "total_ms": 6259.321001,
+        "ttft_ms": 5410.214779
+      }
+    ],
+    "deopts": [],
+    "effects": [
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 2
+      }
+    ],
+    "env_ms": 4909,
+    "input_tokens": 5129,
+    "languages": [
+      "dsl"
+    ],
+    "model_calls": 1,
+    "model_ms": 6259,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "output_tokens": 176,
+    "overlap_ms": 841,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 147.106594,
+      "close": 0.0007999999999999999,
+      "connect": 53.621783,
+      "first_navigate": 112.92479499999999,
+      "first_settle": 2002.4963559999999
+    },
+    "programs": [
+      "require destination Calgary current weather page\nrequire current wind speed in Calgary\nclick e385\nexpect url *calgary*\nexpect text \"Wind\"\nread wind = /Wind[^\\n]{0,40}/\nreturn Current Calgary wind: {wind} proved r1=g1, r2=wind"
+    ],
+    "prompt_variant": "whole",
+    "registry_path": null,
+    "replayed": false,
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "success": true,
+    "trace": [
+      {
+        "call": 1,
+        "kind": "bdu_program",
+        "program": "require destination Calgary current weather page\nrequire current wind speed in Calgary\nclick e385\nexpect url *calgary*\nexpect text \"Wind\"\nread wind = /Wind[^\\n]{0,40}/\nreturn Current Calgary wind: {wind} proved r1=g1, r2=wind",
+        "program_index": 1,
+        "program_truncated": false,
+        "returned_to_model": false,
+        "tool_result": "Program completed.\nValues read:\n  wind = Wind 11 km/h E Gust: 17 km/h\n\nFinal page brief:\nurl https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current\ntitle \"Calgary, AB Current Weather - The Weather Network\"\nstructure: dialog \"Receive weather notifications for saved locations with your account.\" | article, banner, contentinfo, dialog, main, navigation x3, region | lists: 11 (4, 3, 6, 5, 7, 20, 30, 10 items) | headings: 17\n\ne5655 dialog \"Receive weather notifications for saved locations with your account.\" [modal]\n  e5653 button \"Close\"\n  e5651 paragraph\n  e5649 button \"Don't ask again\"\n  e5650 button \"Sign in\"\ne2660 main\n  e5681 list\n    e5676 listitem\n      e5658 heading \"Popular\"\n    e5677 listitem\n      e5662 link \"Montr\u00e9al, QC \u00a0 15\u00b0\" -> https://www.theweathernetwork.com/en/city/ca/quebec/montreal/current\n    e5678 listitem\n      e5666 link \"Toronto, ON \u00a0 19\u00b0\" -> https://www.theweathernetwork.com/en/city/ca/ontario/toronto/current\n    e5679 listitem\n      e5670 link \"Vancouver, BC \u00a0 10\u00b0\" -> https://www.theweathernetwork.com/en/city/ca/british-columbia/vancouver/current\n    e5680 listitem\n      e5674 link \"Halifax, NS \u00a0 11\u00b0\" -> https://www.theweathernetwork.com/en/city/ca/nova-scotia/halifax/current\n  ... 7 more text\n  e2017 button \"Your November outlook is here!\"\n  e2694 heading \"Hourly\"\n  e2696 link \"Full 72 hours\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/hourly\n  e2705 link \"Full 72 hours\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/hourly\n    e2344 image \"Mainly sunny\" -> https://icons.twnmm.com/wx_icons/v2/2.svg\n    e2312 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e2345 image \"Mainly sunny\" -> https://icons.twnmm.com/wx_icons/v2/2.svg\n    e2314 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e2346 image \"Mainly sunny\" -> https://icons.twnmm.com/wx_icons/v2/2.svg\n    e2315 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e2347 image \"A mix of sun and clouds\" -> https://icons.twnmm.com/wx_icons/v2/3.svg\n    e2316 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e2348 image \"A mix of sun and clouds\" -> https://icons.twnmm.com/wx_icons/v2/3.svg\n    e2317 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n  e2756 heading \"Today\u2019s Conditions\"\n  e2759 list\n    e2760 listitem\n    e2773 listitem\n    e2787 listitem\n      e5099 SvgRoot\n    e2797 listitem\n      e5100 SvgRoot\n    e2806 listitem\n    e2814 listitem\n    e2824 listitem\n  e2837 heading \"7 Days\"\n  e2839 link \"All 7 days\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/7-days\n  e4431 link \"All 7 days\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/7-days\n    e4359 image \"Mainly sunny\" -> https://icons.twnmm.com/wx_icons/v2/2.svg\n    e4363 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e4370 image \"Partly cloudy\" -> https://icons.twnmm.com/wx_icons/v2/20.svg\n    e4374 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e4381 image \"Partly cloudy\" -> https://icons.twnmm.com/wx_icons/v2/20.svg\n    e4385 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e4392 image \"A mix of sun and clouds\" -> https://icons.twnmm.com/wx_icons/v2/3.svg\n    e4396 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e4403 image \"Mainly sunny\" -> https://icons.twnmm.com/wx_icons/v2/2.svg\n    e4407 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n    e4414 image \"Clear\" -> https://icons.twnmm.com/wx_icons/v2/18.svg\n    e4418 image \"POP\" -> https://j.theweathernetwork.com/icons/cloud.svg\n  e2849 heading \"14 Days\"\n  e2851 link \"All 14 days\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/14-days\n  e4947 link \"All 14 days\" -> https://www.theweathernetwork.com/en/city/ca/alberta/calgary/14-days\n    e4874 image \"A mix of sun and clouds\" -> https://icons.twnmm.com/wx_icons/v2/3.svg\n    e4878 image \"POP\" -> https://j.theweathernetwork.",
+        "tool_result_truncated": true
+      }
+    ],
+    "unattributed_ms": 11.99297000000115,
+    "wall_s": 12.655143298
+  },
+  "stderr": "",
+  "actions": [
+    {
+      "index": 1,
+      "kind": "navigate",
+      "target": "https://www.theweathernetwork.com/",
+      "mark_ms": 76.62,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 2,
+      "kind": "navigate",
+      "target": "https://www.theweathernetwork.com/en",
+      "mark_ms": 143.67,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 3,
+      "kind": "navigate",
+      "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&url=https%3A%2F%2Fwww.theweathernetwork.com%2Fen",
+      "mark_ms": 1915.66,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 4,
+      "kind": "navigate",
+      "target": "https://619071cd359dbddcb08ab6483819a4e3.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 2460.87,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 5,
+      "kind": "navigate",
+      "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+      "mark_ms": 2501.86,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 6,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/api2/aframe",
+      "mark_ms": 2521.83,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 7,
+      "kind": "navigate",
+      "target": "https://619071cd359dbddcb08ab6483819a4e3.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 2922.85,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 8,
+      "kind": "navigate",
+      "target": "https://619071cd359dbddcb08ab6483819a4e3.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 2937.81,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 9,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 3580.85,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 10,
+      "kind": "navigate",
+      "target": "https://js-sec.indexww.com/um/ixmatch.html",
+      "mark_ms": 5423.83,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 11,
+      "kind": "navigate",
+      "target": "https://pelmorex-d.openx.net/w/1.0/pd?gdpr=0&gdpr_consent=",
+      "mark_ms": 5432.82,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 12,
+      "kind": "navigate",
+      "target": "https://eus.rubiconproject.com/usync.html?gdpr=0",
+      "mark_ms": 5439.58,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 13,
+      "kind": "navigate",
+      "target": "https://eb2.3lift.com/sync?",
+      "mark_ms": 5445.28,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 14,
+      "kind": "navigate",
+      "target": "https://gum.criteo.com/syncframe?origin=criteoPrebidAdapter&topUrl=www.theweathernetwork.com&gpp=",
+      "mark_ms": 5456.79,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 15,
+      "kind": "navigate",
+      "target": "https://ads.pubmatic.com/AdServer/js/user_sync.html?kdntuid=1&p=157460&gdpr=0&gdpr_consent=",
+      "mark_ms": 5462.1,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "kind": "click",
+      "target": "DIV Calgary\nAB, Canada\n9\u00b0C",
+      "page_url": "https://www.theweathernetwork.com/en",
+      "index": 16,
+      "mark_ms": 7852.78,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 17,
+      "kind": "navigate",
+      "target": "https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current",
+      "mark_ms": 7900.74,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 18,
+      "kind": "navigate",
+      "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&url=https%3A%2F%2Fwww.theweathernetwork.com%2Fen%2Fcity%2Fca%2Falberta%2Fcalgary%2Fcurrent",
+      "mark_ms": 9950.68,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 19,
+      "kind": "navigate",
+      "target": "https://b8e85f4ef1759a7e37149b7fe8f4d224.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 10459.94,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 20,
+      "kind": "navigate",
+      "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+      "mark_ms": 10514.74,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 21,
+      "kind": "navigate",
+      "target": "https://www.google.com/recaptcha/api2/aframe",
+      "mark_ms": 10526.01,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 22,
+      "kind": "navigate",
+      "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+      "mark_ms": 10930.05,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 23,
+      "kind": "navigate",
+      "target": "https://b8e85f4ef1759a7e37149b7fe8f4d224.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 11382.74,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 24,
+      "kind": "navigate",
+      "target": "https://b8e85f4ef1759a7e37149b7fe8f4d224.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+      "mark_ms": 11396.5,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 25,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 11725.34,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 26,
+      "kind": "navigate",
+      "target": "https://ads.pubmatic.com/AdServer/js/user_sync.html?kdntuid=1&p=157460",
+      "mark_ms": 12586.19,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 27,
+      "kind": "navigate",
+      "target": "https://js-sec.indexww.com/um/ixmatch.html",
+      "mark_ms": 12586.22,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 28,
+      "kind": "navigate",
+      "target": "https://eus.rubiconproject.com/usync.html",
+      "mark_ms": 12593.25,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 29,
+      "kind": "navigate",
+      "target": "https://js-sec.indexww.com/um/ixmatch.html",
+      "mark_ms": 13477.5,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 30,
+      "kind": "navigate",
+      "target": "https://ads.pubmatic.com/AdServer/js/user_sync.html?kdntuid=1&p=157460&gdpr=0&gdpr_consent=",
+      "mark_ms": 13492.23,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 31,
+      "kind": "navigate",
+      "target": "https://eus.rubiconproject.com/usync.html?gdpr=0",
+      "mark_ms": 13499.32,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 32,
+      "kind": "navigate",
+      "target": "https://gum.criteo.com/syncframe?origin=criteoPrebidAdapter&topUrl=www.theweathernetwork.com&gpp=",
+      "mark_ms": 13515.44,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 33,
+      "kind": "navigate",
+      "target": "https://eb2.3lift.com/sync?",
+      "mark_ms": 13523.32,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    },
+    {
+      "index": 34,
+      "kind": "navigate",
+      "target": "https://pelmorex-d.openx.net/w/1.0/pd?gdpr=0&gdpr_consent=",
+      "mark_ms": 13530.97,
+      "target_id": "5DE647B3798CB2EC39075AE8C541298B"
+    }
+  ],
+  "target_count": 33,
+  "recorder_errors": [
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    ""
+  ]
+}

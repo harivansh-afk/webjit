@@ -1,0 +1,57 @@
+{
+  "task": {
+    "id": "2207bb4f21786690cfed20b37253fb8b",
+    "task_id": "2207bb4f21786690cfed20b37253fb8b",
+    "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  "term": "Calgary",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.theweathernetwork.com/",
+        "mark_ms": 40.66
+      },
+      "success": true,
+      "page_url": "https://www.theweathernetwork.com/en"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "Calgary",
+        "mark_ms": 11464.56
+      },
+      "success": true,
+      "typed_value": "Calgary",
+      "box": {
+        "placeholder": "Enter location",
+        "name": "search",
+        "x": 254.4296875,
+        "y": 327.6171875
+      },
+      "page_url": "https://www.theweathernetwork.com/en",
+      "page_text": "Skip to main content\nEnable accessibility for low vision\nOpen the accessibility menu\nWeather\nMaps\nNews\nVideo\n|\nWelcome\nAccurate weather forecasts at your fingertips\nIt's Tuesday, November 3rd\n\u2715\n42 results for Calgary\nLOCATIONS\nCalgary, Alberta\nCalgary, Highlands and Islands, UK\nCalgary, Texas\nCalgari, Kandahar, AF\nGOLF COURSES\nCalgary Elks Lodge & Golf Club, Alberta\nCalgary Golf & Country Club, Alberta\nEaglequest Calgary Dome, Alberta\nGolf Canada Calgary Centre, Alberta\nSCHOOLS\nCalgary Academy Collegiate, Alberta\nCalgary Arts Academy, Alberta\nCalgary Chinese Alliance School, Alberta\nCalgary Chinese Private School, Alberta\nCalgary Chinese School, Alberta\nAIRPORTS\nCalgary Airport, Alberta\nCAMPING REPORT\nCalgary West Campground, Alberta\nATTRACTIONS\nCalgary Chinese Cultural Centre, Alberta\nCalgary City Hall, Alberta\nCalgary Tower, Alberta\nCalgary Zoo, Alberta\nArt Gallery of Calgary, Alberta\nYour current location\nStarr Hill\nVA, United States\n21\u00b0C\nPopular locations\nMontr\u00e9al\nQC, Canada\n15\u00b0C\nToronto\nON, Canada\n19\u00b0C\nContent continues below\nWeather and science news with expert analysis\nNews\nRead more news\nTwo historic events paint a question mark over Canada\u2019s November\n1:17\nAuthorities scream to stop driver approaching washed out bridge\nPlane crashes in Florida during severe weather, killing nine occupants\n1:35\nHow falling leaves can cost thousands in car repairs\nThe remarkable M7.9 quake that ruptured 330+ km of land\n0:40\nFlorida plane crash kills nine people during severe weather\nCanada\u2019s second-most iconic bird is in danger: What you can do\n2:18\nCanadian's search for famous explorer's ship\nWeather could cast a vote in Tuesday\u2019s U.S. midterm elections\n3:29\nCanada's Daily Forecast - November 3, 2026\nThese fuzzy 'Boogie Woogie' aphids have some unusual moves\n1:15\nThis beloved 104-year-old tortoise is recovering after surgery in Halifax\nYour Weather Lookbook: The Right Gear for Every Forecast\n3:40\nNovember Outlook: Polar vortex, El Ni\u00f1o and a typhoon play with the pattern\nNature Park otter faces uncertain future after attack, escape from 'Alcatraz'\n1:05\nThe 'Cappuccino Coast': Tofino's uniquely foamy phenomenon\nFlash floods target desert cities as monthslong deluge continues\n1:40\nWhen is it too cold to wear shorts? Canadians weigh in\nThe Halloween blizzard that raged through the Great Lakes\n1:48\nWho 'fell back' this weekend? The time change explained\nWatch Mars and Jupiter 'slow dance' in the sky throughout November\n2:05\nDon't let your pumpkin go to waste after Halloween, do this\nPermanent Daylight Saving Time means major changes in Canada\n1:30\n'King tides' cause Waymo cars to shut down on busy, flooded street\nEerie chill in store for trick-or-treating on Halloween\n2:05\nAs B.C. nixes time change, was 'summer time' the right choice?\nHow severe weather has impacted Halloween over the years\n1:59\nWant your own pumpkin patch at home? The experts share tips\n104-year-old Gus the tortoise is recovering after a successful surgery\n1:15\nA parent's guide to permanent daylight time\nRadar Map\nSee all maps\nActive Alerts\nView full list\nUnited States:\n156 Alerts in effect\nDiscover & Learn\nView all topics\nEl Ni\u00f1o and La Ni\u00f1a\nGet Ready for Winter\nIndigenous News\nEmergency Preparedness\nContent continues below\nExplore local weather in Canada\nBritish Columbia\nAlberta\nSaskatchewan\nManitoba\nOntario\nQuebec\nNew Brunswick\nNova Scotia\nPrince Edward Island\nNewfoundland and Labrador\nYukon\nNorthwest Territories\nNunavut\nVancouver\nSurrey\nVictoria\nBurnaby\nRichmond\nAbbotsford\nMore News from The Weather Network\n1:15\nThis beloved 104-year-old tortoise is recovering after surgery in Halifax\nTwo historic events paint a question mark over Canada\u2019s November\nADVERTISEMENT\n1:40\nWhen is it too cold to wear shorts? Canadians weigh in\nPlane crashes in Florida during severe weather, killing nine occupants\n1:30\n'King tides' cause Waymo cars to shut down on busy, flooded street\nADVERTISEMENT\n1:35\nHow to keep critters from feasting on your pumpkin masterpiece\nThe remarkable M7.9 quake that ruptured 330+ km of land\nCanada\u2019s second-most iconic bird is in danger: What you can do\nWeather could cast a vote in Tuesday\u2019s U.S. midterm elections\n1:15\nResults are in! Did saving snow all summer on this ski hill work?\nSupport\nHelp Centre\nPrivacy Policy\nTerms Of Use\nAI Code of Ethics\nAccessibility and Accommodation\nManage My Consent\nCareers\nAdvertise with Us\nAbout Us\nPolitical Advertising Registry\nWeather Tools\nThe Weather Network for Business\nAbout Our Mobile Apps\nAndroid App\nIOS App\nTV Apps\nFAST Channels\nM\u00e9t\u00e9oM\u00e9dia\nPelmorex Corp\nElTiempo\nOtempo\nClima\nAlert Ready\nFollow Us\n\nCanada's #1 most trusted weather brand and news source*\n\n*2026 BrandSpark\u00ae Canadian Trust Study & 2026 Pollara Trust in Media Study\n\n770\nAdvanced\n\u00a92026 Pelmorex Corp"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 21562.63
+      },
+      "success": true,
+      "result": {
+        "url": "https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current",
+        "text": "Calgary, Alberta",
+        "x": 237.5,
+        "y": 428.3125
+      },
+      "page_url": "https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current"
+    }
+  ]
+}
