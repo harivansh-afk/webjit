@@ -31,8 +31,8 @@ def main():
         from .task_collect import collect_tasks
         asyncio.run(collect_tasks(args.tasks,args.out,args.binary,args.host,args.timeout))
     elif args.command == 'report':
-        from .reporting import report
-        report(args.root, args.root/'jit/assessments.json')
+        from .reporting_v2 import run_report
+        if run_report(args.root):raise SystemExit(1)
     else:
         from .pipeline import compile_all
         compile_all(args.recordings, args.out, args.atlas, args.host)
