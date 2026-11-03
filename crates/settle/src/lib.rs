@@ -428,7 +428,16 @@ impl Settler {
                         let responded = net
                             .response_since
                             .is_none_or(|at| at.elapsed() >= Duration::from_millis(300));
-                        if responded && v["tree_idle_ms"].as_f64().unwrap_or(0.0) >= 300.0 {
+                        // A stable shell is not finished content while route data is in
+                        // flight. Ignore slow images/ads, but give Fetch/XHR the remaining
+                        // bounded handoff budget before exposing a Loading container.
+                        let data_pending = net.pending.values().any(|(_, kind)| {
+                            kind.eq_ignore_ascii_case("Fetch") || kind.eq_ignore_ascii_case("XHR")
+                        });
+                        if responded
+                            && !data_pending
+                            && v["tree_idle_ms"].as_f64().unwrap_or(0.0) >= 300.0
+                        {
                             net.navigating = false;
                             return Ok(true);
                         }
