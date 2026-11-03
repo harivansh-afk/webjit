@@ -198,6 +198,7 @@ dependencies = [
  "bdu-program",
  "bdu-registry",
  "bdu-settle",
+ "bdu-verify",
  "clap",
  "directories",
  "libc",
@@ -306,6 +307,17 @@ dependencies = [
  "serde_json",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "bdu-verify"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
