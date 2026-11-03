@@ -117,3 +117,14 @@ stability, one Python program per task, registry replay with no model, hundreds
 of hidden tabs in parallel. Floor per task is the site's own load time plus one
 model call, about 5-8 s on real sites. Browser Use Cloud's 22 s is far above
 that floor; the gates above are a waypoint, not the end.
+
+## Fresh sites: no gate on tuned tasks
+
+Any task a worker looked at while fixing something is a tuning task. A gate
+runs on a held-out slice the worker has not seen: a seeded sample from the Easy
+split disjoint from the tuning tasks (`bench/omw.py --split easy --seed <n>
+--exclude <ids>`), and the final report breaks out tuned versus untouched tasks
+separately. The 30-task smoke set and the 10-easy slice are tuning sets from
+now on; they are regression checks, not evidence. Each new round of fixes gets
+a new seed. A second held-out family (WebVoyager subset, then AssistantBench)
+is added once the Easy split holds, so the same sites are never the whole story.

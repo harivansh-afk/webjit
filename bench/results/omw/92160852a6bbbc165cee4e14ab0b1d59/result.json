@@ -4,15 +4,22 @@
   "agent_final_answer": "",
   "reference_length": 5,
   "action_history": [
-    "agent-browser open https://www.ups.com/",
-    "agent-browser wait --load networkidle",
-    "agent-browser snapshot -i",
-    "agent-browser open https://www.ups.com/us/en/shipping/services/simple-rate.page",
-    "agent-browser wait --load networkidle",
-    "agent-browser get url",
-    "agent-browser get text body"
+    "navigate https://www.ups.com/us/en/home\nclick button \"Shipping\"\nread menu = navigation",
+    "click link \"Calculate Shipping Cost\"\nread page = main",
+    "navigate https://www.ups.com/us/en/shipping/ups-simple-rate\nread page = main",
+    "navigate https://www.ups.com/us/en/home\nclick button \"Search\"\nfill textbox \"Search\" = \"flat rate medium box\" submit\nread page = main",
+    "click link \"flat rate\"\nread page = main",
+    "navigate https://www.ups.com/us/en/support/shipping-support/shipping-costs-rates/flat-rate-shipping\nread page = main",
+    "click tab \"Medium Boxes: Starting at $16.90\"\nread panel = tabpanel\nread faq = DisclosureTriangle \"What is flat rate shipping?\"",
+    "scroll 400\nclick e41546\nread panel = tabpanel",
+    "navigate https://www.ups.com/us/en/support/shipping-support/shipping-costs-rates/flat-rate-shipping\nclick tab \"Medium Boxes\"\nread panel = tabpanel",
+    "click e45551\nread panel = tabpanel",
+    "click \"Medium Boxes: Starting at $16.90\"\nread panel = tabpanel",
+    "read all t = tab\nread med = /Medium Boxes[^\\n]*\\n[^\\n]*\\n[^\\n]*/\nclick link \"Ship Now\"\nreturn {t} {med}"
   ],
-  "arm": "ab-batch",
+  "arm": "bdu",
   "repeat": 1,
-  "skipped": false
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
 }
