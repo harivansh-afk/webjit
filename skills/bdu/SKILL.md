@@ -88,3 +88,7 @@ kept for JSON/HTML below 1 MiB. See `docs/PYTHON.md` for the full contract.
 
 DSL equivalents store JSON text: `requests rows = "/api/"`,
 `fetch result = "/api/search"` (GET), `js value = "document.title"`.
+
+The brief’s `data:` hint is opt-in with `BDU_BRIEF_DATA=1` (default off).
+Recording and `requests()`/`fetch()`/`js()` remain available without the flag.
+The default planner prompt is unchanged.

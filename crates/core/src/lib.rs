@@ -1100,8 +1100,8 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
 }
 
 /// Insert the bounded data hint immediately after the structural summary.
-pub fn data_brief(brief: &str, endpoints: &[String]) -> String {
-    if endpoints.is_empty() {
+pub fn data_brief(brief: &str, endpoints: &[String], flag: Option<&str>) -> String {
+    if flag != Some("1") || endpoints.is_empty() {
         return brief.into();
     }
     let hint = format!(
@@ -1128,20 +1128,43 @@ pub fn data_brief(brief: &str, endpoints: &[String]) -> String {
 mod data_brief_tests {
     use super::*;
     #[test]
+    fn brief_data_flag_changes_only_the_hint_line() {
+        let brief = "title\nstructure: main\ne1 button Search";
+        let endpoints = vec!["/api/search".into()];
+        for flag in [None, Some(""), Some("0"), Some("true")] {
+            assert_eq!(
+                data_brief(brief, &endpoints, flag).as_bytes(),
+                brief.as_bytes()
+            );
+        }
+        let enabled = data_brief(brief, &endpoints, Some("1"));
+        assert_eq!(
+            enabled,
+            "title\nstructure: main\ndata: 1 json endpoints (e.g. /api/search)\ne1 button Search"
+        );
+        assert_eq!(
+            enabled
+                .replace("data: 1 json endpoints (e.g. /api/search)\n", "")
+                .as_bytes(),
+            brief.as_bytes()
+        );
+    }
+    #[test]
     fn data_hint_is_optional_bounded_and_follows_structure() {
         let brief = "title
 structure: main
 e1 button Search";
-        assert_eq!(data_brief(brief, &[]), brief);
+        assert_eq!(data_brief(brief, &[], Some("1")), brief);
         let result = data_brief(
             brief,
             &["/api/search".into(), "/graphql operation Search".into()],
+            Some("1"),
         );
         assert_eq!(
             result.lines().nth(2),
             Some("data: 2 json endpoints (e.g. /api/search, /graphql operation Search)")
         );
-        let result = data_brief(brief, &["é".repeat(200)]);
+        let result = data_brief(brief, &["é".repeat(200)], Some("1"));
         assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
     }
 }

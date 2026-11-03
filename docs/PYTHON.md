@@ -248,3 +248,7 @@ DSL equivalents store JSON text for `{var}` substitution:
 `requests rows = "/api/"` (empty filter allowed), `fetch result = "/api/search"`
 (GET only), and `js value = "document.title"`. Use Python for structured data,
 custom fetch methods, headers or bodies.
+
+The brief’s `data:` hint is opt-in with `BDU_BRIEF_DATA=1` (default off).
+Recording and `requests()`/`fetch()`/`js()` remain available without the flag.
+The default planner prompt is unchanged.

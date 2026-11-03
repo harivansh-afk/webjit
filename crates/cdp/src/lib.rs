@@ -410,6 +410,22 @@ impl Page {
         if let Some(e) = r.get("exceptionDetails") {
             bail!(
                 "evaluate: {}",
+                e.get("text").and_then(Value::as_str).unwrap_or("exception")
+            );
+        }
+        Ok(r["result"]["value"].clone())
+    }
+
+    async fn eval_data(&self, expression: &str) -> Result<Value> {
+        let r = self
+            .cmd(
+                "Runtime.evaluate",
+                json!({"expression": expression, "returnByValue": true, "awaitPromise": true}),
+            )
+            .await?;
+        if let Some(e) = r.get("exceptionDetails") {
+            bail!(
+                "evaluate: {}",
                 e["exception"]["description"]
                     .as_str()
                     .or_else(|| e.get("text").and_then(Value::as_str))
@@ -451,7 +467,7 @@ impl Page {
     }
 
     pub async fn js(&self, expression: &str) -> Result<Value> {
-        self.eval(&format!(r#"(async () => {{
+        self.eval_data(&format!(r#"(async () => {{
             const value = await ({expression});
             const seen = new WeakSet();
             const safe = value => {{
@@ -480,7 +496,7 @@ impl Page {
         allow_write: bool,
     ) -> Result<Value> {
         let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write});
-        self.eval(&format!(r#"(async () => {{
+        self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
             if (u.origin !== location.origin || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch requires same-origin URL');
             if (!['GET', 'HEAD'].includes(method) && !a.allow_write) throw new Error('fetch requires allow_write=True for non-GET/HEAD');

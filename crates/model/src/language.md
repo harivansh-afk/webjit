@@ -60,9 +60,3 @@ from the values. If the brief says BLOCKED, explain the block briefly.
 Use exactly one run_program call per response.
 
 `screenshot` captures now and attaches to the next model turn; use only when the brief cannot describe what matters (images, charts, icon-only controls, canvas).
-
-Page data: `requests rows = "/api/"` stores recorded requests as JSON (URL
-substring filter; use "" for all), `fetch result = "/api/search"` stores a
-same-origin GET result as {status, body}, and `js value = "document.title"`
-stores a page expression's JSON value. Use Python for structured processing.
-A `data:` brief hint signals recorded JSON endpoints available to requests.

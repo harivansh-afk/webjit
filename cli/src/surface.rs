@@ -54,10 +54,11 @@ impl ChromeSurface {
 
     async fn record_action(&self, kind: &str, r: Option<Ref>, fallback: &str) {
         let target = if let Some(r) = r {
-            self.tree()
+            self.cache
+                .lock()
                 .await
-                .ok()
-                .and_then(|t| {
+                .as_ref()
+                .and_then(|(t, _)| {
                     t.index()
                         .get(&r)
                         .map(|n| format!("{} {}", n.role, bdu_core::quote(&n.name)))
@@ -285,8 +286,11 @@ impl Surface for ChromeSurface {
         let t = self.tree().await?;
         let _s = span("compact");
         let brief = bdu_lift::compact(&t, budget_tokens, false);
-        let endpoints = self.page.json_endpoints();
-        let brief = bdu_core::data_brief(&brief, &endpoints);
+        let brief = if std::env::var("BDU_BRIEF_DATA").ok().as_deref() == Some("1") {
+            bdu_core::data_brief(&brief, &self.page.json_endpoints(), Some("1"))
+        } else {
+            brief
+        };
         Ok(
             match bdu_core::blocked_text(&format!("{}\n{}", t.title, t.root.text())) {
                 Some(text) => format!("BLOCKED: {text}\n{brief}"),
