@@ -1,6 +1,6 @@
 """Compatibility adapter for the compiler HTML-lift ABI.
 
-Kept identical to jit/ssr.py from the compiler second pass (not yet merged).
+Copied from jit/ssr.py while the compiler second pass was unmerged.
 Lift server-rendered main-landmark content without browser execution.
 """
 from urllib.parse import urljoin, urlsplit

@@ -129,8 +129,9 @@ def allow_fetch(url, method, body, current, endpoints):
         query = payload.get('query', '') if isinstance(payload, dict) else ''
         if isinstance(query, str):
             query = re.sub(r'#[^\n]*', '', query).strip()
-            if (re.match(r'^(?:query\b|\{)', query)
-                    and not re.search(r'\b(?:mutation|subscription)\b', query)):
+            if re.search(r'\b(?:mutation|subscription)\b', query):
+                raise ValueError('GraphQL mutations and subscriptions are forbidden')
+            if re.match(r'^(?:query\b|\{)', query):
                 return absolute
     # Require explicit compiler safety probability, not a planner assertion.
     for endpoint in endpoints:

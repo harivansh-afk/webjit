@@ -26,8 +26,9 @@ class HostTests(unittest.TestCase):
     def test_graphql_queries_only(self):
         origin = 'https://example.org'
         self.assertEqual(allow_fetch('/graphql', 'POST', {'query': 'query { rows { id } }'}, origin, []), origin + '/graphql')
-        with self.assertRaises(ValueError):
-            allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, [])
+        for endpoints in ([], [{'template': '/graphql', 'method': 'POST', 'safe': True, 'safe_probability': 1.0, 'semantics': 'search'}]):
+            with self.assertRaises(ValueError):
+                allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, endpoints)
 
     def test_safe_iteration_builtins_are_available(self):
         ns = {'__builtins__': program_builtins()}
