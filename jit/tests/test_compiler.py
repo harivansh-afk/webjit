@@ -81,7 +81,7 @@ class GeneratorTests(unittest.TestCase):
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
         self.assertEqual(ns[es[0]['function']](*example_args(es[0]))[0].title,'Alpine Ridge')
     def test_null_and_builtin_field_names(self):
-        r=record(value={'results':[{'str':None,'name':'Book'}]})
+        r=record(value={'results':[{'str':None,'name':'Book','__typename':'Product'}]})
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
         self.assertIsNone(ns[es[0]['function']](*example_args(es[0]))[0].str)
     def test_schema_deopt(self):
@@ -104,7 +104,7 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Replay miss'):
             ns[es[0]['function']]('unseen')
     def test_graphql_body_variables(self):
-        body=json.dumps({'operationName':'Search','query':'query Search($q:String){items(q:$q){id}}','variables':{'q':'book'}})
+        body=json.dumps({'operationName':'Search','query':'query Search($q:String){items(q:$q){id}}','variables':{'q':'123'}})
         r=record('/graphql',method='POST',body=body)
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
         self.assertTrue(ns[es[0]['function']](*example_args(es[0])))

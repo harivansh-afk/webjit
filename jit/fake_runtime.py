@@ -68,7 +68,7 @@ def recorded_args(endpoint, records):
         if endpoint.get('graphql'):
             try:body=json.loads(req.get('post_data') or '{}')
             except ValueError:continue
-            if body.get('operationName')!=endpoint['graphql'].get('operationName'):continue
+            if {k:v for k,v in body.items() if k!='variables'} != {k:v for k,v in endpoint['graphql'].items() if k!='variables'}:continue
         if not endpoint.get('graphql') and req.get('post_data')!=endpoint.get('body'):continue
         path_values=iter(match.groups());args=[]
         for p in endpoint['params']:

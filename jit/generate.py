@@ -8,7 +8,7 @@ from .template import gql_safe
 def identifier(raw):
     name = re.sub(r'[^a-zA-Z0-9_]', '_', raw)
     if not name or name[0].isdigit() or keyword.iskeyword(name): name = 'p_'+name
-    return name
+    return 'field'+name if name.startswith('__') else name
 
 
 def replay_reason(e):

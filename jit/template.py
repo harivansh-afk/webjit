@@ -106,7 +106,7 @@ def templates(records):
         graph = gql(req)
         if graph:
             for k, v in graph.get('variables', {}).items():
-                params.append(dict(name=k, location='body', type=value_type(v), example=v, required=True, semantics='other'))
+                params.append(dict(name=k, location='body', type='str' if isinstance(v,str) else value_type(v), example=v, required=True, semantics='other'))
         template = '/'.join(segments) + ('?'+'&'.join(k+'={'+k+'}' for k in sorted(query)) if query else '')
         origin = f'{u.scheme}://{u.netloc}'
         identity = f"{req['method']} {origin}{template} {graph.get('operationName') if graph else ''}"
