@@ -17,7 +17,8 @@ Accuracy moved a lot (judge B tripled), speed went backwards because accuracy co
 
 **Still running at 10:40 UTC**
 - A two-repeat Easy-split run of current main (142a0f6, native engine on build 3, owned browser restarted on build 3) with judging chained; results land in `/tmp/easy83-main-bench/results/` and give repeat agreement for the first time.
-- The persistent Chromium build tree finished priming at 11:24 UTC (first full build; later handler changes should rebuild in minutes). The original Chromium thread hit the 4 h limit while waiting for it; a fresh job now applies the fused `Agent.act` patch in that tree, rebuilds incrementally, verifies it at runtime on port 19231, and rebases PR #4.
+- The persistent Chromium build tree (/home/rathi/chromium-build) finished priming at 11:24 UTC. A handler change plus patch 0002 then rebuilt in 104 s (37 ninja steps). Iteration commands are in chromium/incremental.md.
+- Fused `Agent.act` (patch 0002) verified at runtime: trusted click on a hidden tab, effect, final URL and annotated content in one reply, repeated calls on one session. Median round trip 13.5 ms versus 14.7 ms for the three-message sequence on a quiet local page, so the fused call is about protocol tidiness, not speed; the speed lives in the native stability wait. A full Nix release build with 0002 is not built. PR #4 (patch set, scripts, evidence) merged.
 
 **What to look at first**
 1. `docs/BENCH.md` Headline section and `docs/evidence/competitors-omw.md` for the numbers.
