@@ -85,7 +85,7 @@ async fn recorder_headless_chrome() -> Result<()> {
                 let path = request.split_whitespace().nth(1).unwrap_or("/");
                 let (mime, body) = match path {
                     "/" => ("text/html", r#"<title>Recorder</title><main><button onclick="const x=new XMLHttpRequest();x.open('GET','/api/search');x.setRequestHeader('Authorization','Bearer private-test');x.onload=()=>document.querySelector('output').textContent='Loaded';x.send()">Search</button><output></output></main>"#.to_string()),
-                    "/large" => ("application/json", format!("\"{}\"", "x".repeat(1024 * 1024))),
+                    "/large" => ("application/json", format!("[{}0]", "0,".repeat(600_000))),
                     "/text" => ("text/plain", "hello".into()),
                     _ => ("application/json", r#"{"items":[1,"two",true,null],"count":4}"#.into()),
                 };
@@ -186,6 +186,14 @@ done('verified')
     );
     assert_eq!(result.answer, "\"Recorder\"");
     eprintln!("fixture DSL passed");
+    assert_eq!(
+        reqwest::get(format!("{root}/large"))
+            .await?
+            .bytes()
+            .await?
+            .len(),
+        1_200_003
+    );
     surface.page.cmd("Network.disable", json!({})).await?;
     surface
         .page
@@ -201,7 +209,7 @@ done('verified')
             .eval("fetch('/large').then(r=>r.text()).then(t=>t.length)")
             .await
             .context("fixture large fetch")?,
-        1024 * 1024 + 2
+        1_200_003
     );
     surface.settle().await.context("fixture settle")?;
     let session = format!("recorder-test-{stamp}");
