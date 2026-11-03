@@ -42,6 +42,14 @@ pub fn redact(headers: &Value) -> Value {
     }
     Value::Object(headers)
 }
+/// Escape Unicode line separators as well as LF, including for Python splitlines readers.
+pub fn jsonl(row: &Value) -> serde_json::Result<String> {
+    Ok(serde_json::to_string(row)?
+        .replace('\u{0085}', "\\u0085")
+        .replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029"))
+}
+
 pub fn json_mime(mime: &str) -> bool {
     let mime = mime
         .split(';')
@@ -85,10 +93,15 @@ impl Recording {
                     .map(|u| u.origin().ascii_serialization())
                     .unwrap_or_default();
                 let r = &p["request"];
+                let initiator = match p["initiator"]["type"].as_str() {
+                    Some("script") => "script",
+                    Some("parser") => "parser",
+                    _ => "other",
+                };
                 let i = self.rows.len();
                 self.rows.push(json!({"session": session, "origin": origin, "page_url": page_url, "seq": i + 1,
                     "action": self.action(session),
-                    "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "initiator": p["initiator"]["type"]},
+                    "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "initiator": initiator},
                     "response": {"status": null, "mime": null, "headers": {}, "body": null, "body_truncated": true, "size": 0},
                     "timing": {"started_ms": now, "finished_ms": null}}));
                 self.pending.insert(key, i);
@@ -141,6 +154,14 @@ impl Recording {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn unicode_separators_stay_on_one_jsonl_line() {
+        let row = json!({"body":"a\u{0085}b\u{2028}c\u{2029}d\n"});
+        let line = jsonl(&row).unwrap();
+        assert!(!line.contains(['\u{0085}', '\u{2028}', '\u{2029}', '\n']));
+        assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), row);
+    }
+
     #[test]
     fn format_redaction_redirects_and_limits() {
         let mut log = Recording::default();

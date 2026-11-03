@@ -72,8 +72,7 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
     }
     let mut file = std::io::BufWriter::new(options.open(&path)?);
     for row in &conn.recording.lock().unwrap().rows {
-        serde_json::to_writer(&mut file, row)?;
-        writeln!(file)?;
+        writeln!(file, "{}", bdu_cdp::recording::jsonl(row)?)?;
     }
     file.flush()?;
     std::fs::create_dir_all(dir())?;
