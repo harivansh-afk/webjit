@@ -86,6 +86,7 @@ def templates(records):
         groups.extend(route[1] for route in routes)
     output = []
     for bucket in groups:
+        bucket.sort(key=lambda r: not (200 <= r['response'].get('status',0) < 300 and response_value(r) is not None))
         first = bucket[0]
         req = first['request']
         u = urlsplit(req['url'])

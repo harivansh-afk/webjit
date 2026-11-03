@@ -71,6 +71,11 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(answer[0].price,12.5)
         self.assertEqual(answer[0].meta_sku,'a')
         self.assertIn(e['function']+'_pages',ns)
+    def test_examples_prefer_replayable_observation(self):
+        a=record('/api/items/1');a['response'].update(status=204,body=None,body_truncated=True)
+        b=record('/api/items/2')
+        es=labelled([a,b]);ns=FakeRuntime([a,b]).load(generate(es))
+        self.assertTrue(ns[es[0]['function']](*example_args(es[0])))
     def test_schema_deopt(self):
         es=labelled([record()]);source=generate(es)
         ns=FakeRuntime([record(value={'results':[{'cost':'oops'}]})]).load(source)
