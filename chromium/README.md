@@ -315,3 +315,21 @@ nix build .#chromium-agent -L --keep-going
 ## Current-main integration (2026-11-03)
 
 [PR #23](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/23) merged the build-3 default and native engine selection independently. Attach probes Agent once; `BDU_ENGINE=cdp` forces the original path. Existing effect observation instrumentation is retained. Build-2 busy-session compatibility is removed from current code; historical results above retain its costs and limitations. PR #4 is rebased on current main and retains the Chromium patches, build expressions and mechanism evidence. The latency example now measures persistent native sessions; use the historical revision for reproducing build-2 compatibility timings.
+
+## Incremental fused-command runtime validation
+
+The sibling `chromium-incremental` worker is priming `/home/rathi/chromium-build`.
+`uv run chromium/incremental-act.py` polls its latest three commits and handoff
+report every 10 minutes. It waits for a successful measured one-file rebuild,
+restored source, native acceptance and stopped owned browser before applying
+0002. It then runs `chromium-incremental/chromium/dev-build.sh` (the frozen Nix
+**development environment**, no `nix build`), and tests a fresh headless profile
+on 19231. The fused test checks five trusted hidden clicks, repeated type/select,
+navigation, nonempty APC in each single reply, and repeated waits on one session.
+No ports 19222–19225 are used.
+
+Runtime is pending the handoff. Status: `chromium/results/incremental-act.json`;
+handoff log `/tmp/chromium-agent-act-handoff.log`; incremental build log
+`/tmp/chromium-agent-act-incremental.log`. The direct native transport and default
+are already merged in PR #23. PR #24 preserves the first native write settle
+outcome so a capped navigation remains `quiet=false` for one-shot commands.
