@@ -835,3 +835,60 @@ The second rebase only incorporated the newer overnight-plan document; it did
 not change the measured runtime. Rust workspace tests pass: 218 passed,
 10 intentionally ignored opt-in tests. The headless mechanism run executes its
 four ignored tests explicitly on a disposable profile and random CDP port.
+
+### Final decision: ship the minimal fallback
+
+| Arm | Judge-a pass | Median wall | Median env | Calls | Gate |
+|---|---:|---:|---:|---:|---|
+| Same-day main | 6/10 | 23.709 s | 10.524 s | 49 | baseline |
+| Speed run 1 | 5/10 | 11.947 s | 2.183 s | 30 | fail: accuracy |
+| Speed retry (pending route-data check) | 4/10 | 7.858 s | 2.512 s | 19 | fail: accuracy |
+
+The permitted retry failed, so the branch was reduced to the hit-test coordinate
+correction and diagnostics. Its `cli/src/surface.rs` runtime diff against main
+is solely the document-coordinate conversion for `DOM.getNodeForLocation` after
+scrolling; input dispatch remains in viewport coordinates. The settler's only
+diff is exposing the shared profile collector. Default settle, navigation waits,
+frame-based actionability, the original actionability deadline, foregrounding,
+and repeated-settle behavior all match main. The experimental FAST policy is
+not present in the merged runtime. The breadcrumb answer-validation change was
+also removed so no unrelated behavioral changes enter through this fallback.
+
+Kept diagnostics: connection, initial navigation/settle, brief and close phases;
+executor/model overlap reconciliation and residual time; profile JSON; per-call
+cache usage, TTFT and total response latency. System/tools are captured once per
+client for an immutable cache prefix. The harness records profiles and honors
+its selected CDP endpoint for execution, page counts and cleanup.
+
+The full experiments, opt-in scoped settle, route-data revision and four-test
+mechanism suite are preserved at branch `speed-realsites-experiment-20261103`
+(tip `bf215dc` before the fallback). Both failed accuracy runs and their complete
+per-task phase/deopt evidence remain committed; no additional model retry was
+run. The experimental four-test passing log is
+`speed-realsites/overnight-experiment-headless.txt`. The final
+`speed-realsites/headless-fixture.txt` instead tests only the coordinate fix on
+main's unchanged settle/actionability policy and passes.
+
+[Retry gate JSON](speed-realsites/overnight-gate-2.json) records each task's
+verdict, phases, deopts and failure. Thumbtack now returns actual electrician
+matches and passes judge-a. Justice still returns navigation links; BGG dumps
+lists without identifying a game meeting both constraints; Best Buy returns a
+search shell; UPS returns a missing-page message. BBB is rejected because the
+captcha makes the observed page ambiguous. Drugs.com is rejected by the existing
+text judge for lack of independent observations: the action-only history has
+attempted commands and the final answer, rather than their execution outputs.
+The same task passed judge-a in the baseline and first speed run; this is a
+limitation/variability of the unchanged text judging protocol, not a reason to
+override its recorded verdict. Weather, Thumbtack, Apple and Mayo pass.
+
+[Every retry model call](speed-realsites/overnight-gate-2.calls.csv) records TTFT
+and total latency for all 19 calls. Medians: **1,532.535 ms TTFT**, **2,314.683 ms
+total**. All five second calls have nonzero cache reads (2,354–4,779 tokens),
+including Justice call 2 at 4,493 tokens. Across both runs every second call
+(11/11) reads the cache. No prompt-cache repair is required.
+
+These timings belong to the rejected speed candidates. The merged minimal
+fallback was verified by workspace tests and its dedicated coordinate regression;
+it was not given a third model/accuracy run, so neither candidate's timing or
+accuracy is attributed to the final merged runtime. Held-out/full-Easy and
+owned-browser acceptance remain separate overnight work.
