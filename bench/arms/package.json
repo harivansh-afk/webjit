@@ -1,0 +1,8 @@
+{
+  "name": "bdu-bench-arms",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@browserbasehq/stagehand": "3.7.3"
+  }
+}

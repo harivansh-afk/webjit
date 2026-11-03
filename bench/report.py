@@ -3,7 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Print per-task medians and sums of those medians (all trials, including failures)."""
+"""Print per-task medians and sums of those medians (all trials, including failures).
+
+Several results files may be given; their rows are merged, so arms benchmarked in
+separate runs on the same model and task definitions share one table."""
 
 import argparse
 from collections import defaultdict
@@ -26,25 +29,38 @@ def cell(values, passed, count):
     )
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "results", nargs="?", type=Path, default=ROOT / f"bench/results/{today()}.jsonl"
-    )
-    args = parser.parse_args()
-    rows = read_results(args.results)
+def load_rows(paths, fail):
+    rows = [row for path in paths for row in read_results(path)]
     if not rows:
-        parser.error(f"no completed run records in {args.results}")
-    groups = defaultdict(list)
+        fail(f"no completed run records in {', '.join(map(str, paths))}")
     seen = set()
     for row in rows:
         key = (row["task"], row["arm"], row["repeat"])
         if key in seen:
-            parser.error(f"duplicate run: {key}")
+            fail(f"duplicate run: {key}")
         seen.add(key)
-        groups[row["task"], row["arm"]].append(row)
     if len({row["model"] for row in rows}) != 1:
-        parser.error("cannot compare mixed models")
+        fail("cannot compare mixed models")
+    if len({(row["task"], row["task_sha256"]) for row in rows}) != len(
+        {row["task"] for row in rows}
+    ):
+        fail("cannot compare different task definitions")
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "results",
+        nargs="*",
+        type=Path,
+        default=[ROOT / f"bench/results/{today()}.jsonl"],
+    )
+    args = parser.parse_args()
+    rows = load_rows(args.results, parser.error)
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["task"], row["arm"]].append(row)
     print(
         f"Model: {rows[0]['model']}. Each cell: median wall / success / median calls / "
         "median input tokens / median output tokens. Failures included."
