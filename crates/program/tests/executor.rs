@@ -1184,3 +1184,27 @@ click('button Save')"#,
     assert_eq!(o.answer, "2 rows");
     assert_eq!(surface.count("click"), 0);
 }
+
+#[tokio::test]
+async fn recycled_brief_ref_deopts_before_clicking() {
+    let before = fixture();
+    let mut after = before.clone();
+    after.root.children[0].name = "Handbag Style".into();
+    let surface = Arc::new(MockSurface::new(vec![before, after]));
+    let mut exec = Executor::new(surface.clone());
+    exec.remember_brief("e1 button \"Save draft\"")
+        .await
+        .unwrap();
+    let outcome = exec
+        .run(&parse("click e1\nreturn done").unwrap(), HashMap::new())
+        .await;
+    assert_eq!(outcome.status, Status::Deopt);
+    assert!(
+        outcome
+            .reason
+            .contains("ref e1 is now <button \"Handbag Style\">; it was <button \"Save draft\">"),
+        "{}",
+        outcome.reason
+    );
+    assert_eq!(surface.count("click"), 0);
+}

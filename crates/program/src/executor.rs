@@ -137,6 +137,7 @@ pub struct Executor {
     line_targets: HashMap<String, (String, bdu_core::Ref)>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
+    brief_refs: HashMap<bdu_core::Ref, (String, String)>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
@@ -153,10 +154,34 @@ impl Executor {
             parallel_segments: 0,
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
+            brief_refs: Default::default(),
             line_targets: Default::default(),
             progress: None,
         }
     }
+    /// Reject clicks whose settled effect report contains no observable consequence.
+    pub async fn remember_brief(&mut self, brief: &str) -> Result<(), SurfaceError> {
+        let refs: std::collections::HashSet<u64> = brief
+            .lines()
+            .filter_map(|l| {
+                l.trim_start()
+                    .split_whitespace()
+                    .next()?
+                    .strip_prefix('e')?
+                    .parse()
+                    .ok()
+            })
+            .collect();
+        let tree = self.surface.tree().await?;
+        self.brief_refs = tree
+            .root
+            .walk()
+            .filter(|n| refs.contains(&n.r#ref))
+            .map(|n| (n.r#ref, (n.role.clone(), n.name.clone())))
+            .collect();
+        Ok(())
+    }
+
     /// Reject clicks whose settled effect report contains no observable consequence.
     pub fn with_strict_effects(mut self, strict: bool) -> Self {
         self.strict_effects = strict;
@@ -448,6 +473,26 @@ impl Executor {
         self.tree = None;
         let s = self.surface.clone();
         for (offset, (stmt, r)) in batch.iter().zip(refs).enumerate() {
+            if let Stmt::Click { target }
+            | Stmt::Fill { target, .. }
+            | Stmt::Select { target, .. } = stmt
+            {
+                if let Some(reference) = target.r#ref {
+                    if let Some((role, name)) = self.brief_refs.get(&reference) {
+                        let fresh = s.tree().await.map_err(surface_error)?;
+                        let node = resolve(&fresh, target).map_err(surface_error)?;
+                        if node.role != *role || node.name != *name {
+                            return Err(format!(
+                                "ref e{reference} is now <{} {}>; it was <{} {}>",
+                                node.role,
+                                bdu_core::quote(&node.name),
+                                role,
+                                bdu_core::quote(name)
+                            ));
+                        }
+                    }
+                }
+            }
             let effect = self
                 .env(async {
                     match stmt {
@@ -725,7 +770,7 @@ impl Executor {
                             .map(|s| self.bind_targets(s, &vars))
                             .collect::<Result<Vec<_>, _>>()?;
                         if let Err(e) = self.act(&batch, i).await {
-                            if e.starts_with("click had no effect") {
+                            if e.starts_with("click had no effect") || e.starts_with("ref e") {
                                 if let Some(last) = self.effects.last() {
                                     i = last.step;
                                 }
