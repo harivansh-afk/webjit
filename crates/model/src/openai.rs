@@ -62,6 +62,7 @@ fn usage(value: &Value) -> Usage {
         output_tokens: value["completion_tokens"].as_u64().unwrap_or_default(),
         cache_read_input_tokens: cached,
         cache_creation_input_tokens: 0,
+        ..Default::default()
     }
 }
 
