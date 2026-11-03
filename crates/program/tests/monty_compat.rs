@@ -39,7 +39,16 @@ fn installed_monty_preludes() {
             matches!(result, Ok(ReplProgress::Complete { .. })),
             "{}: {:?}",
             path.display(),
-            result.err().map(|e| e.error.to_string())
+            result.err().map(|e| e
+                .error
+                .to_string()
+                .chars()
+                .rev()
+                .take(400)
+                .collect::<String>()
+                .chars()
+                .rev()
+                .collect::<String>())
         );
         count += 1;
     }
