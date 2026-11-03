@@ -16,9 +16,19 @@
     "binary_sha256": "bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb",
     "results": "bench/results/easy83-main-r1.jsonl",
     "repeats": 1,
-    "status": "running",
+    "status": "complete",
     "checkpoint_completed": 10,
-    "checkpoint_judged": 10
+    "checkpoint_judged": 10,
+    "completed": 83,
+    "judged": 83,
+    "ineligible_tasks": 9,
+    "eligible_trials": 74,
+    "judge_b_pass": 15,
+    "usage_reported": 82,
+    "results_completed_at": "2026-11-03T07:20:50.361661+00:00",
+    "judging_completed_at": "2026-11-03T07:23:50.024534+00:00",
+    "results_sha256": "30dc16957d0c21b41676575fb8d34ea3ba556d3fbbebcbf71a4d95ade029e218",
+    "judged_sha256": "6dbe685285a98c28bc01ac47fca8af535cf90bb8eb2f3d0d44f61169d6259276"
   },
   "final": null,
   "attachment_check": {
@@ -33,5 +43,6 @@
       "close_page",
       "Browser.stop"
     ]
-  }
+  },
+  "waiting_for_final_since": "2026-11-03T07:30:08.572039+00:00"
 }
