@@ -40,7 +40,7 @@ if not os.access(binary, os.X_OK):
 # must be able to acquire the CDP lock once Chrome is running.
 with open("/tmp/bdu-chrome-19222.lock", "a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
-    for family, address in ((socket.AF_INET, ("127.0.0.1", 19222)), (socket.AF_INET6, ("::1", 19222))):
+    for family, address in ((socket.AF_INET, ("127.0.0.1", 19222)),):
         with socket.socket(family, socket.SOCK_STREAM) as probe:
             try:
                 probe.bind(address)

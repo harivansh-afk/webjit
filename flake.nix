@@ -21,8 +21,12 @@
         chromium-agent = import ./chromium {
           pkgs = chromium-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
         };
+        chromium-agent-act = import ./chromium {
+          pkgs = chromium-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          withAct = true;
+        };
         chromium-agent-syntax = import ./chromium/syntax-check.nix {
-          browser = chromium-agent.browser;
+          browser = chromium-agent-act.browser;
         };
         bdu = pkgs.rustPlatform.buildRustPackage {
           pname = "browser-dom-use";
