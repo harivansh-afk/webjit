@@ -13,7 +13,7 @@ After the existing Chromium Nix build finishes:
 cd /home/rathi/Documents/Git/browser-dom-use/.worktrees/chromium-incremental
 CHROMIUM_AGENT_REV=d0f5398e1ec5e8008c86dbdac69ca1270acd59dd \
   ./chromium/dev-build.sh setup > /tmp/chromium-incremental-setup.log 2>&1
-/usr/bin/env time -p ./chromium/dev-build.sh > /tmp/chromium-incremental-full.log 2>&1
+bash -c 'time -p ./chromium/dev-build.sh' > /tmp/chromium-incremental-full.log 2>&1
 ```
 
 `setup` freezes the agent flake, records its derivation, realizes pinned nixpkgs'

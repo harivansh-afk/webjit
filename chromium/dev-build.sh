@@ -4,7 +4,8 @@ set -euo pipefail
 script=$(realpath "$0")
 repo=$(dirname "$(dirname "$script")")
 root=${CHROMIUM_BUILD_ROOT:-/home/rathi/chromium-build}
-agent=${CHROMIUM_AGENT_WORKTREE:-$(dirname "$repo")/chromium-agent}
+common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
+agent=${CHROMIUM_AGENT_WORKTREE:-$(dirname "$common")/.worktrees/chromium-agent}
 jobs=${CHROMIUM_BUILD_JOBS:-14}
 [[ $jobs =~ ^[1-9][0-9]*$ ]] && (( jobs <= 14 )) || { echo 'CHROMIUM_BUILD_JOBS must be 1..14' >&2; exit 1; }
 
