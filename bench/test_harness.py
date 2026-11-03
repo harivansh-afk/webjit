@@ -1,10 +1,11 @@
 """Offline invariants: no browsers, model requests, or third-party test dependencies."""
 
+import io
 import json
 import sys
 import tempfile
 import unittest
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -384,6 +385,37 @@ class HarnessTests(unittest.TestCase):
                 harness.fcntl.flock(
                     other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB
                 )
+
+    def test_report_excludes_challenged_tasks_but_keeps_execution_failures(self):
+        from report import judged_report
+
+        def row(task, repeat, verdict, **extra):
+            return {
+                "task": task,
+                "repeat": repeat,
+                "arm": "bdu",
+                "level": "easy",
+                "wall_s": 10,
+                "env_ms": 1000,
+                "model_calls": 2,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "judge_a": {"verdict": verdict},
+                "judge_b": {"verdict": verdict},
+                **extra,
+            }
+
+        rows = [
+            row("captcha", 1, True, blocked=True),
+            row("captcha", 2, True),
+            row("pass", 1, True),
+            row("error", 1, False, error="timeout"),
+        ]
+        output = io.StringIO()
+        with redirect_stdout(output):
+            judged_report(rows)
+        self.assertIn("| bdu | 1/2 | 1/2 | 1 |", output.getvalue())
+        self.assertIn("`captcha`", output.getvalue())
 
     def test_repeat_pass_agreement(self):
         from report import repeat_agreement
