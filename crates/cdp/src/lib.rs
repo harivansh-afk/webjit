@@ -494,20 +494,75 @@ impl Page {
         body: Value,
         headers: Value,
         allow_write: bool,
+        allowed: Vec<String>,
     ) -> Result<Value> {
-        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write});
-        self.eval_data(&format!(r#"(async () => {{
+        let page_url = self.eval("location.href").await?;
+        let base = reqwest::Url::parse(page_url.as_str().unwrap_or_default())?;
+        let target = base.join(url)?;
+        let mut allowed = allowed;
+        allowed.push(base.origin().ascii_serialization());
+        allowed.sort();
+        allowed.dedup();
+        if !fetch_allowed(target.as_str(), &allowed) {
+            return Err(anyhow!(
+                "fetch refused {}; allowed origins: {}",
+                target,
+                allowed.join(", ")
+            ));
+        }
+        // Pause before sending each redirect hop, not after leaking a request.
+        let (mut events, session) = self.events();
+        self.cmd(
+            "Fetch.enable",
+            json!({"patterns":[{"urlPattern":"*","requestStage":"Request"}]}),
+        )
+        .await?;
+        let page = self.clone();
+        let origins = allowed.clone();
+        let initial = target.to_string();
+        let guard = tokio::spawn(async move {
+            let mut chain = std::collections::HashSet::<String>::new();
+            while let Ok(event) = events.recv().await {
+                if event.session.as_deref() != Some(&session)
+                    || event.method != "Fetch.requestPaused"
+                {
+                    continue;
+                }
+                let p = event.params;
+                let id = p["requestId"].as_str().unwrap_or_default();
+                let url = p["request"]["url"].as_str().unwrap_or_default();
+                let tracked = url == initial
+                    || chain.contains(p["redirectedRequestId"].as_str().unwrap_or_default());
+                if tracked {
+                    chain.insert(id.to_owned());
+                }
+                let (method, args) = if tracked && !fetch_allowed(url, &origins) {
+                    (
+                        "Fetch.failRequest",
+                        json!({"requestId":id,"errorReason":"BlockedByClient"}),
+                    )
+                } else {
+                    ("Fetch.continueRequest", json!({"requestId":id}))
+                };
+                let _ = page.cmd(method, args).await;
+            }
+        });
+        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed});
+        let result = self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
-            if (u.origin !== location.origin || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch requires same-origin URL');
+            if (!a.allowed.includes(u.origin) || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch refused; allowed origins: '+a.allowed.join(', '));
             if (!['GET', 'HEAD'].includes(method) && !a.allow_write) throw new Error('fetch requires allow_write=True for non-GET/HEAD');
             const headers = new Headers(a.headers || {{}});
             let body = a.body;
             if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
-            const r = await fetch(u.href, {{method, body, headers, credentials:'include', mode:'same-origin', redirect:'error'}});
+            const r = await fetch(u.href, {{method, body, headers, credentials:'include', mode:'cors', redirect:'follow'}});
             const text = await r.text();
             let data = text; try {{ data = JSON.parse(text); }} catch {{}}
             return {{status:r.status, body:data}};
-        }})()"#)).await
+        }})()"#)).await;
+        let _ = self.cmd("Fetch.disable", json!({})).await;
+        guard.abort();
+        result.map_err(|e| anyhow!("{e}; allowed origins: {}", allowed.join(", ")))
     }
 
     pub async fn bring_to_front(&self) -> Result<()> {
@@ -515,8 +570,35 @@ impl Page {
     }
 }
 
+fn fetch_allowed(raw: &str, allowed: &[String]) -> bool {
+    reqwest::Url::parse(raw).is_ok_and(|u| {
+        matches!(u.scheme(), "http" | "https")
+            && u.username().is_empty()
+            && u.password().is_none()
+            && allowed.contains(&u.origin().ascii_serialization())
+    })
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fetch_origin_policy() {
+        let allowed = vec!["https://site.test".into(), "https://api.site.test".into()];
+        assert!(super::fetch_allowed(
+            "https://api.site.test/redirect-target",
+            &allowed
+        ));
+        for url in [
+            "https://site.test.evil/x",
+            "https://site.test:444/",
+            "https://user@site.test/",
+            "file:///tmp/x",
+            "https://unobserved.test/",
+        ] {
+            assert!(!super::fetch_allowed(url, &allowed), "{url}");
+        }
+    }
+
     use super::*;
 
     async fn actor_page(method: &'static str, params: Value, result: Value) -> Page {

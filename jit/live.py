@@ -161,7 +161,7 @@ class LiveAnswer:
             (self.audit/(phase+'.json')).write_text(json.dumps(audit,indent=2))
 
     async def open_site(self):
-        await self.command(['open','about:blank'],3)
+        await self.command(['open','about:blank'],10)
         return await self.execute('navigate('+repr(self.root)+')\ndone("null")\n',9)
 
     async def phrase_answer(self):
