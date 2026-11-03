@@ -139,10 +139,17 @@ async fn recorder_headless_chrome() -> Result<()> {
         assert!(xhr["timing"]["started_ms"].as_u64() >= xhr["action"]["mark_ms"].as_u64());
     }
     let brief = surface.brief(1500).await.context("fixture brief")?;
-    assert!(brief.contains("data:"), "{brief}");
-    let lines: Vec<_> = brief.lines().collect();
-    if let Some(i) = lines.iter().position(|l| l.starts_with("structure:")) {
-        assert!(lines[i + 1].starts_with("data:"));
+    let baseline = bdu_lift::compact(&surface.tree().await?, 1500, false);
+    if std::env::var("BDU_BRIEF_DATA").ok().as_deref() == Some("1") {
+        let without_hint = brief
+            .lines()
+            .filter(|l| !l.starts_with("data:"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(without_hint.as_bytes(), baseline.as_bytes());
+        assert!(brief.contains("\ndata:"));
+    } else {
+        assert_eq!(brief.as_bytes(), baseline.as_bytes());
     }
     let mut exec = bdu_program::Executor::new(surface.clone());
     let result = exec.run_python(r#"
