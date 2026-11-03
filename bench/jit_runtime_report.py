@@ -21,13 +21,15 @@ for scope in ['32 atlas tasks','8 compiler-answerable']:
     for arm in ['bdu-ui','bdu-sdk']:
         rows=[r for r in raw if r['arm']==arm and (scope.startswith('32') or r['task'] in subset)]
         if not rows: continue
+        mark = '≥' if any('bdu' not in r for r in rows) else ''
+        sdk_mark = mark if arm == 'bdu-sdk' else ''
         scores=[]
         for which in ['judge_a','judge_b']:
             scores.append(sum(index.get((r['task'],r['arm'],r['repeat']),{}).get(which,{}).get('verdict',False) for r in rows))
         sdk=[r.get('bdu',{}).get('sdk_invoked',0) for r in rows]
         routed=[r for r in rows if r.get('bdu',{}).get('routing')]
         hits=sum(any(re.search(r'\bsite\.'+re.escape(r['bdu']['routing']['function'])+r'\s*\(',p) for p in r.get('action_history',[])) for r in routed)
-        print(f"| {scope} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} | {sum(sdk)} ({sum(n>0 for n in sdk)}) | {len(routed)} ({hits}) |")
+        print(f"| {scope} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {mark}{sum(r.get('model_calls',0) for r in rows)} | {mark}{sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} | {sdk_mark}{sum(sdk)} ({sdk_mark}{sum(n>0 for n in sdk)}) | {sdk_mark}{len(routed)} ({sdk_mark}{hits}) |")
 print('\nFailures:')
 for arm in ['bdu-ui','bdu-sdk']:
     rows=[r for r in raw if r['arm']==arm]
@@ -56,5 +58,6 @@ for repeat in sorted({r['repeat'] for r in raw}):
     for arm in ['bdu-ui','bdu-sdk']:
         rows=[r for r in raw if r['repeat']==repeat and r['arm']==arm]
         if not rows:continue
+        mark = '≥' if any('bdu' not in r for r in rows) else ''
         scores=[sum(index.get((r['task'],r['arm'],r['repeat']),{}).get(k,{}).get('verdict',False) for r in rows) for k in ['judge_a','judge_b']]
-        print(f"| {repeat} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} |")
+        print(f"| {repeat} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {mark}{sum(r.get('model_calls',0) for r in rows)} | {mark}{sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} |")
