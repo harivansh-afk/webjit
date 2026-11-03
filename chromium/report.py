@@ -34,6 +34,24 @@ def main():
             else:
                 cells += ["PASS" if row["success"] else "FAIL", f"{row['wall_s']:.3f}", str(row.get("env_ms", "—"))]
         lines.append("| " + " | ".join(cells) + " |")
+    fallback = {}
+    for engine in ("stock", "agent"):
+        fallback_path = ROOT / f"results/non-heroku-{engine}.jsonl"
+        if fallback_path.exists():
+            for line in fallback_path.read_text().splitlines():
+                row = json.loads(line)
+                fallback[engine, row["task"]] = row
+    if fallback:
+        lines += ["", "Fresh non-Heroku comparison (the original Heroku tasks remain deferred during an outage):", "",
+                  "| Task | Stock pass | Stock wall s | Stock env ms | Agent pass | Agent wall s | Agent env ms |",
+                  "| --- | --- | ---: | ---: | --- | ---: | ---: |"]
+        for task in ("hn-top", "books-next", "wiki-search", "ddg-search", "github-prs"):
+            cells = [task]
+            for engine in ("stock", "agent"):
+                row = fallback.get((engine, task))
+                cells += (["PASS" if row["success"] else "FAIL", f"{row['wall_s']:.3f}", str(row.get("env_ms", "—"))]
+                          if row else ["pending", "—", "—"])
+            lines.append("| " + " | ".join(cells) + " |")
     lines += ["", "Settle latency uses 20 samples per condition on a disposable fixture, "
               "the actual `bdu_settle::Settler`, and the same action mark that "
               "`ChromeSurface::settle` applies. Timing excludes click dispatch and connection setup.", "",
@@ -54,7 +72,7 @@ def main():
         build = f"Pipeline stage: `{status['stage']}`. "
         if status.get("build_exit") == 0:
             build += f"Nix build succeeded in {status['build_seconds']} seconds; binary: `{status['binary']}`. "
-            build += "Patched runtime results are below." if status["stage"] == "complete" else "Runtime acceptance is incomplete."
+            build += "Patched runtime results are below." if status["stage"] in ("complete", "completeWithDeferredHerokuTasks") else "Runtime acceptance is incomplete."
         elif "build_exit" in status:
             build += f"Nix build failed with exit {status['build_exit']}; no completed binary."
         else:

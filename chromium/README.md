@@ -28,13 +28,28 @@ The existing bdu nixpkgs input is unchanged. `default.nix` overrides the inner
 patches, and retains nixpkgs' runtime and sandbox wrapper.
 
 ```sh
-nix build .#chromium-agent -L --keep-going 2>&1 | tee /tmp/chromium-agent-build.log
+# Cheap check: generate headers and compile the real handler translation unit.
+nix build .#chromium-agent-syntax -L --out-link result-agent-syntax
+nix build .#chromium-agent -L --keep-going 2>&1 | tee /tmp/chromium-agent-build-2.log
 # Or run chromium/build.sh under nohup in a detached session.
 ```
 
 `build.sh` records start/end UTC, build commit, elapsed seconds, exit code and
 successful output in `/tmp/chromium-agent-build.{started,finished,commit,seconds,exit,output}`.
-The detached launcher PID is in `/tmp/chromium-agent-build.pid`.
+Rebuild 2 uses the prefix `/tmp/chromium-agent-build-2` for the log, PID, and
+status files. `bash chromium/build.sh /tmp/chromium-agent-build-2` selects that
+prefix; `uv run chromium/after-build.py --build-prefix /tmp/chromium-agent-build-2`
+waits for that attempt only. The original log and 7,768-second failure record
+remain intact. Full builds also compile `agent_handler.o` first, before the
+remaining Chromium objects.
+
+The first build failed at `/tmp/chromium-agent-build.log:92883` with
+`no member named 'ActionResultCodeToString' in namespace 'actor::mojom'`, in
+`AgentHandler::OnInvoked` (handler line 255). The generated enum helper is not
+publicly declared. The fix includes `base/strings/to_string.h` and uses
+`base::ToString(result->code)`, matching Chromium's own `actor/action_result.cc`.
+The cheap check uses the actual nixpkgs compiler flags and generated headers,
+not a substitute header or a standalone mock.
 Expected outputs (evaluated derivations; **not completed binaries**):
 
 - Wrapper: `/nix/store/lwrgfcp8gk6k70wkxlai3smy6v4yr7kg-chromium-149.0.7827.114/bin/chromium`
@@ -105,7 +120,7 @@ Trusted CDP clients and the switch are required for the new domain. The domain
 is added to Chrome's protocol generation; the content-layer `/json/protocol`
 schema may not advertise it, so bdu uses explicit opt-in rather than discovery.
 
-Patch surface: **10 upstream files, +443/-3 lines** (`git apply --numstat`):
+Patch surface: **10 upstream files, +444/-3 lines** (`git apply --numstat`):
 
 | Upstream file | Added | Removed |
 | --- | ---: | ---: |
@@ -115,7 +130,7 @@ Patch surface: **10 upstream files, +443/-3 lines** (`git apply --numstat`):
 | chrome/browser/devtools/chrome_devtools_session.h | 2 | 0 |
 | chrome/browser/devtools/inspector_protocol_config.json | 5 | 0 |
 | chrome/browser/devtools/protocol/agent.pdl | 36 | 0 |
-| chrome/browser/devtools/protocol/agent_handler.cc | 314 | 0 |
+| chrome/browser/devtools/protocol/agent_handler.cc | 315 | 0 |
 | chrome/browser/devtools/protocol/agent_handler.h | 57 | 0 |
 | chrome/renderer/actor/page_stability_monitor_delegate.cc | 7 | 0 |
 | chrome/renderer/actor/tool_base.cc | 7 | 3 |
@@ -172,7 +187,12 @@ runs the agent half of the comparison. It records `results/pipeline.json`, stops
 the browser it starts, refreshes this report, and commits/pushes generated evidence
 only if the branch and HEAD have not changed during the wait. Its process log is
 `/tmp/chromium-agent-after-build.log`. A failed acceptance check stops the model
-comparison; inspect the status before rerunning.
+comparison; inspect the status before rerunning. Immediately before model runs,
+the runner checks the Heroku dropdown URL. If unavailable, it defers the five
+Heroku tasks and runs a fresh stock/agent comparison on `hn-top`, `books-next`,
+`wiki-search`, `ddg-search`, and `github-prs`, recorded in separate
+`results/non-heroku-{stock,agent}.jsonl` files. The comparison runner also accepts
+an explicit `--tasks id,id,...` list.
 
 ## Local checks
 
