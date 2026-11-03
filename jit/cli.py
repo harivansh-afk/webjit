@@ -36,6 +36,9 @@ def main():
     c.add_argument('--session')
     c.add_argument('--timeout', type=float, default=40)
     c.add_argument('--accepted-only', action='store_true')
+    c = sub.add_parser('phrase')
+    c.add_argument('--input', required=True, type=Path)
+    c.add_argument('--timeout', type=float, default=30)
     c = sub.add_parser('report')
     c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
@@ -52,6 +55,10 @@ def main():
         import json
         from .live import LiveAnswer
         print(json.dumps(asyncio.run(LiveAnswer(args.goal,args.site,args.cdp,args.atlas,args.binary,args.phrase,args.audit,session=args.session,timeout=args.timeout,accepted_only=args.accepted_only).run()),ensure_ascii=False))
+    elif args.command == 'phrase':
+        import json
+        from .live import phrase_saved
+        print(json.dumps(asyncio.run(phrase_saved(args.input,args.timeout)),ensure_ascii=False))
     elif args.command == 'report':
         if (args.root/'bench/results/answerability-summary.json').exists():
             from .answerability import render_report

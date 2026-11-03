@@ -257,3 +257,24 @@ class LiveAnswer:
             self.result['observation']=evidence(self.result['rows'])
             (self.audit/'result.json').write_text(json.dumps(self.result,indent=2,ensure_ascii=False))
         return self.result
+
+
+async def phrase_saved(path, timeout=30):
+    """Phrase only this run's accepted live rows; never open a browser or select again."""
+    path=Path(path)
+    result=json.loads(path.read_text())
+    if not result.get('accepted') or result.get('p',0)<.9 or not result.get('best_candidate'):
+        raise ValueError('Phrasing requires an accepted live candidate')
+    runner=LiveAnswer(result['goal'],result['site'],'unused','.',DEFAULT_BINARY,audit=path.parent,session='phrase-only')
+    runner.result=result
+    runner.start=time.monotonic();runner.deadline=runner.start+timeout
+    result.update(completed=False,accepted=False,answer='')
+    try:
+        await runner.phrase_answer()
+        result['completed']=bool(result['answer'])
+    except Exception as exc:result['errors'].append('phrasing: '+type(exc).__name__+': '+str(exc))
+    result['accepted']=result['p']>=.9 and result['completed']
+    result['phrasing_wall_s']=time.monotonic()-runner.start
+    result['wall_s']+=result['phrasing_wall_s']
+    path.write_text(json.dumps(result,indent=2,ensure_ascii=False))
+    return result

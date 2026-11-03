@@ -149,11 +149,13 @@ live SDK answerability after initial navigation and registry replay, before plan
 when the session host has generated functions. It is **off by default**. A rejected,
 failed, or timed-out attempt falls through to the existing planner. The measurement
 bridge uses `uv run --project jit jit answer` against the existing session; it must
-return within 12 seconds, including its optional single phrasing call. Acceptance
+return within 12 seconds. An accepted candidate then receives one separate phrasing
+call, capped at 30 seconds; a failed phrasing call falls back to planning. Acceptance
 requires live rows graded at p >= 0.90 and completed phrasing. It does not use recorded
 rows as answers. `BDU_JIT_PROJECT` can override the build checkout's JIT project path.
 
-Run JSON and harness rows include `warm_attempted`, `warm_accepted`, and `warm_ms`;
+Run JSON and harness rows include `warm_attempted`, `warm_accepted`, and `warm_ms` (total candidate and phrasing time); `warm_candidate_ms` and
+`warm_phrase_ms` separate the two phases, and `warm_audit_dir` identifies their evidence;
 accepted runs add `warm: {function, args, p}` and selected live rows as trace
 observations. `warm_decisions` retains Decisions usage separately from planner and
 phrasing token counters. A timed-out child may not return usage counters.
