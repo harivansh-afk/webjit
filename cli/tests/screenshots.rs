@@ -63,10 +63,13 @@ async fn mock(
                 json!({"type":"message_stop"}),
             ]
         };
-        let wire = events
+        let mut wire = events
             .iter()
             .map(|v| format!("data: {v}\n\n"))
             .collect::<String>();
+        if openai {
+            wire.push_str("data: [DONE]\n\n");
+        }
         socket.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{wire}", wire.len()).as_bytes()).await?;
     }
     Ok(requests)
