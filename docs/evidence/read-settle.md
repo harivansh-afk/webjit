@@ -94,4 +94,18 @@ the candidate binary, not that attempt.
 
 ## Gate results
 
-Pending the locked paired runs. No merge decision has been made.
+The initial tuned comparison failed: fresh main 4/10 with median env 5.3935 s;
+candidate 3/10 with median env 7.791 s. Held-out comparison is pending.
+No merge decision has been made.
+
+After tuned judging, the supervisor was replaced while its held-out harness was
+still blocked on flock (no held-out task had started). The two held-out arms now
+share one outer flock lease, including their judges, to avoid another long job
+interleaving between arms. Exact command:
+
+```sh
+uv run bench/run_read_settle_gate.py --pair heldout-main heldout-branch
+```
+
+The initial failed lock acquisition is retained in the command receipt; it
+produced no task rows and is not a benchmark attempt.
