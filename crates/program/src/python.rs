@@ -353,16 +353,17 @@ impl Executor {
                 .map(|v| object_json(v, 0))
                 .transpose()?
                 .unwrap_or_default();
+            self.sdk.as_ref().unwrap().authorize_body(&id, &body)?;
+            self.sdk_calls += 1;
             let surface = self.surface.clone();
             // The generated endpoint is read-safe and its origin was observed at compile time.
             // Browser CORS still applies. Ordinary fetch retains its same-origin contract.
             let a = serde_json::json!({"url":url,"method":method,"body":body});
             let expr = format!(
-                r#"(async()=>{{const a={a}; const r=await fetch(a.url,{{method:a.method,body:a.body,credentials:'include',mode:'cors',redirect:'error'}}); if(!r.ok) throw Error('SDK HTTP '+r.status); const t=await r.text(); try{{return JSON.parse(t)}}catch{{return t}}}})()"#
+                r#"(async()=>{{const a={a}; const r=await fetch(a.url,{{method:a.method,body:a.body,headers:a.body===null?undefined:{'Content-Type':'application/json'},credentials:'include',mode:'cors',redirect:'error'}}); if(!r.ok) throw Error('SDK HTTP '+r.status); const t=await r.text(); try{{return JSON.parse(t)}}catch{{return t}}}})()"#
             );
             let value = self.env(surface.js(&expr)).await?;
             self.sdk_responses.insert(id, (url, value.clone()));
-            self.sdk_calls += 1;
             return Ok(json_object(&value));
         }
         if name == "lift_html" {

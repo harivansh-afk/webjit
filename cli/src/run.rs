@@ -128,6 +128,7 @@ pub async fn execute(
     tabs.close_all().await;
     let shots = pending.lock().await;
     Ok(RunResult {
+        sdk_invoked: exec.sdk_calls,
         screenshots: shots.len() as u32,
         screenshot_bytes: shots.iter().map(|s| s.bytes.len() as u64).sum(),
         success: outcome.status == Status::Done,

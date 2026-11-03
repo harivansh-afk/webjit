@@ -15,3 +15,33 @@ fn generated_sdk_compatibility() {
     assert!(run("class Deopt(ValueError):\n    pass").is_err());
     assert!(matches!(run("class Site:\n    def search(self, q: str):\n        return [{'value': q}]\nsite = Site()\nsite.search('ok')"), Ok(ReplProgress::Complete { .. })));
 }
+
+/// Optional local acceptance: all installed atlases compile without host execution.
+#[test]
+#[ignore = "requires locally compiled user atlases"]
+fn installed_monty_preludes() {
+    let root =
+        std::path::PathBuf::from(std::env::var("HOME").unwrap()).join(".local/share/bdu/atlas");
+    let mut count = 0;
+    for dir in std::fs::read_dir(root).unwrap() {
+        let path = dir.unwrap().path().join("sdk.monty.py");
+        if !path.exists() {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        let result = MontyRepl::new(
+            "sdk.py",
+            ResourceTracker::new(ResourceLimits::default()),
+            CompileOptions::default(),
+        )
+        .feed_start(&source, vec![], PrintWriter::Disabled);
+        assert!(
+            matches!(result, Ok(ReplProgress::Complete { .. })),
+            "{}: {:?}",
+            path.display(),
+            result.err().map(|e| e.error.to_string())
+        );
+        count += 1;
+    }
+    assert!(count >= 12, "expected all 12 atlases, got {count}");
+}

@@ -65,6 +65,32 @@ impl Sdk {
             .find(|e| e["id"] == id && e["generated"] == true)
             .ok_or_else(|| "unknown SDK endpoint".into())
     }
+    pub fn authorize_body(&self, id: &str, body: &Value) -> Result<(), String> {
+        let e = self.endpoint(id)?;
+        if !e["graphql"].is_null() {
+            let supplied: Value = if let Some(s) = body.as_str() {
+                serde_json::from_str(s).map_err(|e| e.to_string())?
+            } else {
+                body.clone()
+            };
+            let mut expected = e["graphql"].clone();
+            let mut actual = supplied;
+            if let Some(o) = expected.as_object_mut() {
+                o.remove("variables");
+            }
+            if let Some(o) = actual.as_object_mut() {
+                o.remove("variables");
+            }
+            if actual != expected {
+                return Err(
+                    "SDK replay rejected: GraphQL operation differs from compiled query".into(),
+                );
+            }
+        } else if body != &e["body"] {
+            return Err("SDK replay rejected: body differs from compiled request".into());
+        }
+        Ok(())
+    }
     pub fn authorize(&self, id: &str, raw: &str, method: &str) -> Result<(), String> {
         let e = self.endpoint(id)?;
         let u = url::Url::parse(raw).map_err(|e| e.to_string())?;
@@ -81,6 +107,7 @@ impl Sdk {
             return Err("SDK replay rejected: unobserved origin or method".into());
         }
         if !matches!(method, "GET" | "HEAD")
+            && e["graphql"].is_null()
             && !(e["safe"] == true && e["safe_probability"].as_f64().unwrap_or(0.0) > 0.9)
         {
             return Err("SDK replay rejected: unsafe method".into());
