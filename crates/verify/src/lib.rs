@@ -242,6 +242,32 @@ mod tests {
         )
     }
 
+    #[tokio::test]
+    async fn route_uses_choice_probabilities_and_threshold() {
+        for (choice, p, selected) in [
+            ("search", 0.61, true),
+            ("search", 0.6, false),
+            ("none", 0.99, false),
+        ] {
+            let (client,server)=mock(vec![(200,json!({"answers":[{"name":"route","choice":choice,"probabilities":[{"value":choice,"probability":p}]}]}))]).await;
+            let result = client
+                .route(
+                    "goal",
+                    &[("search".into(), "search(q): observed data".into())],
+                )
+                .await
+                .unwrap();
+            assert_eq!(result.is_some(), selected);
+            let requests = server.await.unwrap();
+            assert_eq!(requests.len(), 1);
+            assert_eq!(requests[0]["questions"][0]["type"], "choice");
+            assert_eq!(
+                requests[0]["questions"][0]["choices"],
+                json!([{"value":"search"},{"value":"none"}])
+            );
+        }
+    }
+
     fn answers() -> Value {
         json!({"answers":[{"name":"loading","probability":0.1},{"name":"r1","probability":0.31},{"name":"answer_support","probability":0.9}]})
     }

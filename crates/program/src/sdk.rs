@@ -37,7 +37,24 @@ impl Sdk {
             .filter_map(|e| {
                 Some((
                     e["function"].as_str()?.into(),
-                    format!("{}; {}", e["signature"].as_str()?, e["template"].as_str()?),
+                    format!(
+                        "{} -> list[dict]; {}; {}; {}",
+                        e["signature"].as_str()?.split(" -> ").next()?,
+                        e["semantics"].as_str().unwrap_or("data"),
+                        e["template"].as_str()?,
+                        e["params"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .map(|p| format!(
+                                "{}: {}; example {}",
+                                p["python_name"].as_str().unwrap_or(""),
+                                p["semantics"].as_str().unwrap_or(""),
+                                p["example"]
+                            ))
+                            .collect::<Vec<_>>()
+                            .join("; ")
+                    ),
                 ))
             })
             .collect()
@@ -185,4 +202,52 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
             })
             .collect(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn host_loader_and_schema_errors() {
+        let root = std::env::temp_dir().join(format!("bdu-sdk-unit-{}", std::process::id()));
+        let dir = root.join("example.com");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("sdk.py"), "# CPython preserved").unwrap();
+        std::fs::write(
+            dir.join("sdk.monty.py"),
+            include_str!("../tests/fixtures/sdk.monty.py"),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("endpoints.json"),
+            include_str!("../tests/fixtures/endpoints.json"),
+        )
+        .unwrap();
+        let sdk = Sdk::load(&root, "https://example.com/path")
+            .unwrap()
+            .unwrap();
+        assert!(sdk.source.contains("site = Site()"));
+        assert!(Sdk::load(&root, "https://other.example/path")
+            .unwrap()
+            .is_none());
+        assert!(sdk
+            .authorize("e_test", "https://example.com/api/search", "GET")
+            .is_ok());
+        for u in [
+            "https://other.example/api/search",
+            "https://example.com/write",
+            "https://user@example.com/api/search",
+        ] {
+            assert!(sdk.authorize("e_test", u, "GET").is_err());
+        }
+        let schema = serde_json::json!({"type":"object","required":["count"],"properties":{"count":{"type":"integer"}}});
+        assert!(validate(&serde_json::json!({"count":1}), &schema, "$").is_ok());
+        assert!(validate(&serde_json::json!({"count":"one"}), &schema, "$")
+            .unwrap_err()
+            .contains("$.count"));
+        assert!(validate(&serde_json::json!({}), &schema, "$")
+            .unwrap_err()
+            .contains("missing count"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

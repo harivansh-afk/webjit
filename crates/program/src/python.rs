@@ -457,8 +457,13 @@ impl Executor {
                     .await?
                 }
             };
-            let key = format!("read{}", vars.len() + 1);
-            self.evidence_reads.insert(key.clone());
+            let key = format!(
+                "read{}",
+                vars.keys().filter(|k| k.starts_with("read")).count() + 1
+            );
+            if name != "js" {
+                self.evidence_reads.insert(key.clone());
+            }
             vars.insert(key, value.to_string());
             return Ok(json_object(&value));
         }
