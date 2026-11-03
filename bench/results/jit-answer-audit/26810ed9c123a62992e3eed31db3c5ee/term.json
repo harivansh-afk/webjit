@@ -1,0 +1,134 @@
+{
+  "phase": "term",
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"goal\": \"Go to https://www.accuweather.com/ and Show daily weather for New York City.\"}",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun phrase from the goal best suited to the site search query.",
+        "choices": [
+          {
+            "value": "Show"
+          },
+          {
+            "value": "daily"
+          },
+          {
+            "value": "weather"
+          },
+          {
+            "value": "New"
+          },
+          {
+            "value": "York"
+          },
+          {
+            "value": "City"
+          },
+          {
+            "value": "Show daily"
+          },
+          {
+            "value": "daily weather"
+          },
+          {
+            "value": "New York"
+          },
+          {
+            "value": "York City"
+          },
+          {
+            "value": "Show daily weather"
+          },
+          {
+            "value": "New York City"
+          },
+          {
+            "value": "no search term"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "weather",
+        "probabilities": [
+          {
+            "value": "Show",
+            "probability": 0.0
+          },
+          {
+            "value": "daily",
+            "probability": 0.0
+          },
+          {
+            "value": "weather",
+            "probability": 0.65
+          },
+          {
+            "value": "New",
+            "probability": 0.0
+          },
+          {
+            "value": "York",
+            "probability": 0.0
+          },
+          {
+            "value": "City",
+            "probability": 0.0
+          },
+          {
+            "value": "Show daily",
+            "probability": 0.0
+          },
+          {
+            "value": "daily weather",
+            "probability": 0.0
+          },
+          {
+            "value": "New York",
+            "probability": 0.0
+          },
+          {
+            "value": "York City",
+            "probability": 0.0
+          },
+          {
+            "value": "Show daily weather",
+            "probability": 0.0
+          },
+          {
+            "value": "New York City",
+            "probability": 0.34
+          },
+          {
+            "value": "no search term",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.62
+      }
+    ],
+    "usage": {
+      "input_tokens": 194,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 194
+    }
+  },
+  "latency_s": 0.602568439906463
+}

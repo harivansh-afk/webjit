@@ -25,6 +25,14 @@ def main():
     c.add_argument('--target', choices=['python','monty'], default='python')
     c = sub.add_parser('evaluate')
     c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
+    c = sub.add_parser('answer')
+    c.add_argument('--goal', required=True)
+    c.add_argument('--site', required=True)
+    c.add_argument('--cdp', default='http://127.0.0.1:19226')
+    c.add_argument('--phrase', action='store_true')
+    c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
+    c.add_argument('--binary', type=Path, default=Path('/home/rathi/Documents/Git/browser-dom-use/target/release/bdu'))
+    c.add_argument('--audit', type=Path)
     c = sub.add_parser('report')
     c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
@@ -37,6 +45,10 @@ def main():
     elif args.command == 'evaluate':
         from .answerability import run
         run(args.root)
+    elif args.command == 'answer':
+        import json
+        from .live import LiveAnswer
+        print(json.dumps(asyncio.run(LiveAnswer(args.goal,args.site,args.cdp,args.atlas,args.binary,args.phrase,args.audit).run()),ensure_ascii=False))
     elif args.command == 'report':
         if (args.root/'bench/results/answerability-summary.json').exists():
             from .answerability import render_report

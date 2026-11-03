@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggibgWjyNs7bP2AaFLKn",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSvQcKEAgTGAI4AUIIdGhpbmtpbmcSDFqugJzXvHA//G4tphoMyAJ6zfegduRRUuEPIjAuivOowKjVmCejfmFg+uKI9xcwVnYFUAtjNvKR9U5luyemnR1BsCAl5kEyoBriB5kq2gbdZr6wc5rbpVLIVqOHgPVyIQGY6bCBg1KuiPn1pE0/oA8JQMM+uiexO/mnMD1PExSgBl7CZTfg2gJQVS+6jz8ek0ICvBl1IeIrpoZKx+zC12KPZQHC9+Z9Pce6BweurpZdhsCCumPZ0vm9Dp4PcQGJ+Uca9LEkK4d93FchSf9dtndnMc5NqXfG4x8dA4qLXEXKPo2AqSp550CPOTSe+TieDfd5Vh5eVFN4ZuaYLD3pW4u7hP21eOnIZV2ML45ei4sXKFQZcNhF5+4I3ouCnXiLzWzqd8YcDLG//qT857LX+JsicEhZp7DxKVCVaShNkF9MVn4th+GKe8CiQ+A6vkDc7qWrwPEWhz63Ro1fC4W6GNrXLcPJ+wcNvAaQtUBOzx09FGbDWkOauqPWp4F9jQgvRafPhVQE0s0wkMgvxh2q/0cFO3xboN1wpud8QSkwjr4qEAguk7egX6i6TPUAnjXRPwsRmpu3JP5Iiavszy9Z3INq3hJ8XHb9HogQ5WfA+iypcC+e/BNq39BCNJstUEGTxktDgztGGLh595smajAfE+4ZtvQSWDyuRfPMH2ua6ahu0VLte25wPZwrqXfdlStvzc2ApeODzuyGixYT4EIuhdvmTlnkflDYGnH5J8x2UXf9oy0UM+HK64jkMUYNdycUTa0rUTv6HJoKOYAA6qvpAi9IJFm60ri3bILE/juZURgM+mTvzPLxjyYTgzrrj+UlyH0fxsLhhZCXvXm1Hk4iGhbq+TquHL1OY80cn2CN3MU9FRNvucl/T7VC9bkvzpw/eO1mpf/p1r+ZrBOBkNvnWMjnxdinLgJ3aKPzOqZeKsnddH9odAMxmnqjBvNOE2IGBThpNrQZgpbrOAo4YphyBK1cey8Q84igg3ST4YOB1L5TEJrOMDftwqE7/e4Gj+BmspRuNz/B0cATXQY0pWIUZhziCNZwvbmqfqKDMK+Io5unsbS0hqA54wwg5wNB+IbXpfSmvNy5TbqE/g7soJ7TZG1O/Ooo8Nft0NOGpeI0Kbwe6RsC/btA9TcMtRdusYmHQs2DDut0CdvYzz7OoSvsdO5we1ixpWpithCMr9mM+eVtPtDY5cElX9II/mwxBYj1DsGhULsnwrQEOTF6kz91Wa192oX10/3nlGIYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The IMDb rating of Heat (1995) is 8.3, based on 823K votes.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4169,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4169,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 140,
+    "output_tokens_details": {
+      "thinking_tokens": 109
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+  "site": "https://www.google.com/finance/",
+  "rows": [],
+  "p": 0.0,
+  "best_candidate": null,
+  "calls": [],
+  "candidates": [],
+  "programs": [
+    {
+      "program": "navigate('https://www.google.com/')\ndone(\"null\")\n",
+      "path": "program-01.py",
+      "started_s": 0.04927577218040824,
+      "result": {
+        "answer": "null",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 321,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "navigate('https://www.google.com/')\ndone(\"null\")\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741737812571299-3160007/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [],
+        "sdk_invoked": 0,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.323082907
+      },
+      "wall_s": 0.33426150493323803
+    }
+  ],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.2029928609263152,
+      "usage": {
+        "input_tokens": 185,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 185
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 329,
+  "output_tokens": 181,
+  "answer": "I can't identify the first top news item for Microsoft stock on Google Finance because the SDK returned no rows (the observation was empty).",
+  "errors": [
+    "No eligible SDK candidates"
+  ],
+  "completed": false,
+  "term": "Microsoft stock",
+  "candidate_plan": [],
+  "wall_s": 2.0421989210881293,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/29b7372d5a3884a2ba831af2d117af3c"
+}

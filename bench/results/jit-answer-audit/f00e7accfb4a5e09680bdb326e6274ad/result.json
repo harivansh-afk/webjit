@@ -1,0 +1,2062 @@
+{
+  "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+  "site": "https://www.accuweather.com/",
+  "rows": [
+    [
+      {
+        "headings": [
+          "Around the Globe",
+          "Hurricane Tracker",
+          "Severe Weather",
+          "Radar & Maps",
+          "News & Features",
+          "Astronomy",
+          "Business",
+          "Climate",
+          "Health",
+          "Recreation",
+          "Sports",
+          "Travel",
+          "Warnings",
+          "Data Suite",
+          "Forensics",
+          "Advertising",
+          "Superior Accuracy™",
+          "Video",
+          "Winter Center",
+          "Around the Globe",
+          "Hurricane Tracker",
+          "Severe Weather",
+          "Radar & Maps",
+          "News",
+          "Video",
+          "Winter Center"
+        ],
+        "links": [
+          {
+            "href": "https://www.accuweather.com/pwa",
+            "text": "Go Back"
+          },
+          {
+            "href": "https://afb.accuweather.com/",
+            "text": "For Business"
+          },
+          {
+            "href": "https://afb.accuweather.com/accuweather-skyguard",
+            "text": "Warnings"
+          },
+          {
+            "href": "https://afb.accuweather.com/accuweather-data-suite",
+            "text": "Data Suite"
+          },
+          {
+            "href": "https://afb.accuweather.com/accuweather-forensicservices",
+            "text": "Forensics"
+          },
+          {
+            "href": "https://advertising.accuweather.com/for-advertising/digital-advertising/",
+            "text": "Advertising"
+          },
+          {
+            "href": "https://afb.accuweather.com/accuweathers-proven-superior-accuracy",
+            "text": "Superior Accuracy™"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836",
+            "text": "Rain to wash away lengthy dry spell in the Northeast. Click for the forecast."
+          },
+          {
+            "href": "https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395",
+            "text": "Severe weather to rumble through central US this week. Click for details."
+          },
+          {
+            "href": "https://www.accuweather.com/g-account/offerings",
+            "text": "Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+"
+          },
+          {
+            "href": "https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=True&upsell={upsell}&product=plus&from=web",
+            "text": "Let's Go"
+          },
+          {
+            "href": "https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=False&upsell={upsell}&product=plus&from=web",
+            "text": "Log In"
+          },
+          {
+            "href": "https://www.accuweather.com/en/settings",
+            "text": "settings"
+          },
+          {
+            "href": "https://support.accuweather.com/faq/",
+            "text": "Help"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243",
+            "text": "Today"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/winter-weather-forecast/331243",
+            "text": "WinterCast"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/tropical-weather-forecast/331243?eventkey={eventkey}",
+            "text": "Local {stormName} Tracker"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/hourly-weather-forecast/331243",
+            "text": "Hourly"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/10-day-weather-forecast/331243",
+            "text": "10-Day"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-radar/331243",
+            "text": "Radar"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/minute-weather-forecast/331243",
+            "text": "MinuteCast®"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/november-weather/331243",
+            "text": "Monthly"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/air-quality-index/331243",
+            "text": "Air Quality"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/health-activities/331243",
+            "text": "Health & Activities"
+          },
+          {
+            "href": "https://www.accuweather.com/en/hurricane",
+            "text": "Hurricane Tracker"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/severe-weather",
+            "text": "Severe Weather"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/virginia/weather-radar",
+            "text": "Radar & Maps"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news",
+            "text": "News & Features"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news",
+            "text": "Astronomy"
+          },
+          {
+            "href": "https://www.accuweather.com/en/business",
+            "text": "Business"
+          },
+          {
+            "href": "https://www.accuweather.com/en/climate",
+            "text": "Climate"
+          },
+          {
+            "href": "https://www.accuweather.com/en/health-wellness",
+            "text": "Health"
+          },
+          {
+            "href": "https://www.accuweather.com/en/leisure-recreation",
+            "text": "Recreation"
+          },
+          {
+            "href": "https://www.accuweather.com/en/sports",
+            "text": "Sports"
+          },
+          {
+            "href": "https://www.accuweather.com/en/travel",
+            "text": "Travel"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos",
+            "text": "Video"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/winter-weather",
+            "text": "Winter Center"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=331243&target=",
+            "text": "Charlottesville, VA Virginia 72° F RealFeel® 71°"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/national/weather-radar",
+            "text": "United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page"
+          },
+          {
+            "href": "https://www.accuweather.com/en/browse-locations/nam/us",
+            "text": "See more"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351193&target=",
+            "text": "Austin 82°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=334651&target=",
+            "text": "Brooklyn 61°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=349818&target=",
+            "text": "Charlotte 72°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=348308&target=",
+            "text": "Chicago 70°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=350128&target=",
+            "text": "Columbus 73°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351194&target=",
+            "text": "Dallas 72°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351196&target=",
+            "text": "Fort Worth 72°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351197&target=",
+            "text": "Houston 76°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=348323&target=",
+            "text": "Indianapolis 76°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347935&target=",
+            "text": "Jacksonville 81°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347625&target=",
+            "text": "Los Angeles 73°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=2622750&target=",
+            "text": "Manhattan 67°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+            "text": "New York 67°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=350540&target=",
+            "text": "Philadelphia 68°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=346935&target=",
+            "text": "Phoenix 77°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=2623321&target=",
+            "text": "Queens 62°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351198&target=",
+            "text": "San Antonio 83°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347628&target=",
+            "text": "San Diego 74°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347630&target=",
+            "text": "San Jose 63°"
+          },
+          {
+            "href": "https://www.accuweather.com/web-api/three-day-redirect?key=334650&target=",
+            "text": "The Bronx 65°"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news",
+            "text": "See More"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/9-killed-in-florida-plane-crash-as-thunderstorms-sweep-area/1953618",
+            "text": "9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/hurricane/medium-risk-of-tropical-development-between-bahamas-and-bermuda-this-week/1954218",
+            "text": "Medium risk of tropical development between Bahamas and Berm... 5 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/health-wellness/why-dropping-temperatures-dont-mean-the-end-of-tick-season/1953843",
+            "text": "Ticks are still biting as temperatures drop 4 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/storm-chasers-donate-safe-rooms-to-rolling-fork-tornado-survivors/188be387-26b0-4fc4-8199-8855c70eb73c",
+            "text": "Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/floodwaters-cover-roads-and-surround-homes-in-florida/67682513-2d17-4917-8a7c-d500fc496824",
+            "text": "Floodwaters cover roads and surround homes in Florida 10 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/dangerous-flooding-prompts-swift-water-rescues-in-arizona/0ef3d27a-0f01-4153-bd22-128ee07362ea",
+            "text": "Dangerous flooding prompts swift water rescues in Arizona 20 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/news/trending-now",
+            "text": "See More"
+          },
+          {
+            "href": "https://www.accuweather.com/en/travel/helicopters-collide-near-everest-killing-one-and-injuring-two/1954380",
+            "text": "Helicopters collide near Everest, killing one and injuring t... 3 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/travel/what-makes-ice-on-airplane-wings-so-dangerous/1954003",
+            "text": "What makes ice on airplane wings so dangerous? 18 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/friluftsliv-the-outdoor-lifestyle-that-could-improve-your-mood-this-winter/707c1dd5-1828-4baa-b3a1-df3d80fb0e6c",
+            "text": "Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/nyc-marathon-the-weather-factor/5e61142e-27aa-42f3-a964-e65b3530da04",
+            "text": "NYC Marathon: the weather factor 1 day ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/how-steam-fog-forms-on-lakes-and-ponds-during-fall/f8690044-b375-4201-b86b-7b20f6dbb2ee",
+            "text": "How 'steam fog' forms on lakes and ponds during fall 4 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/why-does-this-tree-have-red-leaves-green-leaves-and-fallen-leaves-all-at-the-same-time/ef11a7ae-4766-41bf-95b3-2f4af8de4f7b",
+            "text": "Why does this tree have red leaves, green leaves and fallen ... 1 week ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news",
+            "text": "See More"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news/send-your-name-to-saturns-moon-titan-aboard-nasas-dragonfly/1954393",
+            "text": "Send your name to Saturn’s moon Titan aboard NASA’s Dragonfl... 2 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news/the-case-of-the-missing-oxygen-hubble-research-highlights-mystery/1954248",
+            "text": "The case of the missing oxygen: Hubble research highlights m... 6 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212",
+            "text": "NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728",
+            "text": "Deputy follows bare footprints to rescue man lost for days 1 day ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/winter-weather/5-east-coast-ski-areas-to-check-out-this-winter-from-an-expert/1952991",
+            "text": "5 East Coast ski areas to check out this winter, from an exp... 4 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/leisure-recreation/see-it-mystery-bald-eagle-visits-jackie-and-shadows-nest-in-big-bear/1952582",
+            "text": "See it: Mystery bald eagle visits Jackie and Shadow’s nest i... 5 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/climate",
+            "text": "See More"
+          },
+          {
+            "href": "https://www.accuweather.com/en/climate/humans-accidentally-canceled-the-next-ice-age-but-its-no-reason-to-celebrate-scientists-say/1953243",
+            "text": "Humans accidentally canceled next ice age — it’s no reason t... 4 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/climate/heat-and-drought-leave-kansas-pumpkin-growers-scrambling-before-halloween/1952547",
+            "text": "Kansas pumpkin growers scramble after heat and drought 5 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/after-three-years-fema-steps-in-to-dismantle-outer-banks-homes-on-edge-of-collapse/1952575",
+            "text": "FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/invisible-iceberg-weather-the-9-11-terrorist-attacks/0343f4fe-8d09-4114-8f7e-a2221469ac37",
+            "text": "Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/invisible-iceberg-a-chill-freezes-birds-and-transforms-europe/e38fd681-dcde-4812-90db-e1858ee10d89",
+            "text": "Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/accuweather-founder-dr-joel-myers-discusses-his-book-invisible-iceberg-when-climate-and-weather-shaped-history/1611692",
+            "text": "AccuWeather founder Dr. Joel Myers discusses his book"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news",
+            "text": "News"
+          },
+          {
+            "href": "https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395",
+            "text": "Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/flooding-forces-election-day-voting-changes-in-florida-and-southwest/1954273",
+            "text": "Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836",
+            "text": "Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/atmospheric-river-floods-over-100-homes-as-southwest-waterways-surge/1953886",
+            "text": "Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/hurricane/eastern-pacific-blasts-past-seasonal-hurricane-records-thanks-to-el-ni%c3%b1o/1948875",
+            "text": "Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news",
+            "text": "More Stories"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/helicopters-collide-in-deadly-crash-near-mount-everest/db6ab6b7-7afc-45f6-a814-4c329fbabb41",
+            "text": "Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/new-york-citys-skyline-meets-a-sea-of-fall-colors-in-central-park/1954314",
+            "text": "Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/videos/iguazu-falls-roars-as-floodwaters-surge-to-highest-levels-since-2023/e5302f5d-86dd-4c96-af88-2547449ab314",
+            "text": "Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news/nasas-swift-telescope-expected-to-fall-to-earth-this-week-after-failed-rescue/1953808",
+            "text": "Astronomy NASA’s Swift telescope expected to fall to Earth this week 1 day ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728",
+            "text": "Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212",
+            "text": "Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/health-wellness/new-york-reports-first-known-measles-associated-death-in-over-30-years/1954294",
+            "text": "Health New York reports first known measles-associated death in over 30 years 4 hours ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news/the-secret-to-more-fireflies-next-summer-may-be-hiding-under-fallen-leaves/1953080",
+            "text": "Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago"
+          },
+          {
+            "href": "https://www.accuweather.com/en/world-weather",
+            "text": "World"
+          },
+          {
+            "href": "https://www.accuweather.com/en/north-america-weather",
+            "text": "North America"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/united-states-weather",
+            "text": "United States"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/va/virginia-weather",
+            "text": "Virginia"
+          },
+          {
+            "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243",
+            "text": "Charlottesville"
+          },
+          {
+            "href": "https://corporate.accuweather.com/",
+            "text": "Proven Superior Accuracy™"
+          },
+          {
+            "href": "https://corporate.accuweather.com/company/about-us/",
+            "text": "About AccuWeather"
+          },
+          {
+            "href": "https://advertising.accuweather.com/for-advertising/digital-advertising/",
+            "text": "Digital Advertising"
+          },
+          {
+            "href": "https://corporate.accuweather.com/company/careers/",
+            "text": "Careers"
+          },
+          {
+            "href": "https://corporate.accuweather.com/newsroom/press-releases/",
+            "text": "Press"
+          },
+          {
+            "href": "https://www.accuweather.com/en/contact",
+            "text": "Contact Us"
+          },
+          {
+            "href": "https://partners.accuweather.com/",
+            "text": "For Partners"
+          },
+          {
+            "href": "https://advertising.accuweather.com/",
+            "text": "For Advertising"
+          },
+          {
+            "href": "https://developer.accuweather.com/",
+            "text": "AccuWeather APIs"
+          },
+          {
+            "href": "https://afb.accuweather.com/accuweather-connect-and-content-syndication",
+            "text": "AccuWeather Connect"
+          },
+          {
+            "href": "https://app.accuweather.com/products/ambient-weather-stations",
+            "text": "Personal Weather Stations"
+          },
+          {
+            "href": "https://apps.apple.com/us/app/accuweather-weather-forecast/id300048137",
+            "text": "iPhone App"
+          },
+          {
+            "href": "https://play.google.com/store/apps/details?id=com.accuweather.android",
+            "text": "Android App"
+          },
+          {
+            "href": "https://7482826.hs-sites.com/premium-plus",
+            "text": "See all Apps & Downloads"
+          },
+          {
+            "href": "https://wwwl.accuweather.com/premium_login.php",
+            "text": "AccuWeather Premium"
+          },
+          {
+            "href": "https://wwwl.accuweather.com/pro_login.php",
+            "text": "AccuWeather Professional"
+          },
+          {
+            "href": "https://www.accuweather.com/en/accuweather-ready",
+            "text": "AccuWeather Ready"
+          },
+          {
+            "href": "https://www.accuweather.com/en/hurricane",
+            "text": "Hurricane"
+          },
+          {
+            "href": "https://www.accuweather.com/en/leisure-recreation",
+            "text": "Leisure and Recreation"
+          },
+          {
+            "href": "https://www.accuweather.com/en/space-news",
+            "text": "Space and Astronomy"
+          },
+          {
+            "href": "https://www.accuweather.com/en/weather-news",
+            "text": "Weather News"
+          },
+          {
+            "href": "https://www.accuweather.com/en/legal",
+            "text": "Terms of Use"
+          },
+          {
+            "href": "https://www.accuweather.com/en/privacy",
+            "text": "Privacy Policy"
+          },
+          {
+            "href": "https://www.accuweather.com/en/cookiepolicy",
+            "text": "Cookie Policy"
+          },
+          {
+            "href": "https://www.accuweather.com/en/data-sources",
+            "text": "Data Sources"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "For Business",
+          "|",
+          "Warnings",
+          "Data Suite",
+          "Forensics",
+          "Advertising",
+          "Superior Accuracy™",
+          "Around the Globe",
+          "United States Weather Conditions See more",
+          "Top Stories",
+          "Severe Weather",
+          "Severe storms threaten Plains, Election Day plans",
+          "1 hour ago",
+          "Weather News",
+          "Flooding forces Election Day voting changes in Florida and Southwest",
+          "4 hours ago",
+          "Weather Forecasts",
+          "Northeast rain to end weeks-long dry spell, bring travel delays",
+          "5 hours ago",
+          "Atmospheric river floods over 100 homes as Southwest waterways surge",
+          "1 day ago",
+          "Hurricane",
+          "Eastern Pacific blasts past seasonal hurricane records, thanks to El N...",
+          "2 hours ago",
+          "Viral Weather",
+          "Helicopters collide in deadly crash near Mount Everest",
+          "New York City's skyline meets a sea of fall colors in Central Park",
+          "3 hours ago",
+          "Iguazu Falls roars as floodwaters surge to highest levels since 2023",
+          "Featured Stories",
+          "Astronomy",
+          "NASA’s Swift telescope expected to fall to Earth this week",
+          "Recreation",
+          "Deputy follows bare footprints to rescue man lost for days",
+          "NASA reveals a cosmic cat with a glowing eye 7,500 light-years away",
+          "6 hours ago",
+          "Health",
+          "New York reports first known measles-associated death in over 30 years",
+          "Secret to more fireflies next summer is hiding under fallen leaves",
+          "4 days ago",
+          "...",
+          "Go Back For Business | Warnings Data Suite Forensics Advertising Superior Accuracy™ Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Severe weather to rumble through central US this week. Click for details. Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+ Create Your Account Unlock extended daily and hourly forecasts — all with your free account. Let's Go Have an account already? Log In settings Help Charlottesville, VA Weather Today WinterCast Local {stormName} Tracker Hourly 10-Day Radar MinuteCast® Monthly Air Quality Health & Activities Around the Globe Hurricane Tracker Severe Weather Radar & Maps News News & Features Astronomy Business Climate Health Recreation Sports Travel For Business Warnings Data Suite Forensics Advertising Superior Accuracy™ Video Winter Center Location Location News Videos Use your current location Recent Locations Charlottesville, VA Virginia 72° F RealFeel® 71° United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page United States Weather Conditions See more Austin 82° Brooklyn 61° Charlotte 72° Chicago 70° Columbus 73° Dallas 72° Fort Worth 72° Houston 76° Indianapolis 76° Jacksonville 81° Los Angeles 73° Manhattan 67° New York 67° Philadelphia 68° Phoenix 77° Queens 62° San Antonio 83° San Diego 74° San Jose 63° The Bronx 65° Weather News See More 9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago Medium risk of tropical development between Bahamas and Berm... 5 hours ago Ticks are still biting as temperatures drop 4 hours ago Severe Weather Tracker Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago Floodwaters cover roads and surround homes in Florida 10 hours ago Dangerous flooding prompts swift water rescues in Arizona 20 hours ago Trending Today See More Helicopters collide near Everest, killing one and injuring t... 3 hours ago What makes ice on airplane wings so dangerous? 18 hours ago Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago Weather Explained NYC Marathon: the weather factor 1 day ago How 'steam fog' forms on lakes and ponds during fall 4 days ago Why does this tree have red leaves, green leaves and fallen ... 1 week ago Space and Astronomy See More Send your name to Saturn’s moon Titan aboard NASA’s Dragonfl... 2 hours ago The case of the missing oxygen: Hubble research highlights m... 6 hours ago NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago Nature and Outdoors Deputy follows bare footprints to rescue man lost for days 1 day ago 5 East Coast ski areas to check out this winter, from an exp... 4 days ago See it: Mystery bald eagle visits Jackie and Shadow’s nest i... 5 days ago Climate Reports See More Humans accidentally canceled next ice age — it’s no reason t... 4 days ago Kansas pumpkin growers scramble after heat and drought 5 days ago FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago Invisible Iceberg Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025 Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025 AccuWeather founder Dr. Joel Myers discusses his book Around the Globe Hurricane Tracker Severe Weather Radar & Maps News Video Winter Center Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago More Stories Viral Weather Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28 Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24 Featured Stories Astronomy NASA’s Swift telescope expected to fall to Earth this week 1 day ago Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago Health New York reports first known measles-associated death in over 30 years 4 hours ago Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago World North America United States Virginia Charlottesville Company Proven Superior Accuracy™ About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center Company Proven Superior Accuracy™ About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center © 2026 AccuWeather, Inc. \"AccuWeather\" and sun design are registered trademarks of AccuWeather, Inc. All Rights Reserved. Terms of Use | Privacy Policy | Cookie Policy | About Your Privacy Do Not Sell or Share My Personal Information | Data Sources ... ... ... ... ..."
+        ],
+        "title": "Local, National, & Global Daily Weather Forecast | AccuWeather"
+      }
+    ]
+  ],
+  "p": 0.0,
+  "best_candidate": {
+    "function": "list_content",
+    "args": []
+  },
+  "calls": [
+    {
+      "args": [],
+      "function": "list_content",
+      "http_status": 200,
+      "id": "e_6548bb30db89",
+      "rows": 1,
+      "schema_warning": null,
+      "success": true
+    },
+    {
+      "args": [
+        "en-us",
+        331243,
+        false
+      ],
+      "function": "detail_current_conditions",
+      "http_status": 200,
+      "id": "e_c07be06713b0",
+      "rows": 1,
+      "schema_warning": null,
+      "success": true
+    },
+    {
+      "args": [],
+      "function": "list_accuweather",
+      "http_status": 200,
+      "id": "e_c238778f1d7d",
+      "rows": 10,
+      "schema_warning": null,
+      "success": true
+    }
+  ],
+  "candidates": [
+    {
+      "endpoint": "e_6548bb30db89",
+      "function": "list_content -> detail_weather_forecast",
+      "args": [
+        [],
+        [
+          10021,
+          349727,
+          "locality"
+        ]
+      ],
+      "source": "linked listing/detail",
+      "calls": [
+        {
+          "function": "list_content",
+          "args": []
+        },
+        {
+          "function": "detail_weather_forecast",
+          "args": [
+            10021,
+            349727,
+            "locality"
+          ]
+        }
+      ],
+      "p": 0.0,
+      "program_index": 2,
+      "ok": false,
+      "error": "TimeoutError: "
+    },
+    {
+      "endpoint": "e_6548bb30db89",
+      "function": "list_content",
+      "args": [],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 3,
+      "rows": [
+        [
+          {
+            "headings": [
+              "Around the Globe",
+              "Hurricane Tracker",
+              "Severe Weather",
+              "Radar & Maps",
+              "News & Features",
+              "Astronomy",
+              "Business",
+              "Climate",
+              "Health",
+              "Recreation",
+              "Sports",
+              "Travel",
+              "Warnings",
+              "Data Suite",
+              "Forensics",
+              "Advertising",
+              "Superior Accuracy™",
+              "Video",
+              "Winter Center",
+              "Around the Globe",
+              "Hurricane Tracker",
+              "Severe Weather",
+              "Radar & Maps",
+              "News",
+              "Video",
+              "Winter Center"
+            ],
+            "links": [
+              {
+                "href": "https://www.accuweather.com/pwa",
+                "text": "Go Back"
+              },
+              {
+                "href": "https://afb.accuweather.com/",
+                "text": "For Business"
+              },
+              {
+                "href": "https://afb.accuweather.com/accuweather-skyguard",
+                "text": "Warnings"
+              },
+              {
+                "href": "https://afb.accuweather.com/accuweather-data-suite",
+                "text": "Data Suite"
+              },
+              {
+                "href": "https://afb.accuweather.com/accuweather-forensicservices",
+                "text": "Forensics"
+              },
+              {
+                "href": "https://advertising.accuweather.com/for-advertising/digital-advertising/",
+                "text": "Advertising"
+              },
+              {
+                "href": "https://afb.accuweather.com/accuweathers-proven-superior-accuracy",
+                "text": "Superior Accuracy™"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836",
+                "text": "Rain to wash away lengthy dry spell in the Northeast. Click for the forecast."
+              },
+              {
+                "href": "https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395",
+                "text": "Severe weather to rumble through central US this week. Click for details."
+              },
+              {
+                "href": "https://www.accuweather.com/g-account/offerings",
+                "text": "Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+"
+              },
+              {
+                "href": "https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=True&upsell={upsell}&product=plus&from=web",
+                "text": "Let's Go"
+              },
+              {
+                "href": "https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=False&upsell={upsell}&product=plus&from=web",
+                "text": "Log In"
+              },
+              {
+                "href": "https://www.accuweather.com/en/settings",
+                "text": "settings"
+              },
+              {
+                "href": "https://support.accuweather.com/faq/",
+                "text": "Help"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243",
+                "text": "Today"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/winter-weather-forecast/331243",
+                "text": "WinterCast"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/tropical-weather-forecast/331243?eventkey={eventkey}",
+                "text": "Local {stormName} Tracker"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/hourly-weather-forecast/331243",
+                "text": "Hourly"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/10-day-weather-forecast/331243",
+                "text": "10-Day"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-radar/331243",
+                "text": "Radar"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/minute-weather-forecast/331243",
+                "text": "MinuteCast®"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/november-weather/331243",
+                "text": "Monthly"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/air-quality-index/331243",
+                "text": "Air Quality"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/health-activities/331243",
+                "text": "Health & Activities"
+              },
+              {
+                "href": "https://www.accuweather.com/en/hurricane",
+                "text": "Hurricane Tracker"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/severe-weather",
+                "text": "Severe Weather"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/virginia/weather-radar",
+                "text": "Radar & Maps"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news",
+                "text": "News & Features"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news",
+                "text": "Astronomy"
+              },
+              {
+                "href": "https://www.accuweather.com/en/business",
+                "text": "Business"
+              },
+              {
+                "href": "https://www.accuweather.com/en/climate",
+                "text": "Climate"
+              },
+              {
+                "href": "https://www.accuweather.com/en/health-wellness",
+                "text": "Health"
+              },
+              {
+                "href": "https://www.accuweather.com/en/leisure-recreation",
+                "text": "Recreation"
+              },
+              {
+                "href": "https://www.accuweather.com/en/sports",
+                "text": "Sports"
+              },
+              {
+                "href": "https://www.accuweather.com/en/travel",
+                "text": "Travel"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos",
+                "text": "Video"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/winter-weather",
+                "text": "Winter Center"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=331243&target=",
+                "text": "Charlottesville, VA Virginia 72° F RealFeel® 71°"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/national/weather-radar",
+                "text": "United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page"
+              },
+              {
+                "href": "https://www.accuweather.com/en/browse-locations/nam/us",
+                "text": "See more"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351193&target=",
+                "text": "Austin 82°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=334651&target=",
+                "text": "Brooklyn 61°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=349818&target=",
+                "text": "Charlotte 72°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=348308&target=",
+                "text": "Chicago 70°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=350128&target=",
+                "text": "Columbus 73°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351194&target=",
+                "text": "Dallas 72°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351196&target=",
+                "text": "Fort Worth 72°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351197&target=",
+                "text": "Houston 76°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=348323&target=",
+                "text": "Indianapolis 76°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347935&target=",
+                "text": "Jacksonville 81°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347625&target=",
+                "text": "Los Angeles 73°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=2622750&target=",
+                "text": "Manhattan 67°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+                "text": "New York 67°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=350540&target=",
+                "text": "Philadelphia 68°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=346935&target=",
+                "text": "Phoenix 77°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=2623321&target=",
+                "text": "Queens 62°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=351198&target=",
+                "text": "San Antonio 83°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347628&target=",
+                "text": "San Diego 74°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=347630&target=",
+                "text": "San Jose 63°"
+              },
+              {
+                "href": "https://www.accuweather.com/web-api/three-day-redirect?key=334650&target=",
+                "text": "The Bronx 65°"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news",
+                "text": "See More"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/9-killed-in-florida-plane-crash-as-thunderstorms-sweep-area/1953618",
+                "text": "9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/hurricane/medium-risk-of-tropical-development-between-bahamas-and-bermuda-this-week/1954218",
+                "text": "Medium risk of tropical development between Bahamas and Berm... 5 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/health-wellness/why-dropping-temperatures-dont-mean-the-end-of-tick-season/1953843",
+                "text": "Ticks are still biting as temperatures drop 4 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/storm-chasers-donate-safe-rooms-to-rolling-fork-tornado-survivors/188be387-26b0-4fc4-8199-8855c70eb73c",
+                "text": "Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/floodwaters-cover-roads-and-surround-homes-in-florida/67682513-2d17-4917-8a7c-d500fc496824",
+                "text": "Floodwaters cover roads and surround homes in Florida 10 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/dangerous-flooding-prompts-swift-water-rescues-in-arizona/0ef3d27a-0f01-4153-bd22-128ee07362ea",
+                "text": "Dangerous flooding prompts swift water rescues in Arizona 20 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/news/trending-now",
+                "text": "See More"
+              },
+              {
+                "href": "https://www.accuweather.com/en/travel/helicopters-collide-near-everest-killing-one-and-injuring-two/1954380",
+                "text": "Helicopters collide near Everest, killing one and injuring t... 3 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/travel/what-makes-ice-on-airplane-wings-so-dangerous/1954003",
+                "text": "What makes ice on airplane wings so dangerous? 18 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/friluftsliv-the-outdoor-lifestyle-that-could-improve-your-mood-this-winter/707c1dd5-1828-4baa-b3a1-df3d80fb0e6c",
+                "text": "Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/nyc-marathon-the-weather-factor/5e61142e-27aa-42f3-a964-e65b3530da04",
+                "text": "NYC Marathon: the weather factor 1 day ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/how-steam-fog-forms-on-lakes-and-ponds-during-fall/f8690044-b375-4201-b86b-7b20f6dbb2ee",
+                "text": "How 'steam fog' forms on lakes and ponds during fall 4 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/why-does-this-tree-have-red-leaves-green-leaves-and-fallen-leaves-all-at-the-same-time/ef11a7ae-4766-41bf-95b3-2f4af8de4f7b",
+                "text": "Why does this tree have red leaves, green leaves and fallen ... 1 week ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news",
+                "text": "See More"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news/send-your-name-to-saturns-moon-titan-aboard-nasas-dragonfly/1954393",
+                "text": "Send your name to Saturn’s moon Titan aboard NASA’s Dragonfl... 2 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news/the-case-of-the-missing-oxygen-hubble-research-highlights-mystery/1954248",
+                "text": "The case of the missing oxygen: Hubble research highlights m... 6 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212",
+                "text": "NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728",
+                "text": "Deputy follows bare footprints to rescue man lost for days 1 day ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/winter-weather/5-east-coast-ski-areas-to-check-out-this-winter-from-an-expert/1952991",
+                "text": "5 East Coast ski areas to check out this winter, from an exp... 4 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/leisure-recreation/see-it-mystery-bald-eagle-visits-jackie-and-shadows-nest-in-big-bear/1952582",
+                "text": "See it: Mystery bald eagle visits Jackie and Shadow’s nest i... 5 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/climate",
+                "text": "See More"
+              },
+              {
+                "href": "https://www.accuweather.com/en/climate/humans-accidentally-canceled-the-next-ice-age-but-its-no-reason-to-celebrate-scientists-say/1953243",
+                "text": "Humans accidentally canceled next ice age — it’s no reason t... 4 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/climate/heat-and-drought-leave-kansas-pumpkin-growers-scrambling-before-halloween/1952547",
+                "text": "Kansas pumpkin growers scramble after heat and drought 5 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/after-three-years-fema-steps-in-to-dismantle-outer-banks-homes-on-edge-of-collapse/1952575",
+                "text": "FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/invisible-iceberg-weather-the-9-11-terrorist-attacks/0343f4fe-8d09-4114-8f7e-a2221469ac37",
+                "text": "Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/invisible-iceberg-a-chill-freezes-birds-and-transforms-europe/e38fd681-dcde-4812-90db-e1858ee10d89",
+                "text": "Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/accuweather-founder-dr-joel-myers-discusses-his-book-invisible-iceberg-when-climate-and-weather-shaped-history/1611692",
+                "text": "AccuWeather founder Dr. Joel Myers discusses his book"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news",
+                "text": "News"
+              },
+              {
+                "href": "https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395",
+                "text": "Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/flooding-forces-election-day-voting-changes-in-florida-and-southwest/1954273",
+                "text": "Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836",
+                "text": "Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/atmospheric-river-floods-over-100-homes-as-southwest-waterways-surge/1953886",
+                "text": "Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/hurricane/eastern-pacific-blasts-past-seasonal-hurricane-records-thanks-to-el-ni%c3%b1o/1948875",
+                "text": "Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news",
+                "text": "More Stories"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/helicopters-collide-in-deadly-crash-near-mount-everest/db6ab6b7-7afc-45f6-a814-4c329fbabb41",
+                "text": "Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/new-york-citys-skyline-meets-a-sea-of-fall-colors-in-central-park/1954314",
+                "text": "Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/videos/iguazu-falls-roars-as-floodwaters-surge-to-highest-levels-since-2023/e5302f5d-86dd-4c96-af88-2547449ab314",
+                "text": "Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news/nasas-swift-telescope-expected-to-fall-to-earth-this-week-after-failed-rescue/1953808",
+                "text": "Astronomy NASA’s Swift telescope expected to fall to Earth this week 1 day ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728",
+                "text": "Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212",
+                "text": "Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/health-wellness/new-york-reports-first-known-measles-associated-death-in-over-30-years/1954294",
+                "text": "Health New York reports first known measles-associated death in over 30 years 4 hours ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news/the-secret-to-more-fireflies-next-summer-may-be-hiding-under-fallen-leaves/1953080",
+                "text": "Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago"
+              },
+              {
+                "href": "https://www.accuweather.com/en/world-weather",
+                "text": "World"
+              },
+              {
+                "href": "https://www.accuweather.com/en/north-america-weather",
+                "text": "North America"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/united-states-weather",
+                "text": "United States"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/va/virginia-weather",
+                "text": "Virginia"
+              },
+              {
+                "href": "https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243",
+                "text": "Charlottesville"
+              },
+              {
+                "href": "https://corporate.accuweather.com/",
+                "text": "Proven Superior Accuracy™"
+              },
+              {
+                "href": "https://corporate.accuweather.com/company/about-us/",
+                "text": "About AccuWeather"
+              },
+              {
+                "href": "https://advertising.accuweather.com/for-advertising/digital-advertising/",
+                "text": "Digital Advertising"
+              },
+              {
+                "href": "https://corporate.accuweather.com/company/careers/",
+                "text": "Careers"
+              },
+              {
+                "href": "https://corporate.accuweather.com/newsroom/press-releases/",
+                "text": "Press"
+              },
+              {
+                "href": "https://www.accuweather.com/en/contact",
+                "text": "Contact Us"
+              },
+              {
+                "href": "https://partners.accuweather.com/",
+                "text": "For Partners"
+              },
+              {
+                "href": "https://advertising.accuweather.com/",
+                "text": "For Advertising"
+              },
+              {
+                "href": "https://developer.accuweather.com/",
+                "text": "AccuWeather APIs"
+              },
+              {
+                "href": "https://afb.accuweather.com/accuweather-connect-and-content-syndication",
+                "text": "AccuWeather Connect"
+              },
+              {
+                "href": "https://app.accuweather.com/products/ambient-weather-stations",
+                "text": "Personal Weather Stations"
+              },
+              {
+                "href": "https://apps.apple.com/us/app/accuweather-weather-forecast/id300048137",
+                "text": "iPhone App"
+              },
+              {
+                "href": "https://play.google.com/store/apps/details?id=com.accuweather.android",
+                "text": "Android App"
+              },
+              {
+                "href": "https://7482826.hs-sites.com/premium-plus",
+                "text": "See all Apps & Downloads"
+              },
+              {
+                "href": "https://wwwl.accuweather.com/premium_login.php",
+                "text": "AccuWeather Premium"
+              },
+              {
+                "href": "https://wwwl.accuweather.com/pro_login.php",
+                "text": "AccuWeather Professional"
+              },
+              {
+                "href": "https://www.accuweather.com/en/accuweather-ready",
+                "text": "AccuWeather Ready"
+              },
+              {
+                "href": "https://www.accuweather.com/en/hurricane",
+                "text": "Hurricane"
+              },
+              {
+                "href": "https://www.accuweather.com/en/leisure-recreation",
+                "text": "Leisure and Recreation"
+              },
+              {
+                "href": "https://www.accuweather.com/en/space-news",
+                "text": "Space and Astronomy"
+              },
+              {
+                "href": "https://www.accuweather.com/en/weather-news",
+                "text": "Weather News"
+              },
+              {
+                "href": "https://www.accuweather.com/en/legal",
+                "text": "Terms of Use"
+              },
+              {
+                "href": "https://www.accuweather.com/en/privacy",
+                "text": "Privacy Policy"
+              },
+              {
+                "href": "https://www.accuweather.com/en/cookiepolicy",
+                "text": "Cookie Policy"
+              },
+              {
+                "href": "https://www.accuweather.com/en/data-sources",
+                "text": "Data Sources"
+              }
+            ],
+            "tables": [],
+            "text_blocks": [
+              "For Business",
+              "|",
+              "Warnings",
+              "Data Suite",
+              "Forensics",
+              "Advertising",
+              "Superior Accuracy™",
+              "Around the Globe",
+              "United States Weather Conditions See more",
+              "Top Stories",
+              "Severe Weather",
+              "Severe storms threaten Plains, Election Day plans",
+              "1 hour ago",
+              "Weather News",
+              "Flooding forces Election Day voting changes in Florida and Southwest",
+              "4 hours ago",
+              "Weather Forecasts",
+              "Northeast rain to end weeks-long dry spell, bring travel delays",
+              "5 hours ago",
+              "Atmospheric river floods over 100 homes as Southwest waterways surge",
+              "1 day ago",
+              "Hurricane",
+              "Eastern Pacific blasts past seasonal hurricane records, thanks to El N...",
+              "2 hours ago",
+              "Viral Weather",
+              "Helicopters collide in deadly crash near Mount Everest",
+              "New York City's skyline meets a sea of fall colors in Central Park",
+              "3 hours ago",
+              "Iguazu Falls roars as floodwaters surge to highest levels since 2023",
+              "Featured Stories",
+              "Astronomy",
+              "NASA’s Swift telescope expected to fall to Earth this week",
+              "Recreation",
+              "Deputy follows bare footprints to rescue man lost for days",
+              "NASA reveals a cosmic cat with a glowing eye 7,500 light-years away",
+              "6 hours ago",
+              "Health",
+              "New York reports first known measles-associated death in over 30 years",
+              "Secret to more fireflies next summer is hiding under fallen leaves",
+              "4 days ago",
+              "...",
+              "Go Back For Business | Warnings Data Suite Forensics Advertising Superior Accuracy™ Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Severe weather to rumble through central US this week. Click for details. Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+ Create Your Account Unlock extended daily and hourly forecasts — all with your free account. Let's Go Have an account already? Log In settings Help Charlottesville, VA Weather Today WinterCast Local {stormName} Tracker Hourly 10-Day Radar MinuteCast® Monthly Air Quality Health & Activities Around the Globe Hurricane Tracker Severe Weather Radar & Maps News News & Features Astronomy Business Climate Health Recreation Sports Travel For Business Warnings Data Suite Forensics Advertising Superior Accuracy™ Video Winter Center Location Location News Videos Use your current location Recent Locations Charlottesville, VA Virginia 72° F RealFeel® 71° United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page United States Weather Conditions See more Austin 82° Brooklyn 61° Charlotte 72° Chicago 70° Columbus 73° Dallas 72° Fort Worth 72° Houston 76° Indianapolis 76° Jacksonville 81° Los Angeles 73° Manhattan 67° New York 67° Philadelphia 68° Phoenix 77° Queens 62° San Antonio 83° San Diego 74° San Jose 63° The Bronx 65° Weather News See More 9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago Medium risk of tropical development between Bahamas and Berm... 5 hours ago Ticks are still biting as temperatures drop 4 hours ago Severe Weather Tracker Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago Floodwaters cover roads and surround homes in Florida 10 hours ago Dangerous flooding prompts swift water rescues in Arizona 20 hours ago Trending Today See More Helicopters collide near Everest, killing one and injuring t... 3 hours ago What makes ice on airplane wings so dangerous? 18 hours ago Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago Weather Explained NYC Marathon: the weather factor 1 day ago How 'steam fog' forms on lakes and ponds during fall 4 days ago Why does this tree have red leaves, green leaves and fallen ... 1 week ago Space and Astronomy See More Send your name to Saturn’s moon Titan aboard NASA’s Dragonfl... 2 hours ago The case of the missing oxygen: Hubble research highlights m... 6 hours ago NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago Nature and Outdoors Deputy follows bare footprints to rescue man lost for days 1 day ago 5 East Coast ski areas to check out this winter, from an exp... 4 days ago See it: Mystery bald eagle visits Jackie and Shadow’s nest i... 5 days ago Climate Reports See More Humans accidentally canceled next ice age — it’s no reason t... 4 days ago Kansas pumpkin growers scramble after heat and drought 5 days ago FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago Invisible Iceberg Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025 Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025 AccuWeather founder Dr. Joel Myers discusses his book Around the Globe Hurricane Tracker Severe Weather Radar & Maps News Video Winter Center Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago More Stories Viral Weather Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28 Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24 Featured Stories Astronomy NASA’s Swift telescope expected to fall to Earth this week 1 day ago Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago Health New York reports first known measles-associated death in over 30 years 4 hours ago Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago World North America United States Virginia Charlottesville Company Proven Superior Accuracy™ About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center Company Proven Superior Accuracy™ About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center © 2026 AccuWeather, Inc. \"AccuWeather\" and sun design are registered trademarks of AccuWeather, Inc. All Rights Reserved. Terms of Use | Privacy Policy | Cookie Policy | About Your Privacy Do Not Sell or Share My Personal Information | Data Sources ... ... ... ... ..."
+            ],
+            "title": "Local, National, & Global Daily Weather Forecast | AccuWeather"
+          }
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "endpoint": "e_a87f0d742f08",
+      "function": "detail_weather_forecast",
+      "args": [
+        10021,
+        349727,
+        "locality"
+      ],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 4,
+      "ok": false,
+      "error": "RuntimeError: Error: no Chrome at http://127.0.0.1:19226; start it with --remote-debugging-port\n\nCaused by:\n    0: error sending request for url (http://127.0.0.1:19226/json/version)\n    1: operation timed out\n"
+    },
+    {
+      "endpoint": "e_c07be06713b0",
+      "function": "detail_current_conditions",
+      "args": [
+        "en-us",
+        331243,
+        false
+      ],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 5,
+      "rows": [
+        [
+          {
+            "p_331243_extended": null,
+            "p_331243_icon": 1,
+            "p_331243_isDayTime": true,
+            "p_331243_now": "9:37 PM",
+            "p_331243_phrase": "Sunny",
+            "p_331243_realFeelShade": "70°",
+            "p_331243_temp": "72°",
+            "price": "71°"
+          }
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "endpoint": "e_c238778f1d7d",
+      "function": "list_accuweather",
+      "args": [],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 6,
+      "rows": [
+        [
+          {
+            "count": 120,
+            "count_10": null,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": null,
+            "date": "2026-11-02T23:31:19Z",
+            "description": "A plane crashed Sunday in Florida after flying through a quickly-growing thunderstorm. Icing may have been involved. How does a plane accumulate ice in Florida? Anna Azallion explains. #plane #crash #thunderstorm #icing \n\n» Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\n\nDownload the AccuWeather app:\n» iOS: https://apple.co/3gwaSnL\n» Android: https://bit.ly/3xpmwGw\n\n» AccuWeather is the world’s most accurate source of weather. But don’t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\n\n» Check out more weather videos here: https://www.accuweather.com/en/videos\n\nFollow AccuWeather here:\n» Facebook: https://www.facebook.com/AccuWeather\n» Twitter: https://twitter.com/accuweather",
+            "id": "RALqvrkAFDI3ChK3aAruzYqo-sE",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmV4OVpVWFdJc1BV",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "ex9ZUXWIsPU",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 0,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Florida Plane Encounters Thunderstorm Before Terrible Crash",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/ex9ZUXWIsPU/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/ex9ZUXWIsPU/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/ex9ZUXWIsPU/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/ex9ZUXWIsPU/sddefault.jpg",
+            "url_5": null
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-02T23:24:17Z",
+            "description": "t's that time of year! 🦌🍂 A deer at England's Knole Deer Park repeatedly strikes tree branches with its antlers during rutting season, when male deer compete for mates and display their strength. The mating season typically peaks in October and November. #deer #animals #shorts #rutting",
+            "id": "n1GXKER1bRoEoJaVutdA-u53HZY",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmo3eVpLbzVnLWhv",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "j7yZKo5g-ho",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 1,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Why is this buck is acting so territorial? It's \"rutting season\"",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/j7yZKo5g-ho/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/j7yZKo5g-ho/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/j7yZKo5g-ho/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/j7yZKo5g-ho/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/j7yZKo5g-ho/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-02T23:21:24Z",
+            "description": "Iguazu Falls was ROARING! Raging, muddy floodwaters thundered over the famous waterfalls Oct. 27, along the Brazil-Argentina border in October, as water flow surged to its highest level since major flooding in 2023. #shorts #iguazu #falls #brazil #argentina #flood #flooding #waterfalls",
+            "id": "5o-l56V3xJ_AMbQG7PoetutVc_s",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkZHV1piZWIycUpV",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "FGWZbeb2qJU",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 2,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Brazil's Most Dangerous Waterfall Is Full Right Now",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/FGWZbeb2qJU/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/FGWZbeb2qJU/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/FGWZbeb2qJU/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/FGWZbeb2qJU/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/FGWZbeb2qJU/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-02T18:32:52Z",
+            "description": "Bridges were washed away, and buildings are on the brink of collapse after raging floodwaters tore through Pagosa Springs, Colorado. Heavy rain triggered destructive flooding, causing significant damage across southwest Colorado. #colordo #flooding #flood #bridge #rainfall #colorado #shorts",
+            "id": "qJl8Fn9qNL3yewLskmeTolQiSY0",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmlqOU83UEQyZW5N",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "ij9O7PD2enM",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 3,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "This Is What Colorado Flooding Looks Like Right Now",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/ij9O7PD2enM/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/ij9O7PD2enM/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/ij9O7PD2enM/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/ij9O7PD2enM/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/ij9O7PD2enM/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-02T18:14:28Z",
+            "description": "Severe weather returns to the Southern Plains and mid-South. November begins the second severe weather season.  #oklahoma #texas #tornadoes #hail #flooding #severe #forecast \n\n» Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\n\nDownload the AccuWeather app:\n» iOS: https://apple.co/3gwaSnL\n» Android: https://bit.ly/3xpmwGw\n\n» AccuWeather is the world’s most accurate source of weather. But don’t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\n\n» Check out more weather videos here: https://www.accuweather.com/en/videos\n\nFollow AccuWeather here:\n» Facebook: https://www.facebook.com/AccuWeather\n» Twitter: https://twitter.com/accuweather",
+            "id": "BUf2HxCsmeXq3RXTkMIO8n5Gb1Y",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLml4RVY3Sml0aDg4",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "ixEV7Jith88",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 4,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Severe Weather Is Back! Here's Where Tornadoes Could Strike Monday",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/ixEV7Jith88/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/ixEV7Jith88/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/ixEV7Jith88/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/ixEV7Jith88/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/ixEV7Jith88/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-02T16:08:26Z",
+            "description": "Dashcam video shows a private jet plunging onto a busy Florida road, narrowly missing cars before exploding. All nine people aboard were killed. The pilot reported icing and turbulence before the crash. The plane flew through a thunderstorm with high winds and reported icing on the aircraft prior to the crash. #plane #crash #icing #florida #palmbeach #shorts #dashcam",
+            "id": "Jwig4N3VOZYazZ61h-Fnx_O8Pno",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLm9XRjZpb2ZJTzM0",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "oWF6iofIO34",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 5,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "The final seconds of a jet crash caught on dashcam",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/oWF6iofIO34/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/oWF6iofIO34/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/oWF6iofIO34/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/oWF6iofIO34/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/oWF6iofIO34/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-11-01T18:15:21Z",
+            "description": "Rules are for the birds... just not these two. 🐦💦",
+            "id": "BdXm5xqJqMLs5bcjM3GBaay8BMM",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLnNzOU1ITnJKem5j",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "ss9MHNrJznc",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 6,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "These Birds Clearly Didn't Read the Sign! 🐦💦",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/ss9MHNrJznc/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/ss9MHNrJznc/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/ss9MHNrJznc/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/ss9MHNrJznc/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/ss9MHNrJznc/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-10-31T20:41:32Z",
+            "description": "A beautiful act of kindness in Chile! ❤️ A man in Santiago climbed atop a bus to free a bird tangled in kite string high above the road, with help from the bus driver. #animal #rescue #chile #santiago",
+            "id": "gzWRrCHkevpI9yM-_1tRdYuDcVw",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLm1Pc3VtczBzc0JR",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "mOsums0ssBQ",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 7,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Heartwarming Moment Man Saves Bird Trapped High Above Road",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/mOsums0ssBQ/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/mOsums0ssBQ/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/mOsums0ssBQ/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/mOsums0ssBQ/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/mOsums0ssBQ/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-10-31T17:00:34Z",
+            "description": "Now THAT'S a Halloween costume! #halloween #costume #shorts #halloween #funny #tornado",
+            "id": "6R5w6evko4qmyzwLtuB1fdrb07Y",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLktWdFpqYXNaR093",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "KVtZjasZGOw",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 8,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "The most adorable tornado costume you'll ever see!",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/KVtZjasZGOw/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/KVtZjasZGOw/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/KVtZjasZGOw/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/KVtZjasZGOw/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/KVtZjasZGOw/maxresdefault.jpg"
+          },
+          {
+            "count": 120,
+            "count_10": 720,
+            "count_2": 90,
+            "count_3": 320,
+            "count_4": 180,
+            "count_5": 480,
+            "count_6": 360,
+            "count_7": 640,
+            "count_8": 480,
+            "count_9": 1280,
+            "date": "2026-10-30T22:30:14Z",
+            "description": "Severe storms will make a return in the Southern Plains on Monday. Bernie Rayno has details.  #plains #texas #oklahoma #kansas #severe #storms #forecast \n\n» Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\n\nDownload the AccuWeather app:\n» iOS: https://apple.co/3gwaSnL\n» Android: https://bit.ly/3xpmwGw\n\n» AccuWeather is the world’s most accurate source of weather. But don’t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\n\n» Check out more weather videos here: https://www.accuweather.com/en/videos\n\nFollow AccuWeather here:\n» Facebook: https://www.facebook.com/AccuWeather\n» Twitter: https://twitter.com/accuweather",
+            "id": "tHO2GNxU-W4LLpa3yt4-HPJPn94",
+            "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkVnRHhQa3A2dU5B",
+            "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+            "id_5": "EgDxPkp6uNA",
+            "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+            "kind": "youtube#playlistItem",
+            "snippet_position": 9,
+            "snippet_resourceId_kind": "youtube#video",
+            "title": "Severe Storms Return to the Plains: Here's Where the Danger Is",
+            "title_2": "AccuWeather",
+            "title_3": "AccuWeather",
+            "url": "https://i.ytimg.com/vi/EgDxPkp6uNA/default.jpg",
+            "url_2": "https://i.ytimg.com/vi/EgDxPkp6uNA/mqdefault.jpg",
+            "url_3": "https://i.ytimg.com/vi/EgDxPkp6uNA/hqdefault.jpg",
+            "url_4": "https://i.ytimg.com/vi/EgDxPkp6uNA/sddefault.jpg",
+            "url_5": "https://i.ytimg.com/vi/EgDxPkp6uNA/maxresdefault.jpg"
+          }
+        ]
+      ],
+      "ok": true
+    }
+  ],
+  "programs": [
+    {
+      "program": "navigate('https://www.accuweather.com/')\ndone(\"null\")\n",
+      "path": "program-01.py",
+      "started_s": 0.06906434707343578,
+      "result": {
+        "answer": "null",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 476,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "navigate('https://www.accuweather.com/')\ndone(\"null\")\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741859426077291-3165759/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [],
+        "sdk_invoked": 0,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.478218002
+      },
+      "wall_s": 0.4908632629085332
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_content())\nargs = json.loads('[10021, 349727, \"locality\"]')\nrows.append(site.detail_weather_forecast(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n",
+      "path": "program-02.py",
+      "started_s": 0.5609313589520752,
+      "error": "TimeoutError: ",
+      "wall_s": 4.006674180040136
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_content())\ndone(json.dumps(rows))\n",
+      "path": "program-03.py",
+      "started_s": 4.567865923978388,
+      "result": {
+        "answer": "[[{\"headings\": [\"Around the Globe\", \"Hurricane Tracker\", \"Severe Weather\", \"Radar & Maps\", \"News & Features\", \"Astronomy\", \"Business\", \"Climate\", \"Health\", \"Recreation\", \"Sports\", \"Travel\", \"Warnings\", \"Data Suite\", \"Forensics\", \"Advertising\", \"Superior Accuracy\\u2122\", \"Video\", \"Winter Center\", \"Around the Globe\", \"Hurricane Tracker\", \"Severe Weather\", \"Radar & Maps\", \"News\", \"Video\", \"Winter Center\"], \"links\": [{\"href\": \"https://www.accuweather.com/pwa\", \"text\": \"Go Back\"}, {\"href\": \"https://afb.accuweather.com/\", \"text\": \"For Business\"}, {\"href\": \"https://afb.accuweather.com/accuweather-skyguard\", \"text\": \"Warnings\"}, {\"href\": \"https://afb.accuweather.com/accuweather-data-suite\", \"text\": \"Data Suite\"}, {\"href\": \"https://afb.accuweather.com/accuweather-forensicservices\", \"text\": \"Forensics\"}, {\"href\": \"https://advertising.accuweather.com/for-advertising/digital-advertising/\", \"text\": \"Advertising\"}, {\"href\": \"https://afb.accuweather.com/accuweathers-proven-superior-accuracy\", \"text\": \"Superior Accuracy\\u2122\"}, {\"href\": \"https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836\", \"text\": \"Rain to wash away lengthy dry spell in the Northeast. Click for the forecast.\"}, {\"href\": \"https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395\", \"text\": \"Severe weather to rumble through central US this week. Click for details.\"}, {\"href\": \"https://www.accuweather.com/g-account/offerings\", \"text\": \"Unlock 90-day forecasts, AccuWeather Alerts\\u2122 and much more Get Premium+\"}, {\"href\": \"https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=True&upsell={upsell}&product=plus&from=web\", \"text\": \"Let's Go\"}, {\"href\": \"https://www.accuweather.com/g-account/login?returnUrl=https%3A%2F%2Fwww.accuweather.com%2F&signUp=False&upsell={upsell}&product=plus&from=web\", \"text\": \"Log In\"}, {\"href\": \"https://www.accuweather.com/en/settings\", \"text\": \"settings\"}, {\"href\": \"https://support.accuweather.com/faq/\", \"text\": \"Help\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243\", \"text\": \"Today\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/winter-weather-forecast/331243\", \"text\": \"WinterCast\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/tropical-weather-forecast/331243?eventkey={eventkey}\", \"text\": \"Local {stormName} Tracker\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/hourly-weather-forecast/331243\", \"text\": \"Hourly\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/10-day-weather-forecast/331243\", \"text\": \"10-Day\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/weather-radar/331243\", \"text\": \"Radar\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/minute-weather-forecast/331243\", \"text\": \"MinuteCast\\u00ae\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/november-weather/331243\", \"text\": \"Monthly\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/air-quality-index/331243\", \"text\": \"Air Quality\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/health-activities/331243\", \"text\": \"Health & Activities\"}, {\"href\": \"https://www.accuweather.com/en/hurricane\", \"text\": \"Hurricane Tracker\"}, {\"href\": \"https://www.accuweather.com/en/us/severe-weather\", \"text\": \"Severe Weather\"}, {\"href\": \"https://www.accuweather.com/en/us/virginia/weather-radar\", \"text\": \"Radar & Maps\"}, {\"href\": \"https://www.accuweather.com/en/weather-news\", \"text\": \"News & Features\"}, {\"href\": \"https://www.accuweather.com/en/space-news\", \"text\": \"Astronomy\"}, {\"href\": \"https://www.accuweather.com/en/business\", \"text\": \"Business\"}, {\"href\": \"https://www.accuweather.com/en/climate\", \"text\": \"Climate\"}, {\"href\": \"https://www.accuweather.com/en/health-wellness\", \"text\": \"Health\"}, {\"href\": \"https://www.accuweather.com/en/leisure-recreation\", \"text\": \"Recreation\"}, {\"href\": \"https://www.accuweather.com/en/sports\", \"text\": \"Sports\"}, {\"href\": \"https://www.accuweather.com/en/travel\", \"text\": \"Travel\"}, {\"href\": \"https://www.accuweather.com/en/videos\", \"text\": \"Video\"}, {\"href\": \"https://www.accuweather.com/en/us/winter-weather\", \"text\": \"Winter Center\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=331243&target=\", \"text\": \"Charlottesville, VA Virginia 72\\u00b0 F RealFeel\\u00ae 71\\u00b0\"}, {\"href\": \"https://www.accuweather.com/en/us/national/weather-radar\", \"text\": \"United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page\"}, {\"href\": \"https://www.accuweather.com/en/browse-locations/nam/us\", \"text\": \"See more\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=351193&target=\", \"text\": \"Austin 82\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=334651&target=\", \"text\": \"Brooklyn 61\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=349818&target=\", \"text\": \"Charlotte 72\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=348308&target=\", \"text\": \"Chicago 70\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=350128&target=\", \"text\": \"Columbus 73\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=351194&target=\", \"text\": \"Dallas 72\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=351196&target=\", \"text\": \"Fort Worth 72\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=351197&target=\", \"text\": \"Houston 76\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=348323&target=\", \"text\": \"Indianapolis 76\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=347935&target=\", \"text\": \"Jacksonville 81\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=347625&target=\", \"text\": \"Los Angeles 73\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=2622750&target=\", \"text\": \"Manhattan 67\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=\", \"text\": \"New York 67\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=350540&target=\", \"text\": \"Philadelphia 68\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=346935&target=\", \"text\": \"Phoenix 77\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=2623321&target=\", \"text\": \"Queens 62\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=351198&target=\", \"text\": \"San Antonio 83\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=347628&target=\", \"text\": \"San Diego 74\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=347630&target=\", \"text\": \"San Jose 63\\u00b0\"}, {\"href\": \"https://www.accuweather.com/web-api/three-day-redirect?key=334650&target=\", \"text\": \"The Bronx 65\\u00b0\"}, {\"href\": \"https://www.accuweather.com/en/weather-news\", \"text\": \"See More\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/9-killed-in-florida-plane-crash-as-thunderstorms-sweep-area/1953618\", \"text\": \"9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/hurricane/medium-risk-of-tropical-development-between-bahamas-and-bermuda-this-week/1954218\", \"text\": \"Medium risk of tropical development between Bahamas and Berm... 5 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/health-wellness/why-dropping-temperatures-dont-mean-the-end-of-tick-season/1953843\", \"text\": \"Ticks are still biting as temperatures drop 4 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/storm-chasers-donate-safe-rooms-to-rolling-fork-tornado-survivors/188be387-26b0-4fc4-8199-8855c70eb73c\", \"text\": \"Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/floodwaters-cover-roads-and-surround-homes-in-florida/67682513-2d17-4917-8a7c-d500fc496824\", \"text\": \"Floodwaters cover roads and surround homes in Florida 10 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/dangerous-flooding-prompts-swift-water-rescues-in-arizona/0ef3d27a-0f01-4153-bd22-128ee07362ea\", \"text\": \"Dangerous flooding prompts swift water rescues in Arizona 20 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/news/trending-now\", \"text\": \"See More\"}, {\"href\": \"https://www.accuweather.com/en/travel/helicopters-collide-near-everest-killing-one-and-injuring-two/1954380\", \"text\": \"Helicopters collide near Everest, killing one and injuring t... 3 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/travel/what-makes-ice-on-airplane-wings-so-dangerous/1954003\", \"text\": \"What makes ice on airplane wings so dangerous? 18 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/friluftsliv-the-outdoor-lifestyle-that-could-improve-your-mood-this-winter/707c1dd5-1828-4baa-b3a1-df3d80fb0e6c\", \"text\": \"Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/nyc-marathon-the-weather-factor/5e61142e-27aa-42f3-a964-e65b3530da04\", \"text\": \"NYC Marathon: the weather factor 1 day ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/how-steam-fog-forms-on-lakes-and-ponds-during-fall/f8690044-b375-4201-b86b-7b20f6dbb2ee\", \"text\": \"How 'steam fog' forms on lakes and ponds during fall 4 days ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/why-does-this-tree-have-red-leaves-green-leaves-and-fallen-leaves-all-at-the-same-time/ef11a7ae-4766-41bf-95b3-2f4af8de4f7b\", \"text\": \"Why does this tree have red leaves, green leaves and fallen ... 1 week ago\"}, {\"href\": \"https://www.accuweather.com/en/space-news\", \"text\": \"See More\"}, {\"href\": \"https://www.accuweather.com/en/space-news/send-your-name-to-saturns-moon-titan-aboard-nasas-dragonfly/1954393\", \"text\": \"Send your name to Saturn\\u2019s moon Titan aboard NASA\\u2019s Dragonfl... 2 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/space-news/the-case-of-the-missing-oxygen-hubble-research-highlights-mystery/1954248\", \"text\": \"The case of the missing oxygen: Hubble research highlights m... 6 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212\", \"text\": \"NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728\", \"text\": \"Deputy follows bare footprints to rescue man lost for days 1 day ago\"}, {\"href\": \"https://www.accuweather.com/en/winter-weather/5-east-coast-ski-areas-to-check-out-this-winter-from-an-expert/1952991\", \"text\": \"5 East Coast ski areas to check out this winter, from an exp... 4 days ago\"}, {\"href\": \"https://www.accuweather.com/en/leisure-recreation/see-it-mystery-bald-eagle-visits-jackie-and-shadows-nest-in-big-bear/1952582\", \"text\": \"See it: Mystery bald eagle visits Jackie and Shadow\\u2019s nest i... 5 days ago\"}, {\"href\": \"https://www.accuweather.com/en/climate\", \"text\": \"See More\"}, {\"href\": \"https://www.accuweather.com/en/climate/humans-accidentally-canceled-the-next-ice-age-but-its-no-reason-to-celebrate-scientists-say/1953243\", \"text\": \"Humans accidentally canceled next ice age \\u2014 it\\u2019s no reason t... 4 days ago\"}, {\"href\": \"https://www.accuweather.com/en/climate/heat-and-drought-leave-kansas-pumpkin-growers-scrambling-before-halloween/1952547\", \"text\": \"Kansas pumpkin growers scramble after heat and drought 5 days ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/after-three-years-fema-steps-in-to-dismantle-outer-banks-homes-on-edge-of-collapse/1952575\", \"text\": \"FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/invisible-iceberg-weather-the-9-11-terrorist-attacks/0343f4fe-8d09-4114-8f7e-a2221469ac37\", \"text\": \"Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025\"}, {\"href\": \"https://www.accuweather.com/en/videos/invisible-iceberg-a-chill-freezes-birds-and-transforms-europe/e38fd681-dcde-4812-90db-e1858ee10d89\", \"text\": \"Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/accuweather-founder-dr-joel-myers-discusses-his-book-invisible-iceberg-when-climate-and-weather-shaped-history/1611692\", \"text\": \"AccuWeather founder Dr. Joel Myers discusses his book\"}, {\"href\": \"https://www.accuweather.com/en/weather-news\", \"text\": \"News\"}, {\"href\": \"https://www.accuweather.com/en/severe-weather/severe-thunderstorms-to-threaten-plains-into-tuesday-night/1953395\", \"text\": \"Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/flooding-forces-election-day-voting-changes-in-florida-and-southwest/1954273\", \"text\": \"Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-forecasts/northeast-rain-to-end-weeks-long-dry-spell-bring-travel-delays-and-localized-flooding/1953836\", \"text\": \"Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/atmospheric-river-floods-over-100-homes-as-southwest-waterways-surge/1953886\", \"text\": \"Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago\"}, {\"href\": \"https://www.accuweather.com/en/hurricane/eastern-pacific-blasts-past-seasonal-hurricane-records-thanks-to-el-ni%c3%b1o/1948875\", \"text\": \"Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-news\", \"text\": \"More Stories\"}, {\"href\": \"https://www.accuweather.com/en/videos/helicopters-collide-in-deadly-crash-near-mount-everest/db6ab6b7-7afc-45f6-a814-4c329fbabb41\", \"text\": \"Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/new-york-citys-skyline-meets-a-sea-of-fall-colors-in-central-park/1954314\", \"text\": \"Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/videos/iguazu-falls-roars-as-floodwaters-surge-to-highest-levels-since-2023/e5302f5d-86dd-4c96-af88-2547449ab314\", \"text\": \"Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24\"}, {\"href\": \"https://www.accuweather.com/en/space-news/nasas-swift-telescope-expected-to-fall-to-earth-this-week-after-failed-rescue/1953808\", \"text\": \"Astronomy NASA\\u2019s Swift telescope expected to fall to Earth this week 1 day ago\"}, {\"href\": \"https://www.accuweather.com/en/leisure-recreation/bare-footprints-in-oregon-snow-lead-deputy-to-man-lost-for-four-days/1953728\", \"text\": \"Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago\"}, {\"href\": \"https://www.accuweather.com/en/space-news/nasa-reveals-a-cosmic-cat-with-a-glowing-eye-7500-light-years-away/1954212\", \"text\": \"Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/health-wellness/new-york-reports-first-known-measles-associated-death-in-over-30-years/1954294\", \"text\": \"Health New York reports first known measles-associated death in over 30 years 4 hours ago\"}, {\"href\": \"https://www.accuweather.com/en/weather-news/the-secret-to-more-fireflies-next-summer-may-be-hiding-under-fallen-leaves/1953080\", \"text\": \"Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago\"}, {\"href\": \"https://www.accuweather.com/en/world-weather\", \"text\": \"World\"}, {\"href\": \"https://www.accuweather.com/en/north-america-weather\", \"text\": \"North America\"}, {\"href\": \"https://www.accuweather.com/en/us/united-states-weather\", \"text\": \"United States\"}, {\"href\": \"https://www.accuweather.com/en/us/va/virginia-weather\", \"text\": \"Virginia\"}, {\"href\": \"https://www.accuweather.com/en/us/charlottesville/22902/weather-forecast/331243\", \"text\": \"Charlottesville\"}, {\"href\": \"https://corporate.accuweather.com/\", \"text\": \"Proven Superior Accuracy\\u2122\"}, {\"href\": \"https://corporate.accuweather.com/company/about-us/\", \"text\": \"About AccuWeather\"}, {\"href\": \"https://advertising.accuweather.com/for-advertising/digital-advertising/\", \"text\": \"Digital Advertising\"}, {\"href\": \"https://corporate.accuweather.com/company/careers/\", \"text\": \"Careers\"}, {\"href\": \"https://corporate.accuweather.com/newsroom/press-releases/\", \"text\": \"Press\"}, {\"href\": \"https://www.accuweather.com/en/contact\", \"text\": \"Contact Us\"}, {\"href\": \"https://partners.accuweather.com/\", \"text\": \"For Partners\"}, {\"href\": \"https://advertising.accuweather.com/\", \"text\": \"For Advertising\"}, {\"href\": \"https://developer.accuweather.com/\", \"text\": \"AccuWeather APIs\"}, {\"href\": \"https://afb.accuweather.com/accuweather-connect-and-content-syndication\", \"text\": \"AccuWeather Connect\"}, {\"href\": \"https://app.accuweather.com/products/ambient-weather-stations\", \"text\": \"Personal Weather Stations\"}, {\"href\": \"https://apps.apple.com/us/app/accuweather-weather-forecast/id300048137\", \"text\": \"iPhone App\"}, {\"href\": \"https://play.google.com/store/apps/details?id=com.accuweather.android\", \"text\": \"Android App\"}, {\"href\": \"https://7482826.hs-sites.com/premium-plus\", \"text\": \"See all Apps & Downloads\"}, {\"href\": \"https://wwwl.accuweather.com/premium_login.php\", \"text\": \"AccuWeather Premium\"}, {\"href\": \"https://wwwl.accuweather.com/pro_login.php\", \"text\": \"AccuWeather Professional\"}, {\"href\": \"https://www.accuweather.com/en/accuweather-ready\", \"text\": \"AccuWeather Ready\"}, {\"href\": \"https://www.accuweather.com/en/hurricane\", \"text\": \"Hurricane\"}, {\"href\": \"https://www.accuweather.com/en/leisure-recreation\", \"text\": \"Leisure and Recreation\"}, {\"href\": \"https://www.accuweather.com/en/space-news\", \"text\": \"Space and Astronomy\"}, {\"href\": \"https://www.accuweather.com/en/weather-news\", \"text\": \"Weather News\"}, {\"href\": \"https://www.accuweather.com/en/legal\", \"text\": \"Terms of Use\"}, {\"href\": \"https://www.accuweather.com/en/privacy\", \"text\": \"Privacy Policy\"}, {\"href\": \"https://www.accuweather.com/en/cookiepolicy\", \"text\": \"Cookie Policy\"}, {\"href\": \"https://www.accuweather.com/en/data-sources\", \"text\": \"Data Sources\"}], \"tables\": [], \"text_blocks\": [\"For Business\", \"|\", \"Warnings\", \"Data Suite\", \"Forensics\", \"Advertising\", \"Superior Accuracy\\u2122\", \"Around the Globe\", \"United States Weather Conditions See more\", \"Top Stories\", \"Severe Weather\", \"Severe storms threaten Plains, Election Day plans\", \"1 hour ago\", \"Weather News\", \"Flooding forces Election Day voting changes in Florida and Southwest\", \"4 hours ago\", \"Weather Forecasts\", \"Northeast rain to end weeks-long dry spell, bring travel delays\", \"5 hours ago\", \"Atmospheric river floods over 100 homes as Southwest waterways surge\", \"1 day ago\", \"Hurricane\", \"Eastern Pacific blasts past seasonal hurricane records, thanks to El N...\", \"2 hours ago\", \"Viral Weather\", \"Helicopters collide in deadly crash near Mount Everest\", \"New York City's skyline meets a sea of fall colors in Central Park\", \"3 hours ago\", \"Iguazu Falls roars as floodwaters surge to highest levels since 2023\", \"Featured Stories\", \"Astronomy\", \"NASA\\u2019s Swift telescope expected to fall to Earth this week\", \"Recreation\", \"Deputy follows bare footprints to rescue man lost for days\", \"NASA reveals a cosmic cat with a glowing eye 7,500 light-years away\", \"6 hours ago\", \"Health\", \"New York reports first known measles-associated death in over 30 years\", \"Secret to more fireflies next summer is hiding under fallen leaves\", \"4 days ago\", \"...\", \"Go Back For Business | Warnings Data Suite Forensics Advertising Superior Accuracy\\u2122 Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Severe weather to rumble through central US this week. Click for details. Unlock 90-day forecasts, AccuWeather Alerts\\u2122 and much more Get Premium+ Create Your Account Unlock extended daily and hourly forecasts \\u2014 all with your free account. Let's Go Have an account already? Log In settings Help Charlottesville, VA Weather Today WinterCast Local {stormName} Tracker Hourly 10-Day Radar MinuteCast\\u00ae Monthly Air Quality Health & Activities Around the Globe Hurricane Tracker Severe Weather Radar & Maps News News & Features Astronomy Business Climate Health Recreation Sports Travel For Business Warnings Data Suite Forensics Advertising Superior Accuracy\\u2122 Video Winter Center Location Location News Videos Use your current location Recent Locations Charlottesville, VA Virginia 72\\u00b0 F RealFeel\\u00ae 71\\u00b0 United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page United States Weather Conditions See more Austin 82\\u00b0 Brooklyn 61\\u00b0 Charlotte 72\\u00b0 Chicago 70\\u00b0 Columbus 73\\u00b0 Dallas 72\\u00b0 Fort Worth 72\\u00b0 Houston 76\\u00b0 Indianapolis 76\\u00b0 Jacksonville 81\\u00b0 Los Angeles 73\\u00b0 Manhattan 67\\u00b0 New York 67\\u00b0 Philadelphia 68\\u00b0 Phoenix 77\\u00b0 Queens 62\\u00b0 San Antonio 83\\u00b0 San Diego 74\\u00b0 San Jose 63\\u00b0 The Bronx 65\\u00b0 Weather News See More 9 killed in Florida plane crash as thunderstorms sweep area 2 hours ago Medium risk of tropical development between Bahamas and Berm... 5 hours ago Ticks are still biting as temperatures drop 4 hours ago Severe Weather Tracker Storm chasers donate safe rooms to Rolling Fork tornado surv... 2 hours ago Floodwaters cover roads and surround homes in Florida 10 hours ago Dangerous flooding prompts swift water rescues in Arizona 20 hours ago Trending Today See More Helicopters collide near Everest, killing one and injuring t... 3 hours ago What makes ice on airplane wings so dangerous? 18 hours ago Friluftsliv: The outdoor lifestyle that could improve your m... 20 hours ago Weather Explained NYC Marathon: the weather factor 1 day ago How 'steam fog' forms on lakes and ponds during fall 4 days ago Why does this tree have red leaves, green leaves and fallen ... 1 week ago Space and Astronomy See More Send your name to Saturn\\u2019s moon Titan aboard NASA\\u2019s Dragonfl... 2 hours ago The case of the missing oxygen: Hubble research highlights m... 6 hours ago NASA reveals a cosmic cat with a glowing eye 7,500 light-yea... 6 hours ago Nature and Outdoors Deputy follows bare footprints to rescue man lost for days 1 day ago 5 East Coast ski areas to check out this winter, from an exp... 4 days ago See it: Mystery bald eagle visits Jackie and Shadow\\u2019s nest i... 5 days ago Climate Reports See More Humans accidentally canceled next ice age \\u2014 it\\u2019s no reason t... 4 days ago Kansas pumpkin growers scramble after heat and drought 5 days ago FEMA steps in to dismantle Outer Banks homes on edge of coll... 5 days ago Invisible Iceberg Invisible Iceberg: Weather & The 9/11 Terrorist Attacks Jan 15, 2025 Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025 AccuWeather founder Dr. Joel Myers discusses his book Around the Globe Hurricane Tracker Severe Weather Radar & Maps News Video Winter Center Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 1 hour ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 4 hours ago Weather Forecasts Northeast rain to end weeks-long dry spell, bring travel delays 5 hours ago Weather News Atmospheric river floods over 100 homes as Southwest waterways surge 1 day ago Hurricane Eastern Pacific blasts past seasonal hurricane records, thanks to El N... 2 hours ago More Stories Viral Weather Helicopters collide in deadly crash near Mount Everest 2 hours ago 0:28 Weather News New York City's skyline meets a sea of fall colors in Central Park 3 hours ago Iguazu Falls roars as floodwaters surge to highest levels since 2023 20 hours ago 0:24 Featured Stories Astronomy NASA\\u2019s Swift telescope expected to fall to Earth this week 1 day ago Recreation Deputy follows bare footprints to rescue man lost for days 1 day ago Astronomy NASA reveals a cosmic cat with a glowing eye 7,500 light-years away 6 hours ago Health New York reports first known measles-associated death in over 30 years 4 hours ago Weather News Secret to more fireflies next summer is hiding under fallen leaves 4 days ago World North America United States Virginia Charlottesville Company Proven Superior Accuracy\\u2122 About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center Company Proven Superior Accuracy\\u2122 About AccuWeather Digital Advertising Careers Press Contact Us Products & Services For Business For Partners For Advertising AccuWeather APIs AccuWeather Connect Personal Weather Stations Apps & Downloads iPhone App Android App See all Apps & Downloads Subscription Services AccuWeather Premium AccuWeather Professional More AccuWeather Ready Business Health Hurricane Leisure and Recreation Severe Weather Space and Astronomy Sports Travel Weather News Winter Center \\u00a9 2026 AccuWeather, Inc. \\\"AccuWeather\\\" and sun design are registered trademarks of AccuWeather, Inc. All Rights Reserved. Terms of Use | Privacy Policy | Cookie Policy | About Your Privacy Do Not Sell or Share My Personal Information | Data Sources ... ... ... ... ...\"], \"title\": \"Local, National, & Global Daily Weather Forecast | AccuWeather\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 255,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_content())\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741863737116337-3165914/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [],
+            "function": "list_content",
+            "http_status": 200,
+            "id": "e_6548bb30db89",
+            "rows": 1,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.284018368
+      },
+      "wall_s": 0.30697774211876094
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[10021, 349727, \"locality\"]')\nrows.append(site.detail_weather_forecast(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n",
+      "path": "program-04.py",
+      "started_s": 4.8750804990995675,
+      "error": "RuntimeError: Error: no Chrome at http://127.0.0.1:19226; start it with --remote-debugging-port\n\nCaused by:\n    0: error sending request for url (http://127.0.0.1:19226/json/version)\n    1: operation timed out\n",
+      "wall_s": 3.005734602920711
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[\"en-us\", 331243, false]')\nrows.append(site.detail_current_conditions(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n",
+      "path": "program-05.py",
+      "started_s": 7.881116335047409,
+      "result": {
+        "answer": "[[{\"p_331243_extended\": null, \"p_331243_icon\": 1, \"p_331243_isDayTime\": true, \"p_331243_now\": \"9:37 PM\", \"p_331243_phrase\": \"Sunny\", \"p_331243_realFeelShade\": \"70\\u00b0\", \"p_331243_temp\": \"72\\u00b0\", \"price\": \"71\\u00b0\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 153,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[\"en-us\", 331243, false]')\nrows.append(site.detail_current_conditions(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741866943010538-3166026/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [
+              "en-us",
+              331243,
+              false
+            ],
+            "function": "detail_current_conditions",
+            "http_status": 200,
+            "id": "e_c07be06713b0",
+            "rows": 1,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.178619255
+      },
+      "wall_s": 0.1967075178399682
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_accuweather())\ndone(json.dumps(rows))\n",
+      "path": "program-06.py",
+      "started_s": 8.078090189956129,
+      "result": {
+        "answer": "[[{\"count\": 120, \"count_10\": null, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": null, \"date\": \"2026-11-02T23:31:19Z\", \"description\": \"A plane crashed Sunday in Florida after flying through a quickly-growing thunderstorm. Icing may have been involved. How does a plane accumulate ice in Florida? Anna Azallion explains. #plane #crash #thunderstorm #icing \\n\\n\\u00bb Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\\n\\nDownload the AccuWeather app:\\n\\u00bb iOS: https://apple.co/3gwaSnL\\n\\u00bb Android: https://bit.ly/3xpmwGw\\n\\n\\u00bb AccuWeather is the world\\u2019s most accurate source of weather. But don\\u2019t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\\n\\n\\u00bb Check out more weather videos here: https://www.accuweather.com/en/videos\\n\\nFollow AccuWeather here:\\n\\u00bb Facebook: https://www.facebook.com/AccuWeather\\n\\u00bb Twitter: https://twitter.com/accuweather\", \"id\": \"RALqvrkAFDI3ChK3aAruzYqo-sE\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmV4OVpVWFdJc1BV\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"ex9ZUXWIsPU\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 0, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Florida Plane Encounters Thunderstorm Before Terrible Crash\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/ex9ZUXWIsPU/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/ex9ZUXWIsPU/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/ex9ZUXWIsPU/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/ex9ZUXWIsPU/sddefault.jpg\", \"url_5\": null}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-02T23:24:17Z\", \"description\": \"t's that time of year! \\ud83e\\udd8c\\ud83c\\udf42 A deer at England's Knole Deer Park repeatedly strikes tree branches with its antlers during rutting season, when male deer compete for mates and display their strength. The mating season typically peaks in October and November. #deer #animals #shorts #rutting\", \"id\": \"n1GXKER1bRoEoJaVutdA-u53HZY\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmo3eVpLbzVnLWhv\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"j7yZKo5g-ho\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 1, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Why is this buck is acting so territorial? It's \\\"rutting season\\\"\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/j7yZKo5g-ho/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/j7yZKo5g-ho/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/j7yZKo5g-ho/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/j7yZKo5g-ho/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/j7yZKo5g-ho/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-02T23:21:24Z\", \"description\": \"Iguazu Falls was ROARING! Raging, muddy floodwaters thundered over the famous waterfalls Oct. 27, along the Brazil-Argentina border in October, as water flow surged to its highest level since major flooding in 2023. #shorts #iguazu #falls #brazil #argentina #flood #flooding #waterfalls\", \"id\": \"5o-l56V3xJ_AMbQG7PoetutVc_s\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkZHV1piZWIycUpV\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"FGWZbeb2qJU\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 2, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Brazil's Most Dangerous Waterfall Is Full Right Now\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/FGWZbeb2qJU/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/FGWZbeb2qJU/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/FGWZbeb2qJU/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/FGWZbeb2qJU/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/FGWZbeb2qJU/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-02T18:32:52Z\", \"description\": \"Bridges were washed away, and buildings are on the brink of collapse after raging floodwaters tore through Pagosa Springs, Colorado. Heavy rain triggered destructive flooding, causing significant damage across southwest Colorado. #colordo #flooding #flood #bridge #rainfall #colorado #shorts\", \"id\": \"qJl8Fn9qNL3yewLskmeTolQiSY0\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmlqOU83UEQyZW5N\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"ij9O7PD2enM\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 3, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"This Is What Colorado Flooding Looks Like Right Now\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/ij9O7PD2enM/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/ij9O7PD2enM/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/ij9O7PD2enM/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/ij9O7PD2enM/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/ij9O7PD2enM/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-02T18:14:28Z\", \"description\": \"Severe weather returns to the Southern Plains and mid-South. November begins the second severe weather season.  #oklahoma #texas #tornadoes #hail #flooding #severe #forecast \\n\\n\\u00bb Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\\n\\nDownload the AccuWeather app:\\n\\u00bb iOS: https://apple.co/3gwaSnL\\n\\u00bb Android: https://bit.ly/3xpmwGw\\n\\n\\u00bb AccuWeather is the world\\u2019s most accurate source of weather. But don\\u2019t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\\n\\n\\u00bb Check out more weather videos here: https://www.accuweather.com/en/videos\\n\\nFollow AccuWeather here:\\n\\u00bb Facebook: https://www.facebook.com/AccuWeather\\n\\u00bb Twitter: https://twitter.com/accuweather\", \"id\": \"BUf2HxCsmeXq3RXTkMIO8n5Gb1Y\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLml4RVY3Sml0aDg4\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"ixEV7Jith88\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 4, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Severe Weather Is Back! Here's Where Tornadoes Could Strike Monday\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/ixEV7Jith88/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/ixEV7Jith88/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/ixEV7Jith88/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/ixEV7Jith88/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/ixEV7Jith88/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-02T16:08:26Z\", \"description\": \"Dashcam video shows a private jet plunging onto a busy Florida road, narrowly missing cars before exploding. All nine people aboard were killed. The pilot reported icing and turbulence before the crash. The plane flew through a thunderstorm with high winds and reported icing on the aircraft prior to the crash. #plane #crash #icing #florida #palmbeach #shorts #dashcam\", \"id\": \"Jwig4N3VOZYazZ61h-Fnx_O8Pno\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLm9XRjZpb2ZJTzM0\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"oWF6iofIO34\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 5, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"The final seconds of a jet crash caught on dashcam\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/oWF6iofIO34/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/oWF6iofIO34/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/oWF6iofIO34/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/oWF6iofIO34/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/oWF6iofIO34/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-11-01T18:15:21Z\", \"description\": \"Rules are for the birds... just not these two. \\ud83d\\udc26\\ud83d\\udca6\", \"id\": \"BdXm5xqJqMLs5bcjM3GBaay8BMM\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLnNzOU1ITnJKem5j\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"ss9MHNrJznc\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 6, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"These Birds Clearly Didn't Read the Sign! \\ud83d\\udc26\\ud83d\\udca6\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/ss9MHNrJznc/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/ss9MHNrJznc/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/ss9MHNrJznc/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/ss9MHNrJznc/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/ss9MHNrJznc/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-10-31T20:41:32Z\", \"description\": \"A beautiful act of kindness in Chile! \\u2764\\ufe0f A man in Santiago climbed atop a bus to free a bird tangled in kite string high above the road, with help from the bus driver. #animal #rescue #chile #santiago\", \"id\": \"gzWRrCHkevpI9yM-_1tRdYuDcVw\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLm1Pc3VtczBzc0JR\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"mOsums0ssBQ\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 7, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Heartwarming Moment Man Saves Bird Trapped High Above Road\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/mOsums0ssBQ/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/mOsums0ssBQ/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/mOsums0ssBQ/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/mOsums0ssBQ/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/mOsums0ssBQ/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-10-31T17:00:34Z\", \"description\": \"Now THAT'S a Halloween costume! #halloween #costume #shorts #halloween #funny #tornado\", \"id\": \"6R5w6evko4qmyzwLtuB1fdrb07Y\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLktWdFpqYXNaR093\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"KVtZjasZGOw\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 8, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"The most adorable tornado costume you'll ever see!\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/KVtZjasZGOw/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/KVtZjasZGOw/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/KVtZjasZGOw/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/KVtZjasZGOw/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/KVtZjasZGOw/maxresdefault.jpg\"}, {\"count\": 120, \"count_10\": 720, \"count_2\": 90, \"count_3\": 320, \"count_4\": 180, \"count_5\": 480, \"count_6\": 360, \"count_7\": 640, \"count_8\": 480, \"count_9\": 1280, \"date\": \"2026-10-30T22:30:14Z\", \"description\": \"Severe storms will make a return in the Southern Plains on Monday. Bernie Rayno has details.  #plains #texas #oklahoma #kansas #severe #storms #forecast \\n\\n\\u00bb Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\\n\\nDownload the AccuWeather app:\\n\\u00bb iOS: https://apple.co/3gwaSnL\\n\\u00bb Android: https://bit.ly/3xpmwGw\\n\\n\\u00bb AccuWeather is the world\\u2019s most accurate source of weather. But don\\u2019t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\\n\\n\\u00bb Check out more weather videos here: https://www.accuweather.com/en/videos\\n\\nFollow AccuWeather here:\\n\\u00bb Facebook: https://www.facebook.com/AccuWeather\\n\\u00bb Twitter: https://twitter.com/accuweather\", \"id\": \"tHO2GNxU-W4LLpa3yt4-HPJPn94\", \"id_2\": \"VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkVnRHhQa3A2dU5B\", \"id_3\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"id_4\": \"UUuYqi3hOfz6-3Hdp6tEJjAg\", \"id_5\": \"EgDxPkp6uNA\", \"id_6\": \"UCuYqi3hOfz6-3Hdp6tEJjAg\", \"kind\": \"youtube#playlistItem\", \"snippet_position\": 9, \"snippet_resourceId_kind\": \"youtube#video\", \"title\": \"Severe Storms Return to the Plains: Here's Where the Danger Is\", \"title_2\": \"AccuWeather\", \"title_3\": \"AccuWeather\", \"url\": \"https://i.ytimg.com/vi/EgDxPkp6uNA/default.jpg\", \"url_2\": \"https://i.ytimg.com/vi/EgDxPkp6uNA/mqdefault.jpg\", \"url_3\": \"https://i.ytimg.com/vi/EgDxPkp6uNA/hqdefault.jpg\", \"url_4\": \"https://i.ytimg.com/vi/EgDxPkp6uNA/sddefault.jpg\", \"url_5\": \"https://i.ytimg.com/vi/EgDxPkp6uNA/maxresdefault.jpg\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 7,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_accuweather())\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741866986501594-3166049/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [],
+            "function": "list_accuweather",
+            "http_status": 200,
+            "id": "e_c238778f1d7d",
+            "rows": 10,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.025074552
+      },
+      "wall_s": 0.04253897210583091
+    }
+  ],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.3040206399746239,
+      "usage": {
+        "input_tokens": 158,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 158
+      }
+    },
+    {
+      "phase": "grade",
+      "status": 200,
+      "latency_s": 0.6225333500187844,
+      "usage": {
+        "input_tokens": 15906,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 15191,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 15191,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15906
+      }
+    },
+    {
+      "phase": "best",
+      "status": 200,
+      "latency_s": 0.3460090169683099,
+      "usage": {
+        "input_tokens": 15357,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 15215,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 15215,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 15357
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 14551,
+  "output_tokens": 403,
+  "answer": "The provided page data does not include an hourly forecast for Boston: it shows the AccuWeather homepage set to Charlottesville, VA (72°F, RealFeel® 71°), and its \"Hourly\" link points to Charlottesville, not Boston.",
+  "errors": [],
+  "completed": true,
+  "term": "hourly forecast",
+  "candidate_plan": [
+    {
+      "endpoint": "e_6548bb30db89",
+      "function": "list_content -> detail_weather_forecast",
+      "args": [
+        [],
+        [
+          10021,
+          349727,
+          "locality"
+        ]
+      ],
+      "source": "linked listing/detail",
+      "calls": [
+        {
+          "function": "list_content",
+          "args": []
+        },
+        {
+          "function": "detail_weather_forecast",
+          "args": [
+            10021,
+            349727,
+            "locality"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "e_6548bb30db89",
+      "function": "list_content",
+      "args": [],
+      "source": "observed"
+    },
+    {
+      "endpoint": "e_a87f0d742f08",
+      "function": "detail_weather_forecast",
+      "args": [
+        10021,
+        349727,
+        "locality"
+      ],
+      "source": "observed"
+    },
+    {
+      "endpoint": "e_c07be06713b0",
+      "function": "detail_current_conditions",
+      "args": [
+        "en-us",
+        331243,
+        false
+      ],
+      "source": "observed"
+    },
+    {
+      "endpoint": "e_c238778f1d7d",
+      "function": "list_accuweather",
+      "args": [],
+      "source": "observed"
+    }
+  ],
+  "best_calls": [
+    {
+      "function": "list_content",
+      "args": []
+    }
+  ],
+  "best_program_index": 3,
+  "wall_s": 13.495336821069941,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/f00e7accfb4a5e09680bdb326e6274ad"
+}

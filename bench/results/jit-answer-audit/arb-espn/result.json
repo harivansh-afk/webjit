@@ -1,0 +1,42 @@
+{
+  "goal": "Go to https://www.espn.com/ and find the current NBA standings; report the team in first place in the Eastern Conference.",
+  "site": "https://www.espn.com/",
+  "rows": [],
+  "p": 0.0,
+  "best_candidate": null,
+  "calls": [],
+  "candidates": [],
+  "programs": [],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.408183729974553,
+      "usage": {
+        "input_tokens": 181,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 181
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 330,
+  "output_tokens": 142,
+  "answer": "I can't report the Eastern Conference's first-place team because the returned data had no rows, so it contained no NBA standings from ESPN.",
+  "errors": [
+    "navigation: TimeoutError: "
+  ],
+  "completed": false,
+  "term": "NBA standings",
+  "wall_s": 5.221086760982871,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/arb-espn"
+}

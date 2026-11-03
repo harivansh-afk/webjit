@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiZdMSDv8Fpqyx6CYw4",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS9AoKEAgTGAI4AUIIdGhpbmtpbmcSDCj/6c01CBRBV6Rb0BoMwzj+gO6a2ahzmTXAIjATrq+M/EYJJfzy+9WOfAUi9czjW1UpkZahR80L31kl3t4cdKz69I2s+LZzEQAfiCAqkQrHzFl9NB03frcrOmOIbhhQ2ejRAdqG6J1OVJ4Lttm+qv4Q2V46Y1rOQt65QUQeTgD+HYy5yrm5bQLzhudhjYssJ9dDeh6E45YCdvGP57erOQ4Oii/4FV7io3QWD6tsq3Cppg7Axra/EKqo0imKW0Cw0TAspW7p6VXc3OSwzcMauwU8PB4c3mBYEOQh6p9trX0DBxqxLwdLCQ/F1MX31tFwZTL9Y+t7eiXcnaVKRrYBXgsO66AilQ49KSi90HImGgPe1rj2Sjr0DqMjLThkz70OCnTUy6wrKPepwx+LT7Sleh0NhXZqfns/UV9mJ0695lCUl6BkU4iQVQeMXRYPQID48eyIHPjYmD/LhJahMrc+yAW1htmROxoSLof3Fou3FULuclyoAqmtGE07zobdQk0lfijXDUu9ByuioLr2kTZMY3rAjFQvS1HaLz67J/0b6bP14bGNHhXaQPyo8wRxFTsh7cFqXmY+JWxJ1v4YlqFOQCMHw0vZuQZBz4EzMm2IYZbrIK8OYmoBeu7PfdJY8cVlFlsT9B2upZxEm4q8IkUPVdB004gLXpY1nbDMs1CSjk0A2p8/kqOIHHa0ue2EAhZaEN03YuPMlXH79D4JF4BC7bFLRXXbdq/4eKD+JUp2lCL/lFZ6P/Utr3CVr57AdrddlnMw1I7fM6/r7RWm4ZbhWZ0ovIr/O+s/ZaO8oY+u7CWL/4TaVtisrtu0HTg2DCprMnzV+YomYWXpgtY/XPQvWvrkO7+iaOO6c1uUd1H93L+2MDOkD5N9XuInGm6J99gLgX6yybxxbgzJ7IvLe+szPK7JpxebtAW3y47IZ1vdm48tbrGmmvI6v5KRmSzF+NYn8Sh4WSuAZF39g+izvvvbA8tG8ODAbTcWKEEK0y9OiRVntE9qRtO+hxv0xrAxSDcFgY6ckRG1zYCLcQ2wB1PhWT55exOcKDHRHGlhgur8mr5gbx9aOhRT6HMWbd28hOKH/SURDq+8Not0tbuiD8OsJoew/fMK2oaetYNmyH3TnTAA8ReJMsrm84wIYUDs8BS6T4RlFYF2GItWo9h2TCzjgwkJlpDoTgIib5ADg2S10RiF1T6CXGcFkgx4xyeWVC/Wepl0ARAAfWRkjlm3fOVMHo9RISFNV7WuCA8WuUOVzGQsV4cZXeesLDJSKBSHp3jrDftbLVG74RycsUnTPJWwZ3VuP4NpHNI3M2C2cJuQawxUSbYt0ylPqLV+ZpS7u4TboGfiFsqSlzPBbd3obhXlBCqRE7JBjCzTrQXQOVhmYHpHmoR9Y/aOAMIbvqHzV3d2qAg7+dYrM/KSNzbGP3+7OfTIPXLL8mAJtuvuxhMLY1RDt222gvlBzCTIUUw6RLiWHw1KG/OD2GdJ+LU9gvzYHBM3GmfKRsEFQnPbP5Mht3gySsBN216NIl23pCi5M+6eCdgNxL3QokFztdh0rkZ/V+bLyCGNi0mYaktGpuNQkId57hRt56tXRykt3Xl52t3hGlmmjOSAVLljnimf2OS22KoWJtsYR+YAMvM5YmgBK9RE3jFzX6vrzamHEG3iMFEbnGoO38/E84yDLt5D8X9z2WO+2b8FEtm7AGuz2xcWUSMDpOCLdc8+7G/4qp8qPYnwXEHX0t69cq5RvezrcmFucZwUMKHO3tR4v6JwPq4qlHbvL47GalE+pMR9ppxvzjAe0/wCu8oy7T7Y6SKglKJZw9GD3vjoFfDOFIt06FQwZFUDGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK returned no rows, so I have no climate news from The Weather Network to report.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 319,
+    "output_tokens": 263,
+    "output_tokens_details": {
+      "thinking_tokens": 234
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

@@ -167,3 +167,28 @@ For sequences, function names are joined with ` -> ` and args are ordered argume
 lists; the `calls` field retains executable individual calls. The report uses a
 predeclared p >= 0.90 threshold, alongside the previous hand assessment. These
 probabilities are model judgments, not calibrated success rates or live replay proof.
+
+## Live answer arm
+
+```sh
+uv run --project jit jit answer --goal "Report the top story and points" \
+  --site https://news.ycombinator.com/ --cdp http://127.0.0.1:19226 --phrase
+```
+
+`answer` uses the site's existing atlas, at most eight candidate sequences and a
+40-second total deadline. It shares offline argument enumeration and recorded
+listing/detail links, chooses a goal noun with Decisions, ranks candidates by
+fixed lexical overlap with function coverage, and executes real `site` calls via
+`bdu --json program --lang py`. Recorded rows only establish the candidate graph;
+only live done() output is graded or phrased. The root is opened in a bootstrap
+Python program before candidate programs, so bdu loads the correct site's prelude.
+Each successful candidate receives a Decisions predicate; a choice selects among
+the top three plus abstention (the API requires at least two choices).
+
+`--phrase` makes at most one Sonnet 5.5 Messages call using ANTHROPIC_* credentials,
+without tools or browsing. OPENAI_API_KEY supplies Decisions authentication.
+`--atlas`, `--binary`, and `--audit` override the atlas root, bdu executable, and
+program/API audit directory. JSON output includes live rows, p, actual SDK call
+telemetry, failed candidates, wall time, token usage and planner_calls=0.
+The 38-task arm and historical-control comparison live in `bench/jit_answer.py`
+and `bench/results/jit-answer-report.md`; failed/time-limited runs remain included.

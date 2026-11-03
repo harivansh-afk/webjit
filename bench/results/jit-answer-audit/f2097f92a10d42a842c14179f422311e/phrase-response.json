@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiZAashzecHq4GDDaRm",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSqwcKEAgTGAI4AUIIdGhpbmtpbmcSDHLbyX3AI473Hx1KuhoM9BdVfJ0Ef10ZimheIjASkQ3Ocwx9qYWgwwau8dNGdPWdmvjkq3hXsVIIdk0qLOkTZIEHcNMajG3p8fYqOHIqyAY8Joyi15yfs99yxTqBndbibbd1J6wZ+4S/b6oKQPtNQDv/eYaPAm/nadUCAlZiO6iM/NIPYGSCaT8aG74h4+D+iBoN16dwY2JTCCrepm+dx3/TJWchB9dss4vKhLA9zuEtJ0lRaqjxZ3HKhKQuzKu5gPbllwp0cxe+7aCggv8aDsZ303LhOE5MXcV33AgWimDo8bncPzU07ZsjGm99nSH02yn1hGUVQ5LmB4Rq9HDhJkdeiQHxDuQuKM7+fCmb9e4KmH5jNccTgFhdtayG9P8daxI//ycsagR9YPpJv/haLY+K6kwWfPoUVqwh4WYqVJRqyYCRGZUGv6iNhng5kT2Qk2QSzENUA6U346wRGknUr3RGVCyOI5S0OWXP3nkXig0yVw3Sr2PxsFJmULmPnchEuJhW8H63i7MyWKgC4o42czxvCMQ+HO1fkU4zjbhygTTjQ/njr8fw4Xj3xDzSnDXjIG9GqU+zCMTN40Tht3uPRNiDzGG5O3vhrbxBxunsnf90YWJ/Qtk7Ys82nGNR4MrU8U9ewA/2P3gDD/0D0mnmflFD9lhBhRf9m26C7w1uOKam7uzVKqdffJ+SJlTSdjY1ivCzyZzUXwyQyPNbeFFcKV5HMfIJH1dbpnIhwmHBx8Rc9zvmfjztxQeQQ4ZmQDDNw/qDvK3CZhgh7v6oEUsHEWOVwASqpjSpcChqtGn/A4v6dtiBzPjjaYPJkheDvkYpAG1uQOD0Z4n35KqzJJ3hZf0kCJqUwPbefpjCqy3lbMZcRMsLAgSDTQYYhyg19QV4wYojGOUiKInIjS4ix0MFq4QJuC3+9aNGTXFBp/KYyoNvcweOBQcP7tFRxSgt8crB1igoFy7xOl7frOJc0NC0HHH47UXkNgAub8jwVmftnDp4CIJEQ7qhRzb9NAyjro66gxujs8+G5EJ/TjEEXPHhbXFVuuvvr3lHt+pNg/b5EfU5Wp8YPk1Atzjf3ir2CergMKk4nRVw95Y7FBdrLuCHgtoQVTaTGnvj5E7jZFghiXDm95cqIe+yoYkbGOeR52LmesSJcW1kPH5QcAJdSBM59Ntk/HDY+aF2iShhPu1HH+CJwh0x0YSrk3itisFLSYV+WYbhhuPIebUYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK rows are empty, so they contain no information about Best Buy, an Uber gift card, or a cart, and I can't confirm that a $50 Uber gift card was added to the cart.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 325,
+    "output_tokens": 158,
+    "output_tokens_details": {
+      "thinking_tokens": 95
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

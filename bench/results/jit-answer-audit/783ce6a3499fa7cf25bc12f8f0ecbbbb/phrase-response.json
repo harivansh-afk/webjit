@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiTJAs4Zdbk5SFhFJZc",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS+QkKEAgTGAI4AUIIdGhpbmtpbmcSDBajyQc/EDN4F9L78BoM0b1RJCSU4OCjJxSMIjDHQbqanscQX19ZpSokpa1FkrGda6ttqR23O5jLbVaWBVqBoBNNvUZprE8aCKVQrDsqlgn2dLEGEfeEX0GwMPgjk+jgYHMXqy6LKwwWH/DnTcgo2ke6SlMqaj3MzpCSbqlBtUDvfBAysnHs7YLPTSM21EuS8bpujyldJDXTk9/eJIMaw+jfaEvFA+NKUSyzYDCltvYVAyNegZxf3tuztYiXRx+Tk6WeMzmrqdd8G+6NSL37S+bj2cM+ZGqxMz6x1xI8JFyfSqxwGNu/gmAgp9ocJZrZgXXSb7LHrvDYUfDL67xw7FmvnBxSHktVOLquduWNAyOP13kDTFsEsPOwfy7v2ieGcDY/fvlfolPcKAJVvWs83NA19dfyb9zP/ElT/vjpL/U+2apjW4tzMLc/MO8Hqp+qor53PL31yAVYjDlnSStvfPNlgf2wZmZGCrykf+cJhHAaAcjD4vOtqXZynyRQtyezOxCUs/NHdG3Rw+T/iav5umtYVt3msKf0wBJjlvNP60jBb0Khey4dwQ3zRXMVc/Sa/MIyXldSX33xEopUaRDWDQ1/+RCBEmbfrpZLSm4Eo7bWJ8MX8GhBWDIn64YxusRwfoxGRsSBJWElfQSP5C9ya/dROotnljhAnD3TXP0X8KL6xjt8cKE+dIxAg3sCZrvhbNh77K28x2/8gxcni+EOAPDO+vmOayRKnDyltoMZZ18HnODvp4FoG90SO9VE7P61xNbRrmRagHosZu1GvGSqjCzFBNDx5uTCRs7pLuOXEZt4tZOAWV5oUwvnf8QezU/+UtQJs0lN4bk85UQCUQkKp8Qg5sf5rRbIef1vr3hrz+IfVhvHZ4aXAr2yHt+Cd/oKb13kyBK0Jg9uura1SxpZM4Om3GZkU9nc/wnlL3JaPZIgCBY8bEU2GZSGtL1R6jMcfsfNaSg4u0QFo4B6Si/6oetrspdTijsL/1Ai7WfdpHgmbGjb+tSRs9EoRNKmmkjZ+iSIaAB+hU/p2C5IsQIT1G4UCxGTSOdRQsPybFJd2yVBibupSfuJRNYl8sh1KaTB9ze4dTq7M5EVuRzF5koxkUyZam/B3krpzWNz7c3oaH1QyL2yicLhww+pbtoWcd2RPcgmgALZVTCSo0FqoF9qr1kQyoypuyFUyHWNmrPdoCwKvwPZMjuSZV1umtII+Ar6wZwwlLprmteu+u5n0j1d8Y8vPK/jEXROFuT3G3pX9GB4IZiVm5AFtEGBYuZisOWWpii/eBGpe9Wrll0nUKpl+ffPaiMSk2uwOykfBArdQqHV9hR4pKYv3K2Zdh1yHMCY2Fe+9gEgsn1V77sso5SxqssLkeG3F50ZWHxgV3A/XSSUaSSZUatfQc5udm14nZTCJ8EuJxcScuPMufPebNSaL1nGME2edUCL0A95soDkiRQUX8QB8d97Yf5+QxkpYRb/UwQWfTUdIPhr7CxuybGKD5JgFc5pWP0Vi8Vk21JKbEhmJnZXTXbMBuudgvDRxj92ZUtIuXAIKUtGtFUgaJ/Oyg+oh9qV1d3K0+uH/T42jgRv1wuqNXBYZz+pWaGAbQ+r7R/pNrLs5K5mwXc9gW1Wy76hGKmdWBUcyYzDSNbFLifbNqmKLIlk5pxoRsuG+EkK+EEcc6PnGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK rows were empty, so I have no information about Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 338,
+    "output_tokens": 255,
+    "output_tokens_details": {
+      "thinking_tokens": 210
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

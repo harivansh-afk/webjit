@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggicwEoFHgt7RVc7dxG2",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS3gYKEAgTGAI4AUIIdGhpbmtpbmcSDLVXRs+NJ0SbaXaT1BoMSBfjmv6contF8gloIjAodHhK/hdH7m1kgqJ1AWDqvPQ1ol3TTBk+M/tc1FDJm9YT0kW8UMtVBMjiqB4OHoEq+wXkFz23jV6vnCLSZQMhyH1xq+Legcff8S2JwDNhn01lJUpgU2nW/6cULob7e0RLiutomT4fPIm/2xCd3iWcFL43CGp9FWiykNQ/LzzDPGmVki6M5IPCX6Uyg0lzz9VKFUyoDycHaiy5Ji85ef2MX6X2VKHjRdWJ/hrRXn1VNv6wjA1pHxOK6G6VvDzzXVvMD6BvQxrJTAg2KqwbgzvBTUUuOlfjFArp02ibw1/igD2I768bq4E0VFTVT2kbzDtv0dNVNOMxgrjPm4U3tbE5FRPZwnGOp+mKhRMjx/KXOmkwVeWpXSkXXH3HJX7c4expvOuL48T1bANs+hDzrsp0pLfIiX6nvka02zNYU8OJp0Gja8do2bUzeOZfwli3F4FUxFfr+4p+sQU2fn9ttrls5dHjZqqFub7htPNYD1B1Tv7DWnSrol3hIKSS29+ljFwLP3kvpBIyeR4tqov5dlkaKz2ADAUTReDYYXgAZvmbK263PRp1FaxaSzoiaIr9Nlons24HbuWN5SwPcOjBChsefeATN7m0vSVncUp0UIOMRdl16+P4iLgy2mmnuRl9vmvYozOhD2tr0IqETrknUYB0NOApjGmZKrTBnayXo2BPjRi9jyvbvxkMO5pdLsJzuJLPZsPiVjg3lqPSyU1AB0wvAn5Lj3vW0whHU45LLfXR3HbEEJ3v16lG4nTGrj31FrRP69Dl0XVvYbJue9HGP3BnDlKi5rseyI9rZ8Roggn4wHZbbPmSliLOYBVf9xgZLZCE2NISxHjQ0+lNOGeha7wQk2+fXkMxbGbygy3jdF/CuhaNn/6e7xe8sNs4Hd9WibEp592RLRH/R1hIMg6DKvgnsk6QDqDaWwZxURtVKvI2RxcHzUvrEDBAOGDzayQuQmFp35u9akcc/d1nyiHIWT74Otn6/GlTvbUf/pj5mBw8VyPpEnuDwyhkluVWwrG8rYyhZt6ocNeCu9ujaidg1rUH65/B/cnAYnfBbVNyl7+XulZnqyYm4RCtixlREfdVGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The top story on the NPR homepage is \"It's Election Day. Control of Congress is on the line, and what else you need to know.\"",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24595,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 24595,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 113,
+    "output_tokens_details": {
+      "thinking_tokens": 72
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

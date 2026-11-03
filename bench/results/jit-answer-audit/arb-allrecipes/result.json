@@ -1,0 +1,42 @@
+{
+  "goal": "Go to https://www.allrecipes.com/ and search for banana bread; report the name and star rating of the first recipe result.",
+  "site": "https://www.allrecipes.com/",
+  "rows": [],
+  "p": 0.0,
+  "best_candidate": null,
+  "calls": [],
+  "candidates": [],
+  "programs": [],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.4719144518021494,
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 189
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 330,
+  "output_tokens": 299,
+  "answer": "The SDK returned no rows, so the name and star rating of the first banana bread recipe result on Allrecipes are not available.",
+  "errors": [
+    "navigation: TimeoutError: "
+  ],
+  "completed": false,
+  "term": "banana bread",
+  "wall_s": 5.79696583817713,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/arb-allrecipes"
+}

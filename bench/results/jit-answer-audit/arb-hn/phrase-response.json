@@ -1,0 +1,43 @@
+{
+  "id": "msg_011Cggia32jJdaug6dhyNWDj",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSjQcKEAgTGAI4AUIIdGhpbmtpbmcSDIEyfVFs4ct35WaozRoMbqlLIV3WGhPiMXYsIjB+m44y4Wxct7WD26AKdTtE4/NVJ4tzGDRevXvlCfMMHd/F0anlLD2+5PEF5oOj6oYqqgaBM+eggleyNmGphq7pmCXsZ/74CLpfhz2itrLjy/LcnsRgS3BA8KnnlBUvA3IYsqJ0tqBwpwNwqWLkrkxqT2bjfYEfSaxRgBo6eps/ggcnGnPtSFec/Y5FJ3a8OI8LDpaOvQBaFPTwBoaVDR5gm0aC1nDbKNHCrJrtjltDLa4suBk0Jx3xWNLbzUyV90pC7vgxmXaV6azXql8ZFJo/1WyZ5Jb6DbvKKUrHYzPsJjJ7GTc1mEuEyY9rclif4lGfqBLvTiNzHpsbjHqtCyLv0ZvE3yV8oTjZweZ9DlKMQXTn23xObRf4XTosmHFOLssWUs+WiLypidbPNeBwuOa+E7baGdMwcM133eiAGVyXfwYcFjqeTqaVDDA7w4OHd+6ySOqxuuZW/wuEgOq6NbDgWFM1hW3LDqHnNwSvVsO2kU7Dyxc3CSm/H20zWOOsDv0IqeDyJj7EtaUWi+ISIbUHD6FZkblLyyKO4XQp9GoESPjPKHW1scaRCxTwgj3ZjyIlFekxoOcsYhcIFn4QpftInwescauDVfrL2nOazPDVEyu1Qct4DW8bL2P7ZCivjnZXkzrtDlJOMVqfzKPkZwjSh2SbpEQvs/HT9nhIgPRWugxLw+Lfps6LGVyy+OCp62yL8ep9aNLHrqRFpqA4YSY60MBwhFkJFUDgkPsrHcj678o0OmohTIBNsj699H8/3Wiznp/AOyhMA3parADs4P+wGdp8NGuR0D6WHyGEaMDpCJ2hr0+WyGkd5ae7qM9dP+l5od6z5C1MBR6AIZCR8ZtzV9wlmYJwtTQjJe9WDqk7dhn722nXiGdrLjDkvEllFHNFhJmBvZX3WU0GgKDwzaeCOCtvHV1eiZt6287wHJ17LvZ2OMZmVVpEIBJ3XiZ8dAbCFh2EIiZQUORN3SslDufIjGDV1ljG9VJQprv19fe/ylwFY+8YMerAGP7UY7vS2+YCqMb5DEt5TnoHaUYdRfJFaPsfS+Kv49h1Lg4MFbb7Jf7rtfbEDJ8Ul0cu95ihOPwegduYqB8CYo4/cjCzw8xqJ5FyYP12tLcyvSRHntvcn17XrYPp8tGAMLdJzgQYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The top story on Hacker News is \"Jailbreaking my car's navigation system just so I can change the time\" (nns.ee), with 483 points.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26630,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 26630,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 142,
+    "output_tokens_details": {
+      "thinking_tokens": 94
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

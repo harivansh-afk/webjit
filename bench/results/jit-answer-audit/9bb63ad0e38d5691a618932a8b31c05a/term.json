@@ -1,0 +1,190 @@
+{
+  "phase": "term",
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"goal\": \"Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.\"}",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun phrase from the goal best suited to the site search query.",
+        "choices": [
+          {
+            "value": "Look"
+          },
+          {
+            "value": "reviews"
+          },
+          {
+            "value": "Nest"
+          },
+          {
+            "value": "Hello"
+          },
+          {
+            "value": "Video"
+          },
+          {
+            "value": "Doorbell"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "by"
+          },
+          {
+            "value": "1-star"
+          },
+          {
+            "value": "ratings"
+          },
+          {
+            "value": "Nest Hello"
+          },
+          {
+            "value": "Hello Video"
+          },
+          {
+            "value": "Video Doorbell"
+          },
+          {
+            "value": "filter by"
+          },
+          {
+            "value": "by 1-star"
+          },
+          {
+            "value": "1-star ratings"
+          },
+          {
+            "value": "Nest Hello Video"
+          },
+          {
+            "value": "Hello Video Doorbell"
+          },
+          {
+            "value": "filter by 1-star"
+          },
+          {
+            "value": "by 1-star ratings"
+          },
+          {
+            "value": "no search term"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "Hello Video Doorbell",
+        "probabilities": [
+          {
+            "value": "Look",
+            "probability": 0.03
+          },
+          {
+            "value": "reviews",
+            "probability": 0.08
+          },
+          {
+            "value": "Nest",
+            "probability": 0.04
+          },
+          {
+            "value": "Hello",
+            "probability": 0.01
+          },
+          {
+            "value": "Video",
+            "probability": 0.01
+          },
+          {
+            "value": "Doorbell",
+            "probability": 0.08
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "by",
+            "probability": 0.02
+          },
+          {
+            "value": "1-star",
+            "probability": 0.01
+          },
+          {
+            "value": "ratings",
+            "probability": 0.01
+          },
+          {
+            "value": "Nest Hello",
+            "probability": 0.14
+          },
+          {
+            "value": "Hello Video",
+            "probability": 0.01
+          },
+          {
+            "value": "Video Doorbell",
+            "probability": 0.07
+          },
+          {
+            "value": "filter by",
+            "probability": 0.01
+          },
+          {
+            "value": "by 1-star",
+            "probability": 0.01
+          },
+          {
+            "value": "1-star ratings",
+            "probability": 0.06
+          },
+          {
+            "value": "Nest Hello Video",
+            "probability": 0.09
+          },
+          {
+            "value": "Hello Video Doorbell",
+            "probability": 0.18
+          },
+          {
+            "value": "filter by 1-star",
+            "probability": 0.04
+          },
+          {
+            "value": "by 1-star ratings",
+            "probability": 0.03
+          },
+          {
+            "value": "no search term",
+            "probability": 0.06
+          }
+        ],
+        "confidence": 0.14
+      }
+    ],
+    "usage": {
+      "input_tokens": 259,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 259
+    }
+  },
+  "latency_s": 0.4149182119872421
+}
