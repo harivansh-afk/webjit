@@ -17,7 +17,7 @@ instead of linking the 56,367-step browser. Evidence is in
 `/nix/store/xy2s9avh6129x68dhgbbl1nsgyxbkdij-chromium-agent-handler-check-149.0.7827.114/agent_handler.o`.
 
 <!-- build:start -->
-Pipeline stage: `waitingForBuild`. C++ compilation and patched runtime acceptance remain pending.
+Pipeline stage: `verificationFailed`. Nix build succeeded in 9366 seconds; binary: `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`. Runtime acceptance is incomplete.
 <!-- build:end -->
 
 Stock Chrome 149 at port 19222 returned 1,185 bytes of annotated page content from
