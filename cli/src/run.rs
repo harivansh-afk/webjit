@@ -35,6 +35,9 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub routing: Option<bdu_verify::Routing>,
+    pub sdk_invoked: usize,
     pub requests_path: Option<String>,
     pub effects: Vec<bdu_program::StepEffect>,
     pub success: bool,
@@ -113,6 +116,34 @@ pub async fn execute(
     language: &str,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    let sdk = if language == "py" {
+        bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
+    } else {
+        None
+    };
+    let sdk_enabled = std::env::var("BDU_BRIEF_SDK").as_deref() == Ok("1");
+    let functions = sdk.as_ref().map(|s| s.functions()).unwrap_or_default();
+    let routing = if sdk_enabled && !functions.is_empty() {
+        match bdu_verify::Client::from_env() {
+            Ok(client) => client.route(goal, &functions).await.unwrap_or_else(|e| {
+                eprintln!("[routing] abstain: {e}");
+                None
+            }),
+            Err(e) => {
+                eprintln!("[routing] abstain: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let brief = bdu_core::sdk_brief(
+        &brief,
+        &functions,
+        routing.as_ref().map(|r| r.function.as_str()),
+        sdk_enabled,
+    );
+    let routing_prompt = routing.as_ref().map(|r| r.prompt()).unwrap_or_default();
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
     let mut exec = exec.with_capture(crate::screenshot::callback(surface, pending.clone()));
@@ -266,7 +297,11 @@ pub async fn run(
     let (exec, tabs) = executor(browser, surface.clone());
     let mut exec = exec
         .with_navigation_policy(find_url(goal).as_deref())
-        .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
+        .with_sdk(sdk)
+        .with_evidence_required(
+            (language == "dsl" && bdu_model::variant() == "whole")
+                || (language == "py" && verify_enabled()),
+        )
         .with_capture(crate::screenshot::callback(
             surface.clone(),
             pending.clone(),
@@ -280,8 +315,11 @@ pub async fn run(
     }
     let mut previous_env_ms = 0;
     let mut previous_segments = 0;
-    let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
+    let mut messages: Vec<Value> = vec![user_text(&format!(
+        "GOAL: {goal}\n\nBRIEF:\n{brief}\n{routing_prompt}"
+    ))];
     let mut r = RunResult {
+        routing,
         prompt_variant: Some(bdu_model::variant().to_string()),
         phases,
         blocked: brief.starts_with("BLOCKED:"),
@@ -423,6 +461,7 @@ pub async fn run(
         };
         r.programs.push(src.clone());
         r.languages.push(executed_language.clone());
+        r.sdk_invoked = exec.sdk_calls;
         vars = outcome.vars.clone();
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.

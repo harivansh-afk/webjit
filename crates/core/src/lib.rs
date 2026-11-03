@@ -1168,3 +1168,49 @@ e1 button Search";
         assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
     }
 }
+
+/// Opt-in, character-bounded SDK hint. Routed function precedes lexical fallbacks.
+pub fn sdk_brief(
+    brief: &str,
+    functions: &[(String, String)],
+    preferred: Option<&str>,
+    enabled: bool,
+) -> String {
+    if !enabled || functions.is_empty() {
+        return brief.into();
+    }
+    let mut functions = functions.to_vec();
+    functions.sort_by_key(|(name, _)| (Some(name.as_str()) != preferred, name.clone()));
+    let hint = format!(
+        "sdk: {}",
+        functions
+            .iter()
+            .map(|(_, doc)| format!("site.{doc}"))
+            .collect::<Vec<_>>()
+            .join("; ")
+    );
+    let hint: String = hint.chars().take(600).collect();
+    let mut lines: Vec<_> = brief.lines().map(str::to_owned).collect();
+    let at = lines
+        .iter()
+        .position(|s| s.starts_with("structure:"))
+        .map_or(lines.len().min(2), |i| i + 1);
+    lines.insert(at, hint);
+    lines.join("\n")
+}
+
+#[cfg(test)]
+mod sdk_brief_tests {
+    #[test]
+    fn bounded_opt_in_and_ranked() {
+        let brief = "title\nstructure: main\ne1 link";
+        let funcs = vec![
+            ("a".into(), "a(): first".into()),
+            ("b".into(), format!("b(): {}", "猫".repeat(800))),
+        ];
+        assert_eq!(super::sdk_brief(brief, &funcs, None, false), brief);
+        let text = super::sdk_brief(brief, &funcs, Some("b"), true);
+        assert!(text.contains("structure: main\nsdk: site.b():"));
+        assert_eq!(text.lines().nth(2).unwrap().chars().count(), 600);
+    }
+}
