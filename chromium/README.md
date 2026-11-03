@@ -14,6 +14,21 @@ Build 2 succeeded in **9,366 s**. Its binary is
 `/tmp/chromium-agent-build-2.log` is the build log. The first build's now-fixed
 compile error and 7,768-second failure are preserved in `results/build-1-failure.json`.
 
+## Morning switch (staged; not executed)
+
+After closing the normal Chrome yourself, run `./chromium/run-patched.sh`.
+It selects the store binary only after native acceptance has passed, reuses
+`/home/rathi/.config/chromium` / `Default`, and preserves Wayland, gnome-libsecret,
+accessibility and session-restore flags. It refuses to launch while 19222 or the
+profile singleton is in use. It does not copy or modify profile files itself,
+kill Chrome, or remove singleton files. The eventual normal Chrome launch will
+use the existing profile as requested. `--print` only displays the staged command.
+
+To go back, close the patched Chrome normally and run
+`./chromium/run-patched.sh --stock`. This launches the captured stock wrapper with
+the same profile and original flags. Do not run stock and patched Chrome against
+that profile concurrently. The script was staged and shell-checked, never launched.
+
 ## Raw protocol: registered, but one completed request per session
 
 A fresh headless patched profile ran on **19231**, and a separate fresh stock
