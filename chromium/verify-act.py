@@ -71,10 +71,15 @@ def main():
             assert response['result']=='kOk' and content, row
             assert response['stabilityReason']=='monitorCompleted' and not response['navigationCapped'], row
             assert response['url']==observed['url'] and observed['ready']=='complete' and observed['hidden'], row
-            if selector=='#b': assert observed['clicked']==index+1 and observed['trusted'] is True, row
+            if selector=='#b':
+                row['apc_contains_post_action_text'] = b'Clicked' in content
+                assert observed['clicked']==index+1 and observed['trusted'] is True, row
+                assert row['apc_contains_post_action_text'], row
             if selector=='#t': assert observed['value']==action['type']['text'], row
             if selector=='#s': assert observed['selected']=='b', row
-            if selector=='#n': assert response['url']==url+'/done', row
+            if selector=='#n':
+                row['apc_contains_destination_text'] = b'Navigation complete' in content
+                assert response['url']==url+'/done' and row['apc_contains_destination_text'], row
         result['repeated_waits'] = [c.call('Agent.waitStable', dict(timeoutMs=10000), session) for _ in range(2)]
         assert all(r['reason']=='monitorCompleted' for r in result['repeated_waits'])
         result['hidden_click_median_ms'] = statistics.median(row['elapsed_ms'] for row in rows if row['selector']=='#b')
