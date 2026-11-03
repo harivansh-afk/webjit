@@ -328,7 +328,8 @@ class HarnessTests(unittest.TestCase):
 
     def test_challenge_tags_never_pass(self):
         for row in [{"blocked": True}, {"answer": "Access denied"},
-                    {"judge_b": {"reached_captcha": True, "verdict": True}}]:
+                    {"judge_b": {"reached_captcha": True, "verdict": True}},
+                    {"judge_stages": {"evidence": "Page displayed a captcha challenge"}}]:
             row["success"] = True
             tagged = harness.tag_ineligible(row)
             self.assertTrue(tagged["ineligible"])

@@ -52,9 +52,14 @@ async def run(config):
         **auth,
     )
     browser = Browser(cdp_url=config["cdp_url"], keep_alive=True)
+    await browser.start()
+    original_tabs = {p._target_id for p in await browser.get_pages()}
+    page = await browser.new_page("about:blank")
+    from browser_use.browser.events import SwitchTabEvent
+    await browser.event_bus.dispatch(SwitchTabEvent(target_id=page._target_id))
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
-        task=config["goal"],
+        task=config["goal"] + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs. Start on the named website; do not use Google Search.",
         llm=llm,
         browser=browser,
         use_judge=False,
@@ -77,6 +82,9 @@ async def run(config):
     finally:
         result["wall_s"] = time.perf_counter() - started
         with contextlib.suppress(Exception):
+            for opened in await browser.get_pages():
+                if opened._target_id not in original_tabs:
+                    await browser.close_page(opened)
             await agent.close()
     if history is not None:
         usage = getattr(history, "usage", None)

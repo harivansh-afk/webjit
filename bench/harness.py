@@ -527,7 +527,10 @@ def ineligible_reasons(row):
     if challenge.search(text) and not re.search(r"no captcha|without (?:a )?captcha", text, re.I):
         reasons.append("agent report: " + text[:500])
     b = row.get("judge_b", {})
-    if b.get("reached_captcha") is True:
+    findings = " ".join(str(b.get(k) or "") for k in ("failure_reason", "reasoning"))
+    transcript = json.dumps(row.get("judge_stages", {}))
+    observed_challenge = re.search(r"(?:encountered|reached|shows?|displayed|blocked by|stopped at|presented with)[^.!?]{0,80}(?:captcha|challenge page|bot wall)|(?:captcha|challenge page|bot wall)[^.!?]{0,60}(?:blocked|prevented|encountered|displayed)", findings + " " + transcript, re.I)
+    if b.get("reached_captcha") is True or observed_challenge:
         reasons.append("judge b: " + (b.get("failure_reason") or b.get("reasoning") or "captcha/challenge"))
     return list(dict.fromkeys(reasons))
 
