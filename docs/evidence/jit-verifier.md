@@ -128,3 +128,42 @@ WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 \
 
 Measured release SHA-256:
 `f51cfa5767aac0883935eca84de9399b29ffd10703bec66f7f3df0e7db31b81c`.
+
+## Final gate and decision
+
+**Gate held; merge authorized. Default remains off.** One repeat per arm:
+
+| BDU_VERIFY | Judge A | Judge B | Median wall | Recorded planner calls |
+|---|---:|---:|---:|---:|
+| 0 | 8/20 | 8/20 | 39.95 s | 137 |
+| 1 | 10/20 | 11/20 | 43.25 s | 142 |
+
+Median wall increased **8.27%**, below 15%. The on arm made 30 verifier attempts,
+13 rejected, zero unavailable, median **386.9 ms**. Last-attempt verifier agreement
+with final judge B was **13/16 (81.25%)** on tasks reaching the verifier; four tasks
+never reached it. All 20 tasks remain in each gate denominator. The historical
+20-call measurement was **224.2 ms**, **16/20 (80%)** agreement, **50,382 input
+ tokens** (median 2,279), zero output tokens, estimated **$0.005849**, including
+32,412 cache-write tokens and no cache reads.
+
+Full per-task tables, raw recorded requests/responses, run JSON and judged JSONL:
+[report](../../bench/results/jit-verifier/report.md),
+[measurement](../../bench/results/jit-verifier/measurement.jsonl),
+[off](../../bench/results/jit-verifier/off.judged.jsonl),
+[on](../../bench/results/jit-verifier/on.judged.jsonl).
+
+Failures: off had one navigation error, four exhausted call budgets, and one judge B
+JSONDecodeError (counted as failure); on had six exhausted call budgets and no judge
+errors. The verifier still accepted three final candidates that judge B rejected.
+The improvement is a single-repeat operational gate result, not a causal estimate;
+one on-arm gain also corresponds to the off-arm judge error. Even treating that
+baseline judge error as a pass leaves on B higher (11 versus 9).
+
+All requested tests passed. Current main was merged into this worktree and workspace
+unit tests rerun successfully; upstream additions were compiler/docs/artifacts, not
+changes to the measured Rust or harness paths. Browser stopped with the documented
+bracket-safe command; no process or listening socket remained on 19228. Duplicate
+harness compatibility outputs were cleaned from this worktree; the complete gate
+JSONL files above are retained. No default-on change was made.
+
+PR: https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/29
