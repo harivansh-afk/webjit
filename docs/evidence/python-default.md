@@ -153,7 +153,7 @@ schema errors; ineligible/incomplete runs fail closed.
 
 No demonstrated Python API/prompt defect was found in the failures. The host
 functions ran and the current prompt already requests one whole program, guards,
-all requested details, explicit imports, no exploratory raw dumps, and `done()`.
+all requested details, allowed imports, no exploratory raw dumps, and `done()`.
 Observed causes are model omissions (including missing `import re`, malformed
 syntax, partial filters, premature/absent `done()`), site blocks/unavailable state,
 and shared CDP/action failures (`DOM.getNodeForLocation`, intercepted clicks,
@@ -184,3 +184,11 @@ text-only judging, and substantial external Chrome lock waits limit causal
 interpretation. Lock waits are outside reported wall. No statistical superiority
 or official benchmark score is claimed. The run is pinned to baseline Rust
 sources at `62ad4e5`; later main changes were not included in either arm.
+
+Final artifact checks: all 30+30 smoke records and 18+18 OMW records have
+unique task IDs and the intended agent model/language; all 36 OMW records have
+both verdicts with no judge errors. None of the 96 initial trials reports a tab
+cleanup error. No credential or gateway environment value appears in the evidence
+artifacts. Driver validation: `uv run --no-project ruff check bench/python_default.py`,
+`uv run --no-project ruff format --check bench/python_default.py`, AST parse, and
+`git diff --check`. Formatting changes do not alter recorded benchmark behavior.
