@@ -40,3 +40,12 @@ for arm in ['bdu-ui','bdu-sdk']:
             for label in ['SDK schema mismatch','Failed to fetch','Unproven requirements','Ungrounded','No requirements','verifier:']:
                 if label in reason: reasons[label]+=1
     print('deopts',dict(reasons))
+print('\nPer-task outcomes (Judge B passes / repeats):\n')
+print('| Task | Compiler proof | UI B | SDK B | UI median s | SDK median s |')
+print('|---|---|---:|---:|---:|---:|')
+for task in json.loads((root/'bench/jit-runtime-tasks.json').read_text()):
+    groups=[[r for r in raw if r['task']==task['id'] and r['arm']==arm] for arm in ['bdu-ui','bdu-sdk']]
+    scores=[sum(index.get((r['task'],r['arm'],r['repeat']),{}).get('judge_b',{}).get('verdict',False) for r in rows) for rows in groups]
+    wall=[f"{statistics.median(r['wall_s'] for r in rows):.2f}" if rows else 'pending' for rows in groups]
+    goal=task['goal'].replace('|','/')
+    print(f"| {goal} | {'yes' if task['id'] in subset else ''} | {scores[0]}/{len(groups[0])} | {scores[1]}/{len(groups[1])} | {wall[0]} | {wall[1]} |")
