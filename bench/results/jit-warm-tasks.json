@@ -1,0 +1,258 @@
+[
+  {
+    "id": "005be9dd91c95669d6ddde9ae667125c",
+    "task_id": "005be9dd91c95669d6ddde9ae667125c",
+    "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+    "website": "https://www.qatarairways.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "0632e496d37badee0350dad358f047c5",
+    "task_id": "0632e496d37badee0350dad358f047c5",
+    "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+    "website": "https://cookpad.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "16200f51d63f0a47a58fa17acd49e368",
+    "task_id": "16200f51d63f0a47a58fa17acd49e368",
+    "goal": "Go to https://cookpad.com/ and Find a recipe that includes eggplant and mushrooms.",
+    "website": "https://cookpad.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "180ed2ec377ef3a4af9035a21522091a",
+    "task_id": "180ed2ec377ef3a4af9035a21522091a",
+    "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+    "website": "https://umich.edu/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "1fc28d91d25ccd1c6ba268101326a654",
+    "task_id": "1fc28d91d25ccd1c6ba268101326a654",
+    "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+    "website": "https://www.google.com/finance/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "20a460a8fe1971b84411c5b1e6ac4186",
+    "task_id": "20a460a8fe1971b84411c5b1e6ac4186",
+    "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+    "website": "https://www.stubhub.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "2207bb4f21786690cfed20b37253fb8b",
+    "task_id": "2207bb4f21786690cfed20b37253fb8b",
+    "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  {
+    "id": "23204728192da9f73197a613d9681c18",
+    "task_id": "23204728192da9f73197a613d9681c18",
+    "goal": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+    "website": "https://www.mayoclinic.org/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "246d654fab7c31d9651007e39e75f74f",
+    "task_id": "246d654fab7c31d9651007e39e75f74f",
+    "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "2532fd402d3c741b79894e6ff2269f53",
+    "task_id": "2532fd402d3c741b79894e6ff2269f53",
+    "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+    "website": "https://www.thumbtack.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "26810ed9c123a62992e3eed31db3c5ee",
+    "task_id": "26810ed9c123a62992e3eed31db3c5ee",
+    "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "26a0e5c21c145dd8448aa92f35bec5ea",
+    "task_id": "26a0e5c21c145dd8448aa92f35bec5ea",
+    "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+    "website": "https://www.healthgrades.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "271b36efd4346721b5542488ff997042",
+    "task_id": "271b36efd4346721b5542488ff997042",
+    "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+    "website": "https://www.bestbuy.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "29b7372d5a3884a2ba831af2d117af3c",
+    "task_id": "29b7372d5a3884a2ba831af2d117af3c",
+    "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+    "website": "https://www.google.com/finance/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "47b93b9e649eadeb8d96a6e3df715c2d",
+    "task_id": "47b93b9e649eadeb8d96a6e3df715c2d",
+    "goal": "Go to https://www.mayoclinic.org/ and Show me Diagnoses & Treatment for Female infertility.",
+    "website": "https://www.mayoclinic.org/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "4e0f5561a76478da87995dee00b09572",
+    "task_id": "4e0f5561a76478da87995dee00b09572",
+    "goal": "Go to https://www.accuweather.com/ and Show me the monthly weather forecast for Florida City.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "4e3f6a538cc1f7321cfc50260db9545d",
+    "task_id": "4e3f6a538cc1f7321cfc50260db9545d",
+    "goal": "Go to https://www.theweathernetwork.com/ and Look up the current temperature for zip code 10019.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  {
+    "id": "52efbab520734ef9bf7c09ba0f62cdc8",
+    "task_id": "52efbab520734ef9bf7c09ba0f62cdc8",
+    "goal": "Go to https://www.recreation.gov/ and Find the app for iOS.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  {
+    "id": "73d08420706ae205a9c5be28b6d4e80f",
+    "task_id": "73d08420706ae205a9c5be28b6d4e80f",
+    "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "task_id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "goal": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+    "website": "https://www.mayoclinic.org/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "853afd530c72f4b00ffc32ae854efaf8",
+    "task_id": "853afd530c72f4b00ffc32ae854efaf8",
+    "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "871e7771cecb989972f138ecc373107b",
+    "task_id": "871e7771cecb989972f138ecc373107b",
+    "goal": "Go to https://www.theweathernetwork.com/ and Find the weather for Vancouver, British Columbia for the next seven days.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "9bb63ad0e38d5691a618932a8b31c05a",
+    "task_id": "9bb63ad0e38d5691a618932a8b31c05a",
+    "goal": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+    "website": "https://www.google.com/shopping?udm=28",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "c09721cc937d4dcfb391a0bc2c574b28",
+    "task_id": "c09721cc937d4dcfb391a0bc2c574b28",
+    "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "c2153fc053112e89c2f103869c4d6890",
+    "task_id": "c2153fc053112e89c2f103869c4d6890",
+    "goal": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+    "website": "https://www.thumbtack.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+    "task_id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+    "goal": "Go to https://www.accuweather.com/ and See the monthly forecast for Atlanta, GA.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+    "task_id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+    "goal": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+    "website": "https://www.google.com/shopping?udm=28",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "e24662008c3be5d56f986f232fcec447",
+    "task_id": "e24662008c3be5d56f986f232fcec447",
+    "goal": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+    "website": "https://www.google.com/finance/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "e3ab665e01e7632ce33ac1aeca14aff6",
+    "task_id": "e3ab665e01e7632ce33ac1aeca14aff6",
+    "goal": "Go to https://www.recreation.gov/ and Find the next available dates for Alley Creek Camp.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "f00e7accfb4a5e09680bdb326e6274ad",
+    "task_id": "f00e7accfb4a5e09680bdb326e6274ad",
+    "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "f2097f92a10d42a842c14179f422311e",
+    "task_id": "f2097f92a10d42a842c14179f422311e",
+    "goal": "Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart.",
+    "website": "https://www.bestbuy.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "f389398d2eeb29e5571e00439c57eb76",
+    "task_id": "f389398d2eeb29e5571e00439c57eb76",
+    "goal": "Go to https://www.theweathernetwork.com/ and Find the latest climate news.",
+    "website": "https://www.theweathernetwork.com/",
+    "level": "easy",
+    "reference_length": 3
+  }
+]

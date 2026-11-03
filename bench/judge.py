@@ -52,7 +52,7 @@ def failure(reason, status="ungraded"):
 
 def read_evidence(row):
     """A bounded observation whitelist, not the executor's reasoning/response trace."""
-    if row.get("arm") != "bdu":
+    if row.get("arm") not in {"bdu", "jit-cold", "jit-warm"}:
         return []
     result = []
     for entry in row.get("trace", []):

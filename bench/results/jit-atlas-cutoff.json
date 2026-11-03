@@ -1,0 +1,160 @@
+{
+  "captured_at": "2026-11-03T18:18:51.228366+00:00",
+  "hosts": {
+    "cookpad.com": {
+      "sdk_sha256": "80ed4b3a83e2d363e6b0ad3ab42c66d04ec4bef73a3eb9ea30867613aa7f26ed",
+      "functions": [
+        "list_e_843e928341c9",
+        "search_e_f1d036c9d0a5"
+      ]
+    },
+    "umich.edu": {
+      "sdk_sha256": "de30b361a732ab125d536a4942957526d17a1089d286bce815c31213b99de5f0",
+      "functions": [
+        "other_e_29caa3c6b43e",
+        "other_e_a424c50645ab",
+        "detail_e_d7841b692513"
+      ]
+    },
+    "www.accuweather.com": {
+      "sdk_sha256": "fa9fc5cf448aee098e0136ffe0682f309ad28a5846315a35a97819f3405165ad",
+      "functions": [
+        "list_e_6548bb30db89",
+        "detail_e_a87f0d742f08",
+        "detail_e_c07be06713b0",
+        "list_e_c238778f1d7d"
+      ]
+    },
+    "www.bestbuy.com": {
+      "sdk_sha256": "8f27f4cb233441f453652fa7f9fc465d31544a5e1289dce9980289849a42857a",
+      "functions": [
+        "search_e_2cdc5e8b9539",
+        "other_e_60d874683c6b",
+        "other_e_75fc9f5c5d51",
+        "other_e_77353a958f50",
+        "suggest_e_9d79e53aae89",
+        "other_e_e398499fc579",
+        "other_e_ee7c6d71834f"
+      ]
+    },
+    "www.google.com": {
+      "sdk_sha256": "47212889208366f5e817c6d4d47b91293aee3c735ca72f53172617aef30abd23",
+      "functions": []
+    },
+    "www.healthgrades.com": {
+      "sdk_sha256": "00c8853376e9d3939f0d5a58eae3afd26bdd59b027e5b9f593a60b2aaeaab3af",
+      "functions": [
+        "search_e_3508d0b7a72b",
+        "search_e_3508d0b7a72b_pages",
+        "list_e_7ddc7227b315",
+        "search_e_7ecb486593a2",
+        "search_e_7ecb486593a2_pages",
+        "suggest_e_bb528ca1fa57",
+        "list_e_e26fc2c5feed"
+      ]
+    },
+    "www.mayoclinic.org": {
+      "sdk_sha256": "bb2e2057621335d2c8e0a6805ea8fad93ea92b3a9e09df890584d76040422612",
+      "functions": [
+        "search_e_07abcf9e05fd",
+        "detail_e_43133c418a91",
+        "other_e_7c44fa51fd04"
+      ]
+    },
+    "www.qatarairways.com": {
+      "sdk_sha256": "654103ce831a565ba458a92f9d0b3614ed5712e5b04a2cb06e958bcd708a592d",
+      "functions": [
+        "detail_e_29845a343269",
+        "detail_e_6b71d8aae379",
+        "list_e_98d163130578",
+        "list_e_9b7747df71d2",
+        "detail_e_9b91c73a3a9a",
+        "list_e_de509cc58882",
+        "detail_e_e1755a27e3c2"
+      ]
+    },
+    "www.recreation.gov": {
+      "sdk_sha256": "3fc50b7c7c9cccf5943e4b2e87404781249d33a97f4e8a6b01e4431d8f313cbe",
+      "functions": [
+        "list_e_16b3f922fbf5",
+        "other_e_5131069ce08a",
+        "detail_e_738c11e7b918",
+        "search_e_7ddf41a294c9",
+        "search_e_7ddf41a294c9_pages",
+        "search_e_939caa422eba",
+        "list_e_997f5f3fbd10",
+        "detail_e_9d6c79003c21",
+        "detail_e_a7758fd2ce84",
+        "detail_e_a7758fd2ce84_pages",
+        "detail_e_a7cff560fece",
+        "search_e_af0f02ce84b8"
+      ]
+    },
+    "www.stubhub.com": {
+      "sdk_sha256": "fee861764a09244db22dd3b1b010a31b185da354c6e7788c98d6a39112966837",
+      "functions": [
+        "detail_e_637526643cb3",
+        "other_e_a42a15a90d93"
+      ]
+    },
+    "www.theweathernetwork.com": {
+      "sdk_sha256": "4262392b0572bbf7feca1cc8dee82abac0a6fddf4218fa51474f19278313ff97",
+      "functions": [
+        "list_e_04b62e29e053",
+        "list_e_104f30de8310",
+        "detail_e_516539034036",
+        "list_e_757fbb07ac54",
+        "list_e_813d8e883ab1",
+        "detail_e_872e8038e080",
+        "detail_e_b7ceea6af284",
+        "list_e_bbe9baed6749",
+        "list_e_ce6a583e3dd6",
+        "list_e_ce6a583e3dd6_pages",
+        "detail_e_cf57a686d5d4",
+        "detail_e_d6035b1cbaff"
+      ]
+    },
+    "www.thumbtack.com": {
+      "sdk_sha256": "e40e98fa3941ef29dc57edf3e23f4944024ea4a64239501b6dbe19dd1d439fe7",
+      "functions": [
+        "search_e_33567e97db52",
+        "list_e_4ebf4d6090f7",
+        "other_e_7bfb4cf4a49a"
+      ]
+    }
+  },
+  "tasks": [
+    "005be9dd91c95669d6ddde9ae667125c",
+    "0632e496d37badee0350dad358f047c5",
+    "16200f51d63f0a47a58fa17acd49e368",
+    "180ed2ec377ef3a4af9035a21522091a",
+    "1fc28d91d25ccd1c6ba268101326a654",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "2207bb4f21786690cfed20b37253fb8b",
+    "23204728192da9f73197a613d9681c18",
+    "246d654fab7c31d9651007e39e75f74f",
+    "2532fd402d3c741b79894e6ff2269f53",
+    "26810ed9c123a62992e3eed31db3c5ee",
+    "26a0e5c21c145dd8448aa92f35bec5ea",
+    "271b36efd4346721b5542488ff997042",
+    "29b7372d5a3884a2ba831af2d117af3c",
+    "47b93b9e649eadeb8d96a6e3df715c2d",
+    "4e0f5561a76478da87995dee00b09572",
+    "4e3f6a538cc1f7321cfc50260db9545d",
+    "52efbab520734ef9bf7c09ba0f62cdc8",
+    "73d08420706ae205a9c5be28b6d4e80f",
+    "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "853afd530c72f4b00ffc32ae854efaf8",
+    "871e7771cecb989972f138ecc373107b",
+    "9bb63ad0e38d5691a618932a8b31c05a",
+    "c09721cc937d4dcfb391a0bc2c574b28",
+    "c2153fc053112e89c2f103869c4d6890",
+    "c521933dad9c0ef9f1dfa2f38b8e4405",
+    "db1ffb5e60578597d1c3aa3c389ac7b1",
+    "e24662008c3be5d56f986f232fcec447",
+    "e3ab665e01e7632ce33ac1aeca14aff6",
+    "f00e7accfb4a5e09680bdb326e6274ad",
+    "f2097f92a10d42a842c14179f422311e",
+    "f389398d2eeb29e5571e00439c57eb76"
+  ]
+}
