@@ -302,10 +302,12 @@ def run_jit(task, arm, model, metrics, binary):
                     pass
                 except Exception:
                     error = traceback.format_exc()
-                observations = 'BRIEF\n' + brief[:1200] + '\nValues read\n' + json.dumps(runtime.observations, ensure_ascii=False)[:2700]
+                # Retain full host evidence in raw rows; judge uses its existing 4K bound.
+                values = [json.dumps(v, ensure_ascii=False)[:800] for v in runtime.observations]
+                observations = 'Values read\n' + '\n'.join(values)[-2700:] + '\nBRIEF\n' + brief[:1200]
                 metrics['trace'].append({'kind': 'bdu_program', 'program_index': attempt + 1,
                     'program': source, 'tool_result': observations, 'returned_to_model': bool(error),
-                    'error': error})
+                    'error': error, 'host_results': runtime.observations})
                 if metrics['completed']:
                     return
                 brief = runtime.command('snapshot', '-i')
