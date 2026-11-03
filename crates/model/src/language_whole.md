@@ -41,16 +41,13 @@ Example:
   return {greeting}
 
 Rules:
-- Write the WHOLE task in one program when you can. Reads resolve on the live page AFTER
-  earlier actions: do not end a program after only navigate/expect. Continue with the
-  answer reads and return when the task is straightforward. Put an `expect` after each
-  navigation or submit so a wrong page fails fast instead of acting blindly.
+- Write the WHOLE task in one program when you can. Put an `expect` after each navigation or
+  submit so a wrong page fails fast instead of acting blindly.
 - Read what the answer needs with `read`, then `return`. `read` of a container (table, list,
   article, main) returns readable text: headings and list items on their own lines, table rows
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
-- If the brief already answers the goal, return immediately. Honor every requested filter,
-  comparison and output format. A menu or general listing is not a filtered result.
+- If the brief already answers the goal, return immediately.
 - Prefer ONE program that reads everything and returns with {var} placeholders. A program
   cannot compute, so only when the answer truly needs sorting, filtering, counting or
   rewording, END the program after the reads WITHOUT a return: you get the values back and

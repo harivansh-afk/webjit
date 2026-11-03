@@ -16,6 +16,23 @@ use tokio::sync::Mutex;
 use crate::profile::span;
 use crate::surface::{ChromeSurface, ChromeTabs};
 
+/// Non-executor phases, in milliseconds. Model/environment overlap is subtracted
+/// when reconciling these with wall time; residual overhead remains explicit.
+#[derive(Serialize, Default)]
+pub struct Phases {
+    pub connect: f64,
+    pub first_navigate: f64,
+    pub first_settle: f64,
+    pub brief: f64,
+    pub close: f64,
+}
+
+impl Phases {
+    pub fn total(&self) -> f64 {
+        self.connect + self.first_navigate + self.first_settle + self.brief + self.close
+    }
+}
+
 #[derive(Serialize, Default)]
 pub struct RunResult {
     pub effects: Vec<bdu_program::StepEffect>,
@@ -28,6 +45,11 @@ pub struct RunResult {
     pub env_ms: u64,
     pub model_ms: u64,
     pub overlap_ms: u64,
+    pub phases: Phases,
+    pub unattributed_ms: f64,
+    pub cache_read_input_tokens: u64,
+    pub cache_creation_input_tokens: u64,
+    pub call_usage: Vec<bdu_model::Usage>,
     /// True when the answer came from a stored program with no model call.
     pub replayed: bool,
     /// Registry file the run replayed from or compiled into.
@@ -113,6 +135,7 @@ pub async fn run(
     verbose: bool,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    let mut phases = Phases::default();
     let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
         None
     } else {
@@ -124,8 +147,12 @@ pub async fn run(
     if let Some(bound) = registry.as_ref().and_then(|r| r.find(goal)) {
         let _s = span("replay");
         if let Some(url) = find_url(goal) {
+            let t = Instant::now();
             surface.navigate(&url).await.context("navigate")?;
+            phases.first_navigate += t.elapsed().as_secs_f64() * 1000.0;
+            let t = Instant::now();
             surface.settle().await?;
+            phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
         }
         let replay = if bound.capability.language == "py" {
             Ok(None)
@@ -140,9 +167,13 @@ pub async fn run(
                 } else {
                     exec.run_python(&bound.program).await
                 };
+                let t = Instant::now();
                 tabs.close_all().await;
+                phases.close += t.elapsed().as_secs_f64() * 1000.0;
                 let reg = registry.as_ref().unwrap();
+                let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
+                phases.brief += t.elapsed().as_secs_f64() * 1000.0;
                 if outcome.status == Status::Done
                     && !invalid_answer(goal, &outcome.answer)
                     && block_header(&replay_brief).is_none()
@@ -161,6 +192,7 @@ pub async fn run(
                         programs: vec![bound.program.clone()],
                         languages: vec![bound.capability.language.clone()],
                         replayed: true,
+                        phases,
                         registry_path: Some(bound.path.display().to_string()),
                         ..Default::default()
                     });
@@ -182,14 +214,27 @@ pub async fn run(
     }
     let language = bdu_model::language();
     let client = Arc::new(Client::from_env()?);
+    if verbose {
+        eprintln!(
+            "[cache] immutable system+tools prefix={:016x}",
+            client.prefix_fingerprint()
+        );
+    }
     if let Some(url) = find_url(goal) {
         let _s = span("first navigate");
+        let t = Instant::now();
         surface.navigate(&url).await.context("navigate")?;
+        phases.first_navigate += t.elapsed().as_secs_f64() * 1000.0;
+        let t = Instant::now();
         surface.settle().await?;
+        phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
     let brief = {
         let _s = span("brief");
-        surface.verified_brief(1500).await?
+        let t = Instant::now();
+        let brief = surface.verified_brief(1500).await?;
+        phases.brief += t.elapsed().as_secs_f64() * 1000.0;
+        brief
     };
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
@@ -209,6 +254,7 @@ pub async fn run(
     let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut r = RunResult {
         prompt_variant: Some(bdu_model::variant().to_string()),
+        phases,
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
         ..Default::default()
@@ -312,6 +358,14 @@ pub async fn run(
             + reply.usage.cache_read_input_tokens
             + reply.usage.cache_creation_input_tokens;
         r.output_tokens += reply.usage.output_tokens;
+        r.cache_read_input_tokens += reply.usage.cache_read_input_tokens;
+        r.cache_creation_input_tokens += reply.usage.cache_creation_input_tokens;
+        if verbose {
+            eprintln!("[cache] call={} cache_read_input_tokens={} cache_creation_input_tokens={} input_tokens={}",
+                r.model_calls, reply.usage.cache_read_input_tokens,
+                reply.usage.cache_creation_input_tokens, reply.usage.input_tokens);
+        }
+        r.call_usage.push(reply.usage.clone());
         messages.push(assistant_reply(&reply));
         let Some((tool_id, src)) = reply.program.clone() else {
             r.deopts
@@ -341,7 +395,10 @@ pub async fn run(
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.
         if outcome.brief.is_empty() {
+            let t = Instant::now();
+            let _s = span("brief");
             outcome.brief = surface.verified_brief(1500).await?;
+            r.phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         }
         exec.remember_brief(&outcome.brief).await?;
         let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
@@ -396,7 +453,7 @@ pub async fn run(
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
-            _ => "Write a program for the remaining work. Do not stop after navigation/expect alone: read the needed evidence in the same program. Preserve every requested filter, comparison and output format.",
+            _ => "Write a program for the remaining work.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
         previous_brief = outcome.brief.clone();
@@ -423,8 +480,12 @@ pub async fn run(
         )
         .await;
     }
-    tabs.close_all().await;
-    r.wall_s = start.elapsed().as_secs_f64();
+    let t = Instant::now();
+    {
+        let _s = span("close");
+        tabs.close_all().await;
+    }
+    r.phases.close += t.elapsed().as_secs_f64() * 1000.0;
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if r.success && !r.blocked && r.programs.len() == 1 && r.deopts.is_empty() {
         if let Some(reg) = registry.as_ref() {
@@ -446,6 +507,7 @@ pub async fn run(
             }
         }
     }
+    r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
 }
 

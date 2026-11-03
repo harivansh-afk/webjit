@@ -1,19 +1,18 @@
 {
   "task": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
   "task_id": "2532fd402d3c741b79894e6ff2269f53",
-  "agent_final_answer": "Thumbtack's electricians page for zip 10203 (New York, NY) says \"Check out 14 electricians in your area\". It listed 10 pros. Some page text, such as the review section header, still referred to Charlottesville.\n\n1. Magnetic Electric: Top Pro, 4.9 (114 reviews), 160 hires, \"In high demand\". Services: Lighting Installation, Fan Installation, Switch and Outlet Repair.\n2. Viktor Pro Handyman NYC: Top Pro, 5.0 (65), 62 hires. Service: Lighting Installation.\n3. Savran llc: Top Pro, 5.0 (47), 66 hires, \"Great value\". Service: Switch and Outlet Installation.\n4. DNBElectric: Top Pro, 4.9 (29), 24 hires. Service: Lighting Installation.\n5. Ser&Saga Construction: Top Pro, 4.5 (22), 46 hires. Service: Switch and Outlet Repair.\n6. David Zukhba: Top Pro, 5.0 (164), 247 hires, \"In high demand\". Service: Fan Installation.\n7. Alex Exteriors (516-970-5408): 4.8 (328), 377 hires, \"Great value\". Service: Fan Installation. Its sample review is about roofing.\n8. Valerioelectrician: Top Pro, 5.0 (7), 2 hires. Service: Switch and Outlet Repair.\n9. Avanti Electric: New on Thumbtack. Service: Lighting Installation. It says it has 20 years in business, an owner on site, and a 10% estimate-beating guarantee.\n10. mariano marin: 5.0 (1). Service: Fan Installation.\n\nThe page has sort options (Recommended, Highest rated, Most hires, Fastest response). I didn't log in or submit anything.",
+  "agent_final_answer": "Electricians near 10203 on Thumbtack. FIXSERVICE: FIXSERVICE LLC Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack. Exceptional 5.0 5 stars out of 5 star rating (113) Limited Availability 136 hires on Thumbtack Serves New York, NY Responds within a day Jeff S. says, \"I'm extremely happy with the results and would definitely recommend them to anyone looking for a trustworthy electrician!\" See more View profile -> https://www.thumbtack.com/ny/maspeth/electrical-repairs/fixservice-llc/service/572451997823107073?service_pk=572451997823107073&encoded_answers=eyJzZl9wayI6IjU3NDcwODYxNjY4NDk4NjM4MiIsImFucyI6e319&project_pk=594531759755468808&lp_request_pk=594531764614668293&zip_code=10203&keyword_pk=102906937284094959&category_pk=122769389996753250&hideBack=true&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594531758898929665. Danielyan: Danielyan Exceptional 5.0 5 stars out of 5 star rating (10) Limited Availability 17 hires on Thumbtack Serves New York, NY Responds within a day Mike K. says, \"Sergey did an amazing job with our construction projects! He was professional, punctual, and kept everything clean and organized throughout the entire process. The quality of his work was outstanding, and his attention to detail really stood out. It’s hard to find someone this reliable and skilled. I highly recommend Sergey to anyone looking for excellent workmanship and a professional experience!\" See more View profile -> https://www.thumbtack.com/ny/staten-island/handyman/danielyan/service/591859350595313673?service_pk=591859350595313673&encoded_answers=eyJzZl9wayI6IjU3NDcwODYxNjY4NDk4NjM4MiIsImFucyI6e319&project_pk=594531759755468808&lp_request_pk=594531764614668293&zip_code=10203&keyword_pk=102906937284094959&category_pk=122769389996753250&hideBack=true&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594531758898929665. Orange County Handyman: Orange County Handyman Inc. Top Pro Top Pros are the highest-rated, most popular pros on Thumbtack. Great 4.7 4.5 stars out of 5 star rating (63) Limited Availability 75 hires on Thumbtack Serves New York, NY Responds within a day Joy S. says, \"they did a good job diagnostic a electrical issue on A/C Unit, as well as repaired it, I would truly recomend them and will definitely work with them\" See more View profile -> https://www.thumbtack.com/ny/highland-mills/general-contractors/orange-county-handyman-inc/service/581711549003341832?service_pk=581711549003341832&encoded_answers=eyJzZl9wayI6IjU3NDcwODYxNjY4NDk4NjM4MiIsImFucyI6e319&project_pk=594531759755468808&lp_request_pk=594531764614668293&zip_code=10203&keyword_pk=102906937284094959&category_pk=122769389996753250&hideBack=true&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594531758898929665.",
   "reference_length": 3,
   "action_history": [
-    "agent-browser open https://www.thumbtack.com/",
-    "agent-browser wait --load networkidle",
-    "agent-browser snapshot -i",
-    "agent-browser open https://www.thumbtack.com/k/electricians/near-me/?zip_code=10203",
-    "agent-browser wait --load networkidle",
-    "agent-browser get url",
-    "agent-browser snapshot -i",
-    "agent-browser get text body"
+    "fill combobox \"Describe your project or problem — be as detailed as you’d like!\" = \"electrician\"\nfill textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"",
+    "click option \"Electricians\"\nexpect textbox \"Zip code\"",
+    "click button \"Find a pro\"\nexpect text \"lectrician\"",
+    "click button \"Close\"\nread lines pros = link \"Top Pro\"\nreturn {pros}",
+    "read a = link \"FIXSERVICE LLC\"\nread b = link \"Danielyan\"\nread c = link \"Orange County Handyman Inc.\"\nreturn Electricians near 10203 on Thumbtack. FIXSERVICE: {a}. Danielyan: {b}. Orange County Handyman: {c}."
   ],
-  "arm": "ab-batch",
+  "arm": "bdu",
   "repeat": 1,
-  "skipped": false
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
 }

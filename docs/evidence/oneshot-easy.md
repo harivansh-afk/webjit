@@ -42,13 +42,15 @@ the judge sees attempted programs and final answer, and can reject handwritten
 summaries as unsupported even when prior programs contained reads. No judge or
 pass criteria were relaxed.
 
-## Final changes
+## Retained changes
 
-- Whole DSL prompt: explain that reads resolve on the live page after preceding
-  actions; avoid navigation/guard-only interruption. Retain the original rules for
-  a second call when computation or rewording is required. Re-entry repeats the
-  read-after-navigation guidance and preserves filters, comparisons and output format.
-- Scrolled hit tests: add visual viewport CSS page offsets for DOM.getNodeForLocation,
+The fresh 62ad4e5 control also used **26 calls**, identical to the tuned v3 candidate.
+Prompt and re-entry edits therefore have no demonstrated call benefit and are reverted.
+The PR does not retain the rejected prompt tuning. Main's parallel speed thread has
+already merged the equivalent coordinate correction; integration preserves that fix
+and retains a pure coordinate helper with unit tests plus the new two-axis acceptance.
+
+- Scrolled hit-test regression coverage: add visual viewport CSS page offsets for DOM.getNodeForLocation,
   while leaving trusted mouse input coordinates viewport-relative. Do not suppress
   real overlay interception. Headless acceptance includes a target at (2200, 4000),
   requiring scrolling on both axes. Unit tests cover offsets, rounding, CSS versus
@@ -67,11 +69,11 @@ Judge A is the supplied 6/10 gate; judge B is reported separately.
 | Supplied baseline | 6/10 | 4/10 | 49 | 4.9 | 4 | 23.7 s |
 | 72178d8, rejected | 4/10 | 4/10 | 21 | 2.1 | 1 | 13.2 s |
 | 0375ec8, rejected | 5/10 | 4/10 | 21 | 2.1 | 1 | 15.1 s |
-| 2110c75, final behavior | 5/10 | 2/10 | 26 | 2.6 | 2.5 | 17.6 s |
+| 2110c75, rejected final tuning | 5/10 | 2/10 | 26 | 2.6 | 2.5 | 17.6 s |
 
 The first two prompts encouraged premature returns: DOJ returned unfiltered forms
 or navigation, Drugs returned general interactions, UPS returned a shipping menu.
-The final prompt is narrower. It still fails the gate: DOJ returns navigation;
+The last tested prompt was narrower, but still failed the gate: DOJ returns navigation;
 BBB, BoardGameGeek, Drugs, and UPS fail judge A. Final taxonomy: format 3,
 other 9, expect-text 3, action 1. Four tasks take one call, five take <= 2 calls.
 
@@ -108,7 +110,7 @@ acceptance. Final metadata change reran all nine CLI unit tests. Release builds 
 format check passed. The test Chrome was terminated with the bracket-safe pattern
 `pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-oneshot-easy-chrome'`.
 
-Behavioral binary v3: `2110c75`, SHA-256
+Rejected behavioral trial binary v3: `2110c75`, SHA-256
 `e578913aca9f143cf539487234bcb23582aa09bcdf0c8ff84027bcfd1866a9a3`,
 `target/release/bdu-oneshot-v3`. Later `0fa1c22` only adds prompt result metadata;
 its CLI unit tests and release build pass, with no behavioral benchmark rerun.
@@ -130,3 +132,15 @@ ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 
 
 All harness invocations on 19222, including controls and rejected iterations,
 held `/tmp/bdu-chrome-19222.lock` for the entire invocation. No VM was created.
+
+
+## Integration state
+
+PR #16 is open and must remain unmerged. The parallel speed thread landed the same
+coordinate fix on main while these runs were in progress. The branch integrates
+`ae8b17b` without changing its speed policy, caching, phase accounting or answer
+validation. Only prompt provenance metadata, coordinate refactoring/test coverage,
+and this investigation remain relative to main. Prompt tuning is reverted because
+it failed the historical accuracy gate and did not reduce calls against rebuilt
+62ad4e5. The tables describe pinned experimental binaries, not an accuracy run of
+the integrated PR head. Unit and headless checks of the integrated head are pending.

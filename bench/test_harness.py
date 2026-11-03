@@ -67,6 +67,21 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["blocked_text"], "access denied")
         self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
 
+    def test_bdu_execution_and_cleanup_respect_dedicated_cdp(self):
+        raw = dict(success=True, answer="Read title", blocked=False,
+                   blocked_text=None, model_calls=1, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
+                   programs=['return Read title'])
+        proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
+        with (patch.dict("os.environ", {"BDU_CDP": "http://127.0.0.1:19230"}),
+              patch("harness.page_count", return_value=1),
+              patch("harness.subprocess.run", return_value=proc) as run):
+            run_one({"id": "read", "goal": "Read a title"}, "bdu", 1,
+                    "model", Path("bdu"))
+        self.assertEqual(len(run.call_args_list), 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.kwargs["env"]["BDU_CDP"], "http://127.0.0.1:19230")
+
     def test_task_suite_and_commands(self):
         self.assertEqual(len(load_tasks()), 30)
         self.assertEqual(
