@@ -159,6 +159,17 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                     absent,
                 }
             }
+            "requests" | "fetch" | "js" => {
+                let (var, expr) = rest.split_once('=').unwrap_or((rest, ""));
+                if var.trim().is_empty() {
+                    return Err(ParseError("data call needs a variable".into()));
+                }
+                Stmt::Data {
+                    operation: op.to_ascii_lowercase(),
+                    var: var.trim().into(),
+                    expr: unquote(expr.trim()),
+                }
+            }
             "read" => {
                 let (all, rest) = rest
                     .strip_prefix("all ")
@@ -283,6 +294,11 @@ pub fn unparse(p: &Program) -> String {
                     "expect text \"\"".to_string()
                 }
             }
+            Stmt::Data {
+                operation,
+                var,
+                expr,
+            } => format!("{operation} {var} = {}", bdu_core::quote(expr)),
             Stmt::Read {
                 var,
                 target,

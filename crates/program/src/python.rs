@@ -14,6 +14,9 @@ use ruff_python_parser::parse_module;
 use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
+    "requests",
+    "fetch",
+    "js",
     "screenshot",
     "navigate",
     "click",
@@ -143,6 +146,61 @@ fn exception(message: String) -> MontyException {
     MontyException::new(ty, Some(text.into()))
 }
 
+fn json_object(value: &serde_json::Value) -> Obj {
+    use serde_json::Value;
+    match value {
+        Value::Null => Obj::none(),
+        Value::Bool(v) => Obj::bool(*v),
+        Value::Number(v) => v
+            .as_i64()
+            .map(Obj::int)
+            .unwrap_or_else(|| Obj::float(v.as_f64().unwrap_or_default())),
+        Value::String(v) => Obj::string(v),
+        Value::Array(v) => Obj::list(v.iter().map(json_object)),
+        Value::Object(v) => Obj::dict(v.iter().map(|(k, v)| (Obj::string(k), json_object(v)))),
+    }
+}
+fn object_json(
+    value: monty_types::ObjectRef<'_>,
+    depth: usize,
+) -> Result<serde_json::Value, String> {
+    use serde_json::{json, Value};
+    if depth > 64 {
+        return Err("TypeError: JSON value too deeply nested or cyclic".into());
+    }
+    Ok(match value.type_name() {
+        "NoneType" => Value::Null,
+        "str" => json!(value.as_str().unwrap()),
+        "bool" => json!(value.as_bool().unwrap()),
+        "int" => json!(value.as_int().ok_or("TypeError: integer out of range")?),
+        "float" => json!(value.as_float().unwrap()),
+        "list" | "tuple" => Value::Array(
+            value
+                .items()
+                .unwrap()
+                .into_iter()
+                .map(|v| object_json(v, depth + 1))
+                .collect::<Result<_, _>>()?,
+        ),
+        "dict" => Value::Object(
+            value
+                .pairs()
+                .unwrap()
+                .into_iter()
+                .map(|(k, v)| {
+                    Ok((
+                        k.as_str()
+                            .ok_or("TypeError: JSON keys must be strings")?
+                            .to_string(),
+                        object_json(v, depth + 1)?,
+                    ))
+                })
+                .collect::<Result<_, String>>()?,
+        ),
+        _ => return Err("TypeError: expected JSON-serialisable argument".into()),
+    })
+}
+
 fn node_dict(n: &bdu_core::Node) -> Obj {
     let mut fields: Vec<_> = [
         ("role", Some(n.role.as_str())),
@@ -168,6 +226,9 @@ impl Executor {
         vars: &mut HashMap<String, String>,
     ) -> Result<Obj, String> {
         let names: &[&str] = match name {
+            "requests" => &["filter"],
+            "fetch" => &["url", "method", "body", "headers", "allow_write"],
+            "js" => &["expr"],
             "navigate" => &["url"],
             "click" | "read" | "read_all" | "read_lines" | "exists" | "state" => &["target"],
             "fill" => &["target", "text", "submit"],
@@ -198,6 +259,59 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if matches!(name, "requests" | "fetch" | "js") {
+            let surface = self.surface.clone();
+            let value = match name {
+                "requests" => {
+                    let filter = match arg(args, 0, "filter") {
+                        None => None,
+                        Some(v) if v.type_name() == "NoneType" => None,
+                        Some(_) => Some(s(0)?),
+                    };
+                    self.env(surface.requests(filter.as_deref())).await?
+                }
+                "js" => {
+                    self.tree = None;
+                    self.env(surface.js(&s(0)?)).await?
+                }
+                _ => {
+                    let method = if arg(args, 1, "method").is_some() {
+                        s(1)?
+                    } else {
+                        "GET".into()
+                    };
+                    let body = arg(args, 2, "body")
+                        .map(|v| object_json(v, 0))
+                        .transpose()?
+                        .unwrap_or(serde_json::Value::Null);
+                    let headers = arg(args, 3, "headers")
+                        .map(|v| object_json(v, 0))
+                        .transpose()?
+                        .unwrap_or(serde_json::Value::Null);
+                    if !headers.is_null()
+                        && !headers
+                            .as_object()
+                            .is_some_and(|h| h.values().all(serde_json::Value::is_string))
+                    {
+                        return Err("TypeError: headers must be a dict of strings".into());
+                    }
+                    self.tree = None;
+                    self.env(surface.fetch(
+                        &s(0)?,
+                        &method,
+                        body,
+                        headers,
+                        boolean(args, 4, "allow_write", false)?,
+                    ))
+                    .await?
+                }
+            };
+            let key = format!("read{}", vars.len() + 1);
+            self.evidence_reads.insert(key.clone());
+            vars.insert(key, value.to_string());
+            return Ok(json_object(&value));
+        }
+
         // Reads are snapshots of live state, including changes made by page scripts.
         if matches!(
             name,

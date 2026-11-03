@@ -180,7 +180,10 @@ impl Ops {
         let start = std::time::Instant::now();
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let mut r = run::run(b, s, goal, max_calls, self.verbose).await?;
+        let result = run::run(b.clone(), s, goal, max_calls, self.verbose).await;
+        let requests_path = session::persist_requests(name, &b.conn).await?;
+        let mut r = result?;
+        r.requests_path = Some(requests_path);
         r.phases.connect = connect_ms;
         r.wall_s = start.elapsed().as_secs_f64();
         let accounted_ms =
@@ -196,7 +199,10 @@ impl Ops {
 
     pub async fn program_language(&self, name: &str, src: &str, language: &str) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        let r = run::execute(b, s, src, language).await?;
+        let result = run::execute(b.clone(), s, src, language).await;
+        let requests_path = session::persist_requests(name, &b.conn).await?;
+        let mut r = result?;
+        r.requests_path = Some(requests_path);
         Ok(serde_json::to_value(&r)?)
     }
 

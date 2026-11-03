@@ -1184,6 +1184,36 @@ impl Executor {
                         self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value);
                     }
+                    Stmt::Data {
+                        operation,
+                        var,
+                        expr,
+                    } => {
+                        let s = self.surface.clone();
+                        let value = match operation.as_str() {
+                            "requests" => {
+                                self.env(s.requests((!expr.is_empty()).then_some(expr.as_str())))
+                                    .await?
+                            }
+                            "fetch" => {
+                                self.env(s.fetch(
+                                    expr,
+                                    "GET",
+                                    serde_json::Value::Null,
+                                    serde_json::Value::Null,
+                                    false,
+                                ))
+                                .await?
+                            }
+                            "js" => {
+                                self.tree = None;
+                                self.env(s.js(expr)).await?
+                            }
+                            _ => return Err("unknown data operation".into()),
+                        };
+                        self.evidence_reads.insert(var.clone());
+                        vars.insert(var.clone(), value.to_string());
+                    }
                     Stmt::Screenshot => {
                         let capture = self
                             .capture

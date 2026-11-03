@@ -39,3 +39,47 @@ pub fn save(name: &str, s: &Session) -> Result<()> {
 pub fn clear(name: &str) {
     let _ = std::fs::remove_file(path(name));
 }
+
+pub fn requests_path(name: &str) -> Result<std::path::PathBuf> {
+    let index = dir().join(format!("{name}.requests"));
+    Ok(std::path::PathBuf::from(
+        std::fs::read_to_string(index).context("no recording for this session")?,
+    ))
+}
+
+pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<String> {
+    use std::io::Write;
+    let _span = crate::profile::span("recording");
+    conn.flush_recording().await;
+    let root = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share")
+        });
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let output = root
+        .join("bdu/runs")
+        .join(format!("{stamp}-{}", std::process::id()));
+    std::fs::create_dir_all(&output)?;
+    let path = output.join("requests.jsonl");
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = std::io::BufWriter::new(options.open(&path)?);
+    for row in &conn.recording.lock().unwrap().rows {
+        writeln!(file, "{}", bdu_cdp::recording::jsonl(row)?)?;
+    }
+    file.flush()?;
+    std::fs::create_dir_all(dir())?;
+    std::fs::write(
+        dir().join(format!("{name}.requests")),
+        path.to_string_lossy().as_bytes(),
+    )?;
+    Ok(path.to_string_lossy().into_owned())
+}
