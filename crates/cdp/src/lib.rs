@@ -472,4 +472,50 @@ mod tests {
         assert!(!page.use_agent(Some("cdp")).await.unwrap());
         assert!(page.use_agent(Some("agent")).await.unwrap());
     }
+    #[tokio::test]
+    async fn discovery_then_repeated_native_calls_keep_the_same_session() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            for method in [
+                "Agent.waitStable",
+                "Agent.invoke",
+                "Agent.waitStable",
+                "Agent.waitStable",
+            ] {
+                let request = ws.next().await.unwrap().unwrap();
+                let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
+                assert_eq!(request["method"], method);
+                assert_eq!(request["sessionId"], "direct-test");
+                let result = if method == "Agent.invoke" {
+                    json!({"result":"kOk","effect":{"requiresPageStabilization":true}})
+                } else {
+                    json!({"reason":"monitorCompleted"})
+                };
+                ws.send(Message::Text(
+                    json!({"id":request["id"],"result":result}).to_string(),
+                ))
+                .await
+                .unwrap();
+            }
+        });
+        let page = Page {
+            conn: Connection::connect_ws(&format!("ws://{address}"))
+                .await
+                .unwrap(),
+            session: "direct-test".into(),
+            target: "target-test".into(),
+        };
+        assert!(page.use_agent(None).await.unwrap());
+        page.agent_invoke(42, json!({"click":{}})).await.unwrap();
+        for _ in 0..2 {
+            assert_eq!(
+                page.agent_wait_stable(1000).await.unwrap(),
+                "monitorCompleted"
+            );
+        }
+        server.await.unwrap();
+    }
 }
