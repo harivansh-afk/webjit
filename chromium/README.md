@@ -16,19 +16,21 @@ Agent settle now performs native wait, an event-driven navigation fence, then na
 
 Controlled navigation regression passed: fast navigation returned complete; a 3.5 s streaming document hit the 2 s barrier cap at 2000.6 ms and returned `quiet=false` while still loading. This is the deliberate bounded-timeout behavior, not a false stability claim.
 
-**Build 2: compatibility baseline**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. Measurements ran while the background Chromium work used CPU, so they are mechanism checks, not OMW accuracy or controlled speed claims.
+**Build 2: compatibility baseline**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. These are mechanism checks, not OMW accuracy or controlled speed claims; host load and live-site responses were not controlled.
 
 | Site | Combined settle ms | Invoke ms | Invoke + settle ms | readyState complete | Barrier caps | Fresh-session workarounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | hn-top | 135.323 | not sampled | not sampled | 5/5 | 0 | 5 |
 | justice.gov | 26.573 | not sampled | not sampled | 5/5 | 0 | 5 |
 
-**Build 3: native persistent-session path**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. Measurements ran while the background Chromium work used CPU, so they are mechanism checks, not OMW accuracy or controlled speed claims.
+**Build 3: native persistent-session path**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. These are mechanism checks, not OMW accuracy or controlled speed claims; host load and live-site responses were not controlled.
 
 | Site | Combined settle ms | Invoke ms | Invoke + settle ms | readyState complete | Barrier caps | Fresh-session workarounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | hn-top | 718.752 | 15.797 | 734.549 | 5/5 | 0 | 0 |
 | justice.gov | 1005.361 | 24.408 | 1028.294 | 5/5 | 0 | 0 |
+
+The fixed native path is slower after clicks than the build-2 compatibility baseline: HN now waits for the destination load (5/5 barrier reasons `load`); Justice takes about 1 s inside native stability with no navigation barrier needed. Detaching the build-2 compatibility session discarded its pre-armed paint monitor, so that baseline does not measure equivalent semantics. Already-quiet build-3 medians are 1.064 ms (HN) and 1.087 ms (Justice); the under-20-ms quiet-page target holds, but after-click waits exceed it.
 
 Patch 0002 adds `Agent.act` with the same target/action fields as invoke. One CDP reply includes the actor result/message/effect, final acted-frame URL, actionable APC bytes, stability reason and navigation-barrier outcome. Browser WebContents navigation/load/resource signals fence navigation, with a 300 ms DCL quiet fallback and 2 s cap; native stability runs again afterwards. APC is collected through the same delegate API as Page.getAnnotatedPageContent. A navigation racing APC invalidates that snapshot and re-arms the fence.
 
