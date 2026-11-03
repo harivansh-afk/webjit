@@ -17,6 +17,13 @@ def question(name, instructions, choices=None):
     return q
 
 
+def sample(value):
+    if isinstance(value,dict):return {k:sample(v) for k,v in value.items()}
+    if isinstance(value,list):return [sample(v) for v in value[:5]]
+    if isinstance(value,str):return value[:1200]
+    return value
+
+
 def plan(endpoint):
     eid = endpoint['id']
     qs = [question(eid+'_kind', f'Classify endpoint {eid} by its actual purpose.', ENDPOINT),
@@ -31,7 +38,7 @@ def plan(endpoint):
         mapping.append(('param', i))
     evidence = dict(id=eid, template=endpoint['template'], method=endpoint['method'], origin=endpoint['origin'],
                     examples=[dict(url=r['url'],method=r['method'],post_data=(r.get('post_data') or '')[:6000]) for r in endpoint['examples']], schema=endpoint['response_schema'],
-                    response_sample=json.dumps(endpoint['response_samples'][:1], ensure_ascii=False)[:6000])
+                    response_sample=json.dumps(sample(endpoint['response_samples'][:1]), ensure_ascii=False)[:6000])
     return qs, mapping, evidence
 
 
@@ -43,9 +50,10 @@ def label(endpoints, audit_dir):
         qs, mapping, ev = plan(e)
         evidence[e['id']] = ev
         for q, m in zip(qs, mapping): pending.append((e['id'], q, m))
+    if len(lookup)!=len(endpoints):raise ValueError('Duplicate template IDs')
     with httpx.Client(timeout=120) as client:
-        for offset in range(0, len(pending), 200):
-            chunk = pending[offset:offset+200]
+        for offset in range(0, len(pending), 400):
+            chunk = pending[offset:offset+400]
             ev = {eid:evidence[eid] for eid, _, _ in chunk}
             request = dict(model='gpt-6-luna', input=json.dumps(ev), questions=[q for _,q,_ in chunk])
             digest = hashlib.sha256(json.dumps(request,sort_keys=True).encode()).hexdigest()[:16]
@@ -54,7 +62,7 @@ def label(endpoints, audit_dir):
             latency = time.monotonic()-begin
             payload = response.json()
             audit = dict(request=request, response=payload, status=response.status_code, latency_s=latency)
-            (audit_dir/f'batch-{offset//200:04d}-{time.time_ns()}-{digest}.json').write_text(json.dumps(audit, indent=2))
+            (audit_dir/f'batch-{offset//400:04d}-{time.time_ns()}-{digest}.json').write_text(json.dumps(audit, indent=2))
             response.raise_for_status()
             answers = {a['name']:a for a in payload['answers']}
             if set(answers) != {q['name'] for _,q,_ in chunk}:
@@ -82,6 +90,6 @@ def label(endpoints, audit_dir):
             details = usage.get('input_tokens_details', {})
             cached, written = details.get('cached_tokens',0), details.get('cache_write_tokens',0)
             cost = ((usage.get('input_tokens',0)-cached-written)*.1+cached*.01+written*.125)/1e6
-            batches.append(dict(batch=offset//200, latency_s=latency, questions=len(chunk), usage=usage, estimated_usd=cost))
-            print(f'  batch {offset//200}: {len(chunk)} questions, {latency:.3f}s, ${cost:.6f}', flush=True)
+            batches.append(dict(batch=offset//400, latency_s=latency, questions=len(chunk), usage=usage, estimated_usd=cost))
+            print(f'  batch {offset//400}: {len(chunk)} questions, {latency:.3f}s, ${cost:.6f}', flush=True)
     return dict(answers=labels, batches=batches)
