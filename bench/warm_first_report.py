@@ -23,6 +23,8 @@ def main():
     for name,n in [('answer',38),('off',83),('on',83)]:
         assert len(groups[name])==n and len({r['task'] for r in groups[name]})==n
     assert {r['task'] for r in groups['off']}=={r['task'] for r in groups['on']}
+    manifest=json.loads((OUT/'answer-manifest.json').read_text())
+    assert {r['binary_sha256'] for rows in groups.values() for r in rows}=={manifest['binary_sha256']}
     assert all(not r.get('warm_attempted') and not r.get('warm_accepted') and not r.get('warm_ms') for r in groups['off'])
     accepted=[r for r in groups['answer'] if r.get('p',0)>=.9]
     delivered=[r for r in groups['answer'] if r.get('accepted')]
