@@ -134,6 +134,17 @@ async fn never_finishing_spinner_fails_closed() -> anyhow::Result<()> {
         );
         assert!(start.elapsed() >= Duration::from_secs(5));
         assert!(start.elapsed() < Duration::from_secs(7));
+        let brief_start = Instant::now();
+        let brief = s.brief(1500).await?;
+        eprintln!(
+            "post-cap brief: {:.3} ms",
+            brief_start.elapsed().as_secs_f64() * 1000.0
+        );
+        assert!(brief.starts_with("READ NOT READY:"), "{brief}");
+        assert!(
+            !brief.contains("Working"),
+            "busy shell leaked into brief: {brief}"
+        );
         Ok::<_, anyhow::Error>(())
     }
     .await;
