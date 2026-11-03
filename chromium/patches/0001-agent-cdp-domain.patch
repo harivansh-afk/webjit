@@ -141,7 +141,7 @@
 +      string reason
 --- /dev/null
 +++ b/chrome/browser/devtools/protocol/agent_handler.cc
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,315 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -152,6 +152,7 @@
 +
 +#include "base/feature_list.h"
 +#include "base/functional/bind.h"
++#include "base/strings/to_string.h"
 +#include "base/time/time.h"
 +#include "base/values.h"
 +#include "chrome/common/chrome_features.h"
@@ -396,7 +397,7 @@
 +                result->execution_end_time->since_origin().InSecondsF());
 +  }
 +  std::move(invoke_callback_)
-+      ->sendSuccess(actor::mojom::ActionResultCodeToString(result->code),
++      ->sendSuccess(base::ToString(result->code),
 +                    result->message, std::move(effect));
 +  actor_.reset();
 +}
