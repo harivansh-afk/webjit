@@ -81,7 +81,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_083bbce96544",
@@ -182,7 +210,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1b6a939abc0e",
@@ -266,7 +322,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1e9695bc3257",
@@ -348,7 +432,35 @@
     "data_probability": 0.15,
     "safe_probability": 0.73,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1fa312e16599",
@@ -980,7 +1092,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.42,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_29e0b40a44bc",
@@ -1081,7 +1214,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2a66d760a2aa",
@@ -1195,7 +1349,28 @@
     "data_probability": 0.07,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2b74104bbf0a",
@@ -1317,7 +1492,22 @@
     "data_probability": 0.01,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT Search location",
+        "page_url": "https://www.stubhub.com/",
+        "index": 15,
+        "mark_ms": 17476.78,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2db76a70a0a3",
@@ -1442,7 +1632,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.06,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3227c07a93fe",
@@ -1524,7 +1735,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_336539394805",
@@ -1606,7 +1838,28 @@
     "data_probability": 0.02,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_345f7e4e0bf0",
@@ -1700,7 +1953,35 @@
     "data_probability": 0.05,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3cd48eebabbe",
@@ -1984,7 +2265,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.05,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3eeab28a2adf",
@@ -2076,7 +2371,29 @@
     "data_probability": 0.01,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Las Vegas, NV, USA",
+        "page_url": "https://www.stubhub.com/",
+        "index": 17,
+        "mark_ms": 23579.05,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 21,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 31546.27,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_411514c2f477",
@@ -2171,7 +2488,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4274f521eb33",
@@ -2260,7 +2591,37 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Theater & Comedy",
+        "page_url": "https://www.stubhub.com/",
+        "index": 2,
+        "mark_ms": 5703.08,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Charlottesville",
+        "page_url": "https://www.stubhub.com/",
+        "index": 3,
+        "mark_ms": 6862.09,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_45e91a2b9ad1",
@@ -2342,7 +2703,28 @@
     "data_probability": 0.02,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4e6d4fea0cd2",
@@ -2653,7 +3035,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5390e7e9925b",
@@ -2825,7 +3221,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_58b59e990028",
@@ -2989,7 +3399,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.52,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_592947ea6bc1",
@@ -3539,7 +3970,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5a2bc75868ea",
@@ -4080,7 +4532,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5b0c7b9be634",
@@ -4166,7 +4639,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_621467de5e39",
@@ -4666,7 +5167,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_637526643cb3",
@@ -4708,7 +5223,7 @@
         "required": true,
         "semantics": "id",
         "probability": 1.0,
-        "python_name": "path_3"
+        "python_name": "grouping_id"
       }
     ],
     "response_schema": {
@@ -4854,9 +5369,27 @@
         "type": "list | None"
       }
     ],
-    "function": "detail_e_637526643cb3",
-    "signature": "detail_e_637526643cb3(path_3: int) -> list[Row_e_637526643cb3]",
-    "pagination": null
+    "function": "detail_grouping",
+    "signature": "detail_grouping(grouping_id: int) -> list[DetailGroupingRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "noun": "grouping",
+    "docstring": "Detail grouping from GET /absinthe-tickets/grouping/{path_3}.\ngrouping_id: id (path path_3); example '405121'\nReturns DetailGroupingRow rows:\n  title (str | None; raw title): 'Absinthe Tickets - StubHub'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): []\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): []\nObserved UI action: [{'index': 20, 'kind': 'navigate', 'target': 'https://www.stubhub.com/absinthe-tickets/grouping/405121', 'mark_ms': 29246.4, 'target_id': '3DC27A87A864DC9409A08D62322F4939'}]",
+    "answerable": {
+      "function": "detail_grouping",
+      "args": [
+        405121
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_64b482b210ec",
@@ -4978,7 +5511,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT Search location",
+        "page_url": "https://www.stubhub.com/",
+        "index": 15,
+        "mark_ms": 17476.78,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6b119e33b6e5",
@@ -5062,7 +5610,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d34538d41b1",
@@ -5146,7 +5715,29 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "path",
+        "page_url": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "index": 22,
+        "mark_ms": 32872.96,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6e25aa5c36d6",
@@ -5561,7 +6152,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.53,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7976741b0a13",
@@ -5653,7 +6265,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7978b7a714bd",
@@ -6485,7 +7125,37 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "unsafe method or insufficient safe probability"
+    "not_generated_reason": "unsafe method or insufficient safe probability",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Theater & Comedy",
+        "page_url": "https://www.stubhub.com/",
+        "index": 2,
+        "mark_ms": 5703.08,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Theater & Comedy",
+        "page_url": "https://www.stubhub.com/",
+        "index": 2,
+        "mark_ms": 5703.08,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7efe5996c3df",
@@ -7351,7 +8021,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "unsafe method or insufficient safe probability"
+    "not_generated_reason": "unsafe method or insufficient safe probability",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8000040a82de",
@@ -7418,7 +8102,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_802147e30b6c",
@@ -7485,7 +8183,21 @@
     "data_probability": 0.26,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_815333c235a2",
@@ -7787,7 +8499,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_84514471f559",
@@ -7878,7 +8604,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_85493b722034",
@@ -8428,7 +9175,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.36,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_880a630a4c79",
@@ -8522,7 +9290,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8a1afabfa761",
@@ -8607,7 +9403,37 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Charlottesville",
+        "page_url": "https://www.stubhub.com/",
+        "index": 3,
+        "mark_ms": 6862.09,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "input",
+        "target": "INPUT Search location",
+        "page_url": "https://www.stubhub.com/",
+        "index": 15,
+        "mark_ms": 17476.78,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ab8504a8231",
@@ -8677,7 +9503,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 21,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 31546.27,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_90002ba34605",
@@ -8932,7 +9772,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_92e53b494515",
@@ -9491,7 +10345,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_940505ca45bf",
@@ -11263,7 +12138,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a0f272e81dcd",
@@ -11822,7 +12711,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.5,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a414fe9b454c",
@@ -12426,7 +13336,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a42a15a90d93",
@@ -12602,9 +13533,25 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_a42a15a90d93",
-    "signature": "other_e_a42a15a90d93() -> list[Row_e_a42a15a90d93]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'Buy sports, concert and theater tickets on StubHub!'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): []\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): []\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.stubhub.com/', 'mark_ms': 91.93, 'target_id': '3DC27A87A864DC9409A08D62322F4939'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_ab7eed755b2c",
@@ -12688,7 +13635,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aff33ee37e9c",
@@ -12755,7 +13730,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b188836925f7",
@@ -12944,7 +13933,36 @@
     "data_probability": 0.17,
     "safe_probability": 0.24,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Las Vegas, NV, USA",
+        "page_url": "https://www.stubhub.com/",
+        "index": 17,
+        "mark_ms": 23579.05,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b2a47e4342fc",
@@ -13048,7 +14066,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b57af2e8128b",
@@ -13146,7 +14178,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.73,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b822162185a0",
@@ -13574,7 +14620,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bb08ed4a1bc3",
@@ -13656,7 +14723,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.83,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bb39e98ddda8",
@@ -13770,7 +14858,22 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Theater & Comedy",
+        "page_url": "https://www.stubhub.com/",
+        "index": 2,
+        "mark_ms": 5703.08,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bbb15534f80c",
@@ -13946,7 +15049,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT Search location",
+        "page_url": "https://www.stubhub.com/",
+        "index": 15,
+        "mark_ms": 17476.78,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_be370fd6a3e9",
@@ -14028,7 +15146,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bfb0c1ac7f50",
@@ -14623,7 +15762,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c098c11c7c36",
@@ -14707,7 +15867,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c4d8857071df",
@@ -17887,7 +19075,29 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Theater & Comedy",
+        "page_url": "https://www.stubhub.com/",
+        "index": 2,
+        "mark_ms": 5703.08,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c4f51e6cd107",
@@ -17969,7 +19179,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb6099cdc469",
@@ -18065,7 +19296,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cda2dff03957",
@@ -18484,7 +19736,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ce30a15a460c",
@@ -18551,7 +19824,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cfc2f34219ee",
@@ -18681,7 +19968,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d03ca3cbd60e",
@@ -18956,7 +20257,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.22,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d279e5931f8e",
@@ -19240,7 +20555,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.43,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d438aade6929",
@@ -19362,7 +20691,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.39,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d4aafe5c8134",
@@ -19655,7 +20998,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d4d663527256",
@@ -19757,7 +21114,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d5a4f544da7f",
@@ -20307,7 +21692,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dd4c371ead26",
@@ -20430,7 +21836,36 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Charlottesville",
+        "page_url": "https://www.stubhub.com/",
+        "index": 3,
+        "mark_ms": 6862.09,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e0e4167d2036",
@@ -20751,7 +22186,29 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "unsafe method or insufficient safe probability"
+    "not_generated_reason": "unsafe method or insufficient safe probability",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Las Vegas, NV, USA",
+        "page_url": "https://www.stubhub.com/",
+        "index": 17,
+        "mark_ms": 23579.05,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e99417c39e1e",
@@ -20852,7 +22309,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ed56fda3d70b",
@@ -20971,7 +22449,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ed986456f4e7",
@@ -21395,7 +22894,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eddd4b929b5d",
@@ -21490,7 +23010,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.17,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ee151129b687",
@@ -21572,7 +23106,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 21,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 31546.27,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eef1a26b11eb",
@@ -21661,7 +23216,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f24569743ca0",
@@ -21745,7 +23328,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f687081b940c",
@@ -21910,7 +23514,29 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Las Vegas, NV, USA",
+        "page_url": "https://www.stubhub.com/",
+        "index": 17,
+        "mark_ms": 23579.05,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fafc9d5321f7",
@@ -22644,7 +24270,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fbbb9f17804e",
@@ -22726,7 +24366,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/absinthe-tickets/grouping/405121",
+        "mark_ms": 29246.4,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fc8f905cbe7d",
@@ -23349,7 +25010,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 91.93,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fd9a4a767814",
@@ -23525,6 +25207,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.51,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT Search location",
+        "page_url": "https://www.stubhub.com/",
+        "index": 15,
+        "mark_ms": 17476.78,
+        "target_id": "3DC27A87A864DC9409A08D62322F4939"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

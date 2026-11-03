@@ -1,7 +1,7 @@
 [
   {
     "id": "e_6548bb30db89",
-    "function": "list_e_6548bb30db89",
+    "function": "list_content",
     "origin": "https://www.accuweather.com",
     "template": "/",
     "semantics": "list",
@@ -42,7 +42,7 @@
   },
   {
     "id": "e_a87f0d742f08",
-    "function": "detail_e_a87f0d742f08",
+    "function": "detail_weather_forecast",
     "origin": "https://www.accuweather.com",
     "template": "/en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}",
     "semantics": "detail",
@@ -87,7 +87,7 @@
   },
   {
     "id": "e_c07be06713b0",
-    "function": "detail_e_c07be06713b0",
+    "function": "detail_current_conditions",
     "origin": "https://www.accuweather.com",
     "template": "/web-api/current-conditions?language={language}&locationKeys={locationKeys}&metric={metric}",
     "semantics": "detail",
@@ -114,7 +114,7 @@
   },
   {
     "id": "e_c238778f1d7d",
-    "function": "list_e_c238778f1d7d",
+    "function": "list_accuweather",
     "origin": "https://www.accuweather.com",
     "template": "/adops/youtube/accuweather.json",
     "semantics": "list",

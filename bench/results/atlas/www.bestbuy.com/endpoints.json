@@ -97,7 +97,36 @@
     "data_probability": 0.09,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_02d00b8479a6",
@@ -236,7 +265,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.26,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_04db7073072f",
@@ -393,7 +443,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_073ed13b1b7c",
@@ -511,7 +575,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.18,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_07d4108d9eb4",
@@ -609,7 +694,28 @@
     "data_probability": 0.26,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_090ec83b13ac",
@@ -801,7 +907,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.25,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0920ec807cd3",
@@ -904,7 +1031,21 @@
     "data_probability": 0.06,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0a519c739120",
@@ -1006,7 +1147,35 @@
     "data_probability": 0.06,
     "safe_probability": 0.52,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0e7ec98c76bc",
@@ -3656,7 +3825,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_101aac95316b",
@@ -3839,7 +4029,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_109e4d2cbf5f",
@@ -4067,7 +4271,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_12efeced5007",
@@ -4141,7 +4366,22 @@
     "data_probability": 0.15,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_13704a116384",
@@ -4250,7 +4490,30 @@
     "data_probability": 0.07,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_163aa2fa4437",
@@ -5135,7 +5398,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1781349a62d7",
@@ -5255,7 +5532,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.84,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1965eca0de53",
@@ -7523,7 +7828,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_19a28cb231f2",
@@ -7834,7 +8167,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_19b3dca023dc",
@@ -7908,7 +8269,22 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1abbc3f1c669",
@@ -8000,7 +8376,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1d3c13843f4c",
@@ -8786,7 +9190,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1dd10f47408e",
@@ -9160,7 +9585,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1e7cfbade876",
@@ -9262,7 +9715,35 @@
     "data_probability": 0.05,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_200e1fae9979",
@@ -9353,7 +9834,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_228afaa4f502",
@@ -9451,7 +9953,30 @@
     "data_probability": 0.07,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2567898a9940",
@@ -10363,7 +10888,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 9,
+        "mark_ms": 6376.73,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2bb9661b5f8b",
@@ -10924,7 +11464,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2cdc5e8b9539",
@@ -11134,9 +11695,28 @@
         "type": "list | None"
       }
     ],
-    "function": "search_e_2cdc5e8b9539",
-    "signature": "search_e_2cdc5e8b9539(id: str, st: str) -> list[Row_e_2cdc5e8b9539]",
-    "pagination": null
+    "function": "search_searchpage_jsp",
+    "signature": "search_searchpage_jsp(id: str, st: str) -> list[SearchSearchpageJspRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "searchpage_jsp",
+    "docstring": "Search searchpage jsp from GET /site/searchpage.jsp?id={id}&st={st}.\nid: query (query id); example 'pcat17071'\nst: query (query st); example 'Samsung 8K TV'\nReturns SearchSearchpageJspRow rows:\n  title (str | None; raw title): 'Samsung 8K TV - Best Buy'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): []\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['$(csi.user.businessName) Main Content Loading...']\nObserved UI action: [{'index': 20, 'kind': 'navigate', 'target': 'https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV', 'mark_ms': 7289.32, 'target_id': 'D364BFB14F7303445F521513F86107FF'}]",
+    "answerable": {
+      "function": "search_searchpage_jsp",
+      "args": [
+        "pcat17071",
+        "Samsung 8K TV"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_33369b98cf2a",
@@ -11243,7 +11823,28 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_370eebc670ba",
@@ -11333,7 +11934,36 @@
     "data_probability": 0.05,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_390b9ea682ec",
@@ -11425,7 +12055,36 @@
     "data_probability": 0.03,
     "safe_probability": 0.85,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_39ff5f7fc2b6",
@@ -11524,7 +12183,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.41,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3a82578d2c13",
@@ -11717,7 +12397,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.04,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3b588d8679bd",
@@ -11817,7 +12511,28 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3c5c00ea9588",
@@ -12407,7 +13122,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3e1358a72db0",
@@ -12663,7 +13399,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_42a200852e71",
@@ -25328,7 +26092,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_471b41ae07a6",
@@ -25427,7 +26219,35 @@
     "data_probability": 0.01,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_476b771e0e9b",
@@ -25530,7 +26350,36 @@
     "data_probability": 0.05,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4869856b7799",
@@ -26469,7 +27318,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4b129384d7c9",
@@ -26598,7 +27461,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4c63fdef2272",
@@ -26697,7 +27581,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_510ae95e389e",
@@ -27064,7 +27969,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_53447af91f32",
@@ -27239,7 +28172,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_538922f98b56",
@@ -27368,7 +28315,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.16,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_55f79576de97",
@@ -27938,7 +28906,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5725eb25c664",
@@ -28028,7 +29010,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_579907721e9f",
@@ -28129,7 +29140,36 @@
     "data_probability": 0.03,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_59cbe52bfb58",
@@ -28229,7 +29269,29 @@
     "data_probability": 0.09,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_606033e77e08",
@@ -28303,7 +29365,21 @@
     "data_probability": 0.07,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_60d874683c6b",
@@ -28428,9 +29504,35 @@
         "type": "str"
       }
     ],
-    "function": "other_e_60d874683c6b",
-    "signature": "other_e_60d874683c6b(deviceClass: str, locale: str) -> list[Row_e_60d874683c6b]",
-    "pagination": null
+    "function": "other_price_change_notification",
+    "signature": "other_price_change_notification(deviceClass: str, locale: str) -> list[OtherPriceChangeNotificationRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "price_change_notification",
+    "docstring": "Other price change notification from GET /site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}.\ndeviceClass: query (query deviceClass); example 'l'\nlocale: query (query locale); example 'en-US'\nReturns OtherPriceChangeNotificationRow rows:\n  value (str; raw $): '\\n                            \\n                         <div id=\"pricing-price-change-notification-7972451\" class=\"_none\" data-version=\"1.2643.2\"><div class=\"pricing-price-change-notification\"><div class=\"appContainer\" data-testid=\"appContainer\" style=\"position:relative\"></div></div><script type=\"\nObserved UI action: [{'index': 4, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4', 'mark_ms': 2976.5, 'target_id': 'D364BFB14F7303445F521513F86107FF'}, {'index': 22, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anc",
+    "answerable": {
+      "function": "other_price_change_notification",
+      "args": [
+        "l",
+        "en-US"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_615edf6d03a9",
@@ -28537,7 +29639,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6430a36b21d9",
@@ -28719,7 +29842,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_65097220520d",
@@ -28811,7 +29955,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 24,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 10877.99,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_67ac2341625c",
@@ -28903,7 +30075,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6812712fbd45",
@@ -29049,7 +30249,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.21,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_691cca36781e",
@@ -29149,7 +30370,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a1a042d1ef6",
@@ -29239,7 +30489,35 @@
     "data_probability": 0.13,
     "safe_probability": 0.23,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6bdf7f039cb0",
@@ -29355,7 +30633,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6eabf5a92668",
@@ -29453,7 +30759,28 @@
     "data_probability": 0.04,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7143f76a58ad",
@@ -29615,7 +30942,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.05,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_75fc9f5c5d51",
@@ -29684,7 +31032,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.96,
-        "python_name": "surveyId"
+        "python_name": "talk_to_id"
       }
     ],
     "response_schema": {
@@ -29749,9 +31097,36 @@
         "type": "str"
       }
     ],
-    "function": "other_e_75fc9f5c5d51",
-    "signature": "other_e_75fc9f5c5d51(deviceClass: str, isBot: bool, surveyId: str) -> list[Row_e_75fc9f5c5d51]",
-    "pagination": null
+    "function": "other_talk_to",
+    "signature": "other_talk_to(deviceClass: str, isBot: bool, talk_to_id: str) -> list[OtherTalkToRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "talk_to",
+    "docstring": "Other talk to from GET /site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}.\ndeviceClass: query (query deviceClass); example 'l'\nisBot: query (query isBot); example 'false'\ntalk_to_id: id (query surveyId); example 'assistive_footer_survey'\nReturns OtherTalkToRow rows:\n  value (str; raw $): '\\n                            \\n                         <div id=\"evoc-talk-to-us-84459893\" class=\"_none\" data-version=\"0.25.75\"><link rel=\"stylesheet\" href=\"/~assets/bby/_com/evoc/talk-to-us/dist/client/3818-f8a2f130f510dc5af61fc0131006bece.css\" /><div class=\"evoc-talk-to-us\"></div><script defer s\nObserved UI action: [{'index': 4, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4', 'mark_ms': 2976.5, 'target_id': 'D364BFB14F7303445F521513F86107FF'}, {'index': 4, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anch",
+    "answerable": {
+      "function": "other_talk_to",
+      "args": [
+        "l",
+        false,
+        "assistive_footer_survey"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_76aa39e267b6",
@@ -29943,7 +31318,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_77323109d978",
@@ -30397,7 +31800,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_77353a958f50",
@@ -30630,9 +32061,25 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_77353a958f50",
-    "signature": "other_e_77353a958f50() -> list[Row_e_77353a958f50]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'Best Buy | Official Online Store | Shop Now & Save'\n  headings (list | None; raw headings): ['Deals for every list', 'Shop deals by category']\n  links (list | None; raw links): [{'text': 'Shop now', 'href': 'https://www.bestbuy.com/black-friday'}]\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['It\u2019s officially saving season', 'Limited quantities. No rainchecks. Exclusions apply. See below for full details.']\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.bestbuy.com/', 'mark_ms': 68.81, 'target_id': 'D364BFB14F7303445F521513F86107FF'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_7a2d0b23a45b",
@@ -30730,7 +32177,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7eda0fb63a2a",
@@ -30829,7 +32297,35 @@
     "data_probability": 0.09,
     "safe_probability": 0.81,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7f71e4a0a955",
@@ -30931,7 +32427,36 @@
     "data_probability": 0.02,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_83b4ab46a98d",
@@ -31022,7 +32547,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8415262e68d1",
@@ -31097,7 +32650,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_86f6d8699bc0",
@@ -32937,7 +34504,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8a2ec9d9fa43",
@@ -33027,7 +34622,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ab58490297e",
@@ -33138,7 +34762,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.06,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_90aa836d0da1",
@@ -33357,7 +34995,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 11,
+        "mark_ms": 6559.04,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_90d90b9bc48a",
@@ -34269,7 +35922,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_925dfcc6a4ba",
@@ -34360,7 +36027,31 @@
     "data_probability": 0.05,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "keydown",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "key": "Enter",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 19,
+        "mark_ms": 7197.28,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "click",
+        "target": "H3 Samsung - 65\u201d Class QN900F Series Neo QLED 8K Mini LED SamsungVision AI Smart Tizen TV (2025)",
+        "page_url": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "index": 27,
+        "mark_ms": 21855.19,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_931d5f52e0df",
@@ -34465,7 +36156,22 @@
     "data_probability": 0.56,
     "safe_probability": 0.61,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "H3 Samsung - 65\u201d Class QN900F Series Neo QLED 8K Mini LED SamsungVision AI Smart Tizen TV (2025)",
+        "page_url": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "index": 27,
+        "mark_ms": 21855.19,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9381a78b7aae",
@@ -34565,7 +36271,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_95d0a32ec9b6",
@@ -35486,7 +37213,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_982b239e888b",
@@ -36371,7 +38112,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 9,
+        "mark_ms": 6376.73,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9baeeed5593a",
@@ -36460,7 +38216,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9bdb1dee1815",
@@ -36561,7 +38345,30 @@
     "data_probability": 0.07,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9d79e53aae89",
@@ -36610,7 +38417,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.53,
-        "python_name": "skuids"
+        "python_name": "filter"
       }
     ],
     "response_schema": {
@@ -37052,9 +38859,44 @@
         "type": "str | None"
       }
     ],
-    "function": "suggest_e_9d79e53aae89",
-    "signature": "suggest_e_9d79e53aae89(skuids: str) -> list[Row_e_9d79e53aae89]",
-    "pagination": null
+    "function": "search_products",
+    "signature": "search_products(filter: str) -> list[SearchProductsRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 7,
+        "mark_ms": 6248.62,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 8,
+        "mark_ms": 6306.13,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 9,
+        "mark_ms": 6376.73,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "products",
+    "docstring": "Suggest products from GET /suggest/v1/fragment/products/www?skuids={skuids}.\nfilter: filter (query skuids); example '6614313,6689812,6691506,6691841,6677993,6691853,12945540,12945437,6428324'\nReturns SearchProductsRow rows:\n  url (str | None; raw pdpUrl): '/product/switch-2-system/J7GSL57TGH'\n  url_2 (str | None; raw imageUrl): 'BestBuy_US/images/products/e4008a0f-5ef2-4fc7-8cb3-37c7c52d26cb.jpg'\n  description (str | None; raw altText): 'Switch 2 System - Front_Zoom'\n  title (str | None; raw skushortlabel): 'Switch 2 System'\n  id (str | None; raw skuid): '6614313'\n  rating (str | None; raw customerrating_facet): '4.8'\n  rating_2 (str | None; raw numberofreviews_facet): '4514'\nObserved UI action: [{'kind': 'input', 'target': 'TEXTAREA What can we help you find? Suggestions appear below', 'page_url': 'https://www.bestbuy.com/', 'index': 7, 'mark_ms': 6248.62, 'target_id': 'D364BFB14F7303445F521513F86107FF'}, {'kind': 'input', 'target': 'TEXTAREA What can we help you find? Suggestions appear below', 'page_url': 'https://www.bestbuy.com/', 'index': 8, 'mark_ms': 6306.13, 'target_id': 'D364BFB14F7303445F521513F86107FF'}, {'kind': 'input', 'target': 'TEXTAREA What can we help you find? Suggestions appear below', 'page_url': 'https://www.bestbuy.com/', 'index': 9, 'mark_ms': 6376.73, 'target",
+    "answerable": {
+      "function": "search_products",
+      "args": [
+        "6613450,6613463,6613456,6613490,6613505,10786954,13084510,13085278,6613458"
+      ],
+      "p": 0.02
+    }
   },
   {
     "id": "e_9dcd4d477aed",
@@ -53452,7 +55294,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a7f94daa1be1",
@@ -53590,7 +55460,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a85fb4ed3d96",
@@ -53681,7 +55565,29 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a8f493e17e05",
@@ -53779,7 +55685,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aa65a1207436",
@@ -53871,7 +55798,35 @@
     "data_probability": 0.01,
     "safe_probability": 0.55,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_acdd7ffa1285",
@@ -53970,7 +55925,30 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_adff0ef2a0b1",
@@ -54068,7 +56046,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aef1ea523238",
@@ -54680,7 +56679,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 23,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2Fsite%2Fsearchpage.jsp%3Fid%3Dpcat17071%26st%3DSamsung%25208K%2520TV",
+        "mark_ms": 10780.88,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 23,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2Fsite%2Fsearchpage.jsp%3Fid%3Dpcat17071%26st%3DSamsung%25208K%2520TV",
+        "mark_ms": 10780.88,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b0b91e02f3fc",
@@ -54800,7 +56820,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.79,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b33fdd3bc055",
@@ -54931,7 +56979,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.19,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b5a3a0106c5e",
@@ -55033,7 +57102,30 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 9,
+        "mark_ms": 6376.73,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 9,
+        "mark_ms": 6376.73,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b7528339b998",
@@ -55136,7 +57228,36 @@
     "data_probability": 0.01,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b79ec667619e",
@@ -55236,7 +57357,36 @@
     "data_probability": 0.07,
     "safe_probability": 0.5,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ba7288b1f71d",
@@ -55334,7 +57484,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bce35a0bb6cc",
@@ -59551,7 +61722,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bfe1d3c61199",
@@ -61402,7 +63601,30 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 6,
+        "mark_ms": 6188.0,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 7,
+        "mark_ms": 6248.62,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c0d8b989ae70",
@@ -61532,7 +63754,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c1e99b081dc9",
@@ -61725,7 +63968,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.05,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c635b7bdc36d",
@@ -62119,7 +64377,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c6d768b38bc5",
@@ -62219,7 +64505,36 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c74a3893e4e8",
@@ -63122,7 +65437,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.09,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ca1194d0b827",
@@ -63211,7 +65540,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb7cdbbab692",
@@ -63333,7 +65683,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb9084064e60",
@@ -63423,7 +65801,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cc406bd30382",
@@ -63523,7 +65930,36 @@
     "data_probability": 0.04,
     "safe_probability": 0.91,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ccd7a716add7",
@@ -64125,7 +66561,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d61428702225",
@@ -64214,7 +66671,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.9,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d74b45db973e",
@@ -64304,7 +66782,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d74b6a535de4",
@@ -64417,7 +66924,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d76f51e4a112",
@@ -64506,7 +67041,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.9,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 24,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 10877.99,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d7f37bbec8d2",
@@ -64605,7 +67161,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d8489e37f43e",
@@ -64968,7 +67545,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dae8c17a218b",
@@ -65058,7 +67649,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dc89d0c3cd31",
@@ -70022,7 +72642,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dccd68723d00",
@@ -70232,7 +72880,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.47,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ddfc720c6925",
@@ -70332,7 +73001,30 @@
     "data_probability": 0.03,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "kind": "change",
+        "target": "TEXTAREA What can we help you find? Suggestions appear below",
+        "page_url": "https://www.bestbuy.com/",
+        "index": 21,
+        "mark_ms": 7295.89,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e17bb01aa0bd",
@@ -70523,7 +73215,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung%208K%20TV",
+        "mark_ms": 7289.32,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e215882da210",
@@ -70625,7 +73338,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e24bb41b3110",
@@ -70719,7 +73460,21 @@
     "data_probability": 0.07,
     "safe_probability": 0.85,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e398499fc579",
@@ -70788,7 +73543,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.69,
-        "python_name": "placement"
+        "python_name": "filter"
       }
     ],
     "response_schema": {
@@ -70837,9 +73592,29 @@
         "type": "str"
       }
     ],
-    "function": "other_e_e398499fc579",
-    "signature": "other_e_e398499fc579(_lazyHydrate: bool, deviceClass: str, placement: str) -> list[Row_e_e398499fc579]",
-    "pagination": null
+    "function": "other_stips",
+    "signature": "other_stips(_lazyHydrate: bool, deviceClass: str, filter: str) -> list[OtherStipsRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "stips",
+    "docstring": "Other stips from GET /site/canopy/component/shop/stips/v1?_lazyHydrate={_lazyHydrate}&deviceClass={deviceClass}&placement={placement}.\n_lazyHydrate: query (query _lazyHydrate); example 'false'\ndeviceClass: query (query deviceClass); example 'l'\nfilter: filter (query placement); example 'footer'\nReturns OtherStipsRow rows:\n  value (str; raw $): '\\n                            \\n                         <div id=\"shop-stips-47169732\" class=\"_none\" data-version=\"1.1.5\"><div class=\"shop-stips\"><div class=\"stips-component\"></div></div><script defer src=\"/~assets/bby/_com/shop/stips/dist/client/client-29393463ff2840ee8115b76e38012a25.js\"></script\nObserved UI action: [{'index': 4, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4', 'mark_ms': 2976.5, 'target_id': 'D364BFB14F7303445F521513F86107FF'}]",
+    "answerable": {
+      "function": "other_stips",
+      "args": [
+        false,
+        "l",
+        "footer"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_e4028ddbb4ee",
@@ -70913,7 +73688,21 @@
     "data_probability": 0.08,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e6f5fb149fdf",
@@ -71011,7 +73800,28 @@
     "data_probability": 0.07,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e9a3c191b9b3",
@@ -71110,7 +73920,28 @@
     "data_probability": 0.93,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eb6f23b7c5bf",
@@ -71211,7 +74042,28 @@
     "data_probability": 0.1,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ed3c4808ae32",
@@ -71697,7 +74549,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ee7c6d71834f",
@@ -71746,7 +74626,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.84,
-        "python_name": "deviceClass"
+        "python_name": "filter"
       },
       {
         "name": "placement",
@@ -71756,7 +74636,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.56,
-        "python_name": "placement"
+        "python_name": "filter_"
       }
     ],
     "response_schema": {
@@ -71822,9 +74702,35 @@
         "type": "str"
       }
     ],
-    "function": "other_e_ee7c6d71834f",
-    "signature": "other_e_ee7c6d71834f(deviceClass: str, placement: str) -> list[Row_e_ee7c6d71834f]",
-    "pagination": null
+    "function": "other_stips_2",
+    "signature": "other_stips_2(filter: str, filter_: str) -> list[OtherStips2Row]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "noun": "stips",
+    "docstring": "Other stips from GET /site/canopy/component/shop/stips/v1?deviceClass={deviceClass}&placement={placement}.\nfilter: filter (query deviceClass); example 'l'\nfilter_: filter (query placement); example 'header'\nReturns OtherStips2Row rows:\n  value (str; raw $): '\\n                            \\n                         <div id=\"shop-stips-66228464\" class=\"_none\" data-version=\"1.1.5\"><div class=\"shop-stips\"><div class=\"stips-component\"></div></div><script defer src=\"/~assets/bby/_com/shop/stips/dist/client/client-29393463ff2840ee8115b76e38012a25.js\"></script\nObserved UI action: [{'index': 4, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4', 'mark_ms': 2976.5, 'target_id': 'D364BFB14F7303445F521513F86107FF'}, {'index': 22, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anc",
+    "answerable": {
+      "function": "other_stips_2",
+      "args": [
+        "l",
+        "header"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_ef26aa0c8813",
@@ -71926,7 +74832,21 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_efe7cdcc8ded",
@@ -72134,7 +75054,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f294a8a3e6e8",
@@ -72225,7 +75166,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f330811b0548",
@@ -72360,7 +75329,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.61,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f3767d4c0cd3",
@@ -72533,7 +75523,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.28,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 2252.6,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f3d0502a3804",
@@ -72662,7 +75673,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.53,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f3ec94d8c5c2",
@@ -77911,7 +80936,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f4bbb8976d7c",
@@ -78098,7 +81151,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f6bb23b34e1a",
@@ -78199,7 +81280,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 23,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2Fsite%2Fsearchpage.jsp%3Fid%3Dpcat17071%26st%3DSamsung%25208K%2520TV",
+        "mark_ms": 10780.88,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f7a3d4d45196",
@@ -78273,7 +81375,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fa9539442858",
@@ -80826,7 +83942,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 22,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=860kbskvsyyk",
+        "mark_ms": 8763.35,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fc0447b4b67d",
@@ -90899,7 +94036,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.bestbuy.com%2F",
+        "mark_ms": 1420.87,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fc7c1cb98d67",
@@ -90998,7 +94163,28 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/",
+        "mark_ms": 68.81,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fdc59c7134f5",
@@ -91218,7 +94404,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.bestbuy.com/product/samsung-65-class-qn900f-series-neo-qled-8k-mini-led-samsungvision-ai-smart-tizen-tv-2025/J3ZYG2FFZ5/sku/6613505/openbox?condition=fair",
+        "mark_ms": 23725.72,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fe3f5b316d26",
@@ -91659,7 +94859,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LeP0dgrAAAAAFn_1X2rBkI8vJKKsU0-LOJOsczw&co=aHR0cHM6Ly93d3cuYmVzdGJ1eS5jb206NDQz&hl=en&v=bSuJ2xBC8cHT21-c68JXN31m&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=db7c70opico4",
+        "mark_ms": 2976.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fe46a86a2a31",
@@ -92280,6 +95501,27 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 11522.05,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 12975.5,
+        "target_id": "D364BFB14F7303445F521513F86107FF"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

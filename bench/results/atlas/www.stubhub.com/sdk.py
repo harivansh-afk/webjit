@@ -164,18 +164,18 @@ def _paginate(endpoint,values,row_type,max_pages):
 # e_621467de5e39: not generated: not labelled page content
 
 @dataclass
-class Row_e_637526643cb3:
+class DetailGroupingRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
     tables: 'list | None' = None
     text_blocks: 'list | None' = None
 
-_e_637526643cb3 = {'origin': 'https://www.stubhub.com', 'template': '/absinthe-tickets/grouping/{path_3}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '405121', 'required': True, 'semantics': 'id', 'probability': 1.0, 'python_name': 'path_3'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array'}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://accounts.google.com', 'https://ad.doubleclick.net', 'https://b2037b2ab8ee.edge.sdk.awswaf.com', 'https://bat.bing.com', 'https://connect.facebook.net', 'https://crowdcontrol.stubhub.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads.g.doubleclick.net', 'https://img.vggcdn.net', 'https://maps.googleapis.com', 'https://media.stubhubstatic.com', 'https://o4507805351280640.ingest.us.sentry.io', 'https://pt.stubhub.net', 'https://us-assets.i.posthog.com', 'https://ws.vggcdn.net', 'https://wt.viagogo.net', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.stubhub.com']}
+_e_637526643cb3 = {'origin': 'https://www.stubhub.com', 'template': '/absinthe-tickets/grouping/{path_3}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '405121', 'required': True, 'semantics': 'id', 'probability': 1.0, 'python_name': 'grouping_id'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array'}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://accounts.google.com', 'https://ad.doubleclick.net', 'https://b2037b2ab8ee.edge.sdk.awswaf.com', 'https://bat.bing.com', 'https://connect.facebook.net', 'https://crowdcontrol.stubhub.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads.g.doubleclick.net', 'https://img.vggcdn.net', 'https://maps.googleapis.com', 'https://media.stubhubstatic.com', 'https://o4507805351280640.ingest.us.sentry.io', 'https://pt.stubhub.net', 'https://us-assets.i.posthog.com', 'https://ws.vggcdn.net', 'https://wt.viagogo.net', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.stubhub.com']}
 
-def detail_e_637526643cb3(path_3: int) -> list[Row_e_637526643cb3]:
-    "detail; /absinthe-tickets/grouping/{path_3}\npath_3: id; example '405121'"
-    return _invoke(_e_637526643cb3, [path_3], Row_e_637526643cb3)
+def detail_grouping(grouping_id: int) -> list[DetailGroupingRow]:
+    "Detail grouping from GET /absinthe-tickets/grouping/{path_3}.\ngrouping_id: id (path path_3); example '405121'\nReturns DetailGroupingRow rows:\n  title (str | None; raw title): 'Absinthe Tickets - StubHub'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): []\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): []\nObserved UI action: [{'index': 20, 'kind': 'navigate', 'target': 'https://www.stubhub.com/absinthe-tickets/grouping/405121', 'mark_ms': 29246.4, 'target_id': '3DC27A87A864DC9409A08D62322F4939'}]"
+    return _invoke(_e_637526643cb3, [grouping_id], DetailGroupingRow)
 # e_64b482b210ec: not generated: not labelled page content
 # e_6b119e33b6e5: not generated: not labelled page content
 # e_6d34538d41b1: not generated: not labelled page content
@@ -198,7 +198,7 @@ def detail_e_637526643cb3(path_3: int) -> list[Row_e_637526643cb3]:
 # e_a414fe9b454c: not generated: not labelled page content
 
 @dataclass
-class Row_e_a42a15a90d93:
+class OtherContentRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -207,9 +207,9 @@ class Row_e_a42a15a90d93:
 
 _e_a42a15a90d93 = {'origin': 'https://www.stubhub.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array'}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://accounts.google.com', 'https://ad.doubleclick.net', 'https://b2037b2ab8ee.edge.sdk.awswaf.com', 'https://bat.bing.com', 'https://connect.facebook.net', 'https://crowdcontrol.stubhub.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads.g.doubleclick.net', 'https://img.vggcdn.net', 'https://maps.googleapis.com', 'https://media.stubhubstatic.com', 'https://o4507805351280640.ingest.us.sentry.io', 'https://pt.stubhub.net', 'https://us-assets.i.posthog.com', 'https://ws.vggcdn.net', 'https://wt.viagogo.net', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.stubhub.com']}
 
-def other_e_a42a15a90d93() -> list[Row_e_a42a15a90d93]:
-    'other; /\n'
-    return _invoke(_e_a42a15a90d93, [], Row_e_a42a15a90d93)
+def other_content() -> list[OtherContentRow]:
+    "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'Buy sports, concert and theater tickets on StubHub!'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): []\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): []\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.stubhub.com/', 'mark_ms': 91.93, 'target_id': '3DC27A87A864DC9409A08D62322F4939'}]"
+    return _invoke(_e_a42a15a90d93, [], OtherContentRow)
 # e_ab7eed755b2c: not generated: not labelled page content
 # e_aff33ee37e9c: not generated: not labelled page content
 # e_b188836925f7: not generated: not labelled page content

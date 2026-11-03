@@ -1,7 +1,7 @@
 [
   {
     "id": "e_637526643cb3",
-    "function": "detail_e_637526643cb3",
+    "function": "detail_grouping",
     "origin": "https://www.stubhub.com",
     "template": "/absinthe-tickets/grouping/{path_3}",
     "semantics": "detail",
@@ -23,7 +23,7 @@
   },
   {
     "id": "e_a42a15a90d93",
-    "function": "other_e_a42a15a90d93",
+    "function": "other_content",
     "origin": "https://www.stubhub.com",
     "template": "/",
     "semantics": "other",

@@ -1,0 +1,1550 @@
+{
+  "answers": [
+    {
+      "question": {
+        "name": "e_3c134269191a_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_3c134269191a by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_3c134269191a",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "530b6b7aa88c595efff1f82090317275246acc6cd5d0e0ffc0321f5bcdece9b8",
+      "answer": "other",
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_3c134269191a_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.01
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "question": {
+        "name": "e_3c134269191a_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_3c134269191a carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_3c134269191a",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "530b6b7aa88c595efff1f82090317275246acc6cd5d0e0ffc0321f5bcdece9b8",
+      "answer": false,
+      "probability": 0.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_3c134269191a_data",
+        "probability": 0.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_3c134269191a_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_3c134269191a is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_3c134269191a",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "530b6b7aa88c595efff1f82090317275246acc6cd5d0e0ffc0321f5bcdece9b8",
+      "answer": true,
+      "probability": 1.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_3c134269191a_safe",
+        "probability": 1.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_5a55110bdceb by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "list",
+      "probability": 1.0,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_kind",
+        "choice": "list",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 1.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_5a55110bdceb carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": true,
+      "probability": 1.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_5a55110bdceb_data",
+        "probability": 1.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_5a55110bdceb is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": true,
+      "probability": 0.93,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_5a55110bdceb_safe",
+        "probability": 0.93
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f0",
+        "type": "choice",
+        "instructions": "Classify response field path [\"title\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "title"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "title",
+      "probability": 0.97,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f0",
+        "choice": "title",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.97
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.97
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f1",
+        "type": "choice",
+        "instructions": "Classify response field path [\"headings\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "headings"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "other",
+      "probability": 0.86,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f1",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.12
+          },
+          {
+            "value": "other",
+            "probability": 0.86
+          }
+        ],
+        "confidence": 0.84
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f2",
+        "type": "choice",
+        "instructions": "Classify response field path [\"links\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "links"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "url",
+      "probability": 0.8,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f2",
+        "choice": "url",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.8
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.19
+          }
+        ],
+        "confidence": 0.78
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f3",
+        "type": "choice",
+        "instructions": "Classify response field path [\"links\", \"*\", \"text\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "links",
+          "*",
+          "text"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "other",
+      "probability": 0.69,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f3",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.06
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.01
+          },
+          {
+            "value": "url",
+            "probability": 0.22
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.69
+          }
+        ],
+        "confidence": 0.65
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f4",
+        "type": "choice",
+        "instructions": "Classify response field path [\"links\", \"*\", \"href\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "links",
+          "*",
+          "href"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "url",
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f4",
+        "choice": "url",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.99
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f5",
+        "type": "choice",
+        "instructions": "Classify response field path [\"tables\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "tables"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "other",
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f5",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "question": {
+        "name": "e_5a55110bdceb_f6",
+        "type": "choice",
+        "instructions": "Classify response field path [\"text_blocks\"] in endpoint e_5a55110bdceb.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_5a55110bdceb",
+      "target": {
+        "kind": "field",
+        "key": [
+          "text_blocks"
+        ]
+      },
+      "evidence_hash": "f00f702a92249b796ace3388ebea2905c29d87f6bf8f20382f31f58865ac43b0",
+      "answer": "description",
+      "probability": 0.53,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_5a55110bdceb_f6",
+        "choice": "description",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.53
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.46
+          }
+        ],
+        "confidence": 0.47
+      }
+    },
+    {
+      "question": {
+        "name": "e_707e8cabe098_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_707e8cabe098 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_707e8cabe098",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "ffa45162df04837006a3725751d1862c306965bf97fd60f90486aabd435f62b6",
+      "answer": "other",
+      "probability": 0.73,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_707e8cabe098_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.25
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.01
+          },
+          {
+            "value": "auth",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.73
+          }
+        ],
+        "confidence": 0.69
+      }
+    },
+    {
+      "question": {
+        "name": "e_707e8cabe098_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_707e8cabe098 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_707e8cabe098",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "ffa45162df04837006a3725751d1862c306965bf97fd60f90486aabd435f62b6",
+      "answer": false,
+      "probability": 0.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_707e8cabe098_data",
+        "probability": 0.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_707e8cabe098_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_707e8cabe098 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_707e8cabe098",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "ffa45162df04837006a3725751d1862c306965bf97fd60f90486aabd435f62b6",
+      "answer": true,
+      "probability": 1.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_707e8cabe098_safe",
+        "probability": 1.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_707e8cabe098_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'TzuBmqOFVJnY6yE8iqw3' in endpoint e_707e8cabe098.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_707e8cabe098",
+      "target": {
+        "kind": "param",
+        "key": 0
+      },
+      "evidence_hash": "ffa45162df04837006a3725751d1862c306965bf97fd60f90486aabd435f62b6",
+      "answer": "query",
+      "probability": 0.34,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_707e8cabe098_p0",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.34
+          },
+          {
+            "value": "filter",
+            "probability": 0.05
+          },
+          {
+            "value": "sort",
+            "probability": 0.02
+          },
+          {
+            "value": "page",
+            "probability": 0.02
+          },
+          {
+            "value": "size",
+            "probability": 0.04
+          },
+          {
+            "value": "id",
+            "probability": 0.05
+          },
+          {
+            "value": "token",
+            "probability": 0.23
+          },
+          {
+            "value": "other",
+            "probability": 0.25
+          }
+        ],
+        "confidence": 0.25
+      }
+    },
+    {
+      "question": {
+        "name": "e_b53c93a5c724_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_b53c93a5c724 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_b53c93a5c724",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "39b5c871713a6ccbc2948163a41f727ebbdda78acdfdf85a63d582a4df941b91",
+      "answer": "other",
+      "probability": 0.72,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_b53c93a5c724_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.01
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.01
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.25
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.72
+          }
+        ],
+        "confidence": 0.68
+      }
+    },
+    {
+      "question": {
+        "name": "e_b53c93a5c724_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_b53c93a5c724 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_b53c93a5c724",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "39b5c871713a6ccbc2948163a41f727ebbdda78acdfdf85a63d582a4df941b91",
+      "answer": false,
+      "probability": 0.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_b53c93a5c724_data",
+        "probability": 0.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_b53c93a5c724_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_b53c93a5c724 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_b53c93a5c724",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "39b5c871713a6ccbc2948163a41f727ebbdda78acdfdf85a63d582a4df941b91",
+      "answer": true,
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_b53c93a5c724_safe",
+        "probability": 0.99
+      }
+    },
+    {
+      "question": {
+        "name": "e_b53c93a5c724_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'TzuBmqOFVJnY6yE8iqw3' in endpoint e_b53c93a5c724.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_b53c93a5c724",
+      "target": {
+        "kind": "param",
+        "key": 0
+      },
+      "evidence_hash": "39b5c871713a6ccbc2948163a41f727ebbdda78acdfdf85a63d582a4df941b91",
+      "answer": "other",
+      "probability": 0.5,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_b53c93a5c724_p0",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.3
+          },
+          {
+            "value": "filter",
+            "probability": 0.06
+          },
+          {
+            "value": "sort",
+            "probability": 0.01
+          },
+          {
+            "value": "page",
+            "probability": 0.01
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.01
+          },
+          {
+            "value": "token",
+            "probability": 0.1
+          },
+          {
+            "value": "other",
+            "probability": 0.5
+          }
+        ],
+        "confidence": 0.43
+      }
+    },
+    {
+      "question": {
+        "name": "e_e3e94f8b1597_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_e3e94f8b1597 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_e3e94f8b1597",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "3c8db966d4675a96cb14c8e88a9793d070efff26c218d2df8de7ab1f52164328",
+      "answer": "telemetry",
+      "probability": 1.0,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_e3e94f8b1597_kind",
+        "choice": "telemetry",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 1.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_e3e94f8b1597_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_e3e94f8b1597 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_e3e94f8b1597",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "3c8db966d4675a96cb14c8e88a9793d070efff26c218d2df8de7ab1f52164328",
+      "answer": false,
+      "probability": 0.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_e3e94f8b1597_data",
+        "probability": 0.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_e3e94f8b1597_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_e3e94f8b1597 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_e3e94f8b1597",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "3c8db966d4675a96cb14c8e88a9793d070efff26c218d2df8de7ab1f52164328",
+      "answer": false,
+      "probability": 0.38,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_e3e94f8b1597_safe",
+        "probability": 0.38
+      }
+    },
+    {
+      "question": {
+        "name": "e_f3a014cd35e4_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_f3a014cd35e4 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "endpoint": "e_f3a014cd35e4",
+      "target": {
+        "kind": "semantics",
+        "key": null
+      },
+      "evidence_hash": "68e593ec68f3d2744109feb08758e39b7cfcf92bec3d916bdcb5bb9d2e013d34",
+      "answer": "other",
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "choice",
+        "name": "e_f3a014cd35e4_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.01
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "question": {
+        "name": "e_f3a014cd35e4_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_f3a014cd35e4 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      "endpoint": "e_f3a014cd35e4",
+      "target": {
+        "kind": "data",
+        "key": null
+      },
+      "evidence_hash": "68e593ec68f3d2744109feb08758e39b7cfcf92bec3d916bdcb5bb9d2e013d34",
+      "answer": false,
+      "probability": 0.0,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_f3a014cd35e4_data",
+        "probability": 0.0
+      }
+    },
+    {
+      "question": {
+        "name": "e_f3a014cd35e4_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_f3a014cd35e4 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      "endpoint": "e_f3a014cd35e4",
+      "target": {
+        "kind": "safe",
+        "key": null
+      },
+      "evidence_hash": "68e593ec68f3d2744109feb08758e39b7cfcf92bec3d916bdcb5bb9d2e013d34",
+      "answer": true,
+      "probability": 0.99,
+      "raw_answer": {
+        "type": "predicate",
+        "name": "e_f3a014cd35e4_safe",
+        "probability": 0.99
+      }
+    }
+  ],
+  "batches": [
+    {
+      "batch": 0,
+      "latency_s": 0.6919393769931048,
+      "questions": 27,
+      "usage": {
+        "input_tokens": 6758,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2232,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 2232,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 6758
+      },
+      "estimated_usd": 0.0007316
+    }
+  ]
+}

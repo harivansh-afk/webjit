@@ -81,7 +81,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0eb485581d5a",
@@ -165,7 +186,28 @@
     "data_probability": 0.08,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_109968b6ad52",
@@ -523,7 +565,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_18a2b931130f",
@@ -598,7 +654,36 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2034de385367",
@@ -691,7 +776,28 @@
     "data_probability": 0.22,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_24a5c6f61735",
@@ -775,7 +881,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2bfd1e617c14",
@@ -836,7 +963,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9295.89,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2ee65b548c1a",
@@ -923,7 +1064,37 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_301d5322ca9a",
@@ -1054,7 +1225,28 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_35b365c2d7af",
@@ -1135,7 +1327,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3686d5e8b6cf",
@@ -1205,7 +1425,22 @@
     "data_probability": 0.99,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_411514c2f477",
@@ -1293,7 +1528,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4a12116b0b96",
@@ -1363,7 +1613,22 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4be76cec31e3",
@@ -1423,7 +1688,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_505a09213282",
@@ -1507,7 +1787,30 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_551e31a34423",
@@ -1591,7 +1894,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_609580b2c5d3",
@@ -1684,7 +2008,28 @@
     "data_probability": 0.09,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6281892187a2",
@@ -1754,7 +2099,22 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a4911106594",
@@ -1824,7 +2184,21 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6c43b38c8964",
@@ -1884,7 +2258,21 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9295.89,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8000040a82de",
@@ -1944,7 +2332,21 @@
     "data_probability": 0.03,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_812afc7d325d",
@@ -2356,7 +2758,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9295.89,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_843e928341c9",
@@ -2696,9 +3112,25 @@
         "type": "list | None"
       }
     ],
-    "function": "list_e_843e928341c9",
-    "signature": "list_e_843e928341c9() -> list[Row_e_843e928341c9]",
-    "pagination": null
+    "function": "list_content",
+    "signature": "list_content() -> list[ListContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "noun": "content",
+    "docstring": "List content from GET /us.\nReturns ListContentRow rows:\n  title (str | None; raw title): 'Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad'\n  headings (list | None; raw headings): ['Popular Ingredients', 'Popular Dishes', 'Trending Keywords', 'Premium', 'Top Cooksnapped Recipes', 'Top Viewed Recipes']\n  links (list | None; raw links): [{'text': 'Quick & Easy', 'href': 'https://cookpad.com/eng/search/Quick%20&%20Easy'}, {'text': 'DINNERS', 'href': 'https://cookpad.com/eng/search/DINNERS'}, {'text': 'Stew', 'href': 'https://cookpad.com/eng/search/Stew'}, {'text': 'Slow Cooker Main Dishes', 'href': 'https://cookpad.com/eng/search/Sl\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Recipes that have more than 5 Cooksnaps', 'The most viewed recipes, updated every day', 'Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated Febru\nObserved UI action: [{'index': 2, 'kind': 'navigate', 'target': 'https://cookpad.com/us', 'mark_ms': 110.95, 'target_id': '7596A33F290707C692F7B940F4BDE1AA'}]",
+    "answerable": {
+      "function": "list_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_8ab8504a8231",
@@ -2777,7 +3209,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 1053.19,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 1053.19,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9295.89,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9a0bfd10d740",
@@ -3007,7 +3467,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aea998c42e96",
@@ -3100,7 +3574,30 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ba78df9567bf",
@@ -3185,7 +3682,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_be8de9bb75cc",
@@ -3255,7 +3773,22 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bfc248bebca8",
@@ -3339,7 +3872,30 @@
     "data_probability": 0.13,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d320a7a453a3",
@@ -3439,7 +3995,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9295.89,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d438aade6929",
@@ -3554,7 +4124,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eb21d4d13733",
@@ -3624,7 +4208,22 @@
     "data_probability": 0.09,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eba0bc606c9f",
@@ -3684,7 +4283,22 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f1d036c9d0a5",
@@ -4175,9 +4789,30 @@
         "type": "list | None"
       }
     ],
-    "function": "search_e_f1d036c9d0a5",
-    "signature": "search_e_f1d036c9d0a5(event: str, position: int, ref: str) -> list[Row_e_f1d036c9d0a5]",
-    "pagination": null
+    "function": "search_titles",
+    "signature": "search_titles(event: str, position: int, ref: str) -> list[SearchTitlesRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "noun": "titles",
+    "docstring": "Search titles from GET /eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}.\nevent: other (query event); example 'search.trending_keywords'\nposition: query (query position); example '1'\nref: query (query ref); example 'search_top'\nReturns SearchTitlesRow rows:\n  title (str | None; raw title): 'Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad'\n  headings (list | None; raw headings): ['Gluten Free & Vegan Chocolate Chip Cookies', 'Cookie Dough Bars GF', 'Blueberry White Chocolate Cookies GF', 'Vegan Gluten free Chocolate Chip Cookie', 'Ali\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies', 'Gluten-Free Chocolate Chip Cookies', 'Oatmeal cookies', 'Banana Oatmeal Break\n  links (list | None; raw links): [{'text': 'New', 'href': 'https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts'}, {'text': 'Ranking', 'href': 'https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popularity'}, {'text': 'Gluten Free & Vegan Chocolate Chip\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['New', 'Ranking', 'Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour \u2022 + 2 TBSP brown rice flour \u2022 + 2 TBSP tapioca starch \u2022 cane sugar \u2022 brown sugar \u2022 chocolate chips \u2022 ground golden flaxseeds \u2022 baking powder \u2022 baking soda \u2022 sea salt \u2022 xanthan\nObserved UI action: [{'kind': 'click', 'target': 'SPAN gluten-free chocolate chip cookies without nuts', 'page_url': 'https://cookpad.com/us', 'index': 4, 'mark_ms': 8657.55, 'target_id': '7596A33F290707C692F7B940F4BDE1AA'}]",
+    "answerable": {
+      "function": "search_titles",
+      "args": [
+        "search.trending_keywords",
+        1,
+        "search_top"
+      ],
+      "p": 0.72
+    }
   },
   {
     "id": "e_f699e50f8523",
@@ -4301,7 +4936,21 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fb6e45736231",
@@ -4731,7 +5380,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cookpad.com/us",
+        "mark_ms": 110.95,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fdfc5fc28424",
@@ -4815,7 +5478,30 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN gluten-free chocolate chip cookies without nuts",
+        "page_url": "https://cookpad.com/us",
+        "index": 4,
+        "mark_ms": 8657.55,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ffdc93f72ad7",
@@ -4875,6 +5561,20 @@
     "data_probability": 0.5,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://cookpad.com/",
+        "mark_ms": 30.44,
+        "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

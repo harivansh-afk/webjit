@@ -124,3 +124,19 @@ may additionally retain `body_lifted_format: "bdu-main-v1"` and `body_lifted` (u
 1 MiB), computed directly from the response before dropping the raw bytes. This
 preserves SSR content without relaxing the raw-body recording cap. Offline replay
 uses that exact lift; a live host still fetches and lifts the actual HTML.
+
+### Compiler third-pass interface and evaluation
+
+Public SDK names combine the labelled endpoint semantic with a path/operation
+resource noun, with numeric collision suffixes. Parameter labels provide readable
+names while metadata retains original wire names. Each public function documents
+purpose, parameter examples, row field samples and recorded UI action attribution.
+Each atlas includes `sdk_brief.md` and a `--target monty` dictionary-row variant
+(`sdk_monty.py`, no class definitions). Runtime integration is separately verified.
+
+Answerability is now automatic: enumerate recorded argument tuples and a Decisions
+choice of goal search terms, replay exact recordings, join listing/detail calls
+when a returned link connects them, and ask a predicate about all requested facts.
+Keep every candidate and API exchange. Endpoint `answerable` records the best
+`{function,args,p}`; report p >= 0.90 alongside the old hand check. This is recorded
+information sufficiency, not live replay success or a calibrated probability.

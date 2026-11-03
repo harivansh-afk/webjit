@@ -162,7 +162,7 @@ def _paginate(endpoint,values,row_type,max_pages):
 # e_812afc7d325d: not generated: not labelled page content
 
 @dataclass
-class Row_e_843e928341c9:
+class ListContentRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -171,9 +171,9 @@ class Row_e_843e928341c9:
 
 _e_843e928341c9 = {'origin': 'https://cookpad.com', 'template': '/us', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://connect.facebook.net', 'https://cookpad.com', 'https://global-web-assets.cpcdn.com', 'https://h.clarity.ms', 'https://img-global.cpcdn.com', 'https://mpc2-prod-21-is5qnl632q-uc.a.run.app', 'https://p.typekit.net', 'https://pagead2.googlesyndication.com', 'https://scripts.clarity.ms', 'https://static.cookpad.com', 'https://use.typekit.net', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.googletagmanager.com']}
 
-def list_e_843e928341c9() -> list[Row_e_843e928341c9]:
-    'list; /us\n'
-    return _invoke(_e_843e928341c9, [], Row_e_843e928341c9)
+def list_content() -> list[ListContentRow]:
+    "List content from GET /us.\nReturns ListContentRow rows:\n  title (str | None; raw title): 'Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad'\n  headings (list | None; raw headings): ['Popular Ingredients', 'Popular Dishes', 'Trending Keywords', 'Premium', 'Top Cooksnapped Recipes', 'Top Viewed Recipes']\n  links (list | None; raw links): [{'text': 'Quick & Easy', 'href': 'https://cookpad.com/eng/search/Quick%20&%20Easy'}, {'text': 'DINNERS', 'href': 'https://cookpad.com/eng/search/DINNERS'}, {'text': 'Stew', 'href': 'https://cookpad.com/eng/search/Stew'}, {'text': 'Slow Cooker Main Dishes', 'href': 'https://cookpad.com/eng/search/Sl\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Recipes that have more than 5 Cooksnaps', 'The most viewed recipes, updated every day', 'Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated Febru\nObserved UI action: [{'index': 2, 'kind': 'navigate', 'target': 'https://cookpad.com/us', 'mark_ms': 110.95, 'target_id': '7596A33F290707C692F7B940F4BDE1AA'}]"
+    return _invoke(_e_843e928341c9, [], ListContentRow)
 # e_8ab8504a8231: not generated: not labelled page content
 # e_9a0bfd10d740: not generated: not labelled page content
 # e_aea998c42e96: not generated: not labelled page content
@@ -186,7 +186,7 @@ def list_e_843e928341c9() -> list[Row_e_843e928341c9]:
 # e_eba0bc606c9f: not generated: not labelled page content
 
 @dataclass
-class Row_e_f1d036c9d0a5:
+class SearchTitlesRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -195,9 +195,9 @@ class Row_e_f1d036c9d0a5:
 
 _e_f1d036c9d0a5 = {'origin': 'https://cookpad.com', 'template': '/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}', 'method': 'GET', 'params': [{'name': 'event', 'location': 'query', 'type': 'str', 'example': 'search.trending_keywords', 'required': True, 'semantics': 'other', 'probability': 0.56, 'python_name': 'event'}, {'name': 'position', 'location': 'query', 'type': 'int', 'example': '1', 'required': True, 'semantics': 'query', 'probability': 0.81, 'python_name': 'position'}, {'name': 'ref', 'location': 'query', 'type': 'str', 'example': 'search_top', 'required': True, 'semantics': 'query', 'probability': 0.51, 'python_name': 'ref'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://connect.facebook.net', 'https://cookpad.com', 'https://global-web-assets.cpcdn.com', 'https://h.clarity.ms', 'https://img-global.cpcdn.com', 'https://mpc2-prod-21-is5qnl632q-uc.a.run.app', 'https://p.typekit.net', 'https://pagead2.googlesyndication.com', 'https://scripts.clarity.ms', 'https://static.cookpad.com', 'https://use.typekit.net', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.googletagmanager.com']}
 
-def search_e_f1d036c9d0a5(event: str, position: int, ref: str) -> list[Row_e_f1d036c9d0a5]:
-    "search; /eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}\nevent: other; example 'search.trending_keywords'\nposition: query; example '1'\nref: query; example 'search_top'"
-    return _invoke(_e_f1d036c9d0a5, [event, position, ref], Row_e_f1d036c9d0a5)
+def search_titles(event: str, position: int, ref: str) -> list[SearchTitlesRow]:
+    "Search titles from GET /eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}.\nevent: other (query event); example 'search.trending_keywords'\nposition: query (query position); example '1'\nref: query (query ref); example 'search_top'\nReturns SearchTitlesRow rows:\n  title (str | None; raw title): 'Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad'\n  headings (list | None; raw headings): ['Gluten Free & Vegan Chocolate Chip Cookies', 'Cookie Dough Bars GF', 'Blueberry White Chocolate Cookies GF', 'Vegan Gluten free Chocolate Chip Cookie', 'Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies', 'Gluten-Free Chocolate Chip Cookies', 'Oatmeal cookies', 'Banana Oatmeal Break\n  links (list | None; raw links): [{'text': 'New', 'href': 'https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts'}, {'text': 'Ranking', 'href': 'https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popularity'}, {'text': 'Gluten Free & Vegan Chocolate Chip\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['New', 'Ranking', 'Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour • + 2 TBSP brown rice flour • + 2 TBSP tapioca starch • cane sugar • brown sugar • chocolate chips • ground golden flaxseeds • baking powder • baking soda • sea salt • xanthan\nObserved UI action: [{'kind': 'click', 'target': 'SPAN gluten-free chocolate chip cookies without nuts', 'page_url': 'https://cookpad.com/us', 'index': 4, 'mark_ms': 8657.55, 'target_id': '7596A33F290707C692F7B940F4BDE1AA'}]"
+    return _invoke(_e_f1d036c9d0a5, [event, position, ref], SearchTitlesRow)
 # e_f699e50f8523: not generated: not labelled page content
 # e_fb6e45736231: not generated: not labelled page content
 # e_fdfc5fc28424: not generated: not labelled page content

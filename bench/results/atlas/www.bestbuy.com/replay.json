@@ -1,7 +1,7 @@
 [
   {
     "id": "e_2cdc5e8b9539",
-    "function": "search_e_2cdc5e8b9539",
+    "function": "search_searchpage_jsp",
     "origin": "https://www.bestbuy.com",
     "template": "/site/searchpage.jsp?id={id}&st={st}",
     "semantics": "search",
@@ -26,7 +26,7 @@
   },
   {
     "id": "e_60d874683c6b",
-    "function": "other_e_60d874683c6b",
+    "function": "other_price_change_notification",
     "origin": "https://www.bestbuy.com",
     "template": "/site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}",
     "semantics": "other",
@@ -45,7 +45,7 @@
   },
   {
     "id": "e_75fc9f5c5d51",
-    "function": "other_e_75fc9f5c5d51",
+    "function": "other_talk_to",
     "origin": "https://www.bestbuy.com",
     "template": "/site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}",
     "semantics": "other",
@@ -65,7 +65,7 @@
   },
   {
     "id": "e_77353a958f50",
-    "function": "other_e_77353a958f50",
+    "function": "other_content",
     "origin": "https://www.bestbuy.com",
     "template": "/",
     "semantics": "other",
@@ -97,7 +97,7 @@
   },
   {
     "id": "e_9d79e53aae89",
-    "function": "suggest_e_9d79e53aae89",
+    "function": "search_products",
     "origin": "https://www.bestbuy.com",
     "template": "/suggest/v1/fragment/products/www?skuids={skuids}",
     "semantics": "suggest",
@@ -139,7 +139,7 @@
   },
   {
     "id": "e_e398499fc579",
-    "function": "other_e_e398499fc579",
+    "function": "other_stips",
     "origin": "https://www.bestbuy.com",
     "template": "/site/canopy/component/shop/stips/v1?_lazyHydrate={_lazyHydrate}&deviceClass={deviceClass}&placement={placement}",
     "semantics": "other",
@@ -159,7 +159,7 @@
   },
   {
     "id": "e_ee7c6d71834f",
-    "function": "other_e_ee7c6d71834f",
+    "function": "other_stips_2",
     "origin": "https://www.bestbuy.com",
     "template": "/site/canopy/component/shop/stips/v1?deviceClass={deviceClass}&placement={placement}",
     "semantics": "other",

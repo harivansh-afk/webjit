@@ -113,7 +113,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0fcb2991263b",
@@ -227,7 +248,28 @@
     "data_probability": 0.03,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_107693901735",
@@ -346,7 +388,21 @@
     "data_probability": 0.09,
     "safe_probability": 0.86,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_111fad618422",
@@ -455,7 +511,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_130d418926f4",
@@ -569,7 +639,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 12,
+        "kind": "navigate",
+        "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 5118.87,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_146713be9821",
@@ -696,7 +787,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1866.29,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1c1c1dd4b5f8",
@@ -847,7 +966,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.81,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1d3573c8db91",
@@ -984,7 +1124,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.7,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2F",
+        "mark_ms": 980.86,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1eea65d5634c",
@@ -1678,7 +1832,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_244eb734c046",
@@ -1778,7 +1953,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2a03dad324c3",
@@ -1877,7 +2066,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2c17c8dbabdd",
@@ -1976,7 +2179,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2cfcd3003cfb",
@@ -143958,7 +144175,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2d06dd550b79",
@@ -144073,7 +144311,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_30d4fec70463",
@@ -144187,7 +144439,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_319e6045f67e",
@@ -144440,7 +144713,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3375b7e7ae01",
@@ -144564,7 +144851,35 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_337c3b565f63",
@@ -144706,7 +145021,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.75,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3906e3150ac2",
@@ -144805,7 +145134,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3925ddce74b6",
@@ -144928,7 +145271,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3a72fd036f57",
@@ -145658,7 +146022,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 5939.35,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3ab55092cf56",
@@ -145775,7 +146153,35 @@
     "data_probability": 0.01,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 6,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1832.76,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1866.29,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3acaefaec05c",
@@ -145888,7 +146294,28 @@
     "data_probability": 0.06,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3e1dca2d360c",
@@ -146066,7 +146493,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3e6e3edc794b",
@@ -146190,7 +146638,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_40e911b90df6",
@@ -146299,7 +146775,21 @@
     "data_probability": 0.07,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_44ed5063dc78",
@@ -146417,7 +146907,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_45404a46315c",
@@ -146516,7 +147034,21 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4754b73ab06f",
@@ -146684,7 +147216,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4a167177b82f",
@@ -146784,7 +147337,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4afc68556bb8",
@@ -146926,7 +147500,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.06,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4d926311a691",
@@ -147142,7 +147737,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_53e614c3b29c",
@@ -147241,7 +147850,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_542885727669",
@@ -147365,7 +147988,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.73,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5666d9d59ff7",
@@ -147809,7 +148460,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5d2fb9743028",
@@ -147936,7 +148608,36 @@
     "data_probability": 0.01,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN 66\u00b0 F",
+        "page_url": "https://www.accuweather.com/",
+        "index": 8,
+        "mark_ms": 3879.04,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5d3effbd0b5b",
@@ -148082,7 +148783,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.3,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 11,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&us_privacy=1---&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2Fen%2Fus%2Fnew-york%2F10021%2Fweather-forecast%2F349727%3Ftype%3Dlocality",
+        "mark_ms": 5065.05,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5db56c14f8bf",
@@ -148224,7 +148939,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.14,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_65061ec0432b",
@@ -148357,7 +149093,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.72,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6548bb30db89",
@@ -149213,9 +149963,32 @@
         "type": "list | None"
       }
     ],
-    "function": "list_e_6548bb30db89",
-    "signature": "list_e_6548bb30db89() -> list[Row_e_6548bb30db89]",
-    "pagination": null
+    "function": "list_content",
+    "signature": "list_content() -> list[ListContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "noun": "content",
+    "docstring": "List content from GET /.\nReturns ListContentRow rows:\n  title (str | None; raw title): 'Local, National, & Global Daily Weather Forecast | AccuWeather'\n  headings (list | None; raw headings): ['Around the Globe', 'Hurricane Tracker', 'Severe Weather', 'Radar & Maps', 'News & Features', 'Astronomy', 'Business', 'Climate', 'Health', 'Recreation', 'Sports', 'Travel', 'Warnings', 'Data Suite', 'Forensics', 'Advertising', 'Superior Accuracy\u2122', 'Video', 'Winter Center', 'Around the Globe', 'Hu\n  links (list | None; raw links): [{'text': 'Go Back', 'href': 'https://www.accuweather.com/pwa'}, {'text': 'For Business', 'href': 'https://afb.accuweather.com'}, {'text': 'Warnings', 'href': 'https://afb.accuweather.com/accuweather-skyguard'}, {'text': 'Data Suite', 'href': 'https://afb.accuweather.com/accuweather-data-suite'}, {'\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['For Business', '|', 'Warnings', 'Data Suite', 'Forensics', 'Advertising', 'Superior Accuracy\u2122', 'Around the Globe', 'United States Weather Conditions See more', 'Top Stories', 'Severe Weather', 'Severe storms threaten Plains, Election Day plans', '4 hours ago', 'Weather News', 'Flooding forces Ele\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.accuweather.com/', 'mark_ms': 39.26, 'target_id': 'C58EFAB7EE854D45A2F7A0A628D7E904'}]",
+    "answerable": {
+      "function": "list_content -> detail_weather_forecast",
+      "args": [
+        [],
+        [
+          10021,
+          349727,
+          "locality"
+        ]
+      ],
+      "p": 0.96
+    }
   },
   {
     "id": "e_65bfe83e7e89",
@@ -149352,7 +150125,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 16,
+        "kind": "navigate",
+        "target": "https://securepubads.g.doubleclick.net/gampad/adx?iu=/6581/web/postbid/bottom/weather/local_home&sz=1x1&c=1793729191&t=hb_bidder%3Dcriteo%26hb_adid%3D3dbf8a6e9eebcd%26hb_pb%3D0.17%26hb_size%3D970x250%26hb_source%3Dclient%26hb_format%3Dbanner%26hb_adomain%3Dbestbuy.com%26hb_acat%3DIAB22%26hb_dsp%3DCriteo%26hb_crid%3D12491621%26fdate%3D20261103%26lang%3Den-us%26ut%3D0%26advelvet%3D4%26inview%3Denhurricane%3Amt%26bot%3D0%26pgview%3D7%26partner%3Daccuweather%26ufdb%3DNYC%26asn%3D7922%26city%3DNew%20York%26country%3DUS%26state%3DNY%26dma%3D501%26key%3D349727%26region%3Dnam%26lat%3D40.779%26lon%3D-73.969%26zip%3D10021%26browser%3Dchrome%26connection%3Dcable_vhigh_5000%26wx_seg%3D998100103%2C998104100%2C109103102%2C108102100%2C103101102%2C102104102%2C107100102%2C104101101%2C101102102%2C108100102%2C107101102%2C108101102%2C103100102%2C109102102%2C101107101%2C101106102%2C109106102%2C105100102%2C101100101%2C109100102%2C114105104%2C108105100%2C998108101%2C100111103%2C102103100%2C998110100%2C100114106%2C104100104%2C998102101%2C998101110%2C998101109%2C998102102%2C998100102%2C109101100%2C998100104%2C998101107%2C998103101%2C998101108%2C998100101%2C998106102%2C101105100%2C998110102%2C998108100%2C998106101%2C102101100%2C999100006%2C108103102%2C108104103%2C998109102%2C102102101%2C110100100%2C100108100%2C101104100%2C101103100%2C100114101%2C101101101%2C110102102%2C999100000%2C998110101%2C998108102%2C100106102%2C100113102%2C107103102%2C100106105%2C109105102%2C100109109%2C109104102%2C110101101%2C100114107%2C100109103%2C101108100%2C102100100%26cuhd%3D41%26cuhi%3D66%26cuuv%3D3%26cuwd%3D2%26cuwx%3D1%26realfeel%3D70%2Ca70%2Cb75%2Cc70%2Cd65%26cuaq%3D3%26fc1hi%3D69%26fc1lo%3D56%26fc1wx%3D3%26lfscategory%3Drain%26lfsday%3D3%26lfsseverity%3D1%26lfs%3D1_rain_3%26pt%3D2%26userid%3Dactive%26userid3p%3Dactive%26sub%3Dfree%26auth%3Dfalse%26site%3Ddesktop%26hour%3D18%26viewport%3D1280x900%26iabctax%3DIAB15-10%2CIAB20-8%2C390%2C660%26from%3D%26interstitial%3D0%26idgraph%3Did5%2Ctdid%2Ccrt%2Cstr%2Cgg%26cugrp%3Dtemp_60s%2Crf_70s%2Chum_comfortable%2Cuv_moderate%2Cwind_calm%2Ccond_sunny%26content%3D%26upr%3D0.30%26ppid%3D5659e1acxe0d4x4017x867bx6a9d47e0a928",
+        "mark_ms": 5920.44,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_65e2c498c7df",
@@ -149478,7 +150265,28 @@
     "data_probability": 0.03,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+        "mark_ms": 1125.73,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+        "mark_ms": 5130.87,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_69c2473c8717",
@@ -149604,7 +150412,35 @@
     "data_probability": 0.05,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6c1db66a93d9",
@@ -149732,7 +150568,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN 66\u00b0 F",
+        "page_url": "https://www.accuweather.com/",
+        "index": 8,
+        "mark_ms": 3879.04,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6ef155cc40c5",
@@ -150480,7 +151345,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 11,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&us_privacy=1---&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2Fen%2Fus%2Fnew-york%2F10021%2Fweather-forecast%2F349727%3Ftype%3Dlocality",
+        "mark_ms": 5065.05,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_72b7a0157ed4",
@@ -150596,7 +151475,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7d6128450ea3",
@@ -150712,7 +151612,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7e6324c10afe",
@@ -151442,7 +152363,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.25,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_824f35c88a97",
@@ -151542,7 +152477,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8a7e19703663",
@@ -151684,7 +152633,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.81,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8b5bcb9a808b",
@@ -151798,7 +152761,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_907c9169da7c",
@@ -151898,7 +152882,21 @@
     "data_probability": 0.04,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://www.awxcdn.com/safeframe/1-0-0/html/container.html",
+        "mark_ms": 5916.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_93f1e8bcc86c",
@@ -152012,7 +153010,28 @@
     "data_probability": 0.03,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_96e4b0227422",
@@ -152136,7 +153155,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_98a35ed9a98a",
@@ -152251,7 +153291,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.75,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_99fb0fb01e3e",
@@ -153524,7 +154578,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9baeeed5593a",
@@ -153638,7 +154713,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9c8686c95b03",
@@ -153789,7 +154892,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.54,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9eed8c606576",
@@ -154501,7 +155625,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.43,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2F",
+        "mark_ms": 980.86,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a23379ed58f6",
@@ -154634,7 +155772,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a6e68d5b3f56",
@@ -154752,7 +155911,35 @@
     "data_probability": 0.02,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a87f0d742f08",
@@ -154826,7 +156013,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.47,
-        "python_name": "path_4"
+        "python_name": "weather_forecast_id"
       },
       {
         "name": "path_6",
@@ -154836,7 +156023,7 @@
         "required": true,
         "semantics": "id",
         "probability": 1.0,
-        "python_name": "path_6"
+        "python_name": "weather_forecast_id_"
       },
       {
         "name": "type",
@@ -154846,7 +156033,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.53,
-        "python_name": "type"
+        "python_name": "filter"
       }
     ],
     "response_schema": {
@@ -155622,9 +156809,29 @@
         "type": "list | None"
       }
     ],
-    "function": "detail_e_a87f0d742f08",
-    "signature": "detail_e_a87f0d742f08(path_4: int, path_6: int, type: str) -> list[Row_e_a87f0d742f08]",
-    "pagination": null
+    "function": "detail_weather_forecast",
+    "signature": "detail_weather_forecast(weather_forecast_id: int, weather_forecast_id_: int, filter: str) -> list[DetailWeatherForecastRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "noun": "weather_forecast",
+    "docstring": "Detail weather forecast from GET /en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}.\nweather_forecast_id: id (path path_4); example '10021'\nweather_forecast_id_: id (path path_6); example '349727'\nfilter: filter (query type); example 'locality'\nReturns DetailWeatherForecastRow rows:\n  title (str | None; raw title): 'New York, NY Weather Forecast | AccuWeather'\n  headings (list | None; raw headings): ['New York, NY', 'Around the Globe', 'Hurricane Tracker', 'Severe Weather', 'Radar & Maps', 'News & Features', 'Astronomy', 'Business', 'Climate', 'Health', 'Recreation', 'Sports', 'Travel', 'Warnings', 'Data Suite', 'Forensics', 'Advertising', 'Superior Accuracy\u2122', 'Video', 'Winter Center', 'Today'\n  links (list | None; raw links): [{'text': 'Go Back', 'href': 'https://www.accuweather.com/pwa'}, {'text': 'For Business', 'href': 'https://afb.accuweather.com'}, {'text': 'Warnings', 'href': 'https://afb.accuweather.com/accuweather-skyguard'}, {'text': 'Data Suite', 'href': 'https://afb.accuweather.com/accuweather-data-suite'}, {'\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['For Business', '|', 'Warnings', 'Data Suite', 'Forensics', 'Advertising', 'Superior Accuracy\u2122', 'New York', 'Around the Globe', 'Tue, Nov 3', 'Sun and some clouds; dry for those heading to the polls Hi: 69\u00b0', 'Tonight: Mainly clear; fog late Lo: 56\u00b0', '1:06 PM', 'Rain makes a return later this wee\nObserved UI action: [{'index': 10, 'kind': 'navigate', 'target': 'https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality', 'mark_ms': 4009.01, 'target_id': 'C58EFAB7EE854D45A2F7A0A628D7E904'}]",
+    "answerable": {
+      "function": "detail_weather_forecast",
+      "args": [
+        10021,
+        349727,
+        "locality"
+      ],
+      "p": 0.99
+    }
   },
   {
     "id": "e_aa77d9fa9c6b",
@@ -156092,7 +157299,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_af259e272e3d",
@@ -156258,7 +157493,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_af37aba5f5a9",
@@ -156368,7 +157631,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b09ec8fff882",
@@ -156468,7 +157745,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b21916062a41",
@@ -156567,7 +157872,21 @@
     "data_probability": 0.04,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b2eda33b5801",
@@ -156691,7 +158010,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.27,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b2feec7ea995",
@@ -156833,7 +158166,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.43,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b58e798d82c9",
@@ -156970,7 +158317,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.18,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b59ca22376ee",
@@ -157094,7 +158469,35 @@
     "data_probability": 0.02,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b780ee00f125",
@@ -157290,7 +158693,28 @@
     "data_probability": 0.04,
     "safe_probability": 0.16,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b7e4ff7ce53a",
@@ -157408,7 +158832,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.13,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bc43948ad488",
@@ -157660,7 +159112,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_beaeb2de5fcb",
@@ -157786,7 +159252,35 @@
     "data_probability": 0.09,
     "safe_probability": 0.37,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bf782f2e5f3f",
@@ -157885,7 +159379,21 @@
     "data_probability": 0.14,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c07be06713b0",
@@ -157959,7 +159467,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.95,
-        "python_name": "language"
+        "python_name": "filter"
       },
       {
         "name": "locationKeys",
@@ -157969,7 +159477,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.81,
-        "python_name": "locationKeys"
+        "python_name": "current_condition_id"
       },
       {
         "name": "metric",
@@ -157979,7 +159487,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.54,
-        "python_name": "metric"
+        "python_name": "filter_"
       }
     ],
     "response_schema": {
@@ -158214,9 +159722,29 @@
         "type": "str | None"
       }
     ],
-    "function": "detail_e_c07be06713b0",
-    "signature": "detail_e_c07be06713b0(language: str, locationKeys: int, metric: bool) -> list[Row_e_c07be06713b0]",
-    "pagination": null
+    "function": "detail_current_conditions",
+    "signature": "detail_current_conditions(filter: str, current_condition_id: int, filter_: bool) -> list[DetailCurrentConditionsRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "noun": "current_conditions",
+    "docstring": "Detail current conditions from GET /web-api/current-conditions?language={language}&locationKeys={locationKeys}&metric={metric}.\nfilter: filter (query language); example 'en-us'\ncurrent_condition_id: id (query locationKeys); example '331243'\nfilter_: filter (query metric); example 'false'\nReturns DetailCurrentConditionsRow rows:\n  p_331243_extended (None; raw 331243.extended): None\n  p_331243_isDayTime (bool | None; raw 331243.isDayTime): True\n  p_331243_icon (int | None; raw 331243.icon): 1\n  p_331243_now (str | None; raw 331243.now): '6:06 PM'\n  p_331243_phrase (str | None; raw 331243.phrase): 'Sunny'\n  price (str | None; raw 331243.realFeel): '74\u00b0'\n  p_331243_realFeelShade (str | None; raw 331243.realFeelShade): '70\u00b0'\n  p_331243_temp (str | None; raw 331243.temp): '73\u00b0'\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.accuweather.com/', 'mark_ms': 39.26, 'target_id': 'C58EFAB7EE854D45A2F7A0A628D7E904'}]",
+    "answerable": {
+      "function": "detail_current_conditions",
+      "args": [
+        "en-us",
+        331243,
+        false
+      ],
+      "p": 0.15
+    }
   },
   {
     "id": "e_c238778f1d7d",
@@ -160249,9 +161777,25 @@
         "type": "str | None"
       }
     ],
-    "function": "list_e_c238778f1d7d",
-    "signature": "list_e_c238778f1d7d() -> list[Row_e_c238778f1d7d]",
-    "pagination": null
+    "function": "list_accuweather",
+    "signature": "list_accuweather() -> list[ListAccuweatherRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 5135.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "noun": "accuweather",
+    "docstring": "List accuweather from GET /adops/youtube/accuweather.json.\nReturns ListAccuweatherRow rows:\n  kind (str | None; raw kind): 'youtube#playlistItem'\n  id (str | None; raw etag): 'RALqvrkAFDI3ChK3aAruzYqo-sE'\n  id_2 (str | None; raw id): 'VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmV4OVpVWFdJc1BV'\n  date (str | None; raw snippet.publishedAt): '2026-11-02T23:31:19Z'\n  id_3 (str | None; raw snippet.channelId): 'UCuYqi3hOfz6-3Hdp6tEJjAg'\n  title (str | None; raw snippet.title): 'Florida Plane Encounters Thunderstorm Before Terrible Crash'\n  description (str | None; raw snippet.description): 'A plane crashed Sunday in Florida after flying through a quickly-growing thunderstorm. Icing may have been involved. How does a plane accumulate ice in Florida? Anna Azallion explains. #plane #crash #thunderstorm #icing \\n\\n\u00bb Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\\n\\\n  url (str | None; raw snippet.thumbnails.default.url): 'https://i.ytimg.com/vi/ex9ZUXWIsPU/default.jpg'\n  count (int | None; raw snippet.thumbnails.default.width): 120\n  count_2 (int | None; raw snippet.thumbnails.default.height): 90\n  url_2 (str | None; raw snippet.thumbnails.medium.url): 'https://i.ytimg.com/vi/ex9ZUXWIsPU/mqdefault.jpg'\n  count_3 (int | None; raw snippet.thumbnails.medium.width): 320\n  count_4 (int | None; raw snippet.thumbnails.medium.height): 180\n  url_3 (str | None; raw snippet.thumbnails.high.url): 'https://i.ytimg.com/vi/ex9ZUXWIsPU/hqdefault.jpg'\n  count_5 (int | None; raw snippet.thumbnails.high.width): 480\n  count_6 (int | None; raw snippet.thumbnails.high.height): 360\n  url_4 (str | None; raw snippet.thumbnails.standard.url): 'https://i.ytimg.com/vi/ex9ZUXWIsPU/sddefault.jpg'\n  count_7 (int | None; raw snippet.thumbnails.standard.width): 640\n  count_8 (int | None; raw snippet.thumbnails.standard.height): 480\n  url_5 (str | None; raw snippet.thumbnails.maxres.url): None\n  count_9 (int | None; raw snippet.thumbnails.maxres.width): None\n  count_10 (int | None; raw snippet.thumbnails.maxres.height): None\n  title_2 (str | None; raw snippet.channelTitle): 'AccuWeather'\n  id_4 (str | None; raw snippet.playlistId): 'UUuYqi3hOfz6-3Hdp6tEJjAg'\n  snippet_position (int | None; raw snippet.position): 0\n  snippet_resourceId_kind (str | None; raw snippet.resourceId.kind): 'youtube#video'\n  id_5 (str | None; raw snippet.resourceId.videoId): 'ex9ZUXWIsPU'\n  title_3 (str | None; raw snippet.videoOwnerChannelTitle): 'AccuWeather'\n  id_6 (str | None; raw snippet.videoOwnerChannelId): 'UCuYqi3hOfz6-3Hdp6tEJjAg'\nObserved UI action: [{'index': 14, 'kind': 'navigate', 'target': 'https://www.google.com/recaptcha/api2/aframe', 'mark_ms': 5135.54, 'target_id': 'C58EFAB7EE854D45A2F7A0A628D7E904'}]",
+    "answerable": {
+      "function": "list_accuweather",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_c303fce1fef8",
@@ -160936,7 +162480,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2F",
+        "mark_ms": 980.86,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb5ca3732ffd",
@@ -161071,7 +162629,35 @@
     "data_probability": 0.05,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cf963e10ddb2",
@@ -161171,7 +162757,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.78,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d76f51e4a112",
@@ -161285,7 +162885,28 @@
     "data_probability": 0.04,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d9df802f5276",
@@ -161427,7 +163048,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.36,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 9,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/web-api/three-day-redirect?key=349727&target=",
+        "mark_ms": 3886.65,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://imasdk.googleapis.com/js/core/bridge3.797.1_en.html",
+        "mark_ms": 6132.54,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e3445e91af0b",
@@ -161572,7 +163214,21 @@
     "data_probability": 0.15,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e5330cd279ae",
@@ -161690,7 +163346,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.51,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 12,
+        "kind": "navigate",
+        "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 5118.87,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 17,
+        "kind": "navigate",
+        "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 5933.31,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://60664221f1880b807863da2facbe797f.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 5939.35,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e759080274fa",
@@ -161930,7 +163614,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e892cbbcc6bf",
@@ -162053,7 +163765,28 @@
     "data_probability": 0.07,
     "safe_probability": 0.85,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eaa690b22305",
@@ -162316,7 +164049,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2F",
+        "mark_ms": 980.86,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 11,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?gdpr=0&us_privacy=1---&gpp=DBABLA~CVVqAAIAAACA.QA&gpp_sid=7&url=https%3A%2F%2Fwww.accuweather.com%2Fen%2Fus%2Fnew-york%2F10021%2Fweather-forecast%2F349727%3Ftype%3Dlocality",
+        "mark_ms": 5065.05,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f4664ce66b78",
@@ -162521,7 +164275,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.16,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f8ca96e8e2c7",
@@ -162701,7 +164476,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://dc8c8d426a8789fde09658147727b670.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 1039.9,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f9c33e246d54",
@@ -163988,7 +165791,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fb377b61b646",
@@ -164163,7 +165987,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fbbb24895530",
@@ -164349,7 +166194,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fbdbe1d5143d",
@@ -165061,7 +166927,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.15,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 1131.2,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fce01c98580d",
@@ -165250,7 +167130,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.57,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ffe338d7576a",
@@ -165428,6 +167336,27 @@
     "data_probability": 0.04,
     "safe_probability": 0.8,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/",
+        "mark_ms": 39.26,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      },
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality",
+        "mark_ms": 4009.01,
+        "target_id": "C58EFAB7EE854D45A2F7A0A628D7E904"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

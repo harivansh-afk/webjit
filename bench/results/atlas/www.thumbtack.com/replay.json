@@ -1,7 +1,7 @@
 [
   {
     "id": "e_33567e97db52",
-    "function": "search_e_33567e97db52",
+    "function": "search_instant_results",
     "origin": "https://www.thumbtack.com",
     "template": "/instant-results/?deprecate_spr={deprecate_spr}&ir_referrer={ir_referrer}&keyword_pk={keyword_pk}&search_bar_query_pk={search_bar_query_pk}&user_query_pk={user_query_pk}&zip_code={zip_code}",
     "semantics": "search",
@@ -45,7 +45,7 @@
   },
   {
     "id": "e_4ebf4d6090f7",
-    "function": "list_e_4ebf4d6090f7",
+    "function": "list_pro_response",
     "origin": "https://app.thumbtack.com",
     "template": "/graphql",
     "semantics": "list",
@@ -1992,7 +1992,7 @@
   },
   {
     "id": "e_7bfb4cf4a49a",
-    "function": "other_e_7bfb4cf4a49a",
+    "function": "other_content",
     "origin": "https://www.thumbtack.com",
     "template": "/",
     "semantics": "other",

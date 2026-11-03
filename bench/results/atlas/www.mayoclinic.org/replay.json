@@ -1,7 +1,7 @@
 [
   {
     "id": "e_07abcf9e05fd",
-    "function": "search_e_07abcf9e05fd",
+    "function": "search_results",
     "origin": "https://www.mayoclinic.org",
     "template": "/diseases-conditions/search-results?q={q}",
     "semantics": "search",
@@ -44,7 +44,7 @@
   },
   {
     "id": "e_43133c418a91",
-    "function": "detail_e_43133c418a91",
+    "function": "detail_symptoms_causes",
     "origin": "https://www.mayoclinic.org",
     "template": "/diseases-conditions/fever/symptoms-causes/syc-20352759",
     "semantics": "detail",
@@ -85,7 +85,7 @@
   },
   {
     "id": "e_7c44fa51fd04",
-    "function": "other_e_7c44fa51fd04",
+    "function": "other_content",
     "origin": "https://www.mayoclinic.org",
     "template": "/",
     "semantics": "other",

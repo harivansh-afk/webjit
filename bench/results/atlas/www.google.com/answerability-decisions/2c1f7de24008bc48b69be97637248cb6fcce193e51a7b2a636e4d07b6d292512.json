@@ -1,0 +1,91 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "5-day"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "chart"
+          },
+          {
+            "value": "Bitcoin"
+          },
+          {
+            "value": "5-day price"
+          },
+          {
+            "value": "price chart"
+          },
+          {
+            "value": "5-day price chart"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "Bitcoin",
+        "probabilities": [
+          {
+            "value": "5-day",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "chart",
+            "probability": 0.01
+          },
+          {
+            "value": "Bitcoin",
+            "probability": 0.86
+          },
+          {
+            "value": "5-day price",
+            "probability": 0.01
+          },
+          {
+            "value": "price chart",
+            "probability": 0.0
+          },
+          {
+            "value": "5-day price chart",
+            "probability": 0.11
+          }
+        ],
+        "confidence": 0.84
+      }
+    ],
+    "usage": {
+      "input_tokens": 169,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 169
+    }
+  },
+  "status": 200,
+  "latency_s": 0.2075156969949603
+}

@@ -1,0 +1,91 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "Check"
+          },
+          {
+            "value": "wind"
+          },
+          {
+            "value": "speed"
+          },
+          {
+            "value": "Calgary"
+          },
+          {
+            "value": "Alberta"
+          },
+          {
+            "value": "wind speed"
+          },
+          {
+            "value": "Calgary Alberta"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "wind speed",
+        "probabilities": [
+          {
+            "value": "Check",
+            "probability": 0.01
+          },
+          {
+            "value": "wind",
+            "probability": 0.23
+          },
+          {
+            "value": "speed",
+            "probability": 0.01
+          },
+          {
+            "value": "Calgary",
+            "probability": 0.15
+          },
+          {
+            "value": "Alberta",
+            "probability": 0.01
+          },
+          {
+            "value": "wind speed",
+            "probability": 0.57
+          },
+          {
+            "value": "Calgary Alberta",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.5
+      }
+    ],
+    "usage": {
+      "input_tokens": 162,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 162
+    }
+  },
+  "status": 200,
+  "latency_s": 0.22479318617843091
+}
