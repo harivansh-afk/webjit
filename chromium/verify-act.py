@@ -3,46 +3,91 @@
 # requires-python = ">=3.12"
 # dependencies = ["websockets>=15,<16"]
 # ///
-"""Native fused-command regression; no model, client wait or client observation."""
+"""One-reply fused acceptance: hidden trusted input, repeated session and navigation."""
 import argparse
 import base64
+import http.server
 import json
 from pathlib import Path
+import statistics
+import threading
 import time
-import urllib.parse
 from verify import Cdp
+
+FIXTURE = b'''<!doctype html><title>Fused Agent fixture</title>
+<button id=b onclick="window.clicked=(window.clicked||0)+1;window.trusted=event.isTrusted;this.textContent='Clicked '+window.clicked">Click</button>
+<input id=t><select id=s><option value=a>A</option><option value=b>B</option></select>
+<a id=n href="/done">Navigate</a>'''
+
+class Fixture(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args): pass
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html')
+        self.end_headers()
+        if self.path == '/done':
+            self.wfile.write(b'<!doctype html><title>Fused destination</title><p>Navigation complete</p>')
+        else:
+            self.wfile.write(FIXTURE)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--endpoint", default="http://127.0.0.1:19231")
-    parser.add_argument("--output", type=Path, default=Path("chromium/results/build-4-act-acceptance.json"))
+    parser.add_argument('--endpoint', default='http://127.0.0.1:19231')
+    parser.add_argument('--output', type=Path, default=Path('chromium/results/incremental-act-acceptance.json'))
     args = parser.parse_args()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}'
     c = Cdp(args.endpoint)
     rows = []
+    result = dict(endpoint=args.endpoint, browser=c.version['Browser'], rows=rows, passed=False)
     try:
-        fixture = '<button id=b onclick="this.textContent=\'Clicked\'">Click</button><input id=t><a id=n href="https://example.com/">Navigate</a>'
-        target, session = c.tab("data:text/html," + urllib.parse.quote(fixture))
-        for _ in range(100):
-            if c.eval(session,"!!document.querySelector('#b')"): break
+        target, session = c.tab(url)
+        deadline = time.monotonic()+10
+        while not c.eval(session, "document.readyState==='complete' && !!document.querySelector('#b')"):
+            assert time.monotonic()<deadline
             time.sleep(.02)
-        for selector, action in [('#b',dict(click={})),('#t',{'type':dict(text='hello',mode='replace')}),('#n',dict(click={}))]:
-            node=c.node(session,selector)
-            response=c.call('Agent.act',dict(nodeId=node,action=action),session)
-            assert response['result']=='kOk',response
-            content=base64.b64decode(response['content'])
-            assert content, response
-            observed=c.eval(session,"({url:location.href,ready:document.readyState,button:document.querySelector('#b')?.textContent,value:document.querySelector('#t')?.value})")
-            row=dict(selector=selector,response={k:v for k,v in response.items() if k!='content'},content_bytes=len(content),observed=observed)
+        foreground, _ = c.tab('about:blank')
+        c.call('Target.activateTarget', dict(targetId=foreground))
+        assert c.eval(session, 'document.hidden') is True
+        result['persistent_session'] = session
+        actions = [('#b', dict(click={})) for _ in range(5)]
+        actions += [('#t', {'type': dict(text=text, mode='replace')}) for text in ['hello', 'again']]
+        actions += [('#s', dict(select=dict(value='b'))), ('#n', dict(click={}))]
+        for index, (selector, action) in enumerate(actions):
+            node = c.node(session, selector)
+            start = time.perf_counter()
+            # Exactly one CDP request performs action + wait + APC. All DOM reads
+            # below verify the result afterwards; none are part of settling.
+            response = c.call('Agent.act', dict(nodeId=node, action=action), session)
+            elapsed = (time.perf_counter()-start)*1000
+            content = base64.b64decode(response['content'])
+            observed = c.eval(session, "({url:location.href,ready:document.readyState,hidden:document.hidden,clicked:window.clicked,trusted:window.trusted,value:document.querySelector('#t')?.value,selected:document.querySelector('#s')?.value})")
+            row = dict(index=index, selector=selector, elapsed_ms=elapsed,
+                       response={k:v for k,v in response.items() if k!='content'},
+                       response_keys=sorted(response), content_bytes=len(content), observed=observed)
             rows.append(row)
-            assert not response['navigationCapped'],row
-            if selector=='#b':assert observed['button']=='Clicked',row
-            if selector=='#t':assert observed['value']=='hello',row
-            if selector=='#n':assert response['url']=='https://example.com/' and observed['ready']=='complete',row
+            assert response['result']=='kOk' and content, row
+            assert response['stabilityReason']=='monitorCompleted' and not response['navigationCapped'], row
+            assert response['url']==observed['url'] and observed['ready']=='complete' and observed['hidden'], row
+            if selector=='#b': assert observed['clicked']==index+1 and observed['trusted'] is True, row
+            if selector=='#t': assert observed['value']==action['type']['text'], row
+            if selector=='#s': assert observed['selected']=='b', row
+            if selector=='#n': assert response['url']==url+'/done', row
+        result['repeated_waits'] = [c.call('Agent.waitStable', dict(timeoutMs=10000), session) for _ in range(2)]
+        assert all(r['reason']=='monitorCompleted' for r in result['repeated_waits'])
+        result['hidden_click_median_ms'] = statistics.median(row['elapsed_ms'] for row in rows if row['selector']=='#b')
+        result['passed'] = True
+    except Exception as error:
+        result['error'] = repr(error)
+        raise
     finally:
         c.close()
-        args.output.write_text(json.dumps(dict(rows=rows),indent=2)+'\n')
-    print('Agent.act repeated click/type/navigation replies include nonempty APC and final URL')
+        server.shutdown(); server.server_close()
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(result, indent=2)+'\n')
+    print(json.dumps(result, indent=2))
 
 
-if __name__=='__main__': main()
+if __name__ == '__main__': main()
