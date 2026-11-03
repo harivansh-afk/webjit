@@ -145,7 +145,9 @@ fn exception(message: String) -> MontyException {
         "TypeError" => ExcType::TypeError,
         "LookupError" => ExcType::LookupError,
         "AssertionError" => ExcType::AssertionError,
-        _ => ExcType::RuntimeError,
+        "RuntimeError" | "NameError" | "ValueError" | "ImportError" | "TimeoutError"
+        | "MemoryError" => ExcType::RuntimeError,
+        _ => return MontyException::new(ExcType::RuntimeError, Some(message)),
     };
     MontyException::new(ty, Some(text.into()))
 }
