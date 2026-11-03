@@ -394,7 +394,7 @@ def run_bdu(task, model, metrics, binary):
         BDU_MODEL_FAST=model,
     )
     proc = subprocess.run(
-        [str(binary), "--json", "run", task["goal"]],
+        [str(binary), "--json", "run", task["goal"], "--max-calls", "12"],
         env=env,
         check=False,
         capture_output=True,
@@ -453,6 +453,7 @@ def run_competitor(task, arm, model, metrics, cwd):
         "timeout_s": timeout_s,
         "timeout_ms": timeout_s * 1000,
         "chromium": chromium,
+        "cdp_url": BDU_CDP,
         "chromium_args": CHROMIUM_ARGS,
         "out": str(out),
     }
@@ -496,6 +497,8 @@ def run_competitor(task, arm, model, metrics, cwd):
     metrics["completed"] = bool(raw.get("completed"))
     for key in ("model_calls", "input_tokens", "output_tokens", "model_ms"):
         metrics[key] = raw.get(key) or 0
+    metrics["action_history"] = raw.get("action_history", [])
+    metrics["env_ms"] = raw.get("env_ms")
     metrics["commands"] = raw.get("steps") or 0
     metrics["arm_wall_s"] = raw.get("wall_s")
     if raw.get("error"):
@@ -511,7 +514,44 @@ def redact(text):
     return text
 
 
-def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
+CHROME_LOCK = Path("/tmp/bdu-chrome-19222.lock")
+
+
+def ineligible_reasons(row):
+    reasons = []
+    if row.get("blocked"):
+        reasons.append(row.get("blocked_text") or "agent reported blocked")
+    # Only agent reports and judge findings, never the task or attempted programs.
+    text = " ".join(str(row.get(k) or "") for k in ("blocked_text", "answer"))
+    challenge = re.compile(r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection)|checking your browser|security challenge|just a moment", re.I)
+    if challenge.search(text) and not re.search(r"no captcha|without (?:a )?captcha", text, re.I):
+        reasons.append("agent report: " + text[:500])
+    b = row.get("judge_b", {})
+    if b.get("reached_captcha") is True:
+        reasons.append("judge b: " + (b.get("failure_reason") or b.get("reasoning") or "captcha/challenge"))
+    return list(dict.fromkeys(reasons))
+
+
+def tag_ineligible(row):
+    row["ineligible_reasons"] = ineligible_reasons(row)
+    row["ineligible"] = bool(row["ineligible_reasons"])
+    if row["ineligible"]:
+        row["success"] = False
+        for key in ("judge_a", "judge_b"):
+            if key in row:
+                row[key]["verdict"] = False
+    return row
+
+
+def run_one(*args, **kwargs):
+    # Hold the shared advisory flock across setup, execution AND cleanup. Waiting
+    # for another worker is outside the task deadline and wall measurement.
+    with CHROME_LOCK.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return tag_ineligible(_run_one(*args, **kwargs))
+
+
+def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
     metrics = {
         "task": task["id"],
         "arm": arm,
@@ -671,6 +711,7 @@ def write_omw(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--competitor", choices=tuple(COMPETITORS))
     parser.add_argument("--arms", default=",".join(ARMS))
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
@@ -692,7 +733,7 @@ def main():
         if set(levels) - {"easy", "medium", "hard"}:
             parser.error("--levels must be easy,medium,hard")
         tasks = [task for task in tasks if task.get("level") in levels]
-    arms = args.arms.split(",")
+    arms = [args.competitor] if args.competitor else args.arms.split(",")
     if not arms or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
         parser.error("--arms must be unique names from " + ",".join(ARMS))
     if args.timeout < 1:

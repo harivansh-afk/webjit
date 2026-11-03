@@ -311,6 +311,43 @@ class HarnessTests(unittest.TestCase):
         ]
         self.assertEqual(stats(rows), [5, 5, 5, 5])
 
+    def test_official_easy_uses_level(self):
+        from omw import official_easy
+        rows = [{"task_id": "a", "level": "Easy", "reference_length": 20,
+                 "website": "https://example.com", "confirmed_task": "read"},
+                {"task_id": "b", "level": "Hard", "reference_length": 1,
+                 "website": "https://example.com", "confirmed_task": "read"}]
+        self.assertEqual([r["id"] for r in official_easy(rows)], ["a"])
+
+    def test_challenge_tags_never_pass(self):
+        for row in [{"blocked": True}, {"answer": "Access denied"},
+                    {"judge_b": {"reached_captcha": True, "verdict": True}}]:
+            row["success"] = True
+            tagged = harness.tag_ineligible(row)
+            self.assertTrue(tagged["ineligible"])
+            self.assertFalse(tagged["success"])
+        self.assertFalse(harness.tag_ineligible({"error": "timeout"})["ineligible"])
+        self.assertFalse(harness.tag_ineligible({"answer": "No captcha appeared"})["ineligible"])
+
+    def test_task_lock_wraps_cleanup_and_releases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock_path = Path(tmp) / "chrome.lock"
+            def fake_run():
+                with lock_path.open("a") as other:
+                    with self.assertRaises(BlockingIOError):
+                        harness.fcntl.flock(other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+                return {}
+            with patch.object(harness, "CHROME_LOCK", lock_path), patch.object(harness, "_run_one", fake_run):
+                harness.run_one()
+            with lock_path.open("a") as other:
+                harness.fcntl.flock(other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+
+    def test_repeat_pass_agreement(self):
+        from report import repeat_agreement
+        rows = [{"task": t, "judge_b": {"verdict": v}} for t, v in
+                [("a", True), ("a", True), ("a", False), ("b", False), ("b", False), ("b", False)]]
+        self.assertEqual(repeat_agreement(rows), (1, 2, 4, 6))
+
     def fake_popen(self, result=None, hang=False):
         """Stand in for the arm process: write the result file the harness expects."""
         calls = []

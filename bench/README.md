@@ -215,3 +215,34 @@ After removing forced tool choice, only those four agent-browser trials were
 retried, with the same two tasks and repeat 1. The two bdu trials were retained.
 The dated main results file contains the corrected six-run development sample;
 the rejection log documents the setup failure separately.
+
+## Headline Easy split and shared Chrome
+
+`uv run bench/omw.py --mirror` writes **83 official Easy tasks** to
+`bench/omw-easy.json`, selected by the dataset `level` field. The old 30-task
+reference-length sample remains a separate smoke suite.
+
+Every task in the harness acquires `flock /tmp/bdu-chrome-19222.lock` before
+browser setup, holds it through cleanup, and releases it before the next task.
+All other workers touching port 19222 must use this same lock, including one-off
+commands. Waiting for the lock is outside task wall time. Idle MCP servers are
+exempt. Browser Use now attaches to this same Chrome with `keep_alive=True`;
+it uses the identical `ANTHROPIC_MODEL`. `--competitor browser-use` selects it.
+No headless real-site accuracy results are valid for the headline run.
+
+Headline commands (Sonnet 5.5 agent; Opus 5.5 judge):
+
+```sh
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_SESSION=bench-easy83 BDU_NO_REGISTRY=1 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms bdu --repeats 3 --results bench/results/easy83-final.jsonl
+uv run bench/judge.py bench/results/easy83-final.jsonl
+uv run bench/report.py --judged bench/results/easy83-final.jsonl
+```
+
+bdu is explicitly capped at 12 calls. Challenge reports (`blocked`, captcha/bot-wall
+answer text, or judge-b `reached_captcha`) tag a run `ineligible` and force both
+verdicts false. The report excludes the whole task/arm pair if any repeat is
+ineligible, lists reasons, and retains ordinary execution/judge errors as failures.
+Medians cover all attempted rows. Browser Use environment time is unreported.
+Repeat agreement reports unanimous tasks and pairwise judge-b verdict agreement;
+one-repeat runs have no agreement estimate. The judge is the existing conservative
+text-only adaptation, not official visual WebJudge.

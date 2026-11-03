@@ -51,11 +51,7 @@ async def run(config):
         timeout=180,
         **auth,
     )
-    browser = Browser(
-        executable_path=config.get("chromium"),
-        headless=True,
-        args=config.get("chromium_args") or [],
-    )
+    browser = Browser(cdp_url=config["cdp_url"], keep_alive=True)
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
         task=config["goal"],
@@ -94,6 +90,9 @@ async def run(config):
         result["answer"] = history.final_result() or ""
         result["steps"] = history.number_of_steps()
         result["actions"] = history.action_names()
+        result["action_history"] = [json.dumps(a, default=str) for a in history.model_actions()]
+        # browser-use does not expose a comparable environment-time counter.
+        result["env_ms"] = None
         result["urls"] = [u for u in history.urls() if u]
         result["errors"] = [e for e in history.errors() if e]
         if usage is not None:

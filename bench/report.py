@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
-from harness import ARMS, ROOT, read_results, today
+from harness import ARMS, ROOT, read_results, today, tag_ineligible
 
 FIELDS = ("wall_s", "model_calls", "input_tokens", "output_tokens")
 
@@ -46,44 +46,43 @@ def load_rows(paths, fail):
     ):
         fail("cannot compare different task definitions")
     return rows
+def repeat_agreement(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["task"]].append(row)
+    repeated = [g for g in groups.values() if len(g) > 1]
+    unanimous = sum(len({r["judge_b"]["verdict"] for r in g}) == 1 for g in repeated)
+    pairs = [(a["judge_b"]["verdict"] == b["judge_b"]["verdict"])
+             for g in repeated for i, a in enumerate(g) for b in g[i + 1:]]
+    return unanimous, len(repeated), sum(pairs), len(pairs)
+
+
 def judged_report(rows):
-    print(
-        "| Level | Arm | Judge a pass | Judge b pass | Skipped | Median wall | Median calls | Median tokens (in + out) |"
-    )
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    rows = [tag_ineligible(r) for r in rows]
+    # Eligibility is task-wide within an arm: if any repeat hits a challenge,
+    # exclude all repeats of that task from pass and repeat-agreement denominators.
+    excluded = {(r["arm"], r["task"]) for r in rows if r["ineligible"]}
+    print("| Level | Arm | Judge a pass | Judge b pass | Ineligible tasks | Skipped | Median wall | Median env | Median calls | Median tokens | Repeat agreement (unanimous; pairwise) |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for level in dict.fromkeys(r["level"] for r in rows):
         for arm in dict.fromkeys(r["arm"] for r in rows):
             group = [r for r in rows if r["level"] == level and r["arm"] == arm]
-            active = [r for r in group if not r.get("skipped")]
-            if not active:
+            active = [r for r in group if not r.get("skipped") and (arm, r["task"]) not in excluded]
+            measured = [r for r in group if not r.get("skipped")]
+            if not measured:
                 continue
-            a, b = (
-                sum(r[j]["verdict"] is True for r in active)
-                for j in ("judge_a", "judge_b")
-            )
-            print(
-                f"| {level} | {arm} | {a}/{len(active)} | {b}/{len(active)} | {len(group) - len(active)} | {median(r['wall_s'] for r in active):.2f}s | {median(r['model_calls'] for r in active):g} | {median(r['input_tokens'] + r['output_tokens'] for r in active):g} |"
-            )
-    active = [r for r in rows if not r.get("skipped")]
-    both = [
-        r
-        for r in active
-        if all(r[j]["status"] == "graded" for j in ("judge_a", "judge_b"))
-    ]
-    agree = sum(r["judge_a"]["verdict"] == r["judge_b"]["verdict"] for r in both)
-    print(
-        f"\nJudge agreement (both graded, excludes skipped/ineligible/errors): {agree}/{len(both)}"
-        + (f" ({100 * agree / len(both):.1f}%)" if both else " (undefined)")
-    )
-    print(
-        f"Both graded: {len(both)}/{len(active)} attempted runs. Fail-closed errors/ineligible remain failures in pass denominators."
-    )
-    print(
-        f"Executor tokens: {sum(r['input_tokens'] for r in rows):,} input + {sum(r['output_tokens'] for r in rows):,} output."
-    )
-    print(
-        f"Judge tokens: {sum(r['judge_usage']['input_tokens'] for r in rows):,} input + {sum(r['judge_usage']['output_tokens'] for r in rows):,} output."
-    )
+            a, b = (sum(r[j]["verdict"] is True for r in active) for j in ("judge_a", "judge_b"))
+            env = [r["env_ms"] / 1000 for r in measured if r.get("env_ms") is not None]
+            env_cell = f"{median(env):.2f}s" if env else "unreported"
+            u, n, p, q = repeat_agreement(active)
+            agreement = f"{u}/{n}; {p}/{q}" if n else "n/a (one repeat)"
+            count = len({r["task"] for r in group if (arm, r["task"]) in excluded})
+            print(f"| {level} | {arm} | {a}/{len(active)} | {b}/{len(active)} | {count} | {sum(bool(r.get('skipped')) for r in group)} | {median(r['wall_s'] for r in measured):.2f}s | {env_cell} | {median(r['model_calls'] for r in measured):g} | {median(r['input_tokens'] + r['output_tokens'] for r in measured):g} | {agreement} |")
+    print("\nPass denominators exclude task/arm pairs with a challenge in any repeat. Errors and incomplete runs remain failures. Medians include all attempted runs, including ineligible. Agreement uses judge b on eligible repeated tasks; pairwise counts every repeat pair.")
+    print("\nIneligible task/arm pairs:")
+    for arm, task in sorted(excluded):
+        reasons = list(dict.fromkeys(reason for r in rows if r["arm"] == arm and r["task"] == task for reason in r["ineligible_reasons"]))
+        print(f"- {arm} `{task}`: " + "; ".join(reasons).replace("\n", " ").replace("|", "/"))
 
 
 def main():
