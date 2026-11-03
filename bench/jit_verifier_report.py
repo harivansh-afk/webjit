@@ -30,7 +30,7 @@ for r in measure:
 if not all((ROOT / f'{arm}.judged.jsonl').exists() for arm in ['off','on']):
     raise SystemExit(0)
 arms = {arm: rows(f'{arm}.judged.jsonl') for arm in ['off','on']}
-print('\n| BDU_VERIFY | Judge A | Judge B | Median wall s | Model calls (total) |')
+print('\n| BDU_VERIFY | Judge A | Judge B | Median wall s | Recorded model calls (total) |')
 print('|---|---:|---:|---:|---:|')
 for arm, rs in arms.items():
     print(f'| {arm} | {sum(r["judge_a"]["verdict"] for r in rs)}/{len(rs)} | '

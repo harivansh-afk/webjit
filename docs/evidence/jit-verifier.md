@@ -61,7 +61,7 @@ export BDU_PROVIDER=anthropic ANTHROPIC_MODEL=claude-sonnet-5-5
 export BDU_MODEL=claude-sonnet-5-5 BDU_MODEL_FAST=claude-sonnet-5-5
 export BDU_CDP=http://127.0.0.1:19228 BDU_SESSION=jit-verifier
 export BDU_NO_REGISTRY=1 BDU_LANG=dsl BDU_PROMPT=whole
-export HARNESS_LOCK=/tmp/bdu-chrome-19228.lock
+unset HARNESS_LOCK # harness uses separate result and browser locks
 BDU_VERIFY=0 uv run --script bench/harness.py --arms bdu --repeats 1 --tasks-file bench/omw-easy-gate20.json --bdu "$PWD/target/release/bdu" --results bench/results/jit-verifier/off.jsonl
 BDU_VERIFY=1 uv run --script bench/harness.py --arms bdu --repeats 1 --tasks-file bench/omw-easy-gate20.json --bdu "$PWD/target/release/bdu" --results bench/results/jit-verifier/on.jsonl
 uv run --script bench/judge.py bench/results/jit-verifier/off.jsonl
@@ -77,3 +77,32 @@ omitted data cannot be recovered. This selects return candidates (where the veri
 would run), not a random sample of all successes and failures. Passed `expect` guards
 are recovered only from completed sequential DSL programs. Raw requests, responses,
 latencies and judge labels are in `bench/results/jit-verifier/measurement.jsonl`.
+
+## Validation and limitations
+
+Workspace library/binary tests: 91 passed, one pre-existing browser integration test
+ignored. Executor/parser integration tests: 147 passed. Offline harness tests:
+34 passed. Commands additionally run:
+
+```sh
+cargo test -p bdu-program --test parser --test executor
+uv run --with httpx --with websockets --no-project python -m unittest discover -s bench -p test_harness.py
+git diff --check
+```
+
+Mocks cover batched predicates, out-of-order named answers, Unicode read bounds,
+HTTP retry/recovery, missing/duplicate/out-of-range probabilities, threshold behavior,
+answer-support rejection and unavailable abstention. CLI tests check deopt feedback
+retains requirement IDs and same-tab instructions. Loading is intentionally diagnostic.
+
+The historical confusion matrix is TP=11, TN=5, FP=2, FN=2. False positives were
+Google Finance (reading a news link versus opening it, with a reported block) and
+BBB accreditation (rendered content despite a captcha report). False negatives were
+StubHub (whole answer support) and AccuWeather (a requirement not demonstrated in the
+last observed read, while judge B had earlier observations). Agreement is evidence of
+a judge-like check, not proof that it prevents all unsupported returns.
+
+The initial harness launch reused the browser lock as the result lock, causing a
+self-wait before any task ran. It was stopped and relaunched with separate locks;
+no measured rows came from that launch. The owned browser is shared sequentially
+between the two arms; ordinary site cache/session effects are not isolated.
