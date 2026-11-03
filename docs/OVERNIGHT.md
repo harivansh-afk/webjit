@@ -1,8 +1,24 @@
 # Overnight plan: past SOTA on Online-Mind2Web Easy
 
-## Morning report (in progress, updated as workers finish)
+## Morning report
 
-Status at 05:00 UTC. Final Easy-split numbers are not in yet.
+Status at 10:25 UTC. Easy-split numbers are final for tonight; one Chromium thread still runs.
+
+**Gates on the Easy split (83 official tasks, owned browser, Sonnet agent, Opus judge)**
+
+| gate | target | pre-change main | tonight's main (evidence-return) | met |
+|---|---|---|---|---|
+| G1 judge pass | >= 80% eligible | A 40%, B 20% | A 51-62% (judge noise), B 65% | no |
+| G2 median wall | <= 12 s | 18.4 s | 25.4 s stock, 25.6 s native engine | no |
+| G3 median calls | <= 2 | 3 | 3.5 | no |
+| G4 median tokens | <= 30k | 21k | 31k | no, by 1k |
+
+Accuracy moved a lot (judge B tripled), speed went backwards because accuracy costs calls, and the native engine's browser-time saving (9.6 s to 6.1 s) is real but hidden behind model calls. The honest comparison row is the matched competitor run: on the same tasks, model, judge and browser, bdu passes more easy tasks than Browser Use and Stagehand at a quarter of the tokens, and all three fail medium and hard.
+
+**What to look at first**
+1. `docs/BENCH.md` Headline section and `docs/evidence/competitors-omw.md` for the numbers.
+2. Your daily Chrome runs the patched build 3; see the Chromium section below for how to go back.
+3. The next lever is the one-shot gap: in every run the largest deopt class is a program that ends without a return (explore in call one, answer in call two). Lookahead briefs or a two-phase program contract would turn 3.5 calls into 2.
 
 **Merged to main tonight**
 - Hit-test coordinate fix and per-phase timing diagnostics (from the speed branch).
