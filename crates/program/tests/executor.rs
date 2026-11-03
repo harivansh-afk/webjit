@@ -1573,7 +1573,7 @@ async fn python_evidence_is_current_nonempty_and_covers_requirements() {
         .run_python("require('total')\ndone('invented', proved={'r1':'read1'})")
         .await;
     assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("Unproven requirements"));
+    assert!(o.reason.contains("Unproven requirements"), "{}", o.reason);
     let o = exec
         .run_python(
             "require('total')\nx=read_all('button missing')\ndone('empty', proved={'r1':'read1'})",
