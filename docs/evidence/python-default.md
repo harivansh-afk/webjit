@@ -82,3 +82,29 @@ DSL disagreement: A passed, B failed.
 DBLP has no usage JSON after an AX-tree transport timeout. Judge failures and
 blocked sites remain failures; these are text-only, fail-closed judges, not
 official visual WebJudge or a leaderboard score.
+
+## Transport-only smoke retry
+
+Only `books-category` and `wiki-table` were retried once, without source/prompt
+changes, to replace missing usage with complete diagnostic records. Originals
+remain in the initial table. Command (under the same environment as the driver):
+
+```sh
+BDU_PROMPT=whole-py flock /tmp/bdu-chrome-19222.lock uv run --script bench/harness.py --arms bdu --repeats 1 --tasks books-category,wiki-table --results bench/results/python-default/smoke-transport-retry-whole-py.jsonl
+```
+
+`books-category` passed in one call (2.80 s). `wiki-table` completed in one call
+(4.29 s) but omitted 1991: it returned the general-comparison table's Python row,
+which lists purpose but no release year, without looking up the missing year.
+No API error/deopt occurred. This is an incomplete answer, not a demonstrated
+Python API defect. PyPI's model-output failure was not retried.
+
+Replacing only the two transport-failed rows yields Python **28/30, 37 calls,
+178,584 tokens, 4.63 s median wall** versus DSL **26/30, 42 calls**. This is a
+retry-assisted diagnostic result, distinct from the untouched initial trial.
+
+Python medium/hard: **68 reported calls, 838,933 tokens, 16.93 s median wall**.
+DBLP is the only row without usage JSON. Even assigning its entire configured
+12-call maximum to Python yields **at most 80 calls**, below DSL's **81 reported
+calls**; thus the call non-regression is robust to this missing usage. Tokens
+remain reported totals, without an inferred upper bound.
