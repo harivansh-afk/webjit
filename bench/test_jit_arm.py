@@ -1,10 +1,11 @@
 import signal
+import dataclasses
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
 sys.path.insert(0, str(Path(__file__).parent))
-from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout
+from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout, load_sdk
 from judge import read_evidence
 
 
@@ -71,6 +72,13 @@ class HostTests(unittest.TestCase):
         self.assertEqual(r.fetch('/api'), {'rows': [1]})
         self.assertIn('"redirect": "error"', r.js.call_args.args[0])
         self.assertIn('"credentials": "include"', r.js.call_args.args[0])
+
+    def test_sdk_quoted_dataclass_fields(self):
+        ns = load_sdk("@dataclass\nclass Row:\n value: 'str' = None\ndef rows():\n return [Row(fetch('/api'))]", {'dataclass': dataclasses.dataclass, 'fetch': lambda _: 'observed'})
+        try:
+            self.assertEqual(ns['rows']()[0].value, 'observed')
+        finally:
+            sys.modules.pop('__jit_sdk__', None)
 
     def test_sdk_signatures_hide_implementation(self):
         signature = sdk_signatures('def search(q: str):\n "Search rows"\n return fetch("/api?q=" + q)')

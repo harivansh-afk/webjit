@@ -16,6 +16,8 @@ import os
 import re
 import signal
 import subprocess
+import sys
+import types
 import time
 import traceback
 from pathlib import Path
@@ -87,6 +89,15 @@ def compile_program(source):
         if isinstance(node, ast.Name) and node.id.startswith('__'):
             raise ValueError('private names forbidden')
     return compile(tree, '<planner>', 'exec')
+
+
+def load_sdk(source, namespace, filename='<sdk>'):
+    # dataclasses resolves quoted field annotations through the defining module.
+    module = types.ModuleType('__jit_sdk__')
+    module.__dict__.update(namespace)
+    sys.modules[module.__name__] = module
+    exec(compile(source, filename, 'exec'), module.__dict__)
+    return module.__dict__
 
 
 def sdk_signatures(source):
@@ -319,7 +330,7 @@ def run_jit(task, arm, model, metrics, binary):
                 namespace.update(dataclass=dataclasses.dataclass, field=dataclasses.field)
                 try:
                     if sdk:
-                        exec(compile(sdk, str(sdk_path), 'exec'), namespace)
+                        namespace = load_sdk(sdk, namespace, str(sdk_path))
                         sdk_names = {n.name for n in ast.parse(sdk).body if isinstance(n, ast.FunctionDef) and not n.name.startswith('_')}
                         for name, value in list(namespace.items()):
                             if name in sdk_names:
@@ -333,6 +344,8 @@ def run_jit(task, arm, model, metrics, binary):
                     pass
                 except (Exception, ProgramTimeout):
                     error = traceback.format_exc()
+                if sdk:
+                    sys.modules.pop('__jit_sdk__', None)
                 # Retain full host evidence in raw rows; judge uses its existing 4K bound.
                 values = [json.dumps(v, ensure_ascii=False)[:800] for v in runtime.observations]
                 observations = 'Values read\n' + '\n'.join(values)[-2700:] + '\nBRIEF\n' + brief[:1200]
