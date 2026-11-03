@@ -32,6 +32,7 @@ def main():
     delivered=[r for r in groups['answer'] if r.get('accepted')]
     warm=[r for r in groups['on'] if r.get('warm_accepted')]
     warm_ids={r['task'] for r in warm}
+    fallback=[r for r in groups['on'] if r.get('warm_attempted') and not r.get('warm_accepted')]
     before=read(ROOT/'bench/results/jit-answer.judged.jsonl')
     old=[r for r in before if r.get('p',0)>=.9]
     lines=['# Warm-first live measurement','',
@@ -50,10 +51,14 @@ def main():
         decisions=[d for r in rows for d in r.get('decisions',r.get('warm_decisions') or [])]
         events=collections.Counter(e.get('failure_class','success') if not e.get('success') else 'success' for r in rows for e in r.get('calls',r.get('bdu',{}).get('sdk_events',[])))
         lines += [f'- {name}: run errors {dict(errors)}; judge statuses {dict(statuses)}; SDK outcomes {dict(events)}; Decisions requests {len(decisions)}, usage '+json.dumps(dict(collections.Counter({k:sum(d.get('usage',{}).get(k,0) or 0 for d in decisions) for k in ('input_tokens','output_tokens')})))+'.']
-    lines += ['', 'The before comparison is historical, not interleaved. Single repeats do not establish statistical equivalence or a default-rollout win. Page CORS, HTTP errors, missing endpoint coverage, and task constraints still apply. Early preliminary answer runs were discarded for a redirect-test defect and a build/link overlap. The first complete answer run also exposed a JSON Content-Type compatibility issue; final coverage uses the full corrected rerun. A preliminary warm trial was also discarded when it exposed a combined candidate/phrasing deadline; the final warm trial uses separate budgets. No task was selectively retried.', '',
+    warm_errors=collections.Counter(r.get('warm_error') for r in groups['on'] if r.get('warm_error'))
+    lines += ['', f'Warm fallback: {len(fallback)} tasks; median attempted-phase overhead {statistics.median(r["warm_ms"] for r in fallback)/1000:.2f}s.' if fallback else 'No warm fallbacks.', 'Warm outcomes: '+json.dumps(dict(warm_errors)), '', 'The before comparison is historical, not interleaved. Single repeats do not establish statistical equivalence or a default-rollout win. Page CORS, HTTP errors, missing endpoint coverage, and task constraints still apply. Early preliminary answer runs were discarded for a redirect-test defect and a build/link overlap. The first complete answer run also exposed a JSON Content-Type compatibility issue; final coverage uses the full corrected rerun. A preliminary warm trial was also discarded when it exposed a combined candidate/phrasing deadline; the final warm trial uses separate budgets. No task was selectively retried.', '',
               '## Reproduction', '', '```sh',
               'sh bench/results/warm-first/launch.sh > /tmp/bdu-warm-first/browser.log 2>&1',
-              'uv run --no-project python bench/warm_first_measure.py',
+              'uv run --no-project python bench/warm_first_measure.py --phase off',
+              'uv run --no-project python bench/warm_first_measure.py --phase on',
+              '# Restart the owned scratch browser with a fresh profile before answerability.',
+              'uv run --no-project python bench/warm_first_measure.py --phase answer',
               'uv run --no-project python bench/warm_first_report.py',
               'cargo test --workspace --lib',
               'cargo test -p bdu --bin bdu',
