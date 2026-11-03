@@ -80,11 +80,17 @@ def decide(request,directory):
     if path.exists():
         audit=json.loads(path.read_text())
         if audit['status']==200:return audit['response']['answers']
-    start=time.monotonic()
-    response=httpx.post('https://api.openai.com/v1/decisions',headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=request,timeout=180)
-    payload=response.json()
-    path.write_text(json.dumps(dict(request=request,response=payload,status=response.status_code,latency_s=time.monotonic()-start),indent=2))
-    response.raise_for_status()
+    for attempt in range(3):
+        start=time.monotonic()
+        response=httpx.post('https://api.openai.com/v1/decisions',headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=request,timeout=180)
+        try:payload=response.json()
+        except ValueError:payload={'error':response.text[:2000]}
+        audit=dict(request=request,response=payload,status=response.status_code,latency_s=time.monotonic()-start)
+        if response.status_code==200:
+            path.write_text(json.dumps(audit,indent=2));break
+        (directory/(digest+'-failed-'+str(time.time_ns())+'.json')).write_text(json.dumps(audit,indent=2))
+        if response.status_code not in (429,500,502,503,504) or attempt==2:response.raise_for_status()
+        time.sleep(2**attempt)
     return payload['answers']
 
 
@@ -144,8 +150,13 @@ def run(root):
         target=Path.home()/'.local/share/bdu/atlas'/host;target.mkdir(parents=True,exist_ok=True)
         for name in ('sdk.py','sdk_monty.py','endpoints.json','labels.json','answerability.json','sdk_brief.md'):shutil.copy2(dest/name,target/name)
         row=dict(host=host,requests=len(records),endpoints=len(eps),functions=sum(e.get('generated',False) for e in eps),old_hand=old.get(host),answerable=answer,candidates=len(results),replayed=sum(c.get('replayed',False) for c in results))
-        summary.append(row);print(host,answer,flush=True)
+        summary.append(row);print(host,answer['function'],round(answer['p'],4),flush=True)
         (base/'answerability-summary.json').write_text(json.dumps(summary,indent=2))
+    render_report(root,summary)
+
+
+def render_report(root,summary=None):
+    if summary is None:summary=json.loads((root/'bench/results/answerability-summary.json').read_text())
     lines=['# Compiler third pass: automatic recorded answerability','', 'A yes requires p >= 0.9. These are Decisions judgments of exact recorded rows, not live task success. Candidates are single calls or listing/detail sequences connected by returned links; all distinct observed argument tuples plus a goal-term search are tried. Replay misses receive p=0. Full rows, rejected candidates, term choices, and exact API exchanges are saved per host. Evidence is capped at 900,000 characters per candidate and truncation is recorded.','',f"Answerable: {sum(x['answerable']['p']>=.9 for x in summary)}/{len(summary)}.",'','| Site | Requests | Endpoints | SDK | Old hand | Automatic p | Best call |','|---|---:|---:|---:|---|---|---|']
     for x in summary:
         a=x['answerable'];call=f"{a['function']}({', '.join(repr(v) for v in a['args'])})"

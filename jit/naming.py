@@ -20,7 +20,8 @@ def noun(e):
         segments=e['template'].split('?')[0].split('/')
         resources=[segments[i-1] for i,p in enumerate(segments) if '{' in p and i and segments[i-1]]
         usable=[p for p in parts if not re.search(r'\d',p) and not (re.search('[a-z]',p) and re.search('[A-Z]',p) and len(p)<12)]
-        tokens=words(resources[-1]) if resources else words(usable[-1]) if usable else []
+        resource=next((r for r in reversed(resources) if words(r) and any(w not in skip for w in words(r))),None)
+        tokens=words(resource) if resource else words(usable[-1]) if usable else []
     tokens=[t for t in tokens if t not in skip and not re.fullmatch(r'[a-f0-9]{8,}',t)]
     if not tokens:
         paths=[x['path'] for x in e.get('field_labels',[]) if x.get('semantics') in ('title','id')]

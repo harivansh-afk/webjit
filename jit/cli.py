@@ -38,8 +38,12 @@ def main():
         from .answerability import run
         run(args.root)
     elif args.command == 'report':
-        from .reporting_v2 import run_report
-        if run_report(args.root):raise SystemExit(1)
+        if (args.root/'bench/results/answerability-summary.json').exists():
+            from .answerability import render_report
+            render_report(args.root)
+        else:
+            from .reporting_v2 import run_report
+            if run_report(args.root):raise SystemExit(1)
     else:
         from .pipeline import compile_all
         compile_all(args.recordings, args.out, args.atlas, args.host, args.target)

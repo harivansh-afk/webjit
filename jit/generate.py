@@ -117,7 +117,7 @@ def generate(endpoints, target="python"):
         e['function'] = name
         used = set()
         for p in e['params']:
-            pname = identifier(parameter(p,e['noun']))
+            pname = identifier('q' if e.get('semantics')=='suggest' and p['location']=='path' and p.get('semantics') in ('other','query') else parameter(p,e['noun']))
             while pname in used: pname += '_'
             used.add(pname)
             p['python_name'] = pname
