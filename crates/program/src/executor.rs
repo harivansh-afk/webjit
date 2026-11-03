@@ -551,6 +551,23 @@ impl Executor {
         .await
     }
 
+    async fn ready_for(&mut self, stmt: &Stmt) -> Result<(), String> {
+        let target = match stmt {
+            Stmt::Read {
+                target, all: false, ..
+            } => target.as_ref(),
+            Stmt::Expect { target, text, .. } if text.is_some() || target.is_some() => {
+                target.as_ref()
+            }
+            Stmt::Expect { .. } => return Ok(()), // URL-only guards do not read content.
+            _ => None,
+        };
+        let s = self.surface.clone();
+        self.env(s.read_ready(target)).await?;
+        self.tree = None;
+        self.observe().await
+    }
+
     async fn check(&mut self, stmt: &Stmt) -> Result<(), String> {
         let Stmt::Expect {
             url,
@@ -797,7 +814,7 @@ impl Executor {
                         // network or mutation to settle on, gets up to ten seconds.
                         let deadline = std::time::Instant::now() + self.expect_wait;
                         loop {
-                            self.observe().await?;
+                            self.ready_for(stmt).await?;
                             match self.check(stmt).await {
                                 Ok(()) => break,
                                 Err(e) if std::time::Instant::now() < deadline => {
@@ -812,6 +829,7 @@ impl Executor {
                                 Err(e) => {
                                     if self.dismiss_dialog().await {
                                         self.observe().await?;
+                                        self.ready_for(stmt).await?;
                                         self.check(stmt).await?;
                                         break;
                                     }
@@ -824,11 +842,13 @@ impl Executor {
                         self.observe().await?;
                         let bound = self.bind_targets(stmt, &vars)?;
                         let stmt = &bound;
+                        self.ready_for(stmt).await?;
                         let value = match self.read(stmt) {
                             Ok(v) => v,
                             Err(e) => {
                                 if self.dismiss_dialog().await {
                                     self.observe().await?;
+                                    self.ready_for(stmt).await?;
                                     self.read(stmt)?
                                 } else {
                                     return Err(e);

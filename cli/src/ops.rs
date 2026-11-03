@@ -50,6 +50,7 @@ impl Ops {
         if s.url().await? != url {
             s.navigate(url).await?;
         }
+        s.document_handoff();
         let quiet = s.settle().await?;
         let t = s.tree().await?;
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
@@ -157,6 +158,12 @@ impl Ops {
                 Ok(json!({"title": t.title}))
             }
             "text" => {
+                let parsed = if target.is_empty() {
+                    None
+                } else {
+                    Some(parse_target(target)?)
+                };
+                s.read_ready(parsed.as_ref()).await?;
                 let t = s.tree().await?;
                 let node = if target.is_empty() {
                     &t.root

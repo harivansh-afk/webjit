@@ -520,6 +520,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         "model": model,
         "task_sha256": fingerprint(task),
         "started_at": datetime.now(UTC).isoformat(),
+        "loadavg_start": Path("/proc/loadavg").read_text().strip(),
         "answer": "",
         "completed": False,
         "model_calls": 0,
@@ -590,6 +591,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             signal.setitimer(signal.ITIMER_REAL, 0)
             signal.signal(signal.SIGALRM, previous_handler)
             metrics["wall_s"] = time.perf_counter() - start
+            metrics["loadavg_end"] = Path("/proc/loadavg").read_text().strip()
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
                 if browser and not browser_created:

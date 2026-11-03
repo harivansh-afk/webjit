@@ -1,0 +1,82 @@
+[
+  {
+    "id": "853afd530c72f4b00ffc32ae854efaf8",
+    "task_id": "853afd530c72f4b00ffc32ae854efaf8",
+    "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+    "website": "https://www.accuweather.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "29b7372d5a3884a2ba831af2d117af3c",
+    "task_id": "29b7372d5a3884a2ba831af2d117af3c",
+    "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+    "website": "https://www.google.com/finance/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "16200f51d63f0a47a58fa17acd49e368",
+    "task_id": "16200f51d63f0a47a58fa17acd49e368",
+    "goal": "Go to https://cookpad.com/ and Find a recipe that includes eggplant and mushrooms.",
+    "website": "https://cookpad.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "8f80e64e44e1fada018997b2fe869683",
+    "task_id": "8f80e64e44e1fada018997b2fe869683",
+    "goal": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+    "website": "https://www.reddit.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  {
+    "id": "bb518416a786fdb9b9bbf0c78515595e",
+    "task_id": "bb518416a786fdb9b9bbf0c78515595e",
+    "goal": "Go to https://www.osu.edu/ and Browse the class schedule of graduate-level computer science courses.",
+    "website": "https://www.osu.edu/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+    "task_id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+    "goal": "Go to https://www.drugs.com/ and Browse the natural products database.",
+    "website": "https://www.drugs.com/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  {
+    "id": "9ef1a8972f375db59c0e6329e11b7939",
+    "task_id": "9ef1a8972f375db59c0e6329e11b7939",
+    "goal": "Go to https://www.landwatch.com/ and Find Farms land in Wilkes County, NC with the lowest price.",
+    "website": "https://www.landwatch.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+    "task_id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+    "goal": "Go to https://new.mta.info/ and Find the list of neighborhood maps for Brooklyn on new.mta.info.",
+    "website": "https://new.mta.info/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "52efbab520734ef9bf7c09ba0f62cdc8",
+    "task_id": "52efbab520734ef9bf7c09ba0f62cdc8",
+    "goal": "Go to https://www.recreation.gov/ and Find the app for iOS.",
+    "website": "https://www.recreation.gov/",
+    "level": "easy",
+    "reference_length": 2
+  },
+  {
+    "id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "task_id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "goal": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+    "website": "https://www.mayoclinic.org/",
+    "level": "easy",
+    "reference_length": 5
+  }
+]

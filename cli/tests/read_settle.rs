@@ -1,0 +1,158 @@
+//! Mechanism tests only: disposable headless Chrome, no models or real sites.
+#[path = "../src/profile.rs"]
+mod profile;
+#[path = "../src/surface.rs"]
+mod surface;
+
+use bdu_cdp::Browser;
+use bdu_core::{Surface, Target};
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
+use surface::ChromeSurface;
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::TcpListener,
+};
+
+async fn fixture() -> anyhow::Result<(
+    Arc<Browser>,
+    ChromeSurface,
+    String,
+    tokio::task::JoinHandle<()>,
+)> {
+    let listener = TcpListener::bind("127.0.0.1:0").await?;
+    let origin = format!("http://{}", listener.local_addr()?);
+    let server = tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut buf = [0; 4096];
+                let n = socket.read(&mut buf).await.unwrap_or(0);
+                let data = String::from_utf8_lossy(&buf[..n]).starts_with("GET /data ");
+                if data {
+                    tokio::time::sleep(Duration::from_millis(600)).await;
+                }
+                let body = if data {
+                    "Actual products"
+                } else {
+                    "<!doctype html><title>Read fixture</title><main><h1>Ready</h1></main>"
+                };
+                let reply = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let _ = socket.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    let browser = Arc::new(Browser::connect(&std::env::var("BDU_CDP")?).await?);
+    let id = browser.new_target("about:blank", true).await?;
+    let s = ChromeSurface::attach(&browser, &id, false).await?;
+    s.navigate(&origin).await?;
+    s.settle().await?;
+    Ok((browser, s, id, server))
+}
+
+async fn changing(script: &str, expected: &str, min_ms: u128) -> anyhow::Result<()> {
+    let (browser, s, id, server) = fixture().await?;
+    let result = async {
+        s.page.eval(script).await?;
+        let start = Instant::now();
+        s.read_ready(None).await?;
+        assert!(
+            start.elapsed().as_millis() >= min_ms,
+            "returned before data and quiet window"
+        );
+        assert!(start.elapsed() < Duration::from_secs(5));
+        assert!(s.tree().await?.root.text().contains(expected));
+        Ok::<_, anyhow::Error>(())
+    }
+    .await;
+    browser.close_target(&id).await?;
+    server.abort();
+    result
+}
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn route_data_after_600ms() -> anyhow::Result<()> {
+    changing(
+        r#"(() => {
+      document.querySelector('main').textContent='Loading';
+      history.pushState({}, '', '/route');
+      fetch('/data').then(r=>r.text()).then(t=>document.querySelector('main').textContent=t);
+      return true;
+    })()"#,
+        "Actual products",
+        850,
+    )
+    .await
+}
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn skeleton_swaps_to_content() -> anyhow::Result<()> {
+    changing(
+        r#"(() => {
+      document.querySelector('main').innerHTML='<div class="skeleton"> </div>';
+      setTimeout(()=>document.querySelector('main').innerHTML='<h1>Actual content</h1>',600);
+      return true;
+    })()"#,
+        "Actual content",
+        850,
+    )
+    .await
+}
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn aria_busy_toggles() -> anyhow::Result<()> {
+    changing(
+        r#"(() => {
+      const main=document.querySelector('main');
+      main.setAttribute('aria-busy','true');
+      setTimeout(()=>{main.setAttribute('aria-busy','false');main.textContent='Finished';},600);
+      return true;
+    })()"#,
+        "Finished",
+        850,
+    )
+    .await
+}
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn never_finishing_spinner_fails_closed() -> anyhow::Result<()> {
+    let (browser, s, id, server) = fixture().await?;
+    let result = async {
+        s.page
+            .eval("document.querySelector('main').innerHTML='<div role=progressbar>Working</div>'")
+            .await?;
+        let start = Instant::now();
+        let error = s.read_ready(None).await.unwrap_err().to_string();
+        assert!(
+            error.contains("5000 ms") && error.contains("progressbar"),
+            "{error}"
+        );
+        assert!(start.elapsed() >= Duration::from_secs(5));
+        assert!(start.elapsed() < Duration::from_secs(7));
+        Ok::<_, anyhow::Error>(())
+    }
+    .await;
+    browser.close_target(&id).await?;
+    server.abort();
+    result
+}
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn scoped_read_ignores_other_landmark_and_hidden_loading() -> anyhow::Result<()> {
+    let (browser, s, id, server) = fixture().await?;
+    let result = async {
+        s.page.eval("document.body.innerHTML='<main aria-label=Answer>Answer<div hidden>Loading</div></main><aside><div role=progressbar>Loading</div></aside>'").await?;
+        let target = Target { role: "main".into(), name: "Answer".into(), ..Default::default() };
+        s.read_ready(Some(&target)).await?;
+        Ok::<_, anyhow::Error>(())
+    }.await;
+    browser.close_target(&id).await?;
+    server.abort();
+    result
+}
