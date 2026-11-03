@@ -1,0 +1,399 @@
+{
+  "goal": "Go to https://www.wikipedia.org/ and find the population of Lisbon from its English Wikipedia article.",
+  "site": "https://www.wikipedia.org/",
+  "rows": [
+    [
+      {
+        "headings": [
+          "Wikipedia The Free Encyclopedia",
+          "The internet we were promised",
+          "The internet we were promised"
+        ],
+        "links": [
+          {
+            "href": "https://www.wikipedia.org/#",
+            "text": "Donate now"
+          },
+          {
+            "href": "https://www.wikipedia.org/#",
+            "text": "I already donated"
+          },
+          {
+            "href": "https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en",
+            "text": "donor privacy policy"
+          },
+          {
+            "href": "https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility",
+            "text": "Wikimedia Foundation"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "An important update for readers in the United States.",
+          "You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours.",
+          "After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire.",
+          "Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps.",
+          "Proud host of Wikipedia and other free knowledge projects",
+          "We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA.",
+          "Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly.",
+          "— The Wikimedia Foundation, host of Wikipedia and other free knowledge projects.",
+          "Your support means the world to us. We'll hide banners in this browser for one month.",
+          "Wikipedia The Free Encyclopedia Search Wikipedia Afrikaans Shqip العربية Asturianu Azərbaycanca Български 閩南語 / Bân-lâm-gú বাংলা Беларуская Català Čeština Cymraeg Dansk Deutsch Eesti Ελληνικά English Español Esperanto Euskara فارسی Français Galego 한국어 Hausa Հայերեն हिन्दी Hrvatski Bahasa Indonesia Italiano עברית ქართული Ladin Latina Latviešu Lietuvių Magyar Македонски Malagasy मराठी مصرى Bahasa Melayu Bahaso Minangkabau မြန်မာဘာသာ Nederlands 日本語 Norsk (bokmål) Norsk (nynorsk) Нохчийн Oʻzbekcha / Ўзбекча Polski Português Қазақша / Qazaqşa / قازاقشا Română Simple English Sinugboanong Binisaya Slovenčina Slovenščina Српски / Srpski Srpskohrvatski / Српскохрватски Suomi Svenska Kiswahili தமிழ் Татарча / Tatarça తెలుగు ภาษาไทย Тоҷикӣ تۆرکجه Türkçe Українська اردو Tiếng Việt Winaray 中文 Русский 粵語 Search Donate now | I already donated Wikipedia still can't be sold. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. The internet is changing. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. Please select an amount (USD). The average donation in the United States is around $13. Many first-time donors give $2.75. If you've never given, all that matters is that you're choosing to stand up for free, open information. For that, you have our gratitude. 5 10 20 30 50 100 Other How often would you like to donate? One time Give monthly Donate now We ask you, sincerely: don't skip this. Be one of the rare readers who gives. Proud host of Wikipedia and other free knowledge projects We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA. Collapse The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. — The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. — The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. Donate now 🎉 Thank you for donating recently! 🎉 Your support means the world to us. We'll hide banners in this browser for one month. Close"
+        ],
+        "title": "Wikipedia"
+      }
+    ]
+  ],
+  "p": 0.0,
+  "best_candidate": {
+    "function": "other_content",
+    "args": []
+  },
+  "calls": [
+    {
+      "args": [],
+      "error": "SDK fetch error: Failed to fetch; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: https://auth.wikimedia.org, https://en.wikipedia.org, https://maps.wikimedia.org, https://thumb.wikimedia.org, https://upload.wikimedia.org, https://www.wikipedia.org",
+      "failure_class": "fetch_or_origin",
+      "function": "detail_wiki",
+      "http_status": null,
+      "id": "e_4f3ae7dcaf3d",
+      "success": false
+    },
+    {
+      "args": [],
+      "function": "other_content",
+      "http_status": 200,
+      "id": "e_db19527b3033",
+      "rows": 1,
+      "schema_warning": null,
+      "success": true
+    }
+  ],
+  "candidates": [
+    {
+      "endpoint": "e_4f3ae7dcaf3d",
+      "function": "detail_wiki",
+      "args": [],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 2,
+      "ok": false,
+      "error": "RuntimeError: DEOPT at step 53: line 53: Traceback (most recent call last):\n  File \"<python-input-4>\", line 4, in <module>\n    rows.append(site.detail_wiki())\n                ~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 64, in detail_wiki\n    return _invoke(json.loads(\"{\\\"body\\\":null,\\\"graphql\\\":null,\\\"id\\\":\\\"e_4f3ae7dcaf3d\\\",\\\"method\\\":\\\"GET\\\",\\\"observed_origins\\\":[\\\"https://auth.wikimedia.org\\\",\\\"https://en.wikipedia.org\\\",\\\"https://maps.wikimedia.org\\\",\\\"https://thumb.wikimedia.org\\\",\\\"https://upload.wikimedia.org\\\",\\\"https://www.wikipedia.org\\\"],\\\"origin\\\":\\\"https://en.wikipedia.org\\\",\\\"params\\\":[],\\\"response_format\\\":\\\"html-lift\\\",\\\"template\\\":\\\"/wiki/Lisbon\\\"}\"), values, None)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 53, in _invoke\n    response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: SDK fetch error: Failed to fetch; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: https://auth.wikimedia.org, https://en.wikipedia.org, https://maps.wikimedia.org, https://thumb.wikimedia.org, https://upload.wikimedia.org, https://www.wikipedia.org\nstatement:\nrows.append(site.detail_wiki())\n\nurl https://www.wikipedia.org/\ntitle \"Wikipedia\"\nstructure: contentinfo, main, navigation x3, search | lists: 1 (2 items) | forms: 1 (searchbox \"Search Wikipedia\", combobox \"EN\", MenuListPopup \"\", option \"Afrikaans\", option \"Shqip\", option \"العربية\") | headings: 2\n\ne485 main\n  e487 heading \"Wikipedia The Free Encyclopedia\"\n    e488 strong\n  e489 navigation \"Top languages\"\n    e491 link \"English 7,254,000+ articles\" -> https://en.wikipedia.org/\n      e492 strong\n    e496 link \"日本語 1,523,000+ 記事\" -> https://ja.wikipedia.org/\n      e497 strong\n    e501 link \"Deutsch 3.159.000+ Artikel\" -> https://de.wikipedia.org/\n      e502 strong\n    e506 link \"Français 2 785 000+ articles\" -> https://fr.wikipedia.org/\n      e507 strong\n    e511 link \"Русский 2 123 000+ статей\" -> https://ru.wikipedia.org/\n      e512 strong\n    e516 link \"Español 2.144.000+ artículos\" -> https://es.wikipedia.org/\n      e517 strong\n    e521 link \"Italiano 1.991.000+ voci\" -> https://it.wikipedia.org/\n      e522 strong\n    e526 link \"中文 1,561,000+ 条目 / 條目\" -> https://zh.wikipedia.org/\n      e527 strong\n    e531 link \"Português 1.185.000+ artigos\" -> https://pt.wikipedia.org/\n      e532 strong\n    e536 link \"Polski 1 711 000+ haseł\" -> https://pl.wikipedia.org/\n      e537 strong\n  e540 search\n    e6 form\n      e5 searchbox \"Search Wikipedia\" [focused]\n      e7 combobox \"EN\" = \"English\" [hasPopup=menu]\n        e553 MenuListPopup\n          e557 option \"Afrikaans\"\n          e560 option \"Shqip\"\n          e563 option \"العربية\"\n          e566 option \"Asturianu\"\n          e569 option \"Azərbaycanca\"\n          e572 option \"Български\"\n          e575 option \"閩南語 / Bân-lâm-gú\"\n          e578 option \"বাংলা\"\n          ... 69 more option\n      e790 button \"Search\"\n  e792 navigation \"All languages\"\n    e794 button \"Read Wikipedia in your language\"\n  e1553 separator\n  e1556 button \"minimize\"\n  e1562 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1564 link \"I already donated\" -> https://www.wikipedia.org/#\n  e1578 paragraph\n  e1580 paragraph\n  e1582 paragraph\n  e1583 paragraph\n  e8 radio \"$2.75\"\n  e9 radio \"$ 5\"\n  e10 radio \"$ 10\"\n  e11 radio \"$ 20\"\n  e12 radio \"$ 30\"\n  e13 radio \"$ 50\"\n  e14 radio \"$ 100\"\n  e15 radio \"Other\"\n  e16 radio \"One time\"\n  e17 radio \"Give monthly\"\n  e1614 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1623 image \"Wikimedia Foundation\"\n  e1626 paragraph\n  e1627 paragraph\n    e1628 link \"donor privacy policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en\n    e1629 link \"Wikimedia Foundation\" -> https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility\n  e1630 button \"COLLAPSE\"\n  e1651 heading \"The internet we were promised\"\n  e1656 paragraph\n  e1659 paragraph\n    e1660 emphasis\n  e1662 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\ne18 document \"Wikipedia\" -> https://www.wikipedia.org/ [focused]\n  e1680 contentinfo\n    e1685 link \"You can support our work with a donation.\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalFooter&wmf_source=portalFooter\n    e1690 strong\n      e1691 link \"Download Wikipedia for Android or iOS\" -> https://en.wikipedia.org/wiki/List_of_Wikipedia_mobile_applications\n    e1692 paragraph\n    e1693 list\n      e1694 listitem\n        e1695 link \"Google Play Store\" -> https://play.google.com/store/apps/details?id=org.wikipedia&referrer=utm_source%3Dportal%26utm_medi…\n      e1696 listitem\n        e1697 link \"Apple App Store\" -> https://itunes.apple.com/app/apple-store/id324715238?pt=208305&ct=portal&mt=8\n    e1698 navigation \"Other projects\"\n      e1700 link \"Commons Free media collection\" -> https://commons.wikimedia.org/\n      e1706 link \"Wikivoyage Free travel guide\" -> https://www.wikivoyage.org/\n      e1712 link \"Wiktionary Free dictionary\" -> https://www.wiktionary.org/\n      e1718 link \"Wikibooks Free textbooks\" -> https://www.wikibooks.org/\n      e1724 link \"Wikidata Free knowledge base\" -> https://www.wikidata.org/\n      e1730 link \"Wikiversity Free learning resources\" -> https://www.wikiversity.org/\n      e1736 link \"Wikiquote Free quote compendium\" -> https://www.wikiquote.org/\n      e1742 link \"MediaWiki Free & open wiki software\" -> https://www.mediawiki.org/\n      e1748 link \"Wikisource Free content library\" -> https://www.wikisource.org/\n      e1754 link \"Wikispecies Free species directory\" -> https://species.wikimedia.org/\n      e1760 link \"Wikifunctions Free function library\" -> https://www.wikifunctions.org/\n      e1766 link \"Meta-Wiki Community coordination & documentation\" -> https://meta.wikimedia.org/\n    e1771 separator\n    e1772 paragraph\n      e1774 link \"Creative Commons Attribution-ShareAlike License\" -> https://creativecommons.org/licenses/by-sa/4.0/\n      e1776 link \"Terms of Use\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use\n      e1778 link \"Privacy Policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy"
+    },
+    {
+      "endpoint": "e_db19527b3033",
+      "function": "other_content",
+      "args": [],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 3,
+      "rows": [
+        [
+          {
+            "headings": [
+              "Wikipedia The Free Encyclopedia",
+              "The internet we were promised",
+              "The internet we were promised"
+            ],
+            "links": [
+              {
+                "href": "https://www.wikipedia.org/#",
+                "text": "Donate now"
+              },
+              {
+                "href": "https://www.wikipedia.org/#",
+                "text": "I already donated"
+              },
+              {
+                "href": "https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en",
+                "text": "donor privacy policy"
+              },
+              {
+                "href": "https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility",
+                "text": "Wikimedia Foundation"
+              }
+            ],
+            "tables": [],
+            "text_blocks": [
+              "An important update for readers in the United States.",
+              "You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours.",
+              "After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire.",
+              "Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps.",
+              "Proud host of Wikipedia and other free knowledge projects",
+              "We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA.",
+              "Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly.",
+              "— The Wikimedia Foundation, host of Wikipedia and other free knowledge projects.",
+              "Your support means the world to us. We'll hide banners in this browser for one month.",
+              "Wikipedia The Free Encyclopedia Search Wikipedia Afrikaans Shqip العربية Asturianu Azərbaycanca Български 閩南語 / Bân-lâm-gú বাংলা Беларуская Català Čeština Cymraeg Dansk Deutsch Eesti Ελληνικά English Español Esperanto Euskara فارسی Français Galego 한국어 Hausa Հայերեն हिन्दी Hrvatski Bahasa Indonesia Italiano עברית ქართული Ladin Latina Latviešu Lietuvių Magyar Македонски Malagasy मराठी مصرى Bahasa Melayu Bahaso Minangkabau မြန်မာဘာသာ Nederlands 日本語 Norsk (bokmål) Norsk (nynorsk) Нохчийн Oʻzbekcha / Ўзбекча Polski Português Қазақша / Qazaqşa / قازاقشا Română Simple English Sinugboanong Binisaya Slovenčina Slovenščina Српски / Srpski Srpskohrvatski / Српскохрватски Suomi Svenska Kiswahili தமிழ் Татарча / Tatarça తెలుగు ภาษาไทย Тоҷикӣ تۆرکجه Türkçe Українська اردو Tiếng Việt Winaray 中文 Русский 粵語 Search Donate now | I already donated Wikipedia still can't be sold. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. The internet is changing. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised—created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. Please select an amount (USD). The average donation in the United States is around $13. Many first-time donors give $2.75. If you've never given, all that matters is that you're choosing to stand up for free, open information. For that, you have our gratitude. 5 10 20 30 50 100 Other How often would you like to donate? One time Give monthly Donate now We ask you, sincerely: don't skip this. Be one of the rare readers who gives. Proud host of Wikipedia and other free knowledge projects We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA. Collapse The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. — The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. — The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. Donate now 🎉 Thank you for donating recently! 🎉 Your support means the world to us. We'll hide banners in this browser for one month. Close"
+            ],
+            "title": "Wikipedia"
+          }
+        ]
+      ],
+      "ok": true
+    }
+  ],
+  "programs": [
+    {
+      "program": "navigate('https://www.wikipedia.org/')\ndone(\"null\")\n",
+      "path": "program-01.py",
+      "started_s": 0.055839068023487926,
+      "result": {
+        "answer": "null",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 874,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "navigate('https://www.wikipedia.org/')\ndone(\"null\")\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741932694715800-3168955/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [],
+        "sdk_invoked": 0,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.876984711
+      },
+      "wall_s": 0.8903879269491881
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.detail_wiki())\ndone(json.dumps(rows))\n",
+      "path": "program-02.py",
+      "started_s": 0.9465973321348429,
+      "result": {
+        "answer": "DEOPT at step 53: line 53: Traceback (most recent call last):\n  File \"<python-input-4>\", line 4, in <module>\n    rows.append(site.detail_wiki())\n                ~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 64, in detail_wiki\n    return _invoke(json.loads(\"{\\\"body\\\":null,\\\"graphql\\\":null,\\\"id\\\":\\\"e_4f3ae7dcaf3d\\\",\\\"method\\\":\\\"GET\\\",\\\"observed_origins\\\":[\\\"https://auth.wikimedia.org\\\",\\\"https://en.wikipedia.org\\\",\\\"https://maps.wikimedia.org\\\",\\\"https://thumb.wikimedia.org\\\",\\\"https://upload.wikimedia.org\\\",\\\"https://www.wikipedia.org\\\"],\\\"origin\\\":\\\"https://en.wikipedia.org\\\",\\\"params\\\":[],\\\"response_format\\\":\\\"html-lift\\\",\\\"template\\\":\\\"/wiki/Lisbon\\\"}\"), values, None)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 53, in _invoke\n    response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: SDK fetch error: Failed to fetch; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: https://auth.wikimedia.org, https://en.wikipedia.org, https://maps.wikimedia.org, https://thumb.wikimedia.org, https://upload.wikimedia.org, https://www.wikipedia.org\nstatement:\nrows.append(site.detail_wiki())\n\nurl https://www.wikipedia.org/\ntitle \"Wikipedia\"\nstructure: contentinfo, main, navigation x3, search | lists: 1 (2 items) | forms: 1 (searchbox \"Search Wikipedia\", combobox \"EN\", MenuListPopup \"\", option \"Afrikaans\", option \"Shqip\", option \"العربية\") | headings: 2\n\ne485 main\n  e487 heading \"Wikipedia The Free Encyclopedia\"\n    e488 strong\n  e489 navigation \"Top languages\"\n    e491 link \"English 7,254,000+ articles\" -> https://en.wikipedia.org/\n      e492 strong\n    e496 link \"日本語 1,523,000+ 記事\" -> https://ja.wikipedia.org/\n      e497 strong\n    e501 link \"Deutsch 3.159.000+ Artikel\" -> https://de.wikipedia.org/\n      e502 strong\n    e506 link \"Français 2 785 000+ articles\" -> https://fr.wikipedia.org/\n      e507 strong\n    e511 link \"Русский 2 123 000+ статей\" -> https://ru.wikipedia.org/\n      e512 strong\n    e516 link \"Español 2.144.000+ artículos\" -> https://es.wikipedia.org/\n      e517 strong\n    e521 link \"Italiano 1.991.000+ voci\" -> https://it.wikipedia.org/\n      e522 strong\n    e526 link \"中文 1,561,000+ 条目 / 條目\" -> https://zh.wikipedia.org/\n      e527 strong\n    e531 link \"Português 1.185.000+ artigos\" -> https://pt.wikipedia.org/\n      e532 strong\n    e536 link \"Polski 1 711 000+ haseł\" -> https://pl.wikipedia.org/\n      e537 strong\n  e540 search\n    e6 form\n      e5 searchbox \"Search Wikipedia\" [focused]\n      e7 combobox \"EN\" = \"English\" [hasPopup=menu]\n        e553 MenuListPopup\n          e557 option \"Afrikaans\"\n          e560 option \"Shqip\"\n          e563 option \"العربية\"\n          e566 option \"Asturianu\"\n          e569 option \"Azərbaycanca\"\n          e572 option \"Български\"\n          e575 option \"閩南語 / Bân-lâm-gú\"\n          e578 option \"বাংলা\"\n          ... 69 more option\n      e790 button \"Search\"\n  e792 navigation \"All languages\"\n    e794 button \"Read Wikipedia in your language\"\n  e1553 separator\n  e1556 button \"minimize\"\n  e1562 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1564 link \"I already donated\" -> https://www.wikipedia.org/#\n  e1578 paragraph\n  e1580 paragraph\n  e1582 paragraph\n  e1583 paragraph\n  e8 radio \"$2.75\"\n  e9 radio \"$ 5\"\n  e10 radio \"$ 10\"\n  e11 radio \"$ 20\"\n  e12 radio \"$ 30\"\n  e13 radio \"$ 50\"\n  e14 radio \"$ 100\"\n  e15 radio \"Other\"\n  e16 radio \"One time\"\n  e17 radio \"Give monthly\"\n  e1614 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1623 image \"Wikimedia Foundation\"\n  e1626 paragraph\n  e1627 paragraph\n    e1628 link \"donor privacy policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en\n    e1629 link \"Wikimedia Foundation\" -> https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility\n  e1630 button \"COLLAPSE\"\n  e1651 heading \"The internet we were promised\"\n  e1656 paragraph\n  e1659 paragraph\n    e1660 emphasis\n  e1662 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\ne18 document \"Wikipedia\" -> https://www.wikipedia.org/ [focused]\n  e1680 contentinfo\n    e1685 link \"You can support our work with a donation.\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalFooter&wmf_source=portalFooter\n    e1690 strong\n      e1691 link \"Download Wikipedia for Android or iOS\" -> https://en.wikipedia.org/wiki/List_of_Wikipedia_mobile_applications\n    e1692 paragraph\n    e1693 list\n      e1694 listitem\n        e1695 link \"Google Play Store\" -> https://play.google.com/store/apps/details?id=org.wikipedia&referrer=utm_source%3Dportal%26utm_medi…\n      e1696 listitem\n        e1697 link \"Apple App Store\" -> https://itunes.apple.com/app/apple-store/id324715238?pt=208305&ct=portal&mt=8\n    e1698 navigation \"Other projects\"\n      e1700 link \"Commons Free media collection\" -> https://commons.wikimedia.org/\n      e1706 link \"Wikivoyage Free travel guide\" -> https://www.wikivoyage.org/\n      e1712 link \"Wiktionary Free dictionary\" -> https://www.wiktionary.org/\n      e1718 link \"Wikibooks Free textbooks\" -> https://www.wikibooks.org/\n      e1724 link \"Wikidata Free knowledge base\" -> https://www.wikidata.org/\n      e1730 link \"Wikiversity Free learning resources\" -> https://www.wikiversity.org/\n      e1736 link \"Wikiquote Free quote compendium\" -> https://www.wikiquote.org/\n      e1742 link \"MediaWiki Free & open wiki software\" -> https://www.mediawiki.org/\n      e1748 link \"Wikisource Free content library\" -> https://www.wikisource.org/\n      e1754 link \"Wikispecies Free species directory\" -> https://species.wikimedia.org/\n      e1760 link \"Wikifunctions Free function library\" -> https://www.wikifunctions.org/\n      e1766 link \"Meta-Wiki Community coordination & documentation\" -> https://meta.wikimedia.org/\n    e1771 separator\n    e1772 paragraph\n      e1774 link \"Creative Commons Attribution-ShareAlike License\" -> https://creativecommons.org/licenses/by-sa/4.0/\n      e1776 link \"Terms of Use\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use\n      e1778 link \"Privacy Policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 310,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.detail_wiki())\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741933027128912-3169000/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [],
+            "error": "SDK fetch error: Failed to fetch; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: https://auth.wikimedia.org, https://en.wikipedia.org, https://maps.wikimedia.org, https://thumb.wikimedia.org, https://upload.wikimedia.org, https://www.wikipedia.org",
+            "failure_class": "fetch_or_origin",
+            "function": "detail_wiki",
+            "http_status": null,
+            "id": "e_4f3ae7dcaf3d",
+            "success": false
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": false,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.318387636
+      },
+      "error": "RuntimeError: DEOPT at step 53: line 53: Traceback (most recent call last):\n  File \"<python-input-4>\", line 4, in <module>\n    rows.append(site.detail_wiki())\n                ~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 64, in detail_wiki\n    return _invoke(json.loads(\"{\\\"body\\\":null,\\\"graphql\\\":null,\\\"id\\\":\\\"e_4f3ae7dcaf3d\\\",\\\"method\\\":\\\"GET\\\",\\\"observed_origins\\\":[\\\"https://auth.wikimedia.org\\\",\\\"https://en.wikipedia.org\\\",\\\"https://maps.wikimedia.org\\\",\\\"https://thumb.wikimedia.org\\\",\\\"https://upload.wikimedia.org\\\",\\\"https://www.wikipedia.org\\\"],\\\"origin\\\":\\\"https://en.wikipedia.org\\\",\\\"params\\\":[],\\\"response_format\\\":\\\"html-lift\\\",\\\"template\\\":\\\"/wiki/Lisbon\\\"}\"), values, None)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  File \"<python-input-0>\", line 53, in _invoke\n    response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: SDK fetch error: Failed to fetch; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: https://auth.wikimedia.org, https://en.wikipedia.org, https://maps.wikimedia.org, https://thumb.wikimedia.org, https://upload.wikimedia.org, https://www.wikipedia.org\nstatement:\nrows.append(site.detail_wiki())\n\nurl https://www.wikipedia.org/\ntitle \"Wikipedia\"\nstructure: contentinfo, main, navigation x3, search | lists: 1 (2 items) | forms: 1 (searchbox \"Search Wikipedia\", combobox \"EN\", MenuListPopup \"\", option \"Afrikaans\", option \"Shqip\", option \"العربية\") | headings: 2\n\ne485 main\n  e487 heading \"Wikipedia The Free Encyclopedia\"\n    e488 strong\n  e489 navigation \"Top languages\"\n    e491 link \"English 7,254,000+ articles\" -> https://en.wikipedia.org/\n      e492 strong\n    e496 link \"日本語 1,523,000+ 記事\" -> https://ja.wikipedia.org/\n      e497 strong\n    e501 link \"Deutsch 3.159.000+ Artikel\" -> https://de.wikipedia.org/\n      e502 strong\n    e506 link \"Français 2 785 000+ articles\" -> https://fr.wikipedia.org/\n      e507 strong\n    e511 link \"Русский 2 123 000+ статей\" -> https://ru.wikipedia.org/\n      e512 strong\n    e516 link \"Español 2.144.000+ artículos\" -> https://es.wikipedia.org/\n      e517 strong\n    e521 link \"Italiano 1.991.000+ voci\" -> https://it.wikipedia.org/\n      e522 strong\n    e526 link \"中文 1,561,000+ 条目 / 條目\" -> https://zh.wikipedia.org/\n      e527 strong\n    e531 link \"Português 1.185.000+ artigos\" -> https://pt.wikipedia.org/\n      e532 strong\n    e536 link \"Polski 1 711 000+ haseł\" -> https://pl.wikipedia.org/\n      e537 strong\n  e540 search\n    e6 form\n      e5 searchbox \"Search Wikipedia\" [focused]\n      e7 combobox \"EN\" = \"English\" [hasPopup=menu]\n        e553 MenuListPopup\n          e557 option \"Afrikaans\"\n          e560 option \"Shqip\"\n          e563 option \"العربية\"\n          e566 option \"Asturianu\"\n          e569 option \"Azərbaycanca\"\n          e572 option \"Български\"\n          e575 option \"閩南語 / Bân-lâm-gú\"\n          e578 option \"বাংলা\"\n          ... 69 more option\n      e790 button \"Search\"\n  e792 navigation \"All languages\"\n    e794 button \"Read Wikipedia in your language\"\n  e1553 separator\n  e1556 button \"minimize\"\n  e1562 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1564 link \"I already donated\" -> https://www.wikipedia.org/#\n  e1578 paragraph\n  e1580 paragraph\n  e1582 paragraph\n  e1583 paragraph\n  e8 radio \"$2.75\"\n  e9 radio \"$ 5\"\n  e10 radio \"$ 10\"\n  e11 radio \"$ 20\"\n  e12 radio \"$ 30\"\n  e13 radio \"$ 50\"\n  e14 radio \"$ 100\"\n  e15 radio \"Other\"\n  e16 radio \"One time\"\n  e17 radio \"Give monthly\"\n  e1614 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\n  e1623 image \"Wikimedia Foundation\"\n  e1626 paragraph\n  e1627 paragraph\n    e1628 link \"donor privacy policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en\n    e1629 link \"Wikimedia Foundation\" -> https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility\n  e1630 button \"COLLAPSE\"\n  e1651 heading \"The internet we were promised\"\n  e1656 paragraph\n  e1659 paragraph\n    e1660 emphasis\n  e1662 link \"Donate now\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalBanner&wmf_source=portalBanner_e…\ne18 document \"Wikipedia\" -> https://www.wikipedia.org/ [focused]\n  e1680 contentinfo\n    e1685 link \"You can support our work with a donation.\" -> https://donate.wikimedia.org/?wmf_medium=portal&wmf_campaign=portalFooter&wmf_source=portalFooter\n    e1690 strong\n      e1691 link \"Download Wikipedia for Android or iOS\" -> https://en.wikipedia.org/wiki/List_of_Wikipedia_mobile_applications\n    e1692 paragraph\n    e1693 list\n      e1694 listitem\n        e1695 link \"Google Play Store\" -> https://play.google.com/store/apps/details?id=org.wikipedia&referrer=utm_source%3Dportal%26utm_medi…\n      e1696 listitem\n        e1697 link \"Apple App Store\" -> https://itunes.apple.com/app/apple-store/id324715238?pt=208305&ct=portal&mt=8\n    e1698 navigation \"Other projects\"\n      e1700 link \"Commons Free media collection\" -> https://commons.wikimedia.org/\n      e1706 link \"Wikivoyage Free travel guide\" -> https://www.wikivoyage.org/\n      e1712 link \"Wiktionary Free dictionary\" -> https://www.wiktionary.org/\n      e1718 link \"Wikibooks Free textbooks\" -> https://www.wikibooks.org/\n      e1724 link \"Wikidata Free knowledge base\" -> https://www.wikidata.org/\n      e1730 link \"Wikiversity Free learning resources\" -> https://www.wikiversity.org/\n      e1736 link \"Wikiquote Free quote compendium\" -> https://www.wikiquote.org/\n      e1742 link \"MediaWiki Free & open wiki software\" -> https://www.mediawiki.org/\n      e1748 link \"Wikisource Free content library\" -> https://www.wikisource.org/\n      e1754 link \"Wikispecies Free species directory\" -> https://species.wikimedia.org/\n      e1760 link \"Wikifunctions Free function library\" -> https://www.wikifunctions.org/\n      e1766 link \"Meta-Wiki Community coordination & documentation\" -> https://meta.wikimedia.org/\n    e1771 separator\n    e1772 paragraph\n      e1774 link \"Creative Commons Attribution-ShareAlike License\" -> https://creativecommons.org/licenses/by-sa/4.0/\n      e1776 link \"Terms of Use\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Terms_of_Use\n      e1778 link \"Privacy Policy\" -> https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Privacy_policy",
+      "wall_s": 0.3315211399458349
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.other_content())\ndone(json.dumps(rows))\n",
+      "path": "program-03.py",
+      "started_s": 1.2782580719795078,
+      "result": {
+        "answer": "[[{\"headings\": [\"Wikipedia The Free Encyclopedia\", \"The internet we were promised\", \"The internet we were promised\"], \"links\": [{\"href\": \"https://www.wikipedia.org/#\", \"text\": \"Donate now\"}, {\"href\": \"https://www.wikipedia.org/#\", \"text\": \"I already donated\"}, {\"href\": \"https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en\", \"text\": \"donor privacy policy\"}, {\"href\": \"https://wikimediafoundation.org/give/donor-frequently-asked-questions/#tax-deductibility\", \"text\": \"Wikimedia Foundation\"}], \"tables\": [], \"text_blocks\": [\"An important update for readers in the United States.\", \"You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours.\", \"After 25 years, Wikipedia is still the internet we were promised\\u2014created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire.\", \"Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps.\", \"Proud host of Wikipedia and other free knowledge projects\", \"We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA.\", \"Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly.\", \"\\u2014 The Wikimedia Foundation, host of Wikipedia and other free knowledge projects.\", \"Your support means the world to us. We'll hide banners in this browser for one month.\", \"Wikipedia The Free Encyclopedia Search Wikipedia Afrikaans Shqip \\u0627\\u0644\\u0639\\u0631\\u0628\\u064a\\u0629 Asturianu Az\\u0259rbaycanca \\u0411\\u044a\\u043b\\u0433\\u0430\\u0440\\u0441\\u043a\\u0438 \\u95a9\\u5357\\u8a9e / B\\u00e2n-l\\u00e2m-g\\u00fa \\u09ac\\u09be\\u0982\\u09b2\\u09be \\u0411\\u0435\\u043b\\u0430\\u0440\\u0443\\u0441\\u043a\\u0430\\u044f Catal\\u00e0 \\u010ce\\u0161tina Cymraeg Dansk Deutsch Eesti \\u0395\\u03bb\\u03bb\\u03b7\\u03bd\\u03b9\\u03ba\\u03ac English Espa\\u00f1ol Esperanto Euskara \\u0641\\u0627\\u0631\\u0633\\u06cc Fran\\u00e7ais Galego \\ud55c\\uad6d\\uc5b4 Hausa \\u0540\\u0561\\u0575\\u0565\\u0580\\u0565\\u0576 \\u0939\\u093f\\u0928\\u094d\\u0926\\u0940 Hrvatski Bahasa Indonesia Italiano \\u05e2\\u05d1\\u05e8\\u05d9\\u05ea \\u10e5\\u10d0\\u10e0\\u10d7\\u10e3\\u10da\\u10d8 Ladin Latina Latvie\\u0161u Lietuvi\\u0173 Magyar \\u041c\\u0430\\u043a\\u0435\\u0434\\u043e\\u043d\\u0441\\u043a\\u0438 Malagasy \\u092e\\u0930\\u093e\\u0920\\u0940 \\u0645\\u0635\\u0631\\u0649 Bahasa Melayu Bahaso Minangkabau \\u1019\\u103c\\u1014\\u103a\\u1019\\u102c\\u1018\\u102c\\u101e\\u102c Nederlands \\u65e5\\u672c\\u8a9e Norsk (bokm\\u00e5l) Norsk (nynorsk) \\u041d\\u043e\\u0445\\u0447\\u0438\\u0439\\u043d O\\u02bbzbekcha / \\u040e\\u0437\\u0431\\u0435\\u043a\\u0447\\u0430 Polski Portugu\\u00eas \\u049a\\u0430\\u0437\\u0430\\u049b\\u0448\\u0430 / Qazaq\\u015fa / \\u0642\\u0627\\u0632\\u0627\\u0642\\u0634\\u0627 Rom\\u00e2n\\u0103 Simple English Sinugboanong Binisaya Sloven\\u010dina Sloven\\u0161\\u010dina \\u0421\\u0440\\u043f\\u0441\\u043a\\u0438 / Srpski Srpskohrvatski / \\u0421\\u0440\\u043f\\u0441\\u043a\\u043e\\u0445\\u0440\\u0432\\u0430\\u0442\\u0441\\u043a\\u0438 Suomi Svenska Kiswahili \\u0ba4\\u0bae\\u0bbf\\u0bb4\\u0bcd \\u0422\\u0430\\u0442\\u0430\\u0440\\u0447\\u0430 / Tatar\\u00e7a \\u0c24\\u0c46\\u0c32\\u0c41\\u0c17\\u0c41 \\u0e20\\u0e32\\u0e29\\u0e32\\u0e44\\u0e17\\u0e22 \\u0422\\u043e\\u04b7\\u0438\\u043a\\u04e3 \\u062a\\u06c6\\u0631\\u06a9\\u062c\\u0647 T\\u00fcrk\\u00e7e \\u0423\\u043a\\u0440\\u0430\\u0457\\u043d\\u0441\\u044c\\u043a\\u0430 \\u0627\\u0631\\u062f\\u0648 Ti\\u1ebfng Vi\\u1ec7t Winaray \\u4e2d\\u6587 \\u0420\\u0443\\u0441\\u0441\\u043a\\u0438\\u0439 \\u7cb5\\u8a9e Search Donate now | I already donated Wikipedia still can't be sold. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised\\u2014created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. The internet is changing. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave $2.75, we'd hit our goal in a few hours. After 25 years, Wikipedia is still the internet we were promised\\u2014created by people, not by machines. It's not perfect, but it's not here to push a point of view. It's run by a nonprofit, not a giant technology company or a billionaire. Less than 2% of our readers donate. The rare few who give do so because Wikipedia provides them with useful knowledge. If that sounds like you, please donate $2.75. Any contribution you make today helps. Please select an amount (USD). The average donation in the United States is around $13. Many first-time donors give $2.75. If you've never given, all that matters is that you're choosing to stand up for free, open information. For that, you have our gratitude. 5 10 20 30 50 100 Other How often would you like to donate? One time Give monthly Donate now We ask you, sincerely: don't skip this. Be one of the rare readers who gives. Proud host of Wikipedia and other free knowledge projects We never sell your information. By submitting, you are agreeing to our donor privacy policy and to sharing your information with the Wikimedia Foundation and its service providers in the USA and elsewhere. Donations to the Wikimedia Foundation are likely not tax-deductible outside the USA. Collapse The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. \\u2014 The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. The internet we were promised Most people donate because Wikipedia is the internet we were promised: useful, free, and filled with reliable, human-created knowledge. If you agree, please give $2.75. If everyone reading this right now gave just $2.75, we'd reach our goal quickly. \\u2014 The Wikimedia Foundation, host of Wikipedia and other free knowledge projects. Donate now \\ud83c\\udf89 Thank you for donating recently! \\ud83c\\udf89 Your support means the world to us. We'll hide banners in this browser for one month. Close\"], \"title\": \"Wikipedia\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 50,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.other_content())\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741933104232289-3169023/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [],
+            "function": "other_content",
+            "http_status": 200,
+            "id": "e_db19527b3033",
+            "rows": 1,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.062767036
+      },
+      "wall_s": 0.07659241510555148
+    }
+  ],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.9030986120924354,
+      "usage": {
+        "input_tokens": 175,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 175
+      }
+    },
+    {
+      "phase": "grade",
+      "status": 200,
+      "latency_s": 0.6468447130173445,
+      "usage": {
+        "input_tokens": 1878,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1639,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 1639,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1878
+      }
+    },
+    {
+      "phase": "best",
+      "status": 200,
+      "latency_s": 0.2756662319879979,
+      "usage": {
+        "input_tokens": 1779,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1647,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 1647,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1779
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 2939,
+  "output_tokens": 225,
+  "answer": "The provided rows contain only the Wikipedia.org homepage (a donation banner and a language list), not the English Wikipedia article for Lisbon, so Lisbon's population cannot be determined from them.",
+  "errors": [],
+  "completed": true,
+  "term": "Lisbon",
+  "candidate_plan": [
+    {
+      "endpoint": "e_4f3ae7dcaf3d",
+      "function": "detail_wiki",
+      "args": [],
+      "source": "observed"
+    },
+    {
+      "endpoint": "e_db19527b3033",
+      "function": "other_content",
+      "args": [],
+      "source": "observed"
+    }
+  ],
+  "best_calls": [
+    {
+      "function": "other_content",
+      "args": []
+    }
+  ],
+  "best_program_index": 3,
+  "wall_s": 16.00564349605702,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/arb-wikipedia"
+}

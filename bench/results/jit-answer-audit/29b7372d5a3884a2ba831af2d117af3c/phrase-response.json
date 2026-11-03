@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiNjqKAF8dsoaHguP62",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSnAgKEAgTGAI4AUIIdGhpbmtpbmcSDLtlvp2hSM/5VhiL/hoMvVFup9i5cFIaKa2FIjBemR7b0e9RMLkgODFRTn2uEogxsyohCzs7K4oQudrE2j+UvgSZ8TTyHq/vjp6c/5oquQcsnlop9vfykoFVv2hro+kveg1+xdtVnWljcFcZoi7sRTznEb/JMyUsgSZlS2nLiSNRRynQgEijLHD0FuZN8jGeEKjsmGqro7Oqxg7Jh5gV+a8dvYvkVERVxPXfjhT5xle4yLjvXRyr9E+VGtoUMR4RjB+1bLUh+fbB4PuHkM3kgHaa0QasQtYSe2ChvosIn8nlYYwIwwTvqTwT1kejl6uOqkIFXmYhQ26sqiPRdSygCEpOxaOUy5+MV/V3VfI2Ap1XHcC9Q85FVcwA3pa3BQJ+RjZ32AOEg+jBVMyuVMXZdZrcF+Y+rPO3uXw2VYhxsmjcPkH9RHy1PdXODD8IX67fsgkEs4ZKNZE0WZnUcQeZ8c09W+MAB6T7F9hFuo3GieZvmJigsRAOsNAHk9E4IYiF9Te8/akt/lxyvAyNjBPqYe8G08AIubO9p7VA6vibozcLS4cxPB0u+aPsqtG568Bgg6C8nwSWdOlURZo+s2efLypKqpx0v1TUHfQhARSZK7gNeAWgJrLYq0Q2sMqRSfX1p1P+5RtlXZlpSexOb0p4ULen3YixGfVxmet9GaVSdv08xVNy5Y+F46lWfrcdTexwCAWqmIV3E+sz6KEij1Z7r5dTraelRR3vG79KnFw1lczXm+ElzzIlpcb0ZXbGrSSD5RtWBQwT3v1B5XrPyqMekg4FXIEHWmXF/Nf1QWwi4ye/rIoG1qhZ+h9X2rCAyCwT0bx/0NMUDFAEc0CF60Din489bZvx53kx816pz/hAK8OIT42ttuSD41yQGumdkWYn8nMnOap6WaKNKONAGP+bFToi6LWIMtS1Fz+H38zPq/pxx8CfDmX+WJM2ZR4hpEwsIBoeNtIuddpO4dz5qsbkYCq32LZK0E8EoFc8fmwIJb8x/gxzn3XWtocDxZzjlo0T1NHzUZEuJLqyrbm+oYjkm/aYBQJs/Du+/KkYuI8hARmvrVugVvDXzxiI52sUXMDYAOQasFSoHeMVuSErFyB5UivgIwSfGK1yxtUFGOivtPFSnNQFn1ffqmlFPhdt89tm+dYj2oRpZJ6kqB6YXwrMSNvNbL9f2D22HGdDHXpUb72PFgnlt/sn592FlovBJhfiKU62Xuge0eztc3UH4knhA2N50ziZsKOIlq7MZ7aC5Z2INT8lzVr0yDscrRV+d5qnkD9IcrkJhH9ZxWLubq8t5CcGvY1UbxDrmJ6KOQ7VYbghDwqsI5foEfh1mdC9Sx0YkBKeOClcR5mWdZTUVPGfHc3Jt8K+RSnmphgB",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "I can't identify the first top news item for Microsoft stock on Google Finance because the SDK returned no rows (the observation was empty).",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 329,
+    "output_tokens": 181,
+    "output_tokens_details": {
+      "thinking_tokens": 137
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

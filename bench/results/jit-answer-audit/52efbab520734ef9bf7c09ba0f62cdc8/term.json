@@ -1,0 +1,64 @@
+{
+  "phase": "term",
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"goal\": \"Go to https://www.recreation.gov/ and Find the app for iOS.\"}",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun phrase from the goal best suited to the site search query.",
+        "choices": [
+          {
+            "value": "app"
+          },
+          {
+            "value": "iOS"
+          },
+          {
+            "value": "no search term"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "app",
+        "probabilities": [
+          {
+            "value": "app",
+            "probability": 0.93
+          },
+          {
+            "value": "iOS",
+            "probability": 0.06
+          },
+          {
+            "value": "no search term",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.89
+      }
+    ],
+    "usage": {
+      "input_tokens": 145,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 145
+    }
+  },
+  "latency_s": 0.37411521608009934
+}

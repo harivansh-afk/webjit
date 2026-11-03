@@ -42,6 +42,14 @@ def main():
         if audit.exists():
             for c in json.loads(audit.read_text())['candidates']:
                 if not c.get('ok'):fail[(c.get('error') or 'unknown').split(':')[0]]+=1
+    events=Counter(event.get('failure_class','success') if not event.get('success') else 'success' for r in runs for event in r.get('calls',[]))
+    decisions=[d for r in runs for d in r.get('decisions',[])]
+    accepted=[r for r in rows if r.get('p',0)>=.9]
+    lines+=['', 'Recorded SDK events: '+json.dumps(events)+'. Events are a lower bound when a candidate process times out before final JSON.',
+            '',f'Decisions: {len(decisions)} requests; median latency {statistics.median(d["latency_s"] for d in decisions):.3f}s. Phrasing input/output tokens: {sum(r["input_tokens"] for r in runs):,}/{sum(r["output_tokens"] for r in runs):,}.',
+            '',f'Accepted subset median wall: {statistics.median(r["wall_s"] for r in accepted):.2f}s.' if accepted else '',
+            '', 'Phase limits are fixed: session open 3s, root navigation 9s, noun choice 5s (parallel with opening), each candidate 4s, grade 6s, best choice 3s; candidate execution reserves 15s for grading/phrasing. The outer deadline is 39s plus at most 1s for cleanup. ESPN and Allrecipes failed during the 3s session-open phase, before any candidate ran; neither reached the 40s task limit. No task was selectively rerun.',
+            '', 'The live arm does not beat the UI control on accuracy. The lower aggregate wall includes quick abstentions and failures, so it is not a like-for-like successful-task speedup. Five high-probability decisions all pass B in this sample, but they cover only 5/38 tasks. Cookpad cookies and NPR pass B below the decision threshold; constraints and missing coverage remain the main recall limitation.']
     lines+=['', 'Candidate execution failures: '+json.dumps(fail), '', 'Commands:', '', '```sh','uv run --project jit python -m unittest discover -s jit/tests -q','uv run --project jit python bench/jit_answer.py','uv run bench/jit_judge_stream.py bench/results/jit-answer.jsonl --expected 38','uv run --project jit python bench/jit_answer_report.py','```']
     (BASE/'jit-answer-report.md').write_text('\n'.join(lines)+'\n')
     print('\n'.join(lines[:13]))

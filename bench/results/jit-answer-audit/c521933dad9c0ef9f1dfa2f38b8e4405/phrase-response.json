@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiWKejXxH5dXJ1hdSJ5",
+  "container": null,
+  "content": [
+    {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK rows are empty, so no monthly forecast for Atlanta, GA is available, and I can't report any forecast details.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 325,
+    "output_tokens": 323,
+    "output_tokens_details": {
+      "thinking_tokens": 280
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

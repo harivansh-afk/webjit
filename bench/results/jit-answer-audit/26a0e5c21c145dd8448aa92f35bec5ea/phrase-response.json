@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiMkx1rUPufYcsTmQAc",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSpwkKEAgTGAI4AUIIdGhpbmtpbmcSDMkMNWC8wJck88xKzRoM+3PQYpqD6peRRKDoIjAjIgL++K1LaYFvt8RX4gNy2s8iIHLxOkDP07d6FkV6zSMGId42HGna1IH9/jCMT1EqxAgR0NH8cSxcB+AV8nO4aMw7RDRnU0Ffsnfq9zaUDFam7wWR4r58hMtsiP7yQhWZTxcuSyK3UGt7lZa+YmeZ+UV5JUOWHVxQ93W55K6Jo3LV7ADSOgwtaV9DOZrB8DRHN8Qd8jmXjFN78NP9+vNVRsn+wCJ5FUsmlX1W5AtB6K9q+wTZEFg9VP17FND2n2ShFFK7mmiccO+ODPXaDsNy7QoMvjBnJ5+wLI7qx7aRuw3jdiP3UImu3lOUyM6rTwNyDRTwJXBxdd/IDW+A2qlMPGudgrGR1x7YoX4fNz0jejv/HLtPFPip/fbuhfBFlbN4u8F1YUdynghSQGmaqQHX8S7MSvlgqUBPQz0MPLI2nUf1FJEQEN4SD4eX63mP1nosrZJlqOqRFlxeeJoBfuXWu5+UgTZKN5XfKU3yKMIIJORTQMoRCQfTcoHfZhSzVuOGidenDkcjzHy/cDNnWfCIjcJ2isVV+6dhXpALTeR1U2Mm1jtbFjUjbAqMLjUKTuK4/w8Ph52o8jpsVpgnP8FRet8S13DK4+3BA92yRr1rWtL3S0pAHRszQTTtNhut0eTm6p7lUr4SP9odoFfe1G15hBi+7Q3nERzzuq+pzC8Vh/MbuR/aeB6eN/S5h5jv/1v+e++gFucYBZIPiSWdBABBhz/IwjvgdkeUeR+YT1kQRFApjqMw8ZvopFTL6eLv5BNq/b1rWj6Ubv0o+QeTJbw1QORRMOXnzh0o57Jc0l5co2mu8syyXy9sEf56Jk9Zvp/A+rV26nkYKBH+LQo5FOAtdvufuiMPFjosnmSqB7lx4f5tx+ipCAIPFAGqGIFvbyafCz4rgNC9xzyBSsbO2n9OKiGXbkSufyirMQQNr1A/mH8vla+ufUPo6AtVKG+YnoYMK3rP0iPxknrxaWJ23IholX3+R1vMQmal7U01766roT/hx/8GWoLCMKIa6atsw96CcTJDvwtyowLXYQX+kSR5JFZbXpvN14ZWG7c6GxynU+7PVU8XibntkkSB/jSMbNBCkEy/Uc3J4al5RShDMbVbglnz5/j3Z24jrUkOs3aWuRaPUzla0IA85xtSq26o27QnYCgfHsYTEweQmv7mIopyy2u8GisgfT+CWfdx0XQk0Qo5btgcOUKjvG6H0y4J7P4BZnHP+/v54PYpRCEyO8zo4R01/nNUCvpZQCH8jb+eCMzbA4aPaDfLlukag0ttOEfNitR7rBqsGiYdRvz1n1q4HIzIPIViTqY0yVhae1IfoB9BUtLQdsVJMH42ALc0rJmdQG1IiyPzrVgYsd/bTofRLppuZF+afaQWV6miW2S4XlDeD6eMz9NdHf25HCBGfxr11lLKZtRVMS5PHr6d/VuRG5vZL+XrYQ1LOtqEbi5RXnTSpb9aPMhS6+CDjCH8qmCfWERIevoe4Z96U43pJpkJafdiAx7lcSR07DclGWxHen+bGFa7vEkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK returned no rows (an empty result), so there is no information on optometrists offering telehealth services in Columbus, OH from Healthgrades.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 332,
+    "output_tokens": 232,
+    "output_tokens_details": {
+      "thinking_tokens": 182
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

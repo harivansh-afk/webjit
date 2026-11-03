@@ -1,0 +1,155 @@
+{
+  "phase": "term",
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"goal\": \"Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.\"}",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun phrase from the goal best suited to the site search query.",
+        "choices": [
+          {
+            "value": "Browse"
+          },
+          {
+            "value": "8K"
+          },
+          {
+            "value": "Samsung"
+          },
+          {
+            "value": "TVs"
+          },
+          {
+            "value": "that"
+          },
+          {
+            "value": "open"
+          },
+          {
+            "value": "box"
+          },
+          {
+            "value": "Browse 8K"
+          },
+          {
+            "value": "8K Samsung"
+          },
+          {
+            "value": "Samsung TVs"
+          },
+          {
+            "value": "TVs that"
+          },
+          {
+            "value": "open box"
+          },
+          {
+            "value": "Browse 8K Samsung"
+          },
+          {
+            "value": "8K Samsung TVs"
+          },
+          {
+            "value": "Samsung TVs that"
+          },
+          {
+            "value": "no search term"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "8K Samsung TVs",
+        "probabilities": [
+          {
+            "value": "Browse",
+            "probability": 0.01
+          },
+          {
+            "value": "8K",
+            "probability": 0.01
+          },
+          {
+            "value": "Samsung",
+            "probability": 0.01
+          },
+          {
+            "value": "TVs",
+            "probability": 0.01
+          },
+          {
+            "value": "that",
+            "probability": 0.0
+          },
+          {
+            "value": "open",
+            "probability": 0.0
+          },
+          {
+            "value": "box",
+            "probability": 0.0
+          },
+          {
+            "value": "Browse 8K",
+            "probability": 0.0
+          },
+          {
+            "value": "8K Samsung",
+            "probability": 0.09
+          },
+          {
+            "value": "Samsung TVs",
+            "probability": 0.02
+          },
+          {
+            "value": "TVs that",
+            "probability": 0.0
+          },
+          {
+            "value": "open box",
+            "probability": 0.03
+          },
+          {
+            "value": "Browse 8K Samsung",
+            "probability": 0.01
+          },
+          {
+            "value": "8K Samsung TVs",
+            "probability": 0.77
+          },
+          {
+            "value": "Samsung TVs that",
+            "probability": 0.02
+          },
+          {
+            "value": "no search term",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.75
+      }
+    ],
+    "usage": {
+      "input_tokens": 221,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 221
+    }
+  },
+  "latency_s": 0.44473582692444324
+}

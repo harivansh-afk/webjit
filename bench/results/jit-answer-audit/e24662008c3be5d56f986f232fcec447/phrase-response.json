@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiWrugSo9hnaxZEzwuh",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSxgcKEAgTGAI4AUIIdGhpbmtpbmcSDPkWhXNZ5oAM6gF52xoM/IOJrH5bPh4+b0gKIjB/dySZ8H9RCV2MgSiUsAvgHb5IbNKL/jkgIrUWhlUcn6bwofyeHhzPQdHg48r9rlcq4waNy43FICJfYjmQM1QLg0sBYKlEU24IxyyDmroJsZjWteEHcv9aE26sC3w/rpm1++mnaEGrP9UKY2lf1NjAYWd5fWn30VT+S4ZmCGJxL8fhn0dhT4DUVkBXwkMJ5YOKVAmEU81DBUYxn25SBqg7OxdniAA81SBYqgmpURkeDvft8weeAKxHD336FgxyCAc0F6bAWMTnzDJdr+nujjSSIl1mmpi+Yc70Q5ZysOZDo8STGqzR14D2YIE3nTZfzFe2NgUYxHLDWTXjYs4zIs/kuBvGClQrMsN9k6zMApZro+sFbgtbAXC6fLxbdCcS+mh/EBflWqx5hEmnwaKh4WYtlm3w6kLpiDKecZgxvmcV9VtTC/quXsvtEQrheDiBJceV1OeyLlCLRL0SAovnH/xmuDrfJdbwO6St4kxNmt8bXocnVOEumWUoFIxsnr8VPYFYSgUH++KUbYPGlMEDS148l7AcpjwzWzWRKBYXFfqPHpdmbI0WU9tRyPkqjMklVegKqQJqdQ79xja8CAcpe+DjQbywcTeetqw0mmJvS79vAjbxroAcG3o+Zzs9Ufk2kJQKNrqvGVtFq59Q7e7pf0RCB2XVDGz6o5OJi2hKjG5tDmeo7SnFfPil2flgBTzo21OzUzJ0mB/QahUD4MaeZlDWo2HuUn2duyzo607v7BCgrW60iA9DAE93ruPsD1uB+KdX/kG6z0sS7AWzXBTUCJJarxk1G1b6dxwLkOKcwqqYzm5rBZPLW4VgoAuNrmjFsS3GNZ34xyoOuEHhh+DgZQ5MOx0bTlmOHDi4Gs8W1oCJG0l32bDpxo7xgpzOMFkEXR/fzekO2yoOY1intSqwh8Bst6SteOdg6BuWRGHbwO6BRIe6u4w4RE1xMsPLVCX/rkinVvXXPv56KAKJs9t65IqWX9Dwov5kpxDWE6csrMbmksamKEQzN+LtC/OiNS4CoQYZnlp/OxgbS9q71UKpy3aaCwGkzpG5jzuAT0MHpwznl9pv7LzCXENv4mAtlyVHJheuKf5/UmrKeRk6wsv/2GNIzcqJ81/9a4uG6gYP/Efppb8inLESughn/nwkuQMQY76p2zMxo2orSm78cO6Ne5z9TWhFSTGBkeH+JMo+mffsKjohT0/rVWt8fYkyc9HYgVopUI0L57gYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The attached SDK rows are empty, so no WWE stock price data for the last month is available.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 322,
+    "output_tokens": 137,
+    "output_tokens_details": {
+      "thinking_tokens": 107
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

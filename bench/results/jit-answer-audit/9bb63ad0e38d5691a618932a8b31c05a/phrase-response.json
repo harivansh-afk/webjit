@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiUXDiEatPrKCFMh5SV",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS9gkKEAgTGAI4AUIIdGhpbmtpbmcSDEk6LINsD3hyYgEkVBoMZz1O01efqJhissuxIjDB56n6/cydb3FtEE7wZJdMlKKlRq56GdOWtXITX4uG+uJSsSZdDqabGgwVor1Sd3AqkwnbGQLAayc/uWj0Mf0SxcFVMkqGaDwWs38ejq+A3ZsvpuSIz1AVd0JJDb8Vc+YXgFX0UhAd42v6Y5bE4FoH8cTDsatVVvjnnSHYdm5gktjI7iHeC8SOveg0OuzF35HraurfvJG9K0hpEb4GBuzmQecq9eAFDDYz3Vm46VhJhWevIznvT+nfDAO9hNDmyztJaWxogMBcNrkdr+ifUNv/NoqeOyKHcB6E8a+2aOuqz5uHNRrHkvEqbTB1n9qhzqS4f6JvWOq8cphbwqi01p5aCFkAassW0H2WW+wQInbB8qeYA7h6DrSDGCH6GvGVIF2PLDT7VYLjNzJp/E+8OinP2sWKdeB+4pQO5+CIfxUt11YEwO+BULhYCDS4Tnm/WjY+tMNG70YBHoe1lXTBJiaPzLfLOijSgLiqooQ/+wVV8c+3UepNBj1716Xz4hzU2CWm/vAoMggyBtchEOkCe+cr/u+oFK3yiSxuzMFLgNrkbesMFCzxSAJuQdKY/EJkNBO7wchc2Sb0XrmnsLdE+uQ4KT/1USfg800qWyVWPtmS/rjyxUV0sCszfaACun4YdiQ/SbOTVynaHCdFcjwkdUjPIj9miMfd0a0V1hlYko52wWtNygaWVlaGRKVDXr+9QkLR34o+DU3wOJBAAaSmS9Z9RqMY2ehFcgLvCXsB9GlZojBkcF/2TlwjWsj1zn+gBR0jRGd5rZlv5lBVbDV01in1Jnh8UesM1jozeH7uAGNV/QbBHG5snUvIHsAvpbzec4oQCvlbU0JUPoccHZmknFASReNAzolm+nHaQa3maRm8Zzz1Xf/S/N4spZTsslaiorJXOj066Uw0qGJeU+gZJN3JyEi+oLCD1D9FwHpvUyBCbUZ1Eyhq+rLAxAFaQ/1J3hCouWmfrOqdNLiU5ircdTLk6rjeSi9VKEqCismVIphgifTQHB6aWNcYqUszrded5pJLAD+eA37qpKxqlF4YhMdX/FPdJk+IFPxSmWFF83my/mmn1y17XnHSrfInbnFNAg89TR18dtAknVC22rxA0VSpWsbLOvX/bhXGhLTFBjRo9HH1k1ZiXPvo5Bpz3QRlevOSlBi2PqNM3gVY/Yv40tl/FJPdBupOFkZZ2FQ0/dnrHpgooYzryzipkpIRrG4/HOl9ojVWQYPkEq4NmxagxZnRA3qvoS474cg7KxEczwUmJu1udG8a9cMoO6zLAZEqrc/CpKFcc4SLqLRjetYWkmGI/eR5/AAjlGurDiUj6XZ7lfy4dY36s+BVPuHng4V3C9Uhbk7pa70gL0migxOhnJgJhk6xNdpghBSgxhSakJKr6IW5A4MMzeSYVSBGEcjOrTIdJBoPX6MnSMj4Ei7dradgvk51pUqY74fYicKSKzjsvV9Sz+yby0Y+TiJmFFgYqgdeZSHJiXqkDMPBe+DNORGJHQ0D7UTSxgoAILMY9uxkvsz/MVQJS/FaihP5xeMYQPv1Q4tMextz8bygVrQiNgZ7J7ar4LYKBbJutGyFSmnBKUfG+r/GzbACZ2eYENPEMjNvWaZnXfLJEvlGvuiaMt6t1F7N/04kGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The SDK returned no rows (an empty result), so there are no Nest Hello Video Doorbell reviews to report and no confirmation that a 1-star filter was applied.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 345,
+    "output_tokens": 269,
+    "output_tokens_details": {
+      "thinking_tokens": 212
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

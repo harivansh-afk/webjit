@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiXLwehEQq2EQ8PziLw",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSuggKEAgTGAI4AUIIdGhpbmtpbmcSDAAOpyAYaF+QcQ0DiRoM9CuwcKDbNcd4NxkgIjDRv5NthOy1DKUM58EGUEiAovokFJ6I+QRz34EbzQEHV0tu1gZYpFeWRjLz7mucBS0q1wduBIZdDpFBG1HKDWUeqmTb33CjM5Gqekv09qbMVAehE8UJ3e5aAM6AFgx3TTGTJzOHHyU0qwnpjy46Kz+6uDL8aCxN4W4z4wltSIWVEBl8uC5ksfuKDuLj4MYJkTqI6DPHK7e4mZCjZu15r31Y1Pw5URAEyquKQ3lUfeMN96dx14kfeFytHyC/v/WN1P/6FlSzSk4cZ9+3C+HBd7t17o/+8c60W5rWXVi4+cHuEJmiuG7CH63JeqyYbj3nBO9ijX3+1aql5pGOHfUaXHpI7OET7qyiob9J/eKGkm24emGeQu+Oae7PN5HpZiakTsYcXeZqp/RMmTZRXru3gnlylhnyMjMpAUlaG+BSkyGh4u7cx6zWQ7SkJzP+BJlmmxSQdPZh1xs/3MvI/83x4fAgLVsSotL36TGms0C9n8Fbpft4L+aG2rxolxKOzLCQPnJoO9jR/UBgxSMalvwYjrygjgVmI4/EmsEwezB7ACjIM0d16ZTz13vf1vSxIpTWvPg/YrsWTmQywDyHv6ogCEDTuLHVUbyCMvOS9Se74Ez4LJ1VA+Ugqm9OlSbOUP2p+5CncY0SvxU6y6vaVcLkqR0+5q0QZV20jMBiuasR58tvH1Xrkh5nhmoj7cO/de+NPBamPu+xQXaDxQ/CE5uKDTe6g4frrUVGW1BS9eLXdtOfeFJl2h2frT28uwh5ZLbX1+C/fKWFP54YD1ITOomOIXujjOhJ+jskzdzVq3yPvbZfmmDwPom9dcMRgeRq/ZoRkt2tQoAysuVUbcHM750g6mtqCYGKxAOsElffC3KwSRiji69sahqlgLb9P43hw5ZtA1+Z7h8RGpIN5016HU+H+c3s0enMzULqRkm45Dkj32wTe3Njf+eo+bH/9D86nP20vdwL8N2O04jlDhZs2M8MMZC7f0c9Fk8r5esbvfYF9ge9PXYx7fPFdB5BY7ZMn64O99ZeqCHzpS/x3WE0iTh4jzOePaRaSShFgYryXKisGg4ACfUj2CV2XC8SBwOkhXH0srQj5w384sQWeL6KKFHV8Js8P5MqFOqa6NygRcNNtt+Q/EIRPVADqNYIfxFVW5ztgk8J0raoqBgO3d5cK1psIpUal3xWD/DXJmlVQEh0sEKvpQpgBMwF9UHFWZA6K2wrmJ6UuGXtwCvU2wusb2haUKjsiRcnxbDVp0fM95Wi9tOxPo7pjUpAggDRz+rtt8PbLlb9mSmB1CiQX1nCC2yMqchMLC3mMA1bWeOQbm8f5nI1YWLBJpMwMW2RumOnY9xbzjm2zAzAFqNp03UmF7lKuVloQEs1MWYHHfemfhgB",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The attached rows don't include any availability dates for Alley Creek Camp, so I can't say what its next available dates are. They only show it in the search results as \"Alley Creek Camp, Lake O' The Pines, Near Avinger, Texas,\" linked to https://www.recreation.gov/camping/campgrounds/232512.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18408,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 18408,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 257,
+    "output_tokens_details": {
+      "thinking_tokens": 151
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

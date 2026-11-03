@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiQncK2DBrFNkmXBVZC",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS7AkKEAgTGAI4AUIIdGhpbmtpbmcSDMj6PZCrIFlfbh120hoMivvLqSL619vzlW3CIjAt6elcjNJ1ZXC907MLqJV0y1tfg9oT/Rnc6vjafO377ZulM70620l5ONlUgWJ7w/YqiQmt2RHIoK7Pyk2D/XInoSxZHYXhit31iPeDVEf9s+vNx/aDbsJP+RYws2suUN9TA1zONTDctiJbOOu3OuSIzE5S8VnhKUujwtnZF1EJYteYZ4GgtPFfOTXqKBAAjGkAWrfpDHeTulqtn3AVfxHGgsgRwW8ufyQcq/AqO4Wl7RsyE5SiufTGsJB2UTppinJB2m2GLXw8Ug7Uht7lRT7lAQbsM4cUfsdICnm4PKekHylHv81vBva08OPpFACCrooaUo8086kLzFEWFx6rNyLeY8xY+AjX0PkB2FTZVgG/51TpajMM70dJppeTKLjKX+5Lei5VTq3M1oLWFR+MBmx07jY0ZkVCc9fTmMe5ONbDewuAXFNmazDkaOhtFp0+uPQlu2buyreKKNPWwPhqcetBTtClOasjp7dpCkb5GtinIFjH8dpZEo3JCdKiS6vuCHvlHbTidLeFK/OJQVpeBkdH/xla0LDxZzMLgeQyu0zeBVjR+3HljyJUllKq0XK40DYqahJrR8h8HQU7YP45ZtLo67vyMZdRE/EdcKWGFSWU6+mhMyW7mAJoW5l/dIDL7tRj3cH3MMsPPaX5Bkj9UOXSQ0bSYnPKGPA9TPMpccUSoqfe2Fp/FSWe0fRGIP3GtChJu1v698SfQ1RfVnT8qkj5CEP1IRWOMdT8j8GofdSlY+RSV1H045rfyIZl4VEse/8i03bf629wEeo3olV3oDVrSZt8atGE8QyfJAvhzVbMTgAUfifEF2A+ZJgzT8Ss2J1M9ewEosXVDBWttn4QbNMrYXe4AKzuESKsTFeGAr5yTBDbAvBD4wzZg2WmoqsNIzQJjjKfFNPc/SjZ+AtN30RaCIGk2TNI9XPVK75veGoSXjjF5BzyEvwebGHBZUt0Bt+1Owq4d1SttrdtTK1mEE4kvseSxYhFpjch1EwUYwJMvwbT7HafdaKJ0s/CPHjxXzuHPfGNPCtS/D9eDo5HI9auO95OyebrCSIh/ZQDPNokurlAURXKzbEXhGjNtdyFE9xbkhDm7f8l5YzLhDn6MKLdkLRj+Z5Sg5S13E6xC3HqUpIkTKkoGI6JEjCgZp+sjEtY2jhzMdRTcNlW8n+4LflsPZEj7RYXVfnFKHu+iCX6gLpUBNczbG0XQWfOOZ5Sb01E0rF15YrrLEdYoTJd7XhNb6qPd881gE4xAEHts1WqV/f+W5lrUe3DwdpoTlfU5gsEy/IzX6r6bdo3fiI3chPzOk7KQWM0VQC+7/DhjKQB9r6YCL7H8r8nRFgKna3bq5EROWNVAiUPxApxWuMXEChLpZDJAdHV8dEHB/dn4Kr8waktE/FGIYdEMpmL+a6jAyBjN9sA+FHebmwnN6dFLHv2pZ3XFNH2IZmN6f6YJvgAIeu+XAnFcVoCOx32S559aIxhOXmQs9GVhUcXesl6rMVWQzaXxbcIAAXiAVLM4gwBAnPtzt4Z5owyY9X9yBPedz/EMAHHuLuChTKGPPi2q0iRMWFsxKjGpyxROitLrldu9G5OZ+ZxHl5OR9QLzPB6nRvR8mJsJuTIhjKGcwMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The page rows don't include a current temperature for zip code 10019. They show only the Weather Network homepage with links to British Columbia cities (Vancouver, Surrey, Victoria, Burnaby, Richmond, Abbotsford), and no temperature or zip code search result appears.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1288,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1288,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 294,
+    "output_tokens_details": {
+      "thinking_tokens": 201
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

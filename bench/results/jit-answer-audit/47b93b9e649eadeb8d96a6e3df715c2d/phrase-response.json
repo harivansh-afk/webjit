@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiPVpjNsy1j7Bwvac4Q",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS1AkKEAgTGAI4AUIIdGhpbmtpbmcSDAMvwuiuCtUrdVAi8RoMHwBvqMDJmICBqr0wIjDEtySW1aEmf46Dyapfuw9Kn0ECSU8AjJgmJILNuDKGAsmhEc/BDHcJzEqd9EorzOwq8QiHJvSqw38DilysjyKrb86ziDd2RMnv4LNm1btsHu/ZV8xACv+Ob0E5iWDhoeuCKYImvneMOEoOE1dmxQJFwvjNLh3YIToaEVWK64Wr20+7E1n7Lhhf/hTMD0MA6b1Cy/gPwu8TwU4Wr9ldPVfu9YaIrxg8yJNSoTkbJDi9wfHo576WCqufBOKlUBFplkH5ePx4kbaqj6tc6uZmZk0Vh3OB9hr4g6/0u4ZkG7ZCJkESXAlGoH2DPgbT7d1xU1qriH7lE27LYOBxswGdMSaXtcAs3o2N3J36y8LEr33v42D3NcF81GuVUWoiE1PdJM11hmViBGYoC/zo/I1jyIz5wSfoLiKFH8IDWHgiMRBoooqYbUn+r96pUoW1B5o2v78gj0k1SeYVIfgmmkirE3FcyS04jtL1IHdbIfYvAtMqNrtAZ9Pv3R/nZfXA9PBTNC88OXEbkkZ0ddTNetEdB759vMaXrzwzLry6siPZ7nFi+xWKepIpJyIkNA8YBsEkLlGlLdu0KIR0LyMXvNImiwhTz7ca7fY/M5nXRBZMMnckCdBVsYP0yRYDNz62qS6tKOr4TxiuVFb0tKMasn1gF+v3aUtf2zqzCKQ+KXPc8SUsQFJrHS2aK4x2dXhBhB1vesZNPiac4yoHFpVheS83p4yZim8yj0P8plu1TQl1wrDrB+ELr0WndbzZry7Fl74Yd/l7gMWtt3xLPYve0jmCm42w6MChjucRHLZAqKGi8KkgysHaawn5LpuRPPblpge6aBMSgVuMGYB1d03tpHVZqITAcB7m0RejpjSutNKuh1eO23zgz+lVUy5oSzMZpKlQp3b2NeZNx5euBoFTCbpKgExx9inDE7Y5UxxxVPadAJFfx0KpYeep0K2T3EQ8erFq0s1icNIreUun/It+6nEam8TbcRZChfzhzAmrE0q1hY8qGdlLfO/QW/G6/A9a9IsYqMlFEmaxO/LSiC7uq7nvLpTkknR6u3Z0I9IiWgq4Nn8Z6D8Wvo87mpNTIP4HFzsvhvurYr4+TuuK/ePwiJyQZhpXpkXQHwSBmLv+kKLjXvwVRhifgH1qBCbULsm+bNLL5sQEn9fPOFvmJW66b1/j6Sua8/iHLA/nSSCIm3IaJn+aVx04ciEcQWykZWjkBfI5z5Y218/AjBFC64t61TMxI+erBh5GMSVrN7CLYfGASjM4yMLaxOEvezdwyqCMCSN2CW7H8P8FnzSGZK2x2jr2sZx6f3Mr4RqrubnCcaSR+0SgKUeS0cjg100Hndyh5UVDPafw6UAQkgtLWVA7cRk5CnOb5VUJSSfl3Dzhu15hJdznTXoC4iwzUuaIIw58VQIgy0FrzRz3fINn/s4AFw+IT+AS8Vhkr9jSOOAyLR/YnRC0NqHkHYVR1u7Xvf0CCU4WSy748TdmRy48thq3+8qIaaaHV3ggGDk0miy4LW2aIruTXlOlZbzVdCk3954GtkSVfzcpE/NyI4rVLHYBuzIDyKKe0Ot5hBhxbok3P8Gbr4G6u8oh8w4YAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The retrieved page is the Mayo Clinic Diseases & Conditions search-results page for \"Female infertility,\" but it shows only the A–Z letter index and an \"Advance Research\" donation banner. It contains no Diagnoses & Treatment content for female infertility, so I can't show it from this data.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2857,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2857,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 291,
+    "output_tokens_details": {
+      "thinking_tokens": 193
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

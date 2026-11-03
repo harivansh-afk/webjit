@@ -1,0 +1,148 @@
+{
+  "phase": "term",
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"goal\": \"Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.\"}",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun phrase from the goal best suited to the site search query.",
+        "choices": [
+          {
+            "value": "Florida"
+          },
+          {
+            "value": "internship"
+          },
+          {
+            "value": "programs"
+          },
+          {
+            "value": "Mayo"
+          },
+          {
+            "value": "Clinic"
+          },
+          {
+            "value": "College"
+          },
+          {
+            "value": "Medicine"
+          },
+          {
+            "value": "Science"
+          },
+          {
+            "value": "Florida internship"
+          },
+          {
+            "value": "internship programs"
+          },
+          {
+            "value": "Mayo Clinic"
+          },
+          {
+            "value": "Clinic College"
+          },
+          {
+            "value": "Florida internship programs"
+          },
+          {
+            "value": "Mayo Clinic College"
+          },
+          {
+            "value": "no search term"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "Florida internship programs",
+        "probabilities": [
+          {
+            "value": "Florida",
+            "probability": 0.01
+          },
+          {
+            "value": "internship",
+            "probability": 0.01
+          },
+          {
+            "value": "programs",
+            "probability": 0.01
+          },
+          {
+            "value": "Mayo",
+            "probability": 0.0
+          },
+          {
+            "value": "Clinic",
+            "probability": 0.0
+          },
+          {
+            "value": "College",
+            "probability": 0.0
+          },
+          {
+            "value": "Medicine",
+            "probability": 0.0
+          },
+          {
+            "value": "Science",
+            "probability": 0.0
+          },
+          {
+            "value": "Florida internship",
+            "probability": 0.04
+          },
+          {
+            "value": "internship programs",
+            "probability": 0.06
+          },
+          {
+            "value": "Mayo Clinic",
+            "probability": 0.0
+          },
+          {
+            "value": "Clinic College",
+            "probability": 0.0
+          },
+          {
+            "value": "Florida internship programs",
+            "probability": 0.84
+          },
+          {
+            "value": "Mayo Clinic College",
+            "probability": 0.02
+          },
+          {
+            "value": "no search term",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.83
+      }
+    ],
+    "usage": {
+      "input_tokens": 210,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 210
+    }
+  },
+  "latency_s": 0.2342471699230373
+}

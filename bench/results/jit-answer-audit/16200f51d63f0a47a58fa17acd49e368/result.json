@@ -1,0 +1,974 @@
+{
+  "goal": "Go to https://cookpad.com/ and Find a recipe that includes eggplant and mushrooms.",
+  "site": "https://cookpad.com/",
+  "rows": [
+    [
+      {
+        "headings": [
+          "From home kitchens in Italy, Japan, Mexico and France",
+          "Popular Ingredients",
+          "Popular Dishes",
+          "Trending Keywords",
+          "Premium",
+          "Top Cooksnapped Recipes",
+          "Top Viewed Recipes"
+        ],
+        "links": [
+          {
+            "href": "https://cookpad.com/eng/cuisine/italy?find_method=home&ref=home_world_kitchens",
+            "text": "🇮🇹 Italy"
+          },
+          {
+            "href": "https://cookpad.com/eng/it/search/cacio%20e%20pepe",
+            "text": "Cacio e pepe, no clumps"
+          },
+          {
+            "href": "https://cookpad.com/eng/it/search/carbonara",
+            "text": "Carbonara, no cream"
+          },
+          {
+            "href": "https://cookpad.com/eng/cuisine/japan?find_method=home&ref=home_world_kitchens",
+            "text": "🇯🇵 Japan"
+          },
+          {
+            "href": "https://cookpad.com/eng/jp/search/japanese%20curry",
+            "text": "Curry rice (kare raisu)"
+          },
+          {
+            "href": "https://cookpad.com/eng/jp/search/miso%20soup",
+            "text": "Miso soup, dashi first"
+          },
+          {
+            "href": "https://cookpad.com/eng/cuisine/mexico?find_method=home&ref=home_world_kitchens",
+            "text": "🇲🇽 Mexico"
+          },
+          {
+            "href": "https://cookpad.com/eng/mx/search/tacos%20al%20pastor",
+            "text": "Tacos al pastor, no trompo"
+          },
+          {
+            "href": "https://cookpad.com/eng/mx/search/birria",
+            "text": "Birria, chile-braised"
+          },
+          {
+            "href": "https://cookpad.com/eng/cuisine/france?find_method=home&ref=home_world_kitchens",
+            "text": "🇫🇷 France"
+          },
+          {
+            "href": "https://cookpad.com/eng/fr/search/ratatouille",
+            "text": "Ratatouille, not a stew"
+          },
+          {
+            "href": "https://cookpad.com/eng/fr/search/croissant",
+            "text": "Croissants, over a weekend"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/Quick%20&%20Easy",
+            "text": "Quick & Easy"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/DINNERS",
+            "text": "DINNERS"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/Stew",
+            "text": "Stew"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/Slow%20Cooker%20Main%20Dishes",
+            "text": "Slow Cooker Main Dishes"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/filet%20mignon?event=search.trending_keywords&position=0",
+            "text": "Filet Mignon"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/scallops?event=search.trending_keywords&position=1",
+            "text": "Scallops"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/lobster%20tails?event=search.trending_keywords&position=2",
+            "text": "Lobster Tails"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/salmon?event=search.trending_keywords&position=3",
+            "text": "Salmon"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/quinoa?event=search.trending_keywords&position=4",
+            "text": "Quinoa"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/lentils?event=search.trending_keywords&position=5",
+            "text": "Lentils"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/brown%20rice?event=search.trending_keywords&position=6",
+            "text": "Brown Rice"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/asparagus?event=search.trending_keywords&position=7",
+            "text": "Asparagus"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/chicken%20soup?event=search.trending_keywords&position=0",
+            "text": "Chicken Soup"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/meatloaf?event=search.trending_keywords&position=1",
+            "text": "Meatloaf"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/lasagna?event=search.trending_keywords&position=2",
+            "text": "Lasagna"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/chili?event=search.trending_keywords&position=3",
+            "text": "Chili"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=4",
+            "text": "Banana Bread"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/chocolate%20chip%20cookies?event=search.trending_keywords&position=5",
+            "text": "Chocolate Chip Cookies"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/cheesecake?event=search.trending_keywords&position=6",
+            "text": "Cheesecake"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=7",
+            "text": "Pancakes"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/eggplant%20mushrooms?event=search.trending_keywords&position=0",
+            "text": "eggplant mushrooms"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20no%20nuts?event=search.trending_keywords&position=1",
+            "text": "gluten-free chocolate chip cookies no nuts"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&position=2",
+            "text": "gluten-free chocolate chip cookies without nuts"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/breakfast?event=search.trending_keywords&position=3",
+            "text": "breakfast"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=4",
+            "text": "pancakes"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/chicken?event=search.trending_keywords&position=5",
+            "text": "chicken"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/quick%20&%20easy?event=search.trending_keywords&position=6",
+            "text": "quick & easy"
+          },
+          {
+            "href": "https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=7",
+            "text": "banana bread"
+          },
+          {
+            "href": "https://cookpad.com/us/premium/hall_of_fame_entries",
+            "text": "Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps"
+          },
+          {
+            "href": "https://cookpad.com/us/premium/recipe_rankings",
+            "text": "Top Viewed Recipes The most viewed recipes, updated every day"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "Written by home cooks there, and now in English.",
+          "Recipes that have more than 5 Cooksnaps",
+          "The most viewed recipes, updated every day",
+          "From home kitchens in Italy, Japan, Mexico and France Written by home cooks there, and now in English. 🇮🇹 Italy Cacio e pepe, no clumps Carbonara, no cream 🇯🇵 Japan Curry rice (kare raisu) Miso soup, dashi first 🇲🇽 Mexico Tacos al pastor, no trompo Birria, chile-braised 🇫🇷 France Ratatouille, not a stew Croissants, over a weekend Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated February 18, 2026 10:33 Chicken Soup Meatloaf Lasagna Chili Banana Bread Chocolate Chip Cookies Cheesecake Pancakes Trending Keywords Updated November 03, 2026 20:12 eggplant mushrooms gluten-free chocolate chip cookies no nuts gluten-free chocolate chip cookies without nuts breakfast pancakes chicken quick & easy banana bread Premium Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps Top Viewed Recipes The most viewed recipes, updated every day"
+        ],
+        "title": "Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad"
+      }
+    ]
+  ],
+  "p": 0.09,
+  "best_candidate": {
+    "function": "list_content",
+    "args": []
+  },
+  "calls": [
+    {
+      "args": [],
+      "function": "list_content",
+      "http_status": 200,
+      "id": "e_843e928341c9",
+      "rows": 1,
+      "schema_warning": null,
+      "success": true
+    },
+    {
+      "args": [
+        "search.trending_keywords",
+        1,
+        "search_top"
+      ],
+      "function": "search_titles",
+      "http_status": 200,
+      "id": "e_f1d036c9d0a5",
+      "rows": 1,
+      "schema_warning": null,
+      "success": true
+    }
+  ],
+  "candidates": [
+    {
+      "endpoint": "e_843e928341c9",
+      "function": "list_content",
+      "args": [],
+      "source": "observed",
+      "p": 0.09,
+      "program_index": 2,
+      "rows": [
+        [
+          {
+            "headings": [
+              "From home kitchens in Italy, Japan, Mexico and France",
+              "Popular Ingredients",
+              "Popular Dishes",
+              "Trending Keywords",
+              "Premium",
+              "Top Cooksnapped Recipes",
+              "Top Viewed Recipes"
+            ],
+            "links": [
+              {
+                "href": "https://cookpad.com/eng/cuisine/italy?find_method=home&ref=home_world_kitchens",
+                "text": "🇮🇹 Italy"
+              },
+              {
+                "href": "https://cookpad.com/eng/it/search/cacio%20e%20pepe",
+                "text": "Cacio e pepe, no clumps"
+              },
+              {
+                "href": "https://cookpad.com/eng/it/search/carbonara",
+                "text": "Carbonara, no cream"
+              },
+              {
+                "href": "https://cookpad.com/eng/cuisine/japan?find_method=home&ref=home_world_kitchens",
+                "text": "🇯🇵 Japan"
+              },
+              {
+                "href": "https://cookpad.com/eng/jp/search/japanese%20curry",
+                "text": "Curry rice (kare raisu)"
+              },
+              {
+                "href": "https://cookpad.com/eng/jp/search/miso%20soup",
+                "text": "Miso soup, dashi first"
+              },
+              {
+                "href": "https://cookpad.com/eng/cuisine/mexico?find_method=home&ref=home_world_kitchens",
+                "text": "🇲🇽 Mexico"
+              },
+              {
+                "href": "https://cookpad.com/eng/mx/search/tacos%20al%20pastor",
+                "text": "Tacos al pastor, no trompo"
+              },
+              {
+                "href": "https://cookpad.com/eng/mx/search/birria",
+                "text": "Birria, chile-braised"
+              },
+              {
+                "href": "https://cookpad.com/eng/cuisine/france?find_method=home&ref=home_world_kitchens",
+                "text": "🇫🇷 France"
+              },
+              {
+                "href": "https://cookpad.com/eng/fr/search/ratatouille",
+                "text": "Ratatouille, not a stew"
+              },
+              {
+                "href": "https://cookpad.com/eng/fr/search/croissant",
+                "text": "Croissants, over a weekend"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/Quick%20&%20Easy",
+                "text": "Quick & Easy"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/DINNERS",
+                "text": "DINNERS"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/Stew",
+                "text": "Stew"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/Slow%20Cooker%20Main%20Dishes",
+                "text": "Slow Cooker Main Dishes"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/filet%20mignon?event=search.trending_keywords&position=0",
+                "text": "Filet Mignon"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/scallops?event=search.trending_keywords&position=1",
+                "text": "Scallops"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/lobster%20tails?event=search.trending_keywords&position=2",
+                "text": "Lobster Tails"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/salmon?event=search.trending_keywords&position=3",
+                "text": "Salmon"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/quinoa?event=search.trending_keywords&position=4",
+                "text": "Quinoa"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/lentils?event=search.trending_keywords&position=5",
+                "text": "Lentils"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/brown%20rice?event=search.trending_keywords&position=6",
+                "text": "Brown Rice"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/asparagus?event=search.trending_keywords&position=7",
+                "text": "Asparagus"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/chicken%20soup?event=search.trending_keywords&position=0",
+                "text": "Chicken Soup"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/meatloaf?event=search.trending_keywords&position=1",
+                "text": "Meatloaf"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/lasagna?event=search.trending_keywords&position=2",
+                "text": "Lasagna"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/chili?event=search.trending_keywords&position=3",
+                "text": "Chili"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=4",
+                "text": "Banana Bread"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/chocolate%20chip%20cookies?event=search.trending_keywords&position=5",
+                "text": "Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/cheesecake?event=search.trending_keywords&position=6",
+                "text": "Cheesecake"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=7",
+                "text": "Pancakes"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/eggplant%20mushrooms?event=search.trending_keywords&position=0",
+                "text": "eggplant mushrooms"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20no%20nuts?event=search.trending_keywords&position=1",
+                "text": "gluten-free chocolate chip cookies no nuts"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&position=2",
+                "text": "gluten-free chocolate chip cookies without nuts"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/breakfast?event=search.trending_keywords&position=3",
+                "text": "breakfast"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=4",
+                "text": "pancakes"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/chicken?event=search.trending_keywords&position=5",
+                "text": "chicken"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/quick%20&%20easy?event=search.trending_keywords&position=6",
+                "text": "quick & easy"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=7",
+                "text": "banana bread"
+              },
+              {
+                "href": "https://cookpad.com/us/premium/hall_of_fame_entries",
+                "text": "Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps"
+              },
+              {
+                "href": "https://cookpad.com/us/premium/recipe_rankings",
+                "text": "Top Viewed Recipes The most viewed recipes, updated every day"
+              }
+            ],
+            "tables": [],
+            "text_blocks": [
+              "Written by home cooks there, and now in English.",
+              "Recipes that have more than 5 Cooksnaps",
+              "The most viewed recipes, updated every day",
+              "From home kitchens in Italy, Japan, Mexico and France Written by home cooks there, and now in English. 🇮🇹 Italy Cacio e pepe, no clumps Carbonara, no cream 🇯🇵 Japan Curry rice (kare raisu) Miso soup, dashi first 🇲🇽 Mexico Tacos al pastor, no trompo Birria, chile-braised 🇫🇷 France Ratatouille, not a stew Croissants, over a weekend Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated February 18, 2026 10:33 Chicken Soup Meatloaf Lasagna Chili Banana Bread Chocolate Chip Cookies Cheesecake Pancakes Trending Keywords Updated November 03, 2026 20:12 eggplant mushrooms gluten-free chocolate chip cookies no nuts gluten-free chocolate chip cookies without nuts breakfast pancakes chicken quick & easy banana bread Premium Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps Top Viewed Recipes The most viewed recipes, updated every day"
+            ],
+            "title": "Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad"
+          }
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "endpoint": "e_f1d036c9d0a5",
+      "function": "search_titles",
+      "args": [
+        "search.trending_keywords",
+        1,
+        "search_top"
+      ],
+      "source": "observed",
+      "p": 0.0,
+      "program_index": 3,
+      "rows": [
+        [
+          {
+            "headings": [
+              "Gluten Free & Vegan Chocolate Chip Cookies",
+              "Cookie Dough Bars GF",
+              "Blueberry White Chocolate Cookies GF",
+              "Vegan Gluten free Chocolate Chip Cookie",
+              "Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies",
+              "Gluten-Free Chocolate Chip Cookies",
+              "Oatmeal cookies",
+              "Banana Oatmeal Breakfast Cookies 3-Ingredient",
+              "Caterpillar Cookies (Gluten Free Cookies)",
+              "Buckwheat Choco-chip Cookies",
+              "Gluten Free Chocolate Chip Cookies",
+              "Chocolate Chip Cookies",
+              "Carmel Filled Chocolate Chip Cookies",
+              "Gluten free chocolate chip cookies",
+              "Gluten free chocolate chip cookies",
+              "Gluten and dairy-free banana chocolate chip cookies",
+              "Vickys Coconut Chocolate Macaroons GF DF EF SF NF",
+              "Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF",
+              "Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free",
+              "Vickys Chocolate Chip Cookies, GF DF EF SF NF",
+              "Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF",
+              "Gluten-Free Chocolate Chip Cookies",
+              "Gluten-free chewy chocolate chip cookies - Large Family",
+              "nickys cookies",
+              "Expresso Chocolate Chip Cookies GLUTEN FREE",
+              "Flourless Fudge Cookies",
+              "Gluten Free Chocolate Chip Cookies",
+              "Gluten free cookies",
+              "Banana Oat Cookies",
+              "Vegan Gluten Free Cookies"
+            ],
+            "links": [
+              {
+                "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts",
+                "text": "New"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popularity",
+                "text": "Ranking"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/25497039",
+                "text": "Gluten Free & Vegan Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/25076352",
+                "text": "Cookie Dough Bars GF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/22579690",
+                "text": "Blueberry White Chocolate Cookies GF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/13653960",
+                "text": "Vegan Gluten free Chocolate Chip Cookie"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/13367908",
+                "text": "Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/11003939",
+                "text": "Gluten-Free Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/13344630",
+                "text": "Oatmeal cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/13249725",
+                "text": "Banana Oatmeal Breakfast Cookies 3-Ingredient"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/10793051",
+                "text": "Caterpillar Cookies (Gluten Free Cookies)"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/8910946",
+                "text": "Buckwheat Choco-chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/5334073",
+                "text": "Gluten Free Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/664911",
+                "text": "Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/342005",
+                "text": "Carmel Filled Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/463677",
+                "text": "Gluten free chocolate chip cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/357398",
+                "text": "Gluten free chocolate chip cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/349259",
+                "text": "Gluten and dairy-free banana chocolate chip cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/355226",
+                "text": "Vickys Coconut Chocolate Macaroons GF DF EF SF NF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/335801",
+                "text": "Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/338101",
+                "text": "Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/336866",
+                "text": "Vickys Chocolate Chip Cookies, GF DF EF SF NF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/333250",
+                "text": "Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/398705",
+                "text": "Gluten-Free Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/13830592",
+                "text": "Gluten-free chewy chocolate chip cookies - Large Family"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/469239",
+                "text": "nickys cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/334041",
+                "text": "Expresso Chocolate Chip Cookies GLUTEN FREE"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/16521057",
+                "text": "Flourless Fudge Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/11924138",
+                "text": "Gluten Free Chocolate Chip Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/11371667",
+                "text": "Gluten free cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/7880595",
+                "text": "Banana Oat Cookies"
+              },
+              {
+                "href": "https://cookpad.com/eng/recipes/5221909",
+                "text": "Vegan Gluten Free Cookies"
+              },
+              {
+                "href": "https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&lang=eng&page=2&position=1&ref=search_top",
+                "text": "View More"
+              },
+              {
+                "href": "https://cookpad.com/us/premium?paywall_via=%2Feng%2Fsearch%2Fgluten-free%2520chocolate%2520chip%2520cookies%2520without%2520nuts&q=gluten-free+chocolate+chip+cookies+without+nuts&ref=search&via=premium_search_filter",
+                "text": "Premium filters"
+              },
+              {
+                "href": "https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query",
+                "text": "All"
+              },
+              {
+                "href": "https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query&minimum_number_of_cooksnaps=1",
+                "text": "1+"
+              },
+              {
+                "href": "https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query&minimum_number_of_cooksnaps=10",
+                "text": "10+"
+              },
+              {
+                "href": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&position=1&ref=search_top#search-recipes-header",
+                "text": "Show Filters"
+              }
+            ],
+            "tables": [],
+            "text_blocks": [
+              "New",
+              "Ranking",
+              "Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour • + 2 TBSP brown rice flour • + 2 TBSP tapioca starch • cane sugar • brown sugar • chocolate chips • ground golden flaxseeds • baking powder • baking soda • sea salt • xanthan gum • cream of tartar • Whitney | Sprinkle&Spice Save this recipe to come back to it later.",
+              "Cookie Dough Bars GF Save this recipe to come back to it later. gluten free flour • brown sugar • butter • vanilla • salt • milk • dark chocolate chip 20 min 8 servings Dan Flynn Save this recipe to come back to it later.",
+              "20 min",
+              "8 servings",
+              "Blueberry White Chocolate Cookies GF Save this recipe to come back to it later. gluten free flour • blueberries crushed (use fresh or thawed from frozen) • sugar • butter (I used Country Crock Plant Butter) • baking powder • salt • white chocolate chips 10 min 36 servings Dan Flynn Save this recipe to come back to it later.",
+              "10 min",
+              "36 servings",
+              "Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later.",
+              "15 minutes",
+              "15-18 servings",
+              "Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening • large eggs • butter flavoring • vanilla flavoring • coconut Rum (Malibu or Parrot Bay) • granulated sugar • light brown sugar (packed) • coarse Kosher salt • baking powder • gluten-free all-purpose flour • semi-sweet chocolate chips (more or less as desired) • sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later.",
+              "Prep: 30-60 min. Bake: 10-11 min.",
+              "About 36 cookies",
+              "Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. Shortening (such as Crisco®) • Butter or Vegan Buttery Spread (such as Earth Balance®) • Butter Flavor (optional) • Large Eggs • Sugar • Dark Brown Sugar • All-Purpose Gluten-Free Flour (such as Bob's Red Mill® 1 to 1) • Kosher Salt • Baking Powder, Aluminum Free • Semi-Sweet Chocolate Chips (such as Toll House® Simply Delicious Semi-Sweet Morsels) 11-12 minutes per batch 36-48 Cookies RJ Penn Save this recipe to come back to it later.",
+              "11-12 minutes per batch",
+              "36-48 Cookies",
+              "Oatmeal cookies Save this recipe to come back to it later. 1 Review 1 hr 30 minutes 14 cookies Warisara Laohongvichit Save this recipe to come back to it later.",
+              "1 hr 30 minutes",
+              "14 cookies",
+              "Banana Oatmeal Breakfast Cookies 3-Ingredient Save this recipe to come back to it later. 2 Reviews bananas • oats • mini chocolate chips 🌈NinjaMommaKitchen🌈 Save this recipe to come back to it later.",
+              "Caterpillar Cookies (Gluten Free Cookies) Save this recipe to come back to it later. butter (you can use 30 gr butter, omit the margarine) • margarine • condensed milk • corn flour • finely shredded cheddar cheese • Pandan essence • Mini semi sweet hersey’s chocolate chips purple_acied Save this recipe to come back to it later.",
+              "Buckwheat Choco-chip Cookies Save this recipe to come back to it later. buck wheat flour • brown sugar • white sugar • butter • chocolate chip • large egg • vanilla extract • baking soda • salt Drishya Subash [Intimate Stranger] Save this recipe to come back to it later.",
+              "Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter • brown sugar, firmly packed • granulated sugar • vanilla extract • kosher salt • large eggs • gluten-free flour blend • rice flour • oat bran • baking powder • baking soda • chocolate chips 2 dozen cookies Jim Kennedy Save this recipe to come back to it later.",
+              "2 dozen cookies",
+              "Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free flour (or reg flour) • xanthum gum (if using reg flour, don't need this ingredient)(if your gluten-free flour mixture already includes xanthum gum, you don't need to add more) • baking soda • salt • butter, softened • sugar substitute, such as splenda (or granulated sugar) • coconut sugar or brown sugar • vanilla • eggs or equivalent of egg substitute • semi-sweet chocolate chips 10 mins 50 servings Stephanie Goldman Save this recipe to come back to it later.",
+              "10 mins",
+              "50 servings",
+              "Carmel Filled Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free all purpose flour • xanthum gum • baking soda • salt • butter • granulated sugar • brown sugar • vanilla • eggs • Carmel Filled Chocolate chips 15 mins 38 servings Stephanie Goldman Save this recipe to come back to it later.",
+              "15 mins",
+              "38 servings",
+              "Gluten free chocolate chip cookies Save this recipe to come back to it later. softened butter • packed brown sugar • vanilla • eggs • King Arthur gluten free baking mix • milk • chocolate chips shari.l.george Save this recipe to come back to it later.",
+              "Gluten free chocolate chip cookies Save this recipe to come back to it later. 1 Review 15 mins 24 servings rockabilly_mama Save this recipe to come back to it later.",
+              "24 servings",
+              "Gluten and dairy-free banana chocolate chip cookies Save this recipe to come back to it later. Bananas • Applesauce • Soy milk • Vanilla extract • Ground cinnamon • Dairy-free chocolate chips • Gluten-free oats 30 mins 16 servings eXoTiK Save this recipe to come back to it later.",
+              "30 mins",
+              "16 servings",
+              "Vickys Coconut Chocolate Macaroons GF DF EF SF NF Save this recipe to come back to it later. full fat coconut milk • agave nectar or maple syrup • vanilla extract or powder • potato starch - NOT flour • desiccated / finely shredded unsweetened coconut • chocolate chips, I use Moo Free or Enjoy Life free-from brands 45 mins 48 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.",
+              "45 mins",
+              "48 servings",
+              "Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF Save this recipe to come back to it later. 1 Review 30 mins 14 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.",
+              "14 servings",
+              "Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free Save this recipe to come back to it later. Vickys Gluten-Free All-Purpose Flour Mix 2 • baking soda/bicarb of soda • xanthan gum • salt • agave nectar • applesauce • olive or coconut oil • vanilla extract • chocolate chips - I use Moo Free brand 55 mins 36 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.",
+              "55 mins",
+              "Vickys Chocolate Chip Cookies, GF DF EF SF NF Save this recipe to come back to it later. 2 Reviews 20 mins 40 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.",
+              "20 mins",
+              "40 servings",
+              "Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF Save this recipe to come back to it later. 3 Reviews 1 hour 8 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.",
+              "1 hour",
+              "Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. GF all purpose baking flour • GF oat flour • sugar • tapioca flour • corn starch • baking soda • applesauce • vanilla • cocoa powder • canola oil • chocolate chips 24 servings city2stix Save this recipe to come back to it later.",
+              "Gluten-free chewy chocolate chip cookies - Large Family Save this recipe to come back to it later. gluten free flour (some tapioca flour in mix) • xanthan gum • psyllium powder (may omit if you don't have any) • fine sea salt • melted salted butter (4 and half sticks) • lard (little less than half a package) • packed brown sugar • raw or white sugar • large egg yokes • vanilla extract • Nestle Simply 3 ingredients chocolate chips family of 6 ser jessczys Save this recipe to come back to it later.",
+              "family of 6 ser",
+              "nickys cookies Save this recipe to come back to it later. gluten free flour • nicky butter • dark brown sugar • eggs • vanilla extract • choco chips • salt • baking powder • baking soda 20 mins 20 servings ciaccia23 Save this recipe to come back to it later.",
+              "20 servings",
+              "Expresso Chocolate Chip Cookies GLUTEN FREE Save this recipe to come back to it later. butter, softened • eggs • brown sugar, packed • gluten free vanilla extract • gluten free all purpose flour • baking powder • xanthan gum • ground cinnamon • salt • instant expresso powder • ground cayenne pepper • (6 ounce package) semi - sweet chocolate chips • 1blondie1968 Save this recipe to come back to it later.",
+              "Flourless Fudge Cookies Save this recipe to come back to it later. Icing Sugar • Cacao Powder • Salt • Egg Whites • Vanilla Essence • Chocolate Chips 1 hour 42 Cookies Tronél Candiotes-Strydom Save this recipe to come back to it later.",
+              "42 Cookies",
+              "Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter • light brown sugar • caster sugar • cream cheese • vanilla extract • egg yolk • gluten free plain flour (I love Doves Farm) • xanthan gum • bicarbonate of soda • salt • chocolate chips Emma Save this recipe to come back to it later.",
+              "Gluten free cookies Save this recipe to come back to it later. 1 Review 6 cookies Atsumi cook Save this recipe to come back to it later.",
+              "6 cookies",
+              "Banana Oat Cookies Save this recipe to come back to it later. oats • ripe bananas • raisins or chocolate chips Pure Save this recipe to come back to it later.",
+              "Vegan Gluten Free Cookies Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 Minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later.",
+              "15 Minutes",
+              "New Ranking Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour • + 2 TBSP brown rice flour • + 2 TBSP tapioca starch • cane sugar • brown sugar • chocolate chips • ground golden flaxseeds • baking powder • baking soda • sea salt • xanthan gum • cream of tartar • Whitney | Sprinkle&Spice Save this recipe to come back to it later. Cookie Dough Bars GF Save this recipe to come back to it later. gluten free flour • brown sugar • butter • vanilla • salt • milk • dark chocolate chip 20 min 8 servings Dan Flynn Save this recipe to come back to it later. Blueberry White Chocolate Cookies GF Save this recipe to come back to it later. gluten free flour • blueberries crushed (use fresh or thawed from frozen) • sugar • butter (I used Country Crock Plant Butter) • baking powder • salt • white chocolate chips 10 min 36 servings Dan Flynn Save this recipe to come back to it later. Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening • large eggs • butter flavoring • vanilla flavoring • coconut Rum (Malibu or Parrot Bay) • granulated sugar • light brown sugar (packed) • coarse Kosher salt • baking powder • gluten-free all-purpose flour • semi-sweet chocolate chips (more or less as desired) • sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. Shortening (such as Crisco®) • Butter or Vegan Buttery Spread (such as Earth Balance®) • Butter Flavor (optional) • Large Eggs • Sugar • Dark Brown Sugar • All-Purpose Gluten-Free Flour (such as Bob's Red Mill® 1 to 1) • Kosher Salt • Baking Powder, Aluminum Free • Semi-Sweet Chocolate Chips (such as Toll House® Simply Delicious Semi-Sweet Morsels) 11-12 minutes per batch 36-48 Cookies RJ Penn Save this recipe to come back to it later. Oatmeal cookies Save this recipe to come back to it later. 1 Review 1 hr 30 minutes 14 cookies Warisara Laohongvichit Save this recipe to come back to it later. Banana Oatmeal Breakfast Cookies 3-Ingredient Save this recipe to come back to it later. 2 Reviews bananas • oats • mini chocolate chips 🌈NinjaMommaKitchen🌈 Save this recipe to come back to it later. Caterpillar Cookies (Gluten Free Cookies) Save this recipe to come back to it later. butter (you can use 30 gr butter, omit the margarine) • margarine • condensed milk • corn flour • finely shredded cheddar cheese • Pandan essence • Mini semi sweet hersey’s chocolate chips purple_acied Save this recipe to come back to it later. Buckwheat Choco-chip Cookies Save this recipe to come back to it later. buck wheat flour • brown sugar • white sugar • butter • chocolate chip • large egg • vanilla extract • baking soda • salt Drishya Subash [Intimate Stranger] Save this recipe to come back to it later. Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter • brown sugar, firmly packed • granulated sugar • vanilla extract • kosher salt • large eggs • gluten-free flour blend • rice flour • oat bran • baking powder • baking soda • chocolate chips 2 dozen cookies Jim Kennedy Save this recipe to come back to it later. Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free flour (or reg flour) • xanthum gum (if using reg flour, don't need this ingredient)(if your gluten-free flour mixture already includes xanthum gum, you don't need to add more) • baking soda • salt • butter, softened • sugar substitute, such as splenda (or granulated sugar) • coconut sugar or brown sugar • vanilla • eggs or equivalent of egg substitute • semi-sweet chocolate chips 10 mins 50 servings Stephanie Goldman Save this recipe to come back to it later. Carmel Filled Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free all purpose flour • xanthum gum • baking soda • salt • butter • granulated sugar • brown sugar • vanilla • eggs • Carmel Filled Chocolate chips 15 mins 38 servings Stephanie Goldman Save this recipe to come back to it later. Gluten free chocolate chip cookies Save this recipe to come back to it later. softened butter • packed brown sugar • vanilla • eggs • King Arthur gluten free baking mix • milk • chocolate chips shari.l.george Save this recipe to come back to it later. Gluten free chocolate chip cookies Save this recipe to come back to it later. 1 Review 15 mins 24 servings rockabilly_mama Save this recipe to come back to it later. Gluten and dairy-free banana chocolate chip cookies Save this recipe to come back to it later. Bananas • Applesauce • Soy milk • Vanilla extract • Ground cinnamon • Dairy-free chocolate chips • Gluten-free oats 30 mins 16 servings eXoTiK Save this recipe to come back to it later. Vickys Coconut Chocolate Macaroons GF DF EF SF NF Save this recipe to come back to it later. full fat coconut milk • agave nectar or maple syrup • vanilla extract or powder • potato starch - NOT flour • desiccated / finely shredded unsweetened coconut • chocolate chips, I use Moo Free or Enjoy Life free-from brands 45 mins 48 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF Save this recipe to come back to it later. 1 Review 30 mins 14 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free Save this recipe to come back to it later. Vickys Gluten-Free All-Purpose Flour Mix 2 • baking soda/bicarb of soda • xanthan gum • salt • agave nectar • applesauce • olive or coconut oil • vanilla extract • chocolate chips - I use Moo Free brand 55 mins 36 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Chocolate Chip Cookies, GF DF EF SF NF Save this recipe to come back to it later. 2 Reviews 20 mins 40 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF Save this recipe to come back to it later. 3 Reviews 1 hour 8 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. GF all purpose baking flour • GF oat flour • sugar • tapioca flour • corn starch • baking soda • applesauce • vanilla • cocoa powder • canola oil • chocolate chips 24 servings city2stix Save this recipe to come back to it later. Gluten-free chewy chocolate chip cookies - Large Family Save this recipe to come back to it later. gluten free flour (some tapioca flour in mix) • xanthan gum • psyllium powder (may omit if you don't have any) • fine sea salt • melted salted butter (4 and half sticks) • lard (little less than half a package) • packed brown sugar • raw or white sugar • large egg yokes • vanilla extract • Nestle Simply 3 ingredients chocolate chips family of 6 ser jessczys Save this recipe to come back to it later. nickys cookies Save this recipe to come back to it later. gluten free flour • nicky butter • dark brown sugar • eggs • vanilla extract • choco chips • salt • baking powder • baking soda 20 mins 20 servings ciaccia23 Save this recipe to come back to it later. Expresso Chocolate Chip Cookies GLUTEN FREE Save this recipe to come back to it later. butter, softened • eggs • brown sugar, packed • gluten free vanilla extract • gluten free all purpose flour • baking powder • xanthan gum • ground cinnamon • salt • instant expresso powder • ground cayenne pepper • (6 ounce package) semi - sweet chocolate chips • 1blondie1968 Save this recipe to come back to it later. Flourless Fudge Cookies Save this recipe to come back to it later. Icing Sugar • Cacao Powder • Salt • Egg Whites • Vanilla Essence • Chocolate Chips 1 hour 42 Cookies Tronél Candiotes-Strydom Save this recipe to come back to it later. Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter • light brown sugar • caster sugar • cream cheese • vanilla extract • egg yolk • gluten free plain flour (I love Doves Farm) • xanthan gum • bicarbonate of soda • salt • chocolate chips Emma Save this recipe to come back to it later. Gluten free cookies Save this recipe to come back to it later. 1 Review 6 cookies Atsumi cook Save this recipe to come back to it later. Banana Oat Cookies Save this recipe to come back to it later. oats • ripe bananas • raisins or chocolate chips Pure Save this recipe to come back to it later. Vegan Gluten Free Cookies Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 Minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. View More Filters Reset Exclude Premium filters Cooksnaps All 1+ 10+ Show Filters"
+            ],
+            "title": "Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad"
+          }
+        ]
+      ],
+      "ok": true
+    }
+  ],
+  "programs": [
+    {
+      "program": "navigate('https://cookpad.com/')\ndone(\"null\")\n",
+      "path": "program-01.py",
+      "started_s": 0.042255866108462214,
+      "result": {
+        "answer": "null",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 689,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "navigate('https://cookpad.com/')\ndone(\"null\")\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741652568311521-3157062/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [],
+        "sdk_invoked": 0,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.691545587
+      },
+      "wall_s": 0.7027675448916852
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_content())\ndone(json.dumps(rows))\n",
+      "path": "program-02.py",
+      "started_s": 0.7456584391184151,
+      "result": {
+        "answer": "[[{\"headings\": [\"From home kitchens in Italy, Japan, Mexico and France\", \"Popular Ingredients\", \"Popular Dishes\", \"Trending Keywords\", \"Premium\", \"Top Cooksnapped Recipes\", \"Top Viewed Recipes\"], \"links\": [{\"href\": \"https://cookpad.com/eng/cuisine/italy?find_method=home&ref=home_world_kitchens\", \"text\": \"\\ud83c\\uddee\\ud83c\\uddf9 Italy\"}, {\"href\": \"https://cookpad.com/eng/it/search/cacio%20e%20pepe\", \"text\": \"Cacio e pepe, no clumps\"}, {\"href\": \"https://cookpad.com/eng/it/search/carbonara\", \"text\": \"Carbonara, no cream\"}, {\"href\": \"https://cookpad.com/eng/cuisine/japan?find_method=home&ref=home_world_kitchens\", \"text\": \"\\ud83c\\uddef\\ud83c\\uddf5 Japan\"}, {\"href\": \"https://cookpad.com/eng/jp/search/japanese%20curry\", \"text\": \"Curry rice (kare raisu)\"}, {\"href\": \"https://cookpad.com/eng/jp/search/miso%20soup\", \"text\": \"Miso soup, dashi first\"}, {\"href\": \"https://cookpad.com/eng/cuisine/mexico?find_method=home&ref=home_world_kitchens\", \"text\": \"\\ud83c\\uddf2\\ud83c\\uddfd Mexico\"}, {\"href\": \"https://cookpad.com/eng/mx/search/tacos%20al%20pastor\", \"text\": \"Tacos al pastor, no trompo\"}, {\"href\": \"https://cookpad.com/eng/mx/search/birria\", \"text\": \"Birria, chile-braised\"}, {\"href\": \"https://cookpad.com/eng/cuisine/france?find_method=home&ref=home_world_kitchens\", \"text\": \"\\ud83c\\uddeb\\ud83c\\uddf7 France\"}, {\"href\": \"https://cookpad.com/eng/fr/search/ratatouille\", \"text\": \"Ratatouille, not a stew\"}, {\"href\": \"https://cookpad.com/eng/fr/search/croissant\", \"text\": \"Croissants, over a weekend\"}, {\"href\": \"https://cookpad.com/eng/search/Quick%20&%20Easy\", \"text\": \"Quick & Easy\"}, {\"href\": \"https://cookpad.com/eng/search/DINNERS\", \"text\": \"DINNERS\"}, {\"href\": \"https://cookpad.com/eng/search/Stew\", \"text\": \"Stew\"}, {\"href\": \"https://cookpad.com/eng/search/Slow%20Cooker%20Main%20Dishes\", \"text\": \"Slow Cooker Main Dishes\"}, {\"href\": \"https://cookpad.com/eng/search/filet%20mignon?event=search.trending_keywords&position=0\", \"text\": \"Filet Mignon\"}, {\"href\": \"https://cookpad.com/eng/search/scallops?event=search.trending_keywords&position=1\", \"text\": \"Scallops\"}, {\"href\": \"https://cookpad.com/eng/search/lobster%20tails?event=search.trending_keywords&position=2\", \"text\": \"Lobster Tails\"}, {\"href\": \"https://cookpad.com/eng/search/salmon?event=search.trending_keywords&position=3\", \"text\": \"Salmon\"}, {\"href\": \"https://cookpad.com/eng/search/quinoa?event=search.trending_keywords&position=4\", \"text\": \"Quinoa\"}, {\"href\": \"https://cookpad.com/eng/search/lentils?event=search.trending_keywords&position=5\", \"text\": \"Lentils\"}, {\"href\": \"https://cookpad.com/eng/search/brown%20rice?event=search.trending_keywords&position=6\", \"text\": \"Brown Rice\"}, {\"href\": \"https://cookpad.com/eng/search/asparagus?event=search.trending_keywords&position=7\", \"text\": \"Asparagus\"}, {\"href\": \"https://cookpad.com/eng/search/chicken%20soup?event=search.trending_keywords&position=0\", \"text\": \"Chicken Soup\"}, {\"href\": \"https://cookpad.com/eng/search/meatloaf?event=search.trending_keywords&position=1\", \"text\": \"Meatloaf\"}, {\"href\": \"https://cookpad.com/eng/search/lasagna?event=search.trending_keywords&position=2\", \"text\": \"Lasagna\"}, {\"href\": \"https://cookpad.com/eng/search/chili?event=search.trending_keywords&position=3\", \"text\": \"Chili\"}, {\"href\": \"https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=4\", \"text\": \"Banana Bread\"}, {\"href\": \"https://cookpad.com/eng/search/chocolate%20chip%20cookies?event=search.trending_keywords&position=5\", \"text\": \"Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/search/cheesecake?event=search.trending_keywords&position=6\", \"text\": \"Cheesecake\"}, {\"href\": \"https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=7\", \"text\": \"Pancakes\"}, {\"href\": \"https://cookpad.com/eng/search/eggplant%20mushrooms?event=search.trending_keywords&position=0\", \"text\": \"eggplant mushrooms\"}, {\"href\": \"https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20no%20nuts?event=search.trending_keywords&position=1\", \"text\": \"gluten-free chocolate chip cookies no nuts\"}, {\"href\": \"https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&position=2\", \"text\": \"gluten-free chocolate chip cookies without nuts\"}, {\"href\": \"https://cookpad.com/eng/search/breakfast?event=search.trending_keywords&position=3\", \"text\": \"breakfast\"}, {\"href\": \"https://cookpad.com/eng/search/pancakes?event=search.trending_keywords&position=4\", \"text\": \"pancakes\"}, {\"href\": \"https://cookpad.com/eng/search/chicken?event=search.trending_keywords&position=5\", \"text\": \"chicken\"}, {\"href\": \"https://cookpad.com/eng/search/quick%20&%20easy?event=search.trending_keywords&position=6\", \"text\": \"quick & easy\"}, {\"href\": \"https://cookpad.com/eng/search/banana%20bread?event=search.trending_keywords&position=7\", \"text\": \"banana bread\"}, {\"href\": \"https://cookpad.com/us/premium/hall_of_fame_entries\", \"text\": \"Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps\"}, {\"href\": \"https://cookpad.com/us/premium/recipe_rankings\", \"text\": \"Top Viewed Recipes The most viewed recipes, updated every day\"}], \"tables\": [], \"text_blocks\": [\"Written by home cooks there, and now in English.\", \"Recipes that have more than 5 Cooksnaps\", \"The most viewed recipes, updated every day\", \"From home kitchens in Italy, Japan, Mexico and France Written by home cooks there, and now in English. \\ud83c\\uddee\\ud83c\\uddf9 Italy Cacio e pepe, no clumps Carbonara, no cream \\ud83c\\uddef\\ud83c\\uddf5 Japan Curry rice (kare raisu) Miso soup, dashi first \\ud83c\\uddf2\\ud83c\\uddfd Mexico Tacos al pastor, no trompo Birria, chile-braised \\ud83c\\uddeb\\ud83c\\uddf7 France Ratatouille, not a stew Croissants, over a weekend Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated February 18, 2026 10:33 Chicken Soup Meatloaf Lasagna Chili Banana Bread Chocolate Chip Cookies Cheesecake Pancakes Trending Keywords Updated November 03, 2026 20:12 eggplant mushrooms gluten-free chocolate chip cookies no nuts gluten-free chocolate chip cookies without nuts breakfast pancakes chicken quick & easy banana bread Premium Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps Top Viewed Recipes The most viewed recipes, updated every day\"], \"title\": \"Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 525,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[]')\nrows.append(site.list_content())\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741653114867134-3157102/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [],
+            "function": "list_content",
+            "http_status": 200,
+            "id": "e_843e928341c9",
+            "rows": 1,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.530827441
+      },
+      "wall_s": 0.5451479568146169
+    },
+    {
+      "program": "import json\nrows = []\nargs = json.loads('[\"search.trending_keywords\", 1, \"search_top\"]')\nrows.append(site.search_titles(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n",
+      "path": "program-03.py",
+      "started_s": 1.291040430078283,
+      "result": {
+        "answer": "[[{\"headings\": [\"Gluten Free & Vegan Chocolate Chip Cookies\", \"Cookie Dough Bars GF\", \"Blueberry White Chocolate Cookies GF\", \"Vegan Gluten free Chocolate Chip Cookie\", \"Ali\\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies\", \"Gluten-Free Chocolate Chip Cookies\", \"Oatmeal cookies\", \"Banana Oatmeal Breakfast Cookies 3-Ingredient\", \"Caterpillar Cookies (Gluten Free Cookies)\", \"Buckwheat Choco-chip Cookies\", \"Gluten Free Chocolate Chip Cookies\", \"Chocolate Chip Cookies\", \"Carmel Filled Chocolate Chip Cookies\", \"Gluten free chocolate chip cookies\", \"Gluten free chocolate chip cookies\", \"Gluten and dairy-free banana chocolate chip cookies\", \"Vickys Coconut Chocolate Macaroons GF DF EF SF NF\", \"Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF\", \"Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free\", \"Vickys Chocolate Chip Cookies, GF DF EF SF NF\", \"Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF\", \"Gluten-Free Chocolate Chip Cookies\", \"Gluten-free chewy chocolate chip cookies - Large Family\", \"nickys cookies\", \"Expresso Chocolate Chip Cookies GLUTEN FREE\", \"Flourless Fudge Cookies\", \"Gluten Free Chocolate Chip Cookies\", \"Gluten free cookies\", \"Banana Oat Cookies\", \"Vegan Gluten Free Cookies\"], \"links\": [{\"href\": \"https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts\", \"text\": \"New\"}, {\"href\": \"https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popularity\", \"text\": \"Ranking\"}, {\"href\": \"https://cookpad.com/eng/recipes/25497039\", \"text\": \"Gluten Free & Vegan Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/25076352\", \"text\": \"Cookie Dough Bars GF\"}, {\"href\": \"https://cookpad.com/eng/recipes/22579690\", \"text\": \"Blueberry White Chocolate Cookies GF\"}, {\"href\": \"https://cookpad.com/eng/recipes/13653960\", \"text\": \"Vegan Gluten free Chocolate Chip Cookie\"}, {\"href\": \"https://cookpad.com/eng/recipes/13367908\", \"text\": \"Ali\\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/11003939\", \"text\": \"Gluten-Free Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/13344630\", \"text\": \"Oatmeal cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/13249725\", \"text\": \"Banana Oatmeal Breakfast Cookies 3-Ingredient\"}, {\"href\": \"https://cookpad.com/eng/recipes/10793051\", \"text\": \"Caterpillar Cookies (Gluten Free Cookies)\"}, {\"href\": \"https://cookpad.com/eng/recipes/8910946\", \"text\": \"Buckwheat Choco-chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/5334073\", \"text\": \"Gluten Free Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/664911\", \"text\": \"Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/342005\", \"text\": \"Carmel Filled Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/463677\", \"text\": \"Gluten free chocolate chip cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/357398\", \"text\": \"Gluten free chocolate chip cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/349259\", \"text\": \"Gluten and dairy-free banana chocolate chip cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/355226\", \"text\": \"Vickys Coconut Chocolate Macaroons GF DF EF SF NF\"}, {\"href\": \"https://cookpad.com/eng/recipes/335801\", \"text\": \"Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF\"}, {\"href\": \"https://cookpad.com/eng/recipes/338101\", \"text\": \"Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free\"}, {\"href\": \"https://cookpad.com/eng/recipes/336866\", \"text\": \"Vickys Chocolate Chip Cookies, GF DF EF SF NF\"}, {\"href\": \"https://cookpad.com/eng/recipes/333250\", \"text\": \"Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF\"}, {\"href\": \"https://cookpad.com/eng/recipes/398705\", \"text\": \"Gluten-Free Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/13830592\", \"text\": \"Gluten-free chewy chocolate chip cookies - Large Family\"}, {\"href\": \"https://cookpad.com/eng/recipes/469239\", \"text\": \"nickys cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/334041\", \"text\": \"Expresso Chocolate Chip Cookies GLUTEN FREE\"}, {\"href\": \"https://cookpad.com/eng/recipes/16521057\", \"text\": \"Flourless Fudge Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/11924138\", \"text\": \"Gluten Free Chocolate Chip Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/11371667\", \"text\": \"Gluten free cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/7880595\", \"text\": \"Banana Oat Cookies\"}, {\"href\": \"https://cookpad.com/eng/recipes/5221909\", \"text\": \"Vegan Gluten Free Cookies\"}, {\"href\": \"https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&lang=eng&page=2&position=1&ref=search_top\", \"text\": \"View More\"}, {\"href\": \"https://cookpad.com/us/premium?paywall_via=%2Feng%2Fsearch%2Fgluten-free%2520chocolate%2520chip%2520cookies%2520without%2520nuts&q=gluten-free+chocolate+chip+cookies+without+nuts&ref=search&via=premium_search_filter\", \"text\": \"Premium filters\"}, {\"href\": \"https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query\", \"text\": \"All\"}, {\"href\": \"https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query&minimum_number_of_cooksnaps=1\", \"text\": \"1+\"}, {\"href\": \"https://cookpad.com/us/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.filtered_query&minimum_number_of_cooksnaps=10\", \"text\": \"10+\"}, {\"href\": \"https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=search.trending_keywords&position=1&ref=search_top#search-recipes-header\", \"text\": \"Show Filters\"}], \"tables\": [], \"text_blocks\": [\"New\", \"Ranking\", \"Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour \\u2022 + 2 TBSP brown rice flour \\u2022 + 2 TBSP tapioca starch \\u2022 cane sugar \\u2022 brown sugar \\u2022 chocolate chips \\u2022 ground golden flaxseeds \\u2022 baking powder \\u2022 baking soda \\u2022 sea salt \\u2022 xanthan gum \\u2022 cream of tartar \\u2022 Whitney | Sprinkle&Spice Save this recipe to come back to it later.\", \"Cookie Dough Bars GF Save this recipe to come back to it later. gluten free flour \\u2022 brown sugar \\u2022 butter \\u2022 vanilla \\u2022 salt \\u2022 milk \\u2022 dark chocolate chip 20 min 8 servings Dan Flynn Save this recipe to come back to it later.\", \"20 min\", \"8 servings\", \"Blueberry White Chocolate Cookies GF Save this recipe to come back to it later. gluten free flour \\u2022 blueberries crushed (use fresh or thawed from frozen) \\u2022 sugar \\u2022 butter (I used Country Crock Plant Butter) \\u2022 baking powder \\u2022 salt \\u2022 white chocolate chips 10 min 36 servings Dan Flynn Save this recipe to come back to it later.\", \"10 min\", \"36 servings\", \"Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine \\u2022 compote of banana \\u2022 Brown sugar \\u2022 yeast gluten-free \\u2022 Rice flour \\u2022 chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later.\", \"15 minutes\", \"15-18 servings\", \"Ali\\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening \\u2022 large eggs \\u2022 butter flavoring \\u2022 vanilla flavoring \\u2022 coconut Rum (Malibu or Parrot Bay) \\u2022 granulated sugar \\u2022 light brown sugar (packed) \\u2022 coarse Kosher salt \\u2022 baking powder \\u2022 gluten-free all-purpose flour \\u2022 semi-sweet chocolate chips (more or less as desired) \\u2022 sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later.\", \"Prep: 30-60 min. Bake: 10-11 min.\", \"About 36 cookies\", \"Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. Shortening (such as Crisco\\u00ae) \\u2022 Butter or Vegan Buttery Spread (such as Earth Balance\\u00ae) \\u2022 Butter Flavor (optional) \\u2022 Large Eggs \\u2022 Sugar \\u2022 Dark Brown Sugar \\u2022 All-Purpose Gluten-Free Flour (such as Bob's Red Mill\\u00ae 1 to 1) \\u2022 Kosher Salt \\u2022 Baking Powder, Aluminum Free \\u2022 Semi-Sweet Chocolate Chips (such as Toll House\\u00ae Simply Delicious Semi-Sweet Morsels) 11-12 minutes per batch 36-48 Cookies RJ Penn Save this recipe to come back to it later.\", \"11-12 minutes per batch\", \"36-48 Cookies\", \"Oatmeal cookies Save this recipe to come back to it later. 1 Review 1 hr 30 minutes 14 cookies Warisara Laohongvichit Save this recipe to come back to it later.\", \"1 hr 30 minutes\", \"14 cookies\", \"Banana Oatmeal Breakfast Cookies 3-Ingredient Save this recipe to come back to it later. 2 Reviews bananas \\u2022 oats \\u2022 mini chocolate chips \\ud83c\\udf08NinjaMommaKitchen\\ud83c\\udf08 Save this recipe to come back to it later.\", \"Caterpillar Cookies (Gluten Free Cookies) Save this recipe to come back to it later. butter (you can use 30 gr butter, omit the margarine) \\u2022 margarine \\u2022 condensed milk \\u2022 corn flour \\u2022 finely shredded cheddar cheese \\u2022 Pandan essence \\u2022 Mini semi sweet hersey\\u2019s chocolate chips purple_acied Save this recipe to come back to it later.\", \"Buckwheat Choco-chip Cookies Save this recipe to come back to it later. buck wheat flour \\u2022 brown sugar \\u2022 white sugar \\u2022 butter \\u2022 chocolate chip \\u2022 large egg \\u2022 vanilla extract \\u2022 baking soda \\u2022 salt Drishya Subash [Intimate Stranger] Save this recipe to come back to it later.\", \"Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter \\u2022 brown sugar, firmly packed \\u2022 granulated sugar \\u2022 vanilla extract \\u2022 kosher salt \\u2022 large eggs \\u2022 gluten-free flour blend \\u2022 rice flour \\u2022 oat bran \\u2022 baking powder \\u2022 baking soda \\u2022 chocolate chips 2 dozen cookies Jim Kennedy Save this recipe to come back to it later.\", \"2 dozen cookies\", \"Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free flour (or reg flour) \\u2022 xanthum gum (if using reg flour, don't need this ingredient)(if your gluten-free flour mixture already includes xanthum gum, you don't need to add more) \\u2022 baking soda \\u2022 salt \\u2022 butter, softened \\u2022 sugar substitute, such as splenda (or granulated sugar) \\u2022 coconut sugar or brown sugar \\u2022 vanilla \\u2022 eggs or equivalent of egg substitute \\u2022 semi-sweet chocolate chips 10 mins 50 servings Stephanie Goldman Save this recipe to come back to it later.\", \"10 mins\", \"50 servings\", \"Carmel Filled Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free all purpose flour \\u2022 xanthum gum \\u2022 baking soda \\u2022 salt \\u2022 butter \\u2022 granulated sugar \\u2022 brown sugar \\u2022 vanilla \\u2022 eggs \\u2022 Carmel Filled Chocolate chips 15 mins 38 servings Stephanie Goldman Save this recipe to come back to it later.\", \"15 mins\", \"38 servings\", \"Gluten free chocolate chip cookies Save this recipe to come back to it later. softened butter \\u2022 packed brown sugar \\u2022 vanilla \\u2022 eggs \\u2022 King Arthur gluten free baking mix \\u2022 milk \\u2022 chocolate chips shari.l.george Save this recipe to come back to it later.\", \"Gluten free chocolate chip cookies Save this recipe to come back to it later. 1 Review 15 mins 24 servings rockabilly_mama Save this recipe to come back to it later.\", \"24 servings\", \"Gluten and dairy-free banana chocolate chip cookies Save this recipe to come back to it later. Bananas \\u2022 Applesauce \\u2022 Soy milk \\u2022 Vanilla extract \\u2022 Ground cinnamon \\u2022 Dairy-free chocolate chips \\u2022 Gluten-free oats 30 mins 16 servings eXoTiK Save this recipe to come back to it later.\", \"30 mins\", \"16 servings\", \"Vickys Coconut Chocolate Macaroons GF DF EF SF NF Save this recipe to come back to it later. full fat coconut milk \\u2022 agave nectar or maple syrup \\u2022 vanilla extract or powder \\u2022 potato starch - NOT flour \\u2022 desiccated / finely shredded unsweetened coconut \\u2022 chocolate chips, I use Moo Free or Enjoy Life free-from brands 45 mins 48 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.\", \"45 mins\", \"48 servings\", \"Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF Save this recipe to come back to it later. 1 Review 30 mins 14 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.\", \"14 servings\", \"Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free Save this recipe to come back to it later. Vickys Gluten-Free All-Purpose Flour Mix 2 \\u2022 baking soda/bicarb of soda \\u2022 xanthan gum \\u2022 salt \\u2022 agave nectar \\u2022 applesauce \\u2022 olive or coconut oil \\u2022 vanilla extract \\u2022 chocolate chips - I use Moo Free brand 55 mins 36 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.\", \"55 mins\", \"Vickys Chocolate Chip Cookies, GF DF EF SF NF Save this recipe to come back to it later. 2 Reviews 20 mins 40 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.\", \"20 mins\", \"40 servings\", \"Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF Save this recipe to come back to it later. 3 Reviews 1 hour 8 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later.\", \"1 hour\", \"Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. GF all purpose baking flour \\u2022 GF oat flour \\u2022 sugar \\u2022 tapioca flour \\u2022 corn starch \\u2022 baking soda \\u2022 applesauce \\u2022 vanilla \\u2022 cocoa powder \\u2022 canola oil \\u2022 chocolate chips 24 servings city2stix Save this recipe to come back to it later.\", \"Gluten-free chewy chocolate chip cookies - Large Family Save this recipe to come back to it later. gluten free flour (some tapioca flour in mix) \\u2022 xanthan gum \\u2022 psyllium powder (may omit if you don't have any) \\u2022 fine sea salt \\u2022 melted salted butter (4 and half sticks) \\u2022 lard (little less than half a package) \\u2022 packed brown sugar \\u2022 raw or white sugar \\u2022 large egg yokes \\u2022 vanilla extract \\u2022 Nestle Simply 3 ingredients chocolate chips family of 6 ser jessczys Save this recipe to come back to it later.\", \"family of 6 ser\", \"nickys cookies Save this recipe to come back to it later. gluten free flour \\u2022 nicky butter \\u2022 dark brown sugar \\u2022 eggs \\u2022 vanilla extract \\u2022 choco chips \\u2022 salt \\u2022 baking powder \\u2022 baking soda 20 mins 20 servings ciaccia23 Save this recipe to come back to it later.\", \"20 servings\", \"Expresso Chocolate Chip Cookies GLUTEN FREE Save this recipe to come back to it later. butter, softened \\u2022 eggs \\u2022 brown sugar, packed \\u2022 gluten free vanilla extract \\u2022 gluten free all purpose flour \\u2022 baking powder \\u2022 xanthan gum \\u2022 ground cinnamon \\u2022 salt \\u2022 instant expresso powder \\u2022 ground cayenne pepper \\u2022 (6 ounce package) semi - sweet chocolate chips \\u2022 1blondie1968 Save this recipe to come back to it later.\", \"Flourless Fudge Cookies Save this recipe to come back to it later. Icing Sugar \\u2022 Cacao Powder \\u2022 Salt \\u2022 Egg Whites \\u2022 Vanilla Essence \\u2022 Chocolate Chips 1 hour 42 Cookies Tron\\u00e9l Candiotes-Strydom Save this recipe to come back to it later.\", \"42 Cookies\", \"Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter \\u2022 light brown sugar \\u2022 caster sugar \\u2022 cream cheese \\u2022 vanilla extract \\u2022 egg yolk \\u2022 gluten free plain flour (I love Doves Farm) \\u2022 xanthan gum \\u2022 bicarbonate of soda \\u2022 salt \\u2022 chocolate chips Emma Save this recipe to come back to it later.\", \"Gluten free cookies Save this recipe to come back to it later. 1 Review 6 cookies Atsumi cook Save this recipe to come back to it later.\", \"6 cookies\", \"Banana Oat Cookies Save this recipe to come back to it later. oats \\u2022 ripe bananas \\u2022 raisins or chocolate chips Pure Save this recipe to come back to it later.\", \"Vegan Gluten Free Cookies Save this recipe to come back to it later. Vegetable margarine \\u2022 compote of banana \\u2022 Brown sugar \\u2022 yeast gluten-free \\u2022 Rice flour \\u2022 chocolate chips 15 Minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later.\", \"15 Minutes\", \"New Ranking Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour \\u2022 + 2 TBSP brown rice flour \\u2022 + 2 TBSP tapioca starch \\u2022 cane sugar \\u2022 brown sugar \\u2022 chocolate chips \\u2022 ground golden flaxseeds \\u2022 baking powder \\u2022 baking soda \\u2022 sea salt \\u2022 xanthan gum \\u2022 cream of tartar \\u2022 Whitney | Sprinkle&Spice Save this recipe to come back to it later. Cookie Dough Bars GF Save this recipe to come back to it later. gluten free flour \\u2022 brown sugar \\u2022 butter \\u2022 vanilla \\u2022 salt \\u2022 milk \\u2022 dark chocolate chip 20 min 8 servings Dan Flynn Save this recipe to come back to it later. Blueberry White Chocolate Cookies GF Save this recipe to come back to it later. gluten free flour \\u2022 blueberries crushed (use fresh or thawed from frozen) \\u2022 sugar \\u2022 butter (I used Country Crock Plant Butter) \\u2022 baking powder \\u2022 salt \\u2022 white chocolate chips 10 min 36 servings Dan Flynn Save this recipe to come back to it later. Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine \\u2022 compote of banana \\u2022 Brown sugar \\u2022 yeast gluten-free \\u2022 Rice flour \\u2022 chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. Ali\\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening \\u2022 large eggs \\u2022 butter flavoring \\u2022 vanilla flavoring \\u2022 coconut Rum (Malibu or Parrot Bay) \\u2022 granulated sugar \\u2022 light brown sugar (packed) \\u2022 coarse Kosher salt \\u2022 baking powder \\u2022 gluten-free all-purpose flour \\u2022 semi-sweet chocolate chips (more or less as desired) \\u2022 sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. Shortening (such as Crisco\\u00ae) \\u2022 Butter or Vegan Buttery Spread (such as Earth Balance\\u00ae) \\u2022 Butter Flavor (optional) \\u2022 Large Eggs \\u2022 Sugar \\u2022 Dark Brown Sugar \\u2022 All-Purpose Gluten-Free Flour (such as Bob's Red Mill\\u00ae 1 to 1) \\u2022 Kosher Salt \\u2022 Baking Powder, Aluminum Free \\u2022 Semi-Sweet Chocolate Chips (such as Toll House\\u00ae Simply Delicious Semi-Sweet Morsels) 11-12 minutes per batch 36-48 Cookies RJ Penn Save this recipe to come back to it later. Oatmeal cookies Save this recipe to come back to it later. 1 Review 1 hr 30 minutes 14 cookies Warisara Laohongvichit Save this recipe to come back to it later. Banana Oatmeal Breakfast Cookies 3-Ingredient Save this recipe to come back to it later. 2 Reviews bananas \\u2022 oats \\u2022 mini chocolate chips \\ud83c\\udf08NinjaMommaKitchen\\ud83c\\udf08 Save this recipe to come back to it later. Caterpillar Cookies (Gluten Free Cookies) Save this recipe to come back to it later. butter (you can use 30 gr butter, omit the margarine) \\u2022 margarine \\u2022 condensed milk \\u2022 corn flour \\u2022 finely shredded cheddar cheese \\u2022 Pandan essence \\u2022 Mini semi sweet hersey\\u2019s chocolate chips purple_acied Save this recipe to come back to it later. Buckwheat Choco-chip Cookies Save this recipe to come back to it later. buck wheat flour \\u2022 brown sugar \\u2022 white sugar \\u2022 butter \\u2022 chocolate chip \\u2022 large egg \\u2022 vanilla extract \\u2022 baking soda \\u2022 salt Drishya Subash [Intimate Stranger] Save this recipe to come back to it later. Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter \\u2022 brown sugar, firmly packed \\u2022 granulated sugar \\u2022 vanilla extract \\u2022 kosher salt \\u2022 large eggs \\u2022 gluten-free flour blend \\u2022 rice flour \\u2022 oat bran \\u2022 baking powder \\u2022 baking soda \\u2022 chocolate chips 2 dozen cookies Jim Kennedy Save this recipe to come back to it later. Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free flour (or reg flour) \\u2022 xanthum gum (if using reg flour, don't need this ingredient)(if your gluten-free flour mixture already includes xanthum gum, you don't need to add more) \\u2022 baking soda \\u2022 salt \\u2022 butter, softened \\u2022 sugar substitute, such as splenda (or granulated sugar) \\u2022 coconut sugar or brown sugar \\u2022 vanilla \\u2022 eggs or equivalent of egg substitute \\u2022 semi-sweet chocolate chips 10 mins 50 servings Stephanie Goldman Save this recipe to come back to it later. Carmel Filled Chocolate Chip Cookies Save this recipe to come back to it later. gluten-free all purpose flour \\u2022 xanthum gum \\u2022 baking soda \\u2022 salt \\u2022 butter \\u2022 granulated sugar \\u2022 brown sugar \\u2022 vanilla \\u2022 eggs \\u2022 Carmel Filled Chocolate chips 15 mins 38 servings Stephanie Goldman Save this recipe to come back to it later. Gluten free chocolate chip cookies Save this recipe to come back to it later. softened butter \\u2022 packed brown sugar \\u2022 vanilla \\u2022 eggs \\u2022 King Arthur gluten free baking mix \\u2022 milk \\u2022 chocolate chips shari.l.george Save this recipe to come back to it later. Gluten free chocolate chip cookies Save this recipe to come back to it later. 1 Review 15 mins 24 servings rockabilly_mama Save this recipe to come back to it later. Gluten and dairy-free banana chocolate chip cookies Save this recipe to come back to it later. Bananas \\u2022 Applesauce \\u2022 Soy milk \\u2022 Vanilla extract \\u2022 Ground cinnamon \\u2022 Dairy-free chocolate chips \\u2022 Gluten-free oats 30 mins 16 servings eXoTiK Save this recipe to come back to it later. Vickys Coconut Chocolate Macaroons GF DF EF SF NF Save this recipe to come back to it later. full fat coconut milk \\u2022 agave nectar or maple syrup \\u2022 vanilla extract or powder \\u2022 potato starch - NOT flour \\u2022 desiccated / finely shredded unsweetened coconut \\u2022 chocolate chips, I use Moo Free or Enjoy Life free-from brands 45 mins 48 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys 5 Ingredient Banana Oat Cookies, GF DF EF SF NF Save this recipe to come back to it later. 1 Review 30 mins 14 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Chewy Chocolate Chip Cookies, Gluten, Dairy, Egg & Soy-Free Save this recipe to come back to it later. Vickys Gluten-Free All-Purpose Flour Mix 2 \\u2022 baking soda/bicarb of soda \\u2022 xanthan gum \\u2022 salt \\u2022 agave nectar \\u2022 applesauce \\u2022 olive or coconut oil \\u2022 vanilla extract \\u2022 chocolate chips - I use Moo Free brand 55 mins 36 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Chocolate Chip Cookies, GF DF EF SF NF Save this recipe to come back to it later. 2 Reviews 20 mins 40 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Vickys Gingerbread Men -Christmas & Halloween GF DF EF SF NF Save this recipe to come back to it later. 3 Reviews 1 hour 8 servings Vicky@Jacks Free-From Cookbook Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Save this recipe to come back to it later. GF all purpose baking flour \\u2022 GF oat flour \\u2022 sugar \\u2022 tapioca flour \\u2022 corn starch \\u2022 baking soda \\u2022 applesauce \\u2022 vanilla \\u2022 cocoa powder \\u2022 canola oil \\u2022 chocolate chips 24 servings city2stix Save this recipe to come back to it later. Gluten-free chewy chocolate chip cookies - Large Family Save this recipe to come back to it later. gluten free flour (some tapioca flour in mix) \\u2022 xanthan gum \\u2022 psyllium powder (may omit if you don't have any) \\u2022 fine sea salt \\u2022 melted salted butter (4 and half sticks) \\u2022 lard (little less than half a package) \\u2022 packed brown sugar \\u2022 raw or white sugar \\u2022 large egg yokes \\u2022 vanilla extract \\u2022 Nestle Simply 3 ingredients chocolate chips family of 6 ser jessczys Save this recipe to come back to it later. nickys cookies Save this recipe to come back to it later. gluten free flour \\u2022 nicky butter \\u2022 dark brown sugar \\u2022 eggs \\u2022 vanilla extract \\u2022 choco chips \\u2022 salt \\u2022 baking powder \\u2022 baking soda 20 mins 20 servings ciaccia23 Save this recipe to come back to it later. Expresso Chocolate Chip Cookies GLUTEN FREE Save this recipe to come back to it later. butter, softened \\u2022 eggs \\u2022 brown sugar, packed \\u2022 gluten free vanilla extract \\u2022 gluten free all purpose flour \\u2022 baking powder \\u2022 xanthan gum \\u2022 ground cinnamon \\u2022 salt \\u2022 instant expresso powder \\u2022 ground cayenne pepper \\u2022 (6 ounce package) semi - sweet chocolate chips \\u2022 1blondie1968 Save this recipe to come back to it later. Flourless Fudge Cookies Save this recipe to come back to it later. Icing Sugar \\u2022 Cacao Powder \\u2022 Salt \\u2022 Egg Whites \\u2022 Vanilla Essence \\u2022 Chocolate Chips 1 hour 42 Cookies Tron\\u00e9l Candiotes-Strydom Save this recipe to come back to it later. Gluten Free Chocolate Chip Cookies Save this recipe to come back to it later. butter \\u2022 light brown sugar \\u2022 caster sugar \\u2022 cream cheese \\u2022 vanilla extract \\u2022 egg yolk \\u2022 gluten free plain flour (I love Doves Farm) \\u2022 xanthan gum \\u2022 bicarbonate of soda \\u2022 salt \\u2022 chocolate chips Emma Save this recipe to come back to it later. Gluten free cookies Save this recipe to come back to it later. 1 Review 6 cookies Atsumi cook Save this recipe to come back to it later. Banana Oat Cookies Save this recipe to come back to it later. oats \\u2022 ripe bananas \\u2022 raisins or chocolate chips Pure Save this recipe to come back to it later. Vegan Gluten Free Cookies Save this recipe to come back to it later. Vegetable margarine \\u2022 compote of banana \\u2022 Brown sugar \\u2022 yeast gluten-free \\u2022 Rice flour \\u2022 chocolate chips 15 Minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. View More Filters Reset Exclude Premium filters Cooksnaps All 1+ 10+ Show Filters\"], \"title\": \"Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad\"}]]",
+        "blocked": false,
+        "blocked_text": null,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "call_usage": [],
+        "deopts": [],
+        "effects": [],
+        "env_ms": 765,
+        "input_tokens": 0,
+        "languages": [
+          "py"
+        ],
+        "model_calls": 0,
+        "model_ms": 0,
+        "models": [],
+        "output_tokens": 0,
+        "overlap_ms": 0,
+        "parallel_segments": 0,
+        "phases": {
+          "brief": 0.0,
+          "close": 0.0,
+          "connect": 0.0,
+          "first_navigate": 0.0,
+          "first_settle": 0.0
+        },
+        "programs": [
+          "import json\nrows = []\nargs = json.loads('[\"search.trending_keywords\", 1, \"search_top\"]')\nrows.append(site.search_titles(args[0], args[1], args[2]))\ndone(json.dumps(rows))\n"
+        ],
+        "registry_path": null,
+        "replayed": false,
+        "requests_path": "/home/rathi/.local/share/bdu/runs/1793741653896159312-3157138/requests.jsonl",
+        "screenshot_bytes": 0,
+        "screenshots": 0,
+        "sdk_events": [
+          {
+            "args": [
+              "search.trending_keywords",
+              1,
+              "search_top"
+            ],
+            "function": "search_titles",
+            "http_status": 200,
+            "id": "e_f1d036c9d0a5",
+            "rows": 1,
+            "schema_warning": null,
+            "success": true
+          }
+        ],
+        "sdk_invoked": 1,
+        "sdk_warnings": [],
+        "success": true,
+        "trace": [],
+        "unattributed_ms": 0.0,
+        "wall_s": 0.77137725
+      },
+      "wall_s": 0.7822633818723261
+    }
+  ],
+  "decisions": [
+    {
+      "phase": "term",
+      "status": 200,
+      "latency_s": 0.2813644369598478,
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 188
+      }
+    },
+    {
+      "phase": "grade",
+      "status": 200,
+      "latency_s": 0.44540143199265003,
+      "usage": {
+        "input_tokens": 9835,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 9358,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 9358,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 9835
+      }
+    },
+    {
+      "phase": "best",
+      "status": 200,
+      "latency_s": 0.3115092529915273,
+      "usage": {
+        "input_tokens": 9511,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 9374,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 9374,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 9511
+      }
+    }
+  ],
+  "planner_calls": 0,
+  "model_calls": 1,
+  "input_tokens": 4162,
+  "output_tokens": 353,
+  "answer": "The homepage rows don't list a specific recipe with both eggplant and mushrooms, but they do include a trending search link for \"eggplant mushrooms\" at https://cookpad.com/eng/search/eggplant%20mushrooms?event=search.trending_keywords&position=0, and no recipe name or ingredient list is available from these rows.",
+  "errors": [],
+  "completed": true,
+  "term": "eggplant",
+  "candidate_plan": [
+    {
+      "endpoint": "e_843e928341c9",
+      "function": "list_content",
+      "args": [],
+      "source": "observed"
+    },
+    {
+      "endpoint": "e_f1d036c9d0a5",
+      "function": "search_titles",
+      "args": [
+        "search.trending_keywords",
+        1,
+        "search_top"
+      ],
+      "source": "observed"
+    }
+  ],
+  "best_calls": [
+    {
+      "function": "list_content",
+      "args": []
+    }
+  ],
+  "best_program_index": 2,
+  "wall_s": 6.147449967917055,
+  "accepted": false,
+  "audit_dir": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/bench/results/jit-answer-audit/16200f51d63f0a47a58fa17acd49e368"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiJZ6nq6SDWqfxbaDfM",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQS3gcKEAgTGAI4AUIIdGhpbmtpbmcSDI6g0CvjSvhr/wunkBoM9dDBM/byhM53ruWrIjBv12D8KB9XKNjFkD87PJAmyGjU/QnC6uYFG/d3U7ugxPa+Awo9bdXc1sl0JQv4Y9sq+wbI61KZH+BHMx2rxhaTK5e8taINStbehb4oltX8sWEQZ5SB8DOW1fsIUqIaNn2zTDRskYzkY85cDvbBCNfUcUKwj7xUrE6jvHkaSwpkPXx4GQunhPNsYX2OQa+Pf5oStlXEMaijhK8cUPb22gzDDtl1vhbbzN4ZMrN0nCaeVDEowbSF0M+wkb01TYJ5Seut28kTzal3kbKsG9AZRWxIZQDBOh6Ph6EjKdgCRgVEO++M6SD9aTuiRic1MKY9vAyXpopRLtTjci7R78ZfZY8vU/6/X1dThzEx1SNOcqSYEfVE6lCnrMqfen4jJz0Iv3Y9/B4X/puOdCj6FT+MsiwvO/qmDXljY8yBFIgvovll/fn+bxiEamLxU4lOeAVOxioFoSXvzcqHEwyJyuSoamL5K3FnTa1jGdMHgfVAyFQB0z0PuNiykOOYNfndhA2nf6WB5A6akTpcoKEXNAu8b2HA3LiVpL+315eSbJsZfiaaqRAV82TqS9bXeA1OD/RWC7CPyGyqkH/32pAKw7M30An1w2Im3avxUMS+0VbQhZIE6RuHEf1m0dsHucIXWHKg9c7+gusWG2EEhTpUvekSwrgMdryrdq+j+bDtr1y9fmkpXARYbAq3eOo04/4/Y0UxtAHMy+hReqKmB3vUxAJqFlEyiF+vfufN6asOnHizoSdvJVTIAA3IWqSfwO5J3/wEz/WdcC+3MxvjuLvZ8GveO6h2JGyIQT6uG2cKbiemB9w6wO6y4MYI341FnzEnSwXQYNwwTIH5ED9YtIJF8TpCsHcDdxe9MxTHR5/cXwafAfLD/UR/BsAe4EZ0UXahWH2D69WdqzrY2Dq6k7G1Phqa0A035L4knqo/kc3uRDqG3Bm/2tYbyT519GIZMyKmJeXS1y83cQOLiP1vDNLP77jn3CE4QN6wdi3jWQQ4uV6HdeA0YcLD2gu3TE3zr/rLNcLx0QSLInOrv7+kBu9jbLiFQEnrNZF1aiueLWJFwxzIoXmYjqoGBW3o/xpLFuTvnNFigybgIVoorvapQTS2clZGgXN/osng4WlQc8tn1BjtkxxyWt+VfqFU3+lcdo8QYK1Ky+4yyZKQoStI/6EE9KyU/zoZ/xNbhKC5sIAqhUYYqpQTBW2hz6ZT1ATlnL1Kqoxqro/RXicniQn/vP58n68RawGlp8WjPw8eWwieI/mCAqoYAQ==",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The attached SDK rows are empty, so they contain no wind speed information for Calgary, Alberta.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 329,
+    "output_tokens": 147,
+    "output_tokens_details": {
+      "thinking_tokens": 112
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}

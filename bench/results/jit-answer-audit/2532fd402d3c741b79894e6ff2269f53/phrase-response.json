@@ -1,0 +1,43 @@
+{
+  "id": "msg_011CggiLLjht5TChRnZ497SW",
+  "container": null,
+  "content": [
+    {
+      "signature": "CAQSgQkKEAgTGAI4AUIIdGhpbmtpbmcSDHqVbADqrLZ21GfyKBoMXpJvJFMSRnjHwqd1IjBThZJRa/f4UrpuePjzjESrIev6LOr4kb2zgNVuI/3PITpVApEHeKFX4fq9sGllUt4qngj5V+MGWANPlk+HlR0bUmnQmwKzHSWmiRJyEr9iqjQBUcseAavBneZOMzFqpwp7eYWsjo7nEH6jjaMM1f9PAV6siyTJWJxo07Ircp+YsZvfFxOI5Bfz4TxG4iAi9n4MikOdlYBQ84ySJ7A76YMMYOZ+TbCUFWpFy6jfCc8DAD6ZMfF8SEzw4dyT08aqHsy//LWr45bPkwH06OA4dOmQ7uuo/8NVUeNMjo+LpbthGy/E/JdGaGCM68Ae7wcdKAU07Yo9la1M64NtqKNfh11Nsighr6xh5WqU+KvyyqqWbFdWoIawrUSDdZ96KTfTdxNL4qTPTLP6jjdeIVWbjU4/cnvhrzVM7EJ2yxukHueuIjqpP9DfHM1iuc0yS3fQ2MPoqqZx76Uh2trDEmJAow5hGpaZCtt74KCrRjuyRRoZyGkj++bOtfVvfoJ2f7f6pN3d46L2+sWjfXOIYy9KgwrsYZx8sJ0hV/BN5FwMNr/AGcjy/ddIuFA2+3wEWR7RnTGSk3tcsjlkbHwbrnu03QCnxm7okSU4Ph4IuE0BwTcf7V+P9cOiB9R1FrrPq0VTby2MD354n+UX4CtnBEVxL0LG2TkZ4yQVOQ8FsGOKic4iV9SepIP1l1S83yOvlO3WIJcbuWS4m91fU41yCs2k/ktzlgmvKVeeE7oQA5PwYCvVf1Rw7W2wuhCtdSNLmHzVGpC/x4XagbXG0ngsiRfFo/U2+zUfJaoteoyG6d2zfWHtA6tP+deIUKfJHhR+n+zX0jeldcg6EXiftq9kFXNmepGu3cO830UFiU2nFTz9brnQyVI97iYjlWp5BGV7ih3BCpi92qorxmJXFtZ8ahOOYFSCVtK1cKibCCmx+DWlYy8okvlfVY9/QyZf8kXzEUueWCsPUjgxYuUPJ9qrAEY8euPayE11qhwyonO1+t28CHgKRGdNS9Vg0T6EQ0sIPYqn8rmrVgECQ6naYzwLlZYFvH3LXnvoEOFqtb+zxSN+iAQftJCKClRh2iwDKPs4lDaIWIgBgPWY705lxbANvZUzsS03+2lWZaEv2ePWpga/ikKaw+wMDIIH67eS+u2CjokNr0CPCa1uxqY7vgg7EaH62QpaVdtl8lJvnfowQVkyzmy6PgNfKgN0HEQvH8hRyd5E9wXVEg7UwyqPWUkNtYsqoOp3O37ut6CO5rV1vCBMWOh7wmvm6fh2XG4MvTXlJe4ppwZb54KIvI+mMnznWbW4xwJ4oYjjIphWIVWotjrsuxENWd3vkZPuwoG7GCMkPFbBTMIPlj39tqidaaZLXk7+RI299Yp3XbSA51Px3kdeKlHzqd6883HO9nP8NYJLKYbQMZZDyUWp1llogxXPiWh53AHVW1w0VJtADzmx/NLoOUI0bPEtb4TYWvASBgXK9jKR9PBEGAE=",
+      "thinking": "",
+      "type": "thinking"
+    },
+    {
+      "citations": null,
+      "text": "The Thumbtack search for \"Electricians\" in ZIP 10203 reached the \"Electrical and Wiring Repair\" pro list, but the rows provided are truncated and contain no individual electrician names, ratings, or prices. They show only project-detail questions (timeline, fixture type, ceiling height), so I can't list specific electricians near 10203 from this data.",
+      "type": "text"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 31453,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 31453,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2,
+    "output_tokens": 287,
+    "output_tokens_details": {
+      "thinking_tokens": 167
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "diagnostics": null,
+  "context_management": {
+    "applied_edits": []
+  }
+}
