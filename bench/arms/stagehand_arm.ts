@@ -144,15 +144,12 @@ try {
     result.agent_success = Boolean(run.success);
     result.answer = run.message ?? "";
     result.usage = run.usage ?? null;
-    result.actions = (run.actions ?? []).map((a) => ({
-      type: a.type,
-      action: a.action,
-      instruction: a.instruction,
-      taskCompleted: a.taskCompleted,
-      pageUrl: a.pageUrl,
-      timeMs: a.timeMs,
-
-    }));
+    result.actions = (run.actions ?? []).map((a) => {
+      // Keep tool arguments (URL, selector, text, keys), excluding reasoning and
+      // page outputs. The OMW action-history judge must see what was attempted.
+      const { reasoning, pageText, result, output, ...action } = a;
+      return action;
+    });
     result.steps = (run.actions ?? []).length;
   } finally {
     if (timer) clearTimeout(timer);
