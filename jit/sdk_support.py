@@ -63,7 +63,7 @@ def _invoke(endpoint, values, row_type, with_response=False):
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -77,7 +77,7 @@ def _invoke(endpoint, values, row_type, with_response=False):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
