@@ -108,13 +108,14 @@ next request hits the busy guard. The patch now moves each callback into a local
 `verify.py` now explicitly checks repeated waits on the same session so a future
 build cannot pass acceptance with this bug.
 
-**No third Chromium build was started.** Only
+**At that preceding build-2 check, no third build had started; build 3 is now
+tracked in the overnight section above.** Only
 `chrome/browser/devtools/protocol/agent_handler.cc` changed upstream for this
 repair. To use persistent sessions with one invoke/wait round trip, rebuild
 `nix build .#chromium-agent -L --keep-going` with the current patch, then run the
 native acceptance script. Nix will rebuild Chromium for the changed patch; the
-existing store binary is immutable. The new ownership fix applies cleanly but
-has not been C++ compiled or runtime verified. The earlier handler compile check
+existing store binary is immutable. At the time of that preceding check, the ownership fix was only dry-apply
+checked; its current build-3 status is above. The earlier handler compile check
 in `results/handler-check.json` verified build 2's source, not this repair.
 
 ## bdu: clicks and fills verified with effect reports

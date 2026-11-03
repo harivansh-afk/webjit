@@ -16,7 +16,7 @@ import urllib.request
 from websockets.sync.client import connect
 
 FIXTURE = """<!doctype html><title>Agent acceptance</title>
-<button id=click onclick="window.clicked=(window.clicked||0)+1">Click</button>
+<button id=click onclick="window.clicked=(window.clicked||0)+1;window.trustedClick=event.isTrusted">Click</button>
 <input id=text><select id=select><option value=a>A</option><option value=b>B</option></select>
 <button id=covered style="position:absolute;left:0;top:100px">Covered</button>
 <div style="position:absolute;left:0;top:100px;width:400px;height:100px;z-index:10"></div>
@@ -102,6 +102,8 @@ def main():
             assert invoke(click, dict(click=dict(button="left", count=1)))["result"] == "kOk"
             assert cdp.eval(session, "window.clicked") == 1, "hidden click was dropped"
             result["hidden_click_delivered"] = True
+            assert cdp.eval(session, "window.trustedClick") is True, "hidden click must be trusted"
+            result["hidden_click_trusted"] = True
             assert invoke(cdp.node(session, "#text"), {"type": dict(text="hello", mode="replace")})["result"] == "kOk"
             assert cdp.eval(session, "document.querySelector('#text').value") == "hello"
             assert invoke(cdp.node(session, "#select"), dict(select=dict(value="b")))["result"] == "kOk"
