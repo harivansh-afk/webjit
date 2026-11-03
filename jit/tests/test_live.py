@@ -55,3 +55,39 @@ class LiveCandidates(unittest.TestCase):
         with self.assertRaises(ValueError):program(dict(function='bad.name',args=[]))
         e=evidence([{'links':['x'*100],'text_blocks':['required fact']}],60)
         self.assertTrue(e['truncated']);self.assertIn('required fact',e['rows'])
+
+    def test_answer_pipeline_uses_only_live_rows_and_no_planner(self):
+        import asyncio
+        import tempfile
+        from pathlib import Path
+        from jit.live import LiveAnswer
+        eps,records,source,prior=fixture()
+        prior[0]['rows'][0]['title']='STALE RECORDING TITLE'
+        captured=[]
+        class Runner(LiveAnswer):
+            async def command(self,args,timeout):return {}
+            async def execute(self,src,timeout):
+                self.seq+=1
+                self.result['programs'].append({'program':src})
+                ns=FakeRuntime(records).load(source);out=[]
+                ns.update(navigate=lambda url:None,done=out.append)
+                exec(src,ns)
+                return json.loads(out[0])
+            async def decision(self,questions,data,phase,timeout):
+                captured.append((phase,data))
+                if phase=='term':return {'term':{'choice':'bread'}}
+                if phase=='best':
+                    self_test.assertGreaterEqual(len(questions[0]['choices']),2)
+                    return {'best':{'choice':questions[0]['choices'][0]['value']}}
+                return {q['name']:{'probability':.99} for q in questions}
+        self_test=self
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);host=root/'example.com';host.mkdir()
+            (host/'endpoints.json').write_text(json.dumps(eps))
+            (host/'answerability.json').write_text(json.dumps({'candidates':prior}))
+            r=asyncio.run(Runner('Find the first bread recipe rating','https://example.com/','http://127.0.0.1:19226',root,'unused',False,root/'audit').run())
+        self.assertTrue(r['completed']);self.assertEqual(r['p'],.99)
+        self.assertEqual(r['planner_calls'],0);self.assertEqual(r['model_calls'],0)
+        self.assertNotIn('STALE RECORDING TITLE',json.dumps(captured))
+        self.assertIn('4.8',json.dumps(r['rows']))
+        self.assertLessEqual(len(r['candidates']),8)
