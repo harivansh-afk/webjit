@@ -215,9 +215,11 @@ async fn batches_fills_and_click_refreshes_refs() {
             "fill 5 second false",
             "click 2",
             "settle",
+            "url",
             "tree",
             "click 20",
-            "settle"
+            "settle",
+            "url"
         ]
     );
     assert_eq!(o.observations, 2);
@@ -237,7 +239,8 @@ async fn submit_ends_batch_and_all_action_forms() {
             "key Enter",
             "scroll -200",
             "click 2",
-            "settle"
+            "settle",
+            "url"
         ]
     );
 }
@@ -251,6 +254,7 @@ async fn navigate_settles_and_checks_live_url() {
     assert_eq!(
         s.calls(),
         [
+            "url",
             "navigate https://example.com/secure/home",
             "settle",
             "tree",
