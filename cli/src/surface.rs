@@ -324,9 +324,7 @@ impl Surface for ChromeSurface {
                     Some("capped") => {
                         // Preserve the normal resolver diagnostic on a missing target.
                         if let Some(t) = target {
-                            if let Err(e) = resolve(&tree, t) {
-                                return Err(e);
-                            }
+                            resolve(&tree, t)?;
                         }
                         return Err(SurfaceError::Lookup(format!(
                             "{} {:?}",
