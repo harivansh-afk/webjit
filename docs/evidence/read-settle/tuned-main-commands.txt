@@ -1,0 +1,2 @@
+flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels easy --arms bdu --repeats 1 --bdu target-baseline/release/bdu --results bench/results/read-settle-tuned-main.jsonl
+uv run bench/judge.py bench/results/read-settle-tuned-main.jsonl
