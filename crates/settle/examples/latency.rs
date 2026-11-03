@@ -63,6 +63,8 @@ async fn main() -> Result<()> {
         let mut quiet_wire = Vec::new();
         let mut after_click_wire = Vec::new();
         let mut observations = Vec::<Value>::new();
+        let mut action_times = Vec::new();
+        let mut action_and_settle = Vec::new();
         for sample in 0..samples {
             for click in [false, true] {
                 if let Some(navigation) = &navigation { navigation.mark_action().await; }
@@ -71,11 +73,13 @@ async fn main() -> Result<()> {
                 else if let Some(navigation) = &navigation { let _ = navigation.settle(10000).await?; }
                 else { ensure!(page.agent_wait_stable(10000).await? == "monitorCompleted"); }
                 if let Some(navigation) = &navigation { navigation.mark_action().await; }
+                let mut action_ms = 0.0;
                 if click {
                     let root = page.cmd("DOM.getDocument", json!({})).await?;
                     let node = page.cmd("DOM.querySelector", json!({"nodeId": root["root"]["nodeId"], "selector": selector})).await?;
                     let node = page.cmd("DOM.describeNode", json!({"nodeId": node["nodeId"]})).await?;
                     let node = node["node"]["backendNodeId"].as_u64().context("backendNodeId")?;
+                    let action_start = Instant::now();
                     if agent {
                         page.agent_invoke(node, json!({"click": {"button": "left", "count": 1}})).await?;
                     } else {
@@ -88,6 +92,8 @@ async fn main() -> Result<()> {
                             page.cmd("Input.dispatchMouseEvent", json!({"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1})).await?;
                         }
                     }
+                    action_ms = action_start.elapsed().as_secs_f64() * 1000.0;
+                    action_times.push(action_ms);
                 }
                 let total_start = Instant::now();
                 let mut barrier_report = Value::Null;
@@ -114,9 +120,9 @@ async fn main() -> Result<()> {
                 };
                 let elapsed_ms = total_start.elapsed().as_secs_f64() * 1000.0;
                 let observed = page.eval("({url:location.href,ready:document.readyState,bannerExpanded:document.querySelector('[aria-controls=\"gov-banner\"]')?.getAttribute('aria-expanded')})").await?;
-                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed,"barrier":barrier_report,"sessionWorkaround":page.agent_uses_fresh_sessions()}));
+                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed,"barrier":barrier_report,"sessionWorkaround":page.agent_uses_fresh_sessions(),"actionMs":action_ms,"settleMs":elapsed_ms}));
                 ensure!(reason == "monitorCompleted" || reason == "stable" || reason == "barrierCap", "settle {reason}");
-                if click { after_click.push(elapsed_ms); after_click_wire.push(wire_ms); }
+                if click { action_and_settle.push(action_ms + elapsed_ms); after_click.push(elapsed_ms); after_click_wire.push(wire_ms); }
                 else { quiet.push(elapsed_ms); quiet_wire.push(wire_ms); }
             }
         }
@@ -125,7 +131,7 @@ async fn main() -> Result<()> {
             "quiet_wire_ms":quiet_wire,"after_click_wire_ms":after_click_wire,
             "quiet_median_ms":median(&quiet),"after_click_median_ms":median(&after_click),
             "quiet_wire_median_ms":median(&quiet_wire),"after_click_wire_median_ms":median(&after_click_wire),
-            "observations":observations}));
+            "action_ms":action_times,"action_and_settle_ms":action_and_settle,"action_median_ms":median(&action_times),"action_and_settle_median_ms":median(&action_and_settle),"observations":observations}));
         Ok(())
     }.await;
     browser.close_target(&target).await?;
