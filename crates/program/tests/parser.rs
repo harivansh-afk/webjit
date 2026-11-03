@@ -98,3 +98,11 @@ fn variable_targets_round_trip_in_every_target_position() {
         None
     );
 }
+
+#[test]
+fn screenshot_roundtrip_and_arguments() {
+    let p = parse("screenshot").unwrap();
+    assert_eq!(p.steps, [Stmt::Screenshot]);
+    assert_eq!(bdu_program::unparse(&p), "screenshot");
+    assert!(parse("screenshot extra").is_err());
+}

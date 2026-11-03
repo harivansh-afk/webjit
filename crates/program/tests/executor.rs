@@ -1208,3 +1208,67 @@ async fn recycled_brief_ref_deopts_before_clicking() {
     );
     assert_eq!(surface.count("click"), 0);
 }
+
+#[tokio::test]
+async fn screenshot_captures_in_place_in_both_languages_and_streaming() {
+    for language in ["dsl", "py", "stream"] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let observed = Arc::new(Mutex::new(Vec::new()));
+        let capture_surface = surface.clone();
+        let capture_observed = observed.clone();
+        let mut exec = Executor::new(surface.clone()).with_capture(Arc::new(move || {
+            let calls = capture_surface.calls();
+            let observed = capture_observed.clone();
+            Box::pin(async move {
+                observed.lock().unwrap().push(calls);
+                Ok(())
+            })
+        }));
+        let o = match language {
+            "py" => {
+                exec.run_python(
+                    "navigate('https://example.com/chart')\nscreenshot()\nt = read('heading')",
+                )
+                .await
+            }
+            "stream" => {
+                let (tx, rx) = tokio::sync::mpsc::channel(8);
+                for line in [
+                    "navigate https://example.com/chart",
+                    "screenshot",
+                    "read t = heading",
+                ] {
+                    tx.send(line.to_owned()).await.unwrap();
+                }
+                drop(tx);
+                exec.run_stream(rx, HashMap::new()).await
+            }
+            _ => {
+                exec.run(
+                    &parse("navigate https://example.com/chart\nscreenshot\nread t = heading")
+                        .unwrap(),
+                    HashMap::new(),
+                )
+                .await
+            }
+        };
+        assert_eq!(o.status, Status::Deopt, "{language}: {o:?}");
+        assert!(o.reason.contains("without"), "{language}: {}", o.reason);
+        let observed = observed.lock().unwrap();
+        assert_eq!(observed.len(), 1);
+        assert!(
+            observed[0]
+                .iter()
+                .any(|c| c.contains("https://example.com/chart")),
+            "{observed:?}"
+        );
+        assert_eq!(
+            o.vars.get("t").map(String::as_str),
+            if language == "py" {
+                None
+            } else {
+                Some("Total: 42")
+            }
+        );
+    }
+}
