@@ -76,6 +76,10 @@ class GeneratorTests(unittest.TestCase):
         b=record('/api/items/2')
         es=labelled([a,b]);ns=FakeRuntime([a,b]).load(generate(es))
         self.assertTrue(ns[es[0]['function']](*example_args(es[0])))
+    def test_content_rows_not_filter_metadata(self):
+        r=record(value={'fq':['type:campground'],'results':[{'name':'Alpine Ridge','cost':12.5}]})
+        es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
+        self.assertEqual(ns[es[0]['function']](*example_args(es[0]))[0].title,'Alpine Ridge')
     def test_schema_deopt(self):
         es=labelled([record()]);source=generate(es)
         ns=FakeRuntime([record(value={'results':[{'cost':'oops'}]})]).load(source)

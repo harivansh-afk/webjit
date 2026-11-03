@@ -25,13 +25,21 @@ def replay_reason(e):
 
 
 def row_shape(schema, path=()):
-    if schema.get('type')=='array': return list(path), schema.get('items', {})
-    for key, sub in schema.get('properties', {}).items():
-        if sub.get('type')=='array': return list(path+(key,)), sub.get('items', {})
-    for key, sub in schema.get('properties', {}).items():
-        if sub.get('type')=='object':
-            p,s = row_shape(sub,path+(key,))
-            if s != sub: return p,s
+    candidates = []
+    def visit(s, p):
+        if s.get('type') == 'array':
+            item = s.get('items', {})
+            # Scalar filter/facet arrays are metadata, not the content row set.
+            score = (100 if item.get('type') == 'object' else 0)
+            if p and p[-1].lower() in ('results','items','products','recipes','records','data','hits'):
+                score += 50
+            candidates.append((score-len(p), list(p), item))
+        for key, sub in s.get('properties', {}).items():
+            visit(sub, p+(key,))
+    visit(schema, path)
+    if candidates:
+        _, p, item = max(candidates, key=lambda c:c[0])
+        return p, item
     return list(path), schema
 
 
@@ -104,5 +112,5 @@ def generate(endpoints):
                        '    previous = None\n', '    for _ in range('+control+'):\n',
                        '        rows = '+name+'('+', '.join(p['python_name'] for p in e['params'])+')\n',
                        '        if not rows or rows == previous: return\n',
-                       '        yield from rows\n', '        previous = rows\n', '        '+page+' += 1\n']
+                       '        yield from rows\n', '        previous = rows\n', '        '+page+' += '+(next((p['python_name'] for p in e['params'] if p.get('semantics')=='size' and p['type']=='int'), 'len(rows)') if pages[0]['name'].lower() in ('offset','start','from') else '1')+'\n']
     return ''.join(source)
