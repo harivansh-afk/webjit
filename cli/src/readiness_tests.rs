@@ -72,7 +72,10 @@ async fn delayed_document_xhr_read_and_spinner_cap() -> Result<()> {
             surface.page.eval("render()").await?;
             let began = Instant::now();
             let outcome = Executor::new(surface.clone())
-                .run(&parse(&format!("{read}\nreturn $result"))?, HashMap::new())
+                .run(
+                    &parse(&format!("{read}\nreturn {{result}}"))?,
+                    HashMap::new(),
+                )
                 .await;
             assert_eq!(outcome.status, Status::Done, "{read}: {}", outcome.reason);
             assert!(outcome.answer.contains("Delayed result"), "{outcome:?}");
@@ -83,7 +86,7 @@ async fn delayed_document_xhr_read_and_spinner_cap() -> Result<()> {
         surface.settle().await?;
         let outcome = Executor::new(surface.clone())
             .run(
-                &parse("click button Fetch\nread result = list\nreturn $result")?,
+                &parse("click button Fetch\nread result = list\nreturn {result}")?,
                 HashMap::new(),
             )
             .await;
