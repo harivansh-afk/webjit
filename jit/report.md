@@ -1,11 +1,11 @@
 # Compiler collection and replay report
 
-This is compiler validation on one recording per site, not the repeated UI/jit-warm experiment in docs/JIT.md. Answerable means a hand review found the complete Easy-task answer in replayed search rows. Successful Input dispatch or replay alone does not establish task completion.
+This is compiler validation on one recording per site, not the repeated UI/jit-warm experiment in docs/JIT.md. Answerable means a hand review found the complete Easy-task answer in replayed search or recorded result-detail rows. Successful Input dispatch or replay alone does not establish task completion.
 
 | Site | Requests | Endpoints | Labelled data | SDK functions | Task answerable |
 |---|---:|---:|---:|---:|---|
-| www.qatarairways.com | 254 | 158 | 6 | 3 | no |
-| cookpad.com | 183 | 45 | 7 | 6 | no |
+| www.qatarairways.com | 254 | 185 | 3 | 1 | no |
+| cookpad.com | 183 | 45 | 7 | 6 | yes |
 | umich.edu | 148 | 86 | 5 | 2 | no |
 | www.google.com | 283 | 56 | 3 | 1 | no |
 | www.stubhub.com | 537 | 90 | 6 | 3 | no |
@@ -13,11 +13,11 @@ This is compiler validation on one recording per site, not the repeated UI/jit-w
 | www.mayoclinic.org | 273 | 55 | 5 | 1 | no |
 | www.recreation.gov | 261 | 77 | 11 | 5 | no |
 | www.thumbtack.com | 130 | 71 | 2 | 1 | no |
-| www.accuweather.com | 290 | 155 | 2 | 2 | no |
+| www.accuweather.com | 290 | 155 | 2 | 2 | yes |
 | www.healthgrades.com | 543 | 155 | 9 | 1 | no |
-| www.bestbuy.com | 1470 | 124 | 7 | 5 | no |
+| www.bestbuy.com | 1470 | 268 | 16 | 8 | no |
 
-All-call Decisions input tokens: 16,933,561. Estimated total: **$1.189900** (including superseded audited batches; failed requests without usage cannot be priced). Standard rates: $0.10/M uncached, $0.01/M read, $0.125/M cache write; output free; 2x above 272k input tokens. No regional premium assumed. This is an estimate, not an invoice.
+All-call Decisions input tokens: 18,147,493. Estimated total: **$1.317939** (including superseded audited batches; failed requests without usage cannot be priced). Standard rates: $0.10/M uncached, $0.01/M read, $0.125/M cache write; output free; 2x above 272k input tokens. No regional premium assumed. This is an estimate, not an invoice.
 
 ## Decisions latency per batch
 
@@ -96,11 +96,36 @@ All-call Decisions input tokens: 16,933,561. Estimated total: **$1.189900** (inc
 | www.bestbuy.com | batch-0008-1793728171876901155-5835a2602bbf416c.json | 200 | 0.742 | 50959 | $0.005584 |
 | www.bestbuy.com | batch-0008-1793728259665591269-c2728818e7abe0ec.json | 200 | 0.776 | 43081 | $0.004517 |
 | www.bestbuy.com | batch-0009-1793728172590368305-eec723a9e33a01c7.json | 200 | 0.698 | 42733 | $0.004486 |
+| www.bestbuy.com | batch-0009-1793728260768709610-850c30a365021497.json | 200 | 1.038 | 44149 | $0.004697 |
 | www.bestbuy.com | batch-0010-1793728173430644243-97884430cad22642.json | 200 | 0.818 | 47695 | $0.005128 |
+| www.bestbuy.com | batch-0010-1793728261417809153-14ecb67317fd4a3a.json | 200 | 0.613 | 52236 | $0.005734 |
 | www.bestbuy.com | batch-0011-1793728174334113455-d56b01bbca72695a.json | 200 | 0.871 | 49661 | $0.005407 |
+| www.bestbuy.com | batch-0011-1793728262297316218-a167b981e3fd089d.json | 200 | 0.867 | 38923 | $0.004132 |
 | www.bestbuy.com | batch-0012-1793728175131635005-6fa1f1dfe101c74b.json | 200 | 0.742 | 44210 | $0.004708 |
+| www.bestbuy.com | batch-0012-1793728263437219036-45b881d9b7b85f1e.json | 200 | 1.133 | 47833 | $0.005209 |
 | www.bestbuy.com | batch-0013-1793728176195094096-650e778277eddb79.json | 200 | 0.995 | 44329 | $0.003401 |
+| www.bestbuy.com | batch-0013-1793728264460120957-e5c9ebe214efd0b5.json | 200 | 1.015 | 45624 | $0.004911 |
 | www.bestbuy.com | batch-0014-1793728176445715233-3ead2d5b21758200.json | 200 | 0.211 | 14280 | $0.001742 |
+| www.bestbuy.com | batch-0014-1793728265332899246-752cb26920d1a7fa.json | 200 | 0.862 | 41471 | $0.004363 |
+| www.bestbuy.com | batch-0015-1793728266509008298-c61e68db019e43b8.json | 200 | 1.158 | 48741 | $0.005268 |
+| www.bestbuy.com | batch-0016-1793728267516254149-68974cd71405274e.json | 200 | 0.990 | 49312 | $0.005378 |
+| www.bestbuy.com | batch-0017-1793728269260832258-db5fb3a4aa4bdb61.json | 200 | 1.731 | 39924 | $0.004230 |
+| www.bestbuy.com | batch-0018-1793728270239322009-168c51c5caa15828.json | 200 | 0.964 | 40499 | $0.004287 |
+| www.bestbuy.com | batch-0019-1793728271124482051-8710531102678ce2.json | 200 | 0.867 | 41853 | $0.004469 |
+| www.bestbuy.com | batch-0020-1793728271707704087-56e62dde31954027.json | 200 | 0.566 | 42597 | $0.004584 |
+| www.bestbuy.com | batch-0021-1793728272547300677-d253a4471a817651.json | 200 | 0.824 | 42300 | $0.004524 |
+| www.bestbuy.com | batch-0022-1793728273489746833-99bfa4e7de38edc5.json | 200 | 0.904 | 50226 | $0.005509 |
+| www.bestbuy.com | batch-0023-1793728274591480027-fcf0b34f8f207203.json | 200 | 1.073 | 46987 | $0.005137 |
+| www.bestbuy.com | batch-0024-1793728275483298010-b9c0516d085a5708.json | 200 | 0.877 | 42015 | $0.004485 |
+| www.bestbuy.com | batch-0025-1793728276453707972-492914238a5e386b.json | 200 | 0.949 | 48791 | $0.005309 |
+| www.bestbuy.com | batch-0026-1793728277249061689-9a7579476ed2f23a.json | 200 | 0.768 | 42261 | $0.004418 |
+| www.bestbuy.com | batch-0027-1793728278048230395-b7b4f0298410e655.json | 200 | 0.755 | 56080 | $0.006254 |
+| www.bestbuy.com | batch-0028-1793728278619986823-21fb5ae23a6a2fdd.json | 200 | 0.557 | 41030 | $0.004274 |
+| www.bestbuy.com | batch-0029-1793728279462362796-d37c5a3fcb23919e.json | 200 | 0.805 | 50943 | $0.005595 |
+| www.bestbuy.com | batch-0030-1793728280242486957-c7ac3dbf24a6a9f6.json | 200 | 0.751 | 44217 | $0.003390 |
+| www.bestbuy.com | batch-0031-1793728281052769700-d4301bab192357be.json | 200 | 0.742 | 44344 | $0.003402 |
+| www.bestbuy.com | batch-0032-1793728282110814726-7d321518c49bf53c.json | 200 | 1.018 | 50304 | $0.005501 |
+| www.bestbuy.com | batch-0033-1793728282363634723-6304d3f31e6276d0.json | 200 | 0.229 | 10253 | $0.001135 |
 | www.google.com | batch-0000-1793727879528095215-32c7fb80f4168084.json | 200 | 1.113 | 77439 | $0.008919 |
 | www.google.com | batch-0000-1793728253262402863-380a8945edab5551.json | 200 | 1.441 | 102399 | $0.012044 |
 | www.google.com | batch-0001-1793727880003697070-af64bfa6a03d2be3.json | 200 | 0.462 | 20957 | $0.002439 |
@@ -151,7 +176,10 @@ All-call Decisions input tokens: 16,933,561. Estimated total: **$1.189900** (inc
 | www.qatarairways.com | batch-0008-1793727889824568211-823a4695529bf762.json | 200 | 0.587 | 38777 | $0.004107 |
 | www.qatarairways.com | batch-0008-1793728259920219546-9ca0228f51c963d7.json | 200 | 1.030 | 70557 | $0.008083 |
 | www.qatarairways.com | batch-0009-1793727891206996912-c765d2572f82dc91.json | 200 | 1.287 | 45118 | $0.004907 |
+| www.qatarairways.com | batch-0009-1793728260774486590-056b8899c1670e43.json | 200 | 0.846 | 42078 | $0.004526 |
 | www.qatarairways.com | batch-0010-1793727891682814539-d17841ddec27249f.json | 200 | 0.457 | 15324 | $0.001682 |
+| www.qatarairways.com | batch-0010-1793728261291237169-568e63da726f9660.json | 200 | 0.484 | 40430 | $0.004319 |
+| www.qatarairways.com | batch-0011-1793728261816005792-769f48c236b15f11.json | 200 | 0.518 | 28511 | $0.002999 |
 | www.recreation.gov | batch-0000-1793727998150300100-d3d8bb0dbc83fa9a.json | 200 | 1.014 | 71348 | $0.008139 |
 | www.recreation.gov | batch-0001-1793727999174892755-c87e97c0f7a97331.json | 200 | 0.970 | 64361 | $0.007279 |
 | www.recreation.gov | batch-0002-1793728000235996611-363a89ab88cc49c8.json | 200 | 0.936 | 64417 | $0.003409 |
@@ -248,7 +276,7 @@ uv run --project jit jit report
 git diff --check
 ```
 
-Replay: 32/32 generated functions returned schema-valid rows for their recorded example arguments.
+Replay: 33/33 generated functions returned schema-valid rows for their recorded search-action arguments (falling back to complete examples).
 
 Failures: No generated-function replay failures.
 
@@ -256,26 +284,24 @@ Failures: No generated-function replay failures.
 
 Task: Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — The desktop retry still exposed no search input. No baggage-allowance search response was recorded; the remaining SDK function is an alert/content list.
 
 Collection: navigate: https://www.qatarairways.com/en-us/homepage.html; search: No visible search input; click: Search unavailable; no result to click
 
 SDK signatures:
 ```python
-other_e_31aaa342257e() -> list[Row_e_31aaa342257e]
 other_e_37beeb8c9db9(path_2: str) -> list[Row_e_37beeb8c9db9]
-list_e_9b7747df71d2() -> list[Row_e_9b7747df71d2]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+No generated search or suggestion endpoint; any available recorded detail call is assessed separately above.
 
 ## cookpad.com
 
 Task: Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.
 
-Hand check: **no** — Hand review pending
+Hand check: **yes** — The search SDK returns recorded HTML containing Vegan Gluten free Chocolate Chip Cookie by Shikha Yashu Jethi: vegetable margarine, banana compote, brown sugar, gluten-free yeast, rice flour and chocolate chips; 15 minutes, 15-18 servings. These listed ingredients satisfy the requested browse criteria. This is a content check, not an allergy-safety guarantee. The first clicked recipe contains peanut butter, so that detail call alone does not answer the task.
 
 Collection: navigate: https://cookpad.com/us; search: https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies; click: https://cookpad.com/eng/recipes/25529575?ref=search&search_term=gluten-free+chocolate+chip+cookies
 
@@ -289,7 +315,48 @@ list_e_96c67499cd8b() -> list[Row_e_96c67499cd8b]
 search_e_c259267dbbf6() -> list[Row_e_c259267dbbf6]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
+
+```json
+{
+  "id": "e_4acecb4a0f3d",
+  "function": "detail_e_4acecb4a0f3d",
+  "semantics": "detail",
+  "template": "/us/recipes/{path_3}/reactions?readonly={readonly}",
+  "arguments": [
+    25529575,
+    false
+  ],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": "\n\n<turbo-frame id=\"recipe_25529575_reactions_and_cooksnaps_top\">\n  <div id=\"reactions_section\">\n      <div class=\"normal-case text-cookpad-body-small text-cookpad-text-secondary mb-xs\">\n    <a data-turbo=\"true\" data-turbo-frame=\"modal_v2\" href=\"/us/recipes/25529575/reacters\">Jon Michelena and others reacted</a>\n  </div>\n\n    \n<ul class=\"flex flex-wrap items-center gap-xs nojs:hidden\"\ndata-controller=\"reactions\"\ndata-reactions-maximum-user-reactions-count-value=\"3\"\ndata-source-tracking-context=\"reactions\">\n  \n  <li class=\"reaction\"\n      data-action=\"turbo:before-fetch-response->reactions#handleReaction\"\n      data-reactions-target=\"reaction\"\n      data-emoji=\"😋\"\n      data-status=\"\">\n    <form data-turbo=\"true\" class=\"button_to\" method=\"post\" action=\"/us/recipes/25529575/reactions?for=recipe_reaction&amp;reaction%5Bemoji%5D=%F0%9F%98%8B&amp;size=sm&amp;user_id=32814759\"><button data-action=\"source-tracking#appendParams\" class=\"flex items-center h-md btn rounded-full py-0 px-sm text-cookpad-body-small text-cookpad-text-secondary border-transparent bg-cookpad-gray4 hover:bg-cookpad-gray5 focus:outline-none\" type=\"submit\">\n      <span class=\"btn__icon\">😋</span>\n      <span data-reactions-target=\"count\">6</span>\n</button><input type=\"hidden\" name=\"authenticity_token\" value=\"nodQErI_ycTBYtXreXq83vx2uUqhUIPLCpK-M0ypDn3dPn8uA6lCATHeQ3-v_rXr2i1chwWI3LY7NC22kVdz0g\" autocomplete=\"off\" /></form>  </li>\n\n  <li class=\"reaction\"\n      data-action=\"turbo:before-fetch-response->reactions#handleReaction\"\n      data-reactions-target=\"reaction\"\n      data-emoji=\"❤️\"\n      data-status=\"\">\n     [truncated]"
+    }
+  ],
+  "ok": true
+}
+```
+
+```json
+{
+  "id": "e_5454a625f10b",
+  "function": "detail_e_5454a625f10b",
+  "semantics": "detail",
+  "template": "/eng/recipes/{path_3}?ref={ref}&search_term={search_term}",
+  "arguments": [
+    25529575,
+    "search",
+    "gluten-free chocolate chip cookies"
+  ],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": "Gluten Free Chocolate Chip Peanut Butter Oatmeal Cookies Recipe By Sonya Bankester Register or Log In Save and create recipes, send cooksnaps and more Search Premium Top Cooksnapped Recipes Top Viewed Recipes Premium Challenges FAQ Send Feedback Region Your Collection Your Collection To start creating your recipe library, please register or login . Gluten Free chocolate chip peanut butter oatmeal cookies Save this recipe to come back to it later. Add Cooksnap Unfollow Follow Add to folders Print Copy as text Share Copy URL Copied! Email Facebook Pin it Twitter more Report Recipe See report Edit recipe Delete Login Create a recipe Get the App Gluten Free chocolate chip peanut butter oatmeal cookies Sonya Bankester @LowerAlabama Stapleton, Alabama, United States These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more Gluten Free chocolate chip peanut butter oatmeal cookies Sonya Bankester @LowerAlabama Stapleton, Alabama, United States These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more Saved Saved Save Recipe Save this recipe to come back to it later. Save Recipe Edit recipe See report Add to folders Add Cooksnap Add Cooksnap Share Share Copy URL Copied!  [truncated]"
+    }
+  ],
+  "ok": true
+}
+```
 
 ```json
 {
@@ -297,6 +364,9 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "suggest_e_600561753bab",
   "semantics": "suggest",
   "template": "/us/suggestions.json?q={q}",
+  "arguments": [
+    ""
+  ],
   "row_count": 1,
   "rows": [
     {
@@ -321,10 +391,11 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_c259267dbbf6",
   "semantics": "search",
   "template": "/eng/search/gluten-free%20chocolate%20chip%20cookies",
+  "arguments": [],
   "row_count": 1,
   "rows": [
     {
-      "value": "wed Recipes Premium Challenges FAQ Send Feedback Region Your Collection Your Collection To start creating your recipe library, please register or login . Login Create a recipe Get the App New Ranking Gluten-free chocolate chip cookies (57) Filters Gluten Free chocolate chip peanut butter oatmeal cookies Save this recipe to come back to it later. old fashioned whole rolled oats • baking soda • ground cinnamon • salt • large eggs, room temperature • peanut butter • brown sugar • vanilla • semi sweet chocolate chips 12 minutes 14 cookies Sonya Bankester Save this recipe to come back to it later. Gluten Free & Vegan Chocolate Chip Cookies Save this recipe to come back to it later. + 2 TBSP oat flour • + 2 TBSP brown rice flour • + 2 TBSP tapioca starch • cane sugar • brown sugar • chocolate chips • ground golden flaxseeds • baking powder • baking soda • sea salt • xanthan gum • cream of tartar • Whitney | Sprinkle&Spice Save this recipe to come back to it later. Cookie Dough Bars GF Save this recipe to come back to it later. gluten free flour • brown sugar • butter • vanilla • salt • milk • dark chocolate chip 20 min 8 servings Dan Flynn Save this recipe to come back to it later. GF Chocolate Chip Cookies Save this recipe to come back to it later. softened butter • coconut sugar • egg • vanilla extract • baking soda • sea salt • almond flour • chocolate chips Antonia Save this recipe to come back to it later. Cowboy Cookies (gluten free / vegan) Save this recipe to come back to it later. ground flaxseed • water • sugar • melted coconut oil or vegan butter • tahini or peanut but [truncated]"
+      "value": "• swerve brown sugar • lakanto monk fruit sugar • vanilla • baking powder • baking soda • salt • vegan chocolate chips 25 mins 18 servings kelsey schoendorf Save this recipe to come back to it later. Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening • large eggs • butter flavoring • vanilla flavoring • coconut Rum (Malibu or Parrot Bay) • granulated sugar • light brown sugar (packed) • coarse Kosher salt • baking powder • gluten-free all-purpose flour • semi-sweet chocolate chips (more or less as desired) • sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later. Chocolate Cookies Save this recipe to come back to it later. Gluten free flour • chocolate chips 90% dark • Chocolate Peanut butter • Large egg • water 50 min 24 servings Sara Ekmen Save this recipe to come back to it later. SF, Gluten Free, Vegatarian, Cashew flour Choc. Chip cookies Save this recipe to come back to it later. large eggs • MCT oil or Olive Oil • Stevia for Baking • vanilla • cashew flour • baking powder • xanthan gum • salt • Believe sugar free Semi-sweet chocolate chips 7 mins 24 servings Bayou Creek Farmstead Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Sav [truncated]"
     }
   ],
   "ok": true
@@ -335,7 +406,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — The UM-Dearborn search returns academic programs and campus links, not a gift/donation route. The clicked result is on ssw.umich.edu and cannot be emitted in the umich.edu same-origin atlas.
 
 Collection: navigate: https://umich.edu/; search: https://umich.edu/search/?keywords=UM-Dearborn; click: https://ssw.umich.edu/academic-programs/undergraduate/dearborn
 
@@ -345,7 +416,7 @@ search_e_7efb71950e0e(keywords: str) -> list[Row_e_7efb71950e0e]
 other_e_f25a8bf96688() -> list[Row_e_f25a8bf96688]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
 ```json
 {
@@ -353,6 +424,9 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_7efb71950e0e",
   "semantics": "search",
   "template": "/search/?keywords={keywords}",
+  "arguments": [
+    "UM-Dearborn"
+  ],
   "row_count": 1,
   "rows": [
     {
@@ -367,7 +441,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — Bitcoin search resolved to the QBTC Toronto fund, then a related BTCC fund. The emitted detail response is an empty HTML body; no Bitcoin five-day chart data was available from this recording.
 
 Collection: navigate: https://www.google.com/finance/; search: https://www.google.com/finance/quote/QBTC:TSE; click: https://www.google.com/finance/quote/BTCC:TSE
 
@@ -376,15 +450,30 @@ SDK signatures:
 detail_e_ab05dbbd5d2e() -> list[Row_e_ab05dbbd5d2e]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+```json
+{
+  "id": "e_ab05dbbd5d2e",
+  "function": "detail_e_ab05dbbd5d2e",
+  "semantics": "detail",
+  "template": "/finance/quote/QBTC:TSE",
+  "arguments": [],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": ""
+    }
+  ],
+  "ok": true
+}
+```
 
 ## www.stubhub.com
 
 Task: Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — Las Vegas search rows list sports and venues, and the first click opens Las Vegas Raiders. They do not establish theatre events or the requested selected theatre event.
 
 Collection: navigate: https://www.stubhub.com/; search: https://www.stubhub.com/secure/Search?q=Las+Vegas&searchGuid=05758BCC-291F-48FE-8E5E-7A69911C97B6; click: https://www.stubhub.com/las-vegas-raiders-tickets/performer/139?agqi=da107d8a-f200-476a-9ab0-d9215270ccda&agi=stubhub-v2&agut=c70c297f-b7d5-4480-9a9a-702c96e20772
 
@@ -395,7 +484,7 @@ list_e_1a14603234af(path_3: int, agi: str, agqi: str, agut: str) -> list[Row_e_1
 search_e_33bf82b2591c(q: str, searchGuid: str) -> list[Row_e_33bf82b2591c]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
 ```json
 {
@@ -403,6 +492,10 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_33bf82b2591c",
   "semantics": "search",
   "template": "/secure/Search?q={q}&searchGuid={searchGuid}",
+  "arguments": [
+    "Las Vegas",
+    "05758BCC-291F-48FE-8E5E-7A69911C97B6"
+  ],
   "row_count": 1,
   "rows": [
     {
@@ -417,7 +510,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — Calgary detail HTML replays, but its wind section says No Data Available / Wind --. Relevant JSON calls on other origins are excluded by the same-origin rule. No wind-speed answer is available.
 
 Collection: navigate: https://www.theweathernetwork.com/en; search: https://www.theweathernetwork.com/en; click: https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current
 
@@ -427,15 +520,30 @@ other_e_2075a9a768ac() -> list[Row_e_2075a9a768ac]
 detail_e_214c5251f359() -> list[Row_e_214c5251f359]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+```json
+{
+  "id": "e_214c5251f359",
+  "function": "detail_e_214c5251f359",
+  "semantics": "detail",
+  "template": "/en/city/ca/alberta/calgary/current",
+  "arguments": [],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": "Calgary, AB Current Weather - The Weather Network The Weather Network Weather Maps News Video | Welcome Current ⋮ Current Hourly 7 Days 14 Days Weekend Monthly Precipitation Temperature Wind Temperature Unit Selection ° Celsius ° Fahrenheit Calgary, AB Current Weather Calgary, AB Updated 9 minutes ago 9 ° C Clear Feels 7 H: 12 ° L: -1 ° Hourly Full 72 hours 12pm 7 ° Feels 5 20% 1pm 9 ° Feels 7 20% 2pm 11 ° Feels 10 20% 3pm 12 ° Feels 11 20% 4pm 11 ° Feels 10 20% Partly sunny in the afternoon remaining partly cloudy in the evening. Today’s Conditions -- Sunrise -- Sunset -- No Data Available Wind -- Gust: -- No Data Available Pressure -- No Data Available Humidity -- No Data Available Visibility -- No Data Available Ceiling -- No Data Available Yesterday -- No Data Available 7 Days All 7 days 14 Days All 14 days Watch videos Content continues below Radar Map See all maps Content continues below Severe weather may have been a factor in Sunday's tragic Florida plane crash Read more Content continues below Content continues below Weather for more locations Vacation Schools Ski Airports Cottage Attractions Parks Golf Camping Beaches Marine Content continues below Support Help Centre Privacy Policy Terms Of Use AI Code of Ethics Accessibility and Accommodation Manage My Consent Careers Advertise with Us About Us Political Advertising Registry Weather Tools The Weather Network for Business About Our Mobile Apps Android App IOS App TV Apps FAST Channels MétéoMédia Pelmorex Corp ElTiempo Otempo Clima Alert Ready Follow Us Canada's #1 most trusted weather brand and news source* *2026 [truncated]"
+    }
+  ],
+  "ok": true
+}
+```
 
 ## www.mayoclinic.org
 
 Task: Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — The emitted suggestion endpoint returns Fever and related disease names, not symptoms and causes. The first clicked result is Valley fever. Other captured responses were not eligible generated data endpoints.
 
 Collection: navigate: https://www.mayoclinic.org/; search: https://www.mayoclinic.org/diseases-conditions/search-results?q=fever; click: https://www.mayoclinic.org/diseases-conditions/valley-fever/symptoms-causes/syc-20378761
 
@@ -444,7 +552,7 @@ SDK signatures:
 suggest_e_32ca34d93d46() -> list[Row_e_32ca34d93d46]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
 ```json
 {
@@ -452,6 +560,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "suggest_e_32ca34d93d46",
   "semantics": "suggest",
   "template": "/api/en/diseases-conditions/search-suggest/fever",
+  "arguments": [],
   "row_count": 5,
   "rows": [
     {
@@ -475,7 +584,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — Search and suggestion SDKs return Alpine Ridge (233415), descriptive content and aggregate rating, but no most-helpful five-star review rows or recorded review-sort call.
 
 Collection: navigate: https://www.recreation.gov/; search: https://www.recreation.gov/search?q=Alpine%20Ridge; click: https://www.recreation.gov/search?q=Alpine%20Ridge
 
@@ -488,7 +597,7 @@ other_e_8ed443d43ec2() -> list[Row_e_8ed443d43ec2]
 search_e_eb4ee10aa70b(end_date: str, fq: list, include_notreservable: bool, include_partially_available: bool, include_unavailable: bool, lat: float, lng: float, location: str, radius: int, size: int, sort: str, start: int, start_date: str) -> list[Row_e_eb4ee10aa70b]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
 ```json
 {
@@ -496,6 +605,9 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_2e844f7f64aa",
   "semantics": "search",
   "template": "/search?q={q}",
+  "arguments": [
+    "Alpine Ridge"
+  ],
   "row_count": 1,
   "rows": [
     {
@@ -512,6 +624,10 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "suggest_e_50808b404233",
   "semantics": "suggest",
   "template": "/api/search/suggest?geocoder={geocoder}&q={q}",
+  "arguments": [
+    true,
+    "Alpine Ridge"
+  ],
   "row_count": 5,
   "rows": [
     {
@@ -602,6 +718,15 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_7ddf41a294c9",
   "semantics": "search",
   "template": "/api/search/geo?exact={exact}&fq={fq}&q={q}&radius={radius}&size={size}&sort={sort}&start={start}",
+  "arguments": [
+    false,
+    "-entity_type:(tour OR timedentry_tour)",
+    "Alpine Ridge",
+    165,
+    200,
+    "score",
+    0
+  ],
   "row_count": 158,
   "rows": [
     {
@@ -734,6 +859,25 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "search_e_eb4ee10aa70b",
   "semantics": "search",
   "template": "/api/search?end_date={end_date}&fq={fq}&include_notreservable={include_notreservable}&include_partially_available={include_partially_available}&include_unavailable={include_unavailable}&lat={lat}&lng={lng}&location={location}&radius={radius}&size={size}&sort={sort}&start={start}&start_date={start_date}",
+  "arguments": [
+    "2026-11-08T00:00:00.000Z",
+    [
+      "campsite_type_of_use:Overnight",
+      "campsite_type_of_use:na",
+      "entity_type:campground"
+    ],
+    false,
+    false,
+    false,
+    38.0321,
+    -78.489,
+    "Charlottesville, Virginia",
+    2000,
+    10,
+    "available",
+    0,
+    "2026-11-06T00:00:00.000Z"
+  ],
   "row_count": 10,
   "rows": [
     {
@@ -1085,7 +1229,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://www.thumbtack.com/ and find electricians near 10203.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — Typing electricians did not yield an identifiable result to click. The only SDK function replays the homepage; no electrician results near 10203 were recorded.
 
 Collection: navigate: https://www.thumbtack.com/; search: https://www.thumbtack.com/; click: No identifiable search result link
 
@@ -1094,15 +1238,15 @@ SDK signatures:
 other_e_5e3812603705() -> list[Row_e_5e3812603705]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+No generated search or suggestion endpoint; any available recorded detail call is assessed separately above.
 
 ## www.accuweather.com
 
 Task: Go to https://www.accuweather.com/ and Show daily weather for New York City.
 
-Hand check: **no** — Hand review pending
+Hand check: **yes** — There is no emitted search endpoint, but the recorded result-detail SDK contains New York's 10-Day Weather Forecast: 11/3 69/56 F partly sunny, 11/4 71/59 F morning fog then partly sunny, 11/5 68/62 F afternoon showers, and seven further days. Thus the captured detail call answers the daily-weather task. Values describe the recording, not current weather.
 
 Collection: navigate: https://www.accuweather.com/; search: https://www.accuweather.com/; click: https://www.accuweather.com/en/us/new-york/10021/weather-forecast/349727?type=locality
 
@@ -1112,15 +1256,34 @@ other_e_017125708f5c() -> list[Row_e_017125708f5c]
 detail_e_12a152b84387(path_4: int, path_6: int, type: str) -> list[Row_e_12a152b84387]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+```json
+{
+  "id": "e_12a152b84387",
+  "function": "detail_e_12a152b84387",
+  "semantics": "detail",
+  "template": "/en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}",
+  "arguments": [
+    10021,
+    349727,
+    "locality"
+  ],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": "emperature Hourly Weather Chevron left 1 PM 66° 0% 2 PM 68° 0% 3 PM 69° 0% 4 PM 68° 0% 5 PM 66° 0% 6 PM 64° 0% 7 PM 61° 0% 8 PM 61° 0% 9 PM 60° 0% 10 PM 60° 0% 11 PM 60° 0% 12 AM 59° 0% Chevron right 10-Day Weather Forecast Today 11/3 69° 56° Partly sunny Night: Mainly clear; fog late 0% Wed 11/4 71° 59° Fog in the a.m.; partly sunny Mostly cloudy 5% Thu 11/5 68° 62° A few afternoon showers Cloudy, showers around; warm 60% Fri 11/6 67° 57° Rain Rain tapering off 98% Sat 11/7 65° 49° Partly sunny and less humid Clear 11% Sun 11/8 61° 49° Mostly sunny Clear to partly cloudy 13% Mon 11/9 56° 46° Mostly cloudy, a little rain Partly cloudy 56% Tue 11/10 55° 47° Sunny Mainly clear 1% Wed 11/11 56° 45° Partly sunny Partly cloudy 5% Thu 11/12 54° 43° Clouds and sunshine Clear 1% Sun & Moon 10 hrs 22 mins Rise 6:28 AM Set 4:50 PM Waning Crescent Rise 12:26 AM Set 2:03 PM Air Quality See More Air Quality Poor The air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation. Allergy Outlook See All Tree Pollen Low Data is not supported in this location Ragweed Pollen Low Data is not supported in this location Mold Moderate Data is not supported in this location Grass Pollen Low Data is not supported in this location Dust & Dander High Data is not supported in this location Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 4 hours ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 27 minutes ago Weather [truncated]"
+    }
+  ],
+  "ok": true
+}
+```
 
 ## www.healthgrades.com
 
 Task: Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — The autosuggest SDK returns Optometry and specialty categories. It does not provide provider rows constrained to Columbus, OH and telehealth.
 
 Collection: navigate: https://www.healthgrades.com/; search: https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrists&pt=38.0302%2C-78.4769&state=VA&where=Charlottesville%2C%20VA; click: https://www.healthgrades.com/optometry-directory/va-virginia/vienna
 
@@ -1129,7 +1292,7 @@ SDK signatures:
 suggest_e_bb528ca1fa57(hl: bool, pt: str, term: str) -> list[Row_e_bb528ca1fa57]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
 ```json
 {
@@ -1137,6 +1300,11 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
   "function": "suggest_e_bb528ca1fa57",
   "semantics": "suggest",
   "template": "/api/autosuggest/what?hl={hl}&pt={pt}&term={term}",
+  "arguments": [
+    true,
+    "38.0302,-78.4769",
+    "optometrists"
+  ],
   "row_count": 3,
   "rows": [
     {
@@ -1328,7 +1496,7 @@ Search/suggestion replay rows (first three; long strings shortened, HTML shown a
 
 Task: Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.
 
-Hand check: **no** — Hand review pending
+Hand check: **no** — The Samsung search opens a Galaxy Tab tablet. GraphQL query SDKs replay product, review and image data, but do not establish the intersection of 8K, Samsung TVs and open-box inventory. One recorded GraphQL error-only endpoint is excluded.
 
 Collection: navigate: https://www.bestbuy.com/; search: https://www.bestbuy.com/site/searchpage.jsp?id=pcat17071&st=Samsung; click: https://www.bestbuy.com/product/samsung-galaxy-tab-s12-ultra-14-6-256gb-wi-fi-7-with-s-pen-gray/JJGRF3V39C/sku/6688292
 
@@ -1337,10 +1505,171 @@ SDK signatures:
 other_e_5b6914272d6e() -> list[Row_e_5b6914272d6e]
 other_e_60d874683c6b(deviceClass: str, locale: str) -> list[Row_e_60d874683c6b]
 other_e_75fc9f5c5d51(deviceClass: str, isBot: bool, surveyId: str) -> list[Row_e_75fc9f5c5d51]
-other_e_e398499fc579(_lazyHydrate: bool, deviceClass: str, placement: str) -> list[Row_e_e398499fc579]
-other_e_ee7c6d71834f(deviceClass: str, placement: str) -> list[Row_e_ee7c6d71834f]
+suggest_e_9d79e53aae89(skuids: str) -> list[Row_e_9d79e53aae89]
+list_e_b911b20c568c(skuId: str, pageNumber: int, pageSize: int) -> list[Row_e_b911b20c568c]
+detail_e_d2001fb2df9a(skuIds: list) -> list[Row_e_d2001fb2df9a]
+detail_e_f7b25f3fa8c7(abtest353ScalingStrategy: str, abtest353Variant: str, deviceClass: str, displayLocation: str, pageName: str, skuId: int) -> list[Row_e_f7b25f3fa8c7]
+detail_e_fe641c591668(skuId: str, includeDimensions: bool, includeSpecifications: bool) -> list[Row_e_fe641c591668]
 ```
 
-Search/suggestion replay rows (first three; long strings shortened, HTML shown as text):
+Search/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):
 
-No generated search or suggestion endpoint; the recording cannot establish a search SDK answer.
+```json
+{
+  "id": "e_9d79e53aae89",
+  "function": "suggest_e_9d79e53aae89",
+  "semantics": "suggest",
+  "template": "/suggest/v1/fragment/products/www?skuids={skuids}",
+  "arguments": [
+    "6671590,6671593,6670835,6671584,6670833,6670829,6671587,6670834,6671516"
+  ],
+  "row_count": 9,
+  "rows": [
+    {
+      "url": "/product/samsung-55-class-m70h-series-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QGP2",
+      "imageUrl": "BestBuy_US/images/products/cf9e50d1-7768-4d4b-adbc-ec64e27ed431.jpg",
+      "description": "Samsung - 55\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026) - Front_Zoom",
+      "title": "Samsung - 55\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026)",
+      "id": "6671590",
+      "rating": "4.7",
+      "rating_2": "185"
+    },
+    {
+      "url": "/product/samsung-75-class-m70h-series-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QGSY",
+      "imageUrl": "BestBuy_US/images/products/1c848cfe-e6bb-4a9d-8728-293b63594f7e.jpg",
+      "description": "Samsung - 75\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026) - Front_Zoom",
+      "title": "Samsung - 75\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026)",
+      "id": "6671593",
+      "rating": "4.8",
+      "rating_2": "91"
+    },
+    {
+      "url": "/product/samsung-65-class-u8000h-series-crystal-uhd-4k-smart-tizen-tv-2026/JJGRF3QTGR",
+      "imageUrl": "BestBuy_US/images/products/aa8a5020-a545-4d94-8c6a-603453def643.jpg",
+      "description": "Samsung - 65” Class U8000H Series Crystal UHD 4K Smart Tizen TV (2026) - Front_Zoom",
+      "title": "Samsung - 65” Class U8000H Series Crystal UHD 4K Smart Tizen TV (2026)",
+      "id": "6670835",
+      "rating": "4.8",
+      "rating_2": "126"
+    }
+  ],
+  "ok": true
+}
+```
+
+```json
+{
+  "id": "e_d2001fb2df9a",
+  "function": "detail_e_d2001fb2df9a",
+  "semantics": "detail",
+  "template": "/gateway/graphql",
+  "arguments": [
+    [
+      "6548823",
+      "6453902"
+    ]
+  ],
+  "row_count": 2,
+  "rows": [
+    {
+      "id": "6548823",
+      "brand": "Norton",
+      "whatItIs": [
+        "Antivirus and Internet Security Software",
+        "Free Trial",
+        "Norton Antivirus"
+      ],
+      "title": "Norton - 360 (3 Device) with LifeLock Identity Advisor (1 Adult) Internet Security + Scam Protection + VPN (6 Month Subscription) - Android, Apple iOS, Mac OS, Windows [Digital]",
+      "name___typename": "ProductName",
+      "description": "Norton 360 Deluxe for 3 devices is the all-in-one choice to help keep yourself and your loved ones safe from hidden scams, phishing, malware, and viruses, plus a VPN to help keep internet browsing private, as well as cloud backup for Windows PCs to keep your files safer, and parental controls. With our Advanced AI scam protection you can stop wondering if a message or email is suspicious. Help protect your private and financial information when you post, bank, and shop online. LifeLock Identity Advisor offers US-based Identity Restoration Specialists to help you each step of the way, should you discover you’re a victim of identity theft.",
+      "description___typename": "ProductDescription",
+      "primaryImage": {
+        "piscesHref": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/4f54d917-5f18-4f3c-8f83-129210582029.png",
+        "__typename": "ProductImage"
+      },
+      "field__typename": "Product",
+      "openBoxCondition": null
+    },
+    {
+      "id": "6453902",
+      "brand": "YouTube",
+      "whatItIs": [
+        "Specialty Service",
+        "Youtube Premium",
+        "Youtube Video"
+      ],
+      "title": "Free YouTube Premium for 3 months (new subscribers only)",
+      "name___typename": "ProductName",
+      "description": "Auto-renews at $15.99/mo. YouTube Premium is everything you love about YouTube – ad-free and uninterrupted. Watch YouTube without ads, then download your favorites to view them on-the-go. Multi-tasking? Don’t worry, mobile videos and music play seamlessly when your screen is off. Oh, and you also get premium access to our music streaming app – YouTube Music.",
+      "description___typename": "ProductDescription",
+      "primaryImage": null,
+      "field__typename": "Product",
+      "openBoxCondition": null
+    }
+  ],
+  "ok": true
+}
+```
+
+```json
+{
+  "id": "e_f7b25f3fa8c7",
+  "function": "detail_e_f7b25f3fa8c7",
+  "semantics": "detail",
+  "template": "/site/canopy/component/shop/package-deals-carousel/v1?abtest353ScalingStrategy={abtest353ScalingStrategy}&abtest353Variant={abtest353Variant}&deviceClass={deviceClass}&displayLocation={displayLocation}&pageName={pageName}&skuId={skuId}",
+  "arguments": [
+    "undefined",
+    "undefined",
+    "l",
+    "Product Detail Page",
+    "Product Detail Page",
+    6688292
+  ],
+  "row_count": 1,
+  "rows": [
+    {
+      "value": "\n                            \n                         <div style=\"display: none;\" data-shop-package-deals-carousel-v1=\"no-content\" >No content</div>"
+    }
+  ],
+  "ok": true
+}
+```
+
+```json
+{
+  "id": "e_fe641c591668",
+  "function": "detail_e_fe641c591668",
+  "semantics": "detail",
+  "template": "/gateway/graphql",
+  "arguments": [
+    "6688292",
+    false,
+    false
+  ],
+  "row_count": 28,
+  "rows": [
+    {
+      "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+      "rel": "Front_Zoom",
+      "supportsOverlayDimensions": null,
+      "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+      "field__typename": "ProductImage"
+    },
+    {
+      "url": "https://pisces.bbystatic.com/prescaled/500/500/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+      "rel": "Front_Standard",
+      "supportsOverlayDimensions": null,
+      "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+      "field__typename": "ProductImage"
+    },
+    {
+      "url": "https://pisces.bbystatic.com/prescaled/105/210/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+      "rel": "Front_Detail",
+      "supportsOverlayDimensions": null,
+      "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+      "field__typename": "ProductImage"
+    }
+  ],
+  "ok": true
+}
+```

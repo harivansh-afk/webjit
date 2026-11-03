@@ -45,14 +45,14 @@ Python replay is supplied by `fake_runtime.py`; adapting the restricted Rust pro
 interpreter to dataclasses is an integration task, not implemented by this compiler.
 
 The SDK validates every response against its inferred schema and raises `Deopt`
-on mismatches. It URL-encodes parameter values, rejects dot-path traversal, rejects
+on mismatches or GraphQL error payloads. It URL-encodes parameter values, rejects dot-path traversal, rejects
 cross-origin endpoints and GraphQL mutations/ambiguous persisted operations, and
 requires a safe probability **above** 0.9 for ordinary POST. GET/HEAD and parsed
 GraphQL queries follow the spec's method allowlist. Auth, telemetry, config and
 write classifications are never emitted. Endpoints include `generated` and
 `not_generated_reason` for review. Token/cursor expiration can still cause deopts.
 
-For JSON, the first response array is the inferred row set; nested objects flatten
+For JSON, the content object arrays take precedence over filter/facet arrays for the inferred row set; nested objects flatten
 into typed fields. Semantic-name collisions get suffixes. HTML remains a string
 row: no claim of structured HTML extraction. Integer page parameters get bounded
 pagination helpers. Cursor pagination and size-only pagination cannot be inferred
@@ -111,3 +111,5 @@ is made. Stop only the owned scratch browser when finished:
 ```sh
 pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-jit-compiler/profile'
 ```
+
+Concrete successful wire exchange: [batch-0000-1793728153144627826-afda832f31d10d09.json](../bench/results/atlas/cookpad.com/decisions/batch-0000-1793728153144627826-afda832f31d10d09.json). Both full request and full response bodies are in this file.

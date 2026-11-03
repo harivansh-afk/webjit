@@ -1,0 +1,280 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"e_f0e45045144c\": {\"id\": \"e_f0e45045144c\", \"template\": \"/cm/{path_2}/airgap.js\", \"method\": \"GET\", \"origin\": \"https://transcend-cdn.com\", \"examples\": [{\"url\": \"https://transcend-cdn.com/cm/03274c75-bbc2-448d-a72f-379289a8e380/airgap.js\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://transcend-cdn.com/cm/03274c75-bbc2-448d-a72f-379289a8e380/airgap.js\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_fa6b79ed4d19\": {\"id\": \"e_fa6b79ed4d19\", \"template\": \"/diseases-conditions/valley-fever/symptoms-causes/syc-20378761\", \"method\": \"GET\", \"origin\": \"https://www.mayoclinic.org\", \"examples\": [{\"url\": \"https://www.mayoclinic.org/diseases-conditions/valley-fever/symptoms-causes/syc-20378761\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://www.mayoclinic.org/diseases-conditions/valley-fever/symptoms-causes/syc-20378761\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}}",
+    "questions": [
+      {
+        "name": "e_f0e45045144c_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_f0e45045144c by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f0e45045144c_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_f0e45045144c carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_f0e45045144c_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_f0e45045144c is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_f0e45045144c_p0",
+        "type": "choice",
+        "instructions": "Classify path parameter 'path_2' in endpoint e_f0e45045144c.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa6b79ed4d19_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_fa6b79ed4d19 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa6b79ed4d19_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_fa6b79ed4d19 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_fa6b79ed4d19_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_fa6b79ed4d19 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "e_f0e45045144c_kind",
+        "choice": "config",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.01
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.01
+          },
+          {
+            "value": "config",
+            "probability": 0.94
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.04
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "type": "predicate",
+        "name": "e_f0e45045144c_data",
+        "probability": 0.11
+      },
+      {
+        "type": "predicate",
+        "name": "e_f0e45045144c_safe",
+        "probability": 0.88
+      },
+      {
+        "type": "choice",
+        "name": "e_f0e45045144c_p0",
+        "choice": "id",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.86
+          },
+          {
+            "value": "token",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.13
+          }
+        ],
+        "confidence": 0.84
+      },
+      {
+        "type": "choice",
+        "name": "e_fa6b79ed4d19_kind",
+        "choice": "detail",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 1.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "predicate",
+        "name": "e_fa6b79ed4d19_data",
+        "probability": 0.95
+      },
+      {
+        "type": "predicate",
+        "name": "e_fa6b79ed4d19_safe",
+        "probability": 0.93
+      }
+    ],
+    "usage": {
+      "input_tokens": 1496,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1496
+    }
+  },
+  "status": 200,
+  "latency_s": 0.46191467088647187
+}

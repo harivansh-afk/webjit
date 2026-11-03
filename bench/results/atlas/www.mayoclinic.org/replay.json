@@ -1,0 +1,25 @@
+[
+  {
+    "id": "e_32ca34d93d46",
+    "function": "suggest_e_32ca34d93d46",
+    "semantics": "suggest",
+    "template": "/api/en/diseases-conditions/search-suggest/fever",
+    "arguments": [],
+    "row_count": 5,
+    "rows": [
+      {
+        "name": "Fever",
+        "description": "<b>Fever</b>"
+      },
+      {
+        "name": "Hay fever",
+        "description": "Hay <b>fever</b>"
+      },
+      {
+        "name": "Rheumatic fever",
+        "description": "Rheumatic <b>fever</b>"
+      }
+    ],
+    "ok": true
+  }
+]
