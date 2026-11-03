@@ -48,3 +48,37 @@ and their intersection. Require Python to be no lower under **each** judge,
 with no more calls. This avoids choosing the favorable judge after seeing the
 results. `367d843c640637745e8fafa741cca13b` (Houston condo) produced the first
 DSL disagreement: A passed, B failed.
+
+## Initial medium/hard comparison
+
+| Arm | Judge A | Judge B | Both | Reported calls | Reported tokens | Median wall s |
+|---|---:|---:|---:|---:|---:|---:|
+| whole | 1/18 | 0/18 | 0/18 | 81 | 1,483,739 | 28.49 |
+| whole-py | pending | pending | pending | pending | pending | pending |
+
+### DSL task verdicts
+
+| Task | A/B | Cause (judge B or transport error) |
+|---|---|---|
+| `d730f4ff450da1bd60a836163736ef6a` | 0/0 | No product was identified and no most-helpful comment was shown. REI's bot check ('Press & Hold to confirm you are a human' / access denied) blocked the category and search pages. None of the price, rating, best-seller or review requirements was verified. |
+| `5d542a7ec1fa142ba73cc87d970caf39` | 0/0 | ValueError: bdu returned non-JSON (exit 1): Error: action failed: CDP Accessibility.getFullAXTree did not answer within 30s |
+| `0e42c3a73f2aece1f854e0ba55b7c8b0` | 0/0 | The history has no recorded observations confirming that the chosen station is in Manhattan or rated above 4.0. Nothing confirms that its reviews were actually sorted by lowest rating. The station details and sorted review list rest entirely on the agent's unsupported final cl... |
+| `2c20d87a046fadcb6ff07ee877bfbf37` | 0/0 | There is no evidence that the navigation ran or that the Form 8843 PDF for tax year 2022 actually loaded. The history contains only commands and the agent's self-reported success, with no page state or result confirming the outcome. |
+| `b922508886ded315c9835457a6eb43ea` | 0/0 | The agent only reached the unfiltered Faculty Positions page (20,027 jobs). It never applied the tenured/tenure-track filter, the Computer Sciences & Technology filter, or the California location filter. The jobs shown are mostly outside California and outside computer science. |
+| `b320c68bffc1f3c7f2a8dc9d5478fb27` | 0/0 | No step captured any page content: the search results were never shown, and the Guides and wiki steps returned only placeholders. The walkthrough URL in the final answer was never navigated to or verified. The listed guide sections are unsupported by any observation, so findin... |
+| `207e933d1bba815bcb58664b5d82c085` | 0/0 | Nothing in the history shows that the Parking, Fitness Center and Elevator filters were actually applied. The agent abandoned the filter dialog without confirming it and switched to a URL it built itself with no proof that it applies those filters. The reported count (294) and... |
+| `636b07af4dd97c1793733db1fd1b90b8` | 0/0 | Incomplete run, execution error, empty final answer, or no browser actions |
+| `fb7b4f784cfde003e2548fdf4e8d6b4f` | 0/0 | There is no observed evidence that the agent opened a page giving an overview of submitting releases on Discogs. The success claims are pre-written return strings, not confirmed observations. The repeated click attempts and the final answer, which only echoes a menu item label... |
+| `c801d1c951f59297f526bab84fa86c6e` | 0/0 | The agent only read the 2023 Steam Awards page and never identified the VR Game of the Year winner, since the captured text shows 'WINNER' with no game name. It never opened the game's reviews or applied the negative, most-recent and over-100-hours playtime filters. The final ... |
+| `1ab384fb3a791edfb410213cc6b82151` | 0/0 | The agent never showed a nucleus with 6 protons and 4 neutrons, never triggered a proton emission, and never showed a decay result in the simulation. Its final answer admits failure and reports an empty readable state. The B-9 product it mentions comes from outside knowledge, ... |
+| `367d843c640637745e8fafa741cca13b` | 1/0 | The move-in date requirement (December 1, 2026) was never specified in the search or confirmed on the listing. The listing shows 'Available Now' alongside an outdated 'Move In Ready 10/1/2026' note, so December 1 availability is ambiguous. Rent, condo type, location, and size ... |
+| `824eb7bb0ef1ce40bfd49c12182d9428` | 0/0 | The agent returned a raw page dump instead of identifying a specific product. It never applied filters for plus size, one-piece, black color, or a 5-star rating, and never sorted by price. Only page 1 of 23 was viewed, and no product's attributes were checked on a product page. |
+| `fcf4952d2a1d80ea505c555c3c3b54e7` | 0/0 | The final answer is a set of debug result counts, not a specific vehicle with price, mileage and engine details. There is no evidence the 8-cylinder filter was applied, since identical counts across three different parameter names suggest they were ignored. No observed listing... |
+| `c39d6c245f8243993e707d54d2f4acec` | 0/0 | The agent reached Ahri's champion page but never browsed to the final skin. The returned skins section shows only the default 'AHRI' skin and the carousel arrows. No action advanced the carousel or selected the last skin, and no final skin name appears. |
+| `f707d765bca668830745d20807d7bee6` | 0/0 | The final results show 105 rabbits of mixed breeds, ages and genders, and none is an English Spot. The breed, age and gender filters were never confirmed as applied. The agent returned an unfiltered Chicago rabbit list instead of young female English Spot rabbits. |
+| `1223b07536a87e0170ff87cbbebd1d3c` | 0/0 | The agent only opened the multiplication quiz page and read its text. It never chose the 11-12 facts, set 10 questions or unlimited time, started the quiz, or answered any questions. There is no evidence of a finished quiz or a 10/10 score. |
+| `442a450e696a96085257db6297891a4d` | 0/0 | The agent never opened or used a 401(k) calculator and entered none of the required inputs. The final answer is navigation menu text rather than a retirement balance. The task was not completed. |
+
+DBLP has no usage JSON after an AX-tree transport timeout. Judge failures and
+blocked sites remain failures; these are text-only, fail-closed judges, not
+official visual WebJudge or a leaderboard score.
