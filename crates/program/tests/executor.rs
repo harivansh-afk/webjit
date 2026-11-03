@@ -1624,7 +1624,7 @@ async fn python_sdk_prelude_schema_and_provenance() {
     let mut sdk = sdk_fixture();
     sdk.source = sdk
         .source
-        .replace("'required': ['items']", "'required': ['missing']");
+        .replace("\"required\": [\"items\"]", "\"required\": [\"missing\"]");
     let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
         .with_sdk(Some(sdk))
         .run_python("site.search_e_test()\ndone('bad')")

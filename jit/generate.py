@@ -114,7 +114,7 @@ def generate(endpoints, target="cpython"):
         e['pagination']=infer(e,row_path)
         compact = {k:e[k] for k in ('origin','template','method','params','response_schema','row_path','row_fields','body','graphql')}
         compact.update(pagination=e['pagination'],response_format=e.get('response_format'),observed_origins=e.get('observed_origins',[e['page_origin']]))
-        source.append('\n_'+e['id']+' = json.loads('+repr(json.dumps(compact))+')\n')
+        source.append('\n_'+e['id']+' = '+repr(compact)+'\n')
         doc = e['semantics']+'; '+e['template']+'\n'+ '\n'.join(f"{p['python_name']}: {p['semantics']}; example {p['example']!r}" for p in e['params'])
         source += ['\ndef '+e['signature']+':\n', '    '+repr(doc)+'\n',
                    '    return _invoke(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+cls+')\n']
