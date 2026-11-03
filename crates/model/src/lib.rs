@@ -736,7 +736,10 @@ mod stream_tests {
                 )
             })
             .collect::<String>();
-        let mut parser = StreamParser::default();
+        let mut parser = StreamParser {
+            started: Some(Instant::now()),
+            ..Default::default()
+        };
         let mut got = Vec::new();
         for chunk in wire.as_bytes().chunks(3) {
             parser.feed(chunk, &mut |e| got.push(e)).unwrap();
@@ -762,6 +765,8 @@ mod stream_tests {
         assert_eq!(reply.usage.input_tokens, 12);
         assert_eq!(reply.usage.cache_read_input_tokens, 4);
         assert_eq!(reply.usage.output_tokens, 19);
+        assert!(reply.usage.ttft_ms.is_some());
+        assert!(reply.usage.total_ms.unwrap() >= reply.usage.ttft_ms.unwrap());
     }
 
     #[test]
