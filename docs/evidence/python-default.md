@@ -3,7 +3,9 @@
 Baseline: `62ad4e5`. Agent: `claude-sonnet-5-5`; judge: `bench/judge.py`
 (`claude-opus-5-5`, both verdicts retained). Endpoint: user's Chrome at
 `http://127.0.0.1:19222`. Registry disabled. One repeat per task and arm,
-alternating arm order by task. Every harness invocation holds
+Initial tasks alternate arm order; subsequent pending trials run in suite/arm
+batches (DSL then Python), because other workers queue full suites. Existing
+trials are retained and skipped on resume. Every harness invocation holds
 `flock /tmp/bdu-chrome-19222.lock`, including tab cleanup.
 
 Run: `uv run --no-project bench/python_default.py` after `cargo build --release`.

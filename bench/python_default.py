@@ -1,5 +1,5 @@
 #!/usr/bin/env -S uv run --script
-"""Resumable real-Chrome whole/whole-py comparison; one locked task at a time."""
+"""Resumable real-Chrome whole/whole-py comparison; one locked suite/arm at a time."""
 import json
 import os
 from pathlib import Path
@@ -22,16 +22,15 @@ def main():
         if suite == 'omw':
             tasks = [t for t in tasks if t['level'] in ('medium', 'hard') and t['id'] not in EXCLUDED]
         assert len(tasks) == (30 if suite == 'smoke' else 18)
-        for i, task in enumerate(tasks):
-            for arm in (['whole', 'whole-py'] if i % 2 == 0 else ['whole-py', 'whole']):
-                result = RESULTS / f'{suite}-{arm}.jsonl'
-                cmd = ['flock', '/tmp/bdu-chrome-19222.lock', 'uv', 'run', '--script',
-                       'bench/harness.py', '--arms', 'bdu', '--repeats', '1',
-                       '--tasks-file', source, '--tasks', task['id'],
-                       '--results', str(result)]
-                if suite == 'omw':
-                    cmd += ['--levels', 'medium,hard']
-                subprocess.run(cmd, cwd=ROOT, env=dict(env, BDU_PROMPT=arm), check=True)
+        for arm in ('whole', 'whole-py'):
+            result = RESULTS / f'{suite}-{arm}.jsonl'
+            cmd = ['flock', '/tmp/bdu-chrome-19222.lock', 'uv', 'run', '--script',
+                   'bench/harness.py', '--arms', 'bdu', '--repeats', '1',
+                   '--tasks-file', source, '--tasks', ','.join(t['id'] for t in tasks),
+                   '--results', str(result)]
+            if suite == 'omw':
+                cmd += ['--levels', 'medium,hard']
+            subprocess.run(cmd, cwd=ROOT, env=dict(env, BDU_PROMPT=arm), check=True)
         if suite == 'omw':
             for arm in ('whole', 'whole-py'):
                 subprocess.run(['uv', 'run', '--script', 'bench/judge.py',
