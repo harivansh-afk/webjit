@@ -1,0 +1,23 @@
+heldout-branch-retry: uv run bench/harness.py --tasks-file bench/omw-easy-heldout-23.json --levels easy --arms bdu --repeats 1 --bdu target/release/bdu --results bench/results/read-settle-heldout-branch-retry.jsonl
+10 tasks x 1 arms x 1 repeats = 10 runs; 10 pending; model=claude-sonnet-5-5; results=bench/results/read-settle-heldout-branch-retry.jsonl
+853afd530c72f4b00ffc32ae854efaf8 bdu #1: success=None wall=27.49s calls=5
+29b7372d5a3884a2ba831af2d117af3c bdu #1: success=None wall=15.08s calls=2
+16200f51d63f0a47a58fa17acd49e368 bdu #1: success=None wall=77.89s calls=8
+8f80e64e44e1fada018997b2fe869683 bdu #1: success=None wall=39.62s calls=5
+bb518416a786fdb9b9bbf0c78515595e bdu #1: success=None wall=5.43s calls=1
+a172a5d9ffaf5ef02bd550ec4fe24e6d bdu #1: success=None wall=41.27s calls=5
+9ef1a8972f375db59c0e6329e11b7939 bdu #1: success=None wall=21.29s calls=3
+4091bdd3fa64a5b0d912bc08eaf9c824 bdu #1: success=None wall=10.93s calls=3
+52efbab520734ef9bf7c09ba0f62cdc8 bdu #1: success=None wall=5.62s calls=1
+783ce6a3499fa7cf25bc12f8f0ecbbbb bdu #1: success=None wall=20.70s calls=2
+heldout-branch-retry: uv run bench/judge.py bench/results/read-settle-heldout-branch-retry.jsonl
+853afd530c72f4b00ffc32ae854efaf8 bdu: a=False (graded) b=False (graded)
+29b7372d5a3884a2ba831af2d117af3c bdu: a=False (ungraded) b=False (graded)
+16200f51d63f0a47a58fa17acd49e368 bdu: a=False (graded) b=False (graded)
+8f80e64e44e1fada018997b2fe869683 bdu: a=False (graded) b=False (graded)
+bb518416a786fdb9b9bbf0c78515595e bdu: a=False (graded) b=False (graded)
+a172a5d9ffaf5ef02bd550ec4fe24e6d bdu: a=False (graded) b=False (graded)
+9ef1a8972f375db59c0e6329e11b7939 bdu: a=False (graded) b=False (graded)
+4091bdd3fa64a5b0d912bc08eaf9c824 bdu: a=False (graded) b=False (graded)
+52efbab520734ef9bf7c09ba0f62cdc8 bdu: a=True (graded) b=False (graded)
+783ce6a3499fa7cf25bc12f8f0ecbbbb bdu: a=False (graded) b=False (graded)

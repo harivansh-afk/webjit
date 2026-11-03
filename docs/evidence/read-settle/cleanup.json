@@ -1,0 +1,19 @@
+{
+  "known_roots": [
+    "147A686136EDF3D801B2BF76630CFD02",
+    "189BC3A5ACB63012F6A1F941D5218DD3",
+    "369F9C7456E722A87586AC300BE03DB5",
+    "3B5380D948C78CC88441454A86CA6B64",
+    "6B240D8E9549A468CE568828330E751E",
+    "7771E69B1EBC89BE3EE3E0B949BF5004",
+    "7D3C38AECB018E3CD331C9345DD2CA50",
+    "7EF3B1468F065AFC51C2FCA8E308379D",
+    "B9DCAE485A59159373AD9F04996A23DF",
+    "DD2BCE439ADA83ED4B0859CE71892319"
+  ],
+  "root_count": 10,
+  "identified_popup_count": 0,
+  "close_requested": [],
+  "remaining_owned": [],
+  "limitation": "Only roots recorded by the retry and opener descendants can be attributed. Earlier aggregate counts cannot establish ownership."
+}

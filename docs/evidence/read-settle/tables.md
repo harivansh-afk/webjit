@@ -1,4 +1,4 @@
-### Tuned (10 tasks)
+### Tuned (10 tasks; initial candidate)
 
 | Arm | Judge-a pass | Median wall | Median env | Calls |
 |---|---:|---:|---:|---:|
@@ -22,7 +22,7 @@ Gate: **fail**.
 
 [Paired phases, read outcomes, failures and load averages](read-settle/tuned-gate.json).
 
-### Heldout (10 tasks)
+### Heldout (10 tasks; initial candidate)
 
 | Arm | Judge-a pass | Median wall | Median env | Calls |
 |---|---:|---:|---:|---:|
@@ -46,4 +46,4 @@ Gate: **fail**.
 
 [Paired phases, read outcomes, failures and load averages](read-settle/heldout-gate.json).
 
-Combined merge condition: **fail**.
+Combined merge condition (initial tuned plus selected held-out arm): **fail**.

@@ -1,0 +1,2 @@
+uv run bench/harness.py --tasks-file bench/omw-easy-heldout-23.json --levels easy --arms bdu --repeats 1 --bdu target/release/bdu --results bench/results/read-settle-heldout-branch-retry.jsonl
+uv run bench/judge.py bench/results/read-settle-heldout-branch-retry.jsonl

@@ -1,0 +1,2 @@
+Installed 1 package in 6ms
+{"known_roots": 10, "identified_popups": 0, "close_requested": 0, "remaining_owned": 0}

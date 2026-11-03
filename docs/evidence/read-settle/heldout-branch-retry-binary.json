@@ -1,0 +1,5 @@
+{
+  "binary": "target/release/bdu",
+  "sha256": "2f8c61602a2938dd8eac5b5e2825e55b9f68cb13d3ec8557524390d2b58cd6e8",
+  "commit": "0d6e3b27da82493dce2c217d580e6703f780ea69"
+}
