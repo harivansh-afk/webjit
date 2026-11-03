@@ -1,0 +1,18 @@
+[package]
+name = "bdu-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[[example]]
+name = "measure"
+path = "examples/measure.rs"

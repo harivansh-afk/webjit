@@ -65,6 +65,8 @@ pub struct RunResult {
     pub prompt_variant: Option<String>,
     pub trace: Vec<Value>,
     pub deopts: Vec<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verifier: Option<Value>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
 }
@@ -160,7 +162,12 @@ pub async fn run(
         ))
     };
     // Replay first: a goal seen before runs its compiled program with no model call.
-    if let Some(bound) = registry.as_ref().and_then(|r| r.find(goal)) {
+    // Verification needs the live return/re-entry loop; do not bypass it via replay.
+    if let Some(bound) = registry
+        .as_ref()
+        .filter(|_| !verify_enabled())
+        .and_then(|r| r.find(goal))
+    {
         let _s = span("replay");
         if let Some(url) = find_url(goal) {
             let t = Instant::now();
@@ -429,6 +436,31 @@ pub async fn run(
         if let Some(text) = block_header(&outcome.brief) {
             r.blocked = true;
             r.blocked_text = Some(text);
+        }
+        if outcome.status == Status::Done && exec.proof_summary().is_some() && verify_enabled() {
+            let (requirements, reads, guards) = exec.verification_evidence(&vars);
+            let evidence = format!(
+                "Final page brief:\n{}\nFinal answer:\n{}",
+                outcome.brief, outcome.answer
+            );
+            let started = Instant::now();
+            let verdicts = match bdu_verify::Client::from_env() {
+                Ok(client) => {
+                    client
+                        .verify_return(goal, &requirements, &reads, &guards, &evidence)
+                        .await
+                }
+                Err(e) => Err(e),
+            };
+            let (record, reason) =
+                verification_result(verdicts, started.elapsed().as_secs_f64() * 1000.0);
+            r.trace
+                .push(json!({"kind":"verifier", "call":r.model_calls, "verifier":record}));
+            r.verifier = Some(record);
+            if let Some(reason) = reason {
+                outcome.status = Status::Deopt;
+                outcome.reason = reason;
+            }
         }
         let repeated = failures.observe(outcome.step, &outcome.reason);
         let explicit_shots = !pending.lock().await.is_empty();
@@ -930,3 +962,46 @@ mod tests {
 #[cfg(test)]
 #[path = "navigation_tests.rs"]
 mod navigation_policy_tests;
+
+fn verify_enabled() -> bool {
+    std::env::var("BDU_VERIFY").as_deref() == Ok("1")
+}
+
+fn verification_result(
+    result: anyhow::Result<Vec<bdu_verify::Verdict>>,
+    latency_ms: f64,
+) -> (Value, Option<String>) {
+    match result {
+        Ok(verdicts) => {
+            let reason = bdu_verify::deopt(&verdicts);
+            (json!({"latency_ms":latency_ms,"verdicts":verdicts}), reason)
+        }
+        Err(_) => (json!("unavailable"), None),
+    }
+}
+
+#[cfg(test)]
+mod verifier_tests {
+    use super::*;
+    #[test]
+    fn rejects_unsupported_return_and_keeps_reentry_evidence() {
+        let (row, reason) = verification_result(
+            Ok(vec![bdu_verify::Verdict {
+                requirement_id: "r2".into(),
+                probability: 0.31,
+            }]),
+            123.0,
+        );
+        assert_eq!(row["latency_ms"], 123.0);
+        let feedback = evidence_reason(&reason.unwrap(), "r2: selected filter");
+        assert!(feedback.contains("verifier: r2 not demonstrated"));
+        assert!(feedback.contains("Continue in the same tab"));
+        assert!(feedback.contains("r2: selected filter"));
+    }
+    #[test]
+    fn unavailable_abstains_without_deopt() {
+        let (row, reason) = verification_result(Err(anyhow::anyhow!("timeout")), 20000.0);
+        assert_eq!(row, "unavailable");
+        assert!(reason.is_none());
+    }
+}

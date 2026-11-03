@@ -324,6 +324,19 @@ impl Executor {
             "Requirements (retain these IDs):\n{requirements}\nPassed guards this run:\n{guards}"
         )
     }
+    /// Host-recorded evidence from this execution only, never planner proof claims.
+    pub fn verification_evidence(
+        &self,
+        vars: &HashMap<String, String>,
+    ) -> (Vec<String>, Vec<(String, String)>, Vec<String>) {
+        let mut reads: Vec<_> = self
+            .evidence_reads
+            .iter()
+            .filter_map(|k| vars.get(k).map(|v| (k.clone(), v.clone())))
+            .collect();
+        reads.sort_by(|a, b| a.0.cmp(&b.0));
+        (self.requirements.clone(), reads, self.guards.clone())
+    }
     /// Present only after an evidence-checked, grounded return in this execution.
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
         self.proof_summary.as_ref()
