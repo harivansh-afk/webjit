@@ -15,7 +15,23 @@
     "harness_revision": "a0541466ed2c8a96af2727ad4bfc0e713618dbf4",
     "binary_sha256": "bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb",
     "results": "bench/results/easy83-main-r1.jsonl",
-    "repeats": 1
+    "repeats": 1,
+    "status": "running",
+    "checkpoint_completed": 10,
+    "checkpoint_judged": 10
   },
-  "final": null
+  "final": null,
+  "attachment_check": {
+    "model_calls": 0,
+    "before_page_targets": 27,
+    "after_page_targets": 27,
+    "identical_target_ids": true,
+    "checks": [
+      "Browser.start",
+      "new_page",
+      "SwitchTabEvent",
+      "close_page",
+      "Browser.stop"
+    ]
+  }
 }
