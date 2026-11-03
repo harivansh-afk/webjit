@@ -8,3 +8,5 @@ bench/.harness.lock
 .*.harness.lock
 /result
 /result-agent-syntax
+/result-act
+/result-agent-act-syntax
