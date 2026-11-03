@@ -254,5 +254,6 @@ class LiveAnswer:
             self.result['wall_s']=time.monotonic()-self.start
             self.result['accepted']=self.result['p']>=.9 and self.result['completed']
             self.result['audit_dir']=str(self.audit)
+            self.result['observation']=evidence(self.result['rows'])
             (self.audit/'result.json').write_text(json.dumps(self.result,indent=2,ensure_ascii=False))
         return self.result

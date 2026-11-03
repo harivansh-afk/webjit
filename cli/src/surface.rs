@@ -325,10 +325,7 @@ impl Surface for ChromeSurface {
         self.record_action("fetch", None, url).await;
         self.invalidate().await;
         let page_url = self.url().await?;
-        let mut allowed = bdu_program::sdk::Sdk::from_user_dir(&page_url)
-            .map_err(|e| SurfaceError::Action(e))?
-            .map(|s| s.allowed_origins())
-            .unwrap_or_default();
+        let mut allowed = bdu_program::sdk::Sdk::origins_from_user_dir(&page_url);
         for row in self
             .page
             .conn
@@ -337,7 +334,7 @@ impl Surface for ChromeSurface {
             .unwrap()
             .rows
             .iter()
-            .filter(|r| r["session"] == self.page.session)
+            .filter(|r| r["session"] == self.page.session && r["action"]["kind"] != "fetch")
         {
             if let Some(origin) = row["request"]["url"]
                 .as_str()

@@ -89,7 +89,9 @@ async fn recorder_headless_chrome() -> Result<()> {
                     "/text" => ("text/plain", "hello".into()),
                     _ => ("application/json", r#"{"items":[1,"two",true,null],"count":4}"#.into()),
                 };
-                let response = if path == "/redirect" {
+                let response = if path == "/allowed-redirect" {
+                    "HTTP/1.1 302 Found\r\nLocation: /api/search\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                } else if path == "/redirect" {
                     "HTTP/1.1 302 Found\r\nLocation: http://localhost:1/forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
                 } else {
                     format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nSet-Cookie: secret=private-test; Path=/\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
@@ -163,6 +165,7 @@ assert js('document.querySelector("button")') == '[object HTMLButtonElement]'
 r = fetch('/api/search')
 assert r['status'] == 200 and r['body']['count'] == 4
 assert fetch('/text')['body'] == 'hello'
+assert fetch('/allowed-redirect')['body']['count'] == 4
 for url in ['https://example.invalid/no', '//example.invalid/no', '/redirect']:
     refused = False
     try:

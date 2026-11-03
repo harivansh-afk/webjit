@@ -7,6 +7,33 @@ pub struct Sdk {
     pub source: String,
     pub endpoints: Vec<Value>,
 }
+pub fn atlas_origins(value: &Value) -> Vec<String> {
+    let endpoints = value.as_array().or_else(|| value["endpoints"].as_array());
+    let mut origins: Vec<String> = value
+        .get("origins")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .chain(endpoints.into_iter().flatten().flat_map(|e| {
+            e["observed_origins"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .chain(e["origins"].as_array().into_iter().flatten())
+        }))
+        .filter_map(Value::as_str)
+        .filter_map(|s| url::Url::parse(s).ok())
+        .filter(|u| {
+            matches!(u.scheme(), "http" | "https")
+                && u.username().is_empty()
+                && u.password().is_none()
+        })
+        .map(|u| u.origin().ascii_serialization())
+        .collect();
+    origins.sort();
+    origins.dedup();
+    origins
+}
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
         let Ok(url) = url::Url::parse(url) else {
@@ -27,10 +54,19 @@ impl Sdk {
         if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
             return Err(format!("SDK {host}: missing Monty target"));
         }
-        let mut endpoints: Vec<Value> = serde_json::from_str(
+        let metadata: Value = serde_json::from_str(
             &std::fs::read_to_string(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
+        let mut endpoints = metadata
+            .as_array()
+            .or_else(|| metadata["endpoints"].as_array())
+            .ok_or("atlas endpoints must be an array")?
+            .clone();
+        let origins = atlas_origins(&metadata);
+        for e in &mut endpoints {
+            e["observed_origins"] = serde_json::json!(origins);
+        }
         if let Ok(recording) = std::fs::read_to_string(dir.join("answerability.json")) {
             let recording: Value = serde_json::from_str(&recording).map_err(|e| e.to_string())?;
             for e in &mut endpoints {
@@ -130,6 +166,25 @@ impl Sdk {
             .chars()
             .take(400)
             .collect()
+    }
+    /// Origin policy is independent of whether SDK execution is enabled.
+    pub fn origins_from_user_dir(url: &str) -> Vec<String> {
+        let Ok(url) = url::Url::parse(url) else {
+            return vec![];
+        };
+        let Some(host) = url.host_str() else {
+            return vec![];
+        };
+        let root = std::env::var("BDU_ATLAS_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| {
+                Path::new(&std::env::var("HOME").unwrap_or_default()).join(".local/share/bdu/atlas")
+            });
+        std::fs::read_to_string(root.join(host).join("endpoints.json"))
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .map(|v| atlas_origins(&v))
+            .unwrap_or_default()
     }
     pub fn allowed_origins(&self) -> Vec<String> {
         let mut origins: Vec<_> = self
@@ -397,6 +452,17 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn atlas_origin_formats() {
+        let flat = serde_json::json!([{"observed_origins":["https://api.example/x", "https://api.example", "file:///tmp/x"]}]);
+        assert_eq!(super::atlas_origins(&flat), vec!["https://api.example"]);
+        let wrapped = serde_json::json!({"origins":["https://site.example"], "endpoints":flat});
+        assert_eq!(
+            super::atlas_origins(&wrapped),
+            vec!["https://api.example", "https://site.example"]
+        );
+    }
+
     use super::*;
     #[test]
     fn worked_examples_use_recording_arguments_and_threshold() {

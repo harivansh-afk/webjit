@@ -178,11 +178,11 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
                     .unwrap_or_default();
                 r.programs.push(source.into());
                 r.languages.push("py".into());
-                let rows = serde_json::to_string(&v["rows"]).unwrap_or_default();
+                let rows = v["observation"]["rows"].as_str().unwrap_or_default();
                 for chunk in rows.chars().collect::<Vec<_>>().chunks(3400) {
                     r.trace.push(json!({"kind":"bdu_program", "program_index":1, "program":source,
                         "tool_result":format!("Values read (live SDK rows):\n{}", chunk.iter().collect::<String>()),
-                        "returned_to_model":true,"program_truncated":false,"tool_result_truncated":false}));
+                        "returned_to_model":true,"program_truncated":false,"tool_result_truncated":v["observation"]["truncated"]}));
                 }
             } else {
                 r.warm_error = Some(v["errors"].to_string());
