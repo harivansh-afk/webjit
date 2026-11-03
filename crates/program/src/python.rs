@@ -16,6 +16,7 @@ use std::time::Duration;
 const FUNCTIONS: &[&str] = &[
     "require",
     "_sdk_fetch",
+    "_sdk_start",
     "_sdk_result",
     "lift_html",
     "requests",
@@ -254,6 +255,7 @@ impl Executor {
     ) -> Result<Obj, String> {
         let names: &[&str] = match name {
             "require" => &["label"],
+            "_sdk_start" => &["id", "values"],
             "_sdk_fetch" => &["id", "url", "method", "body"],
             "_sdk_result" => &["id", "rows"],
             "lift_html" => &["html", "url"],
@@ -341,14 +343,38 @@ impl Executor {
             }
             return Ok(Obj::string(answer));
         }
+        if name == "_sdk_start" {
+            let id = s(0)?;
+            let endpoint = self.sdk.as_ref().ok_or("no SDK loaded")?.endpoint(&id)?;
+            let values = arg(args, 1, "values")
+                .map(|v| object_json(v, 0))
+                .transpose()?
+                .unwrap_or_default();
+            self.sdk_events.push(serde_json::json!({"id":id,"function":endpoint["function"],"args":values,"success":false}));
+            if values
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|v| v == "__BDU_MISSING__")
+            {
+                return Err(format!(
+                    "SDK missing arguments: {}",
+                    crate::sdk::argument_help(endpoint)
+                ));
+            }
+            return Ok(Obj::none());
+        }
         if name == "_sdk_fetch" {
             let id = s(0)?;
             let url = s(1)?;
             let method = s(2)?;
-            self.sdk
-                .as_ref()
-                .ok_or("no SDK loaded")?
-                .authorize(&id, &url, &method)?;
+            let sdk = self.sdk.as_ref().ok_or("no SDK loaded")?;
+            sdk.authorize(&id, &url, &method).map_err(|e| {
+                format!(
+                    "{e}; allowed observed origins: {}",
+                    sdk.allowed_origins().join(", ")
+                )
+            })?;
             let body = arg(args, 3, "body")
                 .map(|v| object_json(v, 0))
                 .transpose()?
@@ -359,10 +385,22 @@ impl Executor {
             // The generated endpoint is read-safe and its origin was observed at compile time.
             // Browser CORS still applies. Ordinary fetch retains its same-origin contract.
             let a = serde_json::json!({"url":url,"method":method,"body":body});
-            let expr = format!(
-                r#"(async()=>{{const a={a}; const r=await fetch(a.url,{{method:a.method,body:a.body,headers:a.body===null?undefined:{{'Content-Type':'application/json'}},credentials:'include',mode:'cors',redirect:'error'}}); if(!r.ok) throw Error('SDK HTTP '+r.status); const t=await r.text(); try{{return JSON.parse(t)}}catch{{return t}}}})()"#
-            );
-            let value = self.env(surface.js(&expr)).await?;
+            let expr = format!("({})({a})", include_str!("sdk_fetch.js"));
+            let response = self.env(surface.js(&expr)).await.map_err(|e| format!("SDK fetch error: {e}; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: {}", self.sdk.as_ref().unwrap().allowed_origins().join(", ")))?;
+            let value = if let Some(status) = response.get("_sdk_http") {
+                if let Some(event) = self.sdk_events.last_mut() {
+                    event["http_status"] = status.clone();
+                }
+                if let Some(error) = response.get("error").and_then(|v| v.as_str()) {
+                    return Err(format!(
+                        "{error}; allowed observed origins: {}",
+                        self.sdk.as_ref().unwrap().allowed_origins().join(", ")
+                    ));
+                }
+                response["value"].clone()
+            } else {
+                response
+            }; // Surface test doubles may supply the decoded response directly.
             self.sdk_responses.insert(id, (url, value.clone()));
             return Ok(json_object(&value));
         }
@@ -393,13 +431,36 @@ impl Executor {
                 .sdk_responses
                 .remove(&id)
                 .ok_or("SDK result requires a live fetch in this run")?;
-            let value = crate::sdk::rows(endpoint, &response)?;
+            let mut value = crate::sdk::rows(endpoint, &response)?;
+            let warning = crate::sdk::validate(&response, &endpoint["response_schema"], "$")
+                .err()
+                .or_else(|| {
+                    (!endpoint["graphql"].is_null()
+                        && response["errors"].as_array().is_some_and(|a| !a.is_empty()))
+                    .then(|| "SDK GraphQL response contains errors".to_owned())
+                });
             let claimed = arg(args, 1, "rows")
                 .map(|v| object_json(v, 0))
                 .transpose()?
                 .ok_or("missing SDK rows")?;
-            if value != claimed {
+            if !claimed.is_null() && value != claimed {
                 return Err("SDK result differs from fetched response".into());
+            }
+            if let Some(warning) = &warning {
+                self.sdk_warnings.push(format!(
+                    "{}: {warning}",
+                    endpoint["function"].as_str().unwrap_or(&id)
+                ));
+                if let Some(rows) = value.as_array_mut() {
+                    for row in rows {
+                        row["_schema_warning"] = serde_json::json!(warning);
+                    }
+                }
+            }
+            if let Some(event) = self.sdk_events.iter_mut().rev().find(|e| e["id"] == id) {
+                event["success"] = serde_json::json!(true);
+                event["rows"] = serde_json::json!(value.as_array().map_or(0, Vec::len));
+                event["schema_warning"] = serde_json::json!(warning);
             }
             let key = format!(
                 "sdk{}",
@@ -733,7 +794,19 @@ impl Executor {
                                 }
                                 let result = match result {
                                     Ok(v) => ExtFunctionResult::Return(v),
-                                    Err(e) => ExtFunctionResult::Error(exception(e)),
+                                    Err(e) => {
+                                        if call.function_name.starts_with("_sdk_")
+                                            || call.function_name == "lift_html"
+                                        {
+                                            if let Some(event) = self.sdk_events.last_mut() {
+                                                event["error"] = serde_json::json!(e);
+                                                event["failure_class"] = serde_json::json!(
+                                                    crate::sdk::failure_class(&e)
+                                                );
+                                            }
+                                        }
+                                        ExtFunctionResult::Error(exception(e))
+                                    }
                                 };
                                 progress = call.resume(result, PrintWriter::Disabled);
                             }
@@ -759,6 +832,16 @@ impl Executor {
             }
         }
         .await;
+        if let Err(reason) = &result {
+            if let Some(event) = self
+                .sdk_events
+                .last_mut()
+                .filter(|e| e["success"] == false && e["error"].is_null())
+            {
+                event["error"] = serde_json::json!(reason);
+                event["failure_class"] = serde_json::json!(crate::sdk::failure_class(reason));
+            }
+        }
         let (status, answer, reason, brief) = match result {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
             Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
