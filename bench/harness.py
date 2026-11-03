@@ -27,6 +27,8 @@ AB_ARMS = ("ab-step", "ab-batch")
 COMPETITORS = {"browser-use": "browser_use", "stagehand": "stagehand"}
 ARMS = ("bdu", *AB_ARMS, *COMPETITORS)
 COMMAND_LIMIT = 25
+# bdu attaches to this CDP endpoint; override to run on a private Chromium.
+BDU_CDP = os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
 TASK_TIMEOUT_S = 180
 ARMS_DIR = ROOT / "bench/arms"
 # The NixOS chromium wrapper injects Wayland and keyring flags; later flags win.
@@ -148,7 +150,7 @@ def deadline_expired(signum, frame):
     raise TimeoutError("task exceeded wall-clock limit")
 
 
-def page_count(cdp="http://127.0.0.1:19222"):
+def page_count(cdp=BDU_CDP):
     """Open page targets in the attached Chrome, or None when CDP is unreachable."""
     from urllib.request import urlopen
 
@@ -387,7 +389,7 @@ def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
         BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-        BDU_CDP="http://127.0.0.1:19222",
+        BDU_CDP=BDU_CDP,
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
     )
@@ -609,7 +611,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         env=dict(
                             os.environ,
                             BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-                            BDU_CDP="http://127.0.0.1:19222",
+                            BDU_CDP=BDU_CDP,
                         ),
                         check=False,
                         capture_output=True,
