@@ -106,3 +106,25 @@ The initial harness launch reused the browser lock as the result lock, causing a
 self-wait before any task ran. It was stopped and relaunched with separate locks;
 no measured rows came from that launch. The owned browser is shared sequentially
 between the two arms; ordinary site cache/session effects are not isolated.
+
+Historical terminal traces contain accumulated variables, including prior reads in
+14 of the 20 sampled rows. The offline measurement uses those recorded values;
+the live verifier restricts proofs to reads from the current executor run. Thus the
+80% historical agreement is not an exact replay of the live verifier's evidence
+window. Judge B also receives earlier tool-result traces. The paired live table is
+the acceptance test for this implementation.
+
+Exact owned browser launch (backgrounded with stdout/stderr redirected to
+`/tmp/bdu-jit-verifier/chromium.log`):
+
+```sh
+WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 \
+/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium \
+  --user-data-dir=/tmp/bdu-jit-verifier/profile --remote-debugging-port=19228 --enable-agent-protocol \
+  --ozone-platform=wayland --disable-gpu-compositing --no-first-run --no-default-browser-check \
+  --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \
+  --window-position=-5000,-5000 --window-size=1280,900 about:blank
+```
+
+Measured release SHA-256:
+`f51cfa5767aac0883935eca84de9399b29ffd10703bec66f7f3df0e7db31b81c`.

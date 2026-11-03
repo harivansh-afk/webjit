@@ -56,3 +56,14 @@ complete = all(len(rs)==20 for rs in arms.values()) and set(off)=={r['task'] for
 ratio = statistics.median(r['wall_s'] for r in arms['on']) / statistics.median(r['wall_s'] for r in arms['off'])
 held = complete and sum(r['judge_b']['verdict'] for r in arms['on']) >= sum(r['judge_b']['verdict'] for r in arms['off']) and ratio <= 1.15
 print(f'Gate held: {held}; wall ratio {ratio:.4f} ({(ratio-1)*100:+.2f}%).')
+
+for arm, rs in arms.items():
+    events = [t for r in rs for t in r.get('bdu', {}).get('trace', []) if t.get('kind') == 'verifier']
+    scored = [t['verifier'] for t in events if isinstance(t.get('verifier'), dict)]
+    errors = sum(bool(r.get('error')) for r in rs)
+    exhausted = sum(r.get('model_calls', 0) == 12 and not r.get('completed') for r in rs)
+    unavailable = sum(t.get('verifier') == 'unavailable' for t in events)
+    print(f'{arm}: row errors {errors}, exhausted call cap {exhausted}, verifier attempts {len(events)}, unavailable {unavailable}.')
+    if scored:
+        print(f'Live verifier median latency {statistics.median(v["latency_ms"] for v in scored):.1f} ms; '
+              f'rejected attempted returns {sum(not decision(v["verdicts"], "requirement_id") for v in scored)}.')
