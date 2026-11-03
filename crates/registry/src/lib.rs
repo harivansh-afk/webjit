@@ -13,10 +13,18 @@ use anyhow::{Context, Result};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 
+/// Bump whenever replay eligibility or evidence validation becomes stricter.
+pub const CONTRACT_VERSION: u32 = 1;
+pub type ProofSummary = BTreeMap<String, String>;
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Capability {
     #[serde(default = "default_language")]
     pub language: String,
+    #[serde(default)]
+    pub contract_version: u32,
+    #[serde(default)]
+    pub proof_summary: Option<ProofSummary>,
     pub site: String,
     /// Goal with `{p1}`, `{p2}` slots; matched case-insensitively, whitespace-insensitively.
     pub goal_template: String,
@@ -28,6 +36,21 @@ pub struct Capability {
     pub ok: u32,
     #[serde(default)]
     pub fail: u32,
+}
+
+impl Capability {
+    pub fn replay_eligible(&self) -> bool {
+        self.contract_version == CONTRACT_VERSION
+            && self.language == "dsl"
+            && self.proof_summary.as_ref().is_some_and(valid_proof)
+    }
+}
+
+fn valid_proof(proof: &ProofSummary) -> bool {
+    !proof.is_empty()
+        && proof.iter().all(|(label, kind)| {
+            !label.trim().is_empty() && matches!(kind.as_str(), "read" | "guard")
+        })
 }
 
 #[derive(Clone, Debug)]
@@ -192,7 +215,7 @@ impl Registry {
         let goal_n = squash(goal);
         let mut best: Option<Bound> = None;
         for (path, cap) in self.list(Some(&site)) {
-            if cap.fail > cap.ok + 2 {
+            if !cap.replay_eligible() || cap.fail > cap.ok + 2 {
                 continue;
             }
             let Ok(re) = template_regex(&cap.goal_template) else {
@@ -242,11 +265,21 @@ impl Registry {
     }
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
-    pub fn store(&self, goal: &str, program: &str) -> Result<PathBuf> {
-        self.store_language(goal, program, "dsl")
+    pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
+        self.store_language(goal, program, "dsl", proof)
     }
 
-    pub fn store_language(&self, goal: &str, program: &str, language: &str) -> Result<PathBuf> {
+    pub fn store_language(
+        &self,
+        goal: &str,
+        program: &str,
+        language: &str,
+        proof: &ProofSummary,
+    ) -> Result<PathBuf> {
+        anyhow::ensure!(
+            language == "dsl" && valid_proof(proof),
+            "registry requires evidence-checked DSL proof"
+        );
         let site = site_of(goal).context("goal has no URL; cannot key the capability")?;
         let (goal_t, prog_t, params) = parameterize(goal, program);
         let dir = self.site_dir(&site);
@@ -273,6 +306,8 @@ impl Registry {
             .and_then(|s| serde_json::from_str::<Capability>(&s).ok());
         let cap = Capability {
             language: language.to_string(),
+            contract_version: CONTRACT_VERSION,
+            proof_summary: Some(proof.clone()),
             site,
             goal_template: goal_t,
             program: prog_t,
@@ -298,6 +333,18 @@ impl Registry {
         }
     }
 
+    /// Remove entries that cannot participate in the current evidence contract.
+    pub fn prune(&self, site: Option<&str>) -> Result<usize> {
+        let mut removed = 0;
+        for (path, cap) in self.list(site) {
+            if !cap.replay_eligible() {
+                std::fs::remove_file(path)?;
+                removed += 1;
+            }
+        }
+        Ok(removed)
+    }
+
     pub fn clear(&self, site: Option<&str>) -> usize {
         let items = self.list(site);
         let n = items.len();
@@ -321,6 +368,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn skips_and_prunes_legacy_or_missing_proofs_without_migration() {
+        let dir = std::env::temp_dir().join(format!("bdu-reg-contract-{}", std::process::id()));
+        let reg = Registry::open(dir.clone());
+        let goal = "Read https://example.com title";
+        let proof = BTreeMap::from([("title".into(), "read".into())]);
+        let path = reg
+            .store(
+                goal,
+                "require title\nread t = heading\nreturn {t} proved r1=t",
+                &proof,
+            )
+            .unwrap();
+        assert!(reg.find(goal).is_some());
+        let original = std::fs::read_to_string(&path).unwrap();
+        for field in ["contract_version", "proof_summary"] {
+            let mut legacy: serde_json::Value = serde_json::from_str(&original).unwrap();
+            legacy.as_object_mut().unwrap().remove(field);
+            let bytes = serde_json::to_string(&legacy).unwrap();
+            std::fs::write(&path, &bytes).unwrap();
+            assert!(reg.find(goal).is_none());
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
+            assert_eq!(reg.prune(None).unwrap(), 1);
+            assert!(!path.exists());
+        }
+        reg.store(goal, "program", &proof).unwrap();
+        assert_eq!(reg.prune(None).unwrap(), 0);
+        assert!(reg.store(goal, "program", &BTreeMap::new()).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn parameterizes_fill_literals_that_appear_in_the_goal() {
         let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
         let program = "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nexpect url **/wiki/*\nread s = main\nreturn {s}";
@@ -338,7 +416,12 @@ mod tests {
         let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
         let program =
             "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nreturn ok";
-        reg.store(goal, program).unwrap();
+        reg.store(
+            goal,
+            program,
+            &BTreeMap::from([("title".into(), "read".into())]),
+        )
+        .unwrap();
         let b = reg
             .find("Go to https://en.wikipedia.org and search for Zig programming language, report the first sentence.")
             .expect("match");
@@ -443,17 +526,35 @@ mod python_tests {
         assert!(g.contains("{p1}"));
         assert!(p.contains("\"{p1}\""));
         assert_eq!(params["p1"], "Rust programming language");
-        reg.store_language(goal, program, "py").unwrap();
-        let b = reg
-            .find(r#"Go to https://example.com and search Zig's "language"."#)
-            .unwrap();
-        assert_eq!(b.capability.language, "py");
-        assert!(
-            ruff_python_parser::parse_module(&b.program).is_ok(),
-            "{}",
-            b.program
-        );
-        assert!(b.program.contains("Zig's"));
+        // Python has no evidence contract; parameter binding remains independently supported.
+        assert!(reg
+            .store_language(goal, program, "py", &BTreeMap::new())
+            .is_err());
+        let (template, program, params) = parameterize(goal, program);
+        let site = reg.site_dir("example.com");
+        std::fs::create_dir_all(&site).unwrap();
+        let cap = Capability {
+            language: "py".into(),
+            contract_version: 0,
+            proof_summary: None,
+            site: "example.com".into(),
+            goal_template: template,
+            program,
+            params,
+            created: chrono_now(),
+            ok: 0,
+            fail: 0,
+        };
+        std::fs::write(
+            site.join("legacy.json"),
+            serde_json::to_string(&cap).unwrap(),
+        )
+        .unwrap();
+        assert!(reg.find(goal).is_none());
+        let bound =
+            rewrite_python_strings(&cap.program, |v| v.replace("{p1}", "Zig's \"language\""));
+        assert!(ruff_python_parser::parse_module(&bound).is_ok(), "{bound}");
+        assert!(bound.contains("Zig's"));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

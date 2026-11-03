@@ -159,6 +159,7 @@ pub struct Executor {
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
+    proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
     requirements: Vec<String>,
     evidence_reads: std::collections::HashSet<String>,
@@ -168,6 +169,7 @@ impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
             navigation_policy: None,
+            proof_summary: None,
             evidence_required: false,
             requirements: Vec::new(),
             evidence_reads: Default::default(),
@@ -295,6 +297,7 @@ impl Executor {
         self.evidence_required || !self.requirements.is_empty()
     }
     fn begin_evidence_run(&mut self) {
+        self.proof_summary = None;
         self.evidence_reads.clear();
         self.guards.clear();
     }
@@ -321,11 +324,17 @@ impl Executor {
             "Requirements (retain these IDs):\n{requirements}\nPassed guards this run:\n{guards}"
         )
     }
+    /// Present only after an evidence-checked, grounded return in this execution.
+    pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
+        self.proof_summary.as_ref()
+    }
+
     fn checked_answer(
-        &self,
+        &mut self,
         source: &str,
         vars: &HashMap<String, String>,
     ) -> Result<String, String> {
+        let mut summary = None;
         let source = if self.evidence_mode() {
             let (answer, proofs) = source.rsplit_once(" proved ").unwrap_or((source, ""));
             let mut cited = HashMap::new();
@@ -396,6 +405,21 @@ impl Executor {
             if count == 0 || words > 12.min(count * 6) {
                 return Err("Ungrounded answer: use {read_variable} placeholders with only short connective text.".into());
             }
+            summary = Some(
+                self.requirements
+                    .iter()
+                    .enumerate()
+                    .map(|(i, label)| {
+                        let evidence = cited[format!("r{}", i + 1).as_str()];
+                        let kind = if self.evidence_reads.contains(evidence) {
+                            "read"
+                        } else {
+                            "guard"
+                        };
+                        (label.clone(), kind.to_string())
+                    })
+                    .collect(),
+            );
             answer
         } else {
             source
@@ -421,6 +445,7 @@ impl Executor {
             rest = tail;
         }
         answer.push_str(rest);
+        self.proof_summary = summary;
         Ok(answer)
     }
     pub fn with_capture(mut self, capture: Capture) -> Self {

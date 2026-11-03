@@ -178,7 +178,9 @@ pub async fn run(
         match replay {
             Ok(program) => {
                 let (mut exec, tabs) = executor(browser.clone(), surface.clone());
-                exec = exec.with_navigation_policy(find_url(goal).as_deref());
+                exec = exec
+                    .with_navigation_policy(find_url(goal).as_deref())
+                    .with_evidence_required(true);
                 exec.remember_brief(&surface.verified_brief(1500).await?)
                     .await?;
                 let outcome = if let Some(program) = program {
@@ -193,10 +195,7 @@ pub async fn run(
                 let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
                 phases.brief += t.elapsed().as_secs_f64() * 1000.0;
-                if outcome.status == Status::Done
-                    && !invalid_answer(goal, &outcome.answer)
-                    && block_header(&replay_brief).is_none()
-                {
+                if replay_accepted(goal, &outcome, exec.proof_summary(), &replay_brief) {
                     reg.record(&bound.path, true);
                     if verbose {
                         eprintln!("[replay] {} with {:?}", bound.path.display(), bound.args);
@@ -526,7 +525,7 @@ pub async fn run(
     }
     r.phases.close += t.elapsed().as_secs_f64() * 1000.0;
     // Compile: only a single program that succeeded first time is a trustworthy capability.
-    if r.success && !r.blocked && r.programs.len() == 1 && r.deopts.is_empty() {
+    if let Some(proof) = registry_proof(&r, exec.proof_summary()) {
         if let Some(reg) = registry.as_ref() {
             let language = r.languages[0].as_str();
             let stored = if language == "py" {
@@ -536,7 +535,7 @@ pub async fn run(
                     .map(|p| bdu_program::unparse(&exec.canonical_program(&p)))
                     .unwrap_or_else(|_| r.programs[0].clone())
             };
-            match reg.store_language(goal, &stored, language) {
+            match reg.store_language(goal, &stored, language, proof) {
                 Ok(path) => r.registry_path = Some(path.display().to_string()),
                 Err(e) => {
                     if verbose {
@@ -548,6 +547,34 @@ pub async fn run(
     }
     r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
+}
+
+// False deliberately falls through to normal model execution in `run`.
+fn replay_accepted(
+    goal: &str,
+    outcome: &bdu_program::Outcome,
+    proof: Option<&bdu_registry::ProofSummary>,
+    brief: &str,
+) -> bool {
+    outcome.status == Status::Done
+        && proof.is_some_and(|p| !p.is_empty())
+        && !invalid_answer(goal, &outcome.answer)
+        && block_header(brief).is_none()
+}
+
+/// Only a first-try terminal return with executor-validated evidence may be cached.
+fn registry_proof<'a>(
+    run: &RunResult,
+    proof: Option<&'a bdu_registry::ProofSummary>,
+) -> Option<&'a bdu_registry::ProofSummary> {
+    (run.success
+        && !run.blocked
+        && run.model_calls == 1
+        && run.programs.len() == 1
+        && run.languages == ["dsl"]
+        && run.deopts.is_empty())
+    .then_some(proof)
+    .flatten()
 }
 
 async fn attach_pending(
@@ -691,6 +718,67 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn registry_requires_proven_first_try_return() {
+        let proof = bdu_registry::ProofSummary::from([("title".into(), "read".into())]);
+        let mut run = RunResult {
+            success: true,
+            model_calls: 1,
+            programs: vec!["program".into()],
+            languages: vec!["dsl".into()],
+            ..Default::default()
+        };
+        assert!(registry_proof(&run, Some(&proof)).is_some());
+        assert!(registry_proof(&run, None).is_none()); // legacy or ungrounded return
+        run.blocked = true;
+        assert!(registry_proof(&run, Some(&proof)).is_none());
+        run.blocked = false;
+        run.success = false; // exhausted call cap or terminal deopt
+        run.model_calls = 12;
+        assert!(registry_proof(&run, Some(&proof)).is_none());
+        run.success = true;
+        run.model_calls = 1;
+        run.deopts.push(json!({"reason": "failed guard"}));
+        assert!(registry_proof(&run, Some(&proof)).is_none());
+    }
+
+    #[test]
+    fn replay_unproven_requirement_falls_through_to_model() {
+        let mut outcome: bdu_program::Outcome = serde_json::from_value(json!({
+            "status": "done", "answer": "Observed title here", "step": 3, "reason": "",
+            "vars": {}, "brief": "", "env_ms": 0, "observations": 0, "parallel_segments": 0
+        }))
+        .unwrap();
+        let proof = bdu_registry::ProofSummary::from([("title".into(), "read".into())]);
+        assert!(replay_accepted(
+            "https://example.com title",
+            &outcome,
+            Some(&proof),
+            "healthy"
+        ));
+        assert!(!replay_accepted(
+            "https://example.com title",
+            &outcome,
+            None,
+            "healthy"
+        ));
+        outcome.status = Status::Deopt;
+        outcome.reason = "Unproven requirements: r1".into();
+        assert!(!replay_accepted(
+            "https://example.com title",
+            &outcome,
+            Some(&proof),
+            "healthy"
+        ));
+        outcome.status = Status::Done;
+        assert!(!replay_accepted(
+            "https://example.com title",
+            &outcome,
+            Some(&proof),
+            "BLOCKED: denied"
+        ));
+    }
 
     #[test]
     fn evidence_deopt_message_retains_unproven_requirements() {

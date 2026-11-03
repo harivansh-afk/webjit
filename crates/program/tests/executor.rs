@@ -1470,3 +1470,37 @@ async fn evidence_stream_matches_replay_and_preserves_program() {
     assert_eq!(again.status, Status::Done, "{}", again.reason);
     assert_eq!(out.answer, again.answer);
 }
+
+#[tokio::test]
+async fn registry_proof_is_only_emitted_by_grounded_return_and_rechecked_on_replay() {
+    let program = parse("require title\nexpect text \"Total: 42\"\nread title = heading\nreturn Observed {title} proved r1=g1").unwrap();
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface).with_evidence_required(true);
+    let outcome = exec.run(&program, HashMap::new()).await;
+    assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+    assert_eq!(exec.proof_summary().unwrap()["title"], "guard");
+
+    let program =
+        parse("require title\nread title = heading\nreturn Observed {title} proved r1=title")
+            .unwrap();
+    let outcome = exec.run(&program, HashMap::new()).await;
+    assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+    assert_eq!(exec.proof_summary().unwrap()["title"], "read");
+    // A changed replay page has no heading: no old summary or values can authorize it.
+    let mut changed = fixture();
+    changed.root.children.clear();
+    let mut replay =
+        Executor::new(Arc::new(MockSurface::new(vec![changed]))).with_evidence_required(true);
+    let outcome = replay.run(&program, outcome.vars).await;
+    assert_eq!(outcome.status, Status::Deopt);
+    assert!(replay.proof_summary().is_none());
+    for source in [
+        "require title\nread title = heading",
+        "require title\nread title = heading\nreturn invented answer proved r1=title",
+        "return legacy answer",
+    ] {
+        let outcome = exec.run(&parse(source).unwrap(), HashMap::new()).await;
+        assert_eq!(outcome.status, Status::Deopt);
+        assert!(exec.proof_summary().is_none());
+    }
+}

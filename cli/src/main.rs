@@ -125,7 +125,7 @@ enum Cmd {
     },
     /// Close the session tab
     Close,
-    /// Stored programs: `registry list [site]`, `registry clear [site]`
+    /// Stored programs: `registry list [site]`, `registry clear [site]`, `registry prune [site]`
     Registry {
         action: String,
         site: Option<String>,
@@ -210,20 +210,23 @@ async fn go(cli: &Cli) -> Result<()> {
                         .iter()
                         .map(|(p, c)| {
                             format!(
-                                "{}  ok={} fail={}  {}\n    {}",
+                                "{}  ok={} fail={}  {}\n    {}\n    contract={} proof={}",
                                 c.site,
                                 c.ok,
                                 c.fail,
                                 c.goal_template,
-                                p.display()
+                                p.display(),
+                                c.contract_version,
+                                serde_json::to_string(&c.proof_summary).unwrap_or_default()
                             )
                         })
                         .collect::<Vec<_>>()
                         .join("\n");
                     json!({"text": text, "items": items.iter().map(|(_, c)| c).collect::<Vec<_>>()})
                 }
+                "prune" => json!({"text": format!("pruned {}", reg.prune(site.as_deref())?)}),
                 "clear" => json!({"text": format!("cleared {}", reg.clear(site.as_deref()))}),
-                other => bail!("registry {other}: use list or clear"),
+                other => bail!("registry {other}: use list, prune or clear"),
             }
         }
     };
