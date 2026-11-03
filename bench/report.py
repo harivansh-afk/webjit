@@ -25,7 +25,7 @@ def stats(rows):
 def cell(values, passed, count):
     wall, calls, tokens_in, tokens_out = values
     return (
-        f"{wall:.2f}s / {passed}/{count} / {calls:g} / {tokens_in:g} / {tokens_out:g}"
+        f"{wall:.2f}s / {passed}/{count} / {calls:g} / {tokens_in:.0f} / {tokens_out:.0f}"
     )
 
 

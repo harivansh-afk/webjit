@@ -233,3 +233,90 @@ return {selected}
 
 It returned Option 1, In Her Wake at £12.84, and the book's full href. No whole 30-task
 suite, VM, snapshot, merge, or deployment was performed.
+
+## 2026-11-03, competitors: Browser Use and Stagehand on the same 30 tasks (Sonnet 5.5)
+
+Two more arms in `bench/harness.py` run the two most-used open-source browser agents on the
+same 30 goals, judged by the same `expect` substrings, with the same per-task budget (25
+steps, 180 s) and the same model (`claude-sonnet-5-5`, through the same gateway). Each arm
+is one process per task (`bench/arms/`) launching its own headless system Chromium 149,
+never the user's Chrome on 19222. bdu / ab rows are the existing
+`bench/results/matrix-claude-sonnet-5-5.jsonl`; the new rows are
+`bench/results/competitors-claude-sonnet-5-5.jsonl`. One repeat. Full per-task table:
+
+```sh
+uv run --script bench/report.py bench/results/matrix-claude-sonnet-5-5.jsonl bench/results/competitors-claude-sonnet-5-5.jsonl
+```
+
+| Arm | Pass | Sum of per-task median wall | Median wall | Model calls | Input tokens | Output tokens | Tasks in one call |
+|---|---|---|---|---|---|---|---|
+| **bdu run** | **30/30** | **202 s** | **5.4 s** | **42** | **224k** | 8.5k | **22** |
+| ab-step (agent-browser) | 29/30 | 440 s | 13.4 s | 152 | 433k | 14.8k | 0 |
+| ab-batch (agent-browser) | 28/30 | 423 s | 11.7 s | 66 | **209k** | 17.6k | 0 |
+| browser-use 0.13.14 | 29/30 | 522 s | 11.9 s | 69 | 1,371k | 31.6k | 11 |
+| stagehand 3.7.3 | 27/30 | 420 s | 11.8 s | 171 | 1,677k | 23.7k | 0 |
+
+bdu is 2.1x faster than Stagehand and 2.6x faster than Browser Use in total, 2.2x at the
+median, with a quarter of Stagehand's model calls and a sixth to an eighth of their input
+tokens (both competitors send a screenshot and a tree on most steps; bdu sends prose). Input
+tokens include cache reads and cache creation for every arm.
+
+Failures: browser-use 1 (wiki-table: the live table has no release-year column and its
+`done` answer said so; its first step also produced a malformed `AgentOutput` that
+browser-use retried). stagehand 3 (ddg-search: DuckDuckGo bot challenge, declined;
+gh-repo: correct values but wrote "Star count" instead of the required `stars` label;
+wiki-table: same missing column, `done` with task_complete=false). No task was skipped and
+no run errored or timed out; the longest runs were browser-use ddg-search (131 s, 13 calls,
+it retried the bot wall) and stagehand form-multi (76 s, 26 calls: it hit the 25-step
+limit, then finished through Stagehand's own `done` call).
+
+Versions: `browser-use==0.13.14` (uses `cdp-use` 1.4.5 and `anthropic` SDK; pinned in the
+script's inline metadata), `@browserbasehq/stagehand@3.7.3` (`v3-latest`; AI SDK
+`@ai-sdk/anthropic` 2.0.111, `ai` 5.0.284; `bench/arms/package.json`, installed with bun
+1.3.14, run with node 24.15.0), Chromium 149.0.7827.114 (NixOS package), uv 0.11.19.
+
+Configuration, exactly:
+
+- **browser-use**: `Agent(task=goal, llm=ChatAnthropic(model=ANTHROPIC_MODEL,
+  base_url=ANTHROPIC_BASE_URL, auth_token=ANTHROPIC_AUTH_TOKEN, max_retries=0,
+  timeout=180), browser=Browser(executable_path=chromium, headless=True, args=[...]),
+  use_judge=False, calculate_cost=False).run(max_steps=25)` inside
+  `asyncio.wait_for(..., 180)`. Everything else is the package default (vision on,
+  thinking on, planning on, up to 5 actions per step). `use_judge=False` removes a
+  post-run grading call that is not part of doing the task. The gateway rejects forced
+  `tool_choice` (`type "tool" and "any" are not supported for this model`), so the arm
+  subclasses `ChatAnthropic` with `_requires_auto_tool_choice() -> True`, the same code
+  path browser-use already uses for its newest Claude models; without it every step
+  failed with HTTP 400. Model calls are `usage.entry_count` (every LLM invocation);
+  `steps` is `number_of_steps()`. browser-use exposes no per-call latency, so `model_ms`
+  is 0 for this arm.
+- **stagehand**: `new Stagehand({env: "LOCAL", localBrowserLaunchOptions: {headless:
+  true, executablePath: chromium, args: [...]}, model: {modelName:
+  "anthropic/<ANTHROPIC_MODEL>", apiKey: <token>, baseURL: ANTHROPIC_BASE_URL + "/v1"},
+  disablePino: true, verbose: 0})`, then `stagehand.agent({model}).execute({instruction:
+  goal, maxSteps: 25})` raced against a 180 s timer. Default `dom` tool mode. Its AI SDK
+  provider sends the token as `x-api-key`; the gateway accepts that as well as a bearer
+  token (checked with one minimal request each before the runs). Calls, tokens and model
+  time are counted by wrapping `fetch` on `/v1/messages` and reading the SSE usage
+  events, because Stagehand's own `usage` omits cache-creation tokens.
+- Both: `--ozone-platform=headless --password-store=basic` appended to Chromium. The
+  NixOS `chromium` wrapper injects `--ozone-platform=wayland --password-store=gnome-libsecret
+  --remote-debugging-port=19222` before the launcher's flags; Chromium takes the last
+  value of a repeated switch, so each launcher's own random port wins (verified with
+  `ss`), and the two appended flags keep the bench off Wayland and the keyring.
+  Telemetry and cloud sync are disabled through the environment.
+
+Not usable, and why: Stagehand 4.x (`latest`, 4.3.0) is a client for the hosted Stagehand
+API (`api.stagehand.browserbase.com`) with no `agent()` or local execution, so it cannot
+reach a loopback gateway; 3.7.3 is the last fully local release. Running the Stagehand
+script with bun hangs after "Launching local browser" (the CDP handshake never completes
+under bun 1.3.14; chrome-launcher alone works), hence node. Playwright's downloaded
+Chromium does not start on NixOS (`libnspr4.so` missing), hence the system binary.
+
+Caveats: single repeat and wall includes model latency. The 22 tasks that do not use
+the-internet.herokuapp.com ran first because that site returned 503 for about an hour;
+the 8 herokuapp tasks ran once it answered 200 again, so the two batches are an hour
+apart. The substring judge is lenient and literal in both directions: ab-step "passed"
+ddg-search by naming `agent-browser` while explaining the bot wall, and Stagehand
+"failed" gh-repo with correct values and a different label. Both competitors run their
+own agent loops and prompts, as bdu does; agent-browser arms run a harness-written loop.
