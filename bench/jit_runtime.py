@@ -17,7 +17,7 @@ root = Path(__file__).resolve().parent.parent
 output = root/'bench/results/jit-runtime.jsonl'
 tasks = json.loads((root/'bench/jit-runtime-tasks.json').read_text())
 seen = {(r['task'],r['arm'],r['repeat']) for r in read_results(output)}
-for repeat in range(1, 3):
+for repeat in range(1, int(os.environ.get('BDU_JIT_REPEATS', '1')) + 1):
     for index, task in enumerate(tasks):
         arms = ['sdk','ui'] if (index+repeat)%2 else ['ui','sdk']
         for arm in arms:
