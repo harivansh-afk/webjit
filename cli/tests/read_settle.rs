@@ -165,6 +165,8 @@ async fn never_finishing_spinner_fails_closed() -> anyhow::Result<()> {
         })()"#,
             )
             .await?;
+        // The fixture mutated the DOM outside Surface, so invalidate its cached tree.
+        s.settle().await?;
         let tree = s.tree().await?;
         let button = tree
             .root
