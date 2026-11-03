@@ -93,7 +93,9 @@ Unfinished runs (agent did not finish or returned no answer): bdu no replay 10/3
 
 All-task totals: bdu no replay: 8/30 A; bdu no replay: 10/30 B; bdu default: 6/30 A; bdu default: 5/30 B; browser-use: 7/30 A; browser-use: 0/30 B; stagehand: 8/30 A; stagehand: 3/30 B.
 
-## Commands and evidence
+## Historical commands and evidence
+
+Execution used benchmark source `3ab8e37` (file hashes in provenance), before integrating newer main changes. The merged tree retains main's later Browser Use tab isolation, cleanup-time accounting and internal endpoint locks. Those changes were not retroactively applied to these measurements. To repeat this exact protocol, pin that benchmark source and the frozen bdu artifact; the commands below record what ran. On current main, omit the outer `flock`, because the harness now takes the same endpoint lock internally.
 
 From `.worktrees/competitors-omw`, existing `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` in the environment; no credentials in commands or logs:
 

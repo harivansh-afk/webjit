@@ -36,7 +36,7 @@ The three arms run serially in task/repeat/arm order:
 - **bdu**: `BDU_SESSION=bench BDU_CDP=http://127.0.0.1:19222 bdu --json run "<goal>"`.
   Parses success, answer, calls, wall, tokens, env/model time and preserves the
   original JSON under `bdu`. `BDU_MODEL_FAST` is forced to `ANTHROPIC_MODEL` so
-  formatting also uses the same model. bdu retains its own four-call default.
+  formatting also uses the same model. bdu is explicitly capped at 12 model calls.
   Its dedicated bench tab is closed at the end; it may bring that tab forward.
 - **ab-step**: harness-written Anthropic loop with `shell(command)` and
   `done(answer)`. Exactly one command per turn, at most 25 commands and 26
@@ -52,11 +52,12 @@ The three arms run serially in task/repeat/arm order:
   CSS selectors work without refs from a previous observation.
 
 Two open-source agents run as separate processes under `bench/arms/`, one process
-per task, each launching its own headless Chromium (never the user's Chrome):
+per task. Browser Use attaches to the user's Chrome; Stagehand launches headless
+Chromium and is not a valid real-site headline arm:
 
 - **browser-use**: `bench/arms/browseruse_arm.py` (uv inline metadata, pinned
   `browser-use==0.13.14`). `Agent(task, llm=ChatAnthropic(model, base_url,
-  auth_token or api_key, max_retries=0), browser=Browser(executable_path, headless))`,
+  auth_token or api_key, max_retries=0), browser=Browser(cdp_url=BDU_CDP, keep_alive=True))`,
   `use_judge=False` (the judge is an extra grading call), `run(max_steps=25)` under a
   180 s `asyncio.wait_for`. The bench gateway rejects forced `tool_choice`, so the
   arm subclasses `ChatAnthropic` to take browser-use's existing `tool_choice: auto`
@@ -76,13 +77,6 @@ arm's own result object under `browser_use` / `stagehand`. `BENCH_CHROMIUM`
 overrides the Chromium binary (default: `chromium` on PATH), `BENCH_NODE` the node
 binary. Both arms get `--ozone-platform=headless --password-store=basic`.
 
-Both agent-browser arms always use `--namespace bench --session <task-id>` and
-`--headed false`. Each run creates a temporary working directory containing an
-empty `agent-browser.config.json`, passes it explicitly with `--config`, and
-removes inherited `AGENT_BROWSER_*` overrides. This bypasses local auto-connect
-settings and launches a separate headless Chromium rather than attaching to the
-user's Chrome. `close` runs in `finally`, including on interruption; cleanup
-errors are recorded. Session cleanup is outside the measured time.
 Both agent-browser arms attach to the same Chrome as bdu with
 `--cdp http://127.0.0.1:19222 --pin-tab --namespace eval-omw --session <task-id>`.
 Each run creates a temporary working directory containing an empty
@@ -115,8 +109,9 @@ example `points` or `open pull requests`) instead of volatile counts. These
 checks can accept an incorrect live value or partial answer; static facts can
 also become stale. Check raw answers before drawing conclusions. The release
 version in the original PyPI task is a dated expectation and needs maintenance.
-Dialogs, authenticated sites and bot-wall workarounds are out of scope; a bot
-wall or unavailable public site counts as a failure.
+Dialogs, authenticated sites and bot-wall workarounds are out of scope.
+Unavailable public sites remain failures; the headline challenge policy below
+excludes captcha/bot-wall tasks from pass denominators.
 
 `wall_s` starts immediately before invoking the arm (before the first command
 or model call) and ends at the final answer/failure, including model time and
@@ -215,3 +210,44 @@ After removing forced tool choice, only those four agent-browser trials were
 retried, with the same two tasks and repeat 1. The two bdu trials were retained.
 The dated main results file contains the corrected six-run development sample;
 the rejection log documents the setup failure separately.
+
+## Headline Easy split and shared Chrome
+
+`uv run bench/omw.py --mirror` writes **83 official Easy tasks** to
+`bench/omw-easy.json`, selected by the dataset `level` field. The old 30-task
+reference-length sample remains a separate smoke suite.
+
+Every task in the harness acquires `flock /tmp/bdu-chrome-<port>.lock` before
+browser setup, holds it through cleanup, and releases it before the next task.
+The port comes from `BDU_CDP` (19222 by default). All other workers touching the
+same port must use this same lock, including one-off commands. Waiting for the lock is outside task wall time. Idle MCP servers are
+exempt. Browser Use now attaches to this same Chrome with `keep_alive=True`;
+it uses the identical `ANTHROPIC_MODEL`. `--competitor browser-use` selects it.
+No headless real-site accuracy results are valid for the headline run.
+
+Headline commands (Sonnet 5.5 agent; Opus 5.5 judge):
+
+```sh
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_SESSION=bench-easy83 BDU_NO_REGISTRY=1 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms bdu --repeats 3 --results bench/results/easy83-final.jsonl
+uv run bench/judge.py bench/results/easy83-final.jsonl
+uv run bench/report.py --judged bench/results/easy83-final.jsonl
+```
+
+bdu is explicitly capped at 12 calls. Challenge reports (`blocked`, captcha/bot-wall
+answer text, or judge-b `reached_captcha`) tag a run `ineligible` and force both
+verdicts false. The report excludes the whole task/arm pair if any repeat is
+ineligible, lists reasons, and retains ordinary execution/judge errors as failures.
+Wall medians cover all attempted rows. Usage and env medians use reported measurements from successful and failed runs; a timed-out CLI with no JSON has unknown usage, never a measured zero. The table shows usage coverage. Browser Use environment time is unreported.
+Repeat agreement reports unanimous tasks and pairwise judge-b verdict agreement;
+one-repeat runs have no agreement estimate. The judge is the existing conservative
+text-only adaptation, not official visual WebJudge.
+
+Browser Use reports teardown duration separately; headline wall includes process
+startup and browser attachment but subtracts teardown, matching bdu's cleanup
+boundary. Its CDP session is stopped after owned tabs close, leaving Chrome alive.
+
+Harness locking follows the selected browser and results file. The browser lock is
+`/tmp/bdu-chrome-<port>.lock`, using the port in `BDU_CDP` (including WebSocket URLs).
+Each results file has a sibling `.<filename>.harness.lock`; set `HARNESS_LOCK` to
+choose a shared or custom lock. Different results files and CDP ports can run
+concurrently from one checkout. Runs targeting the same browser remain serialized.

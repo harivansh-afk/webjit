@@ -3,10 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = ["browser-use==0.13.14"]
 # ///
-"""Browser Use arm: one task per process, attached or local headful Chromium, ChatAnthropic.
+"""Browser Use arm: one task per process, attached user Chrome, ChatAnthropic.
 
 Usage: uv run --script browseruse_arm.py '<json config>'
-Config: {goal, model, max_steps, timeout_s, chromium, chromium_args, out}. Secrets come from the
+Config: {goal, model, max_steps, timeout_s, cdp_url, out}. Secrets come from the
 environment only (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY).
 Writes one JSON object to `out`; library logging goes to stderr.
 """
@@ -51,14 +51,27 @@ async def run(config):
         timeout=180,
         **auth,
     )
-    browser = (Browser(cdp_url=config["cdp_url"], keep_alive=True)
-               if config.get("cdp_url") else Browser(
-                   executable_path=config.get("chromium"), headless=False,
-                   user_data_dir=config.get("profile"),
-                   args=config.get("chromium_args") or []))
+    original_tabs = set()
+
+    class BenchmarkBrowser(Browser):
+        async def get_tabs(self):
+            return [
+                tab
+                for tab in await super().get_tabs()
+                if tab.target_id not in original_tabs
+            ]
+
+    browser = BenchmarkBrowser(cdp_url=config["cdp_url"], keep_alive=True)
+    await browser.start()
+    original_tabs.update(p._target_id for p in await browser.get_pages())
+    page = await browser.new_page("about:blank")
+    from browser_use.browser.events import SwitchTabEvent
+
+    await browser.event_bus.dispatch(SwitchTabEvent(target_id=page._target_id))
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
-        task=config["goal"],
+        task=config["goal"]
+        + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs.",
         llm=llm,
         browser=browser,
         use_judge=False,
@@ -80,8 +93,14 @@ async def run(config):
         history = getattr(agent, "history", None)
     finally:
         result["wall_s"] = time.perf_counter() - started
+        cleanup_started = time.perf_counter()
         with contextlib.suppress(Exception):
+            for opened in await browser.get_pages():
+                if opened._target_id not in original_tabs:
+                    await browser.close_page(opened)
+            await browser.stop()
             await agent.close()
+        result["cleanup_s"] = time.perf_counter() - cleanup_started
     if history is not None:
         usage = getattr(history, "usage", None)
         if usage is None:
@@ -94,7 +113,11 @@ async def run(config):
         result["answer"] = history.final_result() or ""
         result["steps"] = history.number_of_steps()
         result["actions"] = history.action_names()
-        result["action_history"] = history.model_actions()
+        result["action_history"] = [
+            json.dumps(a, default=str) for a in history.model_actions()
+        ]
+        # browser-use does not expose a comparable environment-time counter.
+        result["env_ms"] = None
         result["urls"] = [u for u in history.urls() if u]
         result["errors"] = [e for e in history.errors() if e]
         if usage is not None:

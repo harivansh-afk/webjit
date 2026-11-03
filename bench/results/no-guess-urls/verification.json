@@ -1,0 +1,32 @@
+{
+  "implementation_commit": "7b195d7",
+  "integrated_commit": "f4c6bc0",
+  "checks": {
+    "unit-before": {
+      "passed": true,
+      "log_sha256": "dc8656c90c02d1c9f9511381c8d926a733bd50956c7084c04da7805d4ed24ab0",
+      "tests_passed": 221
+    },
+    "headless-before": {
+      "passed": true,
+      "log_sha256": "06f4a0fc977eea67721a52719669689d81cdc1efe2f5f4e6ff294abe235fd72d"
+    },
+    "clippy-before": {
+      "passed": true,
+      "log_sha256": "93dc59d2540893638d29edf8506bee141e9b7cbe67d6accea051b349a59604bd"
+    },
+    "unit-integrated": {
+      "passed": true,
+      "log_sha256": "c3243250849427689376948777d04ee25b78b22ecb0005c23c5fc4b188740823",
+      "tests_passed": 226
+    },
+    "headless-integrated": {
+      "passed": true,
+      "log_sha256": "21099033efcc5d7fb5080831e94bf4ea6002868c0266f3879fd51f77d23f2cd8"
+    },
+    "clippy-integrated": {
+      "passed": true,
+      "log_sha256": "47ba0c831305222ce778645a3b2e9baee79593702f6c47a7b853b76c5899e626"
+    }
+  }
+}

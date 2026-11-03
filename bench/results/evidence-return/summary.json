@@ -1,0 +1,61 @@
+{
+  "mh": {
+    "main": {
+      "tasks": 18,
+      "judge_a": 1,
+      "judge_b": 0,
+      "recorded_calls": 81,
+      "median_wall_s": 28.487876705592498,
+      "median_load_start": null,
+      "usage_missing": [
+        "5d542a7ec1fa142ba73cc87d970caf39"
+      ],
+      "load_start_min": null,
+      "load_start_max": null
+    },
+    "branch": {
+      "tasks": 18,
+      "judge_a": 4,
+      "judge_b": 3,
+      "recorded_calls": 136,
+      "median_wall_s": 62.87120548542589,
+      "median_load_start": 22.605,
+      "usage_missing": [
+        "5d542a7ec1fa142ba73cc87d970caf39"
+      ],
+      "load_start_min": 21.16,
+      "load_start_max": 24.75
+    },
+    "baseline_source": "../python-default/bench/results/python-default/omw-whole.judged.jsonl",
+    "baseline_sha256": "d57fec142d483c051fc01a92593600848e332723602fe6cfb60a12e39dc2673a"
+  },
+  "easy31": {
+    "main": {
+      "tasks": 10,
+      "judge_a": 5,
+      "judge_b": 0,
+      "recorded_calls": 22,
+      "median_wall_s": 15.536572785465978,
+      "median_load_start": 37.05,
+      "usage_missing": [],
+      "load_start_min": 33.29,
+      "load_start_max": 42.46
+    },
+    "branch": {
+      "tasks": 10,
+      "judge_a": 6,
+      "judge_b": 7,
+      "recorded_calls": 47,
+      "median_wall_s": 33.91772772045806,
+      "median_load_start": 25.865000000000002,
+      "usage_missing": [],
+      "load_start_min": 23.64,
+      "load_start_max": 31.14
+    },
+    "baseline_source": "../oneshot-easy/bench/results/heldout31-whole.judged.jsonl",
+    "baseline_sha256": "26f5f67612c16d725a04ea65f7f5ac9ab43f53505f47b615fa619efd954f385f"
+  },
+  "source_commit": "218eac2",
+  "binary_sha256": "00ca6268c6a4b47c9cad94ab1289385a0fc9738a04164542e0391253e72392ed",
+  "gate_passed": true
+}

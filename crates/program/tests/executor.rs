@@ -215,9 +215,11 @@ async fn batches_fills_and_click_refreshes_refs() {
             "fill 5 second false",
             "click 2",
             "settle",
+            "url",
             "tree",
             "click 20",
-            "settle"
+            "settle",
+            "url"
         ]
     );
     assert_eq!(o.observations, 2);
@@ -237,7 +239,8 @@ async fn submit_ends_batch_and_all_action_forms() {
             "key Enter",
             "scroll -200",
             "click 2",
-            "settle"
+            "settle",
+            "url"
         ]
     );
 }
@@ -251,6 +254,7 @@ async fn navigate_settles_and_checks_live_url() {
     assert_eq!(
         s.calls(),
         [
+            "url",
             "navigate https://example.com/secure/home",
             "settle",
             "tree",
@@ -1352,4 +1356,117 @@ async fn python_unnamed_unchecked_controls_and_live_script_changes() {
     let mut exec = Executor::new(surface);
     let o = exec.run_python("assert [r for r in read_lines('main') if r['role'] == 'checkbox'][0]['states'] == []\nassert state('checkbox')['states'] == ['checked']\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn navigation_policy_survives_parallel_and_streamed_execution() {
+    for streamed in [false, true] {
+        let tabs = Arc::new(MockTabs::new());
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_tabs(tabs.clone(), 2)
+            .with_navigation_policy(Some("https://example.com/"));
+        exec.remember_brief("e4 link Save -> https://example.com/save")
+            .await
+            .unwrap();
+        let src = "navigate https://example.com/save\nread a = main\nnavigate https://example.com/guessed\nread b = main\nreturn bad";
+        let outcome = if streamed {
+            let (tx, rx) = tokio::sync::mpsc::channel(64);
+            for line in src.lines() {
+                tx.send(line.to_string()).await.unwrap();
+            }
+            drop(tx);
+            exec.run_stream(rx, HashMap::new()).await
+        } else {
+            exec.run(&parse(src).unwrap(), HashMap::new()).await
+        };
+        assert_eq!(outcome.status, Status::Deopt);
+        assert!(
+            outcome
+                .reason
+                .contains("that address was not seen on the site"),
+            "{}",
+            outcome.reason
+        );
+        for surface in tabs.surfaces.lock().unwrap().iter() {
+            assert!(!surface
+                .calls()
+                .iter()
+                .any(|c| c.contains("navigate https://example.com/guessed")));
+        }
+    }
+}
+
+#[tokio::test]
+async fn evidence_return_checks_reads_guards_and_reentry() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface)
+        .with_evidence_required(true)
+        .with_expect_wait(Duration::ZERO);
+    let p = parse("require title\nrequire filter\nread title = heading\nexpect text \"Total: 42\"\nreturn Result: {title}. proved r1=title, r2=g1").unwrap();
+    let out = exec.run(&p, HashMap::new()).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(out.answer, "Result: Total: 42.");
+    let out = exec
+        .run(
+            &parse("return {title} proved r1=title, r2=g1").unwrap(),
+            out.vars,
+        )
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out
+        .reason
+        .contains("Unproven requirements:\nr1: title\nr2: filter"));
+    assert!(!out.brief.is_empty());
+    assert_eq!(out.vars["title"], "Total: 42");
+    let out = exec.run(&p, out.vars).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(exec.evidence_brief().contains("r2: filter"));
+    assert!(!exec.evidence_brief().contains("r3:"));
+}
+
+#[tokio::test]
+async fn evidence_return_rejects_missing_empty_and_prose() {
+    let mut exec =
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_evidence_required(true);
+    for (src, error) in [
+        ("return plausible answer", "No requirements declared"),
+        ("require title\nread x = heading\nreturn {x}", "Unproven requirements"),
+        ("read x = heading\nreturn this is a long invented story about jobs in California without any observed placeholders proved r1=x", "Ungrounded answer"),
+        ("read x = heading\nreturn {missing} proved r1=x", "ungrounded answer placeholder"),
+        ("read x = heading\nreturn {x} proved r1=x, r1=g1", "duplicate proof"),
+        ("read x = heading\nreturn {x} proved r1=x, r99=x", "unknown requirement"),
+    ] {
+        let out = exec.run(&parse(src).unwrap(), HashMap::new()).await;
+        assert_eq!(out.status, Status::Deopt, "{src}");
+        assert!(out.reason.contains(error), "{}", out.reason);
+    }
+    // An empty successful regex read is not evidence.
+    let out = exec
+        .run(
+            &parse("read empty = /(Total: 42){0}/\nreturn {empty} proved r1=empty").unwrap(),
+            HashMap::new(),
+        )
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("Unproven requirements"));
+}
+
+#[tokio::test]
+async fn evidence_stream_matches_replay_and_preserves_program() {
+    let src = "require report title\nexpect text \"Total: 42\"\nread title = heading\nreturn Title: {title} proved r1=g1";
+    let p = parse(src).unwrap();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
+    let (tx, rx) = tokio::sync::mpsc::channel(32);
+    for line in src.lines() {
+        tx.send(line.to_string()).await.unwrap();
+    }
+    drop(tx);
+    let out = exec.run_stream(rx, HashMap::new()).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    let stored = bdu_program::unparse(&exec.canonical_program(&p));
+    assert_eq!(stored, src);
+    let mut replay = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
+    let again = replay.run(&parse(&stored).unwrap(), HashMap::new()).await;
+    assert_eq!(again.status, Status::Done, "{}", again.reason);
+    assert_eq!(out.answer, again.answer);
 }

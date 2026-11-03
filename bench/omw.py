@@ -42,6 +42,21 @@ def sample(rows, seed=7):
     return result
 
 
+def official_easy(rows):
+    return [
+        {
+            "id": r["task_id"],
+            "task_id": r["task_id"],
+            "goal": f"Go to {r['website']} and {r['confirmed_task']}",
+            "website": r["website"],
+            "level": "easy",
+            "reference_length": r["reference_length"],
+        }
+        for r in sorted(rows, key=lambda r: r["task_id"])
+        if r["level"].casefold() == "easy"
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -78,6 +93,10 @@ def main():
                 hf_hub_download(source, "Online_Mind2Web.json", repo_type="dataset")
             ).read_text()
         )
+    (ROOT / "omw-easy.json").write_text(
+        json.dumps(official_easy(rows), indent=2, ensure_ascii=False) + "\n"
+    )
+    print(f"Official Easy split: {len(official_easy(rows))} tasks")
     output.write_text(json.dumps(sample(rows), indent=2, ensure_ascii=False) + "\n")
     (ROOT / "omw-source.json").write_text(
         json.dumps(
@@ -86,6 +105,7 @@ def main():
                 "license": "CC BY 4.0",
                 "attribution": "Tianci Xue et al., Online-Mind2Web, https://arxiv.org/abs/2504.01382",
                 "source": source,
+                "easy_selection": "all rows with official level Easy, sorted task_id; omw-easy.json",
                 "seed": 7,
                 "sampling": "sort task_id, random.Random(7), ten per tier in easy/medium/hard order",
             },

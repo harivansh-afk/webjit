@@ -1,10 +1,11 @@
 """Offline invariants: no browsers, model requests, or third-party test dependencies."""
 
+import io
 import json
 import sys
 import tempfile
 import unittest
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -74,11 +75,27 @@ def reply(name, payload):
 
 
 class HarnessTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = patch.object(harness, "CHROME_LOCK", Path(tmp.name) / "chrome.lock")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_bdu_block_fields_reach_results(self):
-        raw = dict(success=True, answer="The site blocked access.", blocked=True,
-                   blocked_text="access denied", model_calls=1, input_tokens=3,
-                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
-                   programs=['return The site blocked access.'])
+        raw = {
+            "success": True,
+            "answer": "The site blocked access.",
+            "blocked": True,
+            "blocked_text": "access denied",
+            "model_calls": 1,
+            "input_tokens": 3,
+            "output_tokens": 4,
+            "env_ms": 1,
+            "model_ms": 2,
+            "wall_s": 0.1,
+            "programs": ["return The site blocked access."],
+        }
         proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
         metrics = {}
         with patch("harness.subprocess.run", return_value=proc) as run:
@@ -398,6 +415,202 @@ class HarnessTests(unittest.TestCase):
         ]
         self.assertEqual(stats(rows), [5, 5, 5, 5])
 
+    def test_official_easy_uses_level(self):
+        from omw import official_easy
+
+        rows = [
+            {
+                "task_id": "a",
+                "level": "Easy",
+                "reference_length": 20,
+                "website": "https://example.com",
+                "confirmed_task": "read",
+            },
+            {
+                "task_id": "b",
+                "level": "Hard",
+                "reference_length": 1,
+                "website": "https://example.com",
+                "confirmed_task": "read",
+            },
+        ]
+        self.assertEqual([r["id"] for r in official_easy(rows)], ["a"])
+
+    def test_challenge_tags_never_pass(self):
+        for row in [
+            {"blocked": True},
+            {"answer": "Access denied"},
+            {"answer": "Cloudflare verification blocked the task"},
+            {"answer": "The site uses anti-bot protection"},
+            {"answer": "No data because the page showed a captcha"},
+            {"judge_b": {"reached_captcha": True, "verdict": True}},
+            {"judge_stages": {"evidence": "Page displayed a captcha challenge"}},
+        ]:
+            row["success"] = True
+            tagged = harness.tag_ineligible(row)
+            self.assertTrue(tagged["ineligible"])
+            self.assertFalse(tagged["success"])
+        self.assertFalse(harness.tag_ineligible({"error": "timeout"})["ineligible"])
+        self.assertFalse(
+            harness.tag_ineligible({"answer": "No captcha appeared"})["ineligible"]
+        )
+
+    def test_negative_judge_challenge_findings_stay_eligible(self):
+        for text in (
+            "No CAPTCHA was encountered",
+            "The actions did not show a captcha",
+            "There is no evidence that the agent encountered a captcha",
+        ):
+            row = {"judge_b": {"reached_captcha": False, "reasoning": text}}
+            self.assertFalse(harness.tag_ineligible(row)["ineligible"], text)
+        self.assertTrue(
+            harness.tag_ineligible(
+                {"answer": "No captcha, but access denied by the bot wall"}
+            )["ineligible"]
+        )
+
+    def test_chrome_locks_are_scoped_to_cdp_port(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [harness.chrome_lock_path(f"http://127.0.0.1:{port}")
+                     for port in range(19222, 19226)]
+            self.assertEqual([p.name for p in paths],
+                             [f"bdu-chrome-{port}.lock" for port in range(19222, 19226)])
+            self.assertEqual(harness.chrome_lock_path("ws://localhost:19223/devtools/browser/id"), paths[1])
+            self.assertEqual(harness.chrome_lock_path("https://localhost").name,
+                             "bdu-chrome-443.lock")
+            # Use temporary files with the production names; never touch real browser locks.
+            from contextlib import ExitStack
+            with ExitStack() as stack:
+                for path in paths:
+                    lock = stack.enter_context((Path(tmp) / path.name).open("a"))
+                    harness.fcntl.flock(lock, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+                with (Path(tmp) / paths[0].name).open("a") as duplicate:
+                    with self.assertRaises(BlockingIOError):
+                        harness.fcntl.flock(duplicate, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+
+    def test_result_locks_allow_distinct_files_and_protect_same_file(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(harness.os.environ):
+            harness.os.environ.pop("HARNESS_LOCK", None)
+            first = Path(tmp) / "a.jsonl"
+            second = Path(tmp) / "b.jsonl"
+            a = harness.harness_lock_path(first)
+            b = harness.harness_lock_path(second)
+            self.assertNotEqual(a, b)
+            self.assertEqual(a, harness.harness_lock_path(first.parent / "." / first.name))
+            with a.open("a") as one, b.open("a") as two, a.open("a") as duplicate:
+                for lock in (one, two):
+                    harness.fcntl.flock(lock, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+                with self.assertRaises(BlockingIOError):
+                    harness.fcntl.flock(duplicate, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB)
+            override = Path(tmp) / "shared.lock"
+            harness.os.environ["HARNESS_LOCK"] = str(override)
+            self.assertEqual(harness.harness_lock_path(first), override)
+            self.assertEqual(harness.harness_lock_path(second), override)
+
+    def test_task_lock_wraps_cleanup_and_releases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock_path = Path(tmp) / "chrome.lock"
+
+            def fake_run():
+                with lock_path.open("a") as other, self.assertRaises(BlockingIOError):
+                    harness.fcntl.flock(
+                        other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB
+                    )
+                return {}
+
+            with (
+                patch.object(harness, "CHROME_LOCK", lock_path),
+                patch.object(harness, "_run_one", fake_run),
+            ):
+                harness.run_one()
+            with lock_path.open("a") as other:
+                harness.fcntl.flock(
+                    other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB
+                )
+
+    def test_report_excludes_challenged_tasks_but_keeps_execution_failures(self):
+        from report import judged_report
+
+        def row(task, repeat, verdict, **extra):
+            return {
+                "task": task,
+                "repeat": repeat,
+                "arm": "bdu",
+                "level": "easy",
+                "wall_s": 10,
+                "env_ms": 1000,
+                "model_calls": 2,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "judge_a": {"verdict": verdict},
+                "judge_b": {"verdict": verdict},
+                **extra,
+            }
+
+        rows = [
+            row("captcha", 1, True, blocked=True),
+            row("captcha", 2, True),
+            row("pass", 1, True),
+            row("error", 1, False, error="timeout"),
+        ]
+        output = io.StringIO()
+        with redirect_stdout(output):
+            judged_report(rows)
+        self.assertIn("| bdu | 1/2 | 1/2 | 1 |", output.getvalue())
+        self.assertIn("`captcha`", output.getvalue())
+
+    def test_missing_usage_is_not_a_zero_measurement(self):
+        from report import judged_report, reported_usage
+
+        def row(task, calls, **extra):
+            return {
+                "task": task,
+                "repeat": 1,
+                "arm": "bdu",
+                "level": "easy",
+                "wall_s": 10,
+                "env_ms": 1000,
+                "model_calls": calls,
+                "input_tokens": calls * 100,
+                "output_tokens": calls * 10,
+                "judge_a": {"verdict": False},
+                "judge_b": {"verdict": False},
+                **extra,
+            }
+
+        failed = row("timeout", 0, error="timeout", wall_s=180, env_ms=0)
+        self.assertFalse(reported_usage(failed))
+        self.assertTrue(
+            reported_usage(
+                row(
+                    "known-failure",
+                    3,
+                    error="budget",
+                    bdu={"model_calls": 3, "input_tokens": 300, "output_tokens": 30},
+                )
+            )
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            judged_report([row("one", 1), row("three", 3), failed])
+        self.assertIn("10.00s | 1.00s | 2 | 220 | 2/3 |", output.getvalue())
+
+    def test_repeat_pass_agreement(self):
+        from report import repeat_agreement
+
+        rows = [
+            {"task": t, "judge_b": {"verdict": v}}
+            for t, v in [
+                ("a", True),
+                ("a", True),
+                ("a", False),
+                ("b", False),
+                ("b", False),
+                ("b", False),
+            ]
+        ]
+        self.assertEqual(repeat_agreement(rows), (1, 2, 4, 6))
+
     def fake_popen(self, result=None, hang=False):
         """Stand in for the arm process: write the result file the harness expects."""
         calls = []
@@ -452,6 +665,7 @@ class HarnessTests(unittest.TestCase):
             "model_ms": 2500.5,
             "steps": 4,
             "wall_s": 9.5,
+            "cleanup_s": 2.0,
         }
         for arm, script, key in [
             ("browser-use", "browseruse_arm.py", "browser_use"),
@@ -468,6 +682,7 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(config["timeout_ms"], 180_000)
                 self.assertEqual(config["goal"], "test goal")
                 self.assertEqual(config["model"], "same-model")
+                self.assertEqual(config["cdp_url"], harness.BDU_CDP)
                 self.assertEqual(config["chromium"], "/usr/bin/chromium")
                 self.assertTrue(kwargs["start_new_session"])
                 self.assertEqual(kwargs["env"]["ANTHROPIC_MODEL"], "same-model")
@@ -480,6 +695,7 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(metrics["model_ms"], 2500.5)
                 self.assertEqual(metrics["commands"], 4)
                 self.assertEqual(metrics["arm_wall_s"], 9.5)
+                self.assertEqual(metrics["arm_cleanup_s"], 2.0)
                 self.assertEqual(metrics[key], raw)
                 self.assertEqual(metrics["log_tail"], "arm log")
                 self.assertNotIn("error", metrics)
@@ -505,7 +721,7 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_arm("browser-use", popen)
         with self.assertRaises(ValueError):
-            self.run_arm("browser-use", popen, chromium=None)
+            self.run_arm("stagehand", popen, chromium=None)
 
     def test_hung_competitor_is_killed_as_a_group(self):
         popen, _ = self.fake_popen(None, hang=True)
@@ -514,10 +730,20 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(killpg.call_args.args[0], 4242)
         self.assertIn("killed after 240 s", metrics["error"])
         self.assertEqual(metrics["model_calls"], 0)
+        self.assertIsNone(metrics["env_ms"])
 
     def test_redaction_hides_credentials(self):
-        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret", "ANTHROPIC_BASE_URL": "https://private-gateway.example"}):
-            self.assertEqual(redact("auth sk-secret failed at https://private-gateway.example"), "auth [redacted] failed at [redacted]")
+        with patch.dict(
+            harness.os.environ,
+            {
+                "ANTHROPIC_AUTH_TOKEN": "sk-secret",
+                "ANTHROPIC_BASE_URL": "https://private.example",
+            },
+        ):
+            self.assertEqual(redact("auth sk-secret failed"), "auth [redacted] failed")
+            self.assertEqual(
+                redact("gateway https://private.example"), "gateway [redacted]"
+            )
 
     def test_report_merges_several_results_files(self):
         def row(task, arm, sha="abc"):
