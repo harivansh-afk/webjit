@@ -1504,3 +1504,29 @@ async fn registry_proof_is_only_emitted_by_grounded_return_and_rechecked_on_repl
         assert!(exec.proof_summary().is_none());
     }
 }
+
+#[tokio::test]
+async fn streamed_registry_proof_requires_a_terminal_checked_return() {
+    let mut exec =
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_evidence_required(true);
+    for (source, proven) in [
+        (
+            "require title\nread title = heading\nreturn Observed {title} proved r1=title",
+            true,
+        ),
+        ("require title\nread title = heading", false),
+        (
+            "require title\nread title = heading\nreturn invented answer proved r1=title",
+            false,
+        ),
+    ] {
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        for line in source.lines() {
+            tx.send(line.to_string()).await.unwrap();
+        }
+        drop(tx);
+        let outcome = exec.run_stream(rx, HashMap::new()).await;
+        assert_eq!(outcome.status == Status::Done, proven, "{}", outcome.reason);
+        assert_eq!(exec.proof_summary().is_some(), proven);
+    }
+}
