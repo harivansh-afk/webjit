@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 sys.path.insert(0, str(Path(__file__).parent))
-from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures
+from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout
 from judge import read_evidence
 
 
@@ -20,6 +20,11 @@ class HostTests(unittest.TestCase):
         self.assertEqual(allow_fetch('/graphql', 'POST', {'query': 'query { rows { id } }'}, origin, []), origin + '/graphql')
         with self.assertRaises(ValueError):
             allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, [])
+
+    def test_wall_cap_cannot_be_swallowed_by_exception(self):
+        with self.assertRaises(ProgramTimeout):
+            execute_program('try:\n while True: pass\nexcept Exception:\n while True: pass', {}, seconds=.02)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
 
     def test_source_guard(self):
         for source in ['import os', 'x.__class__', '__import__("os")']:

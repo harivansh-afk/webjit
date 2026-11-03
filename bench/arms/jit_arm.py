@@ -50,9 +50,34 @@ class Finished(BaseException):
     pass
 
 
+class ProgramTimeout(BaseException):
+    """Not caught by a planner's ordinary exception recovery."""
+
+
+def execute_program(source, namespace, seconds=60):
+    old_timer = signal.getitimer(signal.ITIMER_REAL)
+    old_handler = signal.getsignal(signal.SIGALRM)
+    start = time.monotonic()
+    def expired(signum, frame):
+        raise ProgramTimeout('program exceeded wall-clock limit')
+    signal.signal(signal.SIGALRM, expired)
+    signal.setitimer(signal.ITIMER_REAL, min(seconds, old_timer[0]) if old_timer[0] else seconds, .1)
+    try:
+        exec(compile_program(source), namespace)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old_handler)
+        if old_timer[0]:
+            signal.setitimer(signal.ITIMER_REAL, max(.001, old_timer[0] - (time.monotonic() - start)), old_timer[1])
+
+
 def compile_program(source):
+    if len(source.encode()) > 1048576:
+        raise ValueError('program exceeds 1 MiB')
     tree = ast.parse(source)
     for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+            raise ValueError('catch Exception explicitly; bare except is forbidden')
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = [n.name for n in node.names] if isinstance(node, ast.Import) else [node.module]
             if any(n not in {'json', 're', 'math'} for n in names):
@@ -302,17 +327,11 @@ def run_jit(task, arm, model, metrics, binary):
                                     metrics['sdk_calls'] += 1
                                     return _fn(*a, **kw)
                                 namespace[name] = counted
-                    old_timer = signal.getitimer(signal.ITIMER_REAL)
-                    signal.setitimer(signal.ITIMER_REAL, min(60, old_timer[0]) if old_timer[0] else 60)
-                    execution_start = time.monotonic()
-                    try:
-                        exec(compile_program(source), namespace)
-                        raise RuntimeError('program ended without done(answer)')
-                    finally:
-                        signal.setitimer(signal.ITIMER_REAL, max(.001, old_timer[0] - (time.monotonic() - execution_start)) if old_timer[0] else 0)
+                    execute_program(source, namespace)
+                    raise RuntimeError('program ended without done(answer)')
                 except Finished:
                     pass
-                except Exception:
+                except (Exception, ProgramTimeout):
                     error = traceback.format_exc()
                 # Retain full host evidence in raw rows; judge uses its existing 4K bound.
                 values = [json.dumps(v, ensure_ascii=False)[:800] for v in runtime.observations]
