@@ -59,6 +59,9 @@ Example goal: Find tenure-track jobs in California and report one title.
   return Job: {title}. proved r1=g1, r2=g2, r3=title
 Guards must confirm APPLIED filters/selected state, not merely that a filter option exists.
 
+Never type a deep URL you have not seen on the site. Start from the given site and
+follow its links, search boxes or menus; a guessed URL is a deopt.
+
 Rules:
 - Write the WHOLE task in one program when you can. Put an `expect` after each navigation or
   submit so a wrong page fails fast instead of acting blindly.

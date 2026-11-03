@@ -23,12 +23,16 @@ pub struct Event {
     pub session: Option<String>,
 }
 
+type DocumentResponses = HashMap<(String, String), (String, u16)>;
+
 pub struct Connection {
     tx: mpsc::Sender<String>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>,
     events: broadcast::Sender<Event>,
     next_id: AtomicU64,
     pub timeout: Duration,
+    /// Latest document response per session/frame; retained outside the lossy event channel.
+    document_responses: Arc<Mutex<DocumentResponses>>,
 }
 
 #[derive(Deserialize)]
@@ -60,7 +64,9 @@ impl Connection {
         let (tx, mut rx) = mpsc::channel::<String>(256);
         let (events, _) = broadcast::channel::<Event>(4096);
         let pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>> = Default::default();
+        let document_responses = Arc::new(Mutex::new(HashMap::new()));
         let conn = Arc::new(Self {
+            document_responses: document_responses.clone(),
             tx,
             pending: pending.clone(),
             events: events.clone(),
@@ -98,6 +104,26 @@ impl Connection {
                         let _ = tx.send(out);
                     }
                 } else if let Some(method) = v.get("method").and_then(Value::as_str) {
+                    if method == "Network.responseReceived" && v["params"]["type"] == "Document" {
+                        if let (Some(session), Some(frame), Some(loader), Some(status)) = (
+                            v["sessionId"].as_str(),
+                            v["params"]["frameId"].as_str(),
+                            v["params"]["loaderId"].as_str(),
+                            v["params"]["response"]["status"].as_u64(),
+                        ) {
+                            document_responses.lock().unwrap().insert(
+                                (session.to_string(), frame.to_string()),
+                                (loader.to_string(), status as u16),
+                            );
+                        }
+                    } else if method == "Target.detachedFromTarget" {
+                        if let Some(session) = v["params"]["sessionId"].as_str() {
+                            document_responses
+                                .lock()
+                                .unwrap()
+                                .retain(|(s, _), _| s != session);
+                        }
+                    }
                     let _ = events.send(Event {
                         method: method.to_string(),
                         params: v.get("params").cloned().unwrap_or(Value::Null),
@@ -133,6 +159,15 @@ impl Connection {
                 bail!("CDP {method} did not answer within {:?}", self.timeout)
             }
         }
+    }
+
+    pub fn document_status(&self, session: &str, frame: &str, loader: &str) -> Option<u16> {
+        self.document_responses
+            .lock()
+            .unwrap()
+            .get(&(session.to_string(), frame.to_string()))
+            .filter(|(id, _)| id == loader)
+            .map(|(_, status)| *status)
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<Event> {

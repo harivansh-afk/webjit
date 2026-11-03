@@ -1,0 +1,50 @@
+[
+  {
+    "id": "180ed2ec377ef3a4af9035a21522091a",
+    "task_id": "180ed2ec377ef3a4af9035a21522091a",
+    "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+    "website": "https://umich.edu/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "828c2d98616a9478d5864d847d5a1b28",
+    "task_id": "828c2d98616a9478d5864d847d5a1b28",
+    "goal": "Go to https://www.justice.gov/ and Browse the list of Civil Division forms.",
+    "website": "https://www.justice.gov/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "92160852a6bbbc165cee4e14ab0b1d59",
+    "task_id": "92160852a6bbbc165cee4e14ab0b1d59",
+    "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+    "website": "https://www.ups.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "task_id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+    "website": "https://www.merriam-webster.com/",
+    "level": "easy",
+    "reference_length": 5
+  },
+  {
+    "id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+    "task_id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+    "goal": "Go to https://www.foxsports.com/ and Check the current standings for MLS on Fox Sports.",
+    "website": "https://www.foxsports.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  {
+    "id": "bb314cb80f0f8489135cbf59074d11e2",
+    "task_id": "bb314cb80f0f8489135cbf59074d11e2",
+    "goal": "Go to https://iclr.cc/ and Open the page for the first Best Paper Award video recording of talks from ICLR 2016.",
+    "website": "https://iclr.cc/",
+    "level": "easy",
+    "reference_length": 4
+  }
+]

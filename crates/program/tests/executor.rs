@@ -215,9 +215,11 @@ async fn batches_fills_and_click_refreshes_refs() {
             "fill 5 second false",
             "click 2",
             "settle",
+            "url",
             "tree",
             "click 20",
-            "settle"
+            "settle",
+            "url"
         ]
     );
     assert_eq!(o.observations, 2);
@@ -237,7 +239,8 @@ async fn submit_ends_batch_and_all_action_forms() {
             "key Enter",
             "scroll -200",
             "click 2",
-            "settle"
+            "settle",
+            "url"
         ]
     );
 }
@@ -251,6 +254,7 @@ async fn navigate_settles_and_checks_live_url() {
     assert_eq!(
         s.calls(),
         [
+            "url",
             "navigate https://example.com/secure/home",
             "settle",
             "tree",
@@ -1352,6 +1356,44 @@ async fn python_unnamed_unchecked_controls_and_live_script_changes() {
     let mut exec = Executor::new(surface);
     let o = exec.run_python("assert [r for r in read_lines('main') if r['role'] == 'checkbox'][0]['states'] == []\nassert state('checkbox')['states'] == ['checked']\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn navigation_policy_survives_parallel_and_streamed_execution() {
+    for streamed in [false, true] {
+        let tabs = Arc::new(MockTabs::new());
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_tabs(tabs.clone(), 2)
+            .with_navigation_policy(Some("https://example.com/"));
+        exec.remember_brief("e4 link Save -> https://example.com/save")
+            .await
+            .unwrap();
+        let src = "navigate https://example.com/save\nread a = main\nnavigate https://example.com/guessed\nread b = main\nreturn bad";
+        let outcome = if streamed {
+            let (tx, rx) = tokio::sync::mpsc::channel(64);
+            for line in src.lines() {
+                tx.send(line.to_string()).await.unwrap();
+            }
+            drop(tx);
+            exec.run_stream(rx, HashMap::new()).await
+        } else {
+            exec.run(&parse(src).unwrap(), HashMap::new()).await
+        };
+        assert_eq!(outcome.status, Status::Deopt);
+        assert!(
+            outcome
+                .reason
+                .contains("that address was not seen on the site"),
+            "{}",
+            outcome.reason
+        );
+        for surface in tabs.surfaces.lock().unwrap().iter() {
+            assert!(!surface
+                .calls()
+                .iter()
+                .any(|c| c.contains("navigate https://example.com/guessed")));
+        }
+    }
 }
 
 #[tokio::test]

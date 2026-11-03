@@ -178,6 +178,9 @@ pub async fn run(
         match replay {
             Ok(program) => {
                 let (mut exec, tabs) = executor(browser.clone(), surface.clone());
+                exec = exec.with_navigation_policy(find_url(goal).as_deref());
+                exec.remember_brief(&surface.verified_brief(1500).await?)
+                    .await?;
                 let outcome = if let Some(program) = program {
                     exec.run(&program, HashMap::new()).await
                 } else {
@@ -255,6 +258,7 @@ pub async fn run(
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
     let mut exec = exec
+        .with_navigation_policy(find_url(goal).as_deref())
         .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
         .with_capture(crate::screenshot::callback(
             surface.clone(),
@@ -834,3 +838,7 @@ mod tests {
         assert_eq!(returned_answer(&reply, &outcome), None);
     }
 }
+
+#[cfg(test)]
+#[path = "navigation_tests.rs"]
+mod navigation_policy_tests;

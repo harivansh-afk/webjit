@@ -229,6 +229,22 @@ impl Surface for ChromeSurface {
         )
     }
 
+    async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
+        // CDP's loader id identifies the committed document, excluding iframe responses,
+        // subresource failures and responses from earlier documents (including redirects).
+        let frame = self
+            .page
+            .cmd("Page.getFrameTree", json!({}))
+            .await
+            .map_err(err)?;
+        let frame = &frame["frameTree"]["frame"];
+        Ok(self.page.conn.document_status(
+            &self.page.session,
+            frame["id"].as_str().unwrap_or_default(),
+            frame["loaderId"].as_str().unwrap_or_default(),
+        ))
+    }
+
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
         let _s = span("navigate");
         self.invalidate().await;
