@@ -391,6 +391,7 @@ def run_bdu(task, model, metrics, binary):
         BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
         BDU_CDP=BDU_CDP,
         ANTHROPIC_MODEL=model,
+        BDU_MODEL=model,
         BDU_MODEL_FAST=model,
     )
     proc = subprocess.run(
