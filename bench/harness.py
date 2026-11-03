@@ -150,10 +150,11 @@ def deadline_expired(signum, frame):
     raise TimeoutError("task exceeded wall-clock limit")
 
 
-def page_count(cdp=BDU_CDP):
+def page_count(cdp=None):
     """Open page targets in the attached Chrome, or None when CDP is unreachable."""
     from urllib.request import urlopen
 
+    cdp = cdp or os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
     try:
         with urlopen(cdp + "/json", timeout=2) as response:
             return sum(t.get("type") == "page" for t in json.load(response))
@@ -389,12 +390,12 @@ def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
         BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-        BDU_CDP=BDU_CDP,
+        BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
     )
     proc = subprocess.run(
-        [str(binary), "--json", "run", task["goal"]],
+        [str(binary), "--profile", "--json", "run", task["goal"]],
         env=env,
         check=False,
         capture_output=True,
@@ -612,7 +613,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         env=dict(
                             os.environ,
                             BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-                            BDU_CDP=BDU_CDP,
+                            BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
                         ),
                         check=False,
                         capture_output=True,

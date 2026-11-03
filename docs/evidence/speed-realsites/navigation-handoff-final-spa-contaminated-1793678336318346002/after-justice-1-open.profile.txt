@@ -1,0 +1,11 @@
+    at ms     dur ms  span
+      0.0     4028.6  total
+      0.1      344.2    connect
+    346.1     3646.7    settle
+    346.1        1.7      document
+    347.8       26.1      mutation
+    373.9        1.2      document
+    375.1       26.1      mutation
+    401.3        0.7      document
+    402.0     3590.8      mutation
+   3992.8       35.7    lift

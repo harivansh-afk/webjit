@@ -1,0 +1,422 @@
+{
+  "justice": {
+    "before": {
+      "source": "navigation-handoff/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 746.092,
+        "median_profile_ms": {
+          "settle": 633.2,
+          "settle.document": 449.8,
+          "settle.mutation": 183.6,
+          "settle_active": 633.2,
+          "settle_active.document": 449.8,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 183.6,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 0,
+        "median_success_wall_ms": 5368.219,
+        "median_profile_ms": {
+          "actions": 5333.3,
+          "click": 5333.3,
+          "click.dispatch": 31.7,
+          "click.effect": 4.8,
+          "click.front": 2.0,
+          "click.hit": 3.6,
+          "click.scroll": 0.6,
+          "click.settle": 5243.9,
+          "click.stable": 44.6,
+          "settle": 5243.9,
+          "settle.document": 634.0,
+          "settle.mutation": 628.5,
+          "settle.network": 4000.5,
+          "settle_active": 5243.9,
+          "settle_active.document": 634.0,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 628.5,
+          "settle_active.network": 4000.5,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": [
+          {
+            "ref": "e371",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          },
+          {
+            "ref": "e372",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          },
+          {
+            "ref": "e373",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          }
+        ]
+      }
+    },
+    "after": {
+      "source": "navigation-handoff-final-spa/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 672.363,
+        "median_profile_ms": {
+          "settle": 317.6,
+          "settle.document": 29.2,
+          "settle.mutation": 288.6,
+          "settle_active": 317.6,
+          "settle_active.document": 29.2,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 288.6,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 605.218,
+        "median_profile_ms": {
+          "actions": 562.6,
+          "click": 562.6,
+          "click.dispatch": 42.5,
+          "click.effect": 3.5,
+          "click.front": 1.7,
+          "click.hit": 2.4,
+          "click.scroll": 1.5,
+          "click.settle": 464.7,
+          "click.stable": 44.4,
+          "settle": 464.7,
+          "settle.document": 184.4,
+          "settle.mutation": 287.2,
+          "settle_active": 464.7,
+          "settle_active.document": 184.4,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 287.2,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": [
+          {
+            "ref": "e371",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          },
+          {
+            "ref": "e369",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          },
+          {
+            "ref": "e372",
+            "name": "Our Offices",
+            "href": "https://www.justice.gov/agencies/chart/grid"
+          }
+        ]
+      }
+    }
+  },
+  "bgg": {
+    "before": {
+      "source": "navigation-handoff-bgg-browse/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 0,
+        "median_success_wall_ms": 6272.305,
+        "median_profile_ms": {
+          "actions": 90.3,
+          "settle": 5956.6,
+          "settle.document": 1297.5,
+          "settle.mutation": 1290.3,
+          "settle.network": 3368.2,
+          "settle_active": 5956.6,
+          "settle_active.document": 1297.5,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 1290.3,
+          "settle_active.network": 3368.2,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 0,
+        "median_success_wall_ms": 5230.337,
+        "median_profile_ms": {
+          "actions": 5098.6,
+          "click": 5098.6,
+          "click.dispatch": 26.7,
+          "click.effect": 3.6,
+          "click.front": 1.4,
+          "click.hit": 3.5,
+          "click.scroll": 0.8,
+          "click.settle": 5012.4,
+          "click.stable": 44.1,
+          "settle": 5012.4,
+          "settle.document": 698.9,
+          "settle.mutation": 471.9,
+          "settle.network": 3829.3,
+          "settle_active": 5012.4,
+          "settle_active.document": 698.9,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 471.9,
+          "settle_active.network": 3829.3,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": [
+          {
+            "ref": "e5450",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          },
+          {
+            "ref": "e3083",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          },
+          {
+            "ref": "e3085",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          }
+        ]
+      }
+    },
+    "after": {
+      "source": "navigation-handoff-bgg-browse-final-spa/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 1344.227,
+        "median_profile_ms": {
+          "actions": 80.8,
+          "settle": 1039.1,
+          "settle.document": 453.0,
+          "settle.mutation": 573.7,
+          "settle_active": 1039.1,
+          "settle_active.document": 453.0,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 573.7,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 853.99,
+        "median_profile_ms": {
+          "actions": 707.2,
+          "click": 707.2,
+          "click.dispatch": 22.6,
+          "click.effect": 4.1,
+          "click.front": 1.9,
+          "click.hit": 5.0,
+          "click.scroll": 0.8,
+          "click.settle": 622.5,
+          "click.stable": 43.1,
+          "settle": 622.5,
+          "settle.document": 202.9,
+          "settle.mutation": 442.5,
+          "settle_active": 622.5,
+          "settle_active.document": 202.9,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 442.5,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": [
+          {
+            "ref": "e3083",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          },
+          {
+            "ref": "e5404",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          },
+          {
+            "ref": "e5450",
+            "name": "Greenwood Published 2026 \u2212",
+            "href": "https://boardgamegeek.com/boardgame/469383/greenwood"
+          }
+        ]
+      }
+    }
+  },
+  "macys": {
+    "before": {
+      "source": "navigation-handoff/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 0,
+        "median_success_wall_ms": 5569.014,
+        "median_profile_ms": {
+          "actions": 352.2,
+          "settle": 5009.9,
+          "settle.document": 1976.9,
+          "settle.mutation": 2068.6,
+          "settle.network": 837.4,
+          "settle_active": 5009.9,
+          "settle_active.document": 1976.9,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 2068.6,
+          "settle_active.network": 837.4,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 0,
+        "median_success_wall_ms": 5293.45,
+        "median_profile_ms": {
+          "actions": 5156.4,
+          "click": 5156.4,
+          "click.dispatch": 80.4,
+          "click.effect": 5.1,
+          "click.front": 2.3,
+          "click.hit": 6.1,
+          "click.scroll": 0.8,
+          "click.settle": 5007.4,
+          "click.stable": 46.1,
+          "settle": 5007.4,
+          "settle.document": 3668.1,
+          "settle.mutation": 1358.7,
+          "settle_active": 5007.4,
+          "settle_active.document": 3668.1,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 1358.7,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": [
+          {
+            "ref": "e74",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          },
+          {
+            "ref": "e290",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          },
+          {
+            "ref": "e441",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          }
+        ]
+      }
+    },
+    "after": {
+      "source": "navigation-handoff-final-spa/summary.json",
+      "open": {
+        "attempts": 3,
+        "command_successes": 3,
+        "quiet_true": 3,
+        "median_success_wall_ms": 1181.563,
+        "median_profile_ms": {
+          "actions": 393.6,
+          "settle": 652.6,
+          "settle.document": 652.5,
+          "settle_active": 652.6,
+          "settle_active.document": 652.5,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 0.0,
+          "settle_active.network": 0.0,
+          "settle.network": 0,
+          "settle.mutation": 0,
+          "settle.frames": 0
+        },
+        "failed_trials": [],
+        "targets": []
+      },
+      "click": {
+        "attempts": 3,
+        "command_successes": 2,
+        "quiet_true": 0,
+        "median_success_wall_ms": 3229.197,
+        "median_profile_ms": {
+          "actions": 2436.55,
+          "click": 2436.55,
+          "click.dispatch": 64.1,
+          "click.effect": 243.0,
+          "click.front": 34.6,
+          "click.hit": 9.45,
+          "click.scroll": 14.15,
+          "click.settle": 2001.2,
+          "click.stable": 52.75,
+          "settle": 2001.2,
+          "settle.document": 2001.2,
+          "settle_active": 2001.2,
+          "settle_active.document": 2001.2,
+          "settle_active.frames": 0.0,
+          "settle_active.mutation": 0.0,
+          "settle_active.network": 0.0,
+          "settle.network": 0.0,
+          "settle.mutation": 0.0,
+          "settle.frames": 0.0
+        },
+        "failed_trials": [
+          2
+        ],
+        "targets": [
+          {
+            "ref": "e433",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          },
+          {
+            "ref": "e323",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          },
+          {
+            "ref": "e441",
+            "name": "Sale",
+            "href": "https://www.macys.com/shop/sale?id=3536"
+          }
+        ]
+      }
+    }
+  }
+}

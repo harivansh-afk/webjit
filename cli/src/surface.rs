@@ -108,8 +108,14 @@ impl ChromeSurface {
                 })).and_then(Value::as_array).context("target has no visible content quad")?;
                 let x = (0..4).map(|i| q[2*i].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
                 let y = (0..4).map(|i| q[2*i+1].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
-                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": x.round() as i64, "y": y.round() as i64,
-                    "includeUserAgentShadowDOM": true})).await?;
+                // Content quads and Input coordinates are viewport-relative. Chrome 149
+                // resolves getNodeForLocation in document CSS coordinates after scrolling.
+                let metrics = self.page.cmd("Page.getLayoutMetrics", json!({})).await?;
+                let viewport = &metrics["cssVisualViewport"];
+                let page_x = viewport["pageX"].as_f64().context("missing visual viewport pageX")?;
+                let page_y = viewport["pageY"].as_f64().context("missing visual viewport pageY")?;
+                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": (x + page_x).round() as i64,
+                    "y": (y + page_y).round() as i64, "includeUserAgentShadowDOM": true})).await?;
                 let hit = hit["backendNodeId"].as_u64().context("no hit target")?;
                 if hit == r { return Ok((x.round(), y.round(), oid)); }
                 let hit_oid = self.object(hit).await?;
