@@ -2,17 +2,19 @@
 # Run under nohup in a detached session; all status files are safe to inspect.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-date -u +%FT%TZ > /tmp/chromium-agent-build.started
-git rev-parse HEAD > /tmp/chromium-agent-build.commit
+build_prefix=${1:-/tmp/chromium-agent-build}
+date -u +%FT%TZ > "$build_prefix.started"
+git rev-parse HEAD > "$build_prefix.commit"
 start=$(date +%s)
-rm -f /tmp/chromium-agent-build.exit /tmp/chromium-agent-build.finished /tmp/chromium-agent-build.seconds
-nix build .#chromium-agent -L --keep-going 2>&1 | tee /tmp/chromium-agent-build.log
+rm -f "$build_prefix.exit" "$build_prefix.finished" "$build_prefix.seconds" "$build_prefix.output"
+nix build .#chromium-agent -L --keep-going 2>&1 | tee "$build_prefix.log"
 status=${PIPESTATUS[0]}
 end=$(date +%s)
-printf '%s\n' "$status" > /tmp/chromium-agent-build.exit
-printf '%s\n' "$((end-start))" > /tmp/chromium-agent-build.seconds
-date -u +%FT%TZ > /tmp/chromium-agent-build.finished
+printf '%s\n' "$((end-start))" > "$build_prefix.seconds"
+date -u +%FT%TZ > "$build_prefix.finished"
 if ((status == 0)); then
-  readlink -f result > /tmp/chromium-agent-build.output
+  readlink -f result > "$build_prefix.output"
 fi
+printf '%s\n' "$status" > "$build_prefix.exit.tmp"
+mv "$build_prefix.exit.tmp" "$build_prefix.exit"
 exit "$status"

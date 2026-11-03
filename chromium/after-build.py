@@ -3,6 +3,7 @@
 # requires-python = ">=3.12"
 # ///
 """Wait for the detached build, then verify only the newly built headless browser."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -18,10 +19,14 @@ ENDPOINT = "http://127.0.0.1:19231"
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-prefix", default="/tmp/chromium-agent-build")
+    args = parser.parse_args()
+    build_prefix = args.build_prefix
     os.chdir(ROOT)
     initial_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     initial_readme = (ROOT / "chromium/README.md").read_bytes()
-    status = dict(stage="waitingForBuild")
+    status = dict(stage="waitingForBuild", build_log=build_prefix + ".log")
     browser = None
     log = None
 
@@ -32,15 +37,16 @@ def main():
     def run(command, **kwargs):
         subprocess.run(command, check=True, timeout=kwargs.pop("timeout", 1800), **kwargs)
 
+    record()
     try:
         # No browser is started if the Nix build fails.
-        while not all(Path(f"/tmp/chromium-agent-build.{suffix}").exists()
+        while not all(Path(f"{build_prefix}.{suffix}").exists()
                       for suffix in ("exit", "seconds", "finished")):
             time.sleep(10)
-        status.update(build_exit=int(Path("/tmp/chromium-agent-build.exit").read_text()),
-                      build_seconds=int(Path("/tmp/chromium-agent-build.seconds").read_text()),
-                      build_started=Path("/tmp/chromium-agent-build.started").read_text().strip(),
-                      build_finished=Path("/tmp/chromium-agent-build.finished").read_text().strip())
+        status.update(build_exit=int(Path(build_prefix + ".exit").read_text()),
+                      build_seconds=int(Path(build_prefix + ".seconds").read_text()),
+                      build_started=Path(build_prefix + ".started").read_text().strip(),
+                      build_finished=Path(build_prefix + ".finished").read_text().strip())
         if status["build_exit"]:
             status["stage"] = "buildFailed"
             return
@@ -96,8 +102,28 @@ def main():
             run([str(ROOT / "target/release/examples/latency")], env=env, stdout=output)
         status["stage"] = "comparison"
         record()
-        run(["uv", "run", "chromium/compare.py", "--engine", "agent"], timeout=8 * 950)
-        status["stage"] = "complete"
+        # Site outages must not consume model calls or masquerade as engine failures.
+        try:
+            with urllib.request.urlopen("https://the-internet.herokuapp.com/dropdown", timeout=10) as response:
+                heroku_status = response.status
+        except urllib.error.HTTPError as error:
+            heroku_status = error.code
+        except (urllib.error.URLError, TimeoutError):
+            heroku_status = "unreachable"
+        status["heroku_status"] = heroku_status
+        if heroku_status == 200:
+            run(["uv", "run", "chromium/compare.py", "--engine", "agent"], timeout=8 * 950)
+            status["stage"] = "complete"
+        else:
+            tasks = "hn-top,books-next,wiki-search,ddg-search,github-prs"
+            status["comparison_tasks"] = tasks.split(",")
+            status["deferred_tasks"] = ["dropdown", "checkboxes", "form-multi", "add-remove", "dynamic-loading"]
+            record()
+            for engine in ("stock", "agent"):
+                run(["uv", "run", "chromium/compare.py", "--engine", engine,
+                     "--tasks", tasks, "--output", str(RESULTS / f"non-heroku-{engine}.jsonl")],
+                    timeout=5 * 950)
+            status["stage"] = "completeWithDeferredHerokuTasks"
     except Exception as error:
         # No provider responses or environment values in process logs/status.
         status.update(failed_stage=status["stage"], stage="verificationFailed",

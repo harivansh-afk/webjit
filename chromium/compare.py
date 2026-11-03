@@ -21,17 +21,21 @@ def main():
     parser.add_argument("--engine", choices=("stock", "agent"), required=True)
     parser.add_argument("--endpoint")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--tasks", default=",".join(IDS), help="comma-separated task IDs")
     args = parser.parse_args()
     endpoint = args.endpoint or f"http://127.0.0.1:{19231 if args.engine == 'agent' else 19222}"
     output = args.output or ROOT / f"chromium/results/{args.engine}.jsonl"
     output.parent.mkdir(parents=True, exist_ok=True)
     tasks = {t["id"]: t for t in json.loads((ROOT / "bench/tasks.json").read_text())}
+    selected = args.tasks.split(",")
+    if len(set(selected)) != len(selected) or any(task not in tasks for task in selected):
+        parser.error("--tasks must contain unique IDs from bench/tasks.json")
     binary = ROOT / "target/release/bdu"
     env = dict(os.environ, BDU_CDP=endpoint, BDU_ENGINE=args.engine,
                BDU_NO_REGISTRY="1", ANTHROPIC_MODEL="claude-sonnet-5-5",
                BDU_MODEL_FAST="claude-sonnet-5-5")
     done = {json.loads(line)["task"] for line in output.read_text().splitlines()} if output.exists() else set()
-    for task_id in IDS:
+    for task_id in selected:
         if task_id in done:
             continue
         task = tasks[task_id]
