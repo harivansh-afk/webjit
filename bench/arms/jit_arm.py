@@ -30,7 +30,7 @@ requests() -> list[dict], fetch(url, method="GET", body=None) -> decoded JSON or
 js(expr) -> JSON value, done(answer: str).
 Targets are bdu roles and names, e.g. 'link "Next"', or observed e42 refs, not CSS.
 js evaluates an expression in the page. fetch is same-origin, credentials included;
-only GET/HEAD or atlas-approved POST replay is allowed. requests returns captured
+only GET/HEAD, GraphQL queries, or atlas-approved POST replay is allowed. requests returns captured
 network request URLs, methods and available response bodies. SDK functions are globals.
 '''
 SYSTEM = '''Write ONE complete Python program, without markdown, to solve the goal.
@@ -81,6 +81,14 @@ def allow_fetch(url, method, body, current, endpoints):
         raise ValueError('fetch must be same-origin')
     if method in {'GET', 'HEAD'}:
         return absolute
+    if method == 'POST':
+        payload = json.loads(body) if isinstance(body, str) and body.lstrip().startswith('{') else body
+        query = payload.get('query', '') if isinstance(payload, dict) else ''
+        if isinstance(query, str):
+            query = re.sub(r'#[^\n]*', '', query).strip()
+            if (re.match(r'^(?:query\b|\{)', query)
+                    and not re.search(r'\b(?:mutation|subscription)\b', query)):
+                return absolute
     # Require explicit compiler safety probability, not a planner assertion.
     for endpoint in endpoints:
         template = endpoint.get('template', '')

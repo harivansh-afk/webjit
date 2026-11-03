@@ -15,6 +15,12 @@ class HostTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 allow_fetch(url, method, None, 'https://example.org', [])
 
+    def test_graphql_queries_only(self):
+        origin = 'https://example.org'
+        self.assertEqual(allow_fetch('/graphql', 'POST', {'query': 'query { rows { id } }'}, origin, []), origin + '/graphql')
+        with self.assertRaises(ValueError):
+            allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, [])
+
     def test_source_guard(self):
         for source in ['import os', 'x.__class__', '__import__("os")']:
             with self.assertRaises(ValueError):
