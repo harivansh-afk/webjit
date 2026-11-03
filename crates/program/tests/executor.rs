@@ -1610,9 +1610,10 @@ async fn python_navigation_rejects_guesses_before_browser_and_accepts_read_links
 
 #[tokio::test]
 async fn python_sdk_prelude_schema_and_provenance() {
-    let mut exec =
-        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk_fixture()));
-    let o=exec.run_python("require('observed name')\nrows=site.search_e_test()\ndone(rows[0]['name'], proved={'r1':'sdk1'})").await;
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(Some(sdk_fixture()))
+        .with_navigation_policy(Some("https://example.com/"));
+    let o=exec.run_python("require('observed name')\nrows=site.search_e_test()\nnavigate(rows[0]['url'])\ndone(rows[0]['name'], proved={'r1':'sdk1'})").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(o.answer, "Observed");
     assert_eq!(exec.sdk_calls, 1);
