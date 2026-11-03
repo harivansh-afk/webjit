@@ -682,6 +682,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             and not metrics.get("error")
         )
     )
+    metrics["loadavg_end"] = Path("/proc/loadavg").read_text().strip()
     return metrics
 
 

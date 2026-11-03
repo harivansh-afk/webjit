@@ -1,5 +1,6 @@
 //! `bdu`: a browser for agents that pays the model once per task.
 
+mod browser;
 mod mcp;
 mod ops;
 mod profile;
@@ -28,13 +29,8 @@ enum SkillsCmd {
 )]
 struct Cli {
     /// Chrome DevTools HTTP endpoint
-    #[arg(
-        long,
-        global = true,
-        env = "BDU_CDP",
-        default_value = "http://127.0.0.1:19222"
-    )]
-    cdp: String,
+    #[arg(long, global = true, env = "BDU_CDP")]
+    cdp: Option<String>,
     /// Session name: one tab per session
     #[arg(long, global = true, env = "BDU_SESSION", default_value = "default")]
     session: String,
@@ -56,6 +52,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Manage bdu's persistent headful Chromium
+    Browser {
+        #[command(subcommand)]
+        cmd: browser::BrowserCmd,
+    },
     /// Serve browser tools over MCP stdio
     Mcp,
     /// Read the embedded agent reference
@@ -147,12 +148,17 @@ async fn main() -> Result<()> {
 async fn go(cli: &Cli) -> Result<()> {
     let _total = span("total");
     let ops = ops::Ops {
-        cdp: cli.cdp.clone(),
+        cdp: match &cli.cdp {
+            Some(endpoint) => endpoint.clone(),
+            None if matches!(cli.cmd, Cmd::Browser { .. } | Cmd::Skills { .. }) => String::new(),
+            None => browser::default_endpoint().await,
+        },
         background: cli.background,
         verbose: cli.verbose,
     };
     let name = &cli.session;
     let value = match &cli.cmd {
+        Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await,
         Cmd::Skills {
             cmd: SkillsCmd::Get,
@@ -245,7 +251,9 @@ async fn go(cli: &Cli) -> Result<()> {
             .into(),
             Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
-            Cmd::Registry { .. } => value["text"].as_str().unwrap_or_default().into(),
+            Cmd::Browser { .. } | Cmd::Registry { .. } => {
+                value["text"].as_str().unwrap_or_default().into()
+            }
             Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
