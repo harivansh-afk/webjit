@@ -674,6 +674,8 @@ def run_one(*args, **kwargs):
 
 
 def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
+    if arm in {"jit-cold", "jit-warm"} and os.environ.get("BDU_CDP") != "http://127.0.0.1:19227":
+        raise ValueError("JIT requires its private BDU_CDP=http://127.0.0.1:19227")
     metrics = {
         "task": task["id"],
         "arm": arm,
@@ -782,7 +784,8 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
-                            BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
+                            BDU_SESSION=("jit-experiment" if arm in {"jit-cold", "jit-warm"}
+                                         else os.environ.get("BDU_SESSION", "hard-tasks")),
                             BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
                         ),
                         check=False,

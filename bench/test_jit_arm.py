@@ -3,13 +3,20 @@ import dataclasses
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).parent))
 from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout, load_sdk
 from judge import read_evidence
+from harness import _run_one
 
 
 class HostTests(unittest.TestCase):
+    def test_wrong_endpoint_is_rejected_before_any_browser_contact(self):
+        with patch.dict('os.environ', {'BDU_CDP': 'http://127.0.0.1:19222'}), patch('harness.page_count') as count:
+            with self.assertRaises(ValueError):
+                _run_one({}, 'jit-cold', 1, 'model', Path('/unused'))
+            count.assert_not_called()
+
     def test_replay_origin_and_method(self):
         self.assertEqual(allow_fetch('/api', 'GET', None, 'https://example.org/a', []), 'https://example.org/api')
         for url, method in [('https://evil.org/api', 'GET'), ('//evil.org', 'GET'), ('/api', 'POST'), ('/api', 'DELETE')]:
