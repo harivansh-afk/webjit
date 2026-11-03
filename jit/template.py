@@ -118,6 +118,7 @@ def templates(records):
         template = '/'.join(segments) + ('?'+'&'.join(k+'={'+k+'}' for k in sorted(query)) if query else '')
         origin = f'{u.scheme}://{u.netloc}'
         identity = f"{req['method']} {origin}{template} {graph.get('operationName') if graph else ''}"
+        if is_ssr(first):identity += ' html-lift'
         schema = SchemaBuilder()
         samples = []
         for r in bucket:
