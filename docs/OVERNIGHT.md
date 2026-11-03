@@ -12,7 +12,11 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 **Merged, accuracy**
 - Evidence-return contract (PR #21): programs declare `require` lines and a `return` must cite a read or guard per requirement, or it is a deopt. Medium+hard 1/18 to 4/18 (judge B 0 to 3), held-out easy seed 31 5/10 to 6/10 (judge B 0 to 7/10). Cost: calls 22 to 47 and wall 15.5 s to 33.9 s on the easy slice. Accuracy was the gap; the Chromium path is where the time comes back.
 
+- No-guessed-URL rule (PR #22): a navigate to an address never seen on the site, or a landing on a 404/error page, is a deopt. Six guessed-URL failures 0/6 to 2/6; held-out seed 31 4/10 to 5/10; calls and wall up again. The combination with evidence-return had not been measured when merged; the headline run below measures it.
+
 **Easy split, 83 tasks, owned browser (first full runs)**
+- Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
+- Evidence-return main (70fda1b): in flight. Combined main (b8ec6cc): queued behind it on the same browser.
 - Main before evidence-return: 12 of 83 ineligible (captcha, access denied). Judge A about 38% of eligible on a judge that could not see observations; a re-judge with observations and the run on the new main are in flight. Median wall 17.6 s, median 2 calls.
 - Failure clusters on the 32 judged failures: no observed evidence exported to the judge (about 12, partly a measurement artifact now fixed), guessed deep URLs landing on 404 or a hub page (6, worker `no-guess-urls` in flight), stopped at the landing or results page without applying the goal's filters (about 10, addressed by evidence-return), silent action failures (3), carousel content lifted as "Slide 1, Slide 2" (1).
 
