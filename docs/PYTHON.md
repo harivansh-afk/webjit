@@ -290,3 +290,29 @@ requirement; empty results and evidence from earlier programs cannot prove it.
 Decisions verifier/re-entry path as DSL. Programmatically computed answers remain
 allowed. Python navigation in goal runs uses the DSL guessed-URL rule, including
 URLs actually returned in structured reads and validated SDK results.
+
+
+### SDK repair diagnostics and frozen atlases
+
+`BDU_ATLAS_DIR` selects an atlas root (default `~/.local/share/bdu/atlas`). The
+loader binds recorded endpoint metadata to a Monty-compatible `site` namespace,
+accepting pass-three `sdk_monty.py` or the earlier `sdk.monty.py` marker without
+rewriting either. CPython-only generators are not exposed.
+
+With `BDU_BRIEF_SDK=1`, the initial brief includes up to 400 characters of worked
+examples after SDK signatures. Examples require an endpoint's `answerable.p >=
+0.9` and a matching successfully replayed call in `answerability.json`. Arguments
+and the first row come from that recording, and are labeled as recorded output.
+They are not evidence for the current run.
+
+Schema changes no longer abort SDK calls. Returned row dictionaries carry
+`_schema_warning`; run JSON also contains `sdk_warnings`. Empty results remain
+empty and their warning is recorded in JSON. Host-backed proof still comes only
+from the actual fetched response. Non-JSON/non-HTML bodies remain errors.
+Missing arguments report the complete signature and example values. HTTP errors
+report status and at most 200 body characters; browser network refusals report
+status/body as unavailable and list this site's observed origins.
+
+`sdk_events` records function, arguments, returned row count, schema warning,
+HTTP status when available, and failure class. A successful SDK call means it
+returned rows, not that those rows answered the goal or passed the verifier.
