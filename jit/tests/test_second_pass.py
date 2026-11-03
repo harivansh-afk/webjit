@@ -47,6 +47,10 @@ class SecondPass(unittest.TestCase):
         b=record('/api?cursor=b&size=1',{'results':[{'name':'B'}],'nextCursor':None})
         es=labelled([a,b]);ns=FakeRuntime([a,b]).load(generate(es));e=es[0]
         self.assertEqual(e['pagination']['mode'],'cursor')
+        e.pop('pagination_observations')
+        regenerated=generate(es)
+        self.assertEqual(e['pagination']['mode'],'cursor')
+        self.assertIn(e['function']+'_pages',regenerated)
         self.assertEqual([x.title for x in ns[e['function']+'_pages'](*example_args(e))],['A','B'])
     def test_growing_size_deduplicates_prefix(self):
         a=record('/api?size=1',{'results':[{'name':'A'}]})

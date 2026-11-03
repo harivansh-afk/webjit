@@ -31,6 +31,8 @@ def request_values(e,request):
 
 
 def infer(e,row_path):
+    if 'pagination_observations' not in e and (e.get('pagination') or {}).get('observed'):
+        return dict(e['pagination'])
     observations=e.get('pagination_observations',[])
     pairs=[(request_values(e,o['request']),o['response']) for o in observations]
     candidates=[]
