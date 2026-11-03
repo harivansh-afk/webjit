@@ -1,5 +1,7 @@
 import signal
 import dataclasses
+import ast
+import builtins
 import sys
 import unittest
 from pathlib import Path
@@ -28,6 +30,13 @@ class HostTests(unittest.TestCase):
         self.assertEqual(allow_fetch('/graphql', 'POST', {'query': 'query { rows { id } }'}, origin, []), origin + '/graphql')
         with self.assertRaises(ValueError):
             allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, [])
+
+    def test_safe_iteration_builtins_are_available(self):
+        tree = ast.parse((Path(__file__).parent / 'arms/jit_arm.py').read_text())
+        allowed = next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'allowed' for t in n.targets))
+        ns = {'__builtins__': {name: getattr(builtins, name) for name in allowed}}
+        execute_program('answer = next(iter([42]))', ns)
+        self.assertEqual(ns['answer'], 42)
 
     def test_wall_cap_cannot_be_swallowed_by_exception(self):
         with self.assertRaises(ProgramTimeout):
