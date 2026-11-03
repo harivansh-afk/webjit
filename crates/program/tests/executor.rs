@@ -1334,3 +1334,21 @@ async fn python_reads_refresh_after_fill_and_between_reads() {
     assert_eq!(surface.count("fill"), 1);
     assert_eq!(surface.count("tree"), 4);
 }
+
+#[tokio::test]
+async fn python_unnamed_unchecked_controls_and_live_script_changes() {
+    let mut before = fixture();
+    before.root.children.push(node(20, "checkbox", ""));
+    let mut after = before.clone();
+    after
+        .root
+        .children
+        .last_mut()
+        .unwrap()
+        .states
+        .push("checked".into());
+    let surface = Arc::new(MockSurface::new(vec![before, after]));
+    let mut exec = Executor::new(surface);
+    let o = exec.run_python("assert [r for r in read_lines('main') if r['role'] == 'checkbox'][0]['states'] == []\nassert state('checkbox')['states'] == ['checked']\ndone('ok')").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
