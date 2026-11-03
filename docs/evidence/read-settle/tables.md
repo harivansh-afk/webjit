@@ -22,4 +22,28 @@ Gate: **fail**.
 
 [Paired phases, read outcomes, failures and load averages](read-settle/tuned-gate.json).
 
+### Heldout (10 tasks)
+
+| Arm | Judge-a pass | Median wall | Median env | Calls |
+|---|---:|---:|---:|---:|
+| main | 1/10 | 16.168 s | 5.530 s | 31 |
+| branch | 2/10 | 21.240 s | 8.341 s | 38 |
+
+Gate: **fail**.
+
+| Task/site | Main | Branch | Main env | Branch env | Branch judge failure |
+|---|---:|---:|---:|---:|---|
+| 853afd530c72f4b00ffc32ae854efaf8 / https://www.accuweather.com/ | 0 | 1 | 23.155 s | 7.725 s |  |
+| 29b7372d5a3884a2ba831af2d117af3c / https://www.google.com/finance/ | 0 | 0 | 5.238 s | 5.356 s | After clicking the first news item, the page content captured was still the Google Finance MSFT quote page, not the MyNorthwest article. There is no evidence the article was opened or browsed. The agent's claim of success is contradicted by the captured content. |
+| 16200f51d63f0a47a58fa17acd49e368 / https://cookpad.com/ | 0 | 0 | 3.168 s | 1.216 s | The action history has no observed page content confirming the search results or the recipe details. The recipes, URLs and ingredients in the final answer are unverified claims. Without evidence that a recipe containing both eggplant and mushrooms was actually found on Cookpad, completion cannot be confirmed. |
+| 8f80e64e44e1fada018997b2fe869683 / https://www.reddit.com/ | 0 | 0 | 6.040 s | 121.174 s | Incomplete run, execution error, empty final answer, or no browser actions |
+| bb518416a786fdb9b9bbf0c78515595e / https://www.osu.edu/ | 0 | 0 | 8.412 s | 8.958 s | The agent only ran a generic keyword search for "computer science" and returned a result count of 7025. It never filtered to graduate-level courses or to the Computer Science and Engineering subject. No graduate-level CS class schedule was shown. |
+| a172a5d9ffaf5ef02bd550ec4fe24e6d / https://www.drugs.com/ | 0 | 0 | 5.121 s | 24.213 s | No verified observation shows that the natural products database page loaded or was browsed. The earlier read attempts were repeated with no results, and the final program confuses the URL and heading variables, so the reported heading cannot be trusted. Success rests only on the agent's own claim. |
+| 9ef1a8972f375db59c0e6329e11b7939 / https://www.landwatch.com/ | 0 | 0 | 0.591 s | 0.801 s | The agent did not identify any farm listing or price in Wilkes County, NC. LandWatch returned 'Access Denied', so no listings were read. The final answer reports the block rather than the lowest-priced farm land. |
+| 4091bdd3fa64a5b0d912bc08eaf9c824 / https://new.mta.info/ | 0 | 0 | 5.954 s | 1.106 s | No recorded observations confirm the page content; the only evidence is the agent's own claim. The final answer gives only a partial list, stopping at Broadway Junction and saying it continues. The requested list is therefore neither verified nor complete. |
+| 52efbab520734ef9bf7c09ba0f62cdc8 / https://www.recreation.gov/ | 1 | 1 | 3.753 s | 25.425 s |  |
+| 783ce6a3499fa7cf25bc12f8f0ecbbbb / https://www.mayoclinic.org/ | 0 | 0 | 5.822 s | 15.032 s | The final answer lists no internship programs and does not mention Florida at all. It contains generic School of Health Sciences page content describing only the Rochester and Phoenix campuses. The task of finding Florida internship programs was not completed. |
+
+[Paired phases, read outcomes, failures and load averages](read-settle/heldout-gate.json).
+
 Combined merge condition: **fail**.

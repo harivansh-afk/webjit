@@ -1,0 +1,1 @@
+flock /tmp/bdu-chrome-19222.lock uv run /home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/bench/run_read_settle_gate.py --inside-pair --wait-ready heldout-branch-retry

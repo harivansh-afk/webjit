@@ -1,0 +1,3 @@
+   Compiling bdu-settle v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/crates/settle)
+   Compiling bdu v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/read-settle/cli)
+    Finished `release` profile [optimized] target(s) in 53.01s

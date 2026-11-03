@@ -20,8 +20,10 @@ spinner/progressbar role or aria-busy=true (including ancestors), 300 ms without
 subtree mutations, and drainage of CDP Fetch/XHR started since the last action.
 Images and pre-action requests do not hold the read boundary. On a 5 s timeout,
 a program read/guard deopts with the reason. A failed brief returns only
-`READ NOT READY` and its reason, excluding the shell. The deopt brief has its own
-bounded readiness attempt. A timeout is never reported as content readiness.
+`READ NOT READY` and its reason, excluding the shell. After a capped read, an immediate deopt brief in the same action epoch
+rechecks the same predicates once. It still rejects busy content, without
+starting another full 5 s budget. Other briefs and every explicit read/guard
+retain the full bounded wait; a new action always gets a fresh budget. A timeout is never reported as content readiness.
 
 ## Protocol
 
@@ -138,8 +140,8 @@ Gate: **fail**.
 [Paired phases, read outcomes, failures and load averages](read-settle/tuned-gate.json).
 
 
-These are frozen initial-candidate results. Corrective code has not yet been run
-on either slice. The original tuned main reference was 6/10, wall 23.709 s,
+These are frozen initial-candidate results. These initial results predate the corrective revision.
+The tuned slice was not rerun after correction. The original tuned main reference was 6/10, wall 23.709 s,
 env 10.524 s; the fresh main measurement is retained as the paired comparison.
 
 The guard prevented reads while busy, but this did not solve task planning.
@@ -156,3 +158,66 @@ The process-only probe benchmark also found unnecessary style/layout checks:
 at 10,000 simple DOM nodes the median was 159.3 ms versus 6.0 ms when cheap
 busy-marker predicates precede visibility checks. This is a controlled cost
 measurement, not proof that it accounts for a real site's 5 s probe timeout.
+
+## Initial held-out gate and single corrective revision
+
+The initial seed-23 pair completed before any held-out task was diagnosed.
+Main: 1/10, median wall 16.168 s, median env 5.530 s, 31 calls.
+Initial candidate: 1/10, median wall 21.240 s, median env 8.342 s, 38 calls.
+Accuracy tied; environment time failed. The initial held-out phases, read
+values and reasons are in [the paired receipt](read-settle/heldout-gate.json).
+
+Per-task diagnosis from phases and tool_results:
+
+| Task | Observed outcome / cost |
+|---|---|
+| AccuWeather | Reached Brazil wind-flow map; no readiness cap; geographic goal still needed checking. |
+| Google Finance | Read values stayed on Finance after the attempted external story click. |
+| Cookpad | Read actual matching recipe search results; initial brief hit its cap. |
+| Reddit | 12 calls, empty answer, 121.174 s env; repeated skeleton and pending-data failures, each followed by another full brief cap. |
+| OSU | Read navigation/search material rather than a graduate CS schedule. |
+| Drugs natural products | Repeated skeleton failures and duplicated caps; eventually read the Natural Product Information heading; 24.213 s env. |
+| LandWatch | Explicit Access Denied; task unavailable in this run. |
+| MTA | Read a real Brooklyn neighborhood-map listing. |
+| Recreation.gov | Read the iOS App Store link; two pending-data failures drove env to 25.425 s. This was the only judge-a pass in both arms. |
+| Mayo internships | A probe timeout followed by a missing Internship guard; final read was general health-sciences content. |
+
+One runtime correction (`e8b4e86`), made only after both initial harnesses
+finished execution:
+
+- Keep the 5 s cap and every busy/network/300 ms quiet requirement.
+- After a timeout, an immediate brief (within 1 s, same action epoch) re-probes
+  once and refuses busy content. It no longer doubles each capped read's wait.
+  Every explicit read still gets its full budget. New input/navigation changes
+  the epoch and gives its brief the full wait.
+- Check cheap marker predicates before visibility/layout. Visibility excludes
+  zero-area placeholders and opacity-zero ancestors, including Loading text.
+- Reuse the executor's already-observed tree to resolve the scope; invalidate
+  after readiness and on detached/error probes.
+
+Workspace: 218 passed, 13 opt-in ignored. All six headless readiness cases pass,
+including hidden/opacity-zero markers, the cap, the immediate fail-closed brief,
+and a new action that must still wait for 600 ms content.
+Post-cap verified brief: **7.430 ms**, versus **5000.784 ms** before correction.
+The first extended fixture lookup used an old Surface cache after direct test
+DOM mutation; refreshing the fixture through settle fixed that test setup.
+Its failed log is preserved; no second model-driven correction was made.
+
+The retry uses seed 23 again as the requested single rerun of (b), reusing the
+unchanged exact-main baseline. After this diagnosis it is an exposed regression
+slice, not a new untouched held-out sample. No tuned rerun or broader accuracy
+claim is made.
+
+```sh
+cargo test --workspace
+uv run bench/headless_read_settle.py
+cargo build --release
+cargo fmt --all -- --check
+git diff --check
+uv run bench/run_read_settle_gate.py --pair --wait-ready heldout-branch-retry
+```
+
+The queued retry waits for an ignored local SHA256 readiness receipt. That
+receipt is written only after the pushed correction, workspace tests, headless
+checks and release build pass. Its ten-minute timeout begins after acquiring
+Chrome, rather than counting queue time.
