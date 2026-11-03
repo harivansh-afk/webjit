@@ -18,7 +18,13 @@ def question(name, instructions, choices=None):
 
 
 def sample(value):
-    if isinstance(value,dict):return {k:sample(v) for k,v in value.items()}
+    if isinstance(value,dict):
+        def priority(key):
+            key=key.lower()
+            if any(x in key for x in ('tracking','filter','flag','config','session','logger','omniture','adtarget')):return 2
+            if any(x in key for x in ('result','provider','product','rating','content','title','name','heading','table','text_block','description','search','data')):return 0
+            return 1
+        return {k:sample(value[k]) for k in sorted(value,key=priority)}
     if isinstance(value,list):return [sample(v) for v in value[:5]]
     if isinstance(value,str):return value[:1200]
     return value
