@@ -443,7 +443,7 @@ def competitor_command(arm, config):
 def run_competitor(task, arm, model, metrics, cwd):
     """Spawn one arm process per task; it writes a JSON result file."""
     chromium = os.environ.get("BENCH_CHROMIUM") or shutil.which("chromium")
-    if not chromium:
+    if not chromium and arm != "browser-use":
         raise ValueError("no chromium binary: set BENCH_CHROMIUM")
     timeout_s = metrics.get("timeout_s", TASK_TIMEOUT_S)
     out = cwd / "result.json"
@@ -524,15 +524,27 @@ def ineligible_reasons(row):
         reasons.append(row.get("blocked_text") or "agent reported blocked")
     # Only agent reports and judge findings, never the task or attempted programs.
     text = " ".join(str(row.get(k) or "") for k in ("blocked_text", "answer"))
-    challenge = re.compile(r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection)|checking your browser|security challenge|just a moment", re.I)
-    if challenge.search(text) and not re.search(r"no captcha|without (?:a )?captcha", text, re.I):
+    challenge = re.compile(
+        r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection)|checking your browser|security challenge|just a moment",
+        re.IGNORECASE,
+    )
+    if challenge.search(text) and not re.search(
+        r"no captcha|without (?:a )?captcha", text, re.IGNORECASE
+    ):
         reasons.append("agent report: " + text[:500])
     b = row.get("judge_b", {})
     findings = " ".join(str(b.get(k) or "") for k in ("failure_reason", "reasoning"))
     transcript = json.dumps(row.get("judge_stages", {}))
-    observed_challenge = re.search(r"(?:encountered|reached|shows?|displayed|blocked by|stopped at|presented with)[^.!?]{0,80}(?:captcha|challenge page|bot wall)|(?:captcha|challenge page|bot wall)[^.!?]{0,60}(?:blocked|prevented|encountered|displayed)", findings + " " + transcript, re.I)
+    observed_challenge = re.search(
+        r"(?:encountered|reached|shows?|displayed|blocked by|stopped at|presented with)[^.!?]{0,80}(?:captcha|challenge page|bot wall)|(?:captcha|challenge page|bot wall)[^.!?]{0,60}(?:blocked|prevented|encountered|displayed)",
+        findings + " " + transcript,
+        re.IGNORECASE,
+    )
     if b.get("reached_captcha") is True or observed_challenge:
-        reasons.append("judge b: " + (b.get("failure_reason") or b.get("reasoning") or "captcha/challenge"))
+        reasons.append(
+            "judge b: "
+            + (b.get("failure_reason") or b.get("reasoning") or "captcha/challenge")
+        )
     return list(dict.fromkeys(reasons))
 
 

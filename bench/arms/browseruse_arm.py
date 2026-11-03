@@ -56,10 +56,12 @@ async def run(config):
     original_tabs = {p._target_id for p in await browser.get_pages()}
     page = await browser.new_page("about:blank")
     from browser_use.browser.events import SwitchTabEvent
+
     await browser.event_bus.dispatch(SwitchTabEvent(target_id=page._target_id))
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
-        task=config["goal"] + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs. Start on the named website; do not use Google Search.",
+        task=config["goal"]
+        + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs. Start on the named website; do not use Google Search.",
         llm=llm,
         browser=browser,
         use_judge=False,
@@ -98,7 +100,9 @@ async def run(config):
         result["answer"] = history.final_result() or ""
         result["steps"] = history.number_of_steps()
         result["actions"] = history.action_names()
-        result["action_history"] = [json.dumps(a, default=str) for a in history.model_actions()]
+        result["action_history"] = [
+            json.dumps(a, default=str) for a in history.model_actions()
+        ]
         # browser-use does not expose a comparable environment-time counter.
         result["env_ms"] = None
         result["urls"] = [u for u in history.urls() if u]

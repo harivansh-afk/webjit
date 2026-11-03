@@ -44,10 +44,14 @@ def sample(rows, seed=7):
 
 def official_easy(rows):
     return [
-        {"id": r["task_id"], "task_id": r["task_id"],
-         "goal": f"Go to {r['website']} and {r['confirmed_task']}",
-         "website": r["website"], "level": "easy",
-         "reference_length": r["reference_length"]}
+        {
+            "id": r["task_id"],
+            "task_id": r["task_id"],
+            "goal": f"Go to {r['website']} and {r['confirmed_task']}",
+            "website": r["website"],
+            "level": "easy",
+            "reference_length": r["reference_length"],
+        }
         for r in sorted(rows, key=lambda r: r["task_id"])
         if r["level"].casefold() == "easy"
     ]
@@ -89,7 +93,9 @@ def main():
                 hf_hub_download(source, "Online_Mind2Web.json", repo_type="dataset")
             ).read_text()
         )
-    (ROOT / "omw-easy.json").write_text(json.dumps(official_easy(rows), indent=2, ensure_ascii=False) + "\n")
+    (ROOT / "omw-easy.json").write_text(
+        json.dumps(official_easy(rows), indent=2, ensure_ascii=False) + "\n"
+    )
     print(f"Official Easy split: {len(official_easy(rows))} tasks")
     output.write_text(json.dumps(sample(rows), indent=2, ensure_ascii=False) + "\n")
     (ROOT / "omw-source.json").write_text(

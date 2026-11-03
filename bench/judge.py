@@ -147,15 +147,17 @@ def judge_row(row, client):
             b["status"] = "graded"
         except Exception as exc:  # noqa: BLE001 - judge errors must fail closed
             b = failure(f"judge error: {type(exc).__name__}")
-    return tag_ineligible({
-        **row,
-        "judge_a": a,
-        "judge_b": b,
-        "judge_stages": stages,
-        "judge_model": MODEL,
-        "judge_usage": usage,
-        "judge_wall_s": time.perf_counter() - start,
-    })
+    return tag_ineligible(
+        {
+            **row,
+            "judge_a": a,
+            "judge_b": b,
+            "judge_stages": stages,
+            "judge_model": MODEL,
+            "judge_usage": usage,
+            "judge_wall_s": time.perf_counter() - start,
+        }
+    )
 
 
 def main():
