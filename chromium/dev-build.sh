@@ -23,11 +23,15 @@ case ${1:-build} in
     nix derivation show "$(cat "$root/browser-drv")" > "$root/derivation.json"
     ccache=$(nix eval --impure --raw --expr "(builtins.getFlake \"$frozen\").inputs.chromium-nixpkgs.legacyPackages.\${builtins.currentSystem}.ccache.outPath")
     nix-store --realise "$ccache" --add-root "$root/ccache-package" >/dev/null
-    nix develop "$frozen#chromium-agent.browser" --profile "$root/environment" --command bash "$script" _setup
+    nix print-dev-env "$frozen#chromium-agent.browser" --profile "$root/environment" > "$root/environment.sh"
+    nix develop "$root/environment" --command bash "$script" _setup
     ;;
   _setup)
     # stdenv hooks are written for Bash without nounset.
     set +u
+    # Child Bash loses the non-exported stdenv functions and hook arrays.
+    # Restore the capture instead of re-sourcing setup (which doubles hooks).
+    source "$root/environment.sh"
     cd "$root"
     export NIX_BUILD_CORES=$jobs
     export CCACHE_DIR="$root/ccache"
@@ -39,8 +43,6 @@ case ${1:-build} in
     configurePhase=${configurePhase/--args=\'/--args=\'cc_wrapper=\"ccache\" }
     runPhase unpackPhase
     cd "$root/src"
-    # Match the stdenv default for sources whose timestamps are all epoch zero.
-    export SOURCE_DATE_EPOCH=315619200
     runPhase patchPhase
     runPhase configurePhase
     cp "$buildPath/args.gn" "$root/args.gn"

@@ -17,7 +17,8 @@ bash -c 'time -p ./chromium/dev-build.sh' > /tmp/chromium-incremental-full.log 2
 ```
 
 `setup` freezes the agent flake, records its derivation, realizes pinned nixpkgs'
-ccache, and enters `nix develop <frozen-flake>#chromium-agent.browser`. It runs the
+ccache, captures `nix print-dev-env <frozen-flake>#chromium-agent.browser`,
+and enters that captured profile with `nix develop`. It runs the
 actual derivation's unpack, patch (including npm hooks and postPatch) and configure
 phases once. This obtains Chromium **149.0.7827.114**, all DEPS, every nixpkgs patch
 and `0001-agent-cdp-domain.patch`; it does not use the incomplete source-only tree
