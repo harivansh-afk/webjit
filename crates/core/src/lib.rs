@@ -485,6 +485,10 @@ pub trait Surface: Send + Sync {
     async fn read_ready(&self, _target: Option<&Target>) -> Result<bool, SurfaceError> {
         Ok(false)
     }
+    /// Read-all can span multiple matching target subtrees.
+    async fn read_ready_all(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
+        self.read_ready(target).await
+    }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;

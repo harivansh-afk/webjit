@@ -6,7 +6,7 @@ function() {
       s.opacity !== '0' && e.getClientRects().length > 0;
   };
   const area = e => { const r = e.getBoundingClientRect(); return r.width * r.height; };
-  let root = this instanceof Element ? this : null;
+  let root = this instanceof Element ? this : (this instanceof Document ? this.body : null);
   if (!root) {
     const mains = [...document.querySelectorAll('main,[role="main"]')].filter(visible);
     const landmarks = mains.length ? mains :

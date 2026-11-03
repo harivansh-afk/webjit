@@ -156,3 +156,25 @@ async fn scoped_read_ignores_other_landmark_and_hidden_loading() -> anyhow::Resu
     server.abort();
     result
 }
+
+#[tokio::test]
+#[ignore = "disposable headless Chrome only"]
+async fn read_all_waits_for_matches_across_landmarks() -> anyhow::Result<()> {
+    let (browser, s, id, server) = fixture().await?;
+    let result = async {
+        s.page.eval(r#"(() => {
+          document.body.innerHTML='<main><article>First answer</article></main><section><article aria-busy=true>Loading</article></section>';
+          setTimeout(()=>{const a=document.querySelector('section article');a.textContent='Second answer';a.setAttribute('aria-busy','false');},600);
+          return true;
+        })()"#).await?;
+        let start = Instant::now();
+        let target = Target {role:"article".into(),..Default::default()};
+        s.read_ready_all(Some(&target)).await?;
+        assert!(start.elapsed().as_millis() >= 850);
+        assert!(s.tree().await?.root.text().contains("Second answer"));
+        Ok::<_,anyhow::Error>(())
+    }.await;
+    browser.close_target(&id).await?;
+    server.abort();
+    result
+}

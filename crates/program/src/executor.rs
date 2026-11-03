@@ -553,9 +553,7 @@ impl Executor {
 
     async fn ready_for(&mut self, stmt: &Stmt) -> Result<(), String> {
         let target = match stmt {
-            Stmt::Read {
-                target, all: false, ..
-            } => target.as_ref(),
+            Stmt::Read { target, .. } => target.as_ref(),
             Stmt::Expect { target, text, .. } if text.is_some() || target.is_some() => {
                 target.as_ref()
             }
@@ -563,7 +561,12 @@ impl Executor {
             _ => None,
         };
         let s = self.surface.clone();
-        if self.env(s.read_ready(target)).await? {
+        let refreshed = if matches!(stmt, Stmt::Read { all: true, .. }) {
+            self.env(s.read_ready_all(target)).await?
+        } else {
+            self.env(s.read_ready(target)).await?
+        };
+        if refreshed {
             self.tree = None;
         }
         self.observe().await

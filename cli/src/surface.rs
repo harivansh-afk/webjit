@@ -80,6 +80,103 @@ impl ChromeSurface {
         Ok(v["result"]["value"].clone())
     }
 
+    async fn wait_read_ready(
+        &self,
+        target: Option<&Target>,
+        all: bool,
+    ) -> Result<bool, SurfaceError> {
+        if std::env::var("BDU_READ_SETTLE").as_deref() == Ok("0") {
+            return Ok(false);
+        }
+        let _s = span("read settle");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let mut reason = "document unavailable".to_string();
+        let mut object = None;
+        loop {
+            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+            if remaining.is_zero() {
+                self.invalidate().await;
+                return Err(SurfaceError::Action(format!(
+                    "read readiness guard failed after 5000 ms: {reason}; retry after content is ready"
+                )));
+            }
+            let probe = async {
+                if object.is_none() {
+                    if let Some(target) = target {
+                        self.invalidate().await;
+                        let tree = self.tree().await?;
+                        let mut matches = Vec::new();
+                        if all {
+                            for index in 0..500 {
+                                let mut t = target.clone();
+                                t.index = index;
+                                match resolve(&tree, &t) {
+                                    Ok(node) => matches.push(node.r#ref),
+                                    Err(_) => break,
+                                }
+                            }
+                        } else if let Ok(node) = resolve(&tree, target) {
+                            matches.push(node.r#ref);
+                        }
+                        if let Some(first) = matches.first() {
+                            let oid = self.object(*first).await.map_err(err)?;
+                            let mut others = Vec::new();
+                            for r in matches.iter().skip(1) {
+                                others
+                                    .push(json!({"objectId": self.object(*r).await.map_err(err)?}));
+                            }
+                            if others.is_empty() {
+                                object = Some(oid);
+                            } else {
+                                let root = self.page.cmd("Runtime.callFunctionOn", json!({
+                                    "objectId":oid, "arguments":others,
+                                    "objectGroup":"bdu-write", "returnByValue":false,
+                                    "functionDeclaration":"function(...nodes){let root=this.nodeType===1?this:this.parentElement;while(root && !nodes.every(n=>root.contains(n)))root=root.parentElement;return root || document.body;}"
+                                })).await.map_err(err)?;
+                                object = root["result"]["objectId"].as_str().map(str::to_string);
+                            }
+                        }
+                    }
+                }
+                let function = include_str!("read_ready.js");
+                let value = match &object {
+                    Some(oid) => self.call(oid, function).await,
+                    None => self.page.eval(&format!("({function}).call(window)")).await,
+                }
+                .map_err(err)?;
+                Ok::<_, SurfaceError>(value)
+            };
+            match tokio::time::timeout(remaining, probe).await {
+                Ok(Ok(v)) => {
+                    reason = v["reason"]
+                        .as_str()
+                        .unwrap_or("document unavailable")
+                        .to_string();
+                    if reason == "target detached" {
+                        object = None;
+                    }
+                    if reason.is_empty() && self.settler.read_data_pending() {
+                        reason = "pending Fetch/XHR started since last action".into();
+                    }
+                    if reason.is_empty() {
+                        self.invalidate().await;
+                        return Ok(true);
+                    }
+                }
+                Ok(Err(e)) => {
+                    reason = e.to_string();
+                    object = None;
+                }
+                Err(_) => reason = "readiness probe did not respond".into(),
+            }
+            tokio::time::sleep(
+                std::time::Duration::from_millis(50)
+                    .min(deadline.saturating_duration_since(std::time::Instant::now())),
+            )
+            .await;
+        }
+    }
+
     pub fn document_handoff(&self) {
         self.settler.document_handoff();
     }
@@ -270,68 +367,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn read_ready(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
-        if std::env::var("BDU_READ_SETTLE").as_deref() == Ok("0") {
-            return Ok(false);
-        }
-        let _s = span("read settle");
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-        let mut reason = "document unavailable".to_string();
-        let mut object = None;
-        loop {
-            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
-            if remaining.is_zero() {
-                self.invalidate().await;
-                return Err(SurfaceError::Action(format!(
-                    "read readiness guard failed after 5000 ms: {reason}; retry after content is ready"
-                )));
-            }
-            let probe = async {
-                if object.is_none() {
-                    if let Some(target) = target {
-                        self.invalidate().await;
-                        let tree = self.tree().await?;
-                        if let Ok(node) = resolve(&tree, target) {
-                            object = Some(self.object(node.r#ref).await.map_err(err)?);
-                        }
-                    }
-                }
-                let function = include_str!("read_ready.js");
-                let value = match &object {
-                    Some(oid) => self.call(oid, function).await,
-                    None => self.page.eval(&format!("({function}).call(window)")).await,
-                }
-                .map_err(err)?;
-                Ok::<_, SurfaceError>(value)
-            };
-            match tokio::time::timeout(remaining, probe).await {
-                Ok(Ok(v)) => {
-                    reason = v["reason"]
-                        .as_str()
-                        .unwrap_or("document unavailable")
-                        .to_string();
-                    if reason == "target detached" {
-                        object = None;
-                    }
-                    if reason.is_empty() && self.settler.read_data_pending() {
-                        reason = "pending Fetch/XHR started since last action".into();
-                    }
-                    if reason.is_empty() {
-                        self.invalidate().await;
-                        return Ok(true);
-                    }
-                }
-                Ok(Err(e)) => {
-                    reason = e.to_string();
-                    object = None;
-                }
-                Err(_) => reason = "readiness probe did not respond".into(),
-            }
-            tokio::time::sleep(
-                std::time::Duration::from_millis(50)
-                    .min(deadline.saturating_duration_since(std::time::Instant::now())),
-            )
-            .await;
-        }
+        self.wait_read_ready(target, false).await
+    }
+
+    async fn read_ready_all(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
+        self.wait_read_ready(target, true).await
     }
 
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
