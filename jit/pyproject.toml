@@ -2,7 +2,13 @@
 name = "bdu-jit"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["websockets>=15", "httpx>=0.28", "genson>=1.3", "graphql-core>=3.2"]
+dependencies = [
+    "websockets>=15",
+    "httpx>=0.28",
+    "genson>=1.3",
+    "graphql-core>=3.2",
+    "selectolax>=1.0.2",
+]
 [project.scripts]
 jit = "jit.cli:main"
 [build-system]

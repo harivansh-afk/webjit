@@ -21,7 +21,7 @@ class FakeRuntime:
         for r in records:
             if 200 <= r['response'].get('status',0)<300 and not r['response'].get('body_truncated'):
                 q = r['request']
-                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = response_value(r)
+                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = r['response']['body'] if 'html' in r['response'].get('mime','') else response_value(r)
 
     def fetch(self, url, method='GET', body=None):
         key = request_key(url,method,body)
@@ -34,7 +34,8 @@ class FakeRuntime:
         module = types.ModuleType('jit_generated_'+str(id(self)))
         sys.modules[module.__name__] = module
         namespace = module.__dict__
-        namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass)
+        from .ssr import lift_html
+        namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass,lift_html=lift_html)
         exec(compile(source,'sdk.py','exec'),namespace)
         return namespace
 

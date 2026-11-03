@@ -12,7 +12,7 @@ def identifier(raw):
 
 
 def replay_reason(e):
-    if e['origin'] != e['page_origin']: return 'cross-origin'
+    if e['origin'] not in e.get('observed_origins',[e['page_origin']]): return 'unobserved origin'
     if not e.get('data'): return 'not labelled page content'
     if e.get('semantics') in ('telemetry', 'auth', 'config', 'write'): return 'non-data or write semantics'
     if not e.get('response_samples'): return 'no successful complete response sample'
@@ -90,9 +90,10 @@ def generate(endpoints):
             continue
         name = identifier((e.get('semantics') or 'data')+'_'+e['id'])
         cls = 'Row_'+e['id']
-        row_path, schema = row_shape(e['response_schema'])
+        row_path, schema = ([],e['response_schema']) if e.get('response_format')=='html-lift' else row_shape(e['response_schema'])
         prefix = row_path+(['*'] if row_path or e['response_schema'].get('type')=='array' else [])
         labels = {tuple(x['path']):x['semantics'] for x in e.get('field_labels',[])}
+        if e.get('response_format')=='html-lift': labels={}
         e['row_path'], e['row_fields'] = row_path, row_fields(schema,labels,prefix)
         e['function'] = name
         used = set()
@@ -106,6 +107,7 @@ def generate(endpoints):
         source += ['\n@dataclass\nclass '+cls+':\n']
         for f in e['row_fields']: source.append('    '+f['name']+': '+repr(f['type'])+' = None\n')
         compact = {k:e[k] for k in ('origin','template','method','params','response_schema','row_path','row_fields','body','graphql')}
+        compact.update(response_format=e.get('response_format'),observed_origins=e.get('observed_origins',[e['page_origin']]))
         source.append('\n_'+e['id']+' = '+repr(compact)+'\n')
         doc = e['semantics']+'; '+e['template']+'\n'+ '\n'.join(f"{p['python_name']}: {p['semantics']}; example {p['example']!r}" for p in e['params'])
         source += ['\ndef '+e['signature']+':\n', '    '+repr(doc)+'\n',

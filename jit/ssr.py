@@ -1,0 +1,30 @@
+"""Lift server-rendered main-landmark content without scripts or browser execution."""
+from urllib.parse import urljoin, urlsplit
+from selectolax.parser import HTMLParser
+
+
+def lift_html(html, url):
+    if not isinstance(html,str):raise ValueError('SSR response is not HTML text')
+    tree=HTMLParser(html)
+    title=tree.css_first('title')
+    title=title.text(strip=True) if title else ''
+    for node in tree.css('script,style,noscript,template,svg,[hidden],[aria-hidden="true"]'):
+        node.decompose()
+    root=tree.css_first('main,[role="main"]') or tree.css_first('article,#main,#content,.main-content') or tree.body
+    if root is None:raise ValueError('SSR response has no document body')
+    for node in root.css('header,nav,footer'):node.decompose()
+    clean=lambda n:' '.join(n.text(separator=' ',strip=True).split())
+    headings=[clean(n) for n in root.css('h1,h2,h3,h4,h5,h6,[role="heading"]') if clean(n)]
+    links=[];seen=set()
+    for n in root.css('a[href]'):
+        text=clean(n);href=urljoin(url,n.attributes.get('href',''))
+        if text and urlsplit(href).scheme in ('http','https') and (text,href) not in seen:
+            links.append(dict(text=text,href=href));seen.add((text,href))
+    tables=[[[clean(c) for c in r.css('th,td')] for r in t.css('tr')] for t in root.css('table')]
+    blocks=[];seen=set()
+    for n in root.css('p,li,dt,dd,pre,blockquote,address'):
+        text=clean(n)
+        if text and text not in seen:blocks.append(text);seen.add(text)
+    # Many modern SSR pages put all readable content in div/span trees.
+    if not blocks:blocks=[clean(root)] if clean(root) else []
+    return dict(title=title,headings=headings,links=links,tables=tables,text_blocks=blocks)

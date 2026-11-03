@@ -93,8 +93,12 @@ lower, on three repeats.
 - Replay only GET, HEAD, and GraphQL queries (not mutations) and POSTs labelled `safe`
   by the decision model with probability above 0.9 and no `write` semantics. Everything
   else goes through the UI.
-- Fetch runs inside the page's context, same origin, with the site's own headers; no
-  cross-origin calls from the SDK.
+- **Policy revision (compiler second pass, 2026-11-03):** first-party means observed
+  in the task page's own traffic, not same-origin. SDK calls may use any HTTP(S)
+  origin observed in that page/session, including API, CDN data, graph, weather
+  and search providers. Fetch still runs inside the page with its own observed
+  headers and credentials, subject to the browser's CORS rules; this is not a CORS
+  bypass. Unobserved origins are rejected. The write-safety rule above is unchanged.
 - Schema validated on every call; mismatch is a deopt with the reason, never a silent
   empty result.
 - The atlas is per user data directory; nothing is shared between users.
@@ -104,3 +108,13 @@ lower, on three repeats.
 Every UI run records; every recording improves the atlas; every atlas makes the next
 run on that site one call. The verifier keeps that honest. The policy model later learns
 from programs that call SDKs, which are shorter and more regular than click scripts.
+
+## Compiler second-pass output extensions
+
+Task captures preserve every page target and retain generic captures as `<host>.generic.jsonl`.
+`observed_origins` is the per-task replay allowlist. HTML navigation endpoints use
+`response_format: "html-lift"`; the host-provided `lift_html` helper uses selectolax
+to produce `{title, headings, links:[{text,href}], tables:[rows], text_blocks}` from
+the main landmark. Its schema and fields receive the same Decisions labels as JSON.
+Pagination metadata records observed cursor transitions, offsets or growing size
+limits; the compiler does not invent continuation semantics without evidence.

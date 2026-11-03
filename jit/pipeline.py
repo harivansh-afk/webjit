@@ -8,6 +8,7 @@ from .generate import generate
 
 def compile_all(recordings, out, atlas, only=None):
     for path in sorted(recordings.glob('*.jsonl')):
+        if path.name.endswith('.generic.jsonl'):continue
         host = path.stem
         if only and host != only: continue
         print(host, flush=True)
