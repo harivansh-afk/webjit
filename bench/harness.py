@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["anthropic>=0.79,<1"]
+# dependencies = ["anthropic>=0.79,<1", "playwright>=1.50,<2"]
 # ///
 """Run the browser arms serially; append one durable JSON record per run."""
 
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AB_ARMS = ("ab-step", "ab-batch")
 # Open-source agents run as their own processes; see bench/arms/.
 COMPETITORS = {"browser-use": "browser_use", "stagehand": "stagehand"}
-ARMS = ("bdu", *AB_ARMS, *COMPETITORS)
+ARMS = ("bdu", "jit-cold", "jit-warm", *AB_ARMS, *COMPETITORS)
 COMMAND_LIMIT = 25
 # bdu attaches to this CDP endpoint; override to run on a private Chromium.
 BDU_CDP = os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
@@ -742,6 +742,9 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                 run_ab(task, arm, model, metrics, browser)
             elif arm in COMPETITORS:
                 run_competitor(task, arm, model, metrics, cwd)
+            elif arm in {"jit-cold", "jit-warm"}:
+                from arms.jit_arm import run_jit
+                run_jit(task, arm, model, metrics, binary)
             else:
                 run_bdu(task, model, metrics, binary)
         except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
