@@ -11,7 +11,8 @@ After the existing Chromium Nix build finishes:
 
 ```sh
 cd /home/rathi/Documents/Git/browser-dom-use/.worktrees/chromium-incremental
-./chromium/dev-build.sh setup > /tmp/chromium-incremental-setup.log 2>&1
+CHROMIUM_AGENT_REV=d0f5398e1ec5e8008c86dbdac69ca1270acd59dd \
+  ./chromium/dev-build.sh setup > /tmp/chromium-incremental-setup.log 2>&1
 /usr/bin/env time -p ./chromium/dev-build.sh > /tmp/chromium-incremental-full.log 2>&1
 ```
 
@@ -41,7 +42,10 @@ $EDITOR /home/rathi/chromium-build/src/chrome/browser/devtools/protocol/agent_ha
 The build runs `nice -n 15` and `ninja -C out/Release -j 14 chrome` in the frozen
 Nix environment. `CHROMIUM_BUILD_JOBS` can lower the parallelism (maximum 14).
 `CHROMIUM_BUILD_ROOT` overrides the persistent root; `CHROMIUM_AGENT_WORKTREE`
-overrides the sibling derivation location during setup. Setup refuses to overwrite
+overrides the sibling derivation location during setup. `CHROMIUM_AGENT_REV`
+selects a specific committed revision (otherwise setup freezes its current HEAD).
+The measured build pins build 3's commit above, including the callback ownership
+repair, rather than following later patches from the concurrent agent thread. Setup refuses to overwrite
 an existing tree. No unpacking, patching or GN regeneration happens during normal
 rebuilds unless Ninja detects a changed GN input. ccache is local, capped at 50 GB.
 Do not change compiler flags or the environment for a one-file handler edit.

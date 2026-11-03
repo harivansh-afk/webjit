@@ -13,7 +13,8 @@ case ${1:-build} in
     [[ ! -e $root/src && ! -e $root/environment ]] || { echo "Refusing to overwrite $root" >&2; exit 1; }
     mkdir -p "$root"
     # Freeze the agent flake and its lock, rather than following subsequent edits.
-    nix flake metadata --json "$agent" > "$root/flake.json"
+    rev=${CHROMIUM_AGENT_REV:-$(git -C "$agent" rev-parse HEAD)}
+    nix flake metadata --json "git+file://$agent?rev=$rev" > "$root/flake.json"
     frozen=$(nix eval --impure --raw --expr "(builtins.fromJSON (builtins.readFile $root/flake.json)).path")
     printf '%s\n' "$frozen" > "$root/agent-flake"
     nix-store --realise "$frozen" --add-root "$root/flake-source" >/dev/null
