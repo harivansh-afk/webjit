@@ -40,11 +40,19 @@ def examples(warm):
     for label, candidates, mode in [('SDK one-planner-call pass',one,'last'),('Verifier rejection repaired on re-entry',repaired,'repair'),('Failure',failures,'last')]:
         out.append('### '+label+'\n')
         if not candidates:
-            out.append('No run met this category. No example is fabricated or substituted.\n')
-            continue
+            out.append('No run met this category.\n')
+            if label.startswith('SDK'):
+                candidates = [r for r in warm if r['judge_b']['verdict'] and sdk_returned(r)]
+                if candidates:
+                    out.append('For diagnosis only, the following is an SDK-returning program from a multi-call pass. It did **not** finish the task in one call; later programs were needed.\n')
+                    mode = 'sdk_read'
+            if not candidates:
+                continue
         row = min(candidates,key=lambda r:(r.get('navigations_after_first',0)>0 if mode=='last' and label.startswith('SDK') else False, sum(len(t['program']) for t in r['trace'])))
         out.append(f"Task `{row['task']}`, repeat {row['repeat']}: {row['task_definition']['goal']}\n\nJudge A/B: {row['judge_a']['verdict']}/{row['judge_b']['verdict']}; planner calls {row.get('planner_calls')}, total calls {row['model_calls']}, SDK calls {row['sdk_calls']}.\n")
         selected = [row['trace'][-1]]
+        if mode == 'sdk_read':
+            selected = [next(t for t in row['trace'] if any(o.get('function','').startswith('site.') and 'value' in o for o in t.get('host_results',[])))]
         if mode == 'repair':
             first = next(t for t in row['trace'] if t.get('verification') and rejected_answer(t['verification']))
             out.append('Rejected candidate: '+json.dumps(first['verification'],ensure_ascii=False)[:1800]+'\n')
