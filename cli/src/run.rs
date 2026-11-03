@@ -112,7 +112,9 @@ pub async fn execute(
     let start = Instant::now();
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec = exec.with_capture(crate::screenshot::callback(surface, pending.clone()));
+    let mut exec = exec
+        .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
+        .with_capture(crate::screenshot::callback(surface, pending.clone()));
     let outcome = if language == "py" {
         exec.run_python(src).await
     } else {
@@ -254,10 +256,12 @@ pub async fn run(
     };
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec = exec.with_capture(crate::screenshot::callback(
-        surface.clone(),
-        pending.clone(),
-    ));
+    let mut exec = exec
+        .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
+        .with_capture(crate::screenshot::callback(
+            surface.clone(),
+            pending.clone(),
+        ));
     let mut failures = crate::screenshot::FailureDetector::default();
     exec.remember_brief(&brief).await?;
     if verbose {
@@ -450,7 +454,7 @@ pub async fn run(
             outcome.reason = if newly_blocked {
                 "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
             } else {
-                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself."
+                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text."
             }.into();
         }
         if explicit_shots && outcome.status == Status::Done {
@@ -486,7 +490,7 @@ pub async fn run(
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
-            _ => "Write a program for the remaining work.",
+            _ => "Write a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
         previous_brief = outcome.brief.clone();
@@ -498,7 +502,7 @@ pub async fn run(
         let feedback = format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
-                outcome.step, outcome.reason, next_brief
+                outcome.step, format!("{}\n{}", outcome.reason, exec.evidence_brief()), next_brief
             );
         let reentry = (r.model_calls as usize) < max_calls;
         record_trace(&mut r, Some(&src), &feedback, reentry);
