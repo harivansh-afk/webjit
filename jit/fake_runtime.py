@@ -1,6 +1,8 @@
 """Strict replay: exact method, normalized URL and body; never live network."""
 import dataclasses
 import json
+import sys
+import types
 from urllib.parse import parse_qsl, urlsplit
 from .template import response_value
 
@@ -29,7 +31,10 @@ class FakeRuntime:
         return self.responses[key]
 
     def load(self, source):
-        namespace = {'fetch':self.fetch, 'dataclass':dataclasses.dataclass, '__name__':'jit_generated'}
+        module = types.ModuleType('jit_generated_'+str(id(self)))
+        sys.modules[module.__name__] = module
+        namespace = module.__dict__
+        namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass)
         exec(compile(source,'sdk.py','exec'),namespace)
         return namespace
 
