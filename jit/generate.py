@@ -65,7 +65,7 @@ def row_fields(schema, labels, prefix, path=()):
             while name in used:
                 name, n = base+'_'+str(n), n+1
             used.add(name)
-            out.append(dict(name=name,path=list(p),type=py_type(sub)+' | None'))
+            out.append(dict(name=name,path=list(p),type=py_type(sub) if 'None' in py_type(sub) else py_type(sub)+' | None'))
     walk(schema,path)
     return out or [dict(name='value',path=[],type='object')]
 
@@ -96,7 +96,7 @@ def generate(endpoints):
         args = ', '.join(p['python_name']+': '+p['type'] for p in e['params'])
         e['signature'] = f'{name}({args}) -> list[{cls}]'
         source += ['\n@dataclass\nclass '+cls+':\n']
-        for f in e['row_fields']: source.append('    '+f['name']+': '+f['type']+' = None\n')
+        for f in e['row_fields']: source.append('    '+f['name']+': '+repr(f['type'])+' = None\n')
         compact = {k:e[k] for k in ('origin','template','method','params','response_schema','row_path','row_fields','body','graphql')}
         source.append('\n_'+e['id']+' = '+repr(compact)+'\n')
         doc = e['semantics']+'; '+e['template']+'\n'+ '\n'.join(f"{p['python_name']}: {p['semantics']}; example {p['example']!r}" for p in e['params'])

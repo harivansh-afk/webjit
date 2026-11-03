@@ -80,6 +80,10 @@ class GeneratorTests(unittest.TestCase):
         r=record(value={'fq':['type:campground'],'results':[{'name':'Alpine Ridge','cost':12.5}]})
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
         self.assertEqual(ns[es[0]['function']](*example_args(es[0]))[0].title,'Alpine Ridge')
+    def test_null_and_builtin_field_names(self):
+        r=record(value={'results':[{'str':None,'name':'Book'}]})
+        es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
+        self.assertIsNone(ns[es[0]['function']](*example_args(es[0]))[0].str)
     def test_schema_deopt(self):
         es=labelled([record()]);source=generate(es)
         ns=FakeRuntime([record(value={'results':[{'cost':'oops'}]})]).load(source)
