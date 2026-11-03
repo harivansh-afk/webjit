@@ -42,6 +42,8 @@ Example:
 
 Rules:
 - Complete EVERY requirement of the goal, including named filters, conditions and comparisons.
+  Honor the requested final format exactly (labels, date format, units). Raw read-lines
+  output is not a substitute for reporting final states in the requested format.
   A general listing is not an answer to a filtered-list goal; a navigation menu is not the
   requested destination. Do not return early merely because a page or menu was read.
 - Write the WHOLE task in one program when the next actions are known. Use the current brief before navigating again.
