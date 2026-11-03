@@ -22,12 +22,33 @@ impl Sdk {
         if !dir.join("sdk.py").is_file() {
             return Ok(None);
         }
-        let source = std::fs::read_to_string(dir.join("sdk.monty.py"))
-            .map_err(|e| format!("SDK {host}: regenerate with --target monty: {e}"))?;
-        let endpoints = serde_json::from_str(
+        // Bind the recorded metadata to the runtime ABI without rewriting the frozen atlas.
+        // Pass-three sdk_monty.py contains CPython-only pagination generators.
+        if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
+            return Err(format!("SDK {host}: missing Monty target"));
+        }
+        let mut endpoints: Vec<Value> = serde_json::from_str(
             &std::fs::read_to_string(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
+        if let Ok(recording) = std::fs::read_to_string(dir.join("answerability.json")) {
+            let recording: Value = serde_json::from_str(&recording).map_err(|e| e.to_string())?;
+            for e in &mut endpoints {
+                if let Some(c) = recording["candidates"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .find(|c| {
+                        c["function"] == e["answerable"]["function"]
+                            && c["args"] == e["answerable"]["args"]
+                            && c["replayed"] == true
+                    })
+                {
+                    e["recorded_first_row"] = c["rows"][0].clone();
+                }
+            }
+        }
+        let source = prelude(&endpoints)?;
         Ok(Some(Self { source, endpoints }))
     }
     pub fn from_user_dir(url: &str) -> Result<Option<Self>, String> {
@@ -35,7 +56,10 @@ impl Sdk {
             return Ok(None);
         }
         let home = std::env::var("HOME").map_err(|e| e.to_string())?;
-        Self::load(&Path::new(&home).join(".local/share/bdu/atlas"), url)
+        let root = std::env::var("BDU_ATLAS_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| Path::new(&home).join(".local/share/bdu/atlas"));
+        Self::load(&root, url)
     }
     pub fn functions(&self) -> Vec<(String, String)> {
         self.endpoints
@@ -65,6 +89,58 @@ impl Sdk {
                 ))
             })
             .collect()
+    }
+    pub fn examples(&self, preferred: Option<&str>) -> String {
+        let mut examples: Vec<_> = self
+            .endpoints
+            .iter()
+            .filter(|e| {
+                e["generated"] == true
+                    && e["answerable"]["p"].as_f64().unwrap_or(0.0) >= 0.9
+                    && e["answerable"]["function"] == e["function"]
+                    && !e["recorded_first_row"].is_null()
+            })
+            .collect();
+        examples.sort_by_key(|e| e["function"].as_str() != preferred);
+        examples
+            .iter()
+            .map(|e| {
+                let args = e["params"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .zip(e["answerable"]["args"].as_array().into_iter().flatten())
+                    .map(|(p, v)| {
+                        format!(
+                            "{}={}",
+                            p["python_name"].as_str().unwrap_or(""),
+                            python_literal(v)
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!(
+                    "example: rows = site.{}({args})  # recording -> [{}]",
+                    e["function"].as_str().unwrap_or(""),
+                    e["recorded_first_row"]
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .chars()
+            .take(400)
+            .collect()
+    }
+    pub fn allowed_origins(&self) -> Vec<String> {
+        let mut origins: Vec<_> = self
+            .endpoints
+            .iter()
+            .flat_map(|e| e["observed_origins"].as_array().into_iter().flatten())
+            .filter_map(|v| v.as_str().map(str::to_owned))
+            .collect();
+        origins.sort();
+        origins.dedup();
+        origins
     }
     pub fn endpoint(&self, id: &str) -> Result<&Value, String> {
         self.endpoints
@@ -146,6 +222,95 @@ impl Sdk {
     }
 }
 
+pub fn failure_class(error: &str) -> &'static str {
+    if error.contains("missing arguments") || error.contains("Invalid parameter") {
+        "arguments"
+    } else if error.contains("SDK HTTP") {
+        "http"
+    } else if error.contains("not JSON or HTML") {
+        "response_format"
+    } else if error.contains("origin") || error.contains("Failed to fetch") {
+        "fetch_or_origin"
+    } else if error.contains("Timeout") {
+        "timeout"
+    } else {
+        "sdk_runtime"
+    }
+}
+fn python_literal(value: &Value) -> String {
+    match value {
+        Value::Null => "None".into(),
+        Value::Bool(true) => "True".into(),
+        Value::Bool(false) => "False".into(),
+        Value::Array(a) => format!(
+            "[{}]",
+            a.iter().map(python_literal).collect::<Vec<_>>().join(", ")
+        ),
+        Value::Object(o) => format!(
+            "{{{}}}",
+            o.iter()
+                .map(|(k, v)| format!(
+                    "{}: {}",
+                    serde_json::to_string(k).unwrap(),
+                    python_literal(v)
+                ))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        _ => value.to_string(),
+    }
+}
+pub fn argument_help(e: &Value) -> String {
+    format!(
+        "site.{} takes {}; example: site.{}({})",
+        e["function"].as_str().unwrap_or(""),
+        e["signature"].as_str().unwrap_or(""),
+        e["function"].as_str().unwrap_or(""),
+        e["params"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|p| format!(
+                "{}={}",
+                p["python_name"].as_str().unwrap_or(""),
+                python_literal(&p["example"])
+            ))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+pub fn prelude(endpoints: &[Value]) -> Result<String, String> {
+    let mut source = include_str!("sdk_prelude.py").to_owned();
+    source.push_str("\nclass Site:\n");
+    let mut count = 0;
+    for e in endpoints.iter().filter(|e| e["generated"] == true) {
+        let name = e["function"].as_str().ok_or("missing SDK function")?;
+        let params = e["params"].as_array().ok_or("missing SDK parameters")?;
+        let names: Vec<_> = params
+            .iter()
+            .map(|p| p["python_name"].as_str().unwrap_or(""))
+            .collect();
+        if std::iter::once(name)
+            .chain(names.iter().copied())
+            .any(|n| n.is_empty() || !n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+        {
+            return Err("invalid SDK identifier".into());
+        }
+        let defaults = names
+            .iter()
+            .map(|n| format!(r#", {n}="__BDU_MISSING__""#))
+            .collect::<String>();
+        let id = e["id"].to_string();
+        source.push_str(&format!("    def {name}(self{defaults}):\n        {}\n        values = [{}]\n        _sdk_start({id}, values)\n        return _invoke(json.loads({}), values, None)\n", serde_json::to_string(e["docstring"].as_str().unwrap_or("")).unwrap(), names.join(", "), serde_json::to_string(&Value::Object(e.as_object().unwrap().iter().filter(|(k,_)| ["id","origin","template","method","params","body","graphql","response_format","observed_origins"].contains(&k.as_str())).map(|(k,v)| (k.clone(),v.clone())).collect()).to_string()).unwrap()));
+        count += 1;
+    }
+    if count == 0 {
+        source.push_str("    pass\n");
+    }
+    source.push_str("\nsite = Site()\n");
+    Ok(source)
+}
+
 /// Recheck in the host as well as the prelude: planner code cannot forge SDK evidence.
 pub fn validate(value: &Value, schema: &Value, path: &str) -> Result<(), String> {
     if let Some(options) = schema["anyOf"].as_array() {
@@ -212,14 +377,6 @@ fn at(value: &Value, path: &Value) -> Value {
     v.clone()
 }
 pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
-    validate(response, &endpoint["response_schema"], "$")?;
-    if !endpoint["graphql"].is_null()
-        && response
-            .get("errors")
-            .is_some_and(|v| v.as_array().is_some_and(|a| !a.is_empty()))
-    {
-        return Err("SDK GraphQL response contains errors".into());
-    }
     let value = at(response, &endpoint["row_path"]);
     let items = value.as_array().cloned().unwrap_or_else(|| vec![value]);
     Ok(Value::Array(
@@ -241,6 +398,22 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn worked_examples_use_recording_arguments_and_threshold() {
+        let mut e = serde_json::json!({"generated":true,"function":"search_titles","params":[{"python_name":"q"}],"answerable":{"function":"search_titles","args":["Heat 1995"],"p":0.9},"recorded_first_row":{"title":"Heat","year":"1995"}});
+        let mut sdk = Sdk {
+            source: String::new(),
+            endpoints: vec![e.clone()],
+        };
+        let text = sdk.examples(None);
+        assert!(text.contains("site.search_titles(q=\"Heat 1995\")"));
+        assert!(text.contains("1995") && text.contains("recording"));
+        e["recorded_first_row"]["title"] = serde_json::json!("猫".repeat(800));
+        sdk.endpoints = vec![e];
+        assert!(sdk.examples(None).chars().count() <= 400);
+        sdk.endpoints[0]["answerable"]["p"] = serde_json::json!(0.89);
+        assert!(sdk.examples(None).is_empty());
+    }
     #[test]
     fn host_loader_and_schema_errors() {
         let root = std::env::temp_dir().join(format!("bdu-sdk-unit-{}", std::process::id()));

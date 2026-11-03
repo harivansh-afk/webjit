@@ -1552,7 +1552,13 @@ async fn default_program_equivalence_trace() {
 
 fn sdk_fixture() -> bdu_program::sdk::Sdk {
     bdu_program::sdk::Sdk {
-        source: include_str!("fixtures/sdk.monty.py").into(),
+        source: bdu_program::sdk::prelude(
+            &serde_json::from_str::<Vec<serde_json::Value>>(include_str!(
+                "fixtures/endpoints.json"
+            ))
+            .unwrap(),
+        )
+        .unwrap(),
         endpoints: serde_json::from_str(include_str!("fixtures/endpoints.json")).unwrap(),
     }
 }
@@ -1623,13 +1629,52 @@ async fn python_sdk_prelude_schema_and_provenance() {
     assert_eq!(o.status, Status::Deopt);
     assert!(o.reason.contains("live fetch"));
     let mut sdk = sdk_fixture();
-    sdk.source = sdk
-        .source
-        .replace("\"required\": [\"items\"]", "\"required\": [\"missing\"]");
-    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_sdk(Some(sdk))
-        .run_python("site.search_e_test()\ndone('bad')")
+    sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["missing"]);
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
+    let o = exec
+        .run_python("rows=site.search_e_test()\ndone(rows[0]['_schema_warning'])")
         .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(o.answer.contains("SDK schema mismatch"), "{}", o.answer);
+    assert_eq!(exec.sdk_warnings.len(), 1);
+    assert_eq!(exec.sdk_events[0]["success"], true);
+}
+
+#[tokio::test]
+async fn python_sdk_missing_arguments_repair_in_one_step() {
+    let mut sdk = sdk_fixture();
+    sdk.endpoints[0]["params"] = serde_json::json!([{"name":"q","python_name":"q","type":"str","location":"query","example":"Heat 1995"}]);
+    sdk.endpoints[0]["signature"] = serde_json::json!("search_e_test(q: str)");
+    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
+    let o = exec.run_python("site.search_e_test()\ndone('bad')").await;
     assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("SDK schema mismatch"), "{}", o.reason);
+    assert!(
+        o.reason.contains("Heat 1995") && o.reason.contains("q: str"),
+        "{}",
+        o.reason
+    );
+    assert_eq!(exec.sdk_calls, 0);
+    let o = exec
+        .run_python("rows=site.search_e_test(q='Heat 1995')\ndone(rows[0]['name'])")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(exec.sdk_events[0]["failure_class"], "arguments");
+    assert_eq!(exec.sdk_events[1]["success"], true);
+}
+
+#[tokio::test]
+async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
+    let mut sdk = sdk_fixture();
+    sdk.endpoints[0]["response_format"] = serde_json::json!("html-lift");
+    sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["html_text"]);
+    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
+    let result = exec
+        .run_python("rows=site.search_e_test()\ndone(rows[0]['name'] + rows[0]['_schema_warning'])")
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.answer.starts_with("Observed"));
+    assert!(result.answer.contains("html_text"));
+    assert_eq!(exec.sdk_warnings.len(), 1);
 }

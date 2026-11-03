@@ -20,15 +20,34 @@ fn generated_sdk_compatibility() {
 #[test]
 #[ignore = "requires locally compiled user atlases"]
 fn installed_monty_preludes() {
-    let root =
-        std::path::PathBuf::from(std::env::var("HOME").unwrap()).join(".local/share/bdu/atlas");
+    let root = std::path::PathBuf::from(
+        std::env::var("BDU_ATLAS_DIR")
+            .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/bdu/atlas"),
+    );
     let mut count = 0;
     for dir in std::fs::read_dir(root).unwrap() {
         let path = dir.unwrap().path().join("sdk.monty.py");
         if !path.exists() {
             continue;
         }
-        let source = std::fs::read_to_string(&path).unwrap();
+        let source = bdu_program::sdk::Sdk::load(
+            &std::path::PathBuf::from(
+                std::env::var("BDU_ATLAS_DIR")
+                    .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/bdu/atlas"),
+            ),
+            &format!(
+                "https://{}",
+                path.parent()
+                    .unwrap()
+                    .file_name()
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+            ),
+        )
+        .unwrap()
+        .unwrap()
+        .source;
         let result = MontyRepl::new(
             "sdk.py",
             ResourceTracker::new(ResourceLimits::default()),

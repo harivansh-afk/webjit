@@ -38,6 +38,8 @@ pub struct RunResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing: Option<bdu_verify::Routing>,
     pub sdk_invoked: usize,
+    pub sdk_events: Vec<Value>,
+    pub sdk_warnings: Vec<String>,
     pub requests_path: Option<String>,
     pub effects: Vec<bdu_program::StepEffect>,
     pub success: bool,
@@ -129,6 +131,8 @@ pub async fn execute(
     let shots = pending.lock().await;
     Ok(RunResult {
         sdk_invoked: exec.sdk_calls,
+        sdk_events: exec.sdk_events.clone(),
+        sdk_warnings: exec.sdk_warnings.clone(),
         screenshots: shots.len() as u32,
         screenshot_bytes: shots.iter().map(|s| s.bytes.len() as u64).sum(),
         success: outcome.status == Status::Done,
@@ -293,6 +297,23 @@ pub async fn run(
         routing.as_ref().map(|r| r.function.as_str()),
         sdk_enabled,
     );
+    let brief = if sdk_enabled {
+        let examples = sdk
+            .as_ref()
+            .map(|s| s.examples(routing.as_ref().map(|r| r.function.as_str())))
+            .unwrap_or_default();
+        let mut lines: Vec<_> = brief.lines().map(str::to_owned).collect();
+        if !examples.is_empty() {
+            let at = lines
+                .iter()
+                .position(|l| l.starts_with("sdk:"))
+                .map_or(lines.len(), |i| i + 1);
+            lines.insert(at, examples);
+        }
+        lines.join("\n")
+    } else {
+        brief
+    };
     let routing_prompt = routing.as_ref().map(|r| r.prompt()).unwrap_or_default();
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
@@ -466,6 +487,8 @@ pub async fn run(
         r.programs.push(src.clone());
         r.languages.push(executed_language.clone());
         r.sdk_invoked = exec.sdk_calls;
+        r.sdk_events = exec.sdk_events.clone();
+        r.sdk_warnings = exec.sdk_warnings.clone();
         vars = outcome.vars.clone();
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.
