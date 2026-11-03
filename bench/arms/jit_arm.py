@@ -91,6 +91,11 @@ def compile_program(source):
     return compile(tree, '<planner>', 'exec')
 
 
+def program_builtins():
+    allowed = ['str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'len', 'range', 'enumerate', 'zip', 'sorted', 'sum', 'min', 'max', 'any', 'all', 'abs', 'round', 'isinstance', 'Exception', 'ValueError', 'TypeError', 'print', 'chr', 'ord', 'format', 'object', 'type', 'iter', 'next', 'reversed', 'map', 'filter', 'StopIteration', 'KeyError', 'RuntimeError', 'TimeoutError']
+    return {name: getattr(builtins, name) for name in allowed}
+
+
 def load_sdk(source, namespace, filename='<sdk>'):
     # dataclasses resolves quoted field annotations through the defining module.
     module = types.ModuleType('__jit_sdk__')
@@ -323,8 +328,7 @@ def run_jit(task, arm, model, metrics, binary):
                 runtime.observations = []
                 error = None
                 namespace = runtime.hosts()
-                allowed = ['str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'len', 'range', 'enumerate', 'zip', 'sorted', 'sum', 'min', 'max', 'any', 'all', 'abs', 'round', 'isinstance', 'Exception', 'ValueError', 'TypeError', 'print', 'chr', 'ord', 'format', 'object', 'type', 'iter', 'next', 'reversed', 'map', 'filter', 'StopIteration', 'KeyError', 'RuntimeError', 'TimeoutError']
-                namespace['__builtins__'] = {n: getattr(builtins, n) for n in allowed}
+                namespace['__builtins__'] = program_builtins()
                 namespace['__name__'] = '__jit_sdk__'
                 namespace['__builtins__']['__build_class__'] = builtins.__build_class__
                 namespace['__builtins__']['__import__'] = lambda name, *a, **kw: {'json': json, 're': re, 'math': math, 'dataclasses': dataclasses, 'typing': typing}[name]

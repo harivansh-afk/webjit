@@ -1,13 +1,11 @@
 import signal
 import dataclasses
-import ast
-import builtins
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).parent))
-from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout, load_sdk
+from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout, load_sdk, program_builtins
 from judge import read_evidence
 from harness import _run_one
 
@@ -32,9 +30,7 @@ class HostTests(unittest.TestCase):
             allow_fetch('/graphql', 'POST', {'query': 'mutation { delete(id: 1) }'}, origin, [])
 
     def test_safe_iteration_builtins_are_available(self):
-        tree = ast.parse((Path(__file__).parent / 'arms/jit_arm.py').read_text())
-        allowed = next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'allowed' for t in n.targets))
-        ns = {'__builtins__': {name: getattr(builtins, name) for name in allowed}}
+        ns = {'__builtins__': program_builtins()}
         execute_program('answer = next(iter([42]))', ns)
         self.assertEqual(ns['answer'], 42)
 
