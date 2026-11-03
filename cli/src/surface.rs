@@ -326,23 +326,14 @@ impl Surface for ChromeSurface {
         self.invalidate().await;
         let page_url = self.url().await?;
         let mut allowed = bdu_program::sdk::Sdk::origins_from_user_dir(&page_url);
-        for row in self
-            .page
-            .conn
-            .recording
-            .lock()
-            .unwrap()
-            .rows
-            .iter()
-            .filter(|r| r["session"] == self.page.session && r["action"]["kind"] != "fetch")
-        {
-            if let Some(origin) = row["request"]["url"]
-                .as_str()
-                .and_then(|u| reqwest::Url::parse(u).ok())
-            {
-                allowed.push(origin.origin().ascii_serialization());
-            }
-        }
+        allowed.extend(
+            self.page
+                .conn
+                .recording
+                .lock()
+                .unwrap()
+                .observed_origins(&self.page.session),
+        );
         self.page
             .fetch(url, method, body, headers, allow_write, allowed)
             .await
