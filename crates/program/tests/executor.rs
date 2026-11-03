@@ -1662,3 +1662,19 @@ async fn python_sdk_missing_arguments_repair_in_one_step() {
     assert_eq!(exec.sdk_events[0]["failure_class"], "arguments");
     assert_eq!(exec.sdk_events[1]["success"], true);
 }
+
+#[tokio::test]
+async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
+    let mut sdk = sdk_fixture();
+    sdk.endpoints[0]["response_format"] = serde_json::json!("html-lift");
+    sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["html_text"]);
+    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
+    let result = exec
+        .run_python("rows=site.search_e_test()\ndone(rows[0]['name'] + rows[0]['_schema_warning'])")
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.answer.starts_with("Observed"));
+    assert!(result.answer.contains("html_text"));
+    assert_eq!(exec.sdk_warnings.len(), 1);
+}

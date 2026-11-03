@@ -51,7 +51,7 @@ def _invoke(endpoint, values, row_type, with_response=False):
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)
-    if endpoint.get('response_format')=='html-lift':
+    if endpoint.get('response_format')=='html-lift' and isinstance(response, str):
         response=lift_html(response,url)
     return _sdk_result(endpoint['id'], None)
 
