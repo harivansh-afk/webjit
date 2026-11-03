@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).parent))
 from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures, execute_program, ProgramTimeout, load_sdk, program_builtins
+from arms.jit_evidence import Evidence
 from judge import read_evidence
 from harness import _run_one
 
@@ -50,6 +51,9 @@ class HostTests(unittest.TestCase):
         r = Runtime.__new__(Runtime)
         r.metrics = {'env_ms': 0, 'commands': 0, 'navigations_after_first': 0}
         r.observations = []
+        r.page = Mock(url='https://example.org/')
+        r.evidence = Evidence(r.page.url)
+        r.evidence.require('observed evidence')
         r.command = Mock(return_value='text')
         r.frame_id = 'top'
         r.initial = True
@@ -68,8 +72,9 @@ class HostTests(unittest.TestCase):
     def test_done_and_navigation(self):
         r = self.runtime()
         with self.assertRaises(Finished):
-            r.done('answer')
-        self.assertTrue(r.metrics['completed'])
+            r.evidence.read('read', 'answer', r.page.url)
+            r.done('answer', proved={'r1': 'answer'})
+        self.assertEqual(r.candidate['answer'], 'answer')
         r.frame_navigated({'frame': {'id': 'top'}})
         r.initial = False
         r.frame_navigated({'frame': {'id': 'child'}})

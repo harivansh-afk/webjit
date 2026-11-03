@@ -1,0 +1,674 @@
+[
+  {
+    "id": "e_05521d866000",
+    "template": "/cpt",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_083bbce96544",
+    "template": "/maps-api-v3/api/js/{path_4}/12d/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1b6a939abc0e",
+    "template": "/cpt",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_1e9695bc3257",
+    "template": "/tg/",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.73,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1fa312e16599",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&eoid={eoid}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&vdi={vdi}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.42,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_29e0b40a44bc",
+    "template": "/{path_1}/{path_2}/challenge.compact.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2a66d760a2aa",
+    "template": "/stubhub-v2-catalog/d_defaultLogo.jpg/{path_3}/categories/{path_5}/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2b74104bbf0a",
+    "template": "/maps/api/js/GeocodeService.Search?14sChIJ0X31pIK3voARo3mz1ebVzDo={14sChIJ0X31pIK3voARo3mz1ebVzDo}&9sen={9sen}&callback={callback}&key={key}&r_url={r_url}&token={token}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_2db76a70a0a3",
+    "template": "/api/{path_2}/envelope/?sentry_client={sentry_client}&sentry_key={sentry_key}&sentry_version={sentry_version}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.06,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_3227c07a93fe",
+    "template": "/img/sh-app-install-banner.webp",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_336539394805",
+    "template": "/d6631957--tags.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_345f7e4e0bf0",
+    "template": "/Scripts/d/e/v/{path_5}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_3cd48eebabbe",
+    "template": "/action/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&kw={kw}&lg={lg}&lt={lt}&mid={mid}&msclkid={msclkid}&p={p}&pi={pi}&r={r}&rn={rn}&sc={sc}&sh={sh}&sid={sid}&sv={sv}&sw={sw}&ti={ti}&tl={tl}&vid={vid}&vids={vids}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.05,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_3eeab28a2adf",
+    "template": "/stubhub-v2-catalog/d_defaultLogo.jpg/t_f-fs-0fv,q_auto:low,f_auto,c_fill,$w_280_mul_3,$h_180_mul_3/categories/{path_5}/SHTheater-Fallback1",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_411514c2f477",
+    "template": "/tr?ev={ev}&id={id}&noscript={noscript}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.08,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4274f521eb33",
+    "template": "/p/conversions/c/b",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_45e91a2b9ad1",
+    "template": "/img/apple-app-store-badge/en.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_4e6d4fea0cd2",
+    "template": "/ccm/collect?apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&en={en}&ep.categorypagetype={ep.categorypagetype}&epn.catid={epn.catid}&fmt={fmt}&frm={frm}&gap.gtb={gap.gtb}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5390e7e9925b",
+    "template": "/{path_1}/{path_2}/inputs?client={client}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.9,
+    "semantics": "other"
+  },
+  {
+    "id": "e_58b59e990028",
+    "template": "/actionp/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&mid={mid}&src={src}&ti={ti}",
+    "method": "POST",
+    "safe": true,
+    "safe_probability": 0.52,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_592947ea6bc1",
+    "template": "/tg/as/d/ccm/conversion/{path_6}/?_tu={_tu}&_uip={_uip}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5a2bc75868ea",
+    "template": "/tg/as/d/ccm/conversion/{path_6}/?_tu={_tu}&_uip={_uip}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5b0c7b9be634",
+    "template": "/iae",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_621467de5e39",
+    "template": "/tg/ga/g/c?_ee={_ee}&_eu={_eu}&_gsid={_gsid}&_p={_p}&_s={_s}&_uip={_uip}&are={are}&cid={cid}&dl={dl}&dma={dma}&dt={dt}&en={en}&ep.appVersion={ep.appVersion}&ep.ipCountryCode={ep.ipCountryCode}&ep.isAuthenticated={ep.isAuthenticated}&epn.clientApplicationId={epn.clientApplicationId}&epn.cobrandId={epn.cobrandId}&epn.lcid={epn.lcid}&epn.pageId={epn.pageId}&fp={fp}&frm={frm}&gap.gtb={gap.gtb}&gcd={gcd}&gcs={gcs}&gtb={gtb}&gtm={gtm}&ngs={ngs}&npa={npa}&pscdl={pscdl}&rcb={rcb}&sct={sct}&seg={seg}&sid={sid}&sr={sr}&tag_exp={tag_exp}&tfd={tfd}&tid={tid}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&ul={ul}&ur={ur}&v={v}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_637526643cb3",
+    "template": "/absinthe-tickets/grouping/{path_3}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_64b482b210ec",
+    "template": "/maps/api/js/AuthenticationService.Authenticate?1shttps://www.stubhub.com/={1shttps://www.stubhub.com/}&4sAIzaSyA7b9MlEm0ci6vgsOuxb5L2UcnxD3Yy4ec={4sAIzaSyA7b9MlEm0ci6vgsOuxb5L2UcnxD3Yy4ec}&8b0={8b0}&callback={callback}&key={key}&token={token}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_6b119e33b6e5",
+    "template": "/array/phc_k9pu32ecdfCYb948MwcwHBXlq2nO9mdRBsZI6PhUGcR/config.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "config"
+  },
+  {
+    "id": "e_6d34538d41b1",
+    "template": "/iae",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_6e25aa5c36d6",
+    "template": "/pagead/viewthroughconversion/{path_3}/?async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gap.gtb={gap.gtb}&gcd={gcd}&gdid={gdid}&gtb={gtb}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.53,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_7976741b0a13",
+    "template": "/gsi/{path_2}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_7978b7a714bd",
+    "template": "/?includeDateRanges={includeDateRanges}&method={method}&topLevelCategoryId={topLevelCategoryId}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.43,
+    "semantics": "suggest"
+  },
+  {
+    "id": "e_7efe5996c3df",
+    "template": "/absinthe-tickets/grouping/{path_3}?method={method}",
+    "method": "POST",
+    "safe": true,
+    "safe_probability": 0.6,
+    "semantics": "list"
+  },
+  {
+    "id": "e_8000040a82de",
+    "template": "/en_US/fbevents.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_802147e30b6c",
+    "template": "/img/app-install/sh-adjust-performer-qr-code.webp",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_815333c235a2",
+    "template": "/ccm/collect?apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&en={en}&ep.categorypagetype={ep.categorypagetype}&epn.catid={epn.catid}&fmt={fmt}&frm={frm}&gap.gtb={gap.gtb}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_84514471f559",
+    "template": "/img/open-distribution-banners/Experiment%202/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_85493b722034",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.36,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_880a630a4c79",
+    "template": "/static/1.438.21/{path_3}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8a1afabfa761",
+    "template": "/ipeb",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8ab8504a8231",
+    "template": "/tr/",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_90002ba34605",
+    "template": "/site/api/v1/notificationcenter/anon-notification",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.68,
+    "semantics": "other"
+  },
+  {
+    "id": "e_92e53b494515",
+    "template": "/tg/as/p/c/{path_5}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_940505ca45bf",
+    "template": "/absinthe-tickets/grouping/{path_3}?alternativePerformersCarousel={alternativePerformersCarousel}&categoryId={categoryId}&lg={lg}&lt={lt}&max={max}&maybeInterestedInCarousel={maybeInterestedInCarousel}&method={method}&recentlyViewedCarousel={recentlyViewedCarousel}&topLevelCategoryId={topLevelCategoryId}&trendingEventsCarousel={trendingEventsCarousel}",
+    "method": "POST",
+    "safe": true,
+    "safe_probability": 0.75,
+    "semantics": "suggest"
+  },
+  {
+    "id": "e_a0f272e81dcd",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.5,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a414fe9b454c",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&eoid={eoid}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a42a15a90d93",
+    "template": "/",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ab7eed755b2c",
+    "template": "/icpv",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_aff33ee37e9c",
+    "template": "/stubhub-dam/q_auto,f_auto,c_fill,g_center,w_286,h_352,dpr_2.0/Team_Logos/NFL/Chicago_Bears/Chicago_Bears_SmallHelmetVariant_Desktop.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b188836925f7",
+    "template": "/?method={method}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.24,
+    "semantics": "list"
+  },
+  {
+    "id": "e_b2a47e4342fc",
+    "template": "/gsi/status?bs={bs}&cas={cas}&client_id={client_id}&has_opted_out_fedcm={has_opted_out_fedcm}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.77,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_b57af2e8128b",
+    "template": "/ccm/s/collect?auid={auid}&fmt={fmt}&gtm={gtm}",
+    "method": "POST",
+    "safe": true,
+    "safe_probability": 0.73,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b822162185a0",
+    "template": "/rmkt/collect/{path_3}/?async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gap.gtb={gap.gtb}&gcd={gcd}&gcp={gcp}&gdid={gdid}&gtb={gtb}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_bb08ed4a1bc3",
+    "template": "/p/action/4031192.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.83,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bb39e98ddda8",
+    "template": "/jsa/v1/events",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_bbb15534f80c",
+    "template": "/maps/api/place/js/AutocompletionService.GetPredictionsJson?15e3={15e3}&1sVegas={1sVegas}&21m1={21m1}&2e1={2e1}&4sen={4sen}&9sadministrative_area_level_3={9sadministrative_area_level_3}&9slocality={9slocality}&9spostal_code={9spostal_code}&callback={callback}&key={key}&r_url={r_url}&token={token}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "suggest"
+  },
+  {
+    "id": "e_be370fd6a3e9",
+    "template": "/images/Assets/Icons/bfx/fanprotect.724c822d.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bfb0c1ac7f50",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&eoid={eoid}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c098c11c7c36",
+    "template": "/icpv",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.11,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c4d8857071df",
+    "template": "/?categoryId={categoryId}&lg={lg}&lt={lt}&maxRows={maxRows}&method={method}&page={page}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.27,
+    "semantics": "list"
+  },
+  {
+    "id": "e_c4f51e6cd107",
+    "template": "/bat.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_cb6099cdc469",
+    "template": "/maps/api/mapsjs/gen_204?csp_test={csp_test}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cda2dff03957",
+    "template": "/rmkt/collect/{path_3}/?async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gap.gtb={gap.gtb}&gcd={gcd}&gcp={gcp}&gdid={gdid}&gtb={gtb}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.12,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ce30a15a460c",
+    "template": "/broadway-icons/v4.9.0/flags/small/us.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_cfc2f34219ee",
+    "template": "/{path_1}/{path_2}/mp_verify?region={region}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d03ca3cbd60e",
+    "template": "/action/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&lg={lg}&lt={lt}&mid={mid}&msclkid={msclkid}&p={p}&pi={pi}&r={r}&rn={rn}&sc={sc}&sh={sh}&sid={sid}&sv={sv}&sw={sw}&ti={ti}&tl={tl}&vid={vid}&vids={vids}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.22,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d279e5931f8e",
+    "template": "/ccm/collect?apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&en={en}&fmt={fmt}&frm={frm}&gap.gtb={gap.gtb}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.43,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d438aade6929",
+    "template": "/signals/config/{path_3}?domain={domain}&ex_m={ex_m}&hme={hme}&r={r}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.39,
+    "semantics": "config"
+  },
+  {
+    "id": "e_d4aafe5c8134",
+    "template": "/ccm/collect?apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&en={en}&fmt={fmt}&frm={frm}&gap.gtb={gap.gtb}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d4d663527256",
+    "template": "/p/conversions/{path_3}/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.87,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d5a4f544da7f",
+    "template": "/tg/as/p/c/{path_5}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_dd4c371ead26",
+    "template": "/d6631957--js/",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e0e4167d2036",
+    "template": "/?method={method}&topLevelCategoryId={topLevelCategoryId}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.23,
+    "semantics": "list"
+  },
+  {
+    "id": "e_e99417c39e1e",
+    "template": "/css?display={display}&family={family}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ed56fda3d70b",
+    "template": "/maps/api/js?callback={callback}&key={key}&language={language}&libraries={libraries}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "config"
+  },
+  {
+    "id": "e_ed986456f4e7",
+    "template": "/pagead/viewthroughconversion/{path_3}/?async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gap.gtb={gap.gtb}&gcd={gcd}&gdid={gdid}&gtb={gtb}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_eddd4b929b5d",
+    "template": "/g/s/collect?_gsid={_gsid}&gtm={gtm}&v={v}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.17,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ee151129b687",
+    "template": "/stubhub-dam/q_auto,f_auto,c_fill,g_center,w_220,h_220,dpr_2.0/Team_Logos/NFL/Las_Vegas_Raiders/Las_Vegas_Raiders_SmallHelmetVariant_Desktop.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_eef1a26b11eb",
+    "template": "/iae",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_f24569743ca0",
+    "template": "/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_f687081b940c",
+    "template": "/?lg={lg}&lt={lt}&method={method}",
+    "method": "POST",
+    "safe": true,
+    "safe_probability": 0.77,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fafc9d5321f7",
+    "template": "/tr/?aems={aems}&cdl={cdl}&coo={coo}&dl={dl}&ec={ec}&ev={ev}&expv2[0]={expv2[0]}&expv2[10]={expv2[10]}&expv2[11]={expv2[11]}&expv2[12]={expv2[12]}&expv2[13]={expv2[13]}&expv2[14]={expv2[14]}&expv2[15]={expv2[15]}&expv2[16]={expv2[16]}&expv2[17]={expv2[17]}&expv2[18]={expv2[18]}&expv2[19]={expv2[19]}&expv2[1]={expv2[1]}&expv2[20]={expv2[20]}&expv2[21]={expv2[21]}&expv2[22]={expv2[22]}&expv2[23]={expv2[23]}&expv2[24]={expv2[24]}&expv2[25]={expv2[25]}&expv2[26]={expv2[26]}&expv2[27]={expv2[27]}&expv2[28]={expv2[28]}&expv2[29]={expv2[29]}&expv2[2]={expv2[2]}&expv2[30]={expv2[30]}&expv2[31]={expv2[31]}&expv2[32]={expv2[32]}&expv2[33]={expv2[33]}&expv2[34]={expv2[34]}&expv2[35]={expv2[35]}&expv2[36]={expv2[36]}&expv2[37]={expv2[37]}&expv2[38]={expv2[38]}&expv2[39]={expv2[39]}&expv2[3]={expv2[3]}&expv2[40]={expv2[40]}&expv2[41]={expv2[41]}&expv2[42]={expv2[42]}&expv2[43]={expv2[43]}&expv2[44]={expv2[44]}&expv2[45]={expv2[45]}&expv2[46]={expv2[46]}&expv2[47]={expv2[47]}&expv2[48]={expv2[48]}&expv2[49]={expv2[49]}&expv2[4]={expv2[4]}&expv2[50]={expv2[50]}&expv2[51]={expv2[51]}&expv2[52]={expv2[52]}&expv2[5]={expv2[5]}&expv2[6]={expv2[6]}&expv2[7]={expv2[7]}&expv2[8]={expv2[8]}&expv2[9]={expv2[9]}&fbp={fbp}&id={id}&if={if}&it={it}&iw={iw}&o={o}&plt={plt}&r={r}&rl={rl}&rqm={rqm}&sh={sh}&sw={sw}&ts={ts}&tz={tz}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fbbb9f17804e",
+    "template": "/img/google-play-store-badge/en.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fc8f905cbe7d",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&emd={emd}&eme={eme}&en={en}&eoid={eoid}&epp={epp}&ept={ept}&evjid={evjid}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gap.ch={gap.ch}&gap.gtb={gap.gtb}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gdid={gdid}&gtb={gtb}&gtm={gtm}&gtm_ee={gtm_ee}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&vdi={vdi}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fd9a4a767814",
+    "template": "/maps/api/place/js/AutocompletionService.GetPredictionsJson?15e3={15e3}&1sLas={1sLas}&21m1={21m1}&2e1={2e1}&4sen={4sen}&9sadministrative_area_level_3={9sadministrative_area_level_3}&9slocality={9slocality}&9spostal_code={9spostal_code}&callback={callback}&key={key}&r_url={r_url}&token={token}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.51,
+    "semantics": "suggest"
+  }
+]
