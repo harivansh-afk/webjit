@@ -88,6 +88,19 @@ pub struct RunResult {
     pub screenshot_bytes: u64,
 }
 
+fn warm_enabled(value: Option<&str>) -> bool {
+    value == Some("1")
+}
+
+fn warm_accepted(v: &Value) -> bool {
+    v["accepted"] == true
+        && v["p"].as_f64().unwrap_or(0.) >= 0.9
+        && v["completed"] == true
+        && v["model_calls"] == 1
+        && v["answer"].as_str().is_some_and(|s| !s.is_empty())
+        && v["best_candidate"].is_object()
+}
+
 /// Experimental bridge: bounded process group, borrowed tab, no planner in the child.
 async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunResult {
     use std::os::unix::process::CommandExt;
@@ -155,11 +168,10 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
         Err(e) => r.warm_error = Some(e.to_string()),
         Ok(v) => {
             r.warm_decisions = v["decisions"].as_array().cloned().unwrap_or_default();
-            if v["accepted"] == true
-                && v["p"].as_f64().unwrap_or(0.) >= 0.9
-                && v["completed"] == true
-                && v["model_calls"] == 1
-            {
+            r.model_calls = v["model_calls"].as_u64().unwrap_or(0) as u32;
+            r.input_tokens = v["input_tokens"].as_u64().unwrap_or(0);
+            r.output_tokens = v["output_tokens"].as_u64().unwrap_or(0);
+            if warm_accepted(&v) {
                 r.warm_accepted = true;
                 r.success = true;
                 let mut warm = v["best_candidate"].clone();
@@ -381,7 +393,7 @@ pub async fn run(
         phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
     let mut warm_result = RunResult::default();
-    if std::env::var("BDU_WARM_FIRST").as_deref() == Ok("1") {
+    if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
         let url = surface.url().await?;
         if bdu_program::sdk::Sdk::from_user_dir(&url)
             .ok()
@@ -804,6 +816,9 @@ pub async fn run(
             }
         }
     }
+    r.model_calls += warm_result.model_calls;
+    r.input_tokens += warm_result.input_tokens;
+    r.output_tokens += warm_result.output_tokens;
     r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
 }
@@ -977,6 +992,22 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn warm_is_opt_in_and_requires_a_completed_threshold_answer() {
+        assert!(!super::warm_enabled(None));
+        for value in ["0", "true", ""] {
+            assert!(!super::warm_enabled(Some(value)));
+        }
+        assert!(super::warm_enabled(Some("1")));
+        let mut v = serde_json::json!({"accepted":true,"p":0.9,"completed":true,"model_calls":1,"answer":"fact","best_candidate":{"function":"list","args":[]}});
+        assert!(super::warm_accepted(&v));
+        v["p"] = serde_json::json!(0.899);
+        assert!(!super::warm_accepted(&v));
+        v["p"] = serde_json::json!(1.0);
+        v["completed"] = serde_json::json!(false);
+        assert!(!super::warm_accepted(&v));
+    }
+
     use super::*;
 
     #[test]
