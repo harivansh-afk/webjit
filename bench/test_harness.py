@@ -87,6 +87,7 @@ class HarnessTests(unittest.TestCase):
             "success": True,
             "answer": "The site blocked access.",
             "blocked": True,
+            "verified": False,
             "blocked_text": "access denied",
             "model_calls": 1,
             "input_tokens": 3,
@@ -100,6 +101,7 @@ class HarnessTests(unittest.TestCase):
         metrics = {}
         with patch("harness.subprocess.run", return_value=proc) as run:
             run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertIs(metrics["verified"], False)
         self.assertTrue(metrics["blocked"])
         self.assertEqual(metrics["blocked_text"], "access denied")
         self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
@@ -550,14 +552,16 @@ class HarnessTests(unittest.TestCase):
         rows = [
             row("captcha", 1, True, blocked=True),
             row("captcha", 2, True),
-            row("pass", 1, True),
-            row("error", 1, False, error="timeout"),
+            row("pass", 1, True, verified=True),
+            row("error", 1, False, verified=False, error="timeout"),
         ]
         output = io.StringIO()
         with redirect_stdout(output):
             judged_report(rows)
         self.assertIn("| bdu | 1/2 | 1/2 | 1 |", output.getvalue())
         self.assertIn("`captcha`", output.getvalue())
+        self.assertIn("| bdu | true | 1/1 (100.0%) | 1/1 (100.0%) |", output.getvalue())
+        self.assertIn("| bdu | false | 0/1 (0.0%) | 0/1 (0.0%) |", output.getvalue())
 
     def test_missing_usage_is_not_a_zero_measurement(self):
         from report import judged_report, reported_usage

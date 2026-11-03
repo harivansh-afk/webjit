@@ -1,5 +1,7 @@
 # Independent return verifier
 
+For the bounded repair and trust-label mode, see [verify as grade](verify-grade.md).
+
 `BDU_VERIFY=1` opts the whole DSL return into an independent Decisions check after
 executor proof validation. Default remains off. Current-execution reads (bounded to
 4,000 Unicode characters each), passed guards, all retained requirements, goal,
