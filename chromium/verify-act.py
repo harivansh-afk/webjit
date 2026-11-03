@@ -35,7 +35,7 @@ def compare(c, url, selector):
     target, session = c.tab(url)
     deadline = time.monotonic() + 20
     while not c.eval(session, f"document.readyState==='complete' && !!document.querySelector('{selector}')"):
-        assert time.monotonic() < deadline
+        assert time.monotonic() < deadline, c.eval(session, '({url:location.href,title:document.title,text:document.body?.innerText})')
         time.sleep(.02)
     foreground, _ = c.tab('about:blank')
     c.call('Target.activateTarget', dict(targetId=foreground))
@@ -127,7 +127,9 @@ def main():
         result['repeated_waits'] = [c.call('Agent.waitStable', dict(timeoutMs=10000), session) for _ in range(2)]
         assert all(r['reason']=='monitorCompleted' for r in result['repeated_waits'])
         result['hidden_click_median_ms'] = statistics.median(row['elapsed_ms'] for row in rows if row['selector']=='#b')
-        result['comparisons'] = [compare(c, url, '#b'), compare(c, 'https://example.com/', 'h1')]
+        result['comparisons'] = []
+        for page, selector in [(url, '#b'), ('https://example.com/', 'h1')]:
+            result['comparisons'].append(compare(c, page, selector))
         result['passed'] = True
     except Exception as error:
         result['error'] = repr(error)
