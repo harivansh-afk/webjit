@@ -91,8 +91,20 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     let list = client.request(2, "tools/list", json!({})).await?;
     let tools = list["tools"].as_array().unwrap();
     let names = [
-        "run", "program", "open", "snapshot", "click", "fill", "select", "key", "scroll",
-        "get_text", "get_url", "settle", "close",
+        "run",
+        "program",
+        "open",
+        "snapshot",
+        "screenshot",
+        "click",
+        "fill",
+        "select",
+        "key",
+        "scroll",
+        "get_text",
+        "get_url",
+        "settle",
+        "close",
     ];
     assert_eq!(tools.len(), names.len());
     for name in names {
@@ -122,6 +134,16 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
             json!({"program":"return smoke", "session":session}),
         )
         .await;
+    let shot = client
+        .call(7, "screenshot", json!({"session":session}))
+        .await?;
+    assert_ne!(shot["isError"], true);
+    assert_eq!(shot["content"][0]["type"], "image");
+    assert_eq!(shot["content"][0]["mimeType"], "image/jpeg");
+    assert!(shot["content"][0]["data"]
+        .as_str()
+        .unwrap()
+        .starts_with("/9j/"));
     let closed = client.call(6, "close", json!({"session":session})).await?;
     assert_ne!(closed["isError"], true);
     assert_eq!(closed["structuredContent"]["closed"], true);

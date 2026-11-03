@@ -313,6 +313,22 @@ pub async fn run(
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
             messages.extend(tool_result(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            failures.observe(0, "missing run_program");
+            if crate::screenshot::always() && !crate::screenshot::disabled() {
+                match crate::screenshot::capture(&surface).await {
+                    Ok(shot) => pending.lock().await.push(shot),
+                    Err(e) if verbose => eprintln!("[screenshot] {e}"),
+                    Err(_) => {}
+                }
+            }
+            attach_pending(
+                &pending,
+                &mut messages,
+                &mut r,
+                reply.content.is_object(),
+                verbose,
+            )
+            .await;
             continue;
         };
         r.programs.push(src.clone());
@@ -393,25 +409,14 @@ pub async fn run(
                 outcome.step, outcome.reason, next_brief
             ),
         ));
-        let mut shots = pending.lock().await;
-        if crate::screenshot::disabled() {
-            shots.clear();
-        }
-        for shot in shots.drain(..) {
-            r.screenshots += 1;
-            r.screenshot_bytes += shot.bytes.len() as u64;
-            messages.push(bdu_model::screenshot_message(
-                &shot.data,
-                &shot.url,
-                reply.content.is_object(),
-            ));
-            if verbose {
-                eprintln!(
-                    "[screenshot] re-entry: 1 image block ({} bytes)",
-                    shot.bytes.len()
-                );
-            }
-        }
+        attach_pending(
+            &pending,
+            &mut messages,
+            &mut r,
+            reply.content.is_object(),
+            verbose,
+        )
+        .await;
     }
     tabs.close_all().await;
     r.wall_s = start.elapsed().as_secs_f64();
@@ -437,6 +442,30 @@ pub async fn run(
         }
     }
     Ok(r)
+}
+
+async fn attach_pending(
+    pending: &crate::screenshot::Pending,
+    messages: &mut Vec<Value>,
+    r: &mut RunResult,
+    openai: bool,
+    verbose: bool,
+) {
+    let mut shots = pending.lock().await;
+    if crate::screenshot::disabled() {
+        shots.clear();
+    }
+    for shot in shots.drain(..) {
+        r.screenshots += 1;
+        r.screenshot_bytes += shot.bytes.len() as u64;
+        messages.push(bdu_model::screenshot_message(&shot.data, &shot.url, openai));
+        if verbose {
+            eprintln!(
+                "[screenshot] re-entry: 1 image block ({} bytes)",
+                shot.bytes.len()
+            );
+        }
+    }
 }
 
 fn block_header(brief: &str) -> Option<String> {
