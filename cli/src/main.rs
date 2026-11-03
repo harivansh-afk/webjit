@@ -263,3 +263,6 @@ async fn go(cli: &Cli) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod readiness_tests;
