@@ -429,7 +429,7 @@ impl Settler {
                             .response_since
                             .is_none_or(|at| at.elapsed() >= Duration::from_millis(300));
                         // A stable shell is not finished content while route data is in
-                        // flight. Ignore slow images/ads, but give Fetch/XHR the remaining
+                        // flight. Ignore slow images, but give Fetch/XHR the remaining
                         // bounded handoff budget before exposing a Loading container.
                         let data_pending = net.pending.values().any(|(_, kind)| {
                             kind.eq_ignore_ascii_case("Fetch") || kind.eq_ignore_ascii_case("XHR")
@@ -445,6 +445,10 @@ impl Settler {
                 }
                 let wait = if v["dom_ready"] != true {
                     "document"
+                } else if self.net.lock().unwrap().pending.values().any(|(_, kind)| {
+                    kind.eq_ignore_ascii_case("Fetch") || kind.eq_ignore_ascii_case("XHR")
+                }) {
+                    "network"
                 } else {
                     "mutation"
                 };
