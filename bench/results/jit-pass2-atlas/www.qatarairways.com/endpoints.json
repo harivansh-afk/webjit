@@ -1,0 +1,2330 @@
+[
+  {
+    "id": "e_025cf218fd41",
+    "template": "/horizon/qatarairways?H={H}&N={N}&Q={Q}&S={S}&T={T}&U={U}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.09,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_02fe4a22e049",
+    "template": "/content/dam/images/custom/mdd/mobile-icons/complement_journey.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_045141c4ae88",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_04e8a9bd6950",
+    "template": "/html/acdl/adobeclient-datalayer-utility.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_05199452ad46",
+    "template": "/content/dam/images/renditions/square/destinations/ethiopia/addis-ababa/s-addis-ababa-outdoor.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_05dafe8b002f",
+    "template": "/{path_1}/{path_2}/{path_3}/RCefb51df1ef19485e941e8ee770cf8a6e-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_083bbce96544",
+    "template": "/maps-api-v3/api/js/{path_4}/12d/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_0cb9afa86412",
+    "template": "/qscripts/quantum-qatarairways.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_0d205ce0dcec",
+    "template": "/{path_1}/{path_2}/{path_3}/RC3d380db486d84c0787219d55ac951aee-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_0d7aed6046b2",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.21,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_0e2b5dd19762",
+    "template": "/app/secure-booking//{path_4}?v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.88,
+    "semantics": "other"
+  },
+  {
+    "id": "e_0ef7c57ac2d6",
+    "template": "/{path_1}/{path_2}/{path_3}/RC24d6b38e32a04a24a716eaf9f258f2e3-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.89,
+    "semantics": "other"
+  },
+  {
+    "id": "e_103a70a3c5d9",
+    "template": "/api/v2/pixel",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_11e4b8a7eeb3",
+    "template": "/li.lms-analytics/insight.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.6,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_12d0a9fa9033",
+    "template": "/horizon/qatarairways?Q={Q}&S={S}&T={T}&U={U}&X={X}&Y={Y}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_13ec54b98988",
+    "template": "/libs/cq/i18n/dict.en.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "config"
+  },
+  {
+    "id": "e_14cd3b398a9b",
+    "template": "/KiNM5BM-zOjSwUT9W48D/k7E1DLpX0rbfGb/M01OIG1RMA/X0wACg/9OHkI",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_1521776709c5",
+    "template": "/p/conversions/t/{path_4}?insights={insights}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.39,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_160ed349422e",
+    "template": "//v2/track",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.64,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_16c9a9f0ef69",
+    "template": "/app/secure-booking/secure-pnr.js?v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.73,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_18545bafa132",
+    "template": "/KiNM5BM-zOjSwUT9W48D/k7/EDJDIG1RMA/Q3otFw/ZQCz4o",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.51,
+    "semantics": "other"
+  },
+  {
+    "id": "e_187d61f773a1",
+    "template": "/content/dam/images/renditions/horizontal-1/brand/qsuite/hn-qsuite-western-couple-dining.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1951541e352a",
+    "template": "/content/dam/images/mobile/privilege-club/brand/student-club/m-SC-Extra-Baggage.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1a4c7e8290a2",
+    "template": "/etc.clientlibs/qrweb/components/content/table-component/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1ae19ecbba45",
+    "template": "/{path_1}/{path_2}/launch-c09f8297f3b5.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1b07cc90a965",
+    "template": "/app/secure-booking/assets/ic_nav_closes.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_1c9f1f2b3f78",
+    "template": "/resource-loader/qatarairways/hash-check",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.86,
+    "semantics": "config"
+  },
+  {
+    "id": "e_1cbb8a7ffa5b",
+    "template": "/content/dam/images/renditions/square/destinations/algeria/algiers/s-algiers-city.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_1d20cd84d484",
+    "template": "/content/dam/qr-holidays/qrhRedirectRules.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "config"
+  },
+  {
+    "id": "e_209c89ba8979",
+    "template": "/{path_1}/i/adsct?bci={bci}&dv={dv}&eci={eci}&event={event}&event_id={event_id}&integration={integration}&p_id={p_id}&p_user_id={p_user_id}&pl_id={pl_id}&tw_ch_fvl={tw_ch_fvl}&tw_document_href={tw_document_href}&tw_engaged_ms={tw_engaged_ms}&tw_iframe_status={tw_iframe_status}&tw_pid_src={tw_pid_src}&tw_session_count={tw_session_count}&tw_session_id={tw_session_id}&twpid={twpid}&txn_id={txn_id}&type={type}&version={version}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_223ce2b3e39f",
+    "template": "/etc.clientlibs/qrweb/components/content/generic-components/pc-generic-component/v1/pc-generic-component/{path_9}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2268419fe7c6",
+    "template": "/etc.clientlibs/qrweb/components/content/home-page-destination-price-new/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_23490bbdb00b",
+    "template": "/cur/{path_2}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_259dc3458aee",
+    "template": "/etc.clientlibs/qrweb/components/content/qhelp-components/generated/html-forms-v2/resources/{path_9}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_26cda5dbcd65",
+    "template": "/pagead/1p-user-list/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cid={cid}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&ipr={ipr}&is_vtc={is_vtc}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&rmt_tld={rmt_tld}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.44,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_273bf381943c",
+    "template": "/ccm/collect?_tu={_tu}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&en={en}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_28b6f703393b",
+    "template": "/{path_1}/{path_2}/{path_3}/RC0286aea00f9d4de6b9cee84c54085772-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_29845a343269",
+    "template": "/en-us/help.html?iid={iid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.94,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_29dec87c6ac2",
+    "template": "/recaptcha/api.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_29ff975caf44",
+    "template": "/_/ad/{path_3}/pixel?i={i}&tag={tag}&u={u}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.9,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_2b1513fd4ef2",
+    "template": "/adobe/assets/urn:aaid:aem:0c970198-41d3-495b-9e49-b2f870f3cd7d/as/baggage.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2b2b8884a6ce",
+    "template": "/app/secure-booking/secure-pnr.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2d84d5017013",
+    "template": "/content/dam/images/renditions/vertical/brand/qsuite/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2e46ee9c98b2",
+    "template": "/content/dam/images/mobile/brand/qsuite/m-h-qsuite-western-couple-dining.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2ef0104850f4",
+    "template": "/content/dam/images/renditions/vertical/brand/oryx-one/v-oryx-one-ife-logo.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_2ef3a0ee5ddf",
+    "template": "/apps/qrweb/components/content/header-components/language-selector/v1/language-selector/language-selector.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "config"
+  },
+  {
+    "id": "e_30a7823bdd3a",
+    "template": "/content/dam/images/renditions/horizontal-2/destinations/nigeria/abuja/h2-abuja-nigeria.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_31aaa342257e",
+    "template": "/iw-cc/qatar/servicelocate.jsp",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.73,
+    "semantics": "suggest"
+  },
+  {
+    "id": "e_32f4167a110f",
+    "template": "/adx/cm?google_cver={google_cver}&google_gid={google_gid}&google_ula={google_ula}&pi={pi}&tdc={tdc}&v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.92,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_349ca9a1a615",
+    "template": "/activityi;src=5035110;type=count0;cat=maste0;rcb=14;ord=8084869526078;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_HxhMxeoXO1n5Wiu5RLS8niLqsKBgsSj-Og;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_34a3f0bf0498",
+    "template": "/{path_1}/{path_2}/{path_3}/RCf21dd3a5f13b43daa31de215e5dde9f3-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_34d4554ee192",
+    "template": "/content/Qatar/common/cityLists/citylists/cityList_en.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "config"
+  },
+  {
+    "id": "e_36a91e1172bb",
+    "template": "/content/dam/assets/config/flag-icons/us.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_3790f7e1da76",
+    "template": "/activity;src=5035110;type=count0;cat=maste0;rcb=14;ord=8084869526078;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_HxhMxeoXO1n5Wiu5RLS8niLqsKBgsSj-Og;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_37beeb8c9db9",
+    "template": "/en-us/{path_2}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "config"
+  },
+  {
+    "id": "e_3818383c67b7",
+    "template": "//v2/track",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_382b7fc88ff8",
+    "template": "/etc/designs/qrweb/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_386dd1a201d8",
+    "template": "/i18n/pixel/static/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_3a1016e3e278",
+    "template": "/g/collect?_eu={_eu}&_gaz={_gaz}&_p={_p}&_s={_s}&_tu={_tu}&are={are}&cid={cid}&dl={dl}&dma={dma}&dp={dp}&dt={dt}&en={en}&ep.login_status={ep.login_status}&ep.platform={ep.platform}&frm={frm}&gaf={gaf}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtm={gtm}&npa={npa}&pscdl={pscdl}&rcb={rcb}&sct={sct}&seg={seg}&sid={sid}&sr={sr}&tag_exp={tag_exp}&tfd={tfd}&tid={tid}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&ul={ul}&v={v}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.27,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_3b336f85330c",
+    "template": "/content/dam/nbxbooking/nbxBookingWebRules.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_3b5f0f0d3f65",
+    "template": "/content/dam/images/renditions/horizontal-2/miscellaneous/awards/h2-skytrax-2019.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_3d9100af4472",
+    "template": "/pagead/1p-user-list/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cid={cid}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&ipr={ipr}&is_vtc={is_vtc}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&rfmt={rfmt}&rmt_tld={rmt_tld}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.48,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_3e0294aaf7d5",
+    "template": "/uwt.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_3ef04ee7e7c9",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&bttype={bttype}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_406a6049a72d",
+    "template": "/{path_1}/{path_2}/{path_3}/RC46255b2b202f4c12ac380a49fccd47a6-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4111555415b7",
+    "template": "/content/dam/images/renditions/horizontal-2/destinations/kazakhstan/almaty/h2-almaty.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_4212d94562f8",
+    "template": "/adobe/assets/urn:aaid:aem:8ef47961-74aa-499c-94c1-394ace2f4366/as/ic_nav_world-1.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_42298fa29dc2",
+    "template": "/activity;src=5035110;type=count0;cat=qr_ho0;rcb=14;ord=6963054398215;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=en;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_TAXXBBaltwvw4idIrakw4L10qMqLDWIE0A;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_42c60b0971a5",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&bttype={bttype}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.07,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4330438f7775",
+    "template": "/adobe/assets/urn:aaid:aem:b3847cd3-4d35-4e63-ad92-386f0cea5c4c/as/ic_nav_refund%20to%20payment%20(1).svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_4335d3427705",
+    "template": "/{path_1}/{path_2}/{path_3}/RCde00b8ad7adb4df9bae608f8beca6975-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_43db1bf02b5c",
+    "template": "/adobe/assets/urn:aaid:aem:09f3625c-eb79-44e6-a72d-d25ce8b37423/as/hn-excess-baggage-family-en.jpg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_44d894f30229",
+    "template": "/adobe/assets/urn:aaid:aem:6338e93c-5e25-4e07-b27b-2037cea657f4/as/ic_change_flight.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.87,
+    "semantics": "other"
+  },
+  {
+    "id": "e_4805b6eaaab5",
+    "template": "/rmkt/collect/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcp={gcp}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_480703363ce2",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_48ee172dbe91",
+    "template": "/wa/?fmt={fmt}&medium={medium}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_49411e964ba8",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.08,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4a644a017e80",
+    "template": "/p",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4ca30094c9a0",
+    "template": "/b/ss/qatarairways-prod/{path_4}/JS-2.27.0-LGU4/s61412046755882?.c={.c}&AQB={AQB}&AQE={AQE}&aamb={aamb}&aamlh={aamlh}&bh={bh}&bw={bw}&c={c}&c.={c.}&c1={c1}&c10={c10}&c16={c16}&c17={c17}&c18={c18}&c19={c19}&c2={c2}&c24={c24}&c25={c25}&c3={c3}&c4={c4}&c5={c5}&c6={c6}&c7={c7}&c8={c8}&c9={c9}&cc={cc}&cdp={cdp}&ce={ce}&ch={ch}&endOfDatePeriod={endOfDatePeriod}&events={events}&g={g}&getPercentPageViewed={getPercentPageViewed}&getPreviousValue={getPreviousValue}&getVisitDuration={getVisitDuration}&getVisitNum={getVisitNum}&handlePPVevents={handlePPVevents}&j={j}&k={k}&mcorgid={mcorgid}&mid={mid}&ndh={ndh}&p_fo={p_fo}&pageName={pageName}&pf={pf}&s={s}&sdid={sdid}&server={server}&t={t}&v={v}&v1={v1}&v10={v10}&v11={v11}&v133={v133}&v14={v14}&v15={v15}&v16={v16}&v2={v2}&v23={v23}&v24={v24}&v29={v29}&v30={v30}&v83={v83}&v86={v86}&v88={v88}&v9={v9}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_4cc1d649f6ca",
+    "template": "/content/dam/promote/icons/ic_nav_chevron-right.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_4d76161fede9",
+    "template": "/etc/designs/qrweb/login-clientlibs/fonts/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_4d93572f381a",
+    "template": "/gmp/conversion/{path_3}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.06,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5142306ee854",
+    "template": "/etc.clientlibs/qrweb/components/content/ffp-components/clientlibs/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_548f8ba30c1f",
+    "template": "/etc.clientlibs/qrweb/components/content/booking-widgets/booking-widget-container/v1/booking-widget-container/{path_9}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_54e389663658",
+    "template": "/gtm.js?id={id}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.35,
+    "semantics": "config"
+  },
+  {
+    "id": "e_55fff3bb5020",
+    "template": "/adobe/assets/urn:aaid:aem:953f1ab3-051f-47c1-b0b7-27efa91da257/as/Name%20correction.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_56329cd2c506",
+    "template": "/scripttemplates/otSDKStub.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "config"
+  },
+  {
+    "id": "e_56ecf4fa1d6b",
+    "template": "/p/insightsConversions/s/0.8.75",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_57c3dad11066",
+    "template": "/activityi;src=5035110;type=count0;cat=maste0;rcb=7;ord=8930876426403;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Baggage%20allowance%20for%20flights%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120412528~120469145~120469153~121246026~121246034~123691370~123692836~123814946;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html;em=tv.1;emd=tvd.1;dc_random=1793728894__XluYrA1iZXdO4S8cEiEfBSnxcESeCaUYw;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fbaggage%2Fallowance.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_58b59e990028",
+    "template": "/actionp/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&mid={mid}&src={src}&ti={ti}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_59700ad49ebb",
+    "template": "/adobe/assets/urn:aaid:aem:8e967264-0f35-4318-9aa6-af288ce3bdd3/as/s-skytrax-2026-logo.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_5a3f64cb07eb",
+    "template": "/config/com/0abc940b-0642-4cfd-b674-f09b1ed51af2.js?v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.27,
+    "semantics": "config"
+  },
+  {
+    "id": "e_5a45f4d0a317",
+    "template": "/etc.clientlibs/qrweb/components/content/qr-core-components/booking-widget/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "config"
+  },
+  {
+    "id": "e_5adfc61aa782",
+    "template": "/activityi;dc_pre=CJOB8dCw7JcDFf0hiAkd-v8T0g;src=5035110;type=count0;cat=qr_ho0;rcb=14;ord=6963054398215;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=en;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_TAXXBBaltwvw4idIrakw4L10qMqLDWIE0A;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5d1974908652",
+    "template": "/scripttemplates/202606.1.0/otBannerSdk.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_5d41695d2bdb",
+    "template": "/ccm/collect?_tu={_tu}&ae={ae}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&ep.ads_data_redaction={ep.ads_data_redaction}&ep.flight_pagecategory={ep.flight_pagecategory}&ep.flight_pagetype={ep.flight_pagetype}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.11,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_5df0eb198926",
+    "template": "/etc/designs/qrweb/clientlibs/js/manifest.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "config"
+  },
+  {
+    "id": "e_5fbce56719c7",
+    "template": "/horizon/qatarairways?Q={Q}&S={S}&T={T}&X={X}&Y={Y}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_602179819d2b",
+    "template": "/content/dam/images/renditions/square/destinations/ghana/accra/s-accra-ghana.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6057bf0391cc",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&eitems={eitems}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_6102ca9121a3",
+    "template": "/collect",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_618557f1621c",
+    "template": "/etc.clientlibs/qrweb/components/content/header-components/header-mega-menu/v1/header-mega-menu/{path_9}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_61edee760128",
+    "template": "/i18n/pixel/events.js?lib={lib}&sdkid={sdkid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.63,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_62e3a2feb00a",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.83,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_633feeae5d1e",
+    "template": "/activity;src=5035110;type=count0;cat=maste0;rcb=7;ord=8930876426403;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Baggage%20allowance%20for%20flights%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120412528~120469145~120469153~121246026~121246034~123691370~123692836~123814946;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html;em=tv.1;emd=tvd.1;dc_random=1793728894__XluYrA1iZXdO4S8cEiEfBSnxcESeCaUYw;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fbaggage%2Fallowance.html",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_63fd9c27454d",
+    "template": "/activityi;src=5035110;type=count0;cat=qr_ho0;rcb=14;ord=6963054398215;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=en;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_TAXXBBaltwvw4idIrakw4L10qMqLDWIE0A;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_6407d1e0b37d",
+    "template": "/content/dam/assets/font/{path_5}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6430a36b21d9",
+    "template": "/recaptcha/enterprise/anchor?anchor-ms={anchor-ms}&ar={ar}&cb={cb}&co={co}&execute-ms={execute-ms}&hl={hl}&k={k}&ovv={ovv}&size={size}&v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_64ca91943a9e",
+    "template": "/etc.clientlibs/qrweb/components/content/footer/clientlibs/resources/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_64de27219495",
+    "template": "/actionp/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&mid={mid}&msclkid={msclkid}&sid={sid}&src={src}&ti={ti}&vid={vid}&vids={vids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.14,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_666dc1f25d7e",
+    "template": "/recaptcha/releases/{path_3}/recaptcha__en.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_66c4b65ebb07",
+    "template": "/etc/designs/qrweb/login-clientlibs/fonts/googleicon/icomoon.ttf",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6704ad939986",
+    "template": "/etc.clientlibs/qrweb/components/content/breadcrumb-component/v1/breadcrumb/clientlibs.min.7682.css",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_691cca36781e",
+    "template": "/recaptcha/enterprise.js?render={render}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6a00a82bc9d0",
+    "template": "/etc/designs/qrweb/images/ic_launcher.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6a46dac46835",
+    "template": "/content/dam/images/custom/mdd/footer-iocns/Theqa_logo_SVG.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6a4911106594",
+    "template": "/gtag/js?id={id}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6a61cfbc2a28",
+    "template": "/recaptcha/enterprise/anchor?anchor-ms={anchor-ms}&ar={ar}&cb={cb}&co={co}&execute-ms={execute-ms}&hl={hl}&k={k}&ovv={ovv}&size={size}&v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6b71d8aae379",
+    "template": "/en-us/{path_2}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.94,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_6c43b38c8964",
+    "template": "/0.8.75/clarity.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6c8db502d32f",
+    "template": "/{path_1}/{path_2}/{path_3}/RC274bb0cbb4594cc1a5d96dbec1f0f832-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_6f4b39b5ebb2",
+    "template": "/html/redirect/livechat/css/qrchat.css",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.94,
+    "semantics": "other"
+  },
+  {
+    "id": "e_71f61536b111",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&eitems={eitems}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.05,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_723e3cfe6cba",
+    "template": "/qr/qrweb/banneroutage.json?_={_}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_72bb437811fd",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.48,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_72f6b2ed33ee",
+    "template": "/adobe/assets/urn:aaid:aem:1e5ba8ae-53c4-4e09-95e3-006fcb02d1ae/as/ic_travel-requirement.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_74dd9d3ca09c",
+    "template": "/p",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_762263a297e9",
+    "template": "/horizon/qatarairways?H={H}&N={N}&Q={Q}&S={S}&T={T}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_77652aa4021e",
+    "template": "/boomerang/T2WA4-4VT8U-J8RNL-EKUT2-RGFKZ",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.66,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_778671bfab76",
+    "template": "/activity;dc_pre=CL3Spumw7JcDFWga0AQdyEUfEQ;src=5035110;type=count0;cat=maste0;rcb=4;ord=3188331748218;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Sitemap%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123785233;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728887_Qt-xkdb9TwHusLTCyncGIhim2fLGWVGvJg;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_790ebfe616a7",
+    "template": "/g/collect?_eu={_eu}&_p={_p}&_s={_s}&_tu={_tu}&are={are}&cid={cid}&dl={dl}&dma={dma}&dp={dp}&dt={dt}&ec_mode={ec_mode}&ecid={ecid}&en={en}&ep.environment={ep.environment}&ep.login_status={ep.login_status}&ep.page_name={ep.page_name}&ep.platform={ep.platform}&ep.sc_cookie1={ep.sc_cookie1}&ep.uid={ep.uid}&ep.user_data._tag_metadata.email.mode={ep.user_data._tag_metadata.email.mode}&ep.user_data._tag_mode={ep.user_data._tag_mode}&ep.x-fb-ck-fbp={ep.x-fb-ck-fbp}&evnid={evnid}&frm={frm}&gap.sstd={gap.sstd}&gcd={gcd}&gcs={gcs}&gdid={gdid}&gtm={gtm}&ngs={ngs}&npa={npa}&pscdl={pscdl}&rcb={rcb}&richsstsse={richsstsse}&sct={sct}&seg={seg}&sid={sid}&sr={sr}&sst.gch={sst.gch}&sst.lpc={sst.lpc}&sst.navt={sst.navt}&sst.rnd={sst.rnd}&sst.sw_exp={sst.sw_exp}&sst.tft={sst.tft}&sst.ude={sst.ude}&tag_exp={tag_exp}&tfd={tfd}&tid={tid}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&uid={uid}&ul={ul}&ur={ur}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_7926a47b0566",
+    "template": "/adobe/assets/urn:aaid:aem:87a181bf-f25d-4520-bad7-e3f1cf01fde8/as/ic_nav_family.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_7c08a95ab137",
+    "template": "/recaptcha/enterprise.js?render={render}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_7c49b066a9b2",
+    "template": "/adobe/assets/urn:aaid:aem:c175d9db-fc38-4569-a468-2650dcb327ad/as/baggage@2x.png?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_7e5798872329",
+    "template": "/html/redirect/livechat/cdnPackage/loadernew.json?ts={ts}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "config"
+  },
+  {
+    "id": "e_7efe0ac2362d",
+    "template": "/gtm.js?gtm_auth={gtm_auth}&gtm_cookies_win={gtm_cookies_win}&gtm_preview={gtm_preview}&id={id}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "config"
+  },
+  {
+    "id": "e_7f1351e60fb2",
+    "template": "/rmkt/collect/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcp={gcp}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_7fd4a9cb9cb7",
+    "template": "/udm/fetch.pix?rtbh={rtbh}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.91,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8000040a82de",
+    "template": "/en_US/fbevents.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.7,
+    "semantics": "other"
+  },
+  {
+    "id": "e_831d4b3eaa70",
+    "template": "/pagead/1p-user-list/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cid={cid}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&ipr={ipr}&is_vtc={is_vtc}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&rfmt={rfmt}&rmt_tld={rmt_tld}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.02,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_837079efec11",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_83a47c3370c7",
+    "template": "/activityi;dc_pre=CObQmNmw7JcDFUEViAkdVG0h9g;src=5035110;type=count0;cat=maste0;rcb=17;ord=5210976084701;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=We%E2%80%99re%20here%20to%20help%20you%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420414~120469145~120469153~121246026~121246034~123691370~123692836;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html;em=tv.1;emd=tvd.1;dc_random=1793728853_1ZRzig_hLXJuu8ImIQ6POWpjMTX6Ep_6Kw;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhelp.html%3Fiid%3DALL75199970",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8408829faa34",
+    "template": "/etc.clientlibs/qrweb/components/content/qr-core-components/qr-chatbot/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_84bad2cf1b51",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_850486696e83",
+    "template": "/",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_85177a7430e0",
+    "template": "/content/Qatar/common/cityLists/citylists/cityList_en.json?pageLanguage={pageLanguage}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "list"
+  },
+  {
+    "id": "e_854974268338",
+    "template": "/etc.clientlibs/qrweb/components/content/breadcrumb-component/v1/breadcrumb/clientlibs/resources/ic_nav_home.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_8ab8504a8231",
+    "template": "/tr/",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8b16bb7e7efc",
+    "template": "/qevents.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8b7df9601f31",
+    "template": "/KiNM5BM-zOjSwUT9W48D/tX/EDJDIG1RMA/BV4xR3/tQCHlX",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.92,
+    "semantics": "other"
+  },
+  {
+    "id": "e_8b8895196582",
+    "template": "/aat/allowlist/allowlist.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_8bf7829897b4",
+    "template": "/adobe/assets/urn:aaid:aem:ece2f7db-3162-46e9-b0a8-96699db4e123/as/hn-western-businessman-wifi..jpg?quality={quality}&width={width}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_8d4016de73a7",
+    "template": "/html/redirect/livechat/cdnPackage/avmessagingsdk.1.0.1.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_8d6aac7ec86f",
+    "template": "/logos/{path_2}/{path_3}/{path_4}/Qatar_Airways_Logo.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_8f62260a20b3",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.57,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_8f9eed1f0287",
+    "template": "/collect/?conversionId={conversionId}&fmt={fmt}&pid={pid}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.13,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_901afaf3a8de",
+    "template": "/etc.clientlibs/qrweb/clientlibs/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_911e80c1ac0f",
+    "template": "/qr/qrweb/forms/countriesDropdown?pageLanguage={pageLanguage}&withCode={withCode}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "list"
+  },
+  {
+    "id": "e_91ba34b89e94",
+    "template": "/etc.clientlibs/qrweb/components/content/tab-component/v1/tab-component/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_9280e2d1cc47",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&bttype={bttype}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.38,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_95cc795732f0",
+    "template": "/",
+    "method": "GET",
+    "safe": null,
+    "safe_probability": 0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_96bf847e28bd",
+    "template": "/p?bg={bg}&bt={bt}&cdid={cdid}&d_a={d_a}&d_bvs={d_bvs}&d_ot={d_ot}&df={df}&ev={ev}&gac={gac}&gat={gat}&huah={huah}&intg={intg}&m_dcl={m_dcl}&m_fcps={m_fcps}&m_pi={m_pi}&m_pl={m_pl}&m_pv={m_pv}&m_rd={m_rd}&m_sh={m_sh}&m_sl={m_sl}&m_sw={m_sw}&pid={pid}&pids={pids}&pl={pl}&trackId={trackId}&ts={ts}&u_c1={u_c1}&u_sclid={u_sclid}&u_scsid={u_scsid}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_978fe4298f7e",
+    "template": "/ee/va6/v1/interact?configId={configId}&requestId={requestId}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.04,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_98d163130578",
+    "template": "/qr/qrweb/{path_3}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "list"
+  },
+  {
+    "id": "e_9b05d85f80be",
+    "template": "/adobe/assets/urn:aaid:aem:a8a001e2-892e-49ea-aed7-b77e9248d229/as/ic_redund.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_9b71c40444ae",
+    "template": "/content/Qatar/common/json/variation-v1.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "config"
+  },
+  {
+    "id": "e_9b7747df71d2",
+    "template": "/qr/content-service/i18n/content/cq:i18n/qr-web/emergency/disruption-agent.i18nListPublish.en.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "list"
+  },
+  {
+    "id": "e_9b91c73a3a9a",
+    "template": "/qr/qrweb/offices-details.json?city={city}&countryCode={countryCode}&defaultOfficeId={defaultOfficeId}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_9c30b3258d63",
+    "template": "/libs/granite/csrf/token.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_9e122fdf1945",
+    "template": "/scripttemplates/202606.1.0/assets/v2/otPcCenter.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_9e1aa23795d4",
+    "template": "/adobe/assets/urn:aaid:aem:03172997-d087-4539-aa41-5a095f3800ef/as/HN-Lady-with-abaya-in-qsuit.jpg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_9e2a708570db",
+    "template": "/ccm/collect?_tu={_tu}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&en={en}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_9fe6d5850cf9",
+    "template": "/scevent.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a1ba770d6dfd",
+    "template": "/scripts/b/ai.2.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a292974c2f80",
+    "template": "/adobe/assets/urn:aaid:aem:e530da0e-b43d-4836-ba8b-79fb4b97dd96/as/ic_manage-booking.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a3f8e9f9afd5",
+    "template": "/etc.clientlibs/qrweb/components/content/carousel-component/v2/carousel-slider-hero-image/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a43673c1f57b",
+    "template": "/content/dam/images/renditions/horizontal-2/destinations/australia/adelaide/h2-adelaide-primary.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a5860f9df1a5",
+    "template": "/consent/{path_2}/0195cd08-765a-70f2-8070-9c25669f5b07.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "config"
+  },
+  {
+    "id": "e_a5e5d7388ba8",
+    "template": "/activity;_dc_ptd=ChAIgKmm1wYQxPmSu6qUyKQyEh8A1kaD8qQ5vgUGQWkVebb3AtMDC-5lKKhCjYYwwJ5w;dc_pre=CJaH7dCw7JcDFd2xWggdJmoSrA;src=5035110;type=count0;cat=qr_ho0;rcb=14;ord=6963054398215;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=en;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_TAXXBBaltwvw4idIrakw4L10qMqLDWIE0A;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a6014101a6fb",
+    "template": "/ccm/collect?_tu={_tu}&ae={ae}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&ep.ads_data_redaction={ep.ads_data_redaction}&ep.flight_pagecategory={ep.flight_pagecategory}&ep.flight_pagetype={ep.flight_pagetype}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a62fd282de9f",
+    "template": "/consent/{path_2}/{path_3}/en.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_a7a49e0e0f70",
+    "template": "/horizon/qatarairways?H={H}&N={N}&P={P}&S={S}&T={T}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a83c664f3fe8",
+    "template": "/ccm/collect?_tu={_tu}&ae={ae}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&en={en}&ep.ads_data_redaction={ep.ads_data_redaction}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.07,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_a878b63acbd2",
+    "template": "/adobe/assets/urn:aaid:aem:7ed3b97c-fe1b-47ce-9cb9-95471e919fdb/as/ic_badge_wheelchair.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_a98c2b63a38d",
+    "template": "/tags/v2?type={type}",
+    "method": "OPTIONS",
+    "safe": true,
+    "safe_probability": 0.77,
+    "semantics": "config"
+  },
+  {
+    "id": "e_aadabfc070b3",
+    "template": "/{path_1}/clientlibs/granite/jquery/granite/csrf.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ac0075c9d526",
+    "template": "/p/action/5037377.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ac40956e826e",
+    "template": "/activityi;src=5035110;type=count0;cat=maste0;rcb=4;ord=3188331748218;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Sitemap%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123785233;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728887_Qt-xkdb9TwHusLTCyncGIhim2fLGWVGvJg;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ad25c808b59e",
+    "template": "/etc.clientlibs/qrweb/components/content/banner-component/v1/pc-banner-component/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_adc7e9450c96",
+    "template": "/horizon/qatarairways?H={H}&Q={Q}&S={S}&T={T}&X={X}&Y={Y}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ae48b28d1ebd",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&eitems={eitems}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ae73d3f9f856",
+    "template": "/adobe/assets/urn:aaid:aem:66ab101f-1b9c-483f-a15b-e64a809572b4/as/transit@2x.png?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b22f1594a91d",
+    "template": "/html/cookie-gdpr/cookie-notification-qr.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b24f329ce0be",
+    "template": "/rest/v1/delivery?client={client}&sessionId={sessionId}&version={version}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "config"
+  },
+  {
+    "id": "e_b27b0dd3e1d2",
+    "template": "/recaptcha/enterprise/anchor?anchor-ms={anchor-ms}&ar={ar}&cb={cb}&co={co}&execute-ms={execute-ms}&hl={hl}&k={k}&size={size}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.4,
+    "semantics": "auth"
+  },
+  {
+    "id": "e_b3f0369f7884",
+    "template": "/tag/kbbafq81wv",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.89,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b418fca650f5",
+    "template": "/info?tk={tk}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.69,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b42fcad354e6",
+    "template": "/html/redirect/livechat/main.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.73,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b54aff8f5148",
+    "template": "/collect",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b57af2e8128b",
+    "template": "/ccm/s/collect?auid={auid}&fmt={fmt}&gtm={gtm}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.21,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b5d87a217cc8",
+    "template": "/wTlftGUexqV25D2rqBeW.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.76,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b61bff6424ca",
+    "template": "/ccm/collect?_tu={_tu}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&en={en}&ep.user_data_mode={ep.user_data_mode}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.07,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b684c4034f15",
+    "template": "/etc.clientlibs/qrweb/components/content/ffp-components/contentmodule-signon-header/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_b7f3bb707f74",
+    "template": "/activityi;src=5035110;type=count0;cat=maste0;rcb=17;ord=5210976084701;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=We%E2%80%99re%20here%20to%20help%20you%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420414~120469145~120469153~121246026~121246034~123691370~123692836;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html;em=tv.1;emd=tvd.1;dc_random=1793728853_1ZRzig_hLXJuu8ImIQ6POWpjMTX6Ep_6Kw;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhelp.html%3Fiid%3DALL75199970",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b7fd6c830b81",
+    "template": "/activityi;dc_pre=COe-o-mw7JcDFeMqiAkdExIa8w;src=5035110;type=count0;cat=maste0;rcb=4;ord=3188331748218;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Sitemap%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123785233;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728887_Qt-xkdb9TwHusLTCyncGIhim2fLGWVGvJg;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.06,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_b8a2f87713d5",
+    "template": "/content/dam/images/renditions/square/destinations/india/ahmedabad/s-ahmedabad-culture.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_ba596a55fa5c",
+    "template": "/etc.clientlibs/qrweb/components/content/teaser-components/v2/small-teaser/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bbbd8f4f2981",
+    "template": "/logos/static/{path_3}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bbcb8097cded",
+    "template": "/content/dam/images/custom/mdd/preferred-seats.png",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bbe474250c31",
+    "template": "/{path_1}/{path_2}/{path_3}/RCcb0d5204ea534fcba498be66fec0c3fe-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bcf17709389b",
+    "template": "/etc.clientlibs/qrweb/components/foundation/{path_5}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "config"
+  },
+  {
+    "id": "e_bd7fe456a938",
+    "template": "/adobe/assets/urn:aaid:aem:25417e27-6c1a-44ca-bf53-9b85bf2ee61c/as/IC_taxInvoice-1.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_bdb742cb3f71",
+    "template": "/rmkt/collect/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcp={gcp}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_bee27ad2dd77",
+    "template": "/dest5.html?d_nsid={d_nsid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.86,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_bf9f94e1a9dd",
+    "template": "/content/dam/images/renditions/horizontal-2/privilege-club/miscellaneous/customer-service/h2-call-centre-option1.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_c1f04977a8c2",
+    "template": "/{path_1}/{path_2}/{path_3}/RCf4a235353d7147b29e681838727696bd-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c23a700d9a5f",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&bttype={bttype}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c33c290a3939",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&bttype={bttype}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c4f51e6cd107",
+    "template": "/bat.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.92,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c7476acafff7",
+    "template": "/horizon/qatarairways?N={N}&P={P}&S={S}&T={T}&U={U}&b={b}&s={s}&t={t}&u={u}&v={v}&z={z}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.1,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_c786d9693973",
+    "template": "/adobe/assets/urn:aaid:aem:95e96eca-14ff-4cdb-bd7f-1810ae76ec38/as/feedback@2x.png?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_c84c6f284978",
+    "template": "/etc.clientlibs/qrweb/commons/rte/v2/rteClientlibs-highlight.min.7682.css",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_c90a1f512e69",
+    "template": "/pagead/1p-conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&cid={cid}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&eitems={eitems}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&is_vtc={is_vtc}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}&value={value}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cb07f14cd15a",
+    "template": "/tags/v2?type={type}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.16,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cb57303b0943",
+    "template": "/resource-loader/qatarairways/hash-check",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.35,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cb6099cdc469",
+    "template": "/maps/api/mapsjs/gen_204?csp_test={csp_test}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.94,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cc04c1abbd6e",
+    "template": "/rmkt/collect/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcp={gcp}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_cc2aa0f807b6",
+    "template": "/_/service_worker/6al0/sw_iframe.html?1p={1p}&origin={origin}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.66,
+    "semantics": "config"
+  },
+  {
+    "id": "e_cead59cfc4fa",
+    "template": "/activityi;dc_pre=CNzmwOyw7JcDFXxiRwEdzHIohQ;src=5035110;type=count0;cat=maste0;rcb=7;ord=8930876426403;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Baggage%20allowance%20for%20flights%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120412528~120469145~120469153~121246026~121246034~123691370~123692836~123814946;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html;em=tv.1;emd=tvd.1;dc_random=1793728894__XluYrA1iZXdO4S8cEiEfBSnxcESeCaUYw;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fbaggage%2Fallowance.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d03ca3cbd60e",
+    "template": "/action/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&cdb={cdb}&evt={evt}&lg={lg}&lt={lt}&mid={mid}&msclkid={msclkid}&p={p}&pi={pi}&r={r}&rn={rn}&sc={sc}&sh={sh}&sid={sid}&sv={sv}&sw={sw}&ti={ti}&tl={tl}&vid={vid}&vids={vids}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d1c1d7fad2ec",
+    "template": "/activity;dc_pre=CLe9mNmw7JcDFd-JWggd5pMXVg;src=5035110;type=count0;cat=maste0;rcb=17;ord=5210976084701;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=We%E2%80%99re%20here%20to%20help%20you%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420414~120469145~120469153~121246026~121246034~123691370~123692836;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html;em=tv.1;emd=tvd.1;dc_random=1793728853_1ZRzig_hLXJuu8ImIQ6POWpjMTX6Ep_6Kw;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhelp.html%3Fiid%3DALL75199970",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d3a638282b06",
+    "template": "/recaptcha/enterprise/anchor?anchor-ms={anchor-ms}&ar={ar}&cb={cb}&co={co}&execute-ms={execute-ms}&hl={hl}&k={k}&ovv={ovv}&sa={sa}&size={size}&v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d3de040fd33e",
+    "template": "/adobe/assets/urn:aaid:aem:39401f00-fc64-463b-92da-9a936af6013e/as/flight-status@2x.png?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d438aade6929",
+    "template": "/signals/config/{path_3}?domain={domain}&ex_m={ex_m}&hme={hme}&r={r}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "config"
+  },
+  {
+    "id": "e_d5a0a2f60b7f",
+    "template": "/tap.php?expires={expires}&nid={nid}&put={put}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.25,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d5dde71f1317",
+    "template": "/{path_1}/{path_2}/{path_3}/RCb1cd883f14684b798c64cf68a5416510-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d623331115b6",
+    "template": "/iu3?event={event}&eventSource={eventSource}&pid={pid}&ts={ts}&uuid={uuid}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d6dcec780310",
+    "template": "/{path_1}/{path_2}/{path_3}/RCe6a6375c20924ccabf4c929c61f34cda-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d7baed75c1a7",
+    "template": "/content/dam/images/renditions/horizontal-1/miscellaneous/baggages/h1-hand-baggage.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d875047c4a14",
+    "template": "/activity;dc_pre=CKGw8NCw7JcDFUyFWggd2isNUw;src=5035110;type=count0;cat=maste0;rcb=14;ord=8084869526078;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_HxhMxeoXO1n5Wiu5RLS8niLqsKBgsSj-Og;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_d8ada2543fc0",
+    "template": "/etc.clientlibs/qrweb/components/content/promote-components/accordion/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d90defd82b3b",
+    "template": "/app/secure-booking/secure-pnr.js?v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.83,
+    "semantics": "other"
+  },
+  {
+    "id": "e_d94344ac94fe",
+    "template": "/content/dam/qhelp/icons/{path_5}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_db414b053402",
+    "template": "/ipv6/enrich_ipv6",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_dcbcb2a525e9",
+    "template": "/css2?display={display}&family={family}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "other"
+  },
+  {
+    "id": "e_de509cc58882",
+    "template": "/qhelpservices/km/fetchFaqs.topfaqs.kbase_qrdigitalfaqs.json",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.98,
+    "semantics": "list"
+  },
+  {
+    "id": "e_dface03d546f",
+    "template": "/A5461288-31ad-4118-a3a2-9a836e7ee1581.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.61,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e1755a27e3c2",
+    "template": "/en-us/baggage/allowance.html",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "detail"
+  },
+  {
+    "id": "e_e1be6bfd3505",
+    "template": "/qr/qrweb/validatorService?_={_}&pageLang={pageLang}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.88,
+    "semantics": "config"
+  },
+  {
+    "id": "e_e1c487c05821",
+    "template": "/adobe/assets/urn:aaid:aem:198fcad9-b21f-4b0b-9165-6c2be5d26962/as/upgrade.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e1efa8296a32",
+    "template": "/etc/designs/qrweb/homepageClientlibs/js/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e222fc8b8a08",
+    "template": "/activity;src=5035110;type=count0;cat=maste0;rcb=17;ord=5210976084701;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=We%E2%80%99re%20here%20to%20help%20you%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420414~120469145~120469153~121246026~121246034~123691370~123692836;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html;em=tv.1;emd=tvd.1;dc_random=1793728853_1ZRzig_hLXJuu8ImIQ6POWpjMTX6Ep_6Kw;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhelp.html%3Fiid%3DALL75199970",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e3918cd12bee",
+    "template": "/activity;src=5035110;type=count0;cat=maste0;rcb=4;ord=3188331748218;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Sitemap%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123785233;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728887_Qt-xkdb9TwHusLTCyncGIhim2fLGWVGvJg;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e519d9d82f39",
+    "template": "/content/dam/images/renditions/horizontal-2/destinations/jordan-/amman/h2-amman.jpg?hei={hei}&wid={wid}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e5385f4f93e7",
+    "template": "/ccm/collect?_tu={_tu}&ae={ae}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dr={dr}&dt={dt}&en={en}&ep.ads_data_redaction={ep.ads_data_redaction}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e5699a2a7610",
+    "template": "/{path_1}/{path_2}/{path_3}/RC1c78a5af1b8c428d888af80ef9186108-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e6ef904aea45",
+    "template": "/etc.clientlibs/qrweb/components/content/qhelp-components/generated/{path_7}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.95,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e7971cff8cdf",
+    "template": "/apps/qrweb/components/content/metabar/client-lib/resources/ic-alert-circle.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "other"
+  },
+  {
+    "id": "e_e7f431e22d14",
+    "template": "/id?d_blob={d_blob}&d_fieldgroup={d_fieldgroup}&d_mid={d_mid}&d_nsid={d_nsid}&d_orgid={d_orgid}&d_rtbd={d_rtbd}&d_ver={d_ver}&d_visid_ver={d_visid_ver}&ts={ts}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.24,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e800d9133095",
+    "template": "/actionp/{path_2}?Ver={Ver}&asc={asc}&bo={bo}&evt={evt}&mid={mid}&msclkid={msclkid}&sid={sid}&ti={ti}&vid={vid}&vids={vids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_e84cccf80776",
+    "template": "/activityi;dc_pre=CMzF8NCw7JcDFWo7iAkdPXAnYA;src=5035110;type=count0;cat=maste0;rcb=14;ord=8084869526078;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Book%20Flights%20-%20Book%20%26%20Fly%20from%20United%20States%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=2;tag_exp=115616986~115938465~115938469~118897920~118897930~120213116~120385423~120412527~120420416~120469145~120469153~121246026~121246034~123691370~123692835;epver=2;em=tv.1;emd=tvd.1;dc_random=1793728836_HxhMxeoXO1n5Wiu5RLS8niLqsKBgsSj-Og;_dc_test=1;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fhomepage.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_eb75b63aea35",
+    "template": "/p/conversions/c/h",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ebfced760799",
+    "template": "/etc.clientlibs/qrweb/components/content/footer/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ec470ecb87b1",
+    "template": "/KiNM5BM-zOjSwUT9W48D/k7E1DLpX0rbfGb/M01OIG1RMA/X0wACg/9OHkI",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.49,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ec6f4b782526",
+    "template": "/gtag/js?cx={cx}&gtm={gtm}&id={id}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ecea2e93b7f6",
+    "template": "/content/dam/assets/images/ic_info_circle.svg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ed704297468a",
+    "template": "/horizon/d",
+    "method": "HEAD",
+    "safe": true,
+    "safe_probability": 0.97,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ee2c51b2c123",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cerd={cerd}&crd={crd}&ct_cookie_present={ct_cookie_present}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&eoid={eoid}&ept={ept}&fmt={fmt}&frm={frm}&fsk={fsk}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oidsrc={oidsrc}&pscdl={pscdl}&pscrd={pscrd}&random={random}&rcb={rcb}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_eed9af1b16c4",
+    "template": "/extensions/EP31dbb9c60e404ba1aa6e746d49be6f29/{path_3}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.92,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ef098bc02953",
+    "template": "/pagead/1p-user-list/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cid={cid}&cv={cv}&data={data}&dma={dma}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&ipr={ipr}&is_vtc={is_vtc}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&rmt_tld={rmt_tld}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.05,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ef37dab2916e",
+    "template": "/adobe/assets/urn:aaid:aem:0c734232-8bc4-43b0-a11d-891539e093e4/as/pets.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.93,
+    "semantics": "other"
+  },
+  {
+    "id": "e_f01d1a1ce02a",
+    "template": "/adx/cm?google_cver={google_cver}&google_gid={google_gid}&google_ula={google_ula}&pi={pi}&tdc={tdc}&v={v}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.82,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_f02aea08957c",
+    "template": "/aat?event={event}&eventSource={eventSource}&pid={pid}&ts={ts}&uuid={uuid}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.31,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_f10c4eee9758",
+    "template": "/etc.clientlibs/qrweb/components/content/sitemap-tag-component/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_f41b9fe9bfce",
+    "template": "/pagead/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_f41badfebc10",
+    "template": "/{path_1}/i/adsct?bci={bci}&dv={dv}&eci={eci}&event={event}&event_id={event_id}&integration={integration}&p_id={p_id}&p_user_id={p_user_id}&pl_id={pl_id}&tw_ch_fvl={tw_ch_fvl}&tw_document_href={tw_document_href}&tw_engaged_ms={tw_engaged_ms}&tw_iframe_status={tw_iframe_status}&tw_pid_src={tw_pid_src}&tw_session_count={tw_session_count}&tw_session_id={tw_session_id}&twpid={twpid}&txn_id={txn_id}&type={type}&version={version}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.01,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_f5c744f3d101",
+    "template": "/scripttemplates/202606.1.0/assets/{path_4}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.67,
+    "semantics": "config"
+  },
+  {
+    "id": "e_f74bb0c27684",
+    "template": "/{path_1}/{path_2}/{path_3}/RCfb2194d70b104b1cbf42b06f09f04742-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.96,
+    "semantics": "other"
+  },
+  {
+    "id": "e_f8af778528ba",
+    "template": "/aat/amzn.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.63,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fa144b9e7854",
+    "template": "/ccm/conversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&capi={capi}&category={category}&cv={cv}&data={data}&dma={dma}&ec_mode={ec_mode}&ecsid2={ecsid2}&em={em}&emd={emd}&en={en}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gcl_ctr={gcl_ctr}&gcs={gcs}&gtm={gtm}&guid={guid}&hn={hn}&label={label}&npa={npa}&oid={oid}&oidsrc={oidsrc}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fa3e1029e8e8",
+    "template": "/content/dam/qhelp/images/Call-center.jpg",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fb14520128f0",
+    "template": "/adobe/assets/urn:aaid:aem:3375d796-40b5-4389-b614-c198cfd05a64/as/ic_nav_feedback_burgandy.svg?quality={quality}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 1.0,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fb303c6ea0e1",
+    "template": "/maps/api/js?key={key}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.33,
+    "semantics": "config"
+  },
+  {
+    "id": "e_fbec19e85b89",
+    "template": "/pixel?google_cm={google_cm}&google_hm={google_hm}&google_nid={google_nid}&google_sc={google_sc}&google_ula={google_ula}&pi={pi}&process_consent={process_consent}&tdc={tdc}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.03,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fc33740e0e10",
+    "template": "/etc.clientlibs/qrweb/components/content/teaser-components/v1/block-teaser/{path_8}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  },
+  {
+    "id": "e_fcf543d8d6ba",
+    "template": "/activity;dc_pre=CIOfweyw7JcDFWdHugUdz_U0fA;src=5035110;type=count0;cat=maste0;rcb=7;ord=8930876426403;npa=0;auiddc=1972936439.1793727777;u1=gtm.dom;u2=Baggage%20allowance%20for%20flights%20%7C%20Qatar%20Airways;u3=undefined;u4=undefined;u5=undefined;u6=undefined;u7=undefined;u8=undefined;u9=undefined;u10=undefined;u11=undefined;u12=undefined;u13=undefined;u14=undefined;u15=undefined;u16=undefined;u17=undefined;u18=undefined;u19=undefined;u21=undefined;u22=undefined;u23=undefined;u24=undefined;u28=undefined;uaa=arm;uab=64;uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0;uamb=0;uam=;uap=Linux;uapv=;uaw=0;pscdl=noapi;frm=0;user_data_mode=a;_tu=KFA;gtm=45fe6au1v9190531053z89166724558za20gzb9166724558zd9166724558xeaxf1;gcs=G111;gcd=13r3r3r3r5l1;dma=0;dc_fmt=3;tag_exp=115938466~115938468~118897920~118897930~120213116~120385422~120412528~120469145~120469153~121246026~121246034~123691370~123692836~123814946;epver=2;ref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fsitemap.html;em=tv.1;emd=tvd.1;dc_random=1793728894__XluYrA1iZXdO4S8cEiEfBSnxcESeCaUYw;~oref=https%3A%2F%2Fwww.qatarairways.com%2Fen-us%2Fbaggage%2Fallowance.html",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fd2a094771d0",
+    "template": "/pagead/viewthroughconversion/{path_3}/?_tu={_tu}&async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&ref={ref}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.04,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fe97674009db",
+    "template": "/ccm/collect?_tu={_tu}&apvc={apvc}&auid={auid}&dl={dl}&dma={dma}&dt={dt}&en={en}&ep.user_data_mode={ep.user_data_mode}&fmt={fmt}&frm={frm}&gcd={gcd}&gcs={gcs}&gtm={gtm}&navt={navt}&npa={npa}&rcb={rcb}&rnd={rnd}&scrsrc={scrsrc}&tag_exp={tag_exp}&tfd={tfd}&tft={tft}&tid={tid}&tids={tids}",
+    "method": "POST",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_fe99bf3c5b7f",
+    "template": "/{path_1}/{path_2}/{path_3}/RCcc6a9700c3b843a9b4ded6b0234f4983-source.min.js",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.7,
+    "semantics": "other"
+  },
+  {
+    "id": "e_ff0aa661269e",
+    "template": "/collect?fmt={fmt}&li_adsId={li_adsId}&pageLoadId={pageLoadId}&pid={pid}&time={time}&url={url}&v={v}",
+    "method": "GET",
+    "safe": false,
+    "safe_probability": 0.0,
+    "semantics": "telemetry"
+  },
+  {
+    "id": "e_ffdd78a3d335",
+    "template": "/etc.clientlibs/qrweb/components/content/hero-image/{path_6}",
+    "method": "GET",
+    "safe": true,
+    "safe_probability": 0.99,
+    "semantics": "other"
+  }
+]

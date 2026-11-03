@@ -19,7 +19,7 @@ try:
         browser = pw.chromium.connect_over_cdp(CDP)
         page = next(p for c in browser.contexts for p in c.pages if p.url == 'about:blank')
         metrics = {'env_ms': 0, 'commands': 0, 'navigations_after_first': 0}
-        runtime = Runtime(binary, metrics, page, page.context.new_cdp_session(page))
+        runtime = Runtime(binary, metrics, page, page.context.new_cdp_session(page), 'https://jit-fixture.test/')
         def route(req):
             if req.request.url.endswith('/api'):
                 req.fulfill(content_type='application/json', body='{"rows":[{"name":"fixture"}]}')
@@ -32,6 +32,8 @@ try:
         page.goto('https://jit-fixture.test/')
         runtime.initial = False
         h = runtime.hosts()
+        h['require']('The heading is Clicked')
+        h['require']('The API returns fixture')
         h['fill']('textbox "Name"', 'Ada')
         assert h['js']('document.querySelector("input").value') == 'Ada'
         h['select']('combobox "Choice"', 'b')
@@ -51,10 +53,11 @@ try:
         exec('@dataclass\nclass Row:\n name: str\ndef list_rows() -> list[Row]:\n return [Row(**r) for r in fetch("/api")["rows"]]', namespace)
         assert namespace['list_rows']()[0].name == 'fixture'
         try:
-            h['done']('verified')
+            h['done']('Clicked; fixture', proved={'r1': 'Clicked', 'r2': 'fixture'})
         except Finished:
             pass
-        assert metrics['completed'] and metrics['answer'] == 'verified'
+        assert runtime.candidate['answer'] == 'Clicked; fixture'
+        assert not metrics.get('completed')  # no acceptance until independent verification
         print('Live CDP host smoke passed')
 finally:
     subprocess.run([str(binary), 'close'], env=env, check=True, capture_output=True)

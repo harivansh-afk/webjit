@@ -1,0 +1,145 @@
+{
+  "captured_at": "2026-11-03T18:43:00.522764+00:00",
+  "hosts": {
+    "cookpad.com": {
+      "sdk_sha256": "a418ee7918c5b8dde3c5a21e39af120447ffd369c67728570c4b43bdf44a42eb",
+      "original_endpoints_sha256": "e2721802ff727bdea1cf95a25c233a26f7016fb71d8bbc715050d41d31c13f82",
+      "functions": [
+        "list_e_843e928341c9",
+        "search_e_f1d036c9d0a5"
+      ]
+    },
+    "umich.edu": {
+      "sdk_sha256": "6b955593b663d26db21c41bac7e81fb8a0b59c9ddb8d30b27974bfa24c9b314b",
+      "original_endpoints_sha256": "a3f26ccafe76071bcc35c45653f55c25ca3ed1561dc944d2e09b0afc19f97dc5",
+      "functions": [
+        "other_e_29caa3c6b43e",
+        "other_e_a424c50645ab",
+        "detail_e_d7841b692513"
+      ]
+    },
+    "www.accuweather.com": {
+      "sdk_sha256": "72017426d51fbf9128ab2d571b2375e5fb84932497e39ea1bf7e3d13cff23df0",
+      "original_endpoints_sha256": "26893fa5c53f5937118d950f026be85279ce657075e343ea765887a2009b3d7f",
+      "functions": [
+        "list_e_6548bb30db89",
+        "detail_e_a87f0d742f08",
+        "detail_e_c07be06713b0",
+        "list_e_c238778f1d7d"
+      ]
+    },
+    "www.bestbuy.com": {
+      "sdk_sha256": "c130909e9f8595bc724c7a1fa6c8255811c08b1d511dfe3c3b4c6b891383d9e6",
+      "original_endpoints_sha256": "fa719f64fb5593b75ed9671b3eae49d748e345019901ab1922bd865289665ff7",
+      "functions": [
+        "search_e_2cdc5e8b9539",
+        "other_e_60d874683c6b",
+        "other_e_75fc9f5c5d51",
+        "other_e_77353a958f50",
+        "suggest_e_9d79e53aae89",
+        "other_e_e398499fc579",
+        "other_e_ee7c6d71834f"
+      ]
+    },
+    "www.google.com": {
+      "sdk_sha256": "47212889208366f5e817c6d4d47b91293aee3c735ca72f53172617aef30abd23",
+      "original_endpoints_sha256": "be92f261fdc10fb8bce1935899c87e198a276b3bca6fa5f62cf0547dc2377cf6",
+      "functions": []
+    },
+    "www.healthgrades.com": {
+      "sdk_sha256": "00c8853376e9d3939f0d5a58eae3afd26bdd59b027e5b9f593a60b2aaeaab3af",
+      "original_endpoints_sha256": "c7cedffd77fb24efb3f7d79df15a13abe510661422be4627a40fd0ed4ab15674",
+      "functions": [
+        "search_e_3508d0b7a72b",
+        "search_e_3508d0b7a72b_pages",
+        "list_e_7ddc7227b315",
+        "search_e_7ecb486593a2",
+        "search_e_7ecb486593a2_pages",
+        "suggest_e_bb528ca1fa57",
+        "list_e_e26fc2c5feed"
+      ]
+    },
+    "www.mayoclinic.org": {
+      "sdk_sha256": "bb2e2057621335d2c8e0a6805ea8fad93ea92b3a9e09df890584d76040422612",
+      "original_endpoints_sha256": "d489fc19e841a3888ba94b52d71c62224c849f683ab209745a06d54b8aa781f7",
+      "functions": [
+        "search_e_07abcf9e05fd",
+        "detail_e_43133c418a91",
+        "other_e_7c44fa51fd04"
+      ]
+    },
+    "www.qatarairways.com": {
+      "sdk_sha256": "992568188cf6bcb9342ab2a470eb188755fe89922413285c0562af7cc5809386",
+      "original_endpoints_sha256": "796faabb84e7c2f574db9d12d646097e0eb7f5b3eee526dc77018f8fa9709471",
+      "functions": [
+        "detail_e_29845a343269",
+        "detail_e_6b71d8aae379",
+        "list_e_98d163130578",
+        "list_e_9b7747df71d2",
+        "detail_e_9b91c73a3a9a",
+        "list_e_de509cc58882",
+        "detail_e_e1755a27e3c2"
+      ]
+    },
+    "www.recreation.gov": {
+      "sdk_sha256": "9787e7e2c01052301e6d9d11542c33f6298752c17caa72e87c37228c830bda0c",
+      "original_endpoints_sha256": "6f7d6c9e0e5d32db3eca69a46d436943f22059e5a8ea476b9d17ef77f3864dca",
+      "functions": [
+        "list_e_06cc5d029ea3",
+        "detail_e_16b3f922fbf5",
+        "other_e_5131069ce08a",
+        "detail_e_6aeaeaa3be56",
+        "search_e_6b17058e490f",
+        "search_e_6b17058e490f_pages",
+        "search_e_7ddf41a294c9",
+        "search_e_7ddf41a294c9_pages",
+        "other_e_8229dc002a76",
+        "search_e_939caa422eba",
+        "list_e_997f5f3fbd10",
+        "detail_e_9d6c79003c21",
+        "search_e_a59fed5a6d53",
+        "search_e_a7758fd2ce84",
+        "detail_e_a7cff560fece",
+        "search_e_af0f02ce84b8",
+        "search_e_eb4ee10aa70b",
+        "search_e_eb4ee10aa70b_pages",
+        "search_e_f6fa7363519b"
+      ]
+    },
+    "www.stubhub.com": {
+      "sdk_sha256": "b16ba27861e4d363ba1dcbad81d944461b5f666a6a64fc8ce7843f90277f51ff",
+      "original_endpoints_sha256": "855fbc20911bba5c4aa4a3839348ea172415898f33cd4f9044cf4f5a8d68937c",
+      "functions": [
+        "detail_e_637526643cb3",
+        "other_e_a42a15a90d93"
+      ]
+    },
+    "www.theweathernetwork.com": {
+      "sdk_sha256": "64e01bff7ca62d2f5d96af9ed476a60b66a1468da0cb4a041d6839016bb93f97",
+      "original_endpoints_sha256": "28533a306ac772ad0c2271dd11000b9a7c0f84dc0ca59c6ed4b1d4eb7a163754",
+      "functions": [
+        "list_e_04b62e29e053",
+        "list_e_104f30de8310",
+        "detail_e_516539034036",
+        "list_e_757fbb07ac54",
+        "list_e_813d8e883ab1",
+        "detail_e_872e8038e080",
+        "detail_e_b7ceea6af284",
+        "list_e_bbe9baed6749",
+        "list_e_ce6a583e3dd6",
+        "list_e_ce6a583e3dd6_pages",
+        "detail_e_cf57a686d5d4",
+        "detail_e_d6035b1cbaff"
+      ]
+    },
+    "www.thumbtack.com": {
+      "sdk_sha256": "cd0a45d3f6edd8628852c4c32da301e727a3a3b8ac1f3651fd4eb26f54447491",
+      "original_endpoints_sha256": "88e0a9c5a68daad6b378af9e71041c9d6adfdeda9d77ed468fab9da3a2c4ac3f",
+      "functions": [
+        "search_e_33567e97db52",
+        "list_e_4ebf4d6090f7",
+        "other_e_7bfb4cf4a49a"
+      ]
+    }
+  }
+}
