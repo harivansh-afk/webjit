@@ -47,6 +47,7 @@ bdu run "log in as tomsmith and report the flash message"   # one model call wri
 bdu program < steps.txt                          # execute a DSL program with no model
 bdu program --lang py < program.py               # Python subset on Monty, no model
 BDU_LANG=py bdu run "<goal>"                      # opt in to model-written Python
+BDU_PROMPT=explore bdu run "<goal>"               # short exploring programs instead of whole-program (default: whole)
 bdu --profile snapshot                           # span tree of where the milliseconds went
 bdu snapshot --source apc                        # experimental Page.getAnnotatedPageContent lifter
 BDU_LIFT=apc bdu run "<goal>"                     # same lifter for every observation; default ax

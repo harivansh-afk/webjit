@@ -13,14 +13,14 @@ pub const LANGUAGE_PY: &str = include_str!("language_py.md");
 pub const LANGUAGE_WHOLE: &str = include_str!("language_whole.md");
 pub const LANGUAGE_WHOLE_PY: &str = include_str!("language_whole_py.md");
 
-/// Prompt variant from `BDU_PROMPT`: `explore` (short programs that end without a
-/// return on unfamiliar sites), `whole` (one whole-task program with guards) or
-/// `whole-py` (the same guidance in Python mode). Unknown values fall back to `explore`.
+/// Prompt variant from `BDU_PROMPT`: `whole` (default: one whole-task program with
+/// guards), `whole-py` (the same guidance in Python mode) or `explore` (short programs
+/// that end without a return on unfamiliar sites). See docs/evidence/prompt-ab.md.
 pub fn variant() -> &'static str {
     match std::env::var("BDU_PROMPT").as_deref() {
-        Ok("whole") => "whole",
+        Ok("explore") => "explore",
         Ok("whole-py") => "whole-py",
-        _ => "explore",
+        _ => "whole",
     }
 }
 pub fn language() -> &'static str {
