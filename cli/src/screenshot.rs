@@ -119,12 +119,31 @@ pub struct FailureDetector {
 impl FailureDetector {
     pub fn observe(&mut self, step: usize, reason: &str) -> bool {
         // self-check's key ignores changing candidate hints. Include the failing step.
+        let reason = reason.lines().next().unwrap_or(reason);
         let reason = reason.split(';').next().unwrap_or(reason);
-        let key = (reason.contains("expect failed")
-            || reason.contains("no element matches")
-            || reason.contains("guard failed")
-            || reason.starts_with("LookupError:"))
-        .then(|| (step, reason.to_owned()));
+        let key = [
+            "expect failed:",
+            "no element matches",
+            "guard failed",
+            "LookupError:",
+        ]
+        .iter()
+        .find_map(|prefix| {
+            reason
+                .split_once(prefix)
+                .map(|(_, target)| (*prefix, target))
+        })
+        .map(|(kind, target)| {
+            // URL guard targets are patterns; the current URL may differ each time.
+            let target = if kind == "expect failed:" && target.trim_start().starts_with("url ") {
+                target
+                    .rsplit_once(" does not match ")
+                    .map_or(target, |(_, pattern)| pattern)
+            } else {
+                target
+            };
+            (step, format!("{kind}{target}"))
+        });
         let repeated = key.is_some() && key == self.previous;
         self.previous = key;
         repeated
@@ -144,6 +163,15 @@ mod tests {
         assert!(d.observe(3, "expect failed: text Y absent"));
         assert!(!d.observe(3, "program ended without return"));
         assert!(!d.observe(3, "expect failed: text Y absent"));
+        assert!(!d.observe(
+            4,
+            "line 4: AssertionError: expect failed: url 'https://a' does not match '**/chart'"
+        ));
+        assert!(d.observe(4, "line 4: AssertionError: expect failed: url 'https://b' does not match '**/chart'\nstatement: changed source"));
+        assert!(!d.observe(
+            4,
+            "expect failed: url 'https://b' does not match '**/other'"
+        ));
     }
     #[test]
     fn viewport_scaling() {
