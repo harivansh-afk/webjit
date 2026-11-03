@@ -1,5 +1,18 @@
 # Overnight plan: past SOTA on Online-Mind2Web Easy
 
+## Evening 2026-11-03: decisions and the JIT line
+
+Decided with Hari: Python becomes the program language and the DSL goes; bdu becomes a
+resident runtime (`bdu serve`) with thin CLI and MCP clients; the Decisions API verifier
+goes in the loop once gated; the JIT API compiler is the line of work (spec:
+`docs/JIT.md`). Findings that drove it: a fresh agent's review
+(`docs/evidence/agent-review-1.md`), transcript evidence that agents bypass bdu for loops,
+page-context fetch and DOM queries, 23 of 24 Easy-split sites loading JSON endpoints on
+the homepage, and both browsers serving a 530 px viewport all night (fix on branch
+`viewport`, run in flight). Workers tonight: `jit-recorder`, `jit-compiler`,
+`jit-experiment`, `jit-verifier`, each on its own browser port, each with a measured
+finish line from the spec's protocol.
+
 ## Morning report
 
 Status at 13:00 UTC. All workers finished; nothing is running.
