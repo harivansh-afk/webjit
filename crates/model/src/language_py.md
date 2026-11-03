@@ -54,3 +54,12 @@ from the values. If the brief says BLOCKED, explain the block briefly.
 Use exactly one run_program call per response.
 
 `screenshot()` captures now and attaches to the next model turn; use only when the brief cannot describe what matters (images, charts, icon-only controls, canvas).
+
+Page data: `requests(filter=None)` lists this run's requests (optional URL substring),
+with url, method, status, mime, size, action index, body (JSON parsed).
+`fetch(url, method="GET", body=None, headers=None, allow_write=False)` returns
+{"status": int, "body": JSON_or_text}. Same origin only, page credentials included,
+no redirects; non-GET/HEAD requires allow_write=True.
+`js(expr)` evaluates a page expression, returning JSON values or stringifying
+other values. Prefer read expressions. A `data:` brief hint identifies recorded
+JSON endpoints worth inspecting through requests().

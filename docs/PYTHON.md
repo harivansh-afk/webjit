@@ -207,3 +207,40 @@ capability replayed a computed answer (`42`) with **zero model calls**,
 `BDU_LANG=dsl` and both model credential variables removed, confirming dispatch
 uses the stored language tag. The temporary registry was removed and session
 `python-programs` was closed after the checks.
+
+## Page data and request recordings
+
+Every attached page records Network requests for the current run. `bdu --json run`
+and `bdu --json program` return `requests_path`, a private JSONL file under
+`$XDG_DATA_HOME/bdu/runs/` (default `~/.local/share/bdu/runs/`).
+`bdu requests --session NAME` prints the latest run's JSONL, even after closing
+its tab. Each row uses the [JIT recording format](JIT.md): request, response,
+relative millisecond timing and the most recent action mark (one-based index,
+kind, target). Initial load has a null action. Redirect hops have separate rows.
+Cookie and authorization header values are `<redacted>` in both directions.
+JSON and HTML bodies are retained only below 1 MiB; unavailable, oversized and
+other bodies are null with `body_truncated: true`. `size` is CDP's encoded
+transfer size; the decoded body also has a strict 1 MiB limit.
+
+| Function | Result |
+|---|---|
+| `requests(filter=None)` | List of dicts: `url`, `method`, `status`, `mime`, `size`, `action` (index or `None`), `body`. JSON bodies are parsed. Optional string filter matches a URL substring. Only this run and page are included. |
+| `fetch(url, method="GET", body=None, headers=None, allow_write=False)` | `{"status": int, "body": parsed_json_or_text}` using page credentials. Relative URLs resolve against the page URL. Cross-origin URLs and redirects are refused. Non-GET/HEAD methods require explicit `allow_write=True`. A dict/list body is JSON encoded; headers are a dict of strings. |
+| `js(expr)` | Evaluates a page expression, awaiting promises. JSON-compatible values round-trip; other values, non-finite numbers and cycles become strings. |
+
+```python
+endpoints = requests('/api/search')
+result = fetch('/api/search?q=shoes')
+assert result['status'] == 200
+done(str(result['body']))
+```
+
+A `data: N json endpoints (...)` hint in the brief signals when `requests()`
+can expose data already loaded by the site. `js()` runs page JavaScript with
+page privileges; use read expressions for inspection. These host calls are
+bounded by the existing program deadline. They are not sandboxed pure reads.
+
+DSL equivalents store JSON text for `{var}` substitution:
+`requests rows = "/api/"` (empty filter allowed), `fetch result = "/api/search"`
+(GET only), and `js value = "document.title"`. Use Python for structured data,
+custom fetch methods, headers or bodies.

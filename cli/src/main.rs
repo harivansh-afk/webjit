@@ -123,6 +123,8 @@ enum Cmd {
         lang: String,
         file: Option<String>,
     },
+    /// Print the latest run recording as JSONL (works after closing the tab)
+    Requests,
     /// Close the session tab
     Close,
     /// Stored programs: `registry list [site]`, `registry clear [site]`, `registry prune [site]`
@@ -150,7 +152,13 @@ async fn go(cli: &Cli) -> Result<()> {
     let ops = ops::Ops {
         cdp: match &cli.cdp {
             Some(endpoint) => endpoint.clone(),
-            None if matches!(cli.cmd, Cmd::Browser { .. } | Cmd::Skills { .. }) => String::new(),
+            None if matches!(
+                cli.cmd,
+                Cmd::Browser { .. } | Cmd::Skills { .. } | Cmd::Requests
+            ) =>
+            {
+                String::new()
+            }
             None => browser::default_endpoint().await,
         },
         background: cli.background,
@@ -164,6 +172,13 @@ async fn go(cli: &Cli) -> Result<()> {
             cmd: SkillsCmd::Get,
         } => {
             print!("{}", SKILL);
+            return Ok(());
+        }
+        Cmd::Requests => {
+            print!(
+                "{}",
+                std::fs::read_to_string(session::requests_path(name)?)?
+            );
             return Ok(());
         }
         Cmd::Open { url } => ops.open(name, url).await?,
@@ -257,7 +272,7 @@ async fn go(cli: &Cli) -> Result<()> {
             Cmd::Browser { .. } | Cmd::Registry { .. } => {
                 value["text"].as_str().unwrap_or_default().into()
             }
-            Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
+            Cmd::Mcp | Cmd::Skills { .. } | Cmd::Requests => unreachable!(),
         };
         println!("{text}");
     }

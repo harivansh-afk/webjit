@@ -4,6 +4,7 @@
 //! Attaches to a running Chrome (`--remote-debugging-port`). Nothing here knows about pages
 //! as state; that is `bdu-lift`. This crate only moves JSON.
 
+pub mod recording;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -26,6 +27,7 @@ pub struct Event {
 type DocumentResponses = HashMap<(String, String), (String, u16)>;
 
 pub struct Connection {
+    pub recording: Arc<Mutex<recording::Recording>>,
     tx: mpsc::Sender<String>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>,
     events: broadcast::Sender<Event>,
@@ -65,7 +67,9 @@ impl Connection {
         let (events, _) = broadcast::channel::<Event>(4096);
         let pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>> = Default::default();
         let document_responses = Arc::new(Mutex::new(HashMap::new()));
+        let recording = Arc::new(Mutex::new(recording::Recording::default()));
         let conn = Arc::new(Self {
+            recording: recording.clone(),
             document_responses: document_responses.clone(),
             tx,
             pending: pending.clone(),
@@ -80,6 +84,7 @@ impl Connection {
                 }
             }
         });
+        let weak = Arc::downgrade(&conn);
         tokio::spawn(async move {
             while let Some(Ok(msg)) = stream.next().await {
                 let text = match msg {
@@ -124,6 +129,47 @@ impl Connection {
                                 .retain(|(s, _), _| s != session);
                         }
                     }
+                    if let Some(session) = v["sessionId"].as_str() {
+                        let body_row =
+                            recording
+                                .lock()
+                                .unwrap()
+                                .event(session, method, &v["params"]);
+                        if let Some(i) = body_row {
+                            let weak = weak.clone();
+                            let recording = recording.clone();
+                            let session = session.to_string();
+                            let id = v["params"]["requestId"].clone();
+                            tokio::spawn(async move {
+                                let body = if let Some(conn) = weak.upgrade() {
+                                    conn.send(
+                                        "Network.getResponseBody",
+                                        json!({"requestId": id}),
+                                        Some(&session),
+                                    )
+                                    .await
+                                    .ok()
+                                    .and_then(|r| {
+                                        let body = r["body"].as_str()?;
+                                        if r["base64Encoded"] == true {
+                                            use base64::Engine;
+                                            String::from_utf8(
+                                                base64::engine::general_purpose::STANDARD
+                                                    .decode(body)
+                                                    .ok()?,
+                                            )
+                                            .ok()
+                                        } else {
+                                            Some(body.to_string())
+                                        }
+                                    })
+                                } else {
+                                    None
+                                };
+                                recording.lock().unwrap().body(i, body);
+                            });
+                        }
+                    }
                     let _ = events.send(Event {
                         method: method.to_string(),
                         params: v.get("params").cloned().unwrap_or(Value::Null),
@@ -159,6 +205,17 @@ impl Connection {
                 bail!("CDP {method} did not answer within {:?}", self.timeout)
             }
         }
+    }
+
+    /// Wait for body jobs already issued by the receive loop.
+    pub async fn flush_recording(&self) -> Result<()> {
+        tokio::time::timeout(Duration::from_secs(35), async {
+            while self.recording.lock().unwrap().bodies_pending != 0 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .context("recording body jobs did not finish")
     }
 
     pub fn document_status(&self, session: &str, frame: &str, loader: &str) -> Option<u16> {
@@ -347,6 +404,78 @@ impl Page {
         Ok(r["result"]["value"].clone())
     }
 
+    pub fn json_endpoints(&self) -> Vec<String> {
+        let log = self.conn.recording.lock().unwrap();
+        let mut endpoints = std::collections::BTreeSet::new();
+        for row in &log.rows {
+            if row["session"] != self.session
+                || !recording::json_mime(row["response"]["mime"].as_str().unwrap_or(""))
+            {
+                continue;
+            }
+            if let Ok(url) = reqwest::Url::parse(row["request"]["url"].as_str().unwrap_or("")) {
+                let mut path = url.path().to_string();
+                let data: Value =
+                    serde_json::from_str(row["request"]["post_data"].as_str().unwrap_or(""))
+                        .unwrap_or(Value::Null);
+                let op = data["operationName"]
+                    .as_str()
+                    .map(str::to_string)
+                    .or_else(|| {
+                        url.query_pairs()
+                            .find(|(k, _)| k == "operationName")
+                            .map(|(_, v)| v.into_owned())
+                    });
+                if let Some(op) = op {
+                    path.push_str(&format!(" operation {op}"));
+                }
+                endpoints.insert(path.replace(['\n', '\r'], " "));
+            }
+        }
+        endpoints.into_iter().collect()
+    }
+
+    pub async fn js(&self, expression: &str) -> Result<Value> {
+        self.eval(&format!(r#"(async () => {{
+            const value = await ({expression});
+            const seen = new WeakSet();
+            const safe = value => {{
+                if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+                if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
+                if (typeof value !== 'object') return String(value);
+                if (seen.has(value)) return String(value);
+                seen.add(value);
+                if (Array.isArray(value)) return value.map(safe);
+                if (Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k,v]) => [k,safe(v)]));
+                return String(value);
+            }};
+            return safe(value);
+        }})()"#)).await
+    }
+
+    pub async fn fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow_write: bool,
+    ) -> Result<Value> {
+        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write});
+        self.eval(&format!(r#"(async () => {{
+            const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
+            if (u.origin !== location.origin || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch requires same-origin URL');
+            if (!['GET', 'HEAD'].includes(method) && !a.allow_write) throw new Error('fetch requires allow_write=True for non-GET/HEAD');
+            const headers = new Headers(a.headers || {{}});
+            let body = a.body;
+            if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
+            const r = await fetch(u.href, {{method, body, headers, credentials:'include', mode:'same-origin', redirect:'error'}});
+            const text = await r.text();
+            let data = text; try {{ data = JSON.parse(text); }} catch {{}}
+            return {{status:r.status, body:data}};
+        }})()"#)).await
+    }
+
     pub async fn bring_to_front(&self) -> Result<()> {
         self.cmd("Page.bringToFront", json!({})).await.map(|_| ())
     }
@@ -459,6 +588,7 @@ mod tests {
         let (events, _) = broadcast::channel(1);
         let page = Page {
             conn: Arc::new(Connection {
+                recording: Default::default(),
                 tx,
                 events,
                 pending: Default::default(),
