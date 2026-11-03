@@ -1,0 +1,102 @@
+{
+  "summaries": {
+    "off r1": {
+      "eligible": 72,
+      "ineligible": 11,
+      "a": "42/72 (58.3%)",
+      "b": "40/72 (55.6%)",
+      "true": "\u2014",
+      "false": "\u2014",
+      "unassessed": "40/72 (55.6%)",
+      "eligible_timing": [
+        26.95322744594887,
+        5.0,
+        11
+      ],
+      "all_timing": [
+        26.362117307959124,
+        5,
+        13
+      ],
+      "b_rate": 0.5555555555555556,
+      "precision": 0,
+      "errors": 1,
+      "judge_errors": 2
+    },
+    "off r2": {
+      "eligible": 71,
+      "ineligible": 12,
+      "a": "33/71 (46.5%)",
+      "b": "42/71 (59.2%)",
+      "true": "\u2014",
+      "false": "\u2014",
+      "unassessed": "42/71 (59.2%)",
+      "eligible_timing": [
+        30.061036253115162,
+        6,
+        8
+      ],
+      "all_timing": [
+        30.061036253115162,
+        6,
+        9
+      ],
+      "b_rate": 0.5915492957746479,
+      "precision": 0,
+      "errors": 1,
+      "judge_errors": 4
+    },
+    "gate r1": {
+      "eligible": 72,
+      "ineligible": 11,
+      "a": "33/72 (45.8%)",
+      "b": "36/72 (50.0%)",
+      "true": "36/46 (78.3%)",
+      "false": "\u2014",
+      "unassessed": "0/26 (0.0%)",
+      "eligible_timing": [
+        40.12501840852201,
+        8.0,
+        27
+      ],
+      "all_timing": [
+        48.66294175502844,
+        9,
+        35
+      ],
+      "b_rate": 0.5,
+      "precision": 0.782608695652174,
+      "errors": 1,
+      "judge_errors": 0
+    },
+    "grade r1": {
+      "eligible": 72,
+      "ineligible": 11,
+      "a": "34/72 (47.2%)",
+      "b": "41/72 (56.9%)",
+      "true": "29/40 (72.5%)",
+      "false": "12/23 (52.2%)",
+      "unassessed": "0/9 (0.0%)",
+      "eligible_timing": [
+        35.97461678797845,
+        7.0,
+        12
+      ],
+      "all_timing": [
+        38.88351877988316,
+        8,
+        18
+      ],
+      "b_rate": 0.5694444444444444,
+      "precision": 0.725,
+      "errors": 1,
+      "judge_errors": 2
+    }
+  },
+  "wall_limit": 30.996211562841196,
+  "gates": {
+    "judge_b_at_least_56_percent": true,
+    "wall_within_15_percent_of_both_off_repeats": false,
+    "verified_precision_at_least_70_percent": true
+  }
+}

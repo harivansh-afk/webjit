@@ -73,6 +73,9 @@ pub struct RunResult {
     pub deopts: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verifier: Option<Value>,
+    /// Assessment of the terminal return; absent when disabled or unavailable.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verified: Option<bool>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
 }
@@ -351,6 +354,7 @@ pub async fn run(
         blocked_text: block_header(&brief),
         ..Default::default()
     };
+    let mut verification = Verification::new(VerifyMode::from_env());
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
     while (r.model_calls as usize) < max_calls {
@@ -504,6 +508,8 @@ pub async fn run(
             r.blocked = true;
             r.blocked_text = Some(text);
         }
+        r.verified = None;
+        let mut graded_return = false;
         if outcome.status == Status::Done && exec.proof_summary().is_some() && verify_enabled() {
             let (requirements, reads, guards) = exec.verification_evidence(&vars);
             let evidence = format!(
@@ -519,20 +525,38 @@ pub async fn run(
                 }
                 Err(e) => Err(e),
             };
-            let (record, reason) =
-                verification_result(verdicts, started.elapsed().as_secs_f64() * 1000.0);
+            let (record, reason, verified) = verification.assess(
+                verdicts,
+                started.elapsed().as_secs_f64() * 1000.0,
+                (r.model_calls as usize) < max_calls,
+            );
+            r.verified = verified;
+            graded_return =
+                verification.mode == VerifyMode::Grade && verified.is_some() && reason.is_none();
             r.trace
                 .push(json!({"kind":"verifier", "call":r.model_calls, "verifier":record}));
             r.verifier = Some(record);
             if let Some(reason) = reason {
                 outcome.status = Status::Deopt;
-                outcome.reason = reason;
+                outcome.reason = if verification.mode == VerifyMode::Grade {
+                    format!(
+                        "{reason}\nFailed proof context (requirement IDs, cited reads/guards):\n{}\nRequirements: {}\nReads evaluated by verifier: {}\nPassed guards: {}\nOne repair remains. Fix all failed requirements in one program and return the full answer.",
+                        serde_json::to_string(exec.proof_summary().unwrap()).unwrap(),
+                        serde_json::to_string(&requirements).unwrap(),
+                        serde_json::to_string(&reads).unwrap(),
+                        serde_json::to_string(&guards).unwrap(),
+                    )
+                } else {
+                    reason
+                };
             }
         }
         let repeated = failures.observe(outcome.step, &outcome.reason);
         let explicit_shots = !pending.lock().await.is_empty();
-        if let Some(answer) = returned_answer(&reply, &outcome).filter(|_| !explicit_shots) {
-            if !invalid_answer(goal, &answer) && !newly_blocked {
+        if let Some(answer) =
+            returned_answer(&reply, &outcome).filter(|_| graded_return || !explicit_shots)
+        {
+            if graded_return || (!invalid_answer(goal, &answer) && !newly_blocked) {
                 // Terminal execution has no next model turn. Preserve its observations
                 // separately from the model-authored answer and label that distinction.
                 let mut values: Vec<_> = vars.iter().collect();
@@ -557,6 +581,8 @@ pub async fn run(
                 "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text."
             }.into();
         }
+        // Only a terminal answer carries the label, never an earlier candidate.
+        r.verified = None;
         if explicit_shots && outcome.status == Status::Done {
             outcome.reason =
                 "Screenshot captured. Inspect the image before returning the final answer.".into();
@@ -668,6 +694,7 @@ fn registry_proof<'a>(
 ) -> Option<&'a bdu_registry::ProofSummary> {
     (run.success
         && !run.blocked
+        && run.verified != Some(false)
         && run.model_calls == 1
         && run.programs.len() == 1
         && run.languages == ["dsl"]
@@ -1031,7 +1058,54 @@ mod tests {
 mod navigation_policy_tests;
 
 fn verify_enabled() -> bool {
-    std::env::var("BDU_VERIFY").as_deref() == Ok("1")
+    VerifyMode::from_env() != VerifyMode::Off
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum VerifyMode {
+    Off,
+    Gate,
+    Grade,
+}
+
+impl VerifyMode {
+    fn from_env() -> Self {
+        match std::env::var("BDU_VERIFY").as_deref() {
+            Ok("1") => Self::Gate,
+            Ok("grade") => Self::Grade,
+            _ => Self::Off,
+        }
+    }
+}
+
+struct Verification {
+    mode: VerifyMode,
+    attempts: u32,
+}
+
+impl Verification {
+    fn new(mode: VerifyMode) -> Self {
+        Self { mode, attempts: 0 }
+    }
+
+    fn assess(
+        &mut self,
+        result: anyhow::Result<Vec<bdu_verify::Verdict>>,
+        latency_ms: f64,
+        can_reenter: bool,
+    ) -> (Value, Option<String>, Option<bool>) {
+        self.attempts += 1;
+        let (mut record, reason) = verification_result(result, latency_ms);
+        // Transport/schema failures still abstain and never request a repair.
+        if record == "unavailable" {
+            return (record, None, None);
+        }
+        record["attempts"] = json!(self.attempts);
+        let verified = reason.is_none();
+        let repair = self.mode == VerifyMode::Gate
+            || (self.mode == VerifyMode::Grade && self.attempts == 1 && can_reenter);
+        (record, reason.filter(|_| repair), Some(verified))
+    }
 }
 
 fn verification_result(
@@ -1050,6 +1124,62 @@ fn verification_result(
 #[cfg(test)]
 mod verifier_tests {
     use super::*;
+    fn verdict(probability: f64) -> anyhow::Result<Vec<bdu_verify::Verdict>> {
+        Ok(vec![bdu_verify::Verdict {
+            requirement_id: "r1".into(),
+            probability,
+        }])
+    }
+
+    #[test]
+    fn grade_repairs_once_then_accepts() {
+        let mut state = Verification::new(VerifyMode::Grade);
+        let (_, reason, verified) = state.assess(verdict(0.2), 10.0, true);
+        assert!(reason.unwrap().contains("p=0.20"));
+        assert_eq!(verified, Some(false));
+        let (record, reason, verified) = state.assess(verdict(0.9), 11.0, true);
+        assert!(reason.is_none());
+        assert_eq!(verified, Some(true));
+        assert_eq!(record["attempts"], 2);
+        assert_eq!(record["latency_ms"], 11.0);
+    }
+
+    #[test]
+    fn grade_repairs_once_then_returns_unverified_without_prose_prefix() {
+        let mut state = Verification::new(VerifyMode::Grade);
+        assert!(state.assess(verdict(0.2), 10.0, true).1.is_some());
+        let (record, reason, verified) = state.assess(verdict(0.3), 11.0, true);
+        assert!(reason.is_none()); // No deopt: the executor's answer is returned unchanged.
+        assert_eq!(verified, Some(false));
+        assert_eq!(record["attempts"], 2);
+        assert_eq!(record["verdicts"][0]["probability"], 0.3);
+    }
+
+    #[test]
+    fn grade_at_call_cap_returns_unverified_and_gate_keeps_rejecting() {
+        let mut grade = Verification::new(VerifyMode::Grade);
+        let (_, reason, verified) = grade.assess(verdict(0.1), 1.0, false);
+        assert!(reason.is_none());
+        assert_eq!(verified, Some(false));
+        let mut gate = Verification::new(VerifyMode::Gate);
+        for _ in 0..3 {
+            assert!(gate.assess(verdict(0.1), 1.0, true).1.is_some());
+        }
+    }
+
+    #[test]
+    fn both_modes_abstain_even_after_rejection() {
+        for mode in [VerifyMode::Gate, VerifyMode::Grade] {
+            let mut state = Verification::new(mode);
+            state.assess(verdict(0.1), 1.0, true);
+            let (record, reason, verified) =
+                state.assess(Err(anyhow::anyhow!("timeout")), 20000.0, true);
+            assert_eq!(record, "unavailable");
+            assert!(reason.is_none());
+            assert_eq!(verified, None);
+        }
+    }
+
     #[test]
     fn rejects_unsupported_return_and_keeps_reentry_evidence() {
         let (row, reason) = verification_result(

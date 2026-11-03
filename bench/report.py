@@ -123,6 +123,19 @@ def judged_report(rows):
         for r in rows
         if not r.get("skipped") and (r["arm"], r["task"]) not in excluded
     ]
+    print("\n| Arm | Verified | Judge A pass | Judge B pass |")
+    print("| --- | --- | --- | --- |")
+    for arm in dict.fromkeys(r["arm"] for r in eligible):
+        for label in (True, False, None):
+            subset = [r for r in eligible if r["arm"] == arm and r.get("verified") is label]
+            if not subset:
+                continue
+            rates = []
+            for judge in ("judge_a", "judge_b"):
+                passed = sum(r[judge]["verdict"] is True for r in subset)
+                rates.append(f"{passed}/{len(subset)} ({passed / len(subset):.1%})")
+            name = "unassessed" if label is None else str(label).lower()
+            print(f"| {arm} | {name} | " + " | ".join(rates) + " |")
     both = [
         r
         for r in eligible

@@ -183,8 +183,11 @@ fn parse(value: &Value, body: &Value) -> Result<Vec<Verdict>> {
 
 /// Loading is recorded for analysis; only proof/support predicates gate returns.
 pub fn deopt(verdicts: &[Verdict]) -> Option<String> {
-    verdicts.iter().find(|v| v.requirement_id != "loading" && v.probability < 0.5)
+    let reasons: Vec<_> = verdicts.iter()
+        .filter(|v| v.requirement_id != "loading" && v.probability < 0.5)
         .map(|v| format!("verifier: {} not demonstrated by observations (p={:.2}); read the value that proves it", v.requirement_id, v.probability))
+        .collect();
+    (!reasons.is_empty()).then(|| reasons.join("\n"))
 }
 
 #[cfg(test)]
@@ -320,6 +323,30 @@ mod tests {
             .await
             .is_err());
         assert_eq!(server.await.unwrap().len(), 2);
+    }
+
+    #[test]
+    fn rejection_lists_all_failed_predicates_and_ignores_loading() {
+        let verdicts = vec![
+            Verdict {
+                requirement_id: "r1".into(),
+                probability: 0.12,
+            },
+            Verdict {
+                requirement_id: "answer_support".into(),
+                probability: 0.34,
+            },
+            Verdict {
+                requirement_id: "loading".into(),
+                probability: 0.01,
+            },
+        ];
+        let reason = deopt(&verdicts).unwrap();
+        assert!(reason.contains("r1 not demonstrated"));
+        assert!(reason.contains("p=0.12"));
+        assert!(reason.contains("answer_support not demonstrated"));
+        assert!(reason.contains("p=0.34"));
+        assert!(!reason.contains("loading"));
     }
 
     #[test]
