@@ -285,6 +285,7 @@ The single-repeat comparison is complete; the protocol's repeat-based default-SD
 
 
 
+
 ## Pass two: SDK plus independent verification
 
 Two warm repeats on the fixed 32 tasks / 12 atlas hosts, compared with both historical UI repeats. The answerable subset is the **eight exact task goals** marked yes in `jit/report.md`, not every task on those sites.
@@ -313,27 +314,30 @@ Verifier-accepted returns: 23/64; accepted returns failing Judge B: 7/23. Median
 
 Measured runtime source: `8c29da1`; the batch started at `03505e0`. Later measured-row commit labels reflect report-only commits, not runtime changes. Recorded binary SHA-256 values: `f51cfa5767aac0883935eca84de9399b29ffd10703bec66f7f3df0e7db31b81c`.
 
+Verifier-rejected requirement/answer candidates subsequently repaired into Judge B passes: 4/64 runs.
+
 ### Routing choices
 
-| Site | Selected function | Runs | Followed |
+| Site | Routing outcome | Runs | Followed |
 |---|---|---:|---:|
-| cookpad.com | `none / low confidence / unavailable` | 2 | 0 |
+| cookpad.com | `none` | 2 | 0 |
 | cookpad.com | `search_e_f1d036c9d0a5` | 2 | 2 |
-| umich.edu | `none / low confidence / unavailable` | 2 | 0 |
+| umich.edu | `detail_e_d7841b692513 (not above 0.6)` | 2 | 0 |
 | www.accuweather.com | `detail_e_a87f0d742f08` | 2 | 2 |
-| www.accuweather.com | `none / low confidence / unavailable` | 8 | 0 |
-| www.bestbuy.com | `none / low confidence / unavailable` | 2 | 0 |
+| www.accuweather.com | `none` | 8 | 0 |
+| www.bestbuy.com | `none` | 2 | 0 |
 | www.bestbuy.com | `search_e_2cdc5e8b9539` | 2 | 2 |
-| www.google.com | `none / low confidence / unavailable` | 10 | 0 |
+| www.google.com | `unavailable` | 10 | 0 |
 | www.healthgrades.com | `search_e_7ecb486593a2` | 2 | 2 |
 | www.mayoclinic.org | `detail_e_43133c418a91` | 2 | 2 |
-| www.mayoclinic.org | `none / low confidence / unavailable` | 2 | 0 |
 | www.mayoclinic.org | `search_e_07abcf9e05fd` | 2 | 2 |
+| www.mayoclinic.org | `search_e_07abcf9e05fd (not above 0.6)` | 2 | 0 |
 | www.qatarairways.com | `detail_e_e1755a27e3c2` | 2 | 2 |
 | www.recreation.gov | `detail_e_16b3f922fbf5` | 2 | 0 |
-| www.recreation.gov | `none / low confidence / unavailable` | 6 | 0 |
+| www.recreation.gov | `detail_e_16b3f922fbf5 (not above 0.6)` | 2 | 0 |
+| www.recreation.gov | `none` | 4 | 0 |
 | www.recreation.gov | `search_e_a7758fd2ce84` | 2 | 2 |
-| www.stubhub.com | `none / low confidence / unavailable` | 2 | 0 |
+| www.stubhub.com | `other_e_a42a15a90d93 (not above 0.6)` | 2 | 0 |
 | www.theweathernetwork.com | `detail_e_cf57a686d5d4` | 2 | 2 |
 | www.theweathernetwork.com | `detail_e_d6035b1cbaff` | 2 | 2 |
 | www.theweathernetwork.com | `list_e_04b62e29e053` | 2 | 2 |
@@ -569,3 +573,5 @@ uv run bench/jit_judge_stream.py bench/results/jit-pass2-warm.jsonl --expected 6
 uv run --no-project python bench/jit_pass2_report.py
 git diff --check
 ```
+
+Final validation after merging current main into the experiment branch: 63 unit tests passed; live CDP host smoke passed; live Decisions routing and wrong-answer rejection smoke passed; `git diff --check` passed. The private Chromium was stopped and `ss` confirmed no listener on TCP port 19227. All 64 measured rows and judgments are preserved unchanged.

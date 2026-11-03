@@ -90,11 +90,15 @@ def main():
     accepted = [r for r in warm if r['completed']]
     section+=f"\nVerifier-accepted returns: {len(accepted)}/64; accepted returns failing Judge B: {sum(not r['judge_b']['verdict'] for r in accepted)}/{len(accepted)}. Median recorded browser/host time: UI {statistics.median(r['env_ms'] for r in ui)/1000:.2f}s; warm {statistics.median(r['env_ms'] for r in warm)/1000:.2f}s (host wrappers may include nested SDK/fetch work).\n"
     section+='\nMeasured runtime source: `8c29da1`; the batch started at `03505e0`. Later measured-row commit labels reflect report-only commits, not runtime changes. Recorded binary SHA-256 values: '+', '.join('`'+h+'`' for h in sorted({r['binary_sha256'] for r in warm if r.get('binary_sha256')}))+'.\n'
-    section+='\n### Routing choices\n\n| Site | Selected function | Runs | Followed |\n|---|---|---:|---:|\n'
+    repaired = sum(r['judge_b']['verdict'] and any(not v['accepted'] and any(n!='loading' and a['probability']<.5 for n,a in v.get('answers',{}).items()) for v in r.get('verifications',[])) for r in warm)
+    section+=f'\nVerifier-rejected requirement/answer candidates subsequently repaired into Judge B passes: {repaired}/64 runs.\n'
+    section+='\n### Routing choices\n\n| Site | Routing outcome | Runs | Followed |\n|---|---|---:|---:|\n'
     routes=collections.defaultdict(list)
     for row in warm:
         routing=row.get('routing',{})
-        routes[(routing.get('host', 'setup failed'),routing.get('selected') or 'none / low confidence / unavailable')].append(row)
+        choice = routing.get('answer',{}).get('choice', 'no atlas')
+        outcome = routing.get('selected') or ('unavailable' if routing.get('error') else (choice + ' (not above 0.6)' if choice not in ('none', 'no atlas') else choice))
+        routes[(routing.get('host', 'setup failed'),outcome)].append(row)
     for (host,fn),data in sorted(routes.items()):
         section+=f'| {host} | `{fn}` | {len(data)} | {sum(bool(r.get("routing_hit")) for r in data)} |\n'
     section+='\n### Per-task matrix\n\nEach A/B pair is Judge A then Judge B (1=pass, 0=fail), shown for repeat 1 and repeat 2. `*` marks a compiler-answerable task. Full IDs, goals, and row counters are retained in `bench/results/jit-pass2-matrix.json`.\n\n| Task | UI A/B r1; r2 | Warm A/B r1; r2 | Warm wall s r1/r2 | SDK calls r1/r2 | Route hit r1/r2 | Verified zero-nav r1/r2 | Verifier rejects r1/r2 |\n|---|---|---|---:|---:|---|---|---:|\n'
@@ -122,6 +126,7 @@ def main():
     section+=f'\nEmpty SDK catalogs caused {sum(len(d["attempts"]) for r in empty_routes for d in r.get("decisions",[]) if d["phase"]=="routing")} failed routing attempts across {len(empty_routes)} measured runs. The [Decisions choice schema](https://developers.openai.com/api/reference/resources/decisions/methods/create) requires at least two unique choices. A post-measurement fix resolves an empty catalog deterministically to `none` without a request; these measured rows and costs remain unchanged.\n'
     section+='\n### Actual program examples\n\n'+examples(warm)
     section+='\n### Commands\n\nThe browser was started with `sh /tmp/bdu-jit-experiment/launch.sh > /tmp/bdu-jit-experiment/browser-pass2.log 2>&1`; the script uses the build-3 Chromium binary, private profile `/tmp/bdu-jit-experiment/profile`, port 19227 and the Wayland flags recorded in pass one.\n\n```sh\nexport OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)\nexport BDU_CDP=http://127.0.0.1:19227 BDU_SESSION=jit-experiment\nexport ANTHROPIC_MODEL=claude-sonnet-5-5\nexport JIT_ATLAS=bench/results/jit-pass2-atlas\nuv run --no-project python bench/jit_pass2_setup.py\nuv run --no-project --with selectolax python -m unittest discover -s bench -p \'test_*.py\'\nuv run --no-project python bench/jit_decisions_smoke.py\nJIT_BDU=/home/rathi/Documents/Git/browser-dom-use/target/release/bdu uv run bench/jit_smoke.py\nuv run bench/harness.py --arms jit-warm --repeats 2 --tasks-file bench/results/jit-warm-tasks.json --bdu /home/rathi/Documents/Git/browser-dom-use/target/release/bdu --results bench/results/jit-pass2-warm.jsonl\nuv run bench/jit_judge_stream.py bench/results/jit-pass2-warm.jsonl --expected 64\nuv run --no-project python bench/jit_pass2_report.py\ngit diff --check\n```\n'
+    section+='\nFinal validation after merging current main into the experiment branch: 63 unit tests passed; live CDP host smoke passed; live Decisions routing and wrong-answer rejection smoke passed; `git diff --check` passed. The private Chromium was stopped and `ss` confirmed no listener on TCP port 19227. All 64 measured rows and judgments are preserved unchanged.\n'
     doc=ROOT/'docs/evidence/jit-experiment.md'
     original=doc.read_text().split(MARKER)[0]
     doc.write_text(original+'\n'+'\n'.join(line.rstrip() for line in section.splitlines())+'\n')
