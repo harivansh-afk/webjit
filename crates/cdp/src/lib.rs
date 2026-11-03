@@ -215,6 +215,11 @@ impl Browser {
                 .await
                 .with_context(|| d.to_string())?;
         }
+        if std::env::var("BDU_BLOCK").map(|v| v == "1").unwrap_or(false) {
+            page.cmd("Network.setBlockedURLs", json!({"urls": BLOCKED_URL_PATTERNS}))
+                .await
+                .context("Network.setBlockedURLs")?;
+        }
         Ok(page)
     }
 
@@ -225,6 +230,29 @@ impl Browser {
         Ok(())
     }
 }
+
+/// Third-party ad, analytics and tag-manager hosts. Blocked when `BDU_BLOCK=1` so pages
+/// settle on their own content instead of on trackers. Site functionality is never on this
+/// list; patterns are host-level globs for `Network.setBlockedURLs`.
+pub const BLOCKED_URL_PATTERNS: &[&str] = &[
+    "*doubleclick.net*", "*googlesyndication.com*", "*googleadservices.com*",
+    "*google-analytics.com*", "*googletagmanager.com*", "*googletagservices.com*",
+    "*adnxs.com*", "*adsrvr.org*", "*rubiconproject.com*", "*pubmatic.com*",
+    "*openx.net*", "*criteo.com*", "*criteo.net*", "*taboola.com*", "*outbrain.com*",
+    "*amazon-adsystem.com*", "*scorecardresearch.com*", "*quantserve.com*",
+    "*hotjar.com*", "*fullstory.com*", "*mouseflow.com*", "*clarity.ms*",
+    "*segment.io*", "*segment.com/v1*", "*mixpanel.com*", "*amplitude.com*",
+    "*newrelic.com*", "*nr-data.net*", "*bat.bing.com*", "*facebook.net/*/fbevents*",
+    "*connect.facebook.net*", "*ads.linkedin.com*", "*snap.licdn.com*",
+    "*analytics.tiktok.com*", "*pinterest.com/ct*", "*chartbeat.com*",
+    "*parsely.com*", "*optimizely.com*", "*adobedtm.com*", "*demdex.net*",
+    "*omtrdc.net*", "*krxd.net*", "*bluekai.com*", "*tealiumiq.com*",
+    "*cookielaw.org*", "*onetrust.com*", "*trustarc.com*", "*quantcast.com*",
+    "*moatads.com*", "*doubleverify.com*", "*adsafeprotected.com*",
+    "*sharethrough.com*", "*media.net*", "*33across.com*", "*casalemedia.com*",
+    "*indexww.com*", "*smartadserver.com*", "*yieldmo.com*", "*rlcdn.com*",
+    "*id5-sync.com*", "*liveintent.com*", "*permutive.com*", "*bidswitch.net*",
+];
 
 #[derive(Clone)]
 pub struct Page {
