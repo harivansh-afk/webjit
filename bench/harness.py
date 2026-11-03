@@ -520,6 +520,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         "model": model,
         "task_sha256": fingerprint(task),
         "started_at": datetime.now(UTC).isoformat(),
+        "loadavg_start": Path("/proc/loadavg").read_text().strip(),
         "answer": "",
         "completed": False,
         "model_calls": 0,
@@ -640,6 +641,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             and not metrics.get("error")
         )
     )
+    metrics["loadavg_end"] = Path("/proc/loadavg").read_text().strip()
     return metrics
 
 

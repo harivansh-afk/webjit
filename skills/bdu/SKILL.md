@@ -5,8 +5,10 @@ description: Drive a running Chrome with the bdu CLI. Use when a task needs a we
 
 # bdu
 
-A browser for agents that pays the model once per task. Chrome must be running with
-`--remote-debugging-port=19222` (or set `BDU_CDP`). Every command is a one-shot process; refs
+A browser for agents that pays the model once per task. Start its persistent headful browser
+with `bdu browser start`; inspect it with `bdu browser status`, stop it with `bdu browser stop`.
+Commands prefer the running owned browser (port 19223); `BDU_CDP` or `--cdp` overrides this.
+Without a live owned browser they attach to port 19222. Every command is a one-shot process; refs
 are Chrome's own node ids, so a ref from an earlier snapshot still works.
 
 ## Whole task in one call
@@ -60,7 +62,7 @@ forms: read those by role instead of guessing.
 ## When things go wrong
 
 - `no tab for session`: run `bdu open <url>` first.
-- `no Chrome at ...`: start Chrome with `--remote-debugging-port=19222`.
+- `no Chrome at ...`: run `bdu browser start`.
 - A click did nothing: the tab must be in the foreground; do not pass `--background` for
   tabs you act on.
 - A read misses: `bdu snapshot --full | rg <text>` shows the real role and name.
