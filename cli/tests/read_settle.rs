@@ -92,7 +92,7 @@ async fn route_data_after_600ms() -> anyhow::Result<()> {
 async fn skeleton_swaps_to_content() -> anyhow::Result<()> {
     changing(
         r#"(() => {
-      document.querySelector('main').innerHTML='<div class="skeleton"> </div>';
+      document.querySelector('main').innerHTML='<div class="skeleton" style="width:180px;height:20px;background:#ccc"> </div>';
       setTimeout(()=>document.querySelector('main').innerHTML='<h1>Actual content</h1>',600);
       return true;
     })()"#,
@@ -135,16 +135,50 @@ async fn never_finishing_spinner_fails_closed() -> anyhow::Result<()> {
         assert!(start.elapsed() >= Duration::from_secs(5));
         assert!(start.elapsed() < Duration::from_secs(7));
         let brief_start = Instant::now();
-        let brief = s.brief(1500).await?;
+        let brief = s.verified_brief(1500).await?;
         eprintln!(
             "post-cap brief: {:.3} ms",
             brief_start.elapsed().as_secs_f64() * 1000.0
+        );
+        assert!(
+            brief_start.elapsed() < Duration::from_secs(3),
+            "deopt brief repeated the full cap"
         );
         assert!(brief.starts_with("READ NOT READY:"), "{brief}");
         assert!(
             !brief.contains("Working"),
             "busy shell leaked into brief: {brief}"
         );
+        // A new action must not inherit the previous read's failed budget.
+        s.page
+            .eval(
+                r#"(() => {
+          const main=document.querySelector('main');
+          const button=document.createElement('button');
+          button.textContent='Continue';
+          button.onclick=()=>{
+            main.textContent='Loading';
+            setTimeout(()=>main.textContent='After action',600);
+          };
+          main.replaceChildren(button);
+          return true;
+        })()"#,
+            )
+            .await?;
+        let tree = s.tree().await?;
+        let button = tree
+            .root
+            .walk()
+            .find(|n| n.role == "button" && n.name == "Continue")
+            .unwrap()
+            .r#ref;
+        s.click(button).await?;
+        let next = s.verified_brief(1500).await?;
+        assert!(
+            next.contains("After action"),
+            "new action skipped its wait: {next}"
+        );
+        assert!(!next.contains("READ NOT READY"));
         Ok::<_, anyhow::Error>(())
     }
     .await;
@@ -158,7 +192,7 @@ async fn never_finishing_spinner_fails_closed() -> anyhow::Result<()> {
 async fn scoped_read_ignores_other_landmark_and_hidden_loading() -> anyhow::Result<()> {
     let (browser, s, id, server) = fixture().await?;
     let result = async {
-        s.page.eval("document.body.innerHTML='<main aria-label=Answer>Answer<div hidden>Loading</div></main><aside><div role=progressbar>Loading</div></aside>'").await?;
+        s.page.eval("document.body.innerHTML='<main aria-label=Answer>Answer<div hidden>Loading</div><div style=opacity:0><span>Loading</span></div><div class=placeholder style=height:0></div></main><aside><div role=progressbar>Loading</div></aside>'").await?;
         let target = Target { role: "main".into(), name: "Answer".into(), ..Default::default() };
         s.read_ready(Some(&target)).await?;
         Ok::<_, anyhow::Error>(())

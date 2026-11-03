@@ -23,6 +23,9 @@ pub struct ChromeSurface {
     /// The immediate caller asks to settle again after an action. Reuse that action's
     /// result once, including a timeout, rather than doubling its bounded wait.
     settled: Mutex<Option<bool>>,
+    /// A deopt brief immediately after a capped read rechecks once, instead of
+    /// starting another full wait. A different action epoch always gets a full wait.
+    read_failure: Mutex<Option<(std::time::Instant, Option<std::time::Instant>)>>,
 }
 
 impl ChromeSurface {
@@ -40,6 +43,7 @@ impl ChromeSurface {
             cache: Mutex::new(None),
             foreground,
             settled: Mutex::new(None),
+            read_failure: Mutex::new(None),
         })
     }
 
@@ -84,6 +88,7 @@ impl ChromeSurface {
         &self,
         target: Option<&Target>,
         all: bool,
+        recheck_only: bool,
     ) -> Result<bool, SurfaceError> {
         if std::env::var("BDU_READ_SETTLE").as_deref() == Ok("0") {
             return Ok(false);
@@ -95,6 +100,8 @@ impl ChromeSurface {
         loop {
             let remaining = deadline.saturating_duration_since(std::time::Instant::now());
             if remaining.is_zero() {
+                let epoch = self.settler.read_epoch();
+                *self.read_failure.lock().await = Some((std::time::Instant::now(), epoch));
                 self.invalidate().await;
                 return Err(SurfaceError::Action(format!(
                     "read readiness guard failed after 5000 ms: {reason}; retry after content is ready"
@@ -103,7 +110,8 @@ impl ChromeSurface {
             let probe = async {
                 if object.is_none() {
                     if let Some(target) = target {
-                        self.invalidate().await;
+                        // The executor just observed this tree. Reuse it to resolve the
+                        // scope; refresh after readiness or a detached-node probe.
                         let tree = self.tree().await?;
                         let mut matches = Vec::new();
                         if all {
@@ -154,11 +162,13 @@ impl ChromeSurface {
                         .to_string();
                     if reason == "target detached" {
                         object = None;
+                        self.invalidate().await;
                     }
                     if reason.is_empty() && self.settler.read_data_pending() {
                         reason = "pending Fetch/XHR started since last action".into();
                     }
                     if reason.is_empty() {
+                        *self.read_failure.lock().await = None;
                         self.invalidate().await;
                         return Ok(true);
                     }
@@ -166,8 +176,15 @@ impl ChromeSurface {
                 Ok(Err(e)) => {
                     reason = e.to_string();
                     object = None;
+                    self.invalidate().await;
                 }
                 Err(_) => reason = "readiness probe did not respond".into(),
+            }
+            if recheck_only {
+                self.invalidate().await;
+                return Err(SurfaceError::Action(format!(
+                    "read readiness guard still failed on immediate recheck after timeout: {reason}; retry after content is ready"
+                )));
             }
             tokio::time::sleep(
                 std::time::Duration::from_millis(50)
@@ -221,7 +238,7 @@ impl ChromeSurface {
             }
             {
                 let _s = span("scroll");
-        self.settler.begin_action();
+                self.settler.begin_action();
                 self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
             }
             let mut previous = Value::Null;
@@ -367,15 +384,24 @@ impl Surface for ChromeSurface {
     }
 
     async fn read_ready(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
-        self.wait_read_ready(target, false).await
+        self.wait_read_ready(target, false, false).await
     }
 
     async fn read_ready_all(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
-        self.wait_read_ready(target, true).await
+        self.wait_read_ready(target, true, false).await
     }
 
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
-        if let Err(reason) = self.read_ready(None).await {
+        let epoch = self.settler.read_epoch();
+        let recheck_only =
+            self.read_failure
+                .lock()
+                .await
+                .as_ref()
+                .is_some_and(|(at, failed_epoch)| {
+                    at.elapsed() < std::time::Duration::from_secs(1) && *failed_epoch == epoch
+                });
+        if let Err(reason) = self.wait_read_ready(None, false, recheck_only).await {
             // A deopt must still reach the model, without exposing the busy shell as evidence.
             return Ok(format!("READ NOT READY: {reason}"));
         }

@@ -294,6 +294,11 @@ impl Settler {
         self.net.lock().unwrap().action_since = Some(Instant::now());
     }
 
+    /// Identity for read readiness; survives document replacement and changes on input.
+    pub fn read_epoch(&self) -> Option<Instant> {
+        self.net.lock().unwrap().action_since
+    }
+
     /// Fetch/XHR started in this action epoch must drain before exposing a read.
     pub fn read_data_pending(&self) -> bool {
         let net = self.net.lock().unwrap();
