@@ -135,7 +135,7 @@ async def collect_site(cdp, task, term, out):
         find = """(() => {const visible=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.disabled};
         let e=[...document.querySelectorAll('input')].find(e=>visible(e)&&
           (e.type==='search'||/search|query|keyword/i.test([e.name,e.id,e.placeholder,e.getAttribute('aria-label')].join(' '))));
-        if(!e)return null;e.scrollIntoView({block:'center'});e.focus();const r=e.getBoundingClientRect();return {placeholder:e.placeholder,name:e.name,x:r.x+r.width/2,y:r.y+r.height/2};})()"""
+        if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});e.focus();const r=e.getBoundingClientRect();return {placeholder:e.placeholder,name:e.name,x:r.x+r.width/2,y:r.y+r.height/2};})()"""
         box = await cdp.js(find)
         if not box:
             # Reveal a search control if the site hides its input behind a search button.
@@ -151,7 +151,7 @@ async def collect_site(cdp, task, term, out):
             await cdp.call('Input.insertText', text=term)
             actions[-1]['typed_value'] = await cdp.js('document.activeElement.value')
             await asyncio.sleep(2)
-            await cdp.call('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13)
+            await cdp.call('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r', unmodifiedText='\r')
             await cdp.call('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
             await asyncio.sleep(8)
             actions[-1].update(success=True, box=box, page_url=await cdp.js('location.href'))
@@ -163,9 +163,9 @@ async def collect_site(cdp, task, term, out):
             result = await cdp.js("const term="+json.dumps(term)+";"+"""(() => {const scope=document.body;
             const links=[...scope.querySelectorAll('a[href]')].filter(e=>e.getBoundingClientRect().width&&e.innerText.trim().length>5&&
             !e.closest('header,nav,footer')&&/^https?:/.test(e.href)&&e.href!==location.href);
-            const words=term.toLowerCase().split(/\s+/);
+            const words=term.toLowerCase().split(/ +/);
             const e=links.find(e=>words.some(w=>w.length>3&&e.innerText.toLowerCase().includes(w)))||links.find(e=>/result|search-result/i.test(e.parentElement.className));
-            if(!e)return null;const r=e.getBoundingClientRect();e.scrollIntoView({block:'center'});
+            if(!e)return null;e.target='_self';const r=e.getBoundingClientRect();e.scrollIntoView({block:'center',behavior:'instant'});
             const b=e.getBoundingClientRect();return {url:e.href,text:e.innerText.slice(0,200),x:b.x+b.width/2,y:b.y+b.height/2};})()""")
             if result:
                 for typ in ('mousePressed', 'mouseReleased'):
