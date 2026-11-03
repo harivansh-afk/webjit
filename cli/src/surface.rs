@@ -8,7 +8,7 @@ use anyhow::{anyhow, Context, Result};
 use async_trait::async_trait;
 use bdu_cdp::{Browser, Page};
 use bdu_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
-use bdu_settle::Settler;
+use bdu_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
 
@@ -17,6 +17,7 @@ use crate::profile::span;
 pub struct ChromeSurface {
     pub page: Page,
     settler: Settler,
+    navigation: Option<NavigationBarrier>,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
@@ -30,10 +31,22 @@ impl ChromeSurface {
             json!({"enabled": true}),
         )
         .await?;
+        let use_agent = match std::env::var("BDU_ENGINE").as_deref() {
+            Ok("cdp") => false,
+            Ok("agent") => true,
+            _ => page.agent_available().await?,
+        };
+        let navigation = if use_agent {
+            Some(NavigationBarrier::attach(page.clone()).await?)
+        } else {
+            None
+        };
+        // Keep the existing effect instrumentation on both engines.
         let settler = Settler::attach(page.clone()).await?;
         Ok(Self {
             page,
             settler,
+            navigation,
             cache: Mutex::new(None),
             foreground,
         })
@@ -135,10 +148,40 @@ impl ChromeSurface {
         result.unwrap_or_else(|_| Err(anyhow!("{reason}")))
     }
 
+    async fn prepare_action(&self) {
+        if let Some(navigation) = &self.navigation {
+            navigation.mark_action().await;
+        }
+    }
+
+    async fn wait(&self) -> Result<bool> {
+        if let Some(navigation) = &self.navigation {
+            Ok(navigation.settle(5000).await?.stable)
+        } else {
+            self.settler.settle().await
+        }
+    }
+
+    async fn actor_write(
+        &self,
+        r: Ref,
+        action: Value,
+        submit: bool,
+    ) -> Result<Effect, SurfaceError> {
+        self.prepare_action().await;
+        let oid = self.object(r).await.map_err(err)?;
+        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        self.page.agent_invoke(r, action).await.map_err(err)?;
+        if submit {
+            self.key_event("Enter", 0).await.map_err(err)?;
+        }
+        self.finish(mark).await
+    }
+
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
         self.settler.restart_quiet_window();
-        self.settler.settle().await.map_err(err)?;
+        self.wait().await.map_err(err)?;
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
             .page
@@ -248,6 +291,7 @@ impl Surface for ChromeSurface {
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
         let _s = span("navigate");
         self.invalidate().await;
+        self.prepare_action().await;
         self.settler.restart_quiet_window();
         let r = self
             .page
@@ -261,6 +305,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"click":{"button":"left","count":1}}), false)
+                .await;
+        }
         let _s = span("click");
         if self.foreground {
             let _ = self.page.bring_to_front().await;
@@ -290,6 +339,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"type":{"text":text,"mode":"replace"}}), submit)
+                .await;
+        }
         let _s = span("fill");
         if self.foreground {
             let _ = self.page.bring_to_front().await;
@@ -338,6 +392,11 @@ impl Surface for ChromeSurface {
     }
 
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
+        if self.navigation.is_some() {
+            return self
+                .actor_write(r, json!({"select":{"value":value}}), false)
+                .await;
+        }
         let _s = span("select");
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
@@ -366,6 +425,7 @@ impl Surface for ChromeSurface {
 
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError> {
         let _s = span("key");
+        self.prepare_action().await;
         let mark = self.settler.mark_action(None).await.map_err(err)?;
         let mut mods = 0;
         let mut key = keys;
@@ -384,6 +444,7 @@ impl Surface for ChromeSurface {
 
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError> {
         let _s = span("scroll");
+        self.prepare_action().await;
         let m = self
             .page
             .cmd("Page.getLayoutMetrics", json!({}))
@@ -411,7 +472,7 @@ impl Surface for ChromeSurface {
     async fn settle(&self) -> Result<bool, SurfaceError> {
         let _s = span("settle");
         self.invalidate().await;
-        self.settler.settle().await.map_err(err)
+        self.wait().await.map_err(err)
     }
 
     async fn url(&self) -> Result<String, SurfaceError> {

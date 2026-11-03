@@ -6,7 +6,9 @@
 //! and offscreen iframes never get animation frames and long polls never end, and on
 //! canvas.its.virginia.edu that made every step wait the full timeout.
 
+mod navigation;
 pub mod profile;
+pub use navigation::NavigationBarrier;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

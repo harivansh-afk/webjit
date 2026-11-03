@@ -273,6 +273,50 @@ impl Page {
         self.conn.send(method, params, Some(&self.session)).await
     }
 
+    /// One harmless native wait probes registration and the opt-in switch at attach.
+    pub async fn agent_available(&self) -> Result<bool> {
+        match self.cmd("Agent.waitStable", json!({"timeoutMs": 1})).await {
+            Ok(value) => Ok(value["reason"].is_string()),
+            Err(error)
+                if error.chain().any(|e| {
+                    let message = e.to_string();
+                    message.contains("wasn't found")
+                        || message.contains("Method not found")
+                        || message.contains("enable-agent-protocol")
+                }) =>
+            {
+                Ok(false)
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Invoke Chromium's opt-in renderer actor. ActionResultCode failures remain errors.
+    pub async fn agent_invoke(&self, node_id: u64, action: Value) -> Result<Value> {
+        let result = self
+            .cmd("Agent.invoke", json!({"nodeId": node_id, "action": action}))
+            .await?;
+        match result["result"].as_str() {
+            Some("kOk") => Ok(result),
+            Some(code) => bail!(
+                "actor {code}: {}",
+                result["message"].as_str().unwrap_or_default()
+            ),
+            None => bail!("Agent.invoke returned no ActionResultCode"),
+        }
+    }
+
+    /// Wait using Chromium's renderer page stability monitor.
+    pub async fn agent_wait_stable(&self, timeout_ms: u64) -> Result<String> {
+        let result = self
+            .cmd("Agent.waitStable", json!({"timeoutMs": timeout_ms}))
+            .await?;
+        Ok(result["reason"]
+            .as_str()
+            .context("Agent.waitStable reason")?
+            .to_owned())
+    }
+
     /// Events for this page only.
     pub fn events(&self) -> (broadcast::Receiver<Event>, String) {
         (self.conn.subscribe(), self.session.clone())
@@ -296,5 +340,82 @@ impl Page {
 
     pub async fn bring_to_front(&self) -> Result<()> {
         self.cmd("Page.bringToFront", json!({})).await.map(|_| ())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn actor_page(method: &'static str, params: Value, result: Value) -> Page {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            let request = ws.next().await.unwrap().unwrap();
+            let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
+            assert_eq!(request["method"], method);
+            assert_eq!(request["params"], params);
+            assert_eq!(request["sessionId"], "actor-test");
+            ws.send(Message::Text(
+                json!({"id": request["id"], "result": result}).to_string(),
+            ))
+            .await
+            .unwrap();
+        });
+        Page {
+            conn: Connection::connect_ws(&format!("ws://{address}"))
+                .await
+                .unwrap(),
+            session: "actor-test".into(),
+            target: "target-test".into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn agent_invoke_preserves_effect_in_one_command() {
+        let action = json!({"click": {"button": "left", "count": 1}});
+        let result =
+            json!({"result": "kOk", "message": "", "effect": {"requiresPageStabilization": true}});
+        let page = actor_page(
+            "Agent.invoke",
+            json!({"nodeId": 42, "action": action}),
+            result.clone(),
+        )
+        .await;
+        assert_eq!(page.agent_invoke(42, action).await.unwrap(), result);
+    }
+
+    #[tokio::test]
+    async fn agent_invoke_fails_closed_on_actor_failure_or_missing_code() {
+        for result in [
+            json!({"result": "kInvalidDomNodeId", "message": "stale node"}),
+            json!({}),
+        ] {
+            let page = actor_page(
+                "Agent.invoke",
+                json!({"nodeId": 42, "action": {"mouseMove": {}}}),
+                result,
+            )
+            .await;
+            assert!(page
+                .agent_invoke(42, json!({"mouseMove": {}}))
+                .await
+                .is_err());
+        }
+    }
+
+    #[tokio::test]
+    async fn agent_wait_preserves_completion_and_timeout_reasons() {
+        for reason in ["monitorCompleted", "timeout", "frameGone"] {
+            let page = actor_page(
+                "Agent.waitStable",
+                json!({"timeoutMs": 1500}),
+                json!({"reason": reason}),
+            )
+            .await;
+            assert_eq!(page.agent_wait_stable(1500).await.unwrap(), reason);
+        }
     }
 }

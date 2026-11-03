@@ -12,7 +12,7 @@ use std::{
 };
 
 const PATCHED: &str =
-    "/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium";
+    "/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium";
 const FOREIGN: &str = "http://127.0.0.1:19222";
 
 #[derive(Subcommand)]
