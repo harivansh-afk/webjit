@@ -452,6 +452,20 @@ pub trait Surface: Send + Sync {
     async fn tree(&self) -> Result<Tree, SurfaceError>;
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
+    /// Validate block metadata against typed state, retaining title/heading and node context.
+    async fn verified_brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
+        let brief = self.brief(budget_tokens).await?;
+        let tree = self.tree().await?;
+        let body = if brief.starts_with("BLOCKED:") {
+            brief.split_once('\n').map_or("", |(_, body)| body)
+        } else {
+            &brief
+        };
+        Ok(match blocked_tree(&tree) {
+            Some(marker) => format!("BLOCKED: {marker}\n{body}"),
+            None => body.to_string(),
+        })
+    }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;
@@ -475,6 +489,18 @@ pub fn normalize(s: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ")
         .to_lowercase()
+}
+
+/// Match visible block messages, excluding URL metadata and numeric substrings.
+pub fn blocked_tree(tree: &Tree) -> Option<String> {
+    blocked_text(&tree.title)
+        .or_else(|| {
+            tree.root
+                .walk()
+                .filter(|n| n.role == "heading")
+                .find_map(|n| blocked_text(&n.name))
+        })
+        .or_else(|| blocked_text(&tree.render()))
 }
 
 /// Match visible block messages, excluding URL metadata and numeric substrings.

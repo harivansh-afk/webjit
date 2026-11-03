@@ -343,7 +343,7 @@ impl Executor {
     }
     async fn brief(&mut self) -> String {
         let s = self.surface.clone();
-        match self.env(s.brief(1500)).await {
+        match self.env(s.verified_brief(1500)).await {
             Ok(text) => {
                 self.observations += 1;
                 let _ = self.remember_brief(&text).await;

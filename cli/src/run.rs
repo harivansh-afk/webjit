@@ -132,7 +132,7 @@ pub async fn run(
                 };
                 tabs.close_all().await;
                 let reg = registry.as_ref().unwrap();
-                let replay_brief = surface.brief(1500).await?;
+                let replay_brief = surface.verified_brief(1500).await?;
                 if outcome.status == Status::Done
                     && !invalid_answer(goal, &outcome.answer)
                     && block_header(&replay_brief).is_none()
@@ -179,7 +179,7 @@ pub async fn run(
     }
     let brief = {
         let _s = span("brief");
-        surface.brief(1500).await?
+        surface.verified_brief(1500).await?
     };
     let (mut exec, tabs) = executor(browser, surface.clone());
     exec.remember_brief(&brief).await?;
@@ -309,7 +309,7 @@ pub async fn run(
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.
         if outcome.brief.is_empty() {
-            outcome.brief = surface.brief(1500).await?;
+            outcome.brief = surface.verified_brief(1500).await?;
         }
         exec.remember_brief(&outcome.brief).await?;
         let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
