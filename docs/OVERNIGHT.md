@@ -15,6 +15,10 @@ Status at 10:25 UTC. Easy-split numbers are final for tonight; one Chromium thre
 
 Accuracy moved a lot (judge B tripled), speed went backwards because accuracy costs calls, and the native engine's browser-time saving (9.6 s to 6.1 s) is real but hidden behind model calls. The honest comparison row is the matched competitor run: on the same tasks, model, judge and browser, bdu passes more easy tasks than Browser Use and Stagehand at a quarter of the tokens, and all three fail medium and hard.
 
+**Still running at 10:40 UTC**
+- A two-repeat Easy-split run of current main (142a0f6, native engine on build 3, owned browser restarted on build 3) with judging chained; results land in `/tmp/easy83-main-bench/results/` and give repeat agreement for the first time.
+- The Chromium thread: fused `Agent.act` runtime check once the persistent build tree finishes priming (ninja at about 70% at 10:10 UTC), and the PR #4 rebase.
+
 **What to look at first**
 1. `docs/BENCH.md` Headline section and `docs/evidence/competitors-omw.md` for the numbers.
 2. Your daily Chrome runs the patched build 3; see the Chromium section below for how to go back.
