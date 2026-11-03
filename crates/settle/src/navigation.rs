@@ -21,6 +21,7 @@ struct State {
     dcl: bool,
     activity: Instant,
     pending: HashSet<String>,
+    lost_events: bool,
 }
 
 impl State {
@@ -85,6 +86,7 @@ impl State {
                 Ok(_) => {}
                 Err(broadcast::error::TryRecvError::Lagged(_)) => {
                     // Missing a load event cannot turn an active navigation into success.
+                    self.lost_events = true;
                     self.navigated = true;
                     self.loaded = false;
                     self.activity = Instant::now();
@@ -134,6 +136,7 @@ impl NavigationBarrier {
                 dcl: false,
                 activity: Instant::now(),
                 pending: HashSet::new(),
+                lost_events: false,
             }),
         })
     }
@@ -143,6 +146,7 @@ impl NavigationBarrier {
         let mut state = self.state.lock().await;
         state.drain(&self.page.session);
         state.pending.clear();
+        state.lost_events = false;
         state.navigated = false;
         state.loaded = false;
         state.same_document = false;
@@ -185,6 +189,7 @@ impl NavigationBarrier {
                     anyhow::bail!("navigation event stream closed")
                 }
                 Ok(Err(broadcast::error::RecvError::Lagged(_))) => {
+                    state.lost_events = true;
                     state.loaded = false;
                     state.activity = Instant::now();
                 }
@@ -226,12 +231,25 @@ impl NavigationBarrier {
         };
         // Always recheck: fetching can change layout even without navigation.
         let last = self.page.agent_wait_stable(500).await?;
-        let stable = native_ready(&first, &last, observed, capped) && complete && drained;
+        // A navigation or request can race the final renderer wait. Never turn
+        // that newer activity (or a lost event) into a positive quiet result.
+        let final_complete = self
+            .page
+            .eval("document.readyState === 'complete'")
+            .await
+            .ok()
+            == Some(json!(true));
+        let mut state = self.state.lock().await;
+        state.drain(&self.page.session);
+        let final_ready = final_complete && state.pending.is_empty() && !state.lost_events;
+        let stable =
+            native_ready(&first, &last, observed, capped) && complete && drained && final_ready;
         Ok(NativeSettleResult {
             stable,
             report: json!({
                 "firstReason":first,"finalReason":last,"navigationObserved":observed,
                 "barrierReason":reason,"barrierMs":barrier_ms,"capped":capped || !complete || !drained,
+                "finalReady":final_ready,
                 "documentComplete":complete,"fetchDrained":drained,
             }),
         })
@@ -252,6 +270,7 @@ mod tests {
             dcl: false,
             activity: Instant::now(),
             pending: HashSet::new(),
+            lost_events: false,
         }
     }
     fn event(method: &str, params: Value) -> Event {
@@ -288,6 +307,38 @@ mod tests {
         );
         assert!(state.loaded);
     }
+    #[test]
+    fn fetches_survive_cache_notifications_and_end_only_on_completion() {
+        let mut state = state();
+        for kind in ["Fetch", "XHR", "Image"] {
+            state.consume(
+                &event(
+                    "Network.requestWillBeSent",
+                    json!({"requestId":kind,"type":kind}),
+                ),
+                Instant::now(),
+            );
+        }
+        assert_eq!(state.pending.len(), 2);
+        state.consume(
+            &event(
+                "Network.requestServedFromCache",
+                json!({"requestId":"Fetch"}),
+            ),
+            Instant::now(),
+        );
+        assert_eq!(state.pending.len(), 2);
+        state.consume(
+            &event("Network.loadingFinished", json!({"requestId":"Fetch"})),
+            Instant::now(),
+        );
+        state.consume(
+            &event("Network.loadingFailed", json!({"requestId":"XHR"})),
+            Instant::now(),
+        );
+        assert!(state.pending.is_empty());
+    }
+
     #[test]
     fn expected_frame_replacement_requires_a_completed_navigation_and_final_native_wait() {
         assert!(native_ready("frameGone", "monitorCompleted", true, false));
