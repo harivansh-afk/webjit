@@ -2,7 +2,9 @@
 
 Overnight build 3 started 2026-11-03 04:03 UTC with the callback ownership fix,
 PID `2842262`, log `/tmp/chromium-agent-build-3.log`. Spark time in this environment
-is UTC; the build-4 launch deadline is 2026-11-03 05:30 UTC.
+is UTC; the build-3 native-acceptance cutoff for starting build 4 is 2026-11-03 05:30 UTC.
+
+## Historical build-2 verification
 
 **Built Chromium 149 works with a bdu compatibility path. The native persistent
 session protocol is broken in build 2; the corrected C++ patch has not been

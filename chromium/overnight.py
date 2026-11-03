@@ -58,7 +58,6 @@ def native(build,binary):
         else:raise RuntimeError('native browser CDP startup timeout')
         run(['uv','run','chromium/verify.py','--samples','5','--output',str(RESULTS/f'build-{build}-native-acceptance.json')],f'/tmp/chromium-agent-build-{build}-acceptance.log')
         accepted=dt.datetime.now(dt.UTC)
-        save(RESULTS/'verified-binary.json',dict(build=build,binary=binary,accepted_at=accepted.isoformat(),native_acceptance=f'chromium/results/build-{build}-native-acceptance.json'))
         if build==4:
             run(['uv','run','chromium/verify-act.py'], '/tmp/chromium-agent-build-4-act-acceptance.log')
         env=dict(os.environ,BDU_ENGINE='agent',BDU_CDP='http://127.0.0.1:19231',BDU_AGENT_NAVIGATION_BARRIER='1')
@@ -73,6 +72,7 @@ def native(build,binary):
                 raise RuntimeError(f'{site}: combined settle did not return complete in every sample')
             if any(r['sessionWorkaround'] for r in measured['observations']):
                 raise RuntimeError(f'{site}: fixed build unexpectedly required legacy session workaround')
+        save(RESULTS/'verified-binary.json',dict(build=build,binary=binary,accepted_at=accepted.isoformat(),native_acceptance=f'chromium/results/build-{build}-native-acceptance.json'))
         return accepted
     finally:
         if browser is not None:
