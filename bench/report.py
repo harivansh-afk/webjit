@@ -61,15 +61,26 @@ def repeat_agreement(rows):
     return unanimous, len(repeated), sum(pairs), len(pairs)
 
 
+def reported_usage(row):
+    """A killed CLI's zero placeholders are not measured usage."""
+    key = {"bdu": "bdu", "browser-use": "browser_use", "stagehand": "stagehand"}.get(
+        row["arm"]
+    )
+    raw = row.get(key) if key else None
+    if isinstance(raw, dict):
+        return all(k in raw for k in ("model_calls", "input_tokens", "output_tokens"))
+    return not (key and row.get("error"))
+
+
 def judged_report(rows):
     rows = [tag_ineligible(r) for r in rows]
     # Eligibility is task-wide within an arm: if any repeat hits a challenge,
     # exclude all repeats of that task from pass and repeat-agreement denominators.
     excluded = {(r["arm"], r["task"]) for r in rows if r["ineligible"]}
     print(
-        "| Level | Arm | Judge a pass | Judge b pass | Ineligible tasks | Skipped | Median wall | Median env | Median calls | Median tokens | Repeat agreement (unanimous; pairwise) |"
+        "| Level | Arm | Judge a pass | Judge b pass | Ineligible tasks | Skipped | Median wall | Median env | Median calls | Median tokens | Usage rows | Repeat agreement (unanimous; pairwise) |"
     )
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for level in dict.fromkeys(r["level"] for r in rows):
         for arm in dict.fromkeys(r["arm"] for r in rows):
             group = [r for r in rows if r["level"] == level and r["arm"] == arm]
@@ -85,16 +96,27 @@ def judged_report(rows):
                 sum(r[j]["verdict"] is True for r in active)
                 for j in ("judge_a", "judge_b")
             )
-            env = [r["env_ms"] / 1000 for r in measured if r.get("env_ms") is not None]
+            usage = [r for r in measured if reported_usage(r)]
+            env = [r["env_ms"] / 1000 for r in usage if r.get("env_ms") is not None]
+            calls = (
+                f"{median(r['model_calls'] for r in usage):g}"
+                if usage
+                else "unreported"
+            )
+            tokens = (
+                f"{median(r['input_tokens'] + r['output_tokens'] for r in usage):g}"
+                if usage
+                else "unreported"
+            )
             env_cell = f"{median(env):.2f}s" if env else "unreported"
             u, n, p, q = repeat_agreement(active)
             agreement = f"{u}/{n}; {p}/{q}" if n else "n/a (one repeat)"
             count = len({r["task"] for r in group if (arm, r["task"]) in excluded})
             print(
-                f"| {level} | {arm} | {a}/{len(active)} | {b}/{len(active)} | {count} | {sum(bool(r.get('skipped')) for r in group)} | {median(r['wall_s'] for r in measured):.2f}s | {env_cell} | {median(r['model_calls'] for r in measured):g} | {median(r['input_tokens'] + r['output_tokens'] for r in measured):g} | {agreement} |"
+                f"| {level} | {arm} | {a}/{len(active)} | {b}/{len(active)} | {count} | {sum(bool(r.get('skipped')) for r in group)} | {median(r['wall_s'] for r in measured):.2f}s | {env_cell} | {calls} | {tokens} | {len(usage)}/{len(measured)} | {agreement} |"
             )
     print(
-        "\nPass denominators exclude task/arm pairs with a challenge in any repeat. Errors and incomplete runs remain failures. Medians include all attempted runs, including ineligible. Agreement uses judge b on eligible repeated tasks; pairwise counts every repeat pair."
+        "\nPass denominators exclude task/arm pairs with a challenge in any repeat. Errors and incomplete runs remain failures. Wall medians include all attempted runs, including ineligible. Usage/env medians include reported measurements from successes and failures; missing usage is not zero. Agreement uses judge b on eligible repeated tasks; pairwise counts every repeat pair."
     )
     eligible = [
         r

@@ -237,7 +237,7 @@ bdu is explicitly capped at 12 calls. Challenge reports (`blocked`, captcha/bot-
 answer text, or judge-b `reached_captcha`) tag a run `ineligible` and force both
 verdicts false. The report excludes the whole task/arm pair if any repeat is
 ineligible, lists reasons, and retains ordinary execution/judge errors as failures.
-Medians cover all attempted rows. Browser Use environment time is unreported.
+Wall medians cover all attempted rows. Usage and env medians use reported measurements from successful and failed runs; a timed-out CLI with no JSON has unknown usage, never a measured zero. The table shows usage coverage. Browser Use environment time is unreported.
 Repeat agreement reports unanimous tasks and pairwise judge-b verdict agreement;
 one-repeat runs have no agreement estimate. The judge is the existing conservative
 text-only adaptation, not official visual WebJudge.

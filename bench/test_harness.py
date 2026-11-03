@@ -434,6 +434,42 @@ class HarnessTests(unittest.TestCase):
         self.assertIn("| bdu | 1/2 | 1/2 | 1 |", output.getvalue())
         self.assertIn("`captcha`", output.getvalue())
 
+    def test_missing_usage_is_not_a_zero_measurement(self):
+        from report import judged_report, reported_usage
+
+        def row(task, calls, **extra):
+            return {
+                "task": task,
+                "repeat": 1,
+                "arm": "bdu",
+                "level": "easy",
+                "wall_s": 10,
+                "env_ms": 1000,
+                "model_calls": calls,
+                "input_tokens": calls * 100,
+                "output_tokens": calls * 10,
+                "judge_a": {"verdict": False},
+                "judge_b": {"verdict": False},
+                **extra,
+            }
+
+        failed = row("timeout", 0, error="timeout", wall_s=180, env_ms=0)
+        self.assertFalse(reported_usage(failed))
+        self.assertTrue(
+            reported_usage(
+                row(
+                    "known-failure",
+                    3,
+                    error="budget",
+                    bdu={"model_calls": 3, "input_tokens": 300, "output_tokens": 30},
+                )
+            )
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            judged_report([row("one", 1), row("three", 3), failed])
+        self.assertIn("10.00s | 1.00s | 2 | 220 | 2/3 |", output.getvalue())
+
     def test_repeat_pass_agreement(self):
         from report import repeat_agreement
 
