@@ -94,6 +94,11 @@ def generate(endpoints, target="python"):
             source.append('# '+e['id']+': not generated: '+reason+'\n')
             continue
         e['noun'] = noun(e)
+        if e['noun']=='content' and e.get('semantics') in ('search','suggest'):
+            resources=[noun(x) for x in endpoints if x.get('semantics')=='detail' and noun(x)!='content']
+            if resources: e['noun']=resources[0]+'s'
+        if e.get('semantics')=='suggest' and e['noun']=='content':
+            e['noun']='titles' if any(x.get('semantics')=='title' for x in e.get('field_labels',[])) else 'suggestions'
         semantic = 'search' if e.get('semantics')=='suggest' else e.get('semantics') or 'data'
         base = identifier(semantic+'_'+e['noun'])
         name = base
@@ -136,4 +141,8 @@ def generate(endpoints, target="python"):
             source += ['\ndef '+name+'_pages('+prefix+control+': int = 10):\n',
                        '    """Yield bounded pages using the observed/labelled continuation contract."""\n',
                        '    yield from _paginate(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+constructor+', '+control+')\n']
-    return ''.join(source)
+    result = ''.join(source)
+    if target=='monty':
+        result=result.replace('class Deopt(ValueError):\n    \"\"\"Recorded schema or replay contract no longer holds; return to the UI.\"\"\"', 'Deopt = ValueError')
+        result=result.replace(' and dataclass.', '.')
+    return result
