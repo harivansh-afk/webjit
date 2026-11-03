@@ -1,0 +1,246 @@
+{
+  "version": {
+    "Browser": "Chrome/149.0.7827.114",
+    "Protocol-Version": "1.3",
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+    "V8-Version": "14.9.207.27",
+    "WebKit-Version": "537.36 (@5be7af702aa73ed64f47858cecc86290e42f2a20)",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:19231/devtools/browser/3024fcc8-9f5e-458f-867e-d32b55aa7865"
+  },
+  "rows": [
+    {
+      "page": "example",
+      "url": "https://example.com/",
+      "title": "Example Domain"
+    },
+    {
+      "request": {
+        "id": 14,
+        "method": "Agent.waitStable",
+        "params": {
+          "timeoutMs": 3000
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      },
+      "response": {
+        "id": 14,
+        "result": {
+          "reason": "monitorCompleted"
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      }
+    },
+    {
+      "request": {
+        "id": 15,
+        "method": "Agent.waitStable",
+        "params": {
+          "timeoutMs": 3000
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      },
+      "response": {
+        "id": 15,
+        "error": {
+          "code": -32000,
+          "message": "Agent request in progress"
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      }
+    },
+    {
+      "request": {
+        "id": 16,
+        "method": "Agent.invoke",
+        "params": {
+          "x": 10,
+          "y": 10,
+          "action": {
+            "mouseMove": {}
+          }
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      },
+      "response": {
+        "id": 16,
+        "error": {
+          "code": -32000,
+          "message": "Agent request in progress"
+        },
+        "sessionId": "8C99C774B30C093AC0775B83E1059B67"
+      }
+    },
+    {
+      "hidden": true
+    },
+    {
+      "request": {
+        "id": 28,
+        "method": "Agent.invoke",
+        "params": {
+          "nodeId": 7,
+          "action": {
+            "click": {
+              "button": "left",
+              "count": 1
+            }
+          }
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      },
+      "response": {
+        "id": 28,
+        "result": {
+          "result": "kOk",
+          "message": "",
+          "effect": {
+            "executionEndTime": 1259055.326239,
+            "requiresPageStabilization": true
+          }
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      }
+    },
+    {
+      "clicked": 1,
+      "trustedClick": true
+    },
+    {
+      "request": {
+        "id": 34,
+        "method": "Agent.invoke",
+        "params": {
+          "nodeId": 2,
+          "action": {
+            "type": {
+              "text": "hello",
+              "mode": "replace"
+            }
+          }
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      },
+      "response": {
+        "id": 34,
+        "error": {
+          "code": -32000,
+          "message": "Agent request in progress"
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      }
+    },
+    {
+      "request": {
+        "id": 35,
+        "method": "Agent.waitStable",
+        "params": {
+          "timeoutMs": 3000
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      },
+      "response": {
+        "id": 35,
+        "error": {
+          "code": -32000,
+          "message": "Agent request in progress"
+        },
+        "sessionId": "6333A650CA9AE2783760C9A175794BBD"
+      }
+    },
+    {
+      "request": {
+        "id": 37,
+        "method": "Agent.invoke",
+        "params": {
+          "nodeId": 2,
+          "action": {
+            "type": {
+              "text": "hello",
+              "mode": "replace"
+            }
+          }
+        },
+        "sessionId": "EDBBFD754EA4592192B330A31B896D18"
+      },
+      "response": {
+        "id": 37,
+        "result": {
+          "result": "kOk",
+          "message": "",
+          "effect": {
+            "executionEndTime": 1259055.60227,
+            "requiresPageStabilization": true
+          }
+        },
+        "sessionId": "EDBBFD754EA4592192B330A31B896D18"
+      }
+    },
+    {
+      "value": "hello"
+    },
+    {
+      "request": {
+        "id": 43,
+        "method": "Agent.invoke",
+        "params": {
+          "nodeId": 3,
+          "action": {
+            "select": {
+              "value": "b"
+            }
+          }
+        },
+        "sessionId": "F8C65E8078D605001D1303162EEBE8EE"
+      },
+      "response": {
+        "id": 43,
+        "result": {
+          "result": "kOk",
+          "message": "",
+          "effect": {
+            "executionEndTime": 1259055.617472,
+            "requiresPageStabilization": true
+          }
+        },
+        "sessionId": "F8C65E8078D605001D1303162EEBE8EE"
+      }
+    },
+    {
+      "selected": "b"
+    },
+    {
+      "request": {
+        "id": 46,
+        "method": "Agent.waitStable",
+        "params": {
+          "timeoutMs": 3000
+        },
+        "sessionId": "0F116B69682D11FFD67C0C70B467952B"
+      },
+      "response": {
+        "id": 46,
+        "result": {
+          "reason": "monitorCompleted"
+        },
+        "sessionId": "0F116B69682D11FFD67C0C70B467952B"
+      }
+    },
+    {
+      "request": {
+        "id": 48,
+        "method": "Page.getAnnotatedPageContent",
+        "params": {
+          "includeActionableInformation": true
+        },
+        "sessionId": "5C04D7A21E1411BF79FC21B3C11FBAFB"
+      },
+      "response": {
+        "id": 48,
+        "result": {
+          "content": "CAESowYK6gUKqgUKlQEKRxJFEAgYFCIUCggIEBALGCAgDxIICBAQCxggIA9SEwoFQ2xpY2saCggAEAAYgICA+A+qAQ04AGgFgAEAkAEAmAEA4AEA6AEAEkoQBxgYIhQKCAgIEAgYMCAVEggICBAIGDAgFYIBAKIBDAoAGBEwADgAQABYAKoBETgBaAR6AgABgAEAkAEBmAEA0AG1AeABAOgBAAriAQqHAQpHEkUQExgUIhQKCAg7EAsYISAPEggIOxALGCEgD1ITCgVoZWxsbxoKCAAQABiAgID4D6oBDTgAaAiAAQCQAQCYAQDgAQDoAQASPBASGAIiFgoJCDsQCxisASAPEgkIOxALGKwBIA+CAQCqARA4AGgHegEEgAEAkAEAmAEA0AG1AeABAOgBABJWEAIYGCIWCgkINxAIGLQBIBUSCQg3EAgYtAEgFYIBBFRleHSiARMKABIFaGVsbG8YCjAAOABAAFgAqgEQOAFoBnoBAIABAJABAZgBANABtQHgAQDoAQAK7QEKggEKRRJDEBUYFCIWCgkI7wEQCxgKIA8SCQjvARALGAogD1IPCgFCGgoIABAAGICAgPgPqgENOABoC4ABAJABAJgBAOABAOgBABI5EBQYAiIWCgkI7wEQChgLIBESCQjvARAKGAsgEYIBAKoBDTgAaAqAAQCQAQCYAQDQAbUB4AEA6AEAEmYQAxgYIhYKCQjqARAJGCEgExIJCOoBEAkYISATggEGQ2hvaWNlogEgCgAYDCIICgFhEgFBGAAiCAoBYhIBQhgBMAA4AEAAWACqARE4AWgJegIADoABAJABAZgBANABtQHgAQDoAQASOxAGGAIiGAoKCAgQCBj8BSDdAxIKCAgQCBj8BSDdA4IBAKoBDTgAaAOAAQCQAQCYAQDQAbUB4AEA6AEAEjsQBBgCIhgKCggAEAAYjAYg7QMSCggAEAAYjAYg7QOCAQCqAQ04AGgCgAEAkAEAmAEA0AG1AeABAOgBABI0EAEYASIYCgoIABAAGIwGIO0DEgoIABAAGIwGIO0DqgENOABoAYABAJABAJgBAOABAOgBABpVCiQIARIgMkIwNzA2N0UzN0M0MjMwQ0FBMDgwNjRFNThGRUEyNkYSAhACGiIKIEU4MTYxMjQ4N0ZFRDMwMTY3QjgyQzkwMzhEQzcxRDkxIgVkYXRhOiItCAIaBQiRARASIiIKIEU4MTYxMjQ4N0ZFRDMwMTY3QjgyQzkwMzhEQzcxRDkxKgoIABAAGIwGIO0DMAFKAgoA"
+        },
+        "sessionId": "5C04D7A21E1411BF79FC21B3C11FBAFB"
+      }
+    }
+  ]
+}

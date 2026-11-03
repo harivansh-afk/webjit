@@ -3,8 +3,10 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+  inputs.chromium-nixpkgs.url = "github:NixOS/nixpkgs/3e41b24abd260e8f71dbe2f5737d24122f972158";
+
   outputs =
-    { self, nixpkgs }:
+    { self, nixpkgs, chromium-nixpkgs }:
     let
       systems = [
         "aarch64-linux"
@@ -16,6 +18,16 @@
     {
       packages = forAll (pkgs: rec {
         default = bdu;
+        chromium-agent = import ./chromium {
+          pkgs = chromium-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+        };
+        chromium-agent-act = import ./chromium {
+          pkgs = chromium-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          withAct = true;
+        };
+        chromium-agent-syntax = import ./chromium/syntax-check.nix {
+          browser = chromium-agent-act.browser;
+        };
         bdu = pkgs.rustPlatform.buildRustPackage {
           pname = "browser-dom-use";
           version = "0.1.0";

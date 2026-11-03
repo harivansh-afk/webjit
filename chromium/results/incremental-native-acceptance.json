@@ -1,0 +1,26 @@
+{
+  "browser": "Chrome/149.0.7827.114",
+  "endpoint": "http://127.0.0.1:19231",
+  "annotated_page_content_bytes": 1185,
+  "hidden_click_delivered": true,
+  "hidden_click_trusted": true,
+  "hidden_type_select_delivered": true,
+  "occlusion_rejected": true,
+  "stale_node_rejected": true,
+  "agent_quiet_ms": [
+    1.221650978550315,
+    1.2886589393019676,
+    1.2110432144254446,
+    1.884964993223548,
+    1.4391390141099691
+  ],
+  "agent_after_click_ms": [
+    13.257183833047748,
+    1.7330129630863667,
+    1.3706909958273172,
+    2.137509873136878,
+    1.1471228208392859
+  ],
+  "agent_quiet_median_ms": 1.2886589393019676,
+  "agent_after_click_median_ms": 1.7330129630863667
+}

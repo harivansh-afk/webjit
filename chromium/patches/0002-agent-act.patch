@@ -1,0 +1,541 @@
+--- a/chrome/browser/devtools/inspector_protocol_config.json
++++ b/chrome/browser/devtools/inspector_protocol_config.json
+@@ -8,8 +8,8 @@
+         "options": [
+             {
+                 "domain": "Agent",
+-                "include": ["invoke", "waitStable"],
+-                "async": ["invoke", "waitStable"]
++                "include": ["invoke", "waitStable", "act"],
++                "async": ["invoke", "waitStable", "act"]
+             },
+             {
+                 "domain": "Page",
+--- a/chrome/browser/devtools/protocol/agent.pdl
++++ b/chrome/browser/devtools/protocol/agent.pdl
+@@ -34,3 +34,26 @@
+       integer timeoutMs
+     returns
+       string reason
++
++  # Fused invoke + native stability + browser navigation barrier + APC.
++  # content is the full actionable AnnotatedPageContent protobuf for the page,
++  # including the targeted frame (the same content scope as Page.getAnnotatedPageContent).
++  # The browser navigation barrier is capped at 2 seconds; the result preserves
++  # the action code even when navigationCapped is true. No subtree delta yet.
++  command act
++    parameters
++      optional string frameId
++      optional integer nodeId
++      optional integer x
++      optional integer y
++      object action
++      optional object observedTarget
++    returns
++      string result
++      string message
++      object effect
++      string url
++      binary content
++      string stabilityReason
++      string navigationReason
++      boolean navigationCapped
+--- a/chrome/browser/devtools/protocol/agent_handler.cc
++++ b/chrome/browser/devtools/protocol/agent_handler.cc
+@@ -12,8 +12,10 @@
+ #include "base/time/time.h"
+ #include "base/values.h"
+ #include "chrome/common/chrome_features.h"
++#include "content/public/browser/navigation_handle.h"
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/browser/web_contents_delegate.h"
+ #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
+ #include "third_party/blink/public/mojom/content_extraction/ai_page_content.mojom.h"
+ #include "ui/gfx/geometry/point.h"
+@@ -121,7 +123,8 @@
+ 
+ AgentHandler::AgentHandler(content::WebContents *contents,
+                            protocol::UberDispatcher *dispatcher)
+-    : contents_(contents->GetWeakPtr()) {
++    : content::WebContentsObserver(contents),
++      contents_(contents->GetWeakPtr()) {
+   protocol::Agent::Dispatcher::wire(dispatcher, this);
+ }
+ 
+@@ -132,7 +135,7 @@
+ }
+ 
+ content::RenderFrameHost *
+-AgentHandler::FindFrame(const std::optional<std::string> &id) {
++AgentHandler::FindFrame(const std::optional<std::string> &id, bool local_root) {
+   if (!contents_) {
+     return nullptr;
+   }
+@@ -149,7 +152,7 @@
+   }
+   // ToolExecutor CHECKs local-root routing. Same-process child frames share
+   // their parent's widget; backend node ids resolve within this local root.
+-  while (frame && frame->GetParent() &&
++  while (local_root && frame && frame->GetParent() &&
+          frame->GetParent()->GetRenderWidgetHost() ==
+              frame->GetRenderWidgetHost()) {
+     frame = frame->GetParent();
+@@ -165,7 +168,7 @@
+                                      task_id_, true);
+ }
+ 
+-void AgentHandler::Invoke(
++void AgentHandler::BeginInvoke(
+     std::optional<std::string> frame_id, std::optional<int> node_id,
+     std::optional<int> x, std::optional<int> y,
+     std::unique_ptr<protocol::DictionaryValue> action,
+@@ -272,8 +275,8 @@
+   callback->sendFailure(protocol::Response::ServerError(message));
+ }
+ 
+-void AgentHandler::WaitStable(int timeout_ms,
+-                              std::unique_ptr<WaitStableCallback> callback) {
++void AgentHandler::BeginWaitStable(
++    int timeout_ms, std::unique_ptr<WaitStableCallback> callback) {
+   if (invoke_callback_ || stable_callback_) {
+     callback->sendFailure(
+         protocol::Response::ServerError("Agent request in progress"));
+@@ -285,7 +288,7 @@
+     return;
+   }
+   if (!monitor_.is_bound()) {
+-    auto *frame = FindFrame(std::nullopt);
++    auto *frame = FindFrame(act_callback_ ? act_frame_id_ : std::nullopt);
+     if (!frame) {
+       callback->sendFailure(
+           protocol::Response::ServerError("Target frame unavailable"));
+@@ -314,3 +317,322 @@
+   auto callback = std::move(stable_callback_);
+   callback->sendSuccess(reason);
+ }
++
++namespace {
++class ActInvokeReply final : public protocol::Agent::Backend::InvokeCallback {
++public:
++  using Done =
++      base::OnceCallback<void(const std::string &, const std::string &,
++                              std::unique_ptr<protocol::DictionaryValue>)>;
++  using Failed = base::OnceCallback<void(const protocol::DispatchResponse &)>;
++  ActInvokeReply(Done done, Failed failed)
++      : done_(std::move(done)), failed_(std::move(failed)) {}
++  void sendSuccess(const std::string &result, const std::string &message,
++                   std::unique_ptr<protocol::DictionaryValue> effect) override {
++    std::move(done_).Run(result, message, std::move(effect));
++  }
++  void sendFailure(const protocol::DispatchResponse &error) override {
++    std::move(failed_).Run(error);
++  }
++  void fallThrough() override {
++    sendFailure(
++        protocol::Response::ServerError("Agent.act invoke fell through"));
++  }
++
++private:
++  Done done_;
++  Failed failed_;
++};
++class ActStableReply final
++    : public protocol::Agent::Backend::WaitStableCallback {
++public:
++  using Done = base::OnceCallback<void(const std::string &)>;
++  using Failed = base::OnceCallback<void(const protocol::DispatchResponse &)>;
++  ActStableReply(Done done, Failed failed)
++      : done_(std::move(done)), failed_(std::move(failed)) {}
++  void sendSuccess(const std::string &reason) override {
++    std::move(done_).Run(reason);
++  }
++  void sendFailure(const protocol::DispatchResponse &error) override {
++    std::move(failed_).Run(error);
++  }
++  void fallThrough() override {
++    sendFailure(protocol::Response::ServerError("Agent.act wait fell through"));
++  }
++
++private:
++  Done done_;
++  Failed failed_;
++};
++} // namespace
++
++void AgentHandler::Invoke(
++    std::optional<std::string> frame_id, std::optional<int> node_id,
++    std::optional<int> x, std::optional<int> y,
++    std::unique_ptr<protocol::DictionaryValue> action,
++    std::unique_ptr<protocol::DictionaryValue> observed_target,
++    std::unique_ptr<InvokeCallback> callback) {
++  if (act_callback_) {
++    callback->sendFailure(
++        protocol::Response::ServerError("Agent request in progress"));
++    return;
++  }
++  BeginInvoke(std::move(frame_id), node_id, x, y, std::move(action),
++              std::move(observed_target), std::move(callback));
++}
++
++void AgentHandler::WaitStable(int timeout_ms,
++                              std::unique_ptr<WaitStableCallback> callback) {
++  if (act_callback_) {
++    callback->sendFailure(
++        protocol::Response::ServerError("Agent request in progress"));
++    return;
++  }
++  BeginWaitStable(timeout_ms, std::move(callback));
++}
++
++void AgentHandler::Act(
++    std::optional<std::string> frame_id, std::optional<int> node_id,
++    std::optional<int> x, std::optional<int> y,
++    std::unique_ptr<protocol::DictionaryValue> action,
++    std::unique_ptr<protocol::DictionaryValue> observed_target,
++    std::unique_ptr<ActCallback> callback) {
++  if (act_callback_ || invoke_callback_ || stable_callback_) {
++    callback->sendFailure(
++        protocol::Response::ServerError("Agent request in progress"));
++    return;
++  }
++  auto *frame = FindFrame(frame_id, false);
++  if (!frame) {
++    callback->sendFailure(
++        protocol::Response::ServerError("Target frame unavailable"));
++    return;
++  }
++  act_frame_tree_id_ = frame->GetFrameTreeNodeId();
++  act_frame_id_ = frame_id;
++  act_callback_ = std::move(callback);
++  act_phase_ = ActPhase::kInvoking;
++  ++act_sequence_;
++  act_navigation_generation_ = 0;
++  act_barrier_generation_ = 0;
++  act_navigation_observed_ = false;
++  act_navigation_loaded_ = false;
++  act_navigation_dcl_ = false;
++  act_navigation_capped_ = false;
++  act_navigation_reason_ = "notNeeded";
++  act_timer_.Start(
++      FROM_HERE, base::Seconds(30),
++      base::BindOnce(&AgentHandler::OnActTimeout, weak_factory_.GetWeakPtr()));
++  BeginInvoke(
++      std::move(frame_id), node_id, x, y, std::move(action),
++      std::move(observed_target),
++      std::make_unique<ActInvokeReply>(
++          base::BindOnce(&AgentHandler::OnActInvoked,
++                         weak_factory_.GetWeakPtr()),
++          base::BindOnce(&AgentHandler::FailAct, weak_factory_.GetWeakPtr())));
++}
++
++void AgentHandler::OnActInvoked(
++    const std::string &result, const std::string &message,
++    std::unique_ptr<protocol::DictionaryValue> effect) {
++  if (!act_callback_)
++    return;
++  act_result_ = result;
++  act_message_ = message;
++  act_effect_ = std::move(effect);
++  act_phase_ = ActPhase::kFirstStability;
++  BeginWaitStable(10000, std::make_unique<ActStableReply>(
++                             base::BindOnce(&AgentHandler::OnActStable,
++                                            weak_factory_.GetWeakPtr(), false),
++                             base::BindOnce(&AgentHandler::FailAct,
++                                            weak_factory_.GetWeakPtr())));
++}
++
++void AgentHandler::OnActStable(bool after_barrier, const std::string &reason) {
++  if (!act_callback_)
++    return;
++  act_stability_reason_ = reason;
++  if (act_navigation_observed_ &&
++      (!after_barrier ||
++       act_navigation_generation_ != act_barrier_generation_)) {
++    WaitForActNavigation();
++  } else {
++    CollectActContent();
++  }
++}
++
++void AgentHandler::WaitForActNavigation() {
++  if (!act_callback_)
++    return;
++  act_phase_ = ActPhase::kNavigation;
++  if (!act_navigation_timer_.IsRunning()) {
++    act_navigation_timer_.Start(
++        FROM_HERE, base::Seconds(2),
++        base::BindOnce(&AgentHandler::FinishActNavigation,
++                       weak_factory_.GetWeakPtr(), "cap", true));
++  }
++  AdvanceActNavigation();
++}
++
++void AgentHandler::AdvanceActNavigation() {
++  if (!act_callback_ || act_phase_ != ActPhase::kNavigation)
++    return;
++  if (act_navigation_loaded_) {
++    FinishActNavigation(
++        act_navigation_reason_ == "sameDocument" ? "sameDocument" : "load",
++        false);
++  } else if (act_navigation_dcl_) {
++    auto remaining = base::Milliseconds(300) -
++                     (base::TimeTicks::Now() - act_navigation_activity_);
++    if (!remaining.is_positive()) {
++      FinishActNavigation("domContentLoadedQuiet", false);
++    } else {
++      act_quiet_timer_.Start(FROM_HERE, remaining,
++                             base::BindOnce(&AgentHandler::AdvanceActNavigation,
++                                            weak_factory_.GetWeakPtr()));
++    }
++  }
++}
++
++void AgentHandler::FinishActNavigation(const std::string &reason, bool capped) {
++  if (!act_callback_ || act_phase_ != ActPhase::kNavigation)
++    return;
++  act_navigation_timer_.Stop();
++  act_quiet_timer_.Stop();
++  act_navigation_reason_ = reason;
++  act_navigation_capped_ |= capped;
++  act_barrier_generation_ = act_navigation_generation_;
++  act_phase_ = ActPhase::kSecondStability;
++  BeginWaitStable(10000, std::make_unique<ActStableReply>(
++                             base::BindOnce(&AgentHandler::OnActStable,
++                                            weak_factory_.GetWeakPtr(), true),
++                             base::BindOnce(&AgentHandler::FailAct,
++                                            weak_factory_.GetWeakPtr())));
++}
++
++void AgentHandler::CollectActContent() {
++  if (!act_callback_)
++    return;
++  if (!contents_ || !contents_->GetDelegate()) {
++    FailAct(protocol::Response::ServerError(
++        "No WebContentsDelegate available to get annotated page content"));
++    return;
++  }
++  act_phase_ = ActPhase::kContent;
++  // Use the identical embedder API and actionable mode as
++  // Page.getAnnotatedPageContent.
++  contents_->GetDelegate()->GetAIPageContent(
++      contents_.get(), true,
++      base::BindOnce(&AgentHandler::OnActContent, weak_factory_.GetWeakPtr(),
++                     act_sequence_, act_navigation_generation_));
++}
++
++void AgentHandler::OnActContent(uint64_t sequence,
++                                uint64_t navigation_generation,
++                                const std::string &content) {
++  if (!act_callback_ || sequence != act_sequence_ ||
++      navigation_generation != act_navigation_generation_ ||
++      act_phase_ != ActPhase::kContent)
++    return;
++  auto *frame = FindFrame(act_frame_id_, false);
++  if (!frame || content.empty()) {
++    FailAct(protocol::Response::ServerError(
++        "Agent.act could not collect final annotated page content"));
++    return;
++  }
++  auto url = frame->GetLastCommittedURL().spec();
++  act_timer_.Stop();
++  auto callback = std::move(act_callback_);
++  act_phase_ = ActPhase::kNone;
++  callback->sendSuccess(act_result_, act_message_, std::move(act_effect_), url,
++                        protocol::Binary::fromString(content),
++                        act_stability_reason_, act_navigation_reason_,
++                        act_navigation_capped_);
++}
++
++void AgentHandler::FailAct(const protocol::DispatchResponse &error) {
++  if (!act_callback_)
++    return;
++  auto callback = std::move(act_callback_);
++  act_phase_ = ActPhase::kNone;
++  act_timer_.Stop();
++  act_navigation_timer_.Stop();
++  act_quiet_timer_.Stop();
++  if (invoke_callback_)
++    OnInvokeFailed("Agent.act canceled");
++  stable_timer_.Stop();
++  stable_callback_.reset();
++  monitor_.reset();
++  callback->sendFailure(error);
++}
++
++void AgentHandler::OnActTimeout() {
++  FailAct(protocol::Response::ServerError("Agent.act timed out"));
++}
++
++void AgentHandler::DidStartNavigation(content::NavigationHandle *handle) {
++  if (!act_callback_ || handle->GetFrameTreeNodeId() != act_frame_tree_id_)
++    return;
++  act_navigation_observed_ = true;
++  act_navigation_loaded_ = false;
++  act_navigation_dcl_ = false;
++  act_navigation_activity_ = base::TimeTicks::Now();
++  ++act_navigation_generation_;
++  // If navigation races APC collection, discard that snapshot and wait again.
++  if (act_phase_ == ActPhase::kContent)
++    WaitForActNavigation();
++}
++
++void AgentHandler::DidFinishNavigation(content::NavigationHandle *handle) {
++  if (!act_callback_ || handle->GetFrameTreeNodeId() != act_frame_tree_id_)
++    return;
++  if (handle->IsSameDocument() && handle->HasCommitted()) {
++    act_navigation_loaded_ = true;
++    act_navigation_reason_ = "sameDocument";
++    AdvanceActNavigation();
++  }
++}
++
++void AgentHandler::DidStartLoading() {
++  if (!act_callback_ || !contents_ || act_navigation_observed_)
++    return;
++  auto *frame = contents_->GetPrimaryMainFrame();
++  if (frame->GetFrameTreeNodeId() == act_frame_tree_id_ &&
++      !contents_->IsDocumentOnLoadCompletedInPrimaryMainFrame()) {
++    act_navigation_observed_ = true;
++    act_navigation_loaded_ = false;
++    act_navigation_activity_ = base::TimeTicks::Now();
++    ++act_navigation_generation_;
++    if (act_phase_ == ActPhase::kContent)
++      WaitForActNavigation();
++  }
++}
++
++void AgentHandler::DOMContentLoaded(content::RenderFrameHost *frame) {
++  if (!act_callback_ || frame->GetFrameTreeNodeId() != act_frame_tree_id_)
++    return;
++  act_navigation_dcl_ = true;
++  act_navigation_activity_ = base::TimeTicks::Now();
++  AdvanceActNavigation();
++}
++
++void AgentHandler::DidFinishLoad(content::RenderFrameHost *frame,
++                                 const GURL &url) {
++  if (!act_callback_ || frame->GetFrameTreeNodeId() != act_frame_tree_id_)
++    return;
++  act_navigation_loaded_ = true;
++  AdvanceActNavigation();
++}
++
++void AgentHandler::ResourceLoadComplete(
++    content::RenderFrameHost *frame, const content::GlobalRequestID &request_id,
++    const blink::mojom::ResourceLoadInfo &info) {
++  if (!act_callback_ || frame->GetFrameTreeNodeId() != act_frame_tree_id_)
++    return;
++  act_navigation_activity_ = base::TimeTicks::Now();
++  AdvanceActNavigation();
++}
++
++void AgentHandler::WebContentsDestroyed() {
++  FailAct(protocol::Response::ServerError("Agent.act tab destroyed"));
++}
+--- a/chrome/browser/devtools/protocol/agent_handler.h
++++ b/chrome/browser/devtools/protocol/agent_handler.h
+@@ -4,6 +4,7 @@
+ #ifndef CHROME_BROWSER_DEVTOOLS_PROTOCOL_AGENT_HANDLER_H_
+ #define CHROME_BROWSER_DEVTOOLS_PROTOCOL_AGENT_HANDLER_H_
+ 
++#include <cstdint>
+ #include <memory>
+ #include <optional>
+ #include <string>
+@@ -15,6 +16,8 @@
+ #include "chrome/common/actor/task_id.h"
+ #include "chrome/common/chrome_render_frame.mojom.h"
+ #include "components/page_content_annotations/content/mojom/page_stability.mojom.h"
++#include "content/public/browser/frame_tree_node_id.h"
++#include "content/public/browser/web_contents_observer.h"
+ #include "mojo/public/cpp/bindings/associated_remote.h"
+ #include "mojo/public/cpp/bindings/remote.h"
+ 
+@@ -23,7 +26,8 @@
+ class WebContents;
+ } // namespace content
+ 
+-class AgentHandler : public protocol::Agent::Backend {
++class AgentHandler : public protocol::Agent::Backend,
++                     public content::WebContentsObserver {
+ public:
+   AgentHandler(content::WebContents *contents,
+                protocol::UberDispatcher *dispatcher);
+@@ -36,8 +40,44 @@
+   void WaitStable(int timeout_ms,
+                   std::unique_ptr<WaitStableCallback> callback) override;
+ 
++  void Act(std::optional<std::string> frame_id, std::optional<int> node_id,
++           std::optional<int> x, std::optional<int> y,
++           std::unique_ptr<protocol::DictionaryValue> action,
++           std::unique_ptr<protocol::DictionaryValue> observed_target,
++           std::unique_ptr<ActCallback> callback) override;
++
+ private:
+-  content::RenderFrameHost *FindFrame(const std::optional<std::string> &id);
++  void BeginInvoke(std::optional<std::string> frame_id,
++                   std::optional<int> node_id, std::optional<int> x,
++                   std::optional<int> y,
++                   std::unique_ptr<protocol::DictionaryValue> action,
++                   std::unique_ptr<protocol::DictionaryValue> observed_target,
++                   std::unique_ptr<InvokeCallback> callback);
++  void BeginWaitStable(int timeout_ms,
++                       std::unique_ptr<WaitStableCallback> callback);
++  void OnActInvoked(const std::string &result, const std::string &message,
++                    std::unique_ptr<protocol::DictionaryValue> effect);
++  void OnActStable(bool after_barrier, const std::string &reason);
++  void WaitForActNavigation();
++  void AdvanceActNavigation();
++  void FinishActNavigation(const std::string &reason, bool capped);
++  void CollectActContent();
++  void OnActContent(uint64_t sequence, uint64_t navigation_generation,
++                    const std::string &content);
++  void FailAct(const protocol::DispatchResponse &error);
++  void OnActTimeout();
++  void DidStartNavigation(content::NavigationHandle *handle) override;
++  void DidFinishNavigation(content::NavigationHandle *handle) override;
++  void DidStartLoading() override;
++  void DOMContentLoaded(content::RenderFrameHost *frame) override;
++  void DidFinishLoad(content::RenderFrameHost *frame, const GURL &url) override;
++  void
++  ResourceLoadComplete(content::RenderFrameHost *frame,
++                       const content::GlobalRequestID &request_id,
++                       const blink::mojom::ResourceLoadInfo &info) override;
++  void WebContentsDestroyed() override;
++  content::RenderFrameHost *FindFrame(const std::optional<std::string> &id,
++                                      bool local_root = true);
+   void CreateMonitor(content::RenderFrameHost *frame);
+   void OnInvoked(actor::mojom::ActionResultPtr result);
+   void OnInvokeFailed(const std::string &message);
+@@ -51,6 +91,30 @@
+   std::unique_ptr<WaitStableCallback> stable_callback_;
+   base::OneShotTimer invoke_timer_;
+   base::OneShotTimer stable_timer_;
++  enum class ActPhase {
++    kNone,
++    kInvoking,
++    kFirstStability,
++    kNavigation,
++    kSecondStability,
++    kContent
++  };
++  ActPhase act_phase_ = ActPhase::kNone;
++  std::unique_ptr<ActCallback> act_callback_;
++  std::optional<std::string> act_frame_id_;
++  content::FrameTreeNodeId act_frame_tree_id_;
++  std::string act_result_, act_message_, act_stability_reason_,
++      act_navigation_reason_;
++  std::unique_ptr<protocol::DictionaryValue> act_effect_;
++  bool act_navigation_observed_ = false;
++  bool act_navigation_loaded_ = false;
++  bool act_navigation_dcl_ = false;
++  bool act_navigation_capped_ = false;
++  uint64_t act_sequence_ = 0;
++  uint64_t act_navigation_generation_ = 0;
++  uint64_t act_barrier_generation_ = 0;
++  base::TimeTicks act_navigation_activity_;
++  base::OneShotTimer act_timer_, act_navigation_timer_, act_quiet_timer_;
+   base::WeakPtrFactory<AgentHandler> weak_factory_{this};
+ };
+ 

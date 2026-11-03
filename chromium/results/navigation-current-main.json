@@ -1,0 +1,47 @@
+{
+  "binary": "/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium",
+  "rows": [
+    {
+      "case": "Fast",
+      "reply": {
+        "clicked": 6,
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "quiet": true,
+        "url": "http://127.0.0.1:36875/fast"
+      },
+      "elapsed_ms": 565.6607579439878,
+      "observed": {
+        "url": "http://127.0.0.1:36875/fast",
+        "ready": "complete"
+      }
+    },
+    {
+      "case": "Slow",
+      "reply": {
+        "clicked": 7,
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "quiet": false,
+        "url": "http://127.0.0.1:36875/slow"
+      },
+      "elapsed_ms": 2049.862819025293,
+      "observed": {
+        "url": "http://127.0.0.1:36875/slow",
+        "ready": "loading"
+      }
+    }
+  ]
+}

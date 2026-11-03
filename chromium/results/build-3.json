@@ -1,0 +1,11 @@
+{
+  "stage": "running",
+  "started_at": "2026-11-03T04:03:54Z",
+  "pid": 2842262,
+  "log": "/tmp/chromium-agent-build-3.log",
+  "expected_output": "/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114",
+  "patches": [
+    "0001-agent-cdp-domain.patch"
+  ],
+  "deadline_build4": "2026-11-03T05:30:00Z"
+}

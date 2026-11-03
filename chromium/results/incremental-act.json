@@ -1,0 +1,25 @@
+{
+  "stage": "complete",
+  "build_seconds": 104.54,
+  "build_user_seconds": 233.29,
+  "build_system_seconds": 26.11,
+  "ninja_steps": 37,
+  "build_command": "bash -c 'time -p ./chromium/dev-build.sh' > /tmp/chromium-agent-act-incremental.log 2>&1",
+  "build_cwd": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/chromium-incremental",
+  "binary": "/home/rathi/chromium-build/src/out/Release/chrome",
+  "patch_sha256": "ae7d59ed8573bf64e886aa1600796f678264934736deab4c4065177ce652ded1",
+  "patch_applied_cleanly": true,
+  "owned_browser_stopped": true,
+  "port_19231_available": true,
+  "models_called": 0,
+  "nix_builds_started": 0,
+  "native_acceptance": true,
+  "fused_acceptance": true,
+  "workspace_tests": true,
+  "clippy": true,
+  "fmt": true,
+  "failures_resolved": [
+    "Raw Nix ELF without CHROME_DEVEL_SANDBOX trapped in SetuidSandboxHost::GetSandboxBinaryPath; supply wrapper environment.",
+    "example.com has no h1; use the live paragraph."
+  ]
+}

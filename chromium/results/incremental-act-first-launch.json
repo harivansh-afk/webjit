@@ -1,0 +1,17 @@
+{
+  "stage": "failed",
+  "started": "2026-11-03T11:29:53.622857+00:00",
+  "binary": "/home/rathi/chromium-build/src/out/Release/chrome",
+  "models_called": 0,
+  "version": {
+    "Browser": "Chrome/149.0.7827.114",
+    "Protocol-Version": "1.3",
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+    "V8-Version": "14.9.207.27",
+    "WebKit-Version": "537.36 (@5be7af702aa73ed64f47858cecc86290e42f2a20)",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:19231/devtools/browser/8696532b-da8f-4f13-b2a3-3d3db127c936"
+  },
+  "owned_browser_stopped": true,
+  "error": "Command '['uv', 'run', 'chromium/verify-act.py']' returned non-zero exit status 1.",
+  "finished": "2026-11-03T11:30:16.961781+00:00"
+}
