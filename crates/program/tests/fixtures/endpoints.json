@@ -1,0 +1,78 @@
+[
+  {
+    "id": "e_test",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "template": "/api/search",
+    "method": "GET",
+    "params": [],
+    "response_schema": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "response_samples": [
+      {
+        "items": [
+          {
+            "name": "Observed",
+            "url": "https://example.com/detail"
+          }
+        ]
+      }
+    ],
+    "semantics": "search",
+    "data": true,
+    "safe": true,
+    "body": null,
+    "graphql": null,
+    "generated": true,
+    "not_generated_reason": null,
+    "row_path": [
+      "items"
+    ],
+    "row_fields": [
+      {
+        "name": "name",
+        "path": [
+          "name"
+        ],
+        "type": "str | None"
+      },
+      {
+        "name": "url",
+        "path": [
+          "url"
+        ],
+        "type": "str | None"
+      }
+    ],
+    "function": "search_e_test",
+    "signature": "search_e_test() -> list[Row_e_test]",
+    "pagination": null
+  }
+]

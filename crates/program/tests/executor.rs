@@ -165,6 +165,9 @@ impl Surface for MockSurface {
         self.active.fetch_sub(1, Ordering::SeqCst);
         Ok(false) // A timeout is deliberately nonfatal.
     }
+    async fn js(&self, _expr: &str) -> Result<serde_json::Value, SurfaceError> {
+        Ok(serde_json::json!({"items":[{"name":"Observed","url":"https://example.com/detail"}]}))
+    }
     async fn url(&self) -> Result<String, SurfaceError> {
         self.record("url".into())?;
         Ok(self.url.lock().unwrap().clone())
@@ -1545,4 +1548,87 @@ async fn default_program_equivalence_trace() {
         "DEFAULT_EQUIVALENCE {}",
         serde_json::json!({"dsl": dsl_trace, "python": py_trace})
     );
+}
+
+fn sdk_fixture() -> bdu_program::sdk::Sdk {
+    bdu_program::sdk::Sdk {
+        source: include_str!("fixtures/sdk.monty.py").into(),
+        endpoints: serde_json::from_str(include_str!("fixtures/endpoints.json")).unwrap(),
+    }
+}
+
+#[tokio::test]
+async fn python_evidence_is_current_nonempty_and_covers_requirements() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(None)
+        .with_evidence_required(true);
+    let o = exec
+        .run_python("require('total')\nx=read('heading')\ndone(x, proved={'r1':'read1'})")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert!(exec.proof_summary().is_some());
+    let (_, reads, _) = exec.verification_evidence(&o.vars);
+    assert_eq!(reads, vec![("read1".into(), "Total: 42".into())]);
+    let o = exec
+        .run_python("require('total')\ndone('invented', proved={'r1':'read1'})")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("Unproven requirements"));
+    let o = exec
+        .run_python(
+            "require('total')\nx=read_all('button missing')\ndone('empty', proved={'r1':'read1'})",
+        )
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    let o = exec
+        .run_python("require('total')\nexpect_text('Total: 42')\ndone('42', proved={'r1':'g1'})")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn python_navigation_rejects_guesses_before_browser_and_accepts_read_links() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_navigation_policy(Some("https://example.com/"));
+    let o = exec
+        .run_python("navigate('https://example.com/guessed')\ndone('bad')")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(!surface
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|s| s.starts_with("navigate ")));
+    let o = exec
+        .run_python("rows=read_lines('article')\nnavigate(rows[-1]['href'])\ndone('ok')")
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn python_sdk_prelude_schema_and_provenance() {
+    let mut exec =
+        Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk_fixture()));
+    let o=exec.run_python("require('observed name')\nrows=site.search_e_test()\ndone(rows[0]['name'], proved={'r1':'sdk1'})").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.answer, "Observed");
+    assert_eq!(exec.sdk_calls, 1);
+    let o = exec
+        .run_python("_sdk_result('e_test', [{'name':'fake'}])\ndone('bad')")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("live fetch"));
+    let mut sdk = sdk_fixture();
+    sdk.source = sdk
+        .source
+        .replace("'required': ['items']", "'required': ['missing']");
+    let o = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(Some(sdk))
+        .run_python("site.search_e_test()\ndone('bad')")
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.reason.contains("SDK schema mismatch"), "{}", o.reason);
 }
