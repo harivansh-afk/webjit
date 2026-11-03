@@ -122,7 +122,7 @@ Use DSL `screenshot` or Python `screenshot()` only when the brief cannot describ
 By default bdu waits for document completion, no pending requests (except beacon,
 ping, WebSocket, EventSource and media), and 200 ms without global DOM/network
 activity, with a 5 s in-page cap. Requests are never excluded by host. New-document
-navigation waits for commit + DOMContentLoaded (interactive is sufficient) and
+navigation waits for commit + DOMContentLoaded and
 one 300 ms content-stable window, with a hard 2 s cap. It does not wait for load
 or drain ad/analytics requests before handing off to the brief/actionability path.
 A capped handoff returns `quiet=false`; it does not assert navigation completed.
