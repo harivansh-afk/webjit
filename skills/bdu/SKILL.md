@@ -20,6 +20,7 @@ bdu --json run "..."        # success, answer, model_calls, wall_s, env_ms, prog
 
 `run` reads the page, asks the model for one complete program, executes it with guards, and
 re-enters the model only if a guard fails. Repeated goals replay from the registry with no model.
+Only grounded, evidence-proven returns under the current contract are recorded and replayed with fresh proof checks; inspect versions/proofs with `bdu registry list` and remove legacy entries with `bdu registry prune`.
 
 ## Step by step
 
