@@ -215,13 +215,19 @@ class LiveAnswer:
                     top=sorted(viable,key=lambda c:c['p'],reverse=True)[:3]
                     best=top[0]
                     options=['c'+str(viable.index(c)) for c in top]
-                    # Always make the requested choice, including a singleton when only one call worked.
-                    pick=await self.decision([question('best','Choose the candidate whose rows best satisfy ALL goal constraints. Do not prefer unrelated rows merely because they are longer.',options)],{'goal':self.goal,'candidates':{key:dict(p=c['p'],calls=calls_of(c),**evidence(c['rows'])) for key,c in zip(options,top)}},'best',3)
+                    # Decisions requires at least two choices. Include an explicit abstention.
+                    pick=await self.decision([question('best','Choose the candidate whose rows best satisfy ALL goal constraints. Choose none only when every candidate is irrelevant or empty. Do not prefer unrelated rows merely because they are longer.',options+['none'])],{'goal':self.goal,'candidates':{key:dict(p=c['p'],calls=calls_of(c),**evidence(c['rows'])) for key,c in zip(options,top)}},'best',3)
                     selected=pick['best'].get('choice')
+                    if selected=='none':
+                        self.result['selection']='none'
+                        return await self.finish_answer()
                     if selected not in options:raise ValueError('Decision chose an unknown candidate')
                     best=top[options.index(selected)]
                     self.result.update(rows=best['rows'],p=best['p'],best_candidate={k:best[k] for k in ('function','args')},best_calls=calls_of(best),best_program_index=best['program_index'])
                 except Exception as exc:self.result['errors'].append('grading: '+type(exc).__name__+': '+str(exc))
+        await self.finish_answer()
+
+    async def finish_answer(self):
         if self.phrase:
             await self.phrase_answer()
         else:self.result['answer']=json.dumps(self.result['rows'],ensure_ascii=False)
