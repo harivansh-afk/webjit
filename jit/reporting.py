@@ -3,7 +3,7 @@ import dataclasses
 import json
 from html.parser import HTMLParser
 from pathlib import Path
-from .fake_runtime import FakeRuntime, example_args
+from .fake_runtime import FakeRuntime, recorded_args
 
 
 class Text(HTMLParser):
@@ -60,9 +60,10 @@ def report(root, assessments_path):
         for e in endpoints:
             if not e['generated']: continue
             try:
-                rows=ns[e['function']](*example_args(e))
+                arguments=recorded_args(e,records)
+                rows=ns[e['function']](*arguments)
                 calls.append(dict(id=e['id'],function=e['function'],semantics=e['semantics'],template=e['template'],
-                                  row_count=len(rows),rows=excerpt([dataclasses.asdict(r) for r in rows[:3]],actions['term']),ok=True))
+                                  arguments=arguments,row_count=len(rows),rows=excerpt([dataclasses.asdict(r) for r in rows[:3]],actions['term']),ok=True))
             except Exception as ex:
                 calls.append(dict(id=e['id'],function=e['function'],semantics=e['semantics'],template=e['template'],ok=False,error=str(ex)))
                 failures.append(host+': '+e['function']+': '+str(ex))
@@ -74,8 +75,8 @@ def report(root, assessments_path):
         details += ['\n## '+host, '\nTask: '+actions['task']['goal'], '\nHand check: **'+('yes' if assessment['answerable'] else 'no')+'** — '+assessment['reason'],
                     '\nCollection: '+ '; '.join(a['action']['kind']+': '+str(a.get('error') or a.get('page_url') or a['success']) for a in actions['actions']),
                     '\nSDK signatures:\n```python\n'+'\n'.join(e['signature'] for e in endpoints if e['generated'])+'\n```',
-                    '\nSearch/suggestion replay rows (first three; long strings shortened, HTML shown as text):']
-        search=[c for c in calls if c['semantics'] in ('search','suggest')]
+                    '\nSearch/suggestion/detail replay rows (first three; long strings shortened, HTML shown as text):']
+        search=[c for c in calls if c['semantics'] in ('search','suggest','detail')]
         if not search: details.append('\nNo generated search or suggestion endpoint; the recording cannot establish a search SDK answer.')
         for c in search: details.append('\n```json\n'+json.dumps(c,indent=2,ensure_ascii=False)+'\n```')
     text=['# Compiler collection and replay report',
