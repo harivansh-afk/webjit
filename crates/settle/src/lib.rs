@@ -139,6 +139,24 @@ impl Settler {
         self.net.lock().unwrap().last_activity = Some(Instant::now());
     }
 
+    /// Recorder attribution uses the same action boundary on both browser engines.
+    pub fn record_action(&self, kind: &str, target: &str) -> Value {
+        self.page
+            .conn
+            .recording
+            .lock()
+            .unwrap()
+            .mark(&self.page.session, kind, target)
+    }
+    pub fn action_mark(&self) -> Value {
+        self.page
+            .conn
+            .recording
+            .lock()
+            .unwrap()
+            .action(&self.page.session)
+    }
+
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
     pub async fn mark_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {

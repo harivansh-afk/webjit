@@ -1530,3 +1530,19 @@ async fn streamed_registry_proof_requires_a_terminal_checked_return() {
         assert_eq!(exec.proof_summary().is_some(), proven);
     }
 }
+
+// Kept runnable unchanged against main for a byte-for-byte differential trace.
+#[tokio::test]
+async fn default_program_equivalence_trace() {
+    let (dsl, surface) = execute("fill textbox \"Email\" = \"test@example.com\"\nclick button \"Save\"\nread answer = article \"Invoice\"\nreturn {answer}").await;
+    let dsl_trace = serde_json::json!({"calls": surface.calls(), "status": format!("{:?}", dsl.status), "answer": dsl.answer, "reason": dsl.reason});
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let py = Executor::new(surface.clone()).run_python("fill('textbox Email', 'test@example.com')\nclick('button Save')\ndone(read('article Invoice'))").await;
+    let py_trace = serde_json::json!({"calls": surface.calls(), "status": format!("{:?}", py.status), "answer": py.answer, "reason": py.reason});
+    assert_eq!(dsl.status, Status::Done);
+    assert_eq!(py.status, Status::Done);
+    println!(
+        "DEFAULT_EQUIVALENCE {}",
+        serde_json::json!({"dsl": dsl_trace, "python": py_trace})
+    );
+}

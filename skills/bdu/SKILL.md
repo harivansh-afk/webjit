@@ -67,3 +67,28 @@ forms: read those by role instead of guessing.
 - A click did nothing: the tab must be in the foreground; do not pass `--background` for
   tabs you act on.
 - A read misses: `bdu snapshot --full | rg <text>` shows the real role and name.
+
+## Page data (Python programs)
+
+When the brief shows `data: N json endpoints`, inspect `requests()` before
+navigating further. `requests(filter=None)` returns this run's page requests;
+filter is a URL substring. Dict fields: url, method, status, mime, size, action
+(one-based action index or None), body (JSON parsed).
+
+`fetch(url, method="GET", body=None, headers=None, allow_write=False)` returns
+`{"status": ..., "body": ...}` using the page's credentials. URLs must be
+same-origin; redirects are refused. GET/HEAD are allowed by default; other
+methods require explicit `allow_write=True`. Dict/list bodies become JSON.
+`js(expr)` evaluates a page expression and returns JSON-compatible values,
+stringifying other types. Prefer read expressions: JS has page privileges.
+
+`bdu --json run` includes `requests_path`. `bdu requests --session NAME` prints
+the latest run's JSONL, with cookie/authorization headers redacted. Bodies are
+kept for JSON/HTML below 1 MiB. See `docs/PYTHON.md` for the full contract.
+
+DSL equivalents store JSON text: `requests rows = "/api/"`,
+`fetch result = "/api/search"` (GET), `js value = "document.title"`.
+
+The brief’s `data:` hint is opt-in with `BDU_BRIEF_DATA=1` (default off).
+Recording and `requests()`/`fetch()`/`js()` remain available without the flag.
+The default planner prompt is unchanged.

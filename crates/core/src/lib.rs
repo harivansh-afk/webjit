@@ -351,6 +351,12 @@ pub enum Stmt {
         label: String,
     },
     Screenshot,
+    /// Page data, stored as JSON text for DSL substitution.
+    Data {
+        operation: String,
+        var: String,
+        expr: String,
+    },
     Navigate {
         url: String,
     },
@@ -400,6 +406,7 @@ impl Stmt {
         match self {
             Stmt::Require { .. } => "require",
             Stmt::Screenshot => "screenshot",
+            Stmt::Data { .. } => "data",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",
             Stmt::Fill { .. } => "fill",
@@ -484,6 +491,22 @@ pub trait Surface: Send + Sync {
             Some(marker) => format!("BLOCKED: {marker}\n{body}"),
             None => body.to_string(),
         })
+    }
+    async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {
+        Ok(serde_json::json!([]))
+    }
+    async fn js(&self, _expression: &str) -> Result<serde_json::Value, SurfaceError> {
+        Err(SurfaceError::Action("js unavailable".into()))
+    }
+    async fn fetch(
+        &self,
+        _url: &str,
+        _method: &str,
+        _body: serde_json::Value,
+        _headers: serde_json::Value,
+        _allow_write: bool,
+    ) -> Result<serde_json::Value, SurfaceError> {
+        Err(SurfaceError::Action("fetch unavailable".into()))
     }
     /// HTTP status of the current top-level document, when observed by the backend.
     async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
@@ -1074,4 +1097,74 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         r#ref: None,
         variable: None,
     })
+}
+
+/// Insert the bounded data hint immediately after the structural summary.
+pub fn data_brief(brief: &str, endpoints: &[String], flag: Option<&str>) -> String {
+    if flag != Some("1") || endpoints.is_empty() {
+        return brief.into();
+    }
+    let hint = format!(
+        "data: {} json endpoints (e.g. {})",
+        endpoints.len(),
+        endpoints
+            .iter()
+            .take(2)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let hint: String = hint.chars().take(120).collect();
+    let mut lines: Vec<_> = brief.lines().map(str::to_string).collect();
+    let at = lines
+        .iter()
+        .position(|s| s.starts_with("structure:"))
+        .map_or(lines.len().min(2), |i| i + 1);
+    lines.insert(at, hint);
+    lines.join("\n")
+}
+
+#[cfg(test)]
+mod data_brief_tests {
+    use super::*;
+    #[test]
+    fn brief_data_flag_changes_only_the_hint_line() {
+        let brief = "title\nstructure: main\ne1 button Search";
+        let endpoints = vec!["/api/search".into()];
+        for flag in [None, Some(""), Some("0"), Some("true")] {
+            assert_eq!(
+                data_brief(brief, &endpoints, flag).as_bytes(),
+                brief.as_bytes()
+            );
+        }
+        let enabled = data_brief(brief, &endpoints, Some("1"));
+        assert_eq!(
+            enabled,
+            "title\nstructure: main\ndata: 1 json endpoints (e.g. /api/search)\ne1 button Search"
+        );
+        assert_eq!(
+            enabled
+                .replace("data: 1 json endpoints (e.g. /api/search)\n", "")
+                .as_bytes(),
+            brief.as_bytes()
+        );
+    }
+    #[test]
+    fn data_hint_is_optional_bounded_and_follows_structure() {
+        let brief = "title
+structure: main
+e1 button Search";
+        assert_eq!(data_brief(brief, &[], Some("1")), brief);
+        let result = data_brief(
+            brief,
+            &["/api/search".into(), "/graphql operation Search".into()],
+            Some("1"),
+        );
+        assert_eq!(
+            result.lines().nth(2),
+            Some("data: 2 json endpoints (e.g. /api/search, /graphql operation Search)")
+        );
+        let result = data_brief(brief, &["é".repeat(200)], Some("1"));
+        assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
+    }
 }

@@ -9,6 +9,7 @@ url = "2"
 bdu-core = { path = "../core" }
 tokio.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 regex.workspace = true
 futures-util.workspace = true
@@ -19,4 +20,3 @@ ruff_python_ast = "0.0.14"
 
 [dev-dependencies]
 async-trait.workspace = true
-serde_json.workspace = true

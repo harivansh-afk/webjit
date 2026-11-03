@@ -35,6 +35,7 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub requests_path: Option<String>,
     pub effects: Vec<bdu_program::StepEffect>,
     pub success: bool,
     pub blocked: bool,
