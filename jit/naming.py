@@ -42,6 +42,9 @@ def parameter(p,resource):
     if sem=='query':return 'q' if p['name'].startswith('path_') else p['name']
     if sem in ('page','size','sort','filter','token'):return sem
     if sem=='id':return resource.removesuffix('s')+'_id'
+    if p['name'].startswith('path_') and resource!='content':
+        singular=resource[:-3]+'y' if resource.endswith('ies') else resource.removesuffix('s')
+        return singular+'_id' if p.get('type') in ('int','float') else singular
     return p['name']
 
 

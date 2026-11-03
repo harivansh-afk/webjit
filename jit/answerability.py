@@ -159,7 +159,20 @@ def render_report(root,summary=None):
     if summary is None:summary=json.loads((root/'bench/results/answerability-summary.json').read_text())
     lines=['# Compiler third pass: automatic recorded answerability','', 'A yes requires p >= 0.9. These are Decisions judgments of exact recorded rows, not live task success. Candidates are single calls or listing/detail sequences connected by returned links; all distinct observed argument tuples plus a goal-term search are tried. Replay misses receive p=0. Full rows, rejected candidates, term choices, and exact API exchanges are saved per host. Evidence is capped at 900,000 characters per candidate and truncation is recorded.','',f"Answerable: {sum(x['answerable']['p']>=.9 for x in summary)}/{len(summary)}.",'','| Site | Requests | Endpoints | SDK | Old hand | Automatic p | Best call |','|---|---:|---:|---:|---|---|---|']
     for x in summary:
-        a=x['answerable'];call=f"{a['function']}({', '.join(repr(v) for v in a['args'])})"
+        a=x['answerable'];call=a['function'] or 'No generated function'
         lines.append(f"| {x['host']} | {x['requests']} | {x['endpoints']} | {x['functions']} | {x['old_hand'] if x['old_hand'] is not None else '—'} | {'yes' if a['p']>=.9 else 'no'} ({a['p']:.4f}) | `{call.replace('|',' / ')}` |")
+    for x in summary:
+        a=x['answerable'];lines+=['', '## '+x['host'], '', '```json',json.dumps(a,indent=2),'```']
+    import statistics
+    audits=[]
+    for folder in ('atlas','atlas-arbitrary'):
+        for path in (root/'bench/results'/folder).glob('*/answerability-decisions/*.json'):
+            audits.append(json.loads(path.read_text()))
+    cost=0
+    for audit in audits:
+        usage=audit['response'].get('usage',{});details=usage.get('input_tokens_details',{})
+        cached=details.get('cached_tokens',0);written=details.get('cache_write_tokens',0)
+        cost+=((usage.get('input_tokens',0)-cached-written)*.1+cached*.01+written*.125)/1e6
+    if audits:lines+=['',f'Automatic-evaluation audit: {len(audits)} API attempts (including superseded candidates/retries); median {statistics.median(a["latency_s"] for a in audits):.3f}s; estimated ${cost:.6f}. Exact request/response and latency per attempt live in each host’s answerability-decisions directory.']
     lines+=['','Cursor/size pagination retains fixture coverage. Both Python and dictionary variants are replayed for each successful candidate; Rust/Monty execution is a separate integration check.','', 'Previous report: [report-second-pass.md](report-second-pass.md).']
     (root/'jit/report.md').write_text('\n'.join(lines)+'\n')
