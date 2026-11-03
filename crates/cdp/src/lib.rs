@@ -1,8 +1,8 @@
 //! Chrome DevTools Protocol transport: one WebSocket to the browser, flat sessions per target,
 //! request/response by id, events on a broadcast channel.
 //!
-//! Attaches to a running Chrome (`--remote-debugging-port`). Nothing here knows about pages
-//! as state; that is `bdu-lift`. This crate only moves JSON.
+//! Attaches to a running Chrome (`--remote-debugging-port`) and retains action-attributed
+//! network recordings. Semantic page trees live in `bdu-lift`.
 
 pub mod recording;
 use std::collections::HashMap;
