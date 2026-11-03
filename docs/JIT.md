@@ -141,3 +141,34 @@ when a returned link connects them, and ask a predicate about all requested fact
 Keep every candidate and API exchange. Endpoint `answerable` records the best
 `{function,args,p}`; report p >= 0.90 alongside the old hand check. This is recorded
 information sufficiency, not live replay success or a calibrated probability.
+
+### Experimental warm-first path
+
+`BDU_WARM_FIRST=1 bdu --json run "Go to https://example.com/ and ..."` tries
+live SDK answerability after initial navigation and registry replay, before planning,
+when the session host has generated functions. It is **off by default**. A rejected,
+failed, or timed-out attempt falls through to the existing planner. The measurement
+bridge uses `uv run --project jit jit answer` against the existing session; it must
+return within 12 seconds, including its optional single phrasing call. Acceptance
+requires live rows graded at p >= 0.90 and completed phrasing. It does not use recorded
+rows as answers. `BDU_JIT_PROJECT` can override the build checkout's JIT project path.
+
+Run JSON and harness rows include `warm_attempted`, `warm_accepted`, and `warm_ms`;
+accepted runs add `warm: {function, args, p}` and selected live rows as trace
+observations. `warm_decisions` retains Decisions usage separately from planner and
+phrasing token counters. A timed-out child may not return usage counters.
+
+`jit answer --session NAME` borrows an already navigated session without opening,
+navigating, or closing it. The 38-task measurement keeps one session per site and
+closes all of them at completion. Standalone answers own and close their session;
+the open phase now permits ten seconds. `bdu open` waits for DOMContentLoaded plus
+300 ms, capped at ten seconds, instead of depending on a shorter caller deadline.
+
+Fetch policy includes the current page origin, the site's atlas `observed_origins`
+(or endpoint `origins`, or a wrapper `{origins, endpoints}`), and requests recorded
+from the page during the run. SDK flags do not disable the atlas origin policy.
+Host replay requests are identified separately and cannot authorize their own
+refused redirect destinations. Redirects are paused and checked before transmission
+using CDP network request identity; browser credentials and CORS still apply.
+
+Reproduction and measured rollout recommendation: `bench/results/warm-first/report.md`.
