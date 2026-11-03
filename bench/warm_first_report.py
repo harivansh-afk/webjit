@@ -24,14 +24,16 @@ def main():
         assert len(groups[name])==n and len({r['task'] for r in groups[name]})==n
     assert {r['task'] for r in groups['off']}=={r['task'] for r in groups['on']}
     assert all(not r.get('warm_attempted') and not r.get('warm_accepted') and not r.get('warm_ms') for r in groups['off'])
-    accepted=[r for r in groups['answer'] if r.get('accepted')]
+    accepted=[r for r in groups['answer'] if r.get('p',0)>=.9]
+    delivered=[r for r in groups['answer'] if r.get('accepted')]
     warm=[r for r in groups['on'] if r.get('warm_accepted')]
     warm_ids={r['task'] for r in warm}
     before=read(ROOT/'bench/results/jit-answer.judged.jsonl')
-    old=[r for r in before if r.get('accepted')]
+    old=[r for r in before if r.get('p',0)>=.9]
     lines=['# Warm-first live measurement','',
            'One repeat per arm, as requested. Sonnet 5.5; unchanged bench/judge.py; build-3 browser on port 19232 with a fresh scratch profile. The same profile is retained across the three serial arms. Registry replay is disabled in both full-split arms. The planner uses the default whole DSL prompt.', '',
            f'Live answerability coverage at p >= 0.90: **{len(old)}/38 ({len(old)/38:.1%}) before → {len(accepted)}/38 ({len(accepted)/38:.1%}) after**. Accepted Judge B: **{passed(old,"judge_b")}/{len(old)} before → {passed(accepted,"judge_b")}/{len(accepted)} after**. All-task median wall: {median(before)}s → {median(groups["answer"])}s; accepted-only median: {median(old)}s → {median(accepted)}s.', '',
+           f'Completed accepted answers after fixes: {len(delivered)}/38, Judge B {passed(delivered,"judge_b")}/{len(delivered)}. One additional candidate scored p=0.91 but its phrasing response hit max_tokens; it counts in threshold coverage and fails B as incomplete.', '',
            table([('Warm-first off',groups['off']),('Warm-first on',groups['on'])]),'',
            table([('Warm accepted',warm),('Off, same tasks',[r for r in groups['off'] if r['task'] in warm_ids])]),'',
            'Calls and tokens in these tables are planner/phrasing usage; Decisions API requests and usage are separate below. Timeouts can prevent a child from returning usage, so these counters are lower bounds for interrupted requests. Warm attempts include the bounded candidate/decision/phrasing subprocess; accepted runs use one phrasing call and zero planner calls. The entire subprocess is capped at 12 seconds.', '',
