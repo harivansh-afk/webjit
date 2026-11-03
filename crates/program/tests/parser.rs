@@ -106,3 +106,11 @@ fn screenshot_roundtrip_and_arguments() {
     assert_eq!(bdu_program::unparse(&p), "screenshot");
     assert!(parse("screenshot extra").is_err());
 }
+
+#[test]
+fn requirements_and_proofs_roundtrip() {
+    let src = "require filter \"GORE-TEX\"\nrequire price 100-199.99\nrequire rating >= 4\nread price = heading\nreturn Price: {price} proved r1=g1, r2=price, r3=g2";
+    let p = parse(src).unwrap();
+    assert_eq!(bdu_program::unparse(&p), src);
+    assert!(parse("require").is_err());
+}
