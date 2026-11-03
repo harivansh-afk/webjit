@@ -49,9 +49,13 @@ The browser runs detached, with a 1280×900 window positioned at -5000,-5000
 Logs go to `browser.log` beside that state file. `BDU_PORT` changes the default
 19223; port 19222 is reserved for the user's browser. `BDU_CHROMIUM` selects a
 binary; otherwise bdu uses the patched Chromium at
-`/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`,
+`/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium`,
 falling back to `chromium` on PATH with a warning. Native actions require the
-patched binary and `BDU_ENGINE=agent`.
+patched binary. `bdu browser start` enables its Agent protocol. On attachment,
+bdu probes Agent once and uses native actions and navigation-aware native settling
+when available. Set `BDU_ENGINE=cdp` to force the original input/settle path, or
+`BDU_ENGINE=agent` to require Agent explicitly. Effect reports keep their existing
+focus/value/DOM/network instrumentation on both paths.
 
 Commands prefer the live owned browser recorded in state, otherwise port 19222.
 Explicit `--cdp` or `BDU_CDP` always wins. Every command is a one-shot process:
