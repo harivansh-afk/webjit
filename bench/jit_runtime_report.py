@@ -49,3 +49,12 @@ for task in json.loads((root/'bench/jit-runtime-tasks.json').read_text()):
     wall=[f"{statistics.median(r['wall_s'] for r in rows):.2f}" if rows else 'pending' for rows in groups]
     goal=task['goal'].replace('|','/')
     print(f"| {goal} | {'yes' if task['id'] in subset else ''} | {scores[0]}/{len(groups[0])} | {scores[1]}/{len(groups[1])} | {wall[0]} | {wall[1]} |")
+print('\nEach repeat (all 32 tasks):\n')
+print('| Repeat | Arm | n | Judge A | Judge B | Median wall s | Planner calls | Planner tokens |')
+print('|---:|---|---:|---:|---:|---:|---:|---:|')
+for repeat in sorted({r['repeat'] for r in raw}):
+    for arm in ['bdu-ui','bdu-sdk']:
+        rows=[r for r in raw if r['repeat']==repeat and r['arm']==arm]
+        if not rows:continue
+        scores=[sum(index.get((r['task'],r['arm'],r['repeat']),{}).get(k,{}).get('verdict',False) for r in rows) for k in ['judge_a','judge_b']]
+        print(f"| {repeat} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} |")
