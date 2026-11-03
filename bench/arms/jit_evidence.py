@@ -34,6 +34,8 @@ def grounded(proof, observed):
     if isinstance(proof, str) and isinstance(observed, str) and proof in observed:
         return True
     if isinstance(observed, dict):
+        if isinstance(proof, dict) and all(k in observed and grounded(v, observed[k]) for k, v in proof.items()):
+            return True
         return any(grounded(proof, v) for v in observed.values())
     if isinstance(observed, list):
         if isinstance(proof, list):
@@ -94,6 +96,9 @@ class Evidence:
 
     def navigate(self, url, current):
         absolute = urljoin(current, url)
+        p = urlsplit(absolute)
+        if not p.path and not p.query and not p.fragment:
+            absolute = p._replace(path='/').geturl()
         if absolute not in self.urls:
             raise ValueError('Guessed navigation URL rejected; use an href observed in the brief/read: ' + absolute)
         return absolute
