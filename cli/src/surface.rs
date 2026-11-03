@@ -31,11 +31,9 @@ impl ChromeSurface {
             json!({"enabled": true}),
         )
         .await?;
-        let use_agent = match std::env::var("BDU_ENGINE").as_deref() {
-            Ok("cdp") => false,
-            Ok("agent") => true,
-            _ => page.agent_available().await?,
-        };
+        let use_agent = page
+            .use_agent(std::env::var("BDU_ENGINE").ok().as_deref())
+            .await?;
         let navigation = if use_agent {
             Some(NavigationBarrier::attach(page.clone()).await?)
         } else {

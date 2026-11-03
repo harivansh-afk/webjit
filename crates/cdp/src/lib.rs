@@ -273,6 +273,15 @@ impl Page {
         self.conn.send(method, params, Some(&self.session)).await
     }
 
+    /// Explicit engine choices bypass discovery; otherwise probe exactly once per attach.
+    pub async fn use_agent(&self, preference: Option<&str>) -> Result<bool> {
+        match preference {
+            Some("cdp") => Ok(false),
+            Some("agent") => Ok(true),
+            _ => self.agent_available().await,
+        }
+    }
+
     /// One harmless native wait probes registration and the opt-in switch at attach.
     pub async fn agent_available(&self) -> Result<bool> {
         match self.cmd("Agent.waitStable", json!({"timeoutMs": 1})).await {
@@ -358,11 +367,12 @@ mod tests {
             assert_eq!(request["method"], method);
             assert_eq!(request["params"], params);
             assert_eq!(request["sessionId"], "actor-test");
-            ws.send(Message::Text(
-                json!({"id": request["id"], "result": result}).to_string(),
-            ))
-            .await
-            .unwrap();
+            let response = if let Some(error) = result.get("mockError") {
+                json!({"id": request["id"], "error": {"message": error}})
+            } else {
+                json!({"id": request["id"], "result": result})
+            };
+            ws.send(Message::Text(response.to_string())).await.unwrap();
         });
         Page {
             conn: Connection::connect_ws(&format!("ws://{address}"))
@@ -417,5 +427,49 @@ mod tests {
             .await;
             assert_eq!(page.agent_wait_stable(1500).await.unwrap(), reason);
         }
+    }
+    #[tokio::test]
+    async fn engine_discovery_handles_registration_and_preserves_real_errors() {
+        for (reply, expected) in [
+            (json!({"reason":"timeout"}), Some(true)),
+            (
+                json!({"mockError":"'Agent.waitStable' wasn't found"}),
+                Some(false),
+            ),
+            (
+                json!({"mockError":"Requires --enable-agent-protocol"}),
+                Some(false),
+            ),
+            (json!({"mockError":"target crashed"}), None),
+        ] {
+            let page = actor_page("Agent.waitStable", json!({"timeoutMs":1}), reply).await;
+            let actual = page.use_agent(None).await;
+            match expected {
+                Some(value) => assert_eq!(actual.unwrap(), value),
+                None => assert!(actual.is_err()),
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn explicit_engine_bypasses_the_probe() {
+        // Drop the command receiver: any unexpected probe would fail.
+        let (tx, rx) = mpsc::channel(1);
+        drop(rx);
+        let (events, _) = broadcast::channel(1);
+        let page = Page {
+            conn: Arc::new(Connection {
+                tx,
+                events,
+                pending: Default::default(),
+                next_id: AtomicU64::new(1),
+                timeout: Duration::from_millis(10),
+                document_responses: Default::default(),
+            }),
+            session: "test".into(),
+            target: "test".into(),
+        };
+        assert!(!page.use_agent(Some("cdp")).await.unwrap());
+        assert!(page.use_agent(Some("agent")).await.unwrap());
     }
 }
