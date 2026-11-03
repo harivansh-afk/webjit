@@ -9,10 +9,15 @@ existing renderer actor. Enable with `--enable-agent-protocol`; bdu opts in with
 The patch applies to the nixpkgs 149 source. Chromium's own protocol generator
 accepts the PDL and produces matching C++ backend signatures. Rust formatting,
 strict Clippy, workspace tests (including three actor transport tests), and the
-release bdu build pass.
+release bdu build pass. The repaired handler also passes an actual targeted Nix
+compilation (`nix build .#chromium-agent-syntax -L --out-link result-agent-syntax`,
+exit 0, completed 2026-11-03 00:50 UTC). It compiles 11,913 prerequisite steps
+instead of linking the 56,367-step browser. Evidence is in
+`results/handler-check.json`; the 94 KiB compiled object is
+`/nix/store/xy2s9avh6129x68dhgbbl1nsgyxbkdij-chromium-agent-handler-check-149.0.7827.114/agent_handler.o`.
 
 <!-- build:start -->
-Pipeline stage: `buildFailed`. Nix build failed with exit 1; no completed binary.
+Pipeline stage: `waitingForBuild`. C++ compilation and patched runtime acceptance remain pending.
 <!-- build:end -->
 
 Stock Chrome 149 at port 19222 returned 1,185 bytes of annotated page content from
@@ -52,8 +57,8 @@ The cheap check uses the actual nixpkgs compiler flags and generated headers,
 not a substitute header or a standalone mock.
 Expected outputs (evaluated derivations; **not completed binaries**):
 
-- Wrapper: `/nix/store/lwrgfcp8gk6k70wkxlai3smy6v4yr7kg-chromium-149.0.7827.114/bin/chromium`
-- Inner binary: `/nix/store/vg5ksz62c21kf7lr3z8xbws8z1b93l6v-chromium-unwrapped-149.0.7827.114/libexec/chromium/chromium`
+- Wrapper: `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`
+- Inner binary: `/nix/store/rizrvn522bff6ibw13y1zjrczfaha4k7-chromium-unwrapped-149.0.7827.114/libexec/chromium/chromium`
 
 Source acquisition used `nix build nixpkgs#chromium.browser.chromiumDeps.src
 --no-link --print-out-paths` (this nixpkgs revision has no `.browser.src`). The
@@ -186,7 +191,7 @@ headless browser, checks native CDP and bdu one-shot actions, measures settle, a
 runs the agent half of the comparison. It records `results/pipeline.json`, stops
 the browser it starts, refreshes this report, and commits/pushes generated evidence
 only if the branch and HEAD have not changed during the wait. Its process log is
-`/tmp/chromium-agent-after-build.log`. A failed acceptance check stops the model
+`/tmp/chromium-agent-after-build-2.log`. A failed acceptance check stops the model
 comparison; inspect the status before rerunning. Immediately before model runs,
 the runner checks the Heroku dropdown URL. If unavailable, it defers the five
 Heroku tasks and runs a fresh stock/agent comparison on `hn-top`, `books-next`,
