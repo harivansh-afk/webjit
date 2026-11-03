@@ -65,7 +65,7 @@ class WarmOffRegression(unittest.TestCase):
                     self.assertEqual(canonical(requests[0]),canonical(requests[1]))
                     self.assertEqual(canonical(requests[0]),canonical(requests[2]))
                     if os.environ.get('BDU_REGRESSION_REPORT'):
-                        Path(os.environ['BDU_REGRESSION_REPORT']).write_text(json.dumps({'identical_planner_requests':True,'runs':results},indent=2)+'\n')
+                        Path(os.environ['BDU_REGRESSION_REPORT']).write_text(json.dumps({'identical_planner_requests':True,'reference_normalization':'DOM reference IDs only','runs':results},indent=2)+'\n')
                 finally:
                     chrome.terminate()
                     try:chrome.wait(timeout=10)

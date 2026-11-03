@@ -2,6 +2,7 @@
 uv run --no-project python bench/warm_first_measure.py
 """
 import os
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,9 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/warm-first'
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--phase',choices=['answer','off','on'])
+    args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
     env={k:v for k,v in os.environ.items() if not k.startswith('BDU_')}
     env.update(BDU_CDP='http://127.0.0.1:19232', BDU_SESSION='warm-first', BDU_ENGINE='agent',
@@ -16,6 +20,7 @@ def main():
                ANTHROPIC_MODEL='claude-sonnet-5-5', WAYLAND_DISPLAY='wayland-1', XDG_RUNTIME_DIR='/run/user/1000')
     env['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
     for phase,n in [('answer',38),('off',83),('on',83)]:
+        if args.phase and phase!=args.phase:continue
         env['BDU_WARM_FIRST']='1' if phase=='on' else '0'
         result=OUT/(phase+'.jsonl')
         command=(['uv','run','--project','jit','python','bench/warm_first_answer.py'] if phase=='answer' else
