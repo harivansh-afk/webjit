@@ -1,0 +1,42 @@
+#!/usr/bin/env -S uv run --script
+"""Summarize paired product-runtime runs, retaining failures in denominators."""
+import json
+import re
+import statistics
+from collections import Counter
+from pathlib import Path
+
+root=Path(__file__).resolve().parent.parent
+raw=[json.loads(s) for s in (root/'bench/results/jit-runtime.jsonl').read_text().splitlines() if s]
+judged=[json.loads(s) for s in (root/'bench/results/jit-runtime.judged.jsonl').read_text().splitlines() if s]
+index={(r['task'],r['arm'],r['repeat']):r for r in judged}
+subset=set()
+for block in (root/'jit/report.md').read_text().split('\n## '):
+    if 'Hand check: **yes**' in block:
+        goal=re.search(r'^Task: (.+)$',block,re.M).group(1)
+        subset.update(r['task'] for r in raw if r['task_definition']['goal']==goal)
+print('| Scope | Arm | n | Judge A | Judge B | Median wall s | Calls | Tokens | SDK attempts (runs) | Routing used/selected |')
+print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
+for scope in ['32 atlas tasks','8 compiler-answerable']:
+    for arm in ['bdu-ui','bdu-sdk']:
+        rows=[r for r in raw if r['arm']==arm and (scope.startswith('32') or r['task'] in subset)]
+        if not rows: continue
+        scores=[]
+        for which in ['judge_a','judge_b']:
+            scores.append(sum(index.get((r['task'],r['arm'],r['repeat']),{}).get(which,{}).get('verdict',False) for r in rows))
+        sdk=[r.get('bdu',{}).get('sdk_invoked',0) for r in rows]
+        routed=[r for r in rows if r.get('bdu',{}).get('routing')]
+        hits=sum(any(re.search(r'\bsite\.'+re.escape(r['bdu']['routing']['function'])+r'\s*\(',p) for p in r.get('action_history',[])) for r in routed)
+        print(f"| {scope} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {sum(r.get('model_calls',0) for r in rows)} | {sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} | {sum(sdk)} ({sum(n>0 for n in sdk)}) | {hits}/{len(routed)} |")
+print('\nFailures:')
+for arm in ['bdu-ui','bdu-sdk']:
+    rows=[r for r in raw if r['arm']==arm]
+    errors=Counter((r.get('error') or '').split(':')[0] for r in rows if r.get('error'))
+    print(arm, 'records',len(rows),'errors',dict(errors),'incomplete',sum(not r.get('completed') for r in rows),'missing final metrics',sum('bdu' not in r for r in rows))
+    reasons=Counter()
+    for r in rows:
+        for d in r.get('bdu',{}).get('deopts',[]):
+            reason=str(d)
+            for label in ['SDK schema mismatch','Failed to fetch','Unproven requirements','Ungrounded','No requirements','verifier:']:
+                if label in reason: reasons[label]+=1
+    print('deopts',dict(reasons))
