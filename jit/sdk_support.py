@@ -55,7 +55,7 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
     if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
         raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
@@ -92,4 +92,47 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
+
+
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
+
+
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows

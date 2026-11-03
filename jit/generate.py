@@ -3,6 +3,7 @@ import keyword
 import re
 from pathlib import Path
 from .template import gql_safe
+from .pagination import infer
 
 
 def identifier(raw):
@@ -106,21 +107,18 @@ def generate(endpoints):
         e['signature'] = f'{name}({args}) -> list[{cls}]'
         source += ['\n@dataclass\nclass '+cls+':\n']
         for f in e['row_fields']: source.append('    '+f['name']+': '+repr(f['type'])+' = None\n')
+        e['pagination']=infer(e,row_path)
         compact = {k:e[k] for k in ('origin','template','method','params','response_schema','row_path','row_fields','body','graphql')}
-        compact.update(response_format=e.get('response_format'),observed_origins=e.get('observed_origins',[e['page_origin']]))
+        compact.update(pagination=e['pagination'],response_format=e.get('response_format'),observed_origins=e.get('observed_origins',[e['page_origin']]))
         source.append('\n_'+e['id']+' = '+repr(compact)+'\n')
         doc = e['semantics']+'; '+e['template']+'\n'+ '\n'.join(f"{p['python_name']}: {p['semantics']}; example {p['example']!r}" for p in e['params'])
         source += ['\ndef '+e['signature']+':\n', '    '+repr(doc)+'\n',
                    '    return _invoke(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+cls+')\n']
-        pages = [p for p in e['params'] if p.get('semantics')=='page' and p['type']=='int']
-        if pages:
-            page = pages[0]['python_name']
+        if e['pagination']:
             control = 'max_pages'
             while control in used: control += '_'
-            source += ['\ndef '+name+'_pages('+args+', *, '+control+': int = 10):\n',
-                       '    """Yield observed page-number pagination; bounded, stop on empty/repeated rows."""\n',
-                       '    previous = None\n', '    for _ in range('+control+'):\n',
-                       '        rows = '+name+'('+', '.join(p['python_name'] for p in e['params'])+')\n',
-                       '        if not rows or rows == previous: return\n',
-                       '        yield from rows\n', '        previous = rows\n', '        '+page+' += '+(next((p['python_name'] for p in e['params'] if p.get('semantics')=='size' and p['type']=='int'), 'len(rows)') if pages[0]['name'].lower() in ('offset','start','from') else '1')+'\n']
+            prefix = args+', *, ' if args else '* , '
+            source += ['\ndef '+name+'_pages('+prefix+control+': int = 10):\n',
+                       '    """Yield bounded pages using the observed/labelled continuation contract."""\n',
+                       '    yield from _paginate(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+cls+', '+control+')\n']
     return ''.join(source)

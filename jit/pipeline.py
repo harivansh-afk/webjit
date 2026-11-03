@@ -18,6 +18,7 @@ def compile_all(recordings, out, atlas, only=None):
         dest.mkdir(parents=True,exist_ok=True)
         labels = label(endpoints,dest/'decisions')
         sdk = generate(endpoints)
+        for e in endpoints:e.pop('pagination_observations',None)
         (dest/'sdk.py').write_text(sdk)
         (dest/'endpoints.json').write_text(json.dumps(endpoints,indent=2))
         (dest/'labels.json').write_text(json.dumps(labels,indent=2))
