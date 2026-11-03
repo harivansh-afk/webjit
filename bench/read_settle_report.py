@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """Write paired gate tables and per-task diagnostic receipts after all four runs."""
+import argparse
 import json
 from pathlib import Path
 from statistics import median
@@ -7,9 +8,12 @@ from speed_gate_report import rows, summary
 
 root = Path(__file__).resolve().parent.parent
 out = root / "docs/evidence/read-settle"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--split", choices=("tuned", "heldout"))
+args = parser.parse_args()
 reports = {}
 table = []
-for split in ("tuned", "heldout"):
+for split in ((args.split,) if args.split else ("tuned", "heldout")):
     arms = {}
     for arm in ("main", "branch"):
         data = rows(root / f"bench/results/read-settle-{split}-{arm}.judged.jsonl")
@@ -54,7 +58,7 @@ for split in ("tuned", "heldout"):
         reason=(t["branch_failure"] or "").replace("|","/").replace("\n"," ")
         table += [f"| {t['task']} / {t['website']} | {int(t['main_pass'])} | {int(t['branch_pass'])} | {t['main_env_ms']/1000:.3f} s | {t['branch_env_ms']/1000:.3f} s | {reason} |"]
     table += ["",f"[Paired phases, read outcomes, failures and load averages](read-settle/{split}-gate.json).",""]
-merged_condition = all(r["gate_passed"] for r in reports.values())
+merged_condition = len(reports) == 2 and all(r["gate_passed"] for r in reports.values())
 table += [f"Combined merge condition: **{'pass' if merged_condition else 'fail'}**.",""]
 text="\n".join(table)
 (out / "tables.md").write_text(text)
