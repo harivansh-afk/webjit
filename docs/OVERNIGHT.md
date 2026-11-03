@@ -13,7 +13,7 @@ the homepage, and both browsers serving a 530 px viewport all night. The desktop
 finish line from the spec's protocol.
 
 **Evening results so far**
-- Compiler (PR #31): 12 sites recorded, 33 SDK functions that replay, Decisions API at about 1 s per batched labelling call and $1.32 for 241 calls. Only 2 of 12 tasks answerable from the JSON-only SDK after a generic search; second pass admits first-party APIs on other origins, records during the real task, and templates server-rendered result pages as endpoints.
+- Compiler (PR #31): 12 sites recorded, 33 SDK functions that replay, Decisions API at about 1 s per batched labelling call and $1.32 for 241 calls. Only 2 of 12 tasks answerable from the JSON-only SDK after a generic search; second pass (PR #32) admits first-party APIs on other origins, records during the real task, and templates server-rendered result pages as endpoints: 8 of 12 tasks answerable from the SDK alone, 63 functions replaying, 24 server-rendered endpoints. Remaining misses: Google Finance (framed RPC), StubHub and Best Buy (HTML shells), Recreation.gov (planner missed a sort). Decisions labelling across both passes: 461 calls, 1.1 s median, $3.23.
 - Verifier (PR #29, `BDU_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on is in flight on port 19229.
 
 ## Morning report
