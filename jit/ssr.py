@@ -20,7 +20,22 @@ def lift_html(html, url):
         text=clean(n);href=urljoin(url,n.attributes.get('href',''))
         if text and urlsplit(href).scheme in ('http','https') and (text,href) not in seen:
             links.append(dict(text=text,href=href));seen.add((text,href))
-    tables=[[[clean(c) for c in r.css('th,td')] for r in t.css('tr')] for t in root.css('table')]
+    tables=[]
+    for table in root.css('table'):
+        grid={};rows=table.css('tr')
+        for ri,row in enumerate(rows):
+            ci=0
+            for cell in row.css('th,td'):
+                while (ri,ci) in grid:ci+=1
+                try:
+                    width=max(1,min(100,int(cell.attributes.get('colspan','1'))))
+                    height=max(1,min(100,int(cell.attributes.get('rowspan','1'))))
+                except ValueError:width=height=1
+                for dy in range(height):
+                    for dx in range(width):grid[ri+dy,ci+dx]=clean(cell)
+                ci+=width
+        width=max((c+1 for _,c in grid),default=0)
+        tables.append([[grid.get((r,c),'') for c in range(width)] for r in range(len(rows))])
     blocks=[];seen=set()
     for n in root.css('p,li,dt,dd,pre,blockquote,address'):
         text=clean(n)

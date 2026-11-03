@@ -24,6 +24,9 @@ class SecondPass(unittest.TestCase):
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es));page=ns[es[0]['function']](*example_args(es[0]))[0]
         self.assertIn('Chills',page.text_blocks)
         self.assertEqual(page.headings,['Fever symptoms'])
+    def test_table_spans_preserve_column_meaning(self):
+        page=lift_html('<main><table><tr><th>A</th><th>B</th></tr><tr><td colspan="2">23kg</td></tr></table></main>','https://example.com/')
+        self.assertEqual(page['tables'][0],[['A','B'],['23kg','23kg']])
     def test_cursor_uses_response_token(self):
         a=record('/api?cursor=&size=1',{'results':[{'name':'A'}],'nextCursor':'b'})
         b=record('/api?cursor=b&size=1',{'results':[{'name':'B'}],'nextCursor':None})
