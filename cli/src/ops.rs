@@ -157,7 +157,12 @@ impl Ops {
                 Ok(json!({"title": t.title}))
             }
             "text" => {
-                let t = s.tree().await?;
+                let parsed = if target.is_empty() {
+                    None
+                } else {
+                    Some(parse_target(target)?)
+                };
+                let t = s.read_tree(parsed.as_ref(), false).await?;
                 let node = if target.is_empty() {
                     &t.root
                 } else {

@@ -7,7 +7,7 @@ use std::sync::Arc;
 use anyhow::{anyhow, Context, Result};
 use async_trait::async_trait;
 use bdu_cdp::{Browser, Page};
-use bdu_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
+use bdu_core::{resolve, Effect, Ref, Surface, SurfaceError, Tabs, Target, Tree};
 use bdu_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
@@ -262,6 +262,82 @@ impl Surface for ChromeSurface {
         let t = bdu_lift::snapshot(&self.page).await.map_err(err)?;
         *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
         Ok(t)
+    }
+
+    async fn read_tree(&self, target: Option<&Target>, all: bool) -> Result<Tree, SurfaceError> {
+        if std::env::var("BDU_READ_READY").as_deref() == Ok("0") {
+            return self.tree().await;
+        }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        loop {
+            let tree = self.tree().await?;
+            let mut refs = Vec::new();
+            if let Some(target) = target {
+                let mut candidate = target.clone();
+                for _ in 0..if all { 500 } else { 1 } {
+                    match resolve(&tree, &candidate) {
+                        Ok(node) => refs.push(node.r#ref),
+                        Err(_) => break,
+                    }
+                    candidate.index += 1;
+                }
+            }
+            // A missing list may not exist in AX yet. Watch the main content
+            // rather than unrelated navigation/chrome while the app builds it.
+            if refs.is_empty() {
+                refs.push(0);
+            }
+            let mut changed = false;
+            for r in refs {
+                let remaining = deadline
+                    .saturating_duration_since(std::time::Instant::now())
+                    .as_millis() as u64;
+                let function = format!("function() {{ return ({})(this === window ? (document.querySelector('main,[role=main]') || document.body || document.documentElement) : this, {}); }}", include_str!("read_ready.js"), remaining);
+                let params = if r == 0 {
+                    json!({"expression": format!("({function}).call(window)"), "returnByValue": true, "awaitPromise": true})
+                } else {
+                    let oid = self.object(r).await.map_err(err)?;
+                    json!({"objectId": oid, "functionDeclaration": function, "returnByValue": true, "awaitPromise": true})
+                };
+                let result = self
+                    .page
+                    .cmd(
+                        if r == 0 {
+                            "Runtime.evaluate"
+                        } else {
+                            "Runtime.callFunctionOn"
+                        },
+                        params,
+                    )
+                    .await
+                    .map_err(err)?;
+                match result["result"]["value"].as_str() {
+                    Some("changed") => {
+                        changed = true;
+                        break;
+                    }
+                    Some("capped") => {
+                        // Preserve the normal resolver diagnostic on a missing target.
+                        if let Some(t) = target {
+                            if let Err(e) = resolve(&tree, t) {
+                                return Err(e);
+                            }
+                        }
+                        return Err(SurfaceError::Lookup(format!(
+                            "{} {:?}",
+                            target.map_or("main", |t| t.role.as_str()),
+                            target.map_or("", |t| t.name.as_str())
+                        )));
+                    }
+                    Some("ready") => {}
+                    _ => return Err(err(anyhow!("read readiness context disappeared"))),
+                }
+            }
+            if !changed {
+                return Ok(tree);
+            }
+            *self.cache.lock().await = None;
+        }
     }
 
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {

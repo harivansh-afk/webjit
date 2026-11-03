@@ -842,6 +842,19 @@ impl Executor {
         Ok(())
     }
 
+    async fn ready_read(&mut self, stmt: &Stmt) -> Result<(), String> {
+        let (target, all) = match stmt {
+            Stmt::Read { target, all, .. } => (target.as_ref(), *all),
+            Stmt::Expect { target, text, .. } if target.is_some() || text.is_some() => {
+                (target.as_ref(), false)
+            }
+            _ => return Ok(()),
+        };
+        let s = self.surface.clone();
+        self.tree = Some(self.env(s.read_tree(target, all)).await?);
+        Ok(())
+    }
+
     async fn check(&mut self, stmt: &Stmt) -> Result<(), String> {
         let Stmt::Expect {
             url,
@@ -1106,6 +1119,7 @@ impl Executor {
                         self.observe().await?;
                         let bound = self.bind_targets(stmt, &vars)?;
                         let stmt = &bound;
+                        self.ready_read(stmt).await?;
                         // A guard waits: dynamic content that arrives on a timer, with no
                         // network or mutation to settle on, gets up to ten seconds.
                         let deadline = std::time::Instant::now() + self.expect_wait;
@@ -1140,6 +1154,7 @@ impl Executor {
                         self.observe().await?;
                         let bound = self.bind_targets(stmt, &vars)?;
                         let stmt = &bound;
+                        self.ready_read(stmt).await?;
                         let value = match self.read(stmt) {
                             Ok(v) => v,
                             Err(e) => {

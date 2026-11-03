@@ -467,6 +467,10 @@ impl Effect {
 pub trait Surface: Send + Sync {
     /// Fresh full typed tree of the page.
     async fn tree(&self) -> Result<Tree, SurfaceError>;
+    /// Wait at an explicit read boundary. Backends may refresh after a loading subtree changes.
+    async fn read_tree(&self, _target: Option<&Target>, _all: bool) -> Result<Tree, SurfaceError> {
+        self.tree().await
+    }
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
     /// Validate block metadata against typed state, retaining title/heading and node context.

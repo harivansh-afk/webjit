@@ -1,5 +1,8 @@
 //! Browser navigation fence for the renderer's void stability notification.
-use std::time::{Duration, Instant};
+use std::{
+    collections::HashSet,
+    time::{Duration, Instant},
+};
 
 use anyhow::{Context, Result};
 use bdu_cdp::{Event, Page};
@@ -17,10 +20,24 @@ struct State {
     same_document: bool,
     dcl: bool,
     activity: Instant,
+    pending: HashSet<String>,
 }
 
 impl State {
     fn consume(&mut self, event: &Event, now: Instant) {
+        let id = event.params["requestId"].as_str().unwrap_or_default();
+        match event.method.as_str() {
+            "Network.requestWillBeSent" => {
+                self.pending.remove(id); // redirects can change resource type
+                if matches!(event.params["type"].as_str(), Some("Fetch" | "XHR")) {
+                    self.pending.insert(id.to_owned());
+                }
+            }
+            "Network.loadingFinished" | "Network.loadingFailed" => {
+                self.pending.remove(id);
+            }
+            _ => {}
+        }
         let frame = event.params["frameId"].as_str() == Some(self.frame.as_str());
         match event.method.as_str() {
             "Page.frameStartedNavigating" | "Page.frameStartedLoading" if frame => {
@@ -116,6 +133,7 @@ impl NavigationBarrier {
                 same_document: false,
                 dcl: false,
                 activity: Instant::now(),
+                pending: HashSet::new(),
             }),
         })
     }
@@ -124,6 +142,7 @@ impl NavigationBarrier {
     pub async fn mark_action(&self) {
         let mut state = self.state.lock().await;
         state.drain(&self.page.session);
+        state.pending.clear();
         state.navigated = false;
         state.loaded = false;
         state.same_document = false;
@@ -172,22 +191,48 @@ impl NavigationBarrier {
                 _ => {}
             }
         };
-        state.navigated = false;
-        state.loaded = false;
-        state.dcl = false;
         drop(state);
         let barrier_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let last = if observed {
-            self.page.agent_wait_stable(timeout_ms).await?
-        } else {
-            first.clone()
+        // Renderer stability can complete while a document is streaming. A failed
+        // context evaluation is also unready, never evidence of completion.
+        let complete_start = Instant::now();
+        let complete = loop {
+            if self
+                .page
+                .eval("document.readyState === 'complete'")
+                .await
+                .ok()
+                == Some(json!(true))
+            {
+                break true;
+            }
+            if complete_start.elapsed() >= CAP {
+                break false;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
         };
-        let stable = native_ready(&first, &last, observed, capped);
+        let fetch_start = Instant::now();
+        let drained = loop {
+            let mut state = self.state.lock().await;
+            state.drain(&self.page.session);
+            if state.pending.is_empty() {
+                break true;
+            }
+            drop(state);
+            if fetch_start.elapsed() >= Duration::from_millis(1500) {
+                break false;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        };
+        // Always recheck: fetching can change layout even without navigation.
+        let last = self.page.agent_wait_stable(500).await?;
+        let stable = native_ready(&first, &last, observed, capped) && complete && drained;
         Ok(NativeSettleResult {
             stable,
             report: json!({
                 "firstReason":first,"finalReason":last,"navigationObserved":observed,
-                "barrierReason":reason,"barrierMs":barrier_ms,"capped":capped,
+                "barrierReason":reason,"barrierMs":barrier_ms,"capped":capped || !complete || !drained,
+                "documentComplete":complete,"fetchDrained":drained,
             }),
         })
     }
@@ -206,6 +251,7 @@ mod tests {
             same_document: false,
             dcl: false,
             activity: Instant::now(),
+            pending: HashSet::new(),
         }
     }
     fn event(method: &str, params: Value) -> Event {
