@@ -80,9 +80,9 @@ The cutoff inventory contains 12 hosts and 32 matching Easy tasks; see `bench/re
 
 The first six warm rows exposed a newer compiler contract requiring `lift_html`, absent from the original spec. They are retained in `jit-warm-adapter-missing*` (six raw rows, five completed judgments), excluded from the final warm table. A matching server-rendered HTML adapter was added and tested against the compiler's actual Qatar SDK before restarting this same subset. This is an implementation repair, not a favorable-outcome rerun. The runtime continues rejecting cross-origin SDK fetches even where the compiler admitted an origin seen in traffic.
 
-Cold: 14/83 completed answers without further navigation; 0/83 also passed Judge B. 41/83 used one model call; 4/83 both used one call and passed B. Atlas present on 0/83 tasks; SDK invoked on 0/83, with 0 SDK calls.
+Cold: 14/83 completed answers without further navigation; 0/83 also passed Judge B. 41/83 used one model call; 4/83 both used one call and passed B. SDK loaded on 0/83 tasks; SDK invoked on 0/83, with 0 SDK calls.
 
-Warm: 5/32 completed answers without further navigation; 0/32 also passed Judge B. 20/32 used one model call; 2/32 both used one call and passed B. Atlas present on 31/32 tasks; SDK invoked on 6/32, with 8 SDK calls.
+Warm: 5/32 completed answers without further navigation; 0/32 also passed Judge B. 20/32 used one model call; 2/32 both used one call and passed B. SDK loaded on 31/32 tasks; SDK invoked on 6/32, with 8 SDK calls.
 
 ## What the model did
 
@@ -106,7 +106,7 @@ Cold failures include CDP connection failures and snapshot timeouts, guessed/irr
 
 ### A useful fetch: AccuWeather autocomplete
 
-Task `4e0f5561a76478da87995dee00b09572`. Judge A: True; B: True. 
+Task `4e0f5561a76478da87995dee00b09572`. Judge A: True; B: True.
 
 ```python
 import json, re
@@ -173,7 +173,7 @@ else:
 
 ### Warm program using the SDK
 
-Task `47b93b9e649eadeb8d96a6e3df715c2d`: Go to https://www.mayoclinic.org/ and Show me Diagnoses & Treatment for Female infertility. Judge A: True; B: True. SDK calls in the task: 1. 
+Task `47b93b9e649eadeb8d96a6e3df715c2d`: Go to https://www.mayoclinic.org/ and Show me Diagnoses & Treatment for Female infertility. Judge A: True; B: True. SDK calls in the task: 1.
 
 ```python
 rows = search_e_07abcf9e05fd("female infertility")
@@ -273,6 +273,12 @@ uv run --no-project python bench/jit_report.py bench/results/jit-easy83-cold.jud
   --warm bench/results/jit-easy83-warm.judged.jsonl
 ```
 
-Warm loaded `acf6e80`. Subsequent iteration-builtin and GraphQL mutation-policy hardening was unit-tested but is not reflected in these measured rows. No mutation replay was needed by these read-oriented tasks.
+Warm loaded `acf6e80`. Subsequent iteration-builtin and GraphQL mutation-policy hardening was unit-tested but is not reflected in these measured rows.
 
 Raw and judged data are in `bench/results/jit-{pilot,repair-smoke,easy83-cold,easy83-warm}*`; rejected setup attempts are retained separately. No default-brief SDK rollout or repeat-based acceptance claim is made.
+
+## Final integration
+
+Merged current main into the experiment branch in `7d79909`, preserving the verifier metrics addition. All **54 bench unit tests** and the **model-free live CDP host smoke** passed after integration. The private browser was stopped and port **19227** was verified closed. No VM or snapshot was created.
+
+The single-repeat comparison is complete; the protocol's repeat-based default-SDK gate remains untested and is not met by the observed accuracy.
