@@ -132,7 +132,8 @@ resource noun, with numeric collision suffixes. Parameter labels provide readabl
 names while metadata retains original wire names. Each public function documents
 purpose, parameter examples, row field samples and recorded UI action attribution.
 Each atlas includes `sdk_brief.md` and a `--target monty` dictionary-row variant
-(`sdk_monty.py`, no class definitions). Runtime integration is separately verified.
+(`sdk.monty.py`, a `site` namespace returning lists of dictionaries). The runtime
+loads this prelude in Python mode; see `docs/PYTHON.md` for routing and evidence.
 
 Answerability is now automatic: enumerate recorded argument tuples and a Decisions
 choice of goal search terms, replay exact recordings, join listing/detail calls

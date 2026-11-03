@@ -42,6 +42,8 @@ class FakeRuntime:
         namespace = module.__dict__
         from .ssr import lift_html
         namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass,
+                         _sdk_fetch=lambda endpoint_id,url,method,body:self.fetch(url,method,body),
+                         _sdk_result=lambda endpoint_id,rows:rows,
                          lift_html=lambda body,url:body.lifted if isinstance(body,RecordedHTML) else lift_html(body,url))
         exec(compile(source,'sdk.py','exec'),namespace)
         return namespace

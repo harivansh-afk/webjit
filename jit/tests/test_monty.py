@@ -17,7 +17,13 @@ class MontyTarget(unittest.TestCase):
         data = {'items': [{'name': 'Observed', 'url': 'https://example.com/detail'}]}
         ns = {'_sdk_fetch': lambda *args: data, '_sdk_result': lambda eid, rows: rows}
         exec(source, ns)
-        self.assertEqual(ns['site'].search_e_test(), data['items'])
+        self.assertEqual(getattr(ns['site'], endpoints[0]['function'])(), data['items'])
+        from jit.fake_runtime import FakeRuntime, request_key
+        replay = FakeRuntime([])
+        e = endpoints[0]
+        replay.responses[request_key(e['origin']+e['template'], e['method'], e['body'])] = data
+        replay_ns = replay.load(source)
+        self.assertEqual(getattr(replay_ns['site'], e['function'])(), data['items'])
         data['items'][0]['name'] = 42
         with self.assertRaisesRegex(ValueError, 'SDK schema mismatch'):
-            ns['site'].search_e_test()
+            getattr(ns['site'], endpoints[0]['function'])()
