@@ -31,6 +31,50 @@ class Fixture(http.server.BaseHTTPRequestHandler):
             self.wfile.write(FIXTURE)
 
 
+def compare(c, url, selector):
+    target, session = c.tab(url)
+    deadline = time.monotonic() + 20
+    while not c.eval(session, f"document.readyState==='complete' && !!document.querySelector('{selector}')"):
+        assert time.monotonic() < deadline
+        time.sleep(.02)
+    foreground, _ = c.tab('about:blank')
+    c.call('Target.activateTarget', dict(targetId=foreground))
+    c.eval(session, "window.measuredClicks=[];document.addEventListener('click',e=>window.measuredClicks.push(e.isTrusted))")
+    node = c.node(session, selector)
+    params = dict(nodeId=node, action=dict(click={}))
+    rows = []
+    for sample in range(5):
+        # Alternate order to reduce systematic warm-up/order bias.
+        for fused in ([True, False] if sample % 2 == 0 else [False, True]):
+            c.call('Agent.waitStable', dict(timeoutMs=10000), session)
+            start = time.perf_counter()
+            if fused:
+                response = c.call('Agent.act', params, session)
+                replies = [response]
+            else:
+                response = c.call('Agent.invoke', params, session)
+                stable = c.call('Agent.waitStable', dict(timeoutMs=10000), session)
+                content = c.call('Page.getAnnotatedPageContent', dict(includeActionableInformation=True), session)
+                replies = [response, stable, content]
+            elapsed = (time.perf_counter() - start) * 1000
+            observed = c.eval(session, '({url:location.href,hidden:document.hidden,trusted:window.measuredClicks.at(-1),clicks:window.measuredClicks.length})')
+            payload = base64.b64decode(replies[-1]['content'])
+            row = dict(sample=sample, method='act' if fused else 'three-message', elapsed_ms=elapsed,
+                       replies=replies, content_bytes=len(payload), observed=observed)
+            rows.append(row)
+            assert response['result'] == 'kOk' and response['effect'] and payload, row
+            assert observed['hidden'] and observed['trusted'] is True, row
+            assert observed['clicks'] == len(rows), row
+            if fused:
+                assert response['url'] == observed['url'] and not response['navigationCapped'], row
+                assert response['stabilityReason'] == 'monitorCompleted', row
+            else:
+                assert stable['reason'] == 'monitorCompleted', row
+    return dict(url=url, selector=selector, session=session, rows=rows,
+                act_median_ms=statistics.median(r['elapsed_ms'] for r in rows if r['method']=='act'),
+                three_message_median_ms=statistics.median(r['elapsed_ms'] for r in rows if r['method']=='three-message'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', default='http://127.0.0.1:19231')
@@ -83,6 +127,7 @@ def main():
         result['repeated_waits'] = [c.call('Agent.waitStable', dict(timeoutMs=10000), session) for _ in range(2)]
         assert all(r['reason']=='monitorCompleted' for r in result['repeated_waits'])
         result['hidden_click_median_ms'] = statistics.median(row['elapsed_ms'] for row in rows if row['selector']=='#b')
+        result['comparisons'] = [compare(c, url, '#b'), compare(c, 'https://example.com/', 'h1')]
         result['passed'] = True
     except Exception as error:
         result['error'] = repr(error)
