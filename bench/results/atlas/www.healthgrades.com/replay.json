@@ -1,0 +1,197 @@
+[
+  {
+    "id": "e_bb528ca1fa57",
+    "function": "suggest_e_bb528ca1fa57",
+    "semantics": "suggest",
+    "template": "/api/autosuggest/what?hl={hl}&pt={pt}&term={term}",
+    "arguments": [
+      true,
+      "38.0302,-78.4769",
+      "optometrists"
+    ],
+    "row_count": 3,
+    "rows": [
+      {
+        "title": "Healthcare Specialty",
+        "category": "Specialty",
+        "catType": "ProviderPracticingSpecialty",
+        "id": 8,
+        "suggestions": [
+          {
+            "content": {
+              "hasContent": false,
+              "contentUrl": "/autosuggest/pracspec/ps609"
+            },
+            "entity": {
+              "practicingSpecialtyCode": "PS609",
+              "practicingSpecialtyRollupCodes": [
+                "PS609"
+              ],
+              "specialtyLegacyId": 101,
+              "isRollup": true,
+              "nameInfo": {
+                "name": "Optometry",
+                "nameIst": "Optometrist",
+                "nameIsts": "Optometrists"
+              },
+              "entityType": 8,
+              "type": "Specialty",
+              "clinicalFocus": []
+            },
+            "highlightedText": "<em>Optometrists</em>",
+            "value": "Optometrists",
+            "isFriendsAndFamily": false
+          },
+          {
+            "content": {
+              "hasContent": false,
+              "contentUrl": "/autosuggest/pracspec/ps714"
+            },
+            "entity": {
+              "practicingSpecialtyCode": "PS714",
+              "practicingSpecialtyRollupCodes": [
+                "PS714"
+              ],
+              "specialtyLegacyId": 980,
+              "isRollup": true,
+              "nameInfo": {
+                "name": "Pediatric Optometry",
+                "nameIst": "Pediatric Optometrist",
+                "nameIsts": "Pediatric Optometrists"
+              },
+              "entityType": 8,
+              "type": "Specialty",
+              "clinicalFocus": []
+            },
+            "highlightedText": "Pediatric <em>Optometrists</em>",
+            "value": "Pediatric Optometrists",
+            "isFriendsAndFamily": false
+          },
+          {
+            "content": {
+              "hasContent": false,
+              "contentUrl": "/autosuggest/pracspec/ps587"
+            },
+            "entity": {
+              "practicingSpecialtyCode": "PS587",
+              "practicingSpecialtyRollupCodes": [
+                "PS609"
+              ],
+              "specialtyLegacyId": 101,
+              "isRollup": false,
+              "nameInfo": {
+                "name": "Occupational Optometry",
+                "nameIst": "Occupational Optometrist",
+                "nameIsts": "Occupational Optometrists"
+              },
+              "entityType": 8,
+              "type": "Specialty",
+              "clinicalFocus": []
+            },
+            "highlightedText": "Occupational <em>Optometrists</em>",
+            "value": "Occupational Optometrists",
+            "isFriendsAndFamily": false
+          }
+        ],
+        "searchType": "PracticingSpeciality"
+      },
+      {
+        "title": "Group Practices Near {Location}",
+        "category": "Practice",
+        "catType": "ProviderPractice",
+        "id": 128,
+        "suggestions": [
+          {
+            "content": {
+              "hasContent": false
+            },
+            "entity": {
+              "practiceId": "HGPPZ4c36515544540000",
+              "profileUrl": "/group-directory/va-virginia/reston/eye-institute-of-reston-optometrists-x84mgm",
+              "type": "Practice"
+            },
+            "highlightedText": "<span class='name'>Eye Institute of Reston, <em>Optometrists</em></span>, <span class='location'>Reston, VA</span>",
+            "value": "Eye Institute of Reston, Optometrists"
+          },
+          {
+            "content": {
+              "hasContent": false
+            },
+            "entity": {
+              "practiceId": "HGPPZ474d515558370000",
+              "profileUrl": "/group-directory/md-maryland/pasadena/woolf-and-woolf-optometrists-xx4rw7",
+              "type": "Practice"
+            },
+            "highlightedText": "<span class='name'>Woolf and Woolf <em>Optometrists</em></span>, <span class='location'>Pasadena, MD</span>",
+            "value": "Woolf and Woolf Optometrists"
+          },
+          {
+            "content": {
+              "hasContent": false
+            },
+            "entity": {
+              "practiceId": "HGPPZ4a4751554b590000",
+              "profileUrl": "/group-directory/pa-pennsylvania/pittsburgh/john-hughes-associates-optometrists-x842wh",
+              "type": "Practice"
+            },
+            "highlightedText": "<span class='name'>John Hughes Associates <em>Optometrists</em></span>, <span class='location'>Pittsburgh, PA</span>",
+            "value": "John Hughes Associates Optometrists"
+          }
+        ],
+        "searchType": null
+      },
+      {
+        "title": "Health Content",
+        "category": "UcmsContent",
+        "catType": "UcmsContent",
+        "id": 33554432,
+        "suggestions": [
+          {
+            "content": {
+              "hasContent": true,
+              "contentUrl": "https://resources.healthgrades.com/right-care/eye-health/my-dry-eye-journey-connecting-with-my-optometrist?referrerSource=autosuggest"
+            },
+            "entity": {
+              "id": "https://resources.healthgrades.com/right-care/eye-health/my-dry-eye-journey-connecting-with-my-optometrist?referrerSource=autosuggest",
+              "name": "My Dry Eye Journey: Connecting With My Optometrist",
+              "entityType": 33554432,
+              "type": "UcmsContent"
+            },
+            "highlightedText": "My Dry Eye Journey: Connecting With My Optometrist",
+            "value": "My Dry Eye Journey: Connecting With My Optometrist"
+          },
+          {
+            "content": {
+              "hasContent": true,
+              "contentUrl": "https://resources.healthgrades.com/right-care/eye-health/6-tips-for-choosing-an-optometrist?referrerSource=autosuggest"
+            },
+            "entity": {
+              "id": "https://resources.healthgrades.com/right-care/eye-health/6-tips-for-choosing-an-optometrist?referrerSource=autosuggest",
+              "name": "6 Tips for Choosing an Optometrist",
+              "entityType": 33554432,
+              "type": "UcmsContent"
+            },
+            "highlightedText": "6 Tips for Choosing an Optometrist",
+            "value": "6 Tips for Choosing an Optometrist"
+          },
+          {
+            "content": {
+              "hasContent": true,
+              "contentUrl": "https://resources.healthgrades.com/right-care/eye-health/optometrist-your-vision-care-specialist?referrerSource=autosuggest"
+            },
+            "entity": {
+              "id": "https://resources.healthgrades.com/right-care/eye-health/optometrist-your-vision-care-specialist?referrerSource=autosuggest",
+              "name": "Optometrist: Your Vision Care Specialist",
+              "entityType": 33554432,
+              "type": "UcmsContent"
+            },
+            "highlightedText": "Optometrist: Your Vision Care Specialist",
+            "value": "Optometrist: Your Vision Care Specialist"
+          }
+        ],
+        "searchType": null
+      }
+    ],
+    "ok": true
+  }
+]

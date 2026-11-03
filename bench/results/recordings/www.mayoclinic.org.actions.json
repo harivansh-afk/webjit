@@ -1,0 +1,57 @@
+{
+  "task": {
+    "id": "23204728192da9f73197a613d9681c18",
+    "task_id": "23204728192da9f73197a613d9681c18",
+    "goal": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+    "website": "https://www.mayoclinic.org/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  "term": "fever",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 109.75
+      },
+      "success": true,
+      "page_url": "https://www.mayoclinic.org/"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "fever",
+        "mark_ms": 11410.88
+      },
+      "success": true,
+      "typed_value": "fever",
+      "box": {
+        "placeholder": "",
+        "name": "",
+        "x": 242.5,
+        "y": 420.046875
+      },
+      "page_url": "https://www.mayoclinic.org/diseases-conditions/search-results?q=fever",
+      "page_text": "Skip to content\nRegister/Log in\nSearch\nMenu\nHome\nDiseases & Conditions\n\nEasy-to-understand answers about diseases and conditions\n\nSearch diseases & conditions\n. Type 3 or more letters to display suggested search options.\nfever\nFind diseases & conditions by first letter\n16 results in Diseases & Conditions\nValley fever\nLearn about symptoms and treatment for valley fever \u2014 an infection caused by fungi found in the soil of America's desert regions.\nFever\nMedications can lower a fever, but sometimes it's better left untreated. Fever may play a role in helping your body fight off infections.\nDengue fever\nLearn the symptoms of this serious mosquito-borne infection and how to protect yourself from it.\nViral hemorrhagic fevers\nLearn about the symptoms, treatment and prevention of these sometimes deadly diseases.\nRheumatic fever\nLearn about this complication of strep throat and scarlet fever and what you can do to prevent it.\nScarlet fever\nLearn more about the symptoms, causes, complications and treatment of this strep bacterial infection that causes a red rash, sore throat and high fever.\nFamilial Mediterranean fever\nThis genetic autoinflammatory disorder causes recurrent fevers and painful inflammation. Treatment can prevent attacks and complications.\nHay fever\nFind out more about how to diagnose and get relief from this common condition that can make you feel awful, seasonally and year-round.\nTyphoid fever\nLearn more about the symptoms, cause and treatment of this serious bacterial infection.\nCold sore\nLearn more about the causes, symptoms, treatment and prevention of this common lip sore caused by the herpes simplex virus type 1 (HSV-1).\nLoad more results\nBack to top\nFrom research to reality, faster\n\nYour generosity fuels discoveries that move innovative treatments into care faster, helping patients find answers sooner.\n\nAdvance Research\nFind a doctor\nExplore careers\nSign up for free e-newsletters\nAbout Mayo Clinic \nAbout this Site\nContact Us\nLocations\nHealth Education Policy\nMedicare Accountable Care Organization (ACO)\nMedia Requests\nNews Network\nPrice Transparency\nMedical Professionals \nAskMayoExpert\nClinical Trials\nMayo Clinic Alumni Association\nRefer a Patient\nBusinesses \nExecutive Health Program\nInternational Business Collaborations\nFacilities & Real Estate\nSupplier Information\nStudents \nAdmissions Requirements\nDegree Programs\nStudent & Faculty Portal\nResearchers \nResearch Faculty\nLaboratories\nInternational Patients \nAppointments\nFinancial Services\nRepresentative Offices\nCharitable Care & Financial Assistance \nCommunity Health Needs Assessment\nFinancial Assistance Documents \u2013 Arizona\nFinancial Assistance Documents \u2013 Florida\nFinancial Assistance Documents \u2013 Minnesota\nFollow Mayo Clinic\nX\nYouTube\nFacebook\nLinkedIn\nInstagram\nGet the Mayo Clinic app\nTerms and Conditions\nPrivacy Policy\nNotice of Privacy Practices\nNotice of Nondiscrimination\nDigital Accessibility Statement\nAdvertising and Sponsorship Policy\nSite Map\nManage Cookies\nLanguage:\nEnglish\n\n\u00a9 1998-2026 Mayo Foundation for Medical Education and Research (MFMER). All rights reserved.\n\nFeedback"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 22384.13
+      },
+      "success": true,
+      "result": {
+        "url": "https://www.mayoclinic.org/diseases-conditions/valley-fever/symptoms-causes/syc-20378761",
+        "text": "Valley fever",
+        "x": 71.6640625,
+        "y": 428
+      },
+      "page_url": "https://www.mayoclinic.org/diseases-conditions/valley-fever/symptoms-causes/syc-20378761"
+    }
+  ]
+}

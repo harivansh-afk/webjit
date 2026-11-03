@@ -1,0 +1,57 @@
+{
+  "task": {
+    "id": "0632e496d37badee0350dad358f047c5",
+    "task_id": "0632e496d37badee0350dad358f047c5",
+    "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+    "website": "https://cookpad.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  "term": "gluten-free chocolate chip cookies",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://cookpad.com/",
+        "mark_ms": 15.21
+      },
+      "success": true,
+      "page_url": "https://cookpad.com/us"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "gluten-free chocolate chip cookies",
+        "mark_ms": 11553.75
+      },
+      "success": true,
+      "typed_value": "gluten-free chocolate chip cookies",
+      "box": {
+        "placeholder": "Search by recipe or ingredients",
+        "name": "q",
+        "x": 282.5,
+        "y": 26
+      },
+      "page_url": "https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies",
+      "page_text": "Register or Log In\nSave and create recipes, send cooksnaps and more\nNew\nRanking\nGluten-free chocolate chip cookies (57)\nFilters\nGluten Free chocolate chip peanut butter oatmeal cookies\nold fashioned whole rolled oats \u2022 baking soda \u2022 ground cinnamon \u2022 salt \u2022 large eggs, room temperature \u2022 peanut butter \u2022 brown sugar \u2022 vanilla \u2022 semi sweet chocolate chips\n12 minutes 14 cookies\nSonya Bankester\nGluten Free & Vegan Chocolate Chip Cookies\n+ 2 TBSP oat flour \u2022 + 2 TBSP brown rice flour \u2022 + 2 TBSP tapioca starch \u2022 cane sugar \u2022 brown sugar \u2022 chocolate chips \u2022 ground golden flaxseeds \u2022 baking powder \u2022 baking soda \u2022 sea salt \u2022 xanthan gum \u2022 cream of tartar \u2022\nWhitney | Sprinkle&Spice\nCookie Dough Bars GF\ngluten free flour \u2022 brown sugar \u2022 butter \u2022 vanilla \u2022 salt \u2022 milk \u2022 dark chocolate chip\n20 min 8 servings\nDan Flynn\nGF Chocolate Chip Cookies\nsoftened butter \u2022 coconut sugar \u2022 egg \u2022 vanilla extract \u2022 baking soda \u2022 sea salt \u2022 almond flour \u2022 chocolate chips\nAntonia\nCowboy Cookies (gluten free / vegan)\nground flaxseed \u2022 water \u2022 sugar \u2022 melted coconut oil or vegan butter \u2022 tahini or peanut butter \u2022 vanilla extract \u2022 almond flour \u2022 gluten free flour \u2022 baking soda \u2022 salt \u2022 chopped nuts (I used pecans and cashews) \u2022 rolled oats \u2022\n30 min Makes 16 large cookies, or 22 small ones\nGenna\nBlueberry White Chocolate Cookies GF\ngluten free flour \u2022 blueberries crushed (use fresh or thawed from frozen) \u2022 sugar \u2022 butter (I used Country Crock Plant Butter) \u2022 baking powder \u2022 salt \u2022 white chocolate chips\n10 min 36 servings\nDan Flynn\nPeanut Butter Chocolate Chip Cookies GF\nsugar \u2022 creamy peanut butter \u2022 bag of semi sweet chocolate chips \u2022 eggs \u2022 vanilla extract\n12-14min 16 servings\nDan Flynn\nPeanut butter chocolate chip cookies\nflax meal \u2022 water \u2022 creamy peanut butter \u2022 creamy almond butter \u2022 swerve brown sugar \u2022 lakanto monk fruit sugar \u2022 vanilla \u2022 baking powder \u2022 baking soda \u2022 salt \u2022 vegan chocolate chips\n25 mins 18 servings\nkelsey schoendorf\nVegan Gluten free Chocolate Chip Cookie\nVegetable margarine \u2022 compote of banana \u2022 Brown sugar \u2022 yeast gluten-free \u2022 Rice flour \u2022 chocolate chips\n15 minutes 15-18 servings\nShikha Yashu Jethi\nAli\u2019s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies\nshortening \u2022 large eggs \u2022 butter flavoring \u2022 vanilla flavoring \u2022 coconut Rum (Malibu or Parrot Bay) \u2022 granulated sugar \u2022 light brown sugar (packed) \u2022 coarse Kosher salt \u2022 baking powder \u2022 gluten-free all-purpose flour \u2022 semi-sweet chocolate chips (more or less as desired) \u2022 sweetened coconut flakes\nPrep: 30-60 min. Bake: 10-11 min. About 36 cookies\nRJ Penn\nChocolate Cookies\nGluten free flour \u2022 chocolate chips 90% dark \u2022 Chocolate Peanut butter \u2022 Large egg \u2022 water\n50 min 24 servings\nSara Ekmen\nSF, Gluten Free, Vegatarian, Cashew flour Choc. Chip cookies\nlarge eggs \u2022 MCT oil or Olive Oil \u2022 Stevia for Baking \u2022 vanilla \u2022 cashew flour \u2022 baking powder \u2022 xanthan gum \u2022 salt \u2022 Believe sugar free Semi-sweet chocolate chips\n7 mins 24 servings\nBayou Creek Farmstead\nGluten-Free Chocolate Chip Cookies\nShortening (such as Crisco\u00ae) \u2022 Butter or Vegan Buttery Spread (such as Earth Balance\u00ae) \u2022 Butter Flavor (optional) \u2022 Large Eggs \u2022 Sugar \u2022 Dark Brown Sugar \u2022 All-Purpose Gluten-Free Flour (such as Bob's Red Mill\u00ae 1 to 1) \u2022 Kosher Salt \u2022 Baking Powder, Aluminum Free \u2022 Semi-Sweet Chocolate Chips (such as Toll House\u00ae Simply Delicious Semi-Sweet Morsels)\n11-12 minutes per batch 36-48 Cookies\nRJ Penn\nOatmeal cookies\n1 Review\n1 hr 30 minutes 14 cookies\nWarisara Laohongvichit\nBanana Oatmeal Breakfast Cookies 3-Ingredient\n2 Reviews\nbananas \u2022 oats \u2022 mini chocolate chips\n\ud83c\udf08NinjaMommaKitchen\ud83c\udf08\nCaterpillar Cookies (Gluten Free Cookies)\nbutter (you can use 30 gr butter, omit the margarine) \u2022 margarine \u2022 condensed milk \u2022 corn flour \u2022 finely shredded cheddar cheese \u2022 Pandan essence \u2022 Mini semi sweet hersey\u2019s chocolate chips\npurple_acied\nBuckwheat Choco-chip Cookies\nbuck wheat flour \u2022 brown sugar \u2022 white sugar \u2022 butter \u2022 chocolate chip \u2022 large egg \u2022 vanilla extract \u2022 baking soda \u2022 salt\nDrishya Subash [Intimate Stranger]\nGluten free Cranberry Orange almond cookies\nbutter, softened \u2022 powdered sugar \u2022 each vanilla, almond extract \u2022 almond flour \u2022 sliced almonds \u2022 dried cranberries \u2022 salt \u2022 nutmeg \u2022 fresh orange zest, divided \u2022 For topping \u2022 white chocolate chips\nicancervive10\nGluten Free Chocolate Chip Cookies\nbutter \u2022 brown sugar, firmly packed \u2022 granulated sugar \u2022 vanilla extract \u2022 kosher salt \u2022 large eggs \u2022 gluten-free flour blend \u2022 rice flour \u2022 oat bran \u2022 baking powder \u2022 baking soda \u2022 chocolate chips\n2 dozen cookies\nJim Kennedy\nChocolate Chip Cookies\ngluten-free flour (or reg flour) \u2022 xanthum gum (if using reg flour, don't need this ingredient)(if your gluten-free flour mixture already includes xanthum gum, you don't need to add more) \u2022 baking soda \u2022 salt \u2022 butter, softened \u2022 sugar substitute, such as splenda (or granulated sugar) \u2022 coconut sugar or brown sugar \u2022 vanilla \u2022 eggs or equivalent of egg substitute \u2022 semi-sweet chocolate chips\n10 mins 50 servings\nStephanie Goldman\nWheat-free Almond Flour Chocolate Chip Cookies Light and Airy!\nAlmond Flour \u2022 almond extract \u2022 coconut oil \u2022 baking soda \u2022 egg \u2022 egg whites \u2022 sea salt \u2022 chocolate chips \u2022 sugar free maple syrup\n15 mins\nskinnycooking\nDark Chocolate-Chunk Cookies\ngrapeseed oil \u2022 coconut palm sugar \u2022 large eggs \u2022 vanilla \u2022 liquid stevia \u2022 sea salt \u2022 baking soda \u2022 aluminum-free, GF baking powder \u2022 unsweetened cocoa powder \u2022 unsweetened cocoa powder \u2022 xanthan gum \u2022 brown rice flour \u2022\n24 servings\njim3891\nSimple Peanut Butter Chocolate Chip Cookie Sandwich\nfrozen choc chip cookies (I use GFS) \u2022 Hershey choclate spread \u2022 peanut butter\n25 mins 8 servings\nlunchladyred\nVickys Banana Choc Chip Cookies, GF DF EF SF NF\nsoftened butter / sunflower spread \u2022 packed) light brown sugar \u2022 granulated sugar \u2022 coconut milk \u2022 vanilla extract \u2022 medium banana and 1 small banana, well mashed \u2022 plain / gluten-free flour \u2022 rolled oats \u2022 ground almonds \u2022 baking soda / bicarb \u2022 xanthan gum if using gf flour \u2022 ground cinnamon \u2022\n36 servings\nVicky@Jacks Free-From Cookbook\nCarmel Filled Chocolate Chip Cookies\ngluten-free all purpose flour \u2022 xanthum gum \u2022 baking soda \u2022 salt \u2022 butter \u2022 granulated sugar \u2022 brown sugar \u2022 vanilla \u2022 eggs \u2022 Carmel Filled Chocolate chips\n15 mins 38 servings\nStephanie Goldman\nHeidi's Healthy Chocolate Chip Cookies - Gluten Free!\n1 Review\n30 mins 7 servings\nHeidi Gigante\nGluten free chocolate chip cookies\nsoftened butter \u2022 packed brown sugar \u2022 vanilla \u2022 eggs \u2022 King Arthur gluten free baking mix \u2022 milk \u2022 chocolate chips\nshari.l.george\nGluten free chocolate chip cookies\n1 Review\n15 mins 24 servings\nrockabilly_mama\nGluten and dairy-free banana chocolate chip cookies\nBananas \u2022 Applesauce \u2022 Soy milk \u2022 Vanilla extract \u2022 Ground cinnamon \u2022 Dairy-free chocolate chips \u2022 Gluten-free oats\n30 mins 16 servings\neXoTiK\nGluten-Free! Chocolate Chip Cookies\nAmaranth flour (or any type of flour) \u2022 teapooon Baking soda \u2022 Sea salt (or regular salt) \u2022 Coconut Oil (or unsalted butter) \u2022 Stevia (or brown sugar) \u2022 Vanilla essence \u2022 egg \u2022 Carob chips (or chocolate chips) \u2022 Your choice of nuts (optional)\n12 servings\ncookpad.japan\nView More\nNext \n\nAbout Us\n\nOur mission at Cookpad is to make everyday cooking fun, because we believe that cooking is key to a happier and healthier life for people, communities and the planet. We empower home cooks all over the world to help each other by sharing their recipes and cooking experiences.\n\nSubscribe to Premium for exclusive features & benefits!\n\nCookpad Communities\n\n\ud83c\uddfa\ud83c\uddf8 United States \ud83c\uddec\ud83c\udde7 United Kingdom \ud83c\uddea\ud83c\uddf8 Espa\u00f1a \ud83c\udde6\ud83c\uddf7 Argentina \ud83c\uddfa\ud83c\uddfe Uruguay \ud83c\uddf2\ud83c\uddfd M\u00e9xico \ud83c\udde8\ud83c\uddf1 Chile \ud83c\uddfb\ud83c\uddf3 Vi\u1ec7t Nam \ud83c\uddf9\ud83c\udded \u0e44\u0e17\u0e22 \ud83c\uddee\ud83c\udde9 Indonesia \ud83c\uddeb\ud83c\uddf7 France \ud83c\uddf8\ud83c\udde6 \u0627\u0644\u0633\u0639\u0648\u062f\u064a\u0629 \ud83c\uddf9\ud83c\uddfc \u81fa\u7063 \ud83c\uddee\ud83c\uddf9 Italia \ud83c\uddee\ud83c\uddf7 \u0627\u06cc\u0631\u0627\u0646 \ud83c\uddee\ud83c\uddf3 India \ud83c\udded\ud83c\uddfa Magyarorsz\u00e1g \ud83c\uddf3\ud83c\uddec Nigeria \ud83c\uddec\ud83c\uddf7 \u0395\u03bb\u03bb\u03ac\u03b4\u03b1 \ud83c\uddf2\ud83c\uddfe Malaysia \ud83c\uddf5\ud83c\uddf9 Portugal \ud83c\uddfa\ud83c\udde6 \u0423\u043a\u0440\u0430\u0457\u043d\u0430 \ud83c\uddef\ud83c\uddf5 \u65e5\u672c See All\n\nLearn More\n\nCookpad Premium\nCareers\nFeedback\nBlog\nTerms of Service\nCommunity Guidelines\nPrivacy Policy\nFrequently Asked Questions\n    \n\nDownload our app\n\nCopyright \u00a9 Cookpad Inc. All Rights Reserved"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 21753.67
+      },
+      "success": true,
+      "result": {
+        "url": "https://cookpad.com/eng/recipes/25529575",
+        "text": "Gluten Free chocolate chip peanut butter oatmeal cookies",
+        "x": 179.171875,
+        "y": 206
+      },
+      "page_url": "https://cookpad.com/eng/recipes/25529575?ref=search&search_term=gluten-free+chocolate+chip+cookies"
+    }
+  ]
+}
