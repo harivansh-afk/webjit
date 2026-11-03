@@ -44,6 +44,9 @@ case ${1:-build} in
     runPhase unpackPhase
     cd "$root/src"
     runPhase patchPhase
+    for phase in ${preConfigurePhases:-}; do
+      runPhase "$phase"
+    done
     runPhase configurePhase
     cp "$buildPath/args.gn" "$root/args.gn"
     printf '%s\n' "$SOURCE_DATE_EPOCH" > "$root/source-date-epoch"
