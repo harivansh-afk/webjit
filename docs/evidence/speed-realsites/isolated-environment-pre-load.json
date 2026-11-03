@@ -1,0 +1,10 @@
+{
+  "pid": 2328638,
+  "cdp": "http://127.0.0.1:19230",
+  "profile": "/tmp/bdu-speed-profile",
+  "window_size": "1280,900",
+  "browser": "Chrome/149.0.7827.114",
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36",
+  "protocol": "1.3",
+  "source": "cb286add165581667c707b38f313a73319698a71"
+}

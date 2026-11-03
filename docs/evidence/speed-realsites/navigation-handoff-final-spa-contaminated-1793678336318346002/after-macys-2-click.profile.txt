@@ -1,0 +1,14 @@
+    at ms     dur ms  span
+      0.0      530.6  total
+      0.0       62.4    connect
+     62.4       45.7    lift
+    108.6      421.9    click
+    108.6       21.1      front
+    232.6       15.1      scroll
+    247.8      151.8      stable
+    399.6      112.3      stable
+    511.9       18.6      hit
+Error: click
+
+Caused by:
+    action failed: target did not become stable and visible

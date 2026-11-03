@@ -116,3 +116,25 @@ BDU_PROVIDER=openai BDU_MODEL=gpt-5-mini bdu --json run "Go to https://example.c
 `bdu screenshot [--out file.jpg]` saves a viewport JPEG (quality 60, at most 1280 px wide) and prints its path. `--json` reports `{path, width, height, bytes}`. MCP exposes `screenshot` as an image tool.
 
 Use DSL `screenshot` or Python `screenshot()` only when the brief cannot describe what matters (images, charts, icon-only controls, canvas). Capture happens immediately; images accompany the brief on the next model turn, including when a program ends without return. Two consecutive lookup/guard failures at the same step and target also attach a screenshot. `BDU_NO_SCREENSHOT=1` disables attachments; `BDU_SCREENSHOT_ALWAYS=1` attaches on every re-entry. JSON run results include `screenshots` and `screenshot_bytes`.
+
+### Settle policy
+
+By default bdu waits for document completion, no pending requests (except beacon,
+ping, WebSocket, EventSource and media), and 200 ms without global DOM/network
+activity, with a 5 s in-page cap. Requests are never excluded by host. New-document
+navigation waits for commit + DOMContentLoaded (interactive is sufficient) and
+one 300 ms content-stable window, with a hard 2 s cap. It does not wait for load
+or drain ad/analytics requests before handing off to the brief/actionability path.
+A capped handoff returns `quiet=false`; it does not assert navigation completed.
+The next lift and URL/element guards inspect the current document. Geometry stability
+uses quad reads, independent of animation-frame delivery.
+
+`BDU_SETTLE_FAST=1` is **experimental**: it scopes mutation quiet to main content,
+ignores head/ads/live tickers, and returns after 300 ms content stability even with
+network activity, with a 1.5 s in-page cap. It can expose unfinished async results
+(e.g. a Loading container) and reduce task accuracy on stock Chrome.
+`BDU_SETTLE_MAX_MS` overrides the in-page cap in either mode.
+`BDU_SETTLE_STRICT=1` overrides FAST, uses global/network quiet and additionally
+requires frame delivery (or a hidden document). Strict navigation retains the
+load-event barrier, with `BDU_NAVIGATE_MAX_MS` (30 s default), then global quiet.
+Outside strict mode that variable can shorten, but cannot extend, the 2 s barrier.

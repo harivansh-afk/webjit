@@ -20,6 +20,9 @@ pub struct ChromeSurface {
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
+    /// The immediate caller asks to settle again after an action. Reuse that action's
+    /// result once, including a timeout, rather than doubling its bounded wait.
+    settled: Mutex<Option<bool>>,
 }
 
 impl ChromeSurface {
@@ -36,11 +39,13 @@ impl ChromeSurface {
             settler,
             cache: Mutex::new(None),
             foreground,
+            settled: Mutex::new(None),
         })
     }
 
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
+        *self.settled.lock().await = None;
     }
 
     async fn object(&self, r: Ref) -> Result<String> {
@@ -75,10 +80,40 @@ impl ChromeSurface {
         Ok(v["result"]["value"].clone())
     }
 
+    pub fn document_handoff(&self) {
+        self.settler.document_handoff();
+    }
+
+    async fn front(&self) {
+        let _s = span("front");
+        if !self.foreground {
+            return;
+        }
+        // `attached` means a debugger is attached, not that the tab is active. Pair
+        // it with visibility; focus emulation makes document.hasFocus() unsuitable.
+        let target = self
+            .page
+            .cmd(
+                "Target.getTargetInfo",
+                json!({"targetId": self.page.target}),
+            )
+            .await;
+        let visible = self
+            .page
+            .eval("document.visibilityState === 'visible'")
+            .await;
+        if target.is_ok_and(|v| v["targetInfo"]["attached"] == true)
+            && visible.is_ok_and(|v| v == true)
+        {
+            return;
+        }
+        let _ = self.page.bring_to_front().await;
+    }
+
     async fn actionable(&self, r: Ref) -> Result<(f64, f64, String)> {
-        // One deadline covers lifting, scrolling, animation frames, hit testing and retries.
+        // One bounded deadline covers scrolling, quad stability, hit testing and retries.
         let mut reason = "target did not become stable and visible".to_string();
-        let result = tokio::time::timeout(std::time::Duration::from_secs(1), async {
+        let result = tokio::time::timeout(std::time::Duration::from_millis(400), async {
             let tree = self.tree().await.map_err(|e| anyhow!("{e}"))?;
             if tree.index().get(&r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
                 return Err(anyhow!("target is disabled"));
@@ -87,15 +122,23 @@ impl ChromeSurface {
             if self.call(&oid, "function(){return this.matches(':disabled') || this.closest('[aria-disabled=true]') !== null}").await? == true {
                 return Err(anyhow!("target is disabled"));
             }
-            self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
+            {
+                let _s = span("scroll");
+                self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
+            }
             let mut previous = Value::Null;
             loop {
-                self.page.eval("new Promise(resolve => requestAnimationFrame(() => resolve(true)))").await?;
+                let stable_span = span("stable");
+                if !previous.is_null() {
+                    tokio::time::sleep(std::time::Duration::from_millis(40)).await;
+                }
                 let quads = self.page.cmd("DOM.getContentQuads", json!({"backendNodeId": r})).await?;
                 if previous != quads || quads["quads"].as_array().is_none_or(|q| q.is_empty()) {
                     previous = quads;
                     continue;
                 }
+                drop(stable_span);
+                let hit_span = span("hit");
                 let q = quads["quads"].as_array().and_then(|qs| qs.iter().find(|q| {
                     let Some(q) = q.as_array() else { return false };
                     if q.len() != 8 { return false; }
@@ -108,8 +151,14 @@ impl ChromeSurface {
                 })).and_then(Value::as_array).context("target has no visible content quad")?;
                 let x = (0..4).map(|i| q[2*i].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
                 let y = (0..4).map(|i| q[2*i+1].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
-                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": x.round() as i64, "y": y.round() as i64,
-                    "includeUserAgentShadowDOM": true})).await?;
+                // Content quads and Input coordinates are viewport-relative. Chrome 149
+                // resolves getNodeForLocation in document CSS coordinates after scrolling.
+                let metrics = self.page.cmd("Page.getLayoutMetrics", json!({})).await?;
+                let viewport = &metrics["cssVisualViewport"];
+                let page_x = viewport["pageX"].as_f64().context("missing visual viewport pageX")?;
+                let page_y = viewport["pageY"].as_f64().context("missing visual viewport pageY")?;
+                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": (x + page_x).round() as i64,
+                    "y": (y + page_y).round() as i64, "includeUserAgentShadowDOM": true})).await?;
                 let hit = hit["backendNodeId"].as_u64().context("no hit target")?;
                 if hit == r { return Ok((x.round(), y.round(), oid)); }
                 let hit_oid = self.object(hit).await?;
@@ -123,6 +172,7 @@ impl ChromeSurface {
                     let n = self.page.cmd("DOM.describeNode", json!({"backendNodeId": hit})).await?;
                     n["node"]["localName"].as_str().unwrap_or("unknown").to_string()
                 };
+                drop(hit_span);
                 reason = format!("click intercepted by {description}");
                 tokio::time::sleep(std::time::Duration::from_millis(60)).await;
                 previous = Value::Null;
@@ -134,7 +184,11 @@ impl ChromeSurface {
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
         self.settler.restart_quiet_window();
-        self.settler.settle().await.map_err(err)?;
+        let quiet = {
+            let _s = span("settle");
+            self.settler.settle().await.map_err(err)?
+        };
+        let _s = span("effect");
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
             .page
@@ -143,6 +197,7 @@ impl ChromeSurface {
                 json!({"objectGroup": "bdu-write"}),
             )
             .await;
+        *self.settled.lock().await = Some(quiet);
         serde_json::from_value(effect).map_err(|e| err(e.into()))
     }
 
@@ -195,7 +250,7 @@ fn key_info(key: &str) -> (&'static str, u64, Option<&'static str>) {
 }
 
 fn err(e: anyhow::Error) -> SurfaceError {
-    SurfaceError::Action(e.to_string())
+    SurfaceError::Action(format!("{e:#}"))
 }
 
 #[async_trait]
@@ -229,6 +284,7 @@ impl Surface for ChromeSurface {
         let _s = span("navigate");
         self.invalidate().await;
         self.settler.restart_quiet_window();
+        self.settler.expect_navigation();
         let r = self
             .page
             .cmd("Page.navigate", json!({"url": url}))
@@ -242,10 +298,9 @@ impl Surface for ChromeSurface {
 
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError> {
         let _s = span("click");
-        if self.foreground {
-            let _ = self.page.bring_to_front().await;
-        }
+        self.front().await;
         let (x, y, oid) = self.actionable(r).await.map_err(err)?;
+        let dispatch_span = span("dispatch");
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         self.mouse("mouseMoved", x, y, json!({}))
             .await
@@ -266,15 +321,15 @@ impl Surface for ChromeSurface {
         )
         .await
         .map_err(err)?;
+        drop(dispatch_span);
         self.finish(mark).await
     }
 
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError> {
         let _s = span("fill");
-        if self.foreground {
-            let _ = self.page.bring_to_front().await;
-        }
+        self.front().await;
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
+        let dispatch_span = span("dispatch");
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         self.page
             .cmd(
@@ -314,12 +369,15 @@ impl Surface for ChromeSurface {
         if submit {
             self.key_event("Enter", 0).await.map_err(err)?;
         }
+        drop(dispatch_span);
         self.finish(mark).await
     }
 
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
         let _s = span("select");
+        self.front().await;
         let (_, _, oid) = self.actionable(r).await.map_err(err)?;
+        let dispatch_span = span("dispatch");
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
         let res = self
             .page
@@ -341,6 +399,7 @@ impl Surface for ChromeSurface {
         if res["result"]["value"].as_bool() != Some(true) {
             return Err(SurfaceError::Action(format!("no option {value:?} in e{r}")));
         }
+        drop(dispatch_span);
         self.finish(mark).await
     }
 
@@ -389,6 +448,9 @@ impl Surface for ChromeSurface {
     }
 
     async fn settle(&self) -> Result<bool, SurfaceError> {
+        if let Some(quiet) = self.settled.lock().await.take() {
+            return Ok(quiet);
+        }
         let _s = span("settle");
         self.invalidate().await;
         self.settler.settle().await.map_err(err)

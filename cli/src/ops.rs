@@ -50,6 +50,7 @@ impl Ops {
         if s.url().await? != url {
             s.navigate(url).await?;
         }
+        s.document_handoff();
         let quiet = s.settle().await?;
         let t = s.tree().await?;
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
@@ -177,9 +178,21 @@ impl Ops {
     }
 
     pub async fn run(&self, name: &str, goal: &str, max_calls: usize) -> Result<Value> {
+        let start = std::time::Instant::now();
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        let r = run::run(b, s, goal, max_calls, self.verbose).await?;
-        Ok(serde_json::to_value(&r)?)
+        let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
+        let mut r = run::run(b, s, goal, max_calls, self.verbose).await?;
+        r.phases.connect = connect_ms;
+        r.wall_s = start.elapsed().as_secs_f64();
+        let accounted_ms =
+            r.env_ms as f64 + r.model_ms as f64 - r.overlap_ms as f64 + r.phases.total();
+        r.unattributed_ms = r.wall_s * 1000.0 - accounted_ms;
+        let mut value = serde_json::to_value(&r)?;
+        let spans = crate::profile::records();
+        if !spans.is_empty() {
+            value["profile"] = json!(spans);
+        }
+        Ok(value)
     }
 
     pub async fn program_language(&self, name: &str, src: &str, language: &str) -> Result<Value> {

@@ -1,0 +1,118 @@
+[cache] immutable system+tools prefix=ba29b0fae48aa536
+[4207 ms] model complete (3549 ms)
+[4207 ms] step 0: Navigate { url: "https://www.justice.gov/civil" }
+[4725 ms] step 1: Expect { url: None, text: Some("Civil Division"), target: None, absent: false }
+[4748 ms] step 2: Read { var: "links", target: Some(Target { role: "navigation", name: "", index: 0, ref: None, variable: None }), pattern: None, all: false, lines: true }
+[cache] call=1 cache_read_input_tokens=0 cache_creation_input_tokens=4219 input_tokens=1
+[6107 ms] model complete (1357 ms)
+[6107 ms] step 0: Navigate { url: "https://www.justice.gov/civil/documents-and-forms-0" }
+[6527 ms] step 1: Expect { url: None, text: Some("Forms"), target: None, absent: false }
+[6555 ms] step 2: Read { var: "page", target: Some(Target { role: "main", name: "", index: 0, ref: None, variable: None }), pattern: None, all: false, lines: false }
+[cache] call=2 cache_read_input_tokens=4219 cache_creation_input_tokens=2901 input_tokens=2
+[8294 ms] step 0: Return { answer: "The Civil Division's \"Documents and Forms\" page (https://www.justice.gov/civil/documents-and-forms-0) lists these forms and documents, grouped by section." }
+[11722 ms] model complete (5164 ms)
+[cache] call=3 cache_read_input_tokens=7120 cache_creation_input_tokens=4838 input_tokens=2
+    at ms     dur ms  span
+      0.0    11786.6  total
+      0.0       25.0    connect
+     25.1      627.4    first navigate
+     25.1        6.3      navigate
+     31.4      621.1      settle
+     31.4       15.9        document
+     47.3       26.3        document
+     73.6        0.6        document
+     74.2       25.9        document
+    100.1       94.5        document
+    194.6       26.2        document
+    220.9      116.6        document
+    337.5       26.2        document
+    363.7        6.2        document
+    369.9       25.8        document
+    395.7        2.7        document
+    398.4       26.3        mutation
+    424.6        1.5        document
+    426.1       26.2        mutation
+    452.3        1.8        document
+    454.1       26.2        mutation
+    480.3        1.8        document
+    482.1       26.3        mutation
+    508.5        1.6        document
+    510.1       27.0        mutation
+    537.1        1.5        document
+    538.5       26.4        mutation
+    564.9        2.0        document
+    566.9       25.4        mutation
+    592.4        3.1        document
+    595.4       26.3        mutation
+    621.7        2.6        document
+    624.4       26.4        mutation
+    650.8        1.7        document
+    652.5       30.3    brief
+    652.5       29.4      lift
+    681.9        0.9      compact
+   4232.2        6.3    navigate
+   4238.5      511.7    settle
+   4238.5       52.6      document
+   4291.1       26.0      document
+   4317.2       95.5      document
+   4412.6       26.5      document
+   4439.1        3.5      document
+   4442.5       25.8      document
+   4468.3        1.1      document
+   4469.4       26.3      document
+   4495.6        1.2      document
+   4496.8       25.9      document
+   4522.8        1.7      document
+   4524.4       26.5      mutation
+   4550.9        1.8      document
+   4552.8       26.4      mutation
+   4579.2        1.6      document
+   4580.8       26.5      mutation
+   4607.2        1.9      document
+   4609.2       26.2      mutation
+   4635.4        2.1      document
+   4637.5       26.3      mutation
+   4663.8        2.0      document
+   4665.8       25.6      mutation
+   4691.4        2.1      document
+   4693.5       26.3      mutation
+   4719.8        1.7      document
+   4721.5       26.4      mutation
+   4747.9        2.2      document
+   4750.2       22.9    lift
+   4773.3        1.1    compact
+   6132.4        9.9    navigate
+   6142.2      410.4    settle
+   6142.2       30.0      document
+   6172.3       26.0      document
+   6198.3        8.5      document
+   6206.8       26.3      document
+   6233.1        6.2      document
+   6239.2       25.9      document
+   6265.2        1.1      document
+   6266.3       26.9      document
+   6293.1        4.7      document
+   6297.8       26.0      document
+   6323.8        1.4      document
+   6325.3       26.6      mutation
+   6351.9        2.0      document
+   6353.9       26.2      mutation
+   6380.1        1.8      document
+   6381.8       26.3      mutation
+   6408.1        1.6      document
+   6409.7       26.4      mutation
+   6436.1        2.0      document
+   6438.1       26.6      mutation
+   6464.7        2.1      document
+   6466.9       26.3      mutation
+   6493.2        2.0      document
+   6495.1       26.4      mutation
+   6521.5        2.5      document
+   6524.0       26.6      mutation
+   6550.6        2.0      document
+   6552.8       27.6    lift
+   6580.5        1.6    compact
+  11747.3       38.2    brief
+  11747.4       36.4      lift
+  11783.8        1.7      compact
+  11785.5        0.0    close
