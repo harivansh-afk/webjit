@@ -69,7 +69,7 @@ for repeat in sorted({r['repeat'] for r in raw}):
         scores=[sum(index.get((r['task'],r['arm'],r['repeat']),{}).get(k,{}).get('verdict',False) for r in rows) for k in ['judge_a','judge_b']]
         print(f"| {repeat} | {arm} | {len(rows)} | {scores[0]}/{len(rows)} | {scores[1]}/{len(rows)} | {statistics.median(r['wall_s'] for r in rows):.2f} | {mark}{sum(r.get('model_calls',0) for r in rows)} | {mark}{sum(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows):,} |")
 
-print('\nPer-task SDK call outcomes (returned rows are separate from judged goal success):\n')
+print('\n## Per-task SDK outcomes\n\nReturned rows are separate from judged goal success.\n')
 print('| Task | Repeat 1 SDK calls | Repeat 2 SDK calls |')
 print('|---|---|---|')
 def calls(row):
@@ -85,9 +85,9 @@ def calls(row):
         return 'none (planner did not invoke SDK)'
     descriptions=[]
     for e in events:
-        outcome=('returned '+str(e.get('rows','?'))+' rows'+(' with schema warning' if e.get('schema_warning') else '')) if e.get('success') else 'failed: '+e.get('failure_class','sdk_runtime')
+        outcome=('returned '+str(e.get('rows','?'))+(' row' if e.get('rows')==1 else ' rows')+(' with schema warning' if e.get('schema_warning') else '')) if e.get('success') else 'failed: '+e.get('failure_class','sdk_runtime')
         descriptions.append(e.get('function','?')+': '+outcome)
-    return '; '.join(descriptions).replace('|','/')
+    return '; '.join(d+(' ×'+str(n) if n>1 else '') for d,n in Counter(descriptions).items()).replace('|','/')
 for task in json.loads((root/'bench/jit-runtime-tasks.json').read_text()):
     rows=[next((r for r in raw if r['task']==task['id'] and r['arm']=='bdu-sdk' and r['repeat']==repeat),None) for repeat in [1,2]]
     print('| '+task['goal'].replace('|','/')+' | '+' | '.join(calls(r) for r in rows)+' |')
