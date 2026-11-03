@@ -467,6 +467,9 @@ fn render(
     if emitted.contains(&n.r#ref) {
         return;
     }
+    if n.role == "image" && n.name.is_empty() {
+        return;
+    }
     if let Some(k) = keep {
         if !k.contains(&n.r#ref) {
             return;
@@ -491,6 +494,16 @@ fn render(
         &format!("{}{}", "  ".repeat(depth.min(12)), node.line()),
         300,
     ));
+    // Facet groups can contain hundreds of values. Show the form's controls before
+    // spending the remaining budget on expanded groups, so later facets stay discoverable.
+    if text_cap < 200 && n.role == "form" {
+        for group in [false, true] {
+            for child in n.children.iter().filter(|c| (c.role == "group") == group) {
+                render(child, depth + 1, text_cap, keep, out, emitted);
+            }
+        }
+        return;
+    }
     // Fold long runs of same-role siblings: keep the first eight, count the rest.
     let mut i = 0;
     while i < n.children.len() {

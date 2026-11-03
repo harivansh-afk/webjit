@@ -87,3 +87,32 @@ fn price_checkbox_uses_visible_description() {
     let tree = tree_from_raw(&json!({"ax":{"nodes":[{"nodeId":"1","backendDOMNodeId":1,"role":{"value":"checkbox"},"name":{"value":"0.0|49.99 (3)"},"description":{"value":"$0 - $49.99 (3)"}}]}})).unwrap();
     assert_eq!(tree.root.name, "$0 - $49.99 (3)");
 }
+
+#[test]
+fn expanded_filter_values_do_not_hide_later_facets() {
+    let mut form = node(2, "form", "");
+    let mut makes = node(3, "group", "Make");
+    makes.children = (0..150)
+        .flat_map(|i| {
+            vec![
+                node(100 + i * 2, "checkbox", &format!("Make {i}")),
+                node(101 + i * 2, "text", "Make"),
+            ]
+        })
+        .collect();
+    form.children = vec![
+        node(4, "button", "Make"),
+        makes,
+        node(5, "button", "Cylinders"),
+    ];
+    let tree = Tree {
+        root: Node {
+            children: vec![form],
+            ..node(1, "main", "")
+        },
+        ..Default::default()
+    };
+    let brief = compact(&tree, 1500, false);
+    assert!(brief.contains("button \"Cylinders\""));
+    assert!(brief.find("button \"Cylinders\"").unwrap() < brief.find("group \"Make\"").unwrap());
+}
