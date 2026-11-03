@@ -14,7 +14,8 @@ fn node(id: u64, role: &str, name: &str) -> Node {
 #[test]
 fn houston_svg_does_not_hide_listings_or_dialog() {
     let mut logo = node(2, "image", "Google");
-    logo.href = Some(format!("data:image/svg+xml,{}", "x".repeat(5397 - 42)));
+    logo.href = Some(format!("data:image/svg+xml,{}", "x".repeat(5397 - 40)));
+    assert_eq!(logo.line().chars().count(), 5397);
     let mut dialog = node(5, "dialog", "Filter");
     dialog.children = vec![
         node(6, "textbox", "Max Price"),
