@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["browser-use==0.13.14"]
 # ///
-"""Browser Use arm: one task per process, local headless Chromium, ChatAnthropic.
+"""Browser Use arm: one task per process, attached or local headful Chromium, ChatAnthropic.
 
 Usage: uv run --script browseruse_arm.py '<json config>'
 Config: {goal, model, max_steps, timeout_s, chromium, chromium_args, out}. Secrets come from the
@@ -51,11 +51,11 @@ async def run(config):
         timeout=180,
         **auth,
     )
-    browser = Browser(
-        executable_path=config.get("chromium"),
-        headless=True,
-        args=config.get("chromium_args") or [],
-    )
+    browser = (Browser(cdp_url=config["cdp_url"], keep_alive=True)
+               if config.get("cdp_url") else Browser(
+                   executable_path=config.get("chromium"), headless=False,
+                   user_data_dir=config.get("profile"),
+                   args=config.get("chromium_args") or []))
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
         task=config["goal"],
@@ -94,6 +94,7 @@ async def run(config):
         result["answer"] = history.final_result() or ""
         result["steps"] = history.number_of_steps()
         result["actions"] = history.action_names()
+        result["action_history"] = history.model_actions()
         result["urls"] = [u for u in history.urls() if u]
         result["errors"] = [e for e in history.errors() if e]
         if usage is not None:

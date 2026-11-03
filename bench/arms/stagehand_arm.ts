@@ -1,4 +1,4 @@
-// Stagehand arm: one task per process, local headless Chromium, Anthropic provider.
+// Stagehand arm: one task per process, attached or local headful Chromium, Anthropic provider.
 // Usage: node stagehand_arm.ts '<json config>'   (bun hangs in Stagehand's CDP setup)
 // Config: {goal, model, max_steps, timeout_ms, chromium, chromium_args, out}. Secrets come from the
 // environment only (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY).
@@ -11,6 +11,8 @@ type Config = {
   model: string;
   max_steps: number;
   timeout_ms: number;
+  cdp_url?: string;
+  profile?: string;
   chromium?: string;
   chromium_args?: string[];
   out: string;
@@ -105,7 +107,9 @@ try {
   stagehand = new Stagehand({
     env: "LOCAL",
     localBrowserLaunchOptions: {
-      headless: true,
+      headless: false,
+      ...(config.cdp_url ? { cdpUrl: config.cdp_url } : {}),
+      ...(config.profile ? { userDataDir: config.profile, preserveUserDataDir: true } : {}),
       ...(config.chromium ? { executablePath: config.chromium } : {}),
       ...(config.chromium_args ? { args: config.chromium_args } : {}),
     },
@@ -115,6 +119,7 @@ try {
     logger,
   });
   await stagehand.init();
+  const page = await stagehand.context.newPage();
   const agent = stagehand.agent({ model: modelConfig });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -125,7 +130,7 @@ try {
   });
   try {
     const run = await Promise.race([
-      agent.execute({ instruction: config.goal, maxSteps: config.max_steps }),
+      agent.execute({ instruction: config.goal, maxSteps: config.max_steps, page }),
       timeout,
     ]);
     result.completed = Boolean(run.completed);
@@ -139,7 +144,7 @@ try {
       taskCompleted: a.taskCompleted,
       pageUrl: a.pageUrl,
       timeMs: a.timeMs,
-      reasoning: a.reasoning,
+
     }));
     result.steps = (run.actions ?? []).length;
   } finally {
