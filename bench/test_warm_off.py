@@ -23,7 +23,7 @@ class WarmOffRegression(unittest.TestCase):
                 self.send_response(200);self.send_header('Content-Length',str(len(body)));self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(body)
             def do_POST(self):
                 requests.append(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
-                args=json.dumps({'language':'dsl','program':'read fact = heading "Verified local fact"\nreturn {fact}'})
+                args=json.dumps({'language':'dsl','program':'require heading text\nread fact = heading "Verified local fact"\nreturn {fact} proved r1=fact'})
                 events=[{'type':'message_start','message':{'usage':{'input_tokens':0}}},
                         {'type':'content_block_start','index':0,'content_block':{'type':'tool_use','id':'call_1','name':'run_program','input':{}}},
                         {'type':'content_block_delta','index':0,'delta':{'type':'input_json_delta','partial_json':args}},
