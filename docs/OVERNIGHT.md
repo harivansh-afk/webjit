@@ -24,6 +24,17 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 
 Reading: with the same model and judge, bdu is at or above both frameworks on easy at a quarter of the tokens, and every framework fails medium and hard. Judge B sees observations only for bdu, so compare on judge A across frameworks. The medium/hard gap is the model and the text-only view, not something either competitor has solved with Sonnet. Defect found: default bdu replayed seven registry entries recorded before the evidence contract and lost two easy passes to them; the registry should only hold programs that passed the contract (fix queued for the morning).
 
+**Easy split, 83 tasks, owned browser, all four runs judged (judge B sees bdu's observations)**
+
+| main at | engine | eligible | judge A | judge B | median wall | browser time | calls | tokens |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| pre-change (62ad4e5) | stock | 70 | 28 (40%) | 14 (20%) | 18.4 s | 5.6 s | 3 | 21k |
+| evidence-return (70fda1b) | stock | 72 | 37 (51%) | 47 (65%) | 25.4 s | 9.6 s | 3.5 | 31k |
+| + URL rule (b8ec6cc) | stock | 72 | 39 (54%) | 44 (61%) | 35.1 s | 9.7 s | 6 | 54k |
+| + URL rule, build 3 (0eee380) | native | 74 | 38 (51%) | 36 (49%) | 25.6 s | 6.1 s | 5 | 54k |
+
+Reading: the evidence contract is the accuracy gain of the night (judge B 20% to 65%). The URL rule's prompt paragraph adds 10 s and 2.5 calls for no accuracy; a revert of that paragraph (executor checks kept) is being gated on 20 easy tasks now. The native engine removes 3.5 s of browser time on identical code; wall then follows model calls.
+
 **Easy split, 83 tasks, owned browser (first full runs)**
 - Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
 - Second baseline from the Easy-split worker, same pre-change main, your Chrome: judge A 28/74 (38%), judge B 15/74 (20%), 9 ineligible, median wall 20.9 s, 3 calls, 18.7k tokens. Two environments, same number, so the baseline is solid.
