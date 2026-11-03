@@ -1,7 +1,6 @@
-//! Anthropic Messages API client: one tool, `run_program`, whose input is the program text.
-//!
-//! Reads `ANTHROPIC_BASE_URL`, `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`
-//! (program calls) and `BDU_MODEL_FAST` (formatting an answer from values already read).
+//! Anthropic and OpenAI-compatible clients sharing the `run_program` streaming interface.
+
+mod openai;
 
 use std::time::Duration;
 
@@ -40,7 +39,7 @@ pub struct Usage {
 
 #[derive(Clone, Debug)]
 pub struct Reply {
-    /// Raw assistant content blocks, appended verbatim to the conversation.
+    /// Provider-native assistant turn: Anthropic content blocks or an OpenAI message.
     pub content: Value,
     pub text: String,
     pub program: Option<(String, String)>, // (tool_use_id, program text)
@@ -48,7 +47,14 @@ pub struct Reply {
     pub model: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Provider {
+    Anthropic,
+    OpenAi,
+}
+
 pub struct Client {
+    provider: Provider,
     http: reqwest::Client,
     base: String,
     auth: (String, String),
@@ -58,20 +64,55 @@ pub struct Client {
 
 impl Client {
     pub fn from_env() -> Result<Self> {
-        let base = std::env::var("ANTHROPIC_BASE_URL")
-            .unwrap_or_else(|_| "https://api.anthropic.com".into())
-            .trim_end_matches('/')
-            .to_string();
-        let auth = if let Ok(k) = std::env::var("ANTHROPIC_API_KEY") {
-            ("x-api-key".to_string(), k)
-        } else if let Ok(t) = std::env::var("ANTHROPIC_AUTH_TOKEN") {
-            ("authorization".to_string(), format!("Bearer {t}"))
-        } else {
-            bail!("set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN")
+        Self::from_settings(
+            |key| std::env::var(key).ok(),
+            std::env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("ANTHROPIC_")),
+        )
+    }
+
+    // Inject environment reads so selection tests never mutate process-wide secrets.
+    fn from_settings(get: impl Fn(&str) -> Option<String>, has_anthropic: bool) -> Result<Self> {
+        let provider = match get("BDU_PROVIDER").as_deref() {
+            Some("openai") => Provider::OpenAi,
+            Some("anthropic") => Provider::Anthropic,
+            None if get("OPENAI_API_KEY").is_some() && !has_anthropic => Provider::OpenAi,
+            None => Provider::Anthropic,
+            Some(other) => bail!("unknown BDU_PROVIDER: {other}"),
         };
-        let model = std::env::var("ANTHROPIC_MODEL").unwrap_or_else(|_| "claude-opus-5-5".into());
-        let fast_model = std::env::var("BDU_MODEL_FAST").unwrap_or_else(|_| model.clone());
+        let (base, auth, default_model) = match provider {
+            Provider::Anthropic => {
+                let auth = if let Some(k) = get("ANTHROPIC_API_KEY") {
+                    ("x-api-key".to_string(), k)
+                } else if let Some(t) = get("ANTHROPIC_AUTH_TOKEN") {
+                    ("authorization".to_string(), format!("Bearer {t}"))
+                } else {
+                    bail!("set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN")
+                };
+                (
+                    get("ANTHROPIC_BASE_URL").unwrap_or_else(|| "https://api.anthropic.com".into()),
+                    auth,
+                    "claude-opus-5-5",
+                )
+            }
+            Provider::OpenAi => (
+                get("OPENAI_BASE_URL").unwrap_or_else(|| "https://api.openai.com/v1".into()),
+                (
+                    "authorization".to_string(),
+                    format!(
+                        "Bearer {}",
+                        get("OPENAI_API_KEY").context("set OPENAI_API_KEY")?
+                    ),
+                ),
+                "gpt-5-mini",
+            ),
+        };
+        let base = base.trim_end_matches('/').to_string();
+        let model = get("BDU_MODEL")
+            .or_else(|| get("ANTHROPIC_MODEL"))
+            .unwrap_or_else(|| default_model.into());
+        let fast_model = get("BDU_MODEL_FAST").unwrap_or_else(|| model.clone());
         Ok(Self {
+            provider,
             http: reqwest::Client::builder()
                 .timeout(Duration::from_secs(180))
                 .build()?,
@@ -100,6 +141,9 @@ impl Client {
         messages: &[Value],
         mut on_line: impl FnMut(StreamEvent),
     ) -> Result<Reply> {
+        if self.provider == Provider::OpenAi {
+            return self.openai_stream(model, messages, on_line).await;
+        }
         use futures_util::StreamExt;
         let resp = self.http.post(format!("{}/v1/messages", self.base))
             .header(&self.auth.0, &self.auth.1)
@@ -124,6 +168,9 @@ impl Client {
 
     /// One call. `messages` is the running conversation (user/assistant/tool_result turns).
     pub async fn call(&self, model: &str, messages: &[Value]) -> Result<Reply> {
+        if self.provider == Provider::OpenAi {
+            return self.openai_stream(model, messages, |_| {}).await;
+        }
         let body = json!({
             "model": model,
             "max_tokens": 4096,
@@ -181,6 +228,70 @@ impl Client {
             usage,
             model: model.to_string(),
         })
+    }
+}
+
+/// Start a user turn (identical wire shape for both providers).
+pub fn user_text(text: &str) -> Value {
+    json!({"role": "user", "content": text})
+}
+
+/// Replay the native assistant turn without losing tool-call ids or argument strings.
+pub fn assistant_reply(reply: &Reply) -> Value {
+    if reply.content.is_array() {
+        json!({"role": "assistant", "content": reply.content})
+    } else {
+        reply.content.clone()
+    }
+}
+
+/// Acknowledge every tool call, explicitly rejecting programs that were not executed.
+/// Native content shape identifies the provider, keeping conversation JSON private here.
+pub fn tool_result(content: &Value, executed: Option<&str>, feedback: &str) -> Vec<Value> {
+    if content.is_object() {
+        let results: Vec<_> = content["tool_calls"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|call| {
+                let id = call["id"].as_str().unwrap_or_default();
+                json!({"role": "tool", "tool_call_id": id,
+                "content": feedback_for(id, executed, feedback)})
+            })
+            .collect();
+        return if results.is_empty() {
+            vec![user_text(feedback)]
+        } else {
+            results
+        };
+    }
+    vec![anthropic_tool_result(content, executed, feedback)]
+}
+
+fn feedback_for<'a>(id: &str, executed: Option<&str>, feedback: &'a str) -> &'a str {
+    if executed.is_none() || executed == Some(id) {
+        feedback
+    } else {
+        "This additional tool call was NOT executed. Send exactly one short run_program call per response."
+    }
+}
+
+fn anthropic_tool_result(content: &Value, executed: Option<&str>, feedback: &str) -> Value {
+    let results: Vec<_> = content.as_array().into_iter().flatten()
+        .filter(|block| block["type"] == "tool_use")
+        .map(|block| {
+            let id = block["id"].as_str().unwrap_or_default();
+            let message = if executed.is_none() || executed == Some(id) {
+                feedback
+            } else {
+                "This additional tool call was NOT executed. Send exactly one short run_program call per response."
+            };
+            json!({"type": "tool_result", "tool_use_id": id, "content": message})
+        }).collect();
+    if results.is_empty() {
+        json!({"role": "user", "content": feedback})
+    } else {
+        json!({"role": "user", "content": results})
     }
 }
 
@@ -640,5 +751,100 @@ mod language_tests {
             })
             .unwrap();
         assert!(events.contains(&StreamEvent::Language("py".into())));
+    }
+}
+
+#[cfg(test)]
+mod provider_tests {
+    use super::*;
+
+    fn configured(env: &[(&str, &str)]) -> Result<Client> {
+        Client::from_settings(
+            |key| {
+                env.iter()
+                    .find(|(name, _)| *name == key)
+                    .map(|(_, value)| value.to_string())
+            },
+            env.iter().any(|(key, _)| key.starts_with("ANTHROPIC_")),
+        )
+    }
+
+    #[test]
+    fn select_provider_without_mutating_environment() {
+        assert!(configured(&[]).is_err());
+        let openai = configured(&[("OPENAI_API_KEY", "test")]).unwrap();
+        assert_eq!(openai.provider, Provider::OpenAi);
+        assert_eq!(openai.base, "https://api.openai.com/v1");
+        assert_eq!(openai.model, "gpt-5-mini");
+        assert_eq!(openai.fast_model, openai.model);
+        for auth in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"] {
+            let client = configured(&[(auth, "test"), ("OPENAI_API_KEY", "test")]).unwrap();
+            assert_eq!(client.provider, Provider::Anthropic);
+            assert_eq!(client.model, "claude-opus-5-5");
+            assert_eq!(client.base, "https://api.anthropic.com");
+        }
+        assert!(configured(&[
+            ("OPENAI_API_KEY", "test"),
+            ("ANTHROPIC_BASE_URL", "https://proxy")
+        ])
+        .is_err());
+        let forced = configured(&[
+            ("BDU_PROVIDER", "openai"),
+            ("OPENAI_API_KEY", "test"),
+            ("ANTHROPIC_API_KEY", "test"),
+            ("ANTHROPIC_MODEL", "legacy"),
+            ("BDU_MODEL", "neutral"),
+            ("BDU_MODEL_FAST", "fast"),
+            ("OPENAI_BASE_URL", "http://localhost:19876/v1/"),
+        ])
+        .unwrap();
+        assert_eq!(forced.provider, Provider::OpenAi);
+        assert_eq!(forced.base, "http://localhost:19876/v1");
+        assert_eq!(forced.model, "neutral");
+        assert_eq!(forced.fast_model, "fast");
+        assert_eq!(
+            configured(&[("ANTHROPIC_API_KEY", "test"), ("ANTHROPIC_MODEL", "legacy")])
+                .unwrap()
+                .model,
+            "legacy"
+        );
+        assert_eq!(
+            configured(&[
+                ("OPENAI_API_KEY", "test"),
+                ("BDU_PROVIDER", "openai"),
+                ("ANTHROPIC_MODEL", "legacy")
+            ])
+            .unwrap()
+            .model,
+            "legacy"
+        );
+        assert!(configured(&[("BDU_PROVIDER", "openai")]).is_err());
+        assert!(configured(&[("BDU_PROVIDER", "anthropic"), ("OPENAI_API_KEY", "test")]).is_err());
+        assert!(configured(&[("BDU_PROVIDER", "typo")]).is_err());
+    }
+
+    #[test]
+    fn anthropic_message_helpers_preserve_wire_format() {
+        let reply = Reply {
+            content: json!([{"type": "text", "text": "plan"},
+            {"type": "tool_use", "id": "a", "name": "run_program", "input": {"program": "return ok"}}]),
+            text: "plan".into(),
+            program: None,
+            usage: Usage::default(),
+            model: "test".into(),
+        };
+        assert_eq!(
+            assistant_reply(&reply),
+            json!({"role": "assistant", "content": reply.content})
+        );
+        assert_eq!(
+            tool_result(&reply.content, Some("a"), "result"),
+            vec![json!({"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "a", "content": "result"}]} )]
+        );
+        assert_eq!(
+            tool_result(&json!([]), None, "retry"),
+            vec![user_text("retry")]
+        );
     }
 }

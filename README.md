@@ -93,3 +93,19 @@ Tools: `run`, `program`, `open`, `snapshot`, `click`, `fill`, `select`, `key`,
 `scroll`, `get_text`, `get_url`, `settle`, `close`. `run` uses the configured model;
 `program` executes program text without one. `bdu skills get` prints the embedded
 agent reference (also summarized in the MCP initialization instructions).
+
+## Models
+
+Anthropic is the default: set `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, with optional
+`ANTHROPIC_BASE_URL` (default `https://api.anthropic.com`). For OpenAI-compatible Chat
+Completions, set `BDU_PROVIDER=openai` and `OPENAI_API_KEY`; `OPENAI_BASE_URL` defaults to
+`https://api.openai.com/v1`. OpenAI is also selected automatically when its key is set
+and no `ANTHROPIC_*` variables are present. `BDU_PROVIDER=anthropic` forces Anthropic.
+
+Set `BDU_MODEL` for either provider (`ANTHROPIC_MODEL` remains a fallback). Defaults are
+`claude-opus-5-5` for Anthropic and `gpt-5-mini` for OpenAI. `BDU_MODEL_FAST` overrides the
+fast model and otherwise follows the selected model. For example:
+
+```sh
+BDU_PROVIDER=openai BDU_MODEL=gpt-5-mini bdu --json run "Go to https://example.com and report the page heading"
+```
