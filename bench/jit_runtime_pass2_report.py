@@ -11,6 +11,15 @@ raw=[json.loads(s) for s in (root/'bench/results/jit-runtime.jsonl').open() if s
 raw=[r for r in raw if r['arm']=='bdu-ui']+[json.loads(s) for s in (root/'bench/results/jit-runtime-pass2.jsonl').open() if s.strip()]
 judged=[json.loads(s) for s in (root/'bench/results/jit-runtime.judged.jsonl').open() if s.strip()]
 judged=[r for r in judged if r['arm']=='bdu-ui']+[json.loads(s) for s in (root/'bench/results/jit-runtime-pass2.judged.jsonl').open() if s.strip()]
+retry_path=root/'bench/results/jit-runtime-pass2.rejudged.jsonl'
+if retry_path.exists():
+    retries={(r['task'],r['arm'],r['repeat']):r for r in map(json.loads,retry_path.open())}
+    for row in judged:
+        retry=retries.get((row['task'],row['arm'],row['repeat']))
+        if retry:
+            for k in retry['retry_only']:
+                assert row[k]['status']=='ungraded'
+                row[k]=retry[k]
 index={(r['task'],r['arm'],r['repeat']):r for r in judged}
 subset=set(json.loads((root/'bench/jit-runtime-answerable.json').read_text()))
 print('| Scope | Arm | n | Judge A | Judge B | Median wall s | Calls | Tokens | SDK attempts (runs) | Routing selected (referenced) |')
@@ -73,7 +82,7 @@ def calls(row):
         if error:return 'none / unavailable ('+error.split(':')[0]+')'
         names=list(dict.fromkeys(re.findall(r'\bsite\.(\w+)\s*\(', '\n'.join(row.get('action_history',[])))))
         if names:return ', '.join(names)+': referenced but did not reach SDK host dispatch'
-        return 'none (planner did not invoke SDK)' 
+        return 'none (planner did not invoke SDK)'
     descriptions=[]
     for e in events:
         outcome=('returned '+str(e.get('rows','?'))+' rows'+(' with schema warning' if e.get('schema_warning') else '')) if e.get('success') else 'failed: '+e.get('failure_class','sdk_runtime')
