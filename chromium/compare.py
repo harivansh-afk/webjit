@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tasks", default=",".join(IDS), help="comma-separated task IDs")
     args = parser.parse_args()
-    endpoint = args.endpoint or f"http://127.0.0.1:{19231 if args.engine == 'agent' else 19222}"
+    endpoint = args.endpoint or f"http://127.0.0.1:{19231 if args.engine == 'agent' else 19232}"
     output = args.output or ROOT / f"chromium/results/{args.engine}.jsonl"
     output.parent.mkdir(parents=True, exist_ok=True)
     tasks = {t["id"]: t for t in json.loads((ROOT / "bench/tasks.json").read_text())}
@@ -54,8 +54,12 @@ def main():
                        missing_expect=missing, bdu=raw, env_ms=raw.get("env_ms"),
                        exit_code=proc.returncode)
         except (subprocess.TimeoutExpired, json.JSONDecodeError) as error:
-            # Keep credentials and provider responses out of process logs.
-            row.update(success=False, error=type(error).__name__)
+            detail = str(error)
+            if isinstance(error, json.JSONDecodeError):
+                detail = f"bdu exit {proc.returncode}: {proc.stderr}"
+            for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+                if os.environ.get(key): detail = detail.replace(os.environ[key], "[redacted]")
+            row.update(success=False, error=type(error).__name__, error_detail=detail)
         finally:
             row["wall_s"] = time.perf_counter() - start
             subprocess.run([str(binary), "--json", "close"], env=env,
