@@ -134,3 +134,36 @@ pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-jit-compiler/profile'
 ```
 
 Concrete successful wire exchange: [batch-0000-1793728153144627826-afda832f31d10d09.json](../bench/results/atlas/cookpad.com/decisions/batch-0000-1793728153144627826-afda832f31d10d09.json). Both full request and full response bodies are in this file.
+
+## Third pass: planner briefs and automatic answerability
+
+`uv run --project jit jit evaluate` regenerates both SDK variants for the 12 Easy
+and six arbitrary captures, builds candidates, replays them, and evaluates their
+rows with Decisions. It reuses exact request-hash audit caches; set OPENAI_API_KEY
+for new requests. `jit report` renders the saved automatic summary without API calls.
+The copied arbitrary task file is `bench/results/recordings-arbitrary/tasks.json`.
+
+Functions use endpoint semantics plus path/operation resource nouns, numeric
+collision suffixes, and semantic parameter names. Every function documents its
+purpose, raw parameter mapping/examples, output fields/samples (300 characters
+per sample), and known triggering action. `sdk_brief.md` exposes only this public
+interface, without embedded schemas or implementation helpers.
+
+`jit compile RECORDINGS --target monty` emits `sdk_monty.py`: dictionary rows,
+plain functions, no imports or class definitions. `jit evaluate` emits it alongside
+`sdk.py` and compares replay results. This checks Python execution of the restricted
+source shape; execution by Rust's Monty interpreter is not established here.
+The host still supplies `fetch` and `lift_html` for HTML.
+
+Candidates include all distinct recorded arguments per function, a Decisions choice
+over goal noun-phrase candidates for search queries, and linked listing/detail
+sequences when returned links identify a recorded detail endpoint. Replay misses
+are retained with probability zero. Each successful candidate gets a predicate
+requiring all task facts and constraints. Evidence includes rows up to 900,000
+characters with an explicit truncation flag; full replay rows remain in the audit.
+`answerable` in each endpoint is its best candidate's `{function,args,p}`;
+`answerability.json` contains the site-wide best candidate and all candidates.
+For sequences, function names are joined with ` -> ` and args are ordered argument
+lists; the `calls` field retains executable individual calls. The report uses a
+predeclared p >= 0.90 threshold, alongside the previous hand assessment. These
+probabilities are model judgments, not calibrated success rates or live replay proof.

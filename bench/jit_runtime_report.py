@@ -10,11 +10,7 @@ root=Path(__file__).resolve().parent.parent
 raw=[json.loads(s) for s in (root/'bench/results/jit-runtime.jsonl').read_text().splitlines() if s]
 judged=[json.loads(s) for s in (root/'bench/results/jit-runtime.judged.jsonl').read_text().splitlines() if s]
 index={(r['task'],r['arm'],r['repeat']):r for r in judged}
-subset=set()
-for block in (root/'jit/report.md').read_text().split('\n## '):
-    if 'Hand check: **yes**' in block:
-        goal=re.search(r'^Task: (.+)$',block,re.M).group(1)
-        subset.update(r['task'] for r in raw if r['task_definition']['goal']==goal)
+subset=set(json.loads((root/'bench/jit-runtime-answerable.json').read_text()))
 print('| Scope | Arm | n | Judge A | Judge B | Median wall s | Calls | Tokens | SDK attempts (runs) | Routing selected (referenced) |')
 print('|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
 for scope in ['32 atlas tasks','8 compiler-answerable']:

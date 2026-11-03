@@ -1,0 +1,126 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "Show"
+          },
+          {
+            "value": "theatre"
+          },
+          {
+            "value": "events"
+          },
+          {
+            "value": "Las"
+          },
+          {
+            "value": "Vegas"
+          },
+          {
+            "value": "select"
+          },
+          {
+            "value": "one"
+          },
+          {
+            "value": "Show theatre"
+          },
+          {
+            "value": "theatre events"
+          },
+          {
+            "value": "Las Vegas"
+          },
+          {
+            "value": "select one"
+          },
+          {
+            "value": "Show theatre events"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "theatre",
+        "probabilities": [
+          {
+            "value": "Show",
+            "probability": 0.01
+          },
+          {
+            "value": "theatre",
+            "probability": 0.35
+          },
+          {
+            "value": "events",
+            "probability": 0.04
+          },
+          {
+            "value": "Las",
+            "probability": 0.01
+          },
+          {
+            "value": "Vegas",
+            "probability": 0.01
+          },
+          {
+            "value": "select",
+            "probability": 0.0
+          },
+          {
+            "value": "one",
+            "probability": 0.0
+          },
+          {
+            "value": "Show theatre",
+            "probability": 0.01
+          },
+          {
+            "value": "theatre events",
+            "probability": 0.31
+          },
+          {
+            "value": "Las Vegas",
+            "probability": 0.21
+          },
+          {
+            "value": "select one",
+            "probability": 0.0
+          },
+          {
+            "value": "Show theatre events",
+            "probability": 0.05
+          }
+        ],
+        "confidence": 0.29
+      }
+    ],
+    "usage": {
+      "input_tokens": 184,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 184
+    }
+  },
+  "status": 200,
+  "latency_s": 0.3324627580586821
+}

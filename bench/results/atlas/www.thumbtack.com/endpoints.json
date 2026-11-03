@@ -103,7 +103,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_03183e1ab331",
@@ -361,7 +389,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.46,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_074398519c2d",
@@ -610,7 +652,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.38,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0a0d6c46f8ed",
@@ -715,7 +771,21 @@
     "data_probability": 0.18,
     "safe_probability": 0.76,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0aa394e75bca",
@@ -789,7 +859,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.35,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0b4891abb7fd",
@@ -999,7 +1083,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1216b75973f1",
@@ -1266,7 +1378,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.13,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1521776709c5",
@@ -1377,7 +1503,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.52,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_179639e6785c",
@@ -1455,7 +1602,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 29,
+        "kind": "navigate",
+        "target": "https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html",
+        "mark_ms": 30738.44,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_17bd7ad5f40b",
@@ -1839,7 +2000,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1cda760ae83c",
@@ -2120,7 +2302,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1e3339c23a65",
@@ -2392,7 +2595,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.15,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1ec087e977e5",
@@ -2687,7 +2911,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_212c96646935",
@@ -2789,7 +3041,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_217640191278",
@@ -2891,7 +3164,28 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_24b80d3d6586",
@@ -3020,7 +3314,35 @@
     "data_probability": 0.03,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2e1cf9be1e6e",
@@ -3121,7 +3443,28 @@
     "data_probability": 0.58,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_33567e97db52",
@@ -3193,7 +3536,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.88,
-        "python_name": "keyword_pk"
+        "python_name": "instant_result_id"
       },
       {
         "name": "search_bar_query_pk",
@@ -3203,7 +3546,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.94,
-        "python_name": "search_bar_query_pk"
+        "python_name": "instant_result_id_"
       },
       {
         "name": "user_query_pk",
@@ -3213,7 +3556,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.99,
-        "python_name": "user_query_pk"
+        "python_name": "instant_result_id__"
       },
       {
         "name": "zip_code",
@@ -3223,7 +3566,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.72,
-        "python_name": "zip_code"
+        "python_name": "filter"
       }
     ],
     "response_schema": {
@@ -3566,9 +3909,32 @@
         "type": "list | None"
       }
     ],
-    "function": "search_e_33567e97db52",
-    "signature": "search_e_33567e97db52(deprecate_spr: bool, ir_referrer: str, keyword_pk: int, search_bar_query_pk: int, user_query_pk: int, zip_code: int) -> list[Row_e_33567e97db52]",
-    "pagination": null
+    "function": "search_instant_results",
+    "signature": "search_instant_results(deprecate_spr: bool, ir_referrer: str, instant_result_id: int, instant_result_id_: int, instant_result_id__: int, filter: int) -> list[SearchInstantResultsRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "noun": "instant_results",
+    "docstring": "Search instant results from GET /instant-results/?deprecate_spr={deprecate_spr}&ir_referrer={ir_referrer}&keyword_pk={keyword_pk}&search_bar_query_pk={search_bar_query_pk}&user_query_pk={user_query_pk}&zip_code={zip_code}.\ndeprecate_spr: query (query deprecate_spr); example 'true'\nir_referrer: other (query ir_referrer); example 'HOME_PAGE_SEARCH'\ninstant_result_id: id (query keyword_pk); example '102906937284094959'\ninstant_result_id_: id (query search_bar_query_pk); example '594583553105223681'\ninstant_result_id__: id (query user_query_pk); example '594583572254040065'\nfilter: filter (query zip_code); example '10203'\nReturns SearchInstantResultsRow rows:\n  title (str | None; raw title): 'Best Electricians near 10203 - Thumbtack'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): [{'text': 'Explore Services', 'href': 'https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065'}, {'text': 'Join as a pro', 'href': 'https://www.thu\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['No results to show.', 'Loading', 'You never pay to use Thumbtack: Get cost estimates, contact pros, and even book the job\u2014all for no cost.', 'You\u2019ll know how much your project costs even before booking a pro.', 'With access to 1M+ customer reviews and the pros\u2019 work history, you\u2019ll have all the in\nObserved UI action: [{'index': 25, 'kind': 'navigate', 'target': 'https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065', 'mark_ms': 23368.63, 'target_id': 'E5E10F45DD007C127997CFF57F2612C8'}]",
+    "answerable": {
+      "function": "search_instant_results",
+      "args": [
+        true,
+        "HOME_PAGE_SEARCH",
+        102906937284094959,
+        594583553105223681,
+        594583572254040065,
+        10203
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_33914037c2f3",
@@ -3952,7 +4318,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25150.54,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_36bb7df20aca",
@@ -4390,7 +4770,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT Zip code",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 22,
+        "mark_ms": 9627.11,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_386dd1a201d8",
@@ -4492,7 +4887,35 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_38f707d0bb6c",
@@ -4595,7 +5018,37 @@
     "data_probability": 0.17,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 14,
+        "mark_ms": 4782.2,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "input",
+        "target": "INPUT Zip code",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 22,
+        "mark_ms": 9627.11,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3a94c309e39e",
@@ -4689,7 +5142,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_43bea8117c9c",
@@ -4947,7 +5421,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.85,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_43bfe84f190e",
@@ -5043,7 +5531,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_49452c9dfbf3",
@@ -5293,7 +5795,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_49ad396b7781",
@@ -5691,7 +6207,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4cb72b7b54e7",
@@ -5798,7 +6335,37 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "input",
+        "target": "INPUT Zip code",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 22,
+        "mark_ms": 9627.11,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT Zip code",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 23,
+        "mark_ms": 23277.14,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4d71f7809f87",
@@ -6221,7 +6788,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.79,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4d93572f381a",
@@ -6317,7 +6898,28 @@
     "data_probability": 0.03,
     "safe_probability": 0.09,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4ebf4d6090f7",
@@ -27846,9 +28448,77 @@
         "type": "str | None"
       }
     ],
-    "function": "list_e_4ebf4d6090f7",
-    "signature": "list_e_4ebf4d6090f7(input: dict) -> list[Row_e_4ebf4d6090f7]",
-    "pagination": null
+    "function": "list_pro_response",
+    "signature": "list_pro_response(input: dict) -> list[ListProResponseRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "noun": "pro_response",
+    "docstring": "List pro response from POST /graphql.\ninput: other (body input); example {'searchFormAnswers': [], 'keywordPk': '102906937284094959', 'zipCode': '10203', 'projectPk': None, 'supportedSections': ['PRO_GROUP', 'MARKET_AVERAGES', 'PRICE_HIDING_UPSELL', 'HEADER', 'ERROR', 'NO_MORE_PROS', 'CATEGORY_NOT_SUPPORTED', 'PROJECT_PRICING', 'GUARANTEE', 'PRO_CURATION', 'NEAR_MATCH_PR\nReturns ListProResponseRow rows:\n  id (str | None; raw searchRequestPk): '594583573495144450'\n  multimodalQueryPk (None; raw multimodalQueryPk): None\n  multimodalDiagnosisPk (None; raw multimodalDiagnosisPk): None\n  sprigSurveyGroup (str | None; raw sprigSurveyGroup): 'baseline'\n  proListType (str | None; raw proListType): 'DEFAULT'\n  id_2 (str | None; raw projectPk): '594583573496807431'\n  id_3 (str | None; raw categoryPk): '122769389996753250'\n  categoryMetaType (int | None; raw categoryMetaType): 1\n  paginationCta (None; raw paginationCta): None\n  isOpinionated (bool | None; raw isOpinionated): True\n  isOpinionatedV2 (bool | None; raw isOpinionatedV2): True\n  isInMvp (bool | None; raw isInMvp): True\n  viewTrackingData_eventType (str | None; raw viewTrackingData.eventType): 'pro list/instant results view'\n  viewTrackingData_kvPairsJSON (str | None; raw viewTrackingData.kvPairsJSON): '{\"categoryPK\":\"122769389996753250\",\"searchRequestPK\":\"594583573495144450\",\"numberOfServicesReturned\":4,\"initialPageLoad\":true,\"services\":[{\"rank\":1,\"servicePK\":\"488555431776854021\",\"hasReview\":true,\"rating\":4.651162790697675,\"isOnline\":false,\"isTopPro\":false,\"isInstantBook\":false},{\"rank\":2,\"servic\n  viewTrackingData___typename (str | None; raw viewTrackingData.__typename): 'TrackingData'\n  viewTrackingDataV2_clientEventsV1Base64 (str | None; raw viewTrackingDataV2.clientEventsV1Base64): 'kgLdAQoCCAESOwoFMTAyMDMQ4oKxwMHDitoBGO/X942Hqua2ASCHgL38wdOYoAgwAkiBwPCrvdOYoAhYgcCBgfbSmKAIGAEgATAEShcIhcCWobrS7OMGEAEYASVT1pRAKABIAEopCIiAhfTElbiGCBACGAEljuOYQCgAONyIAUIMc2VydmljZSBjYWxsSAFKJwiYgN+C7r7f7AUQAxgBJZ8xnEAoADgAQgxzZXJ2aWNlIGNhbGxIAUoXCIGA1unxwfD4BxAEGAElAACgQCgASAFSDAiCwNf7wdOYoAgQAVg\n  viewTrackingDataV2___typename (str | None; raw viewTrackingDataV2.__typename): 'TrackingDataV2'\n  priceHidingUpsellStickyFooter (None; raw priceHidingUpsellStickyFooter): None\n  isInMcplGuidanceExperiment (bool | None; raw isInMcplGuidanceExperiment): False\n  sections (list | None; raw sections): [{'clientId': '-proList-sections-clientId-headerSection', 'pageNumber': 1, 'titleV3': {'segments': [{'text': 'Matching electricians', 'url': None, 'color': None, 'colorV2': None, 'emphasis': ['BOLD'], 'clickAction': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'Formatt\n  id_4 (str | None; raw projectDetails.searchFormId): '574708616684986382'\n  projectDetails_categorySelector (None; raw projectDetails.categorySelector): None\n  projectDetails_headerDismissTrackingData_eventType (str | None; raw projectDetails.headerDismissTrackingData.eventType): 'pro list/project details header dismiss'\n  projectDetails_headerDismissTrackingData_kvPairsJSON (str | None; raw projectDetails.headerDismissTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"numFilters\":6,\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_headerDismissTrackingData___typename (str | None; raw projectDetails.headerDismissTrackingData.__typename): 'TrackingData'\n  projectDetails_hideHeaderFilters (bool | None; raw projectDetails.hideHeaderFilters): True\n  projectDetails_questions (list | None; raw projectDetails.questions): [{'tag': None, 'skipCta': {'text': 'Skip', 'clickTrackingData': {'eventType': 'pro list/project details filter skip', 'kvPairsJSON': '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"questionPk\":\"70311\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"12\n  projectDetails_sidebar_viewTrackingData_eventType (str | None; raw projectDetails.sidebar.viewTrackingData.eventType): 'pro list/project details view'\n  projectDetails_sidebar_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.viewTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"numFilters\":6,\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_SIDEBAR\",\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_sidebar_viewTrackingData___typename (str | None; raw projectDetails.sidebar.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_text (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.text): 'Reset filters'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_clickTrackingData_eventType (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.clickTrackingData.eventType): 'pro list/project details reset cta click'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_SIDEBAR\",\"eventCategoryPk\":\"122769389996753250\",\"isInOSLExpansion\":true}'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_clickTrackingData___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_clickTrackingDataV2 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.clickTrackingDataV2): None\n  url (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.redirectUrl): None\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_size (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.size): None\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_theme (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.theme): 'LINK'\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_themeV2 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.themeV2): None\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_leftIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.leftIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_cta_rightIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.rightIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_cta___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.cta.__typename): 'Cta'\n  description (list | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.heading.segments): [{'text': 'Reset all filters?', 'emphasis': ['BOLD'], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_heading___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.heading.__typename): 'FormattedText'\n  description_2 (list | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.subheading.segments): [{'text': 'If you reset your filters, you\u2019ll need to start over and select new ones.', 'emphasis': [], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_subheading___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.subheading.__typename): 'FormattedText'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_text (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.text): 'Reset filters'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData_eventType (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.eventType): 'search form/reset confirmation modal cta click'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"clickAction\":\"RESET\",\"ctaText\":\"Reset filters\",\"isInOSLExpansion\":true}'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.clickTrackingDataV2.clientEventsV1Base64): 'ggJSCgIIBBABGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCCINUmVzZXQgZmlsdGVycw=='\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_clickTrackingDataV2___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_2 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.redirectUrl): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_size (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.size): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_theme (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.theme): 'PRIMARY_BUTTON'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_themeV2 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.themeV2): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_leftIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.leftIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm_rightIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.rightIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_confirm___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.confirm.__typename): 'Cta'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_text (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.text): 'Never mind'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_clickTrackingData_eventType (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.eventType): 'search form/reset confirmation modal cta click'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"clickAction\":\"DISMISS\",\"ctaText\":\"Never mind\",\"isInOSLExpansion\":true}'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_clickTrackingData___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.clickTrackingDataV2.clientEventsV1Base64): 'ggJPCgIIBBACGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCCIKTmV2ZXIgbWluZA=='\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_clickTrackingDataV2___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_3 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.redirectUrl): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_size (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.size): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_theme (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.theme): 'SECONDARY_BUTTON'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_themeV2 (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.themeV2): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_leftIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.leftIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline_rightIcon (None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.rightIcon): None\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_decline___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.decline.__typename): 'Cta'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_viewTrackingData_eventType (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.viewTrackingData.eventType): 'search form/reset confirmation modal view'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.viewTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"isInOSLExpansion\":true}'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_viewTrackingData___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_viewTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.viewTrackingDataV2.clientEventsV1Base64): 'ggJBCgIIARo7CgUxMDIwMxDigrHAwcOK2gEY79f3jYeq5rYBIIeAvfzB05igCDACSIHA8Ku905igCFiBwIGB9tKYoAg='\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_viewTrackingDataV2___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.viewTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_dismissTrackingData_eventType (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.dismissTrackingData.eventType): 'search form/reset confirmation modal dismiss'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_dismissTrackingData_kvPairsJSON (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.dismissTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"isInOSLExpansion\":true}'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_dismissTrackingData___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.dismissTrackingData.__typename): 'TrackingData'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_dismissTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.dismissTrackingDataV2.clientEventsV1Base64): 'ggJBCgIIAho7CgUxMDIwMxDigrHAwcOK2gEY79f3jYeq5rYBIIeAvfzB05igCDACSIHA8Ku905igCFiBwIGB9tKYoAg='\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation_dismissTrackingDataV2___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.dismissTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_sidebar_resetCtaWithConfirmation_confirmation___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.confirmation.__typename): 'SearchFormConfirmation'\n  projectDetails_sidebar_resetCtaWithConfirmation___typename (str | None; raw projectDetails.sidebar.resetCtaWithConfirmation.__typename): 'SearchFormConfirmationCta'\n  description_3 (list | None; raw projectDetails.sidebar.title.segments): [{'text': 'Electrical and Wiring Repair', 'emphasis': ['BOLD'], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  title (str | None; raw projectDetails.sidebar.title.__typename): 'FormattedText'\n  projectDetails_sidebar_subtitle (None; raw projectDetails.sidebar.subtitle): None\n  title_2 (None; raw projectDetails.sidebar.moreFiltersTitle): None\n  description_4 (None; raw projectDetails.sidebar.moreFiltersSubtitle): None\n  projectDetails_sidebar_categorySelector (None; raw projectDetails.sidebar.categorySelector): None\n  projectDetails_sidebar_projectPricingModal (None; raw projectDetails.sidebar.projectPricingModal): None\n  projectDetails_sidebar___typename (str | None; raw projectDetails.sidebar.__typename): 'ProListSidebar'\n  projectDetails_modalCta (None; raw projectDetails.modalCta): None\n  projectDetails_modal_resetCtaWithConfirmation_cta_text (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.text): 'Reset filters'\n  projectDetails_modal_resetCtaWithConfirmation_cta_clickTrackingData_eventType (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.clickTrackingData.eventType): 'pro list/project details reset cta click'\n  projectDetails_modal_resetCtaWithConfirmation_cta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_MODAL\",\"eventCategoryPk\":\"122769389996753250\",\"isInOSLExpansion\":true}'\n  projectDetails_modal_resetCtaWithConfirmation_cta_clickTrackingData___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_resetCtaWithConfirmation_cta_clickTrackingDataV2 (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.clickTrackingDataV2): None\n  url_4 (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.redirectUrl): None\n  projectDetails_modal_resetCtaWithConfirmation_cta_size (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.size): None\n  projectDetails_modal_resetCtaWithConfirmation_cta_theme (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.theme): 'LINK'\n  projectDetails_modal_resetCtaWithConfirmation_cta_themeV2 (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.themeV2): None\n  projectDetails_modal_resetCtaWithConfirmation_cta_leftIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.leftIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_cta_rightIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.cta.rightIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_cta___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.cta.__typename): 'Cta'\n  description_5 (list | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.heading.segments): [{'text': 'Reset all filters?', 'emphasis': ['BOLD'], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_heading___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.heading.__typename): 'FormattedText'\n  description_6 (list | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.subheading.segments): [{'text': 'If you reset your filters, you\u2019ll need to start over and select new ones.', 'emphasis': [], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_subheading___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.subheading.__typename): 'FormattedText'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_text (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.text): 'Reset filters'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData_eventType (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.eventType): 'search form/reset confirmation modal cta click'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"clickAction\":\"RESET\",\"ctaText\":\"Reset filters\",\"isInOSLExpansion\":true}'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_clickTrackingData___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.clickTrackingDataV2.clientEventsV1Base64): 'ggJSCgIIBBABGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCCINUmVzZXQgZmlsdGVycw=='\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_clickTrackingDataV2___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_5 (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.redirectUrl): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_size (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.size): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_theme (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.theme): 'PRIMARY_BUTTON'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_themeV2 (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.themeV2): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_leftIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.leftIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm_rightIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.rightIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_confirm___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.confirm.__typename): 'Cta'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_text (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.text): 'Never mind'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_clickTrackingData_eventType (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.eventType): 'search form/reset confirmation modal cta click'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"clickAction\":\"DISMISS\",\"ctaText\":\"Never mind\",\"isInOSLExpansion\":true}'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_clickTrackingData___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.clickTrackingDataV2.clientEventsV1Base64): 'ggJPCgIIBBACGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCCIKTmV2ZXIgbWluZA=='\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_clickTrackingDataV2___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_6 (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.redirectUrl): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_size (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.size): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_theme (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.theme): 'SECONDARY_BUTTON'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_themeV2 (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.themeV2): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_leftIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.leftIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline_rightIcon (None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.rightIcon): None\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_decline___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.decline.__typename): 'Cta'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_viewTrackingData_eventType (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.viewTrackingData.eventType): 'search form/reset confirmation modal view'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.viewTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"isInOSLExpansion\":true}'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_viewTrackingData___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_viewTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.viewTrackingDataV2.clientEventsV1Base64): 'ggJBCgIIARo7CgUxMDIwMxDigrHAwcOK2gEY79f3jYeq5rYBIIeAvfzB05igCDACSIHA8Ku905igCFiBwIGB9tKYoAg='\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_viewTrackingDataV2___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.viewTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_dismissTrackingData_eventType (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.dismissTrackingData.eventType): 'search form/reset confirmation modal dismiss'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_dismissTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.dismissTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"eventCategoryPk\":\"122769389996753250\",\"surfaceArea\":\"PRO_LIST\",\"isInOSLExpansion\":true}'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_dismissTrackingData___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.dismissTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_dismissTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.dismissTrackingDataV2.clientEventsV1Base64): 'ggJBCgIIAho7CgUxMDIwMxDigrHAwcOK2gEY79f3jYeq5rYBIIeAvfzB05igCDACSIHA8Ku905igCFiBwIGB9tKYoAg='\n  projectDetails_modal_resetCtaWithConfirmation_confirmation_dismissTrackingDataV2___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.dismissTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_modal_resetCtaWithConfirmation_confirmation___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.confirmation.__typename): 'SearchFormConfirmation'\n  projectDetails_modal_resetCtaWithConfirmation___typename (str | None; raw projectDetails.modal.resetCtaWithConfirmation.__typename): 'SearchFormConfirmationCta'\n  description_7 (list | None; raw projectDetails.modal.title.segments): [{'text': 'Filters', 'emphasis': ['BOLD'], 'url': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_modal_title___typename (str | None; raw projectDetails.modal.title.__typename): 'FormattedText'\n  description_8 (list | None; raw projectDetails.modal.subtitle.segments): [{'text': 'We\u2019ll recommend top pros who match these filters.', 'emphasis': [], 'url': None, 'color': 'BLACK300', 'colorV2': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_modal_subtitle___typename (str | None; raw projectDetails.modal.subtitle.__typename): 'FormattedText'\n  title_3 (str | None; raw projectDetails.modal.footerCta.text): 'Save'\n  projectDetails_modal_footerCta_clickTrackingData_eventType (str | None; raw projectDetails.modal.footerCta.clickTrackingData.eventType): 'pro list/project details update cta click'\n  projectDetails_modal_footerCta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.footerCta.clickTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_MODAL\",\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_modal_footerCta_clickTrackingData___typename (str | None; raw projectDetails.modal.footerCta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_footerCta_clickTrackingDataV2 (None; raw projectDetails.modal.footerCta.clickTrackingDataV2): None\n  url_7 (None; raw projectDetails.modal.footerCta.redirectUrl): None\n  projectDetails_modal_footerCta_size (None; raw projectDetails.modal.footerCta.size): None\n  projectDetails_modal_footerCta_theme (None; raw projectDetails.modal.footerCta.theme): None\n  projectDetails_modal_footerCta_themeV2 (None; raw projectDetails.modal.footerCta.themeV2): None\n  projectDetails_modal_footerCta_leftIcon (None; raw projectDetails.modal.footerCta.leftIcon): None\n  projectDetails_modal_footerCta_rightIcon (None; raw projectDetails.modal.footerCta.rightIcon): None\n  projectDetails_modal_footerCta___typename (str | None; raw projectDetails.modal.footerCta.__typename): 'Cta'\n  projectDetails_modal_viewTrackingData_eventType (str | None; raw projectDetails.modal.viewTrackingData.eventType): 'pro list/project details view'\n  projectDetails_modal_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.viewTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"numFilters\":6,\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_MODAL\",\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_modal_viewTrackingData___typename (str | None; raw projectDetails.modal.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_modal_dismissTrackingData_eventType (str | None; raw projectDetails.modal.dismissTrackingData.eventType): 'pro list/project details dismiss'\n  projectDetails_modal_dismissTrackingData_kvPairsJSON (str | None; raw projectDetails.modal.dismissTrackingData.kvPairsJSON): '{\"zipCode\":\"10203\",\"searchRequestPk\":\"594583573495144450\",\"keywordPk\":\"102906937284094959\",\"projectPk\":\"594583573496807431\",\"clientSource\":\"WEB_MODAL\",\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_modal_dismissTrackingData___typename (str | None; raw projectDetails.modal.dismissTrackingData.__typename): 'TrackingData'\n  title_4 (None; raw projectDetails.modal.moreFiltersTitle): None\n  description_9 (None; raw projectDetails.modal.moreFiltersSubtitle): None\n  projectDetails_modal___typename (str | None; raw projectDetails.modal.__typename): 'ProListProjectDetailsModal'\n  projectDetails_clarifyingQuestionsModal_questions (list | None; raw projectDetails.clarifyingQuestionsModal.questions): [{'question': {'id': 'categoryDisambiguation', 'question': 'Based on your search, we think this is the best match', 'label': 'Other possible matches', 'singleSelect': {'options': [{'id': '122769389996753250', 'label': 'Electrical and wiring repair', 'labelV2': {'segments': [{'text': 'Electrical and \n  projectDetails_clarifyingQuestionsModal_backButtonCta_text (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.text): 'Back'\n  projectDetails_clarifyingQuestionsModal_backButtonCta_clickTrackingData_eventType (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.clickTrackingData.eventType): 'clarifying questions/modal back cta click'\n  projectDetails_clarifyingQuestionsModal_backButtonCta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.clickTrackingData.kvPairsJSON): '{\"categoryPk\":122769389996753250,\"keywordPk\":102906937284094959,\"zipCode\":\"10203\",\"bucket\":\"\",\"source\":\"HOME_PAGE_SEARCH\",\"questionId\":0,\"eventCategoryPk\":\"122769389996753250\"}'\n  projectDetails_clarifyingQuestionsModal_backButtonCta_clickTrackingData___typename (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_clarifyingQuestionsModal_backButtonCta_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.clickTrackingDataV2.clientEventsV1Base64): 'ogJTCgIIBBABGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCFgBYgwIgsDX+8HTmKAIEAE='\n  projectDetails_clarifyingQuestionsModal_backButtonCta_clickTrackingDataV2___typename (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_8 (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.redirectUrl): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta_size (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.size): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta_theme (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.theme): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta_themeV2 (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.themeV2): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta_leftIcon (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.leftIcon): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta_rightIcon (None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.rightIcon): None\n  projectDetails_clarifyingQuestionsModal_backButtonCta___typename (str | None; raw projectDetails.clarifyingQuestionsModal.backButtonCta.__typename): 'Cta'\n  title_5 (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.text): 'Next'\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_clickTrackingData_eventType (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.clickTrackingData.eventType): 'clarifying questions/modal next cta click'\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.clickTrackingData.kvPairsJSON): '{\"categoryPk\":122769389996753250,\"keywordPk\":102906937284094959,\"zipCode\":\"10203\",\"bucket\":\"\",\"source\":\"HOME_PAGE_SEARCH\",\"questionId\":0,\"eventCategoryPk\":\"122769389996753250\",\"referringScreen\":\"CLARIFYING_QUESTIONS\"}'\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_clickTrackingData___typename (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.clickTrackingDataV2.clientEventsV1Base64): 'ogJVCgIIBBACGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCFgBYgwIgsDX+8HTmKAIEAF4Aw=='\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_clickTrackingDataV2___typename (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_9 (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.redirectUrl): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_size (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.size): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_theme (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.theme): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_themeV2 (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.themeV2): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_leftIcon (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.leftIcon): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta_rightIcon (None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.rightIcon): None\n  projectDetails_clarifyingQuestionsModal_nextButtonCta___typename (str | None; raw projectDetails.clarifyingQuestionsModal.nextButtonCta.__typename): 'Cta'\n  projectDetails_clarifyingQuestionsModal_banner (None; raw projectDetails.clarifyingQuestionsModal.banner): None\n  projectDetails_clarifyingQuestionsModal_viewTrackingData_eventType (str | None; raw projectDetails.clarifyingQuestionsModal.viewTrackingData.eventType): 'clarifying questions/modal view'\n  projectDetails_clarifyingQuestionsModal_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.clarifyingQuestionsModal.viewTrackingData.kvPairsJSON): '{\"categoryPk\":122769389996753250,\"keywordPk\":102906937284094959,\"zipCode\":\"10203\",\"bucket\":\"\",\"source\":\"HOME_PAGE_SEARCH\",\"eventCategoryPk\":\"122769389996753250\",\"userQueryPk\":\"594583572254040065\",\"numQuestionsEligible\":4}'\n  projectDetails_clarifyingQuestionsModal_viewTrackingData___typename (str | None; raw projectDetails.clarifyingQuestionsModal.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_clarifyingQuestionsModal_dismissTrackingData_eventType (str | None; raw projectDetails.clarifyingQuestionsModal.dismissTrackingData.eventType): 'clarifying questions/modal dismiss'\n  projectDetails_clarifyingQuestionsModal_dismissTrackingData_kvPairsJSON (str | None; raw projectDetails.clarifyingQuestionsModal.dismissTrackingData.kvPairsJSON): '{\"categoryPk\":122769389996753250,\"keywordPk\":102906937284094959,\"zipCode\":\"10203\",\"bucket\":\"\",\"source\":\"HOME_PAGE_SEARCH\",\"element\":\"UNKNOWN\",\"eventCategoryPk\":\"122769389996753250\",\"userQueryPk\":\"594583572254040065\"}'\n  projectDetails_clarifyingQuestionsModal_dismissTrackingData___typename (str | None; raw projectDetails.clarifyingQuestionsModal.dismissTrackingData.__typename): 'TrackingData'\n  projectDetails_clarifyingQuestionsModal_completeTrackingData_eventType (str | None; raw projectDetails.clarifyingQuestionsModal.completeTrackingData.eventType): 'clarifying questions/modal complete'\n  projectDetails_clarifyingQuestionsModal_completeTrackingData_kvPairsJSON (str | None; raw projectDetails.clarifyingQuestionsModal.completeTrackingData.kvPairsJSON): '{\"eventCategoryPk\":\"122769389996753250\",\"keywordPk\":\"102906937284094959\",\"zipCode\":\"10203\",\"projectPk\":\"594583573496807431\",\"searchRequestPk\":\"594583573495144450\",\"numQuestionsEligible\":4,\"userQueryPk\":\"594583572254040065\"}'\n  projectDetails_clarifyingQuestionsModal_completeTrackingData___typename (str | None; raw projectDetails.clarifyingQuestionsModal.completeTrackingData.__typename): 'TrackingData'\n  projectDetails_clarifyingQuestionsModal___typename (str | None; raw projectDetails.clarifyingQuestionsModal.__typename): 'ProListClarifyingQuestionsModal'\n  projectDetails_headerText (None; raw projectDetails.headerText): None\n  projectDetails_categoryName (str | None; raw projectDetails.categoryName): 'Electrical and Wiring Repair'\n  description_10 (list | None; raw projectDetails.headerNavigationText.segments): [{'text': 'Electrical and Wiring Repair', 'url': None, 'color': 'BLACK', 'colorV2': None, 'emphasis': ['BOLD'], 'clickAction': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_headerNavigationText___typename (str | None; raw projectDetails.headerNavigationText.__typename): 'FormattedText'\n  url_10 (list | None; raw projectDetails.headerNavigationAction.segments): [{'text': 'Change search', 'url': None, 'color': 'BLUE', 'colorV2': None, 'emphasis': [], 'clickAction': 'OPEN_CATEGORY_RECOVERY_MODAL', 'clickTrackingData': {'eventType': 'clarifying questions/change search cta click', 'kvPairsJSON': '{\"searchBarQueryPk\":\"594583553105223681\",\"userQueryPk\":\"59458357\n  projectDetails_headerNavigationAction___typename (str | None; raw projectDetails.headerNavigationAction.__typename): 'FormattedText'\n  id_5 (str | None; raw projectDetails.categoryRecovery.question.id): '11000'\n  title_6 (str | None; raw projectDetails.categoryRecovery.question.label): ''\n  description_11 (str | None; raw projectDetails.categoryRecovery.question.question): 'Try sharing new details about your project.'\n  projectDetails_categoryRecovery_question_textBox_placeholder (None; raw projectDetails.categoryRecovery.question.textBox.placeholder): None\n  projectDetails_categoryRecovery_question_textBox_value (str | None; raw projectDetails.categoryRecovery.question.textBox.value): 'Electricians'\n  projectDetails_categoryRecovery_question_textBox_keyboardType (None; raw projectDetails.categoryRecovery.question.textBox.keyboardType): None\n  count (int | None; raw projectDetails.categoryRecovery.question.textBox.validator.minLength): 10\n  count_2 (int | None; raw projectDetails.categoryRecovery.question.textBox.validator.maxLength): 200\n  projectDetails_categoryRecovery_question_textBox_validator___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.validator.__typename): 'TextBoxValidator'\n  projectDetails_categoryRecovery_question_textBox_viewTrackingData_eventType (str | None; raw projectDetails.categoryRecovery.question.textBox.viewTrackingData.eventType): 'pro list/category recovery page view'\n  projectDetails_categoryRecovery_question_textBox_viewTrackingData_kvPairsJSON (str | None; raw projectDetails.categoryRecovery.question.textBox.viewTrackingData.kvPairsJSON): '{\"searchBarQueryPk\":\"594583553105223681\",\"userQueryPk\":\"594583572254040065\"}'\n  projectDetails_categoryRecovery_question_textBox_viewTrackingData___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.viewTrackingData.__typename): 'TrackingData'\n  projectDetails_categoryRecovery_question_textBox_viewTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.categoryRecovery.question.textBox.viewTrackingDataV2.clientEventsV1Base64): '6glBCgIIARo7CgUxMDIwMxDigrHAwcOK2gEY79f3jYeq5rYBIIeAvfzB05igCDACSIHA8Ku905igCFiBwIGB9tKYoAg='\n  projectDetails_categoryRecovery_question_textBox_viewTrackingDataV2___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.viewTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_categoryRecovery_question_textBox_changeTrackingData_eventType (str | None; raw projectDetails.categoryRecovery.question.textBox.changeTrackingData.eventType): 'pro list/category recovery edit text'\n  projectDetails_categoryRecovery_question_textBox_changeTrackingData_kvPairsJSON (str | None; raw projectDetails.categoryRecovery.question.textBox.changeTrackingData.kvPairsJSON): '{\"searchBarQueryPk\":\"594583553105223681\",\"userQueryPk\":\"594583572254040065\"}'\n  projectDetails_categoryRecovery_question_textBox_changeTrackingData___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.changeTrackingData.__typename): 'TrackingData'\n  projectDetails_categoryRecovery_question_textBox_changeTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.categoryRecovery.question.textBox.changeTrackingDataV2.clientEventsV1Base64): '6glDCgIIBxACGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCA=='\n  projectDetails_categoryRecovery_question_textBox_changeTrackingDataV2___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.changeTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_categoryRecovery_question_textBox___typename (str | None; raw projectDetails.categoryRecovery.question.textBox.__typename): 'TextBox'\n  projectDetails_categoryRecovery_question_clearTextCta_text (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.text): 'Clear'\n  projectDetails_categoryRecovery_question_clearTextCta_clickTrackingData_eventType (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.clickTrackingData.eventType): 'pro list/category recovery clear text'\n  projectDetails_categoryRecovery_question_clearTextCta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.clickTrackingData.kvPairsJSON): '{\"searchBarQueryPk\":\"594583553105223681\",\"userQueryPk\":\"594583572254040065\"}'\n  projectDetails_categoryRecovery_question_clearTextCta_clickTrackingData___typename (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_categoryRecovery_question_clearTextCta_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.clickTrackingDataV2.clientEventsV1Base64): '6glDCgIIBBABGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCA=='\n  projectDetails_categoryRecovery_question_clearTextCta_clickTrackingDataV2___typename (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  url_11 (None; raw projectDetails.categoryRecovery.question.clearTextCta.redirectUrl): None\n  projectDetails_categoryRecovery_question_clearTextCta_size (None; raw projectDetails.categoryRecovery.question.clearTextCta.size): None\n  projectDetails_categoryRecovery_question_clearTextCta_theme (None; raw projectDetails.categoryRecovery.question.clearTextCta.theme): None\n  projectDetails_categoryRecovery_question_clearTextCta_themeV2 (None; raw projectDetails.categoryRecovery.question.clearTextCta.themeV2): None\n  projectDetails_categoryRecovery_question_clearTextCta_leftIcon (None; raw projectDetails.categoryRecovery.question.clearTextCta.leftIcon): None\n  projectDetails_categoryRecovery_question_clearTextCta_rightIcon (None; raw projectDetails.categoryRecovery.question.clearTextCta.rightIcon): None\n  projectDetails_categoryRecovery_question_clearTextCta___typename (str | None; raw projectDetails.categoryRecovery.question.clearTextCta.__typename): 'Cta'\n  projectDetails_categoryRecovery_question_isMultiLine (None; raw projectDetails.categoryRecovery.question.isMultiLine): None\n  projectDetails_categoryRecovery_question___typename (str | None; raw projectDetails.categoryRecovery.question.__typename): 'SearchFormTextBoxQuestion'\n  projectDetails_categoryRecovery_cta_text (str | None; raw projectDetails.categoryRecovery.cta.text): 'Next'\n  projectDetails_categoryRecovery_cta_clickTrackingData_eventType (str | None; raw projectDetails.categoryRecovery.cta.clickTrackingData.eventType): 'clarifying questions/modal next cta click'\n  projectDetails_categoryRecovery_cta_clickTrackingData_kvPairsJSON (str | None; raw projectDetails.categoryRecovery.cta.clickTrackingData.kvPairsJSON): '{\"categoryPk\":122769389996753250,\"keywordPk\":102906937284094959,\"zipCode\":\"10203\",\"bucket\":\"\",\"source\":\"HOME_PAGE_SEARCH\",\"questionId\":0,\"eventCategoryPk\":\"122769389996753250\",\"referringScreen\":\"CATEGORY_RECOVERY\"}'\n  projectDetails_categoryRecovery_cta_clickTrackingData___typename (str | None; raw projectDetails.categoryRecovery.cta.clickTrackingData.__typename): 'TrackingData'\n  projectDetails_categoryRecovery_cta_clickTrackingDataV2_clientEventsV1Base64 (str | None; raw projectDetails.categoryRecovery.cta.clickTrackingDataV2.clientEventsV1Base64): 'ogJFCgIIBBACGjsKBTEwMjAzEOKCscDBw4raARjv1/eNh6rmtgEgh4C9/MHTmKAIMAJIgcDwq73TmKAIWIHAgYH20pigCHgC'\n  projectDetails_categoryRecovery_cta_clickTrackingDataV2___typename (str | None; raw projectDetails.categoryRecovery.cta.clickTrackingDataV2.__typename): 'TrackingDataV2'\n  projectDetails_categoryRecovery_cta_redirectUrl (None; raw projectDetails.categoryRecovery.cta.redirectUrl): None\n  projectDetails_categoryRecovery_cta_size (None; raw projectDetails.categoryRecovery.cta.size): None\n  projectDetails_categoryRecovery_cta_theme (None; raw projectDetails.categoryRecovery.cta.theme): None\n  projectDetails_categoryRecovery_cta_themeV2 (None; raw projectDetails.categoryRecovery.cta.themeV2): None\n  projectDetails_categoryRecovery_cta_leftIcon (None; raw projectDetails.categoryRecovery.cta.leftIcon): None\n  projectDetails_categoryRecovery_cta_rightIcon (None; raw projectDetails.categoryRecovery.cta.rightIcon): None\n  projectDetails_categoryRecovery_cta___typename (str | None; raw projectDetails.categoryRecovery.cta.__typename): 'Cta'\n  projectDetails_categoryRecovery_skipCta (None; raw projectDetails.categoryRecovery.skipCta): None\n  projectDetails_categoryRecovery_questionEyebrow (None; raw projectDetails.categoryRecovery.questionEyebrow): None\n  description_12 (list | None; raw projectDetails.categoryRecovery.questionSubtitle.segments): [{'text': 'Edit your original search and help us find the right pros for you.', 'emphasis': [], 'url': None, 'color': None, 'tokenId': None, 'clickTrackingData': None, 'clickTrackingDataV2': None, '__typename': 'FormattedTextSegment'}]\n  projectDetails_categoryRecovery_questionSubtitle___typename (str | None; raw projectDetails.categoryRecovery.questionSubtitle.__typename): 'FormattedText'\n  projectDetails_categoryRecovery___typename (str | None; raw projectDetails.categoryRecovery.__typename): 'ProListQuestion'\n  projectDetails___typename (str | None; raw projectDetails.__typename): 'ProListProjectDetails'\n  id_6 (str | None; raw inputToken): '{\"proListType\":\"DEFAULT\",\"keywordPk\":\"102906937284094959\",\"categoryPk\":\"122769389996753250\",\"projectPk\":\"594583573496807431\",\"requestPk\":\"594583573495144450\",\"zipCode\":\"10203\",\"searchFormId\":\"574708616684986382\",\"searchFormAnswers\":[{\"questionID\":\"462400980449918976\",\"textAnswers\":[\"10203\"]}],\"proL\n  isPlToRfQuickConnect (None; raw isPlToRfQuickConnect): None\n  pushpinStyle (bool | None; raw pushpinStyle): False\n  matchExplanationsProList (None; raw matchExplanationsProList): None\n  stickyHeaderCta (None; raw stickyHeaderCta): None\n  field__typename (str | None; raw __typename): 'ProListResponse'\nObserved UI action: [{'index': 2, 'kind': 'navigate', 'target': 'https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html', 'mark_ms': 688.23, 'target_id': 'E5E10F45DD007C127997CFF57F2612C8'}, {'index': 2, 'kind': 'navigate', 'target': 'https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html', 'mark_ms': 688.23, 'target_id': 'E5E10F45DD007C127997CFF57F2612C8'}, {'index': 2, 'kind': 'navigate', 'target': 'https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html', 'mark_ms': 688.23, 'target_id': 'E5E10F45DD007C127997CFF57F2612C8'}]",
+    "answerable": {
+      "function": "list_pro_response",
+      "args": [
+        {
+          "searchFormAnswers": [],
+          "keywordPk": "102906937284094959",
+          "zipCode": "10203",
+          "projectPk": null,
+          "supportedSections": [
+            "PRO_GROUP",
+            "MARKET_AVERAGES",
+            "PRICE_HIDING_UPSELL",
+            "HEADER",
+            "ERROR",
+            "NO_MORE_PROS",
+            "CATEGORY_NOT_SUPPORTED",
+            "PROJECT_PRICING",
+            "GUARANTEE",
+            "PRO_CURATION",
+            "NEAR_MATCH_PROS",
+            "INVALID_ZIP_CODE",
+            "QUICK_CONNECT"
+          ],
+          "supportedIntroTypes": [
+            "CONTACT",
+            "FULFILLMENT",
+            "CALL",
+            "AVAILABILITY",
+            "ESTIMATION",
+            "INSTANT_BOOK_UPSELL",
+            "CONNECT_TO_BOOK"
+          ],
+          "searchBarQueryPk": "594583553105223681",
+          "userQueryPk": "594583572254040065",
+          "isNearMePage": false,
+          "sourcePage": "FILTER_VIEW",
+          "sourceEvent": "INITIAL_LOAD",
+          "proListReferrer": "HOME_PAGE_SEARCH",
+          "isFromImproveSpMismatch": false
+        }
+      ],
+      "p": 0.96
+    }
   },
   {
     "id": "e_4f2b60378534",
@@ -28255,7 +28925,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.78,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_54e389663658",
@@ -28357,7 +29048,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_56ecf4fa1d6b",
@@ -28449,7 +29161,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.04,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_574195d8bed4",
@@ -28569,7 +29302,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.09,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5a010215e932",
@@ -28665,7 +29419,37 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "input",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 14,
+        "mark_ms": 4782.2,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "input",
+        "target": "INPUT Zip code",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 22,
+        "mark_ms": 9627.11,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5aeb9fad5101",
@@ -28766,7 +29550,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5b22f64525e2",
@@ -29168,7 +29973,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.25,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 15,
+        "mark_ms": 8273.98,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_604a0f98a275",
@@ -29245,7 +30065,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_61edee760128",
@@ -29356,7 +30190,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6285e0e2f1bf",
@@ -29433,7 +30288,21 @@
     "data_probability": 0.06,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_678a0b9d208f",
@@ -29510,7 +30379,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d30f06201cc",
@@ -29587,7 +30470,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d38413eb43a",
@@ -29661,7 +30558,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25150.54,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_705dc786475e",
@@ -30036,7 +30947,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7083adde2d4b",
@@ -30226,7 +31151,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_72232c2be1dd",
@@ -30379,7 +31325,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_72af777faa76",
@@ -30456,7 +31416,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7465edf9795c",
@@ -30557,7 +31531,28 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_75ac30ada43a",
@@ -30634,7 +31629,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.37,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_75f0aaf117f0",
@@ -30772,7 +31781,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7a7aeebaa7f6",
@@ -31213,7 +32243,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.09,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "P Electricians",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 16,
+        "mark_ms": 8318.97,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ad70251f2ad",
@@ -31315,7 +32360,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7b13437133ee",
@@ -31582,7 +32648,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ba48983ed3c",
@@ -31674,7 +32754,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7bfb4cf4a49a",
@@ -32179,9 +33280,25 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_7bfb4cf4a49a",
-    "signature": "other_e_7bfb4cf4a49a() -> list[Row_e_7bfb4cf4a49a]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'Thumbtack | Care for Your Home | Find Local Pros & Reviews'\n  headings (list | None; raw headings): ['For everything home could be.', 'For everything home could be.', 'Skip the search and book instead', 'See your price before you book', 'Pick a day and time', 'Get matched with a top-rated, background-checked pro', 'Choose a service', 'Explore more projects.', 'Powering home projects everywhere.', \n  links (list | None; raw links): [{'text': 'Explore', 'href': 'https://www.thumbtack.com/'}, {'text': 'Join as a pro', 'href': 'https://www.thumbtack.com/pro'}, {'text': 'Log in', 'href': 'https://www.thumbtack.com/login'}, {'text': 'Sign up', 'href': 'https://www.thumbtack.com/register'}, {'text': 'Home', 'href': 'https://www.thum\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Find local pros for repairs, upgrades, and projects big or small \u2014 all in one place.', 'No calls or text until you message a pro.', '4.9 from 15M+ reviews', '300K+ local pros', '100M+ home projects', 'Share your job details, see your price up front, and we\u2019ll match you with a top-rated pro.', 'See\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.thumbtack.com/', 'mark_ms': 60.96, 'target_id': 'E5E10F45DD007C127997CFF57F2612C8'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_7e5d9a96667a",
@@ -32258,7 +33375,21 @@
     "data_probability": 0.18,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8000040a82de",
@@ -32335,7 +33466,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_816776806483",
@@ -32728,7 +33873,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25150.54,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_825bb94af90e",
@@ -33112,7 +34271,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_83b1af69d2cc",
@@ -33207,7 +34380,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "kind": "click",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 3,
+        "mark_ms": 4183.01,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_87380465758a",
@@ -33299,7 +34501,28 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_885e42401e43",
@@ -34058,7 +35281,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ab8504a8231",
@@ -34157,7 +35408,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 27,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25145.55,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25150.54,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8bac3479153b",
@@ -34571,7 +35850,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.83,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8e31d52580bb",
@@ -34682,7 +35975,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9783b2ee4e86",
@@ -35119,7 +36433,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9ea8d9729916",
@@ -35419,7 +36754,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.15,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a2d81cc9fc9b",
@@ -35533,7 +36889,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.84,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a343c4689db4",
@@ -35674,7 +37044,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a6ff08f279f9",
@@ -36076,7 +37474,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 29,
+        "kind": "navigate",
+        "target": "https://js.stripe.com/v3/m-outer-3437aaddcdf6922d623e172c2d6f9278.html",
+        "mark_ms": 30738.44,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a72d702c5c7f",
@@ -36478,7 +37890,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 15,
+        "mark_ms": 8273.98,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a8b04097564b",
@@ -36556,7 +37983,21 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aaa702048cfa",
@@ -36770,7 +38211,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ab9527034c9a",
@@ -36871,7 +38333,28 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ac2c7c3fc773",
@@ -37030,7 +38513,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ac8cb0d034ff",
@@ -37143,7 +38640,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_add10fffc236",
@@ -37299,7 +38817,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b329bf566403",
@@ -37540,7 +39079,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b57af2e8128b",
@@ -37645,7 +39198,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b742ba49953b",
@@ -37755,7 +39322,28 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_be50c19b3d3d",
@@ -37847,7 +39435,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bf0fc90375cf",
@@ -37924,7 +39533,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 26,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 24892.19,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c498451a08bc",
@@ -37998,7 +39621,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.3,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 28,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 25150.54,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c4f51e6cd107",
@@ -38090,7 +39727,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c631fa58d132",
@@ -38230,7 +39888,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c9798105ce4b",
@@ -38857,7 +40543,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb6099cdc469",
@@ -38947,7 +40661,21 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cee74b73e6a5",
@@ -39127,7 +40855,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d0e23a4c4db8",
@@ -39201,7 +40957,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d2fe2b828d06",
@@ -39576,7 +41346,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "TEXTAREA combobox Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "page_url": "https://www.thumbtack.com/",
+        "index": 14,
+        "mark_ms": 4782.2,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d438aade6929",
@@ -39722,7 +41507,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d60595df401c",
@@ -40168,7 +41974,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d7b73bb44f3a",
@@ -40245,7 +42072,21 @@
     "data_probability": 0.04,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d848944b49cb",
@@ -40629,7 +42470,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_db414b053402",
@@ -40707,7 +42562,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dc91b00a0a1c",
@@ -40785,7 +42654,35 @@
     "data_probability": 0.02,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dec819c35c09",
@@ -41187,7 +43084,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eb221655d9d7",
@@ -41279,7 +43190,28 @@
     "data_probability": 0.05,
     "safe_probability": 0.92,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ec9565598a0c",
@@ -41380,7 +43312,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ed6709e379e8",
@@ -41755,7 +43708,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eef71ddf278b",
@@ -42031,7 +44005,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f367df30bb9b",
@@ -42438,7 +44426,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f51cfc6929d3",
@@ -42813,7 +44822,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f6115d4fc9c5",
@@ -42891,7 +44914,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f8710200d1bd",
@@ -42985,7 +45022,28 @@
     "data_probability": 0.04,
     "safe_probability": 0.72,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 60.96,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fa62939de944",
@@ -43383,7 +45441,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.06,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ff1bf1cc94e0",
@@ -43485,6 +45564,27 @@
     "data_probability": 0.05,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://a20611073899.cdn.optimizely.com/client_storage/a20611073899.html",
+        "mark_ms": 688.23,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      },
+      {
+        "index": 25,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/instant-results/?deprecate_spr=true&keyword_pk=102906937284094959&search_bar_query_pk=594583553105223681&zip_code=10203&ir_referrer=HOME_PAGE_SEARCH&user_query_pk=594583572254040065",
+        "mark_ms": 23368.63,
+        "target_id": "E5E10F45DD007C127997CFF57F2612C8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

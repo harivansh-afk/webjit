@@ -1,0 +1,84 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "electricians"
+          },
+          {
+            "value": "near"
+          },
+          {
+            "value": "10203"
+          },
+          {
+            "value": "electricians near"
+          },
+          {
+            "value": "near 10203"
+          },
+          {
+            "value": "electricians near 10203"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "electricians",
+        "probabilities": [
+          {
+            "value": "electricians",
+            "probability": 0.61
+          },
+          {
+            "value": "near",
+            "probability": 0.01
+          },
+          {
+            "value": "10203",
+            "probability": 0.02
+          },
+          {
+            "value": "electricians near",
+            "probability": 0.01
+          },
+          {
+            "value": "near 10203",
+            "probability": 0.01
+          },
+          {
+            "value": "electricians near 10203",
+            "probability": 0.34
+          }
+        ],
+        "confidence": 0.53
+      }
+    ],
+    "usage": {
+      "input_tokens": 162,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 162
+    }
+  },
+  "status": 200,
+  "latency_s": 0.42419971409253776
+}

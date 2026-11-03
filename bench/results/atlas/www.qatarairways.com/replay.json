@@ -1,7 +1,7 @@
 [
   {
     "id": "e_29845a343269",
-    "function": "detail_e_29845a343269",
+    "function": "detail_help",
     "origin": "https://www.qatarairways.com",
     "template": "/en-us/help.html?iid={iid}",
     "semantics": "detail",
@@ -44,7 +44,7 @@
   },
   {
     "id": "e_6b71d8aae379",
-    "function": "detail_e_6b71d8aae379",
+    "function": "detail_content",
     "origin": "https://www.qatarairways.com",
     "template": "/en-us/{path_2}",
     "semantics": "detail",
@@ -87,7 +87,7 @@
   },
   {
     "id": "e_98d163130578",
-    "function": "list_e_98d163130578",
+    "function": "list_qrweb",
     "origin": "https://www.qatarairways.com",
     "template": "/qr/qrweb/{path_3}",
     "semantics": "list",
@@ -152,7 +152,7 @@
   },
   {
     "id": "e_9b7747df71d2",
-    "function": "list_e_9b7747df71d2",
+    "function": "list_emergency",
     "origin": "https://www.qatarairways.com",
     "template": "/qr/content-service/i18n/content/cq:i18n/qr-web/emergency/disruption-agent.i18nListPublish.en.json",
     "semantics": "list",
@@ -229,7 +229,7 @@
   },
   {
     "id": "e_9b91c73a3a9a",
-    "function": "detail_e_9b91c73a3a9a",
+    "function": "detail_offices_details",
     "origin": "https://www.qatarairways.com",
     "template": "/qr/qrweb/offices-details.json?city={city}&countryCode={countryCode}&defaultOfficeId={defaultOfficeId}",
     "semantics": "detail",
@@ -257,7 +257,7 @@
   },
   {
     "id": "e_de509cc58882",
-    "function": "list_e_de509cc58882",
+    "function": "list_fetch_faqs_topfaqs_kbase_qrdigitalfaqs",
     "origin": "https://www.qatarairways.com",
     "template": "/qhelpservices/km/fetchFaqs.topfaqs.kbase_qrdigitalfaqs.json",
     "semantics": "list",
@@ -291,7 +291,7 @@
   },
   {
     "id": "e_e1755a27e3c2",
-    "function": "detail_e_e1755a27e3c2",
+    "function": "detail_allowance",
     "origin": "https://www.qatarairways.com",
     "template": "/en-us/baggage/allowance.html",
     "semantics": "detail",

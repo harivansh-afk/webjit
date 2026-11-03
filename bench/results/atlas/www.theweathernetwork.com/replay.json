@@ -1,7 +1,7 @@
 [
   {
     "id": "e_04b62e29e053",
-    "function": "list_e_04b62e29e053",
+    "function": "list_content",
     "origin": "https://www.theweathernetwork.com",
     "template": "/en",
     "semantics": "list",
@@ -42,7 +42,7 @@
   },
   {
     "id": "e_104f30de8310",
-    "function": "list_e_104f30de8310",
+    "function": "list_shortterm",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v1/shortterm?count={count}&lat={lat}&locale={locale}&long={long}&unit={unit}",
     "semantics": "list",
@@ -142,7 +142,7 @@
   },
   {
     "id": "e_516539034036",
-    "function": "detail_e_516539034036",
+    "function": "detail_temperature",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v1/historical/temperature?lat={lat}&locale={locale}&long={long}&unit={unit}",
     "semantics": "detail",
@@ -165,7 +165,7 @@
   },
   {
     "id": "e_757fbb07ac54",
-    "function": "list_e_757fbb07ac54",
+    "function": "list_playlists",
     "origin": "https://cdn.jwplayer.com",
     "template": "/v2/playlists/HtPmBhvM",
     "semantics": "list",
@@ -520,7 +520,7 @@
   },
   {
     "id": "e_813d8e883ab1",
-    "function": "list_e_813d8e883ab1",
+    "function": "list_daily",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v1/historical/averages/daily?lat={lat}&locale={locale}&long={long}&month={month}&unit={unit}&year={year}",
     "semantics": "list",
@@ -579,7 +579,7 @@
   },
   {
     "id": "e_872e8038e080",
-    "function": "detail_e_872e8038e080",
+    "function": "detail_rating",
     "origin": "https://trust.bitsighttech.com",
     "template": "/rating/{path_2}",
     "semantics": "detail",
@@ -597,7 +597,7 @@
   },
   {
     "id": "e_b7ceea6af284",
-    "function": "detail_e_b7ceea6af284",
+    "function": "detail_observation",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v3/allergen/pollen/observation?lat={lat}&locale={locale}&long={long}",
     "semantics": "detail",
@@ -613,7 +613,7 @@
   },
   {
     "id": "e_bbe9baed6749",
-    "function": "list_e_bbe9baed6749",
+    "function": "list_national",
     "origin": "https://contentapi.twnmm.com",
     "template": "/v1/en-CA/lineups/trendingNow/national",
     "semantics": "list",
@@ -825,7 +825,7 @@
   },
   {
     "id": "e_ce6a583e3dd6",
-    "function": "list_e_ce6a583e3dd6",
+    "function": "list_longterm",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v1/longterm?count={count}&lat={lat}&locale={locale}&long={long}&offset={offset}&unit={unit}",
     "semantics": "list",
@@ -1010,7 +1010,7 @@
   },
   {
     "id": "e_cf57a686d5d4",
-    "function": "detail_e_cf57a686d5d4",
+    "function": "detail_current",
     "origin": "https://www.theweathernetwork.com",
     "template": "/en/city/ca/alberta/calgary/current",
     "semantics": "detail",
@@ -1051,7 +1051,7 @@
   },
   {
     "id": "e_d6035b1cbaff",
-    "function": "detail_e_d6035b1cbaff",
+    "function": "detail_observation_2",
     "origin": "https://weatherapi.pelmorex.com",
     "template": "/api/v1/observation?lat={lat}&locale={locale}&long={long}&unit={unit}",
     "semantics": "detail",

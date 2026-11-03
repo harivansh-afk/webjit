@@ -1,7 +1,7 @@
 [
   {
     "id": "e_843e928341c9",
-    "function": "list_e_843e928341c9",
+    "function": "list_content",
     "origin": "https://cookpad.com",
     "template": "/us",
     "semantics": "list",
@@ -42,7 +42,7 @@
   },
   {
     "id": "e_f1d036c9d0a5",
-    "function": "search_e_f1d036c9d0a5",
+    "function": "search_titles",
     "origin": "https://cookpad.com",
     "template": "/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}",
     "semantics": "search",
