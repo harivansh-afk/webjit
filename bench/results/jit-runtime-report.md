@@ -118,3 +118,15 @@ One control run timed out at 180 seconds and lost final CLI usage. Its failure a
 Routing references (30/37 selections overall; 14/16 for compiler-answerable runs) are source-level use indicators, not proof the selected function executed successfully. Authorized fetch attempts are separately reported. Decisions tokens are excluded from planner token totals.
 
 The merge gate is green tests and preserved flags-off behavior, not improved feature-on benchmark accuracy. Hints, routing, data briefs and verification remain off by default; automatic SDK loading is limited to explicitly selected Python mode and can be disabled with BDU_SDK=0.
+
+## Final integration acceptance
+
+Integrated main at 34772ed, then reran cargo test --workspace (260 passed, 10 ignored), strict Clippy, fmt, and 22 benchmark unit tests. The final release build passed. `uv run bench/jit_runtime_smoke.py` cleared all feature flags and model credentials, navigated from about:blank with Python, read the page with default DSL, and returned ready in both cases with zero model calls and SDK invocations. The owned session was closed. The exact final binary hash and outputs are in `jit-runtime-final-smoke.json`. This is a local release build; the globally installed bdu was not updated.
+
+Additional exact commands:
+
+```sh
+uv run --project jit python -m unittest discover -s bench -p 'test_jit*.py'
+uv run bench/jit_runtime_smoke.py
+git diff --check
+```
