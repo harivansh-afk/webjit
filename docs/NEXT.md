@@ -291,3 +291,37 @@ Each item has a checkable finish line and can be a Codex job in its own worktree
    time under 20 ms per action and no injected script.
 6. Reflex tier and shared registry: local model first, escalation on deopt, capability hub.
    Finish line: median wall time on repeats under 0.5 s.
+
+## 11. After the first day of measurement (2026-11-03)
+
+Measured (docs/BENCH.md, docs/evidence/hard-task-diagnosis.md, docs/evidence/speed-realsites.md):
+
+- Against Browser Use 0.13.14 and Stagehand 3.7.3 on the 30-task set with Sonnet 5.5: bdu
+  30/30 at 5.4 s median and 224k input tokens; they are 27 to 29/30 at 11.8 s and 1.4M to
+  1.7M tokens.
+- On the Online-Mind2Web slice: easy 8/10, medium 2/9, hard 0/9. Per action on real sites
+  the browser side costs 2.5 to 2.9 s (settle cap, frame-throttled stability, one click at
+  3.3 s) and about 6.8 s per run goes to the first navigate and settle. Of 134 programs on
+  medium and hard tasks, 88 end without return and 70 have two or fewer statements.
+- Three hard tasks stepped through by hand: all finishable from the tree, none needed
+  vision. Failing steps: hit test in the wrong coordinate space after scrolling (6), brief
+  truncated by one oversize line so dialogs and filter panels never appear (6), bad
+  feedback (5): candidate hints in DOM order, "Unit 403" flagged as a 403 block, validator
+  accepting a label as an answer.
+
+The core, reduced to what the data says matters:
+
+1. `observe`: one call (`Page.getAnnotatedPageContent`), dialogs first, interactive lines
+   first, no line may truncate the brief.
+2. `act`: returns an effect; renderer-side with validation when the Agent domain exists,
+   else quads plus document-coordinate hit test.
+3. `settle`: one signal; polyfill is content-stable 300 ms with a 1.5 s cap.
+4. Program: Python on Monty with those three as host functions, `expect`, `read`, `done`;
+   streaming statements; re-entry with a diff brief and ranked candidates.
+5. Registry on top; lookahead briefs before the first call (open the two or three links
+   whose names match the goal in background tabs and include their briefs) so multi-page
+   tasks are written in one program with real names.
+
+Order: land the coordinate fix and brief fixes, land real-site settle, pick the brief
+budget from the sweep, make Python the default, add lookahead briefs, switch the engine to
+the patched Chromium, re-measure everything, then delete the fallbacks.
