@@ -33,6 +33,8 @@ async fn recorder_headless_chrome() -> Result<()> {
                 "--headless=new",
                 "--no-sandbox",
                 "--disable-gpu",
+                "--disable-extensions",
+                "--no-proxy-server",
                 "--no-first-run",
                 "--remote-debugging-port=0",
             ])
@@ -56,9 +58,30 @@ async fn recorder_headless_chrome() -> Result<()> {
     let server = tokio::spawn(async move {
         while let Ok((mut socket, _)) = listener.accept().await {
             tokio::spawn(async move {
-                let mut buf = vec![0; 65536];
-                let n = socket.read(&mut buf).await.unwrap_or(0);
-                let request = String::from_utf8_lossy(&buf[..n]);
+                let mut buf = Vec::new();
+                loop {
+                    let mut chunk = [0; 4096];
+                    let n = socket.read(&mut chunk).await.unwrap_or(0);
+                    if n == 0 {
+                        return;
+                    }
+                    buf.extend_from_slice(&chunk[..n]);
+                    if let Some(at) = buf.windows(4).position(|v| v == b"\r\n\r\n") {
+                        let headers = String::from_utf8_lossy(&buf[..at]);
+                        let length = headers
+                            .lines()
+                            .find_map(|l| {
+                                l.split_once(':')
+                                    .filter(|(k, _)| k.eq_ignore_ascii_case("content-length"))
+                                    .and_then(|(_, v)| v.trim().parse::<usize>().ok())
+                            })
+                            .unwrap_or(0);
+                        if buf.len() >= at + 4 + length {
+                            break;
+                        }
+                    }
+                }
+                let request = String::from_utf8_lossy(&buf);
                 let path = request.split_whitespace().nth(1).unwrap_or("/");
                 let (mime, body) = match path {
                     "/" => ("text/html", r#"<title>Recorder</title><main><button onclick="const x=new XMLHttpRequest();x.open('GET','/api/search');x.setRequestHeader('Authorization','Bearer private-test');x.onload=()=>document.querySelector('output').textContent='Loaded';x.send()">Search</button><output></output></main>"#.to_string()),
@@ -70,6 +93,11 @@ async fn recorder_headless_chrome() -> Result<()> {
                     "HTTP/1.1 302 Found\r\nLocation: http://localhost:1/forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
                 } else {
                     format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nSet-Cookie: secret=private-test; Path=/\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+                };
+                let response = if request.starts_with("HEAD ") {
+                    response.split_once("\r\n\r\n").unwrap().0.to_string() + "\r\n\r\n"
+                } else {
+                    response
                 };
                 let sent = socket.write_all(response.as_bytes()).await;
                 if path == "/large" {
