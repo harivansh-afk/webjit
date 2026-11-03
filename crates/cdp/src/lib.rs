@@ -523,6 +523,7 @@ impl Page {
         let initial = target.to_string();
         let guard = tokio::spawn(async move {
             let mut chain = std::collections::HashSet::<String>::new();
+            let mut network = std::collections::HashSet::<String>::new();
             while let Ok(event) = events.recv().await {
                 if event.session.as_deref() != Some(&session)
                     || event.method != "Fetch.requestPaused"
@@ -532,10 +533,15 @@ impl Page {
                 let p = event.params;
                 let id = p["requestId"].as_str().unwrap_or_default();
                 let url = p["request"]["url"].as_str().unwrap_or_default();
+                let network_id = p["networkId"].as_str().unwrap_or_default();
                 let tracked = url == initial
+                    || (!network_id.is_empty() && network.contains(network_id))
                     || chain.contains(p["redirectedRequestId"].as_str().unwrap_or_default());
                 if tracked {
                     chain.insert(id.to_owned());
+                    if !network_id.is_empty() {
+                        network.insert(network_id.to_owned());
+                    }
                 }
                 let (method, args) = if tracked && !fetch_allowed(url, &origins) {
                     (
