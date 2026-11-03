@@ -217,7 +217,7 @@ done('verified')
         json!({"id":"json-post","function":"json_post","generated":true,
         "params":[],"origin":root,"observed_origins":[root],"template":"/sdk-json","method":"POST",
         "body":"{\"query\":\"read only\"}","safe":true,"safe_probability":1.0,"response_format":"json",
-        "response_schema":{"type":"object"}}),
+        "response_schema":{"type":"object"},"row_path":[],"row_fields":[{"name":"count","path":["count"]}]}),
     ];
     let sdk = bdu_program::sdk::Sdk {
         source: bdu_program::sdk::prelude(&endpoints).map_err(anyhow::Error::msg)?,
