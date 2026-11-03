@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from jit.live import LiveAnswer
-from bench.jit_answer import harness_row
+from jit_answer import harness_row
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'bench/results/warm-first'
