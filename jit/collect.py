@@ -120,6 +120,7 @@ async def collect_site(cdp, task, term, out):
     try:
         await cdp.call('Network.enable', maxTotalBufferSize=100*LIMIT, maxResourceBufferSize=2*LIMIT, maxPostDataSize=LIMIT)
         await cdp.call('Page.enable')
+        await cdp.call('Emulation.setDeviceMetricsOverride',width=1280,height=900,deviceScaleFactor=1,mobile=False)
         await cdp.call('Emulation.setFocusEmulationEnabled', enabled=True)
         await cdp.call('Page.bringToFront')
         await mark(1, 'navigate', task['website'])
@@ -133,8 +134,8 @@ async def collect_site(cdp, task, term, out):
         await mark(2, 'search', term)
         # Only actual rendered controls; typing and submission use trusted CDP Input.
         find = """(() => {const visible=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.disabled};
-        let e=[...document.querySelectorAll('input')].find(e=>visible(e)&&
-          (e.type==='search'||/search|query|keyword/i.test([e.name,e.id,e.placeholder,e.getAttribute('aria-label')].join(' '))));
+        let e=[...document.querySelectorAll('input,textarea,[role=searchbox],[role=combobox]')].find(e=>visible(e)&&
+          (e.type==='search'||/search|query|keyword/i.test([e.name,e.id,e.placeholder,e.className,e.getAttribute('aria-label')].join(' '))));
         if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});e.focus();const r=e.getBoundingClientRect();return {placeholder:e.placeholder,name:e.name,x:r.x+r.width/2,y:r.y+r.height/2};})()"""
         box = await cdp.js(find)
         if not box:
