@@ -1,16 +1,1 @@
-[
-  {
-    "id": "e_ab05dbbd5d2e",
-    "function": "detail_e_ab05dbbd5d2e",
-    "semantics": "detail",
-    "template": "/finance/quote/QBTC:TSE",
-    "arguments": [],
-    "row_count": 1,
-    "rows": [
-      {
-        "value": ""
-      }
-    ],
-    "ok": true
-  }
-]
+[]

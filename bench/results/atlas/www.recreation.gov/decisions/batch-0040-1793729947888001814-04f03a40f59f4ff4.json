@@ -1,0 +1,6400 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"e_f6fa7363519b\": {\"id\": \"e_f6fa7363519b\", \"template\": \"/api/search/geo?fq={fq}&lat={lat}&lng={lng}&location={location}&radius={radius}&size={size}&sort={sort}\", \"method\": \"GET\", \"origin\": \"https://www.recreation.gov\", \"examples\": [{\"url\": \"https://www.recreation.gov/api/search/geo?location=Charlottesville%2C+Virginia&lat=38.0321&lng=-78.489&sort=score&size=400&radius=140&fq=-entity_type%3A%28tour+OR+timedentry_tour%29\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\", \"type\": \"object\", \"properties\": {\"fq\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"latitude\": {\"type\": \"string\"}, \"location\": {\"type\": \"string\"}, \"longitude\": {\"type\": \"string\"}, \"radius\": {\"type\": \"string\"}, \"results\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"campgrounds_count\": {\"type\": \"string\"}, \"campsite_type_of_use\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"city\": {\"type\": \"string\"}, \"country_code\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"distance\": {\"type\": \"string\"}, \"entity_id\": {\"type\": \"string\"}, \"entity_type\": {\"type\": \"string\"}, \"go_live_date\": {\"type\": \"string\"}, \"has_lottery\": {\"type\": \"boolean\"}, \"id\": {\"type\": \"string\"}, \"latitude\": {\"type\": \"string\"}, \"longitude\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"org_id\": {\"type\": \"string\"}, \"org_name\": {\"type\": \"string\"}, \"park_pass_facility_id\": {\"type\": \"string\"}, \"permits_count\": {\"type\": \"string\"}, \"preview_image_url\": {\"type\": \"string\"}, \"reservable\": {\"type\": \"boolean\"}, \"state_code\": {\"type\": \"string\"}, \"ticket_facilities_count\": {\"type\": \"string\"}, \"type\": {\"type\": \"string\"}, \"aggregate_cell_coverage\": {\"type\": \"number\"}, \"average_rating\": {\"type\": \"number\"}, \"number_of_ratings\": {\"type\": \"integer\"}, \"parent_id\": {\"type\": \"string\"}, \"parent_name\": {\"type\": \"string\"}, \"tours_count\": {\"type\": \"string\"}, \"accessible_campsites_count\": {\"type\": \"integer\"}, \"campsite_accessible\": {\"type\": \"integer\"}, \"campsite_reserve_type\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"campsites_count\": {\"type\": \"string\"}, \"price_range\": {\"type\": \"object\", \"properties\": {\"amount_max\": {\"type\": \"integer\"}, \"amount_min\": {\"type\": \"integer\"}, \"per_unit\": {\"type\": \"string\"}}, \"required\": [\"amount_max\", \"amount_min\", \"per_unit\"]}, \"treepermits_count\": {\"type\": \"string\"}}, \"required\": [\"campsite_type_of_use\", \"description\", \"distance\", \"entity_id\", \"entity_type\", \"go_live_date\", \"has_lottery\", \"id\", \"latitude\", \"longitude\", \"name\", \"org_id\", \"org_name\", \"reservable\"]}}, \"size\": {\"type\": \"integer\"}, \"spelling_autocorrected\": {\"type\": \"boolean\"}, \"start\": {\"type\": \"string\"}, \"total\": {\"type\": \"integer\"}}, \"required\": [\"fq\", \"latitude\", \"location\", \"longitude\", \"radius\", \"results\", \"size\", \"spelling_autocorrected\", \"start\", \"total\"]}, \"response_sample\": \"{\\\"row_path\\\": [\\\"results\\\"], \\\"rows\\\": [{\\\"description\\\": \\\"Just 75 miles from the bustle of Washington, DC, Shenandoah National Park is a land bursting with cascading waterfalls, spectacular vistas, fields of wildflowers, and quiet wooded hollows. With over 200,000 acres of protected lands that are haven to \\\", \\\"name\\\": \\\"Shenandoah National Park\\\", \\\"org_name\\\": \\\"National Park Service\\\", \\\"campgrounds_count\\\": \\\"4\\\", \\\"campsite_type_of_use\\\": [\\\"na\\\"], \\\"city\\\": \\\"Elkton\\\", \\\"country_code\\\": \\\"United States\\\", \\\"distance\\\": \\\"51.21\\\", \\\"entity_id\\\": \\\"2933\\\", \\\"entity_type\\\": \\\"recarea\\\", \\\"go_live_date\\\": \\\"2018-09-30T00:00:00Z\\\", \\\"has_lottery\\\": false, \\\"id\\\": \\\"2933_asset\\\", \\\"latitude\\\": \\\"38.49236600000000\\\", \\\"longitude\\\": \\\"-78.46907700000000\\\", \\\"org_id\\\": \\\"128\\\", \\\"park_pass_facility_id\\\": \\\"74293\\\", \\\"permits_count\\\": \\\"1\\\", \\\"preview_image_url\\\": \\\"https://cdn.recreation.gov/public/2026/09/08/19/22/2933_6cd7a60c-f837-400b-8199-cc65f3298587_1440.jpeg\\\", \\\"reservable\\\": true, \\\"state_code\\\": \\\"Virginia\\\", \\\"ticket_facilities_count\\\": \\\"2\\\", \\\"type\\\": \\\"Rec Area\\\"}, {\\\"average_rating\\\": 4.8396945, \\\"description\\\": \\\"Visitors to Shenandoah National Park, located in the stunning Blue Ridge Mountains of Virginia, can visit Rapidan Camp, President Herbert Hoover's rustic and beautiful summer vacation home. President and First Lady Hoover established Rapidan Camp as \\\", \\\"name\\\": \\\"Rapidan Camp Tours\\\", \\\"number_of_ratings\\\": 262, \\\"org_name\\\": \\\"National Park Service\\\", \\\"parent_name\\\": \\\"Shenandoah National Park\\\", \\\"aggregate_cell_coverage\\\": 1.273291922504117, \\\"campsite_type_of_use\\\": [\\\"na\\\"], \\\"city\\\": \\\"Luray\\\", \\\"country_code\\\": \\\"United States\\\", \\\"distance\\\": \\\"54.22\\\", \\\"entity_id\\\": \\\"251745\\\", \\\"entity_type\\\": \\\"ticketfacility\\\", \\\"go_live_date\\\": \\\"2018-09-30T00:00:00Z\\\", \\\"has_lottery\\\": false, \\\"id\\\": \\\"251745_ticketfacility\\\", \\\"latitude\\\": \\\"38.51800700000000\\\", \\\"longitude\\\": \\\"-78.43685499999999\\\", \\\"org_id\\\": \\\"128\\\", \\\"parent_id\\\": \\\"2933\\\", \\\"preview_image_url\\\": \\\"https://cdn.recreation.gov/public/2018/09/21/16/41/251745_47aa55e7-3f80-4d43-989a-e974bee978f2_700.webp\\\", \\\"reservable\\\": true, \\\"state_code\\\": \\\"Virginia\\\", \\\"tours_count\\\": \\\"2\\\"}, {\\\"average_rating\\\": 4.676039, \\\"description\\\": \\\"Featuring hikes with adventurous rock scrambles and 360-degree views that make you feel like you're on top of the world, there's no wonder why Old Rag is one of the most popular destinations in Shenandoah National Park. Most visitors choose to hike t\\\", \\\"name\\\": \\\"Old Rag Mountain Tickets\\\", \\\"number_of_ratings\\\": 2454, \\\"org_name\\\": \\\"National Park Service\\\", \\\"parent_name\\\": \\\"Shenandoah National Park\\\", \\\"aggregate_cell_coverage\\\": 1.1859243813307345, \\\"campsite_type_of_use\\\": [\\\"na\\\"], \\\"distance\\\": \\\"62.41\\\", \\\"entity_id\\\": \\\"10088450\\\", \\\"entity_type\\\": \\\"ticketfacility\\\", \\\"go_live_date\\\": \\\"2022-01-26T20:39:53.727311Z\\\", \\\"has_lottery\\\": false, \\\"id\\\": \\\"10088450_ticketfacility\\\", \\\"latitude\\\": \\\"38.57219262144280\\\", \\\"longitude\\\": \\\"-78.29425300028640\\\", \\\"org_id\\\": \\\"128\\\", \\\"parent_id\\\": \\\"2933\\\", \\\"preview_image_url\\\": \\\"https://cdn.recreation.gov/public/2022/01/28/17/10/10088450_5b7c33a4-29c7-4c7e-bb61-cc6c54edad5b_700.webp\\\", \\\"reservable\\\": true, \\\"tours_count\\\": \\\"1\\\"}, {\\\"average_rating\\\": 4.4279704, \\\"description\\\": \\\"Perched on top of Big Flat Mountain, this is one of the largest campgrounds in the park. Loft Mountain is a popular destination for outdoor enthusiasts, providing a wilderness getaway in the historic Blue Ridge mountains of Virginia. \\\\nFor facility sp\\\", \\\"name\\\": \\\"Loft Mountain Campground\\\", \\\"number_of_ratings\\\": 951, \\\"org_name\\\": \\\"National Park Service\\\", \\\"parent_name\\\": \\\"Shenandoah National Park\\\", \\\"accessible_campsites_count\\\": 2, \\\"aggregate_cell_coverage\\\": 1.4290780091116615, \\\"campsite_accessible\\\": 1, \\\"campsite_reserve_type\\\": [\\\"Site-Specific\\\"], \\\"campsite_type_of_use\\\": [\\\"Overnight\\\"], \\\"campsites_count\\\": \\\"202\\\", \\\"city\\\": \\\"Free Union\\\", \\\"country_code\\\": \\\"United States\\\", \\\"distance\\\": \\\"28.85\\\", \\\"entity_id\\\": \\\"232433\\\", \\\"entity_type\\\": \\\"campground\\\", \\\"go_live_date\\\": \\\"2018-09-30T00:00:00Z\\\", \\\"has_lottery\\\": false, \\\"id\\\": \\\"232433_asset\\\", \\\"latitude\\\": \\\"38.24870000000000\\\", \\\"longitude\\\": \\\"-78.67057220000000\\\", \\\"org_id\\\": \\\"128\\\", \\\"parent_id\\\": \\\"2933\\\", \\\"preview_image_url\\\": \\\"https://cdn.recreation.gov/public/2018/09/20/18/11/232433_958e9ea0-7efe-45f6-85a0-7e425c3e6e0a_700.webp\\\", \\\"reservable\\\": true, \\\"state_code\\\": \\\"Virginia\\\", \\\"type\\\": \\\"STANDARD\\\"}, {\\\"average_rating\\\": 4.8, \\\"description\\\": \\\"Sherando Lake Group Camp is a part of the Sherando Lake Recreation Area and is popular with family groups, Boy and Girl Scouts, church groups and other local organizations. The recreation area is situated in the Blue Ridge Mountains and is known loca\\\", \\\"name\\\": \\\"SHERANDO LAKE GROUP CAMP\\\", \\\"number_of_ratings\\\": 15, \\\"org_name\\\": \\\"USDA Forest Service\\\", \\\"parent_name\\\": \\\"George Washington & Jefferson National Forest\\\", \\\"aggregate_cell_coverage\\\": 0.5625, \\\"campsite_reserve_type\\\": [\\\"Site-Specific\\\"], \\\"campsite_type_of_use\\\": [\\\"Overnight\\\"], \\\"campsites_count\\\": \\\"5\\\", \\\"city\\\": \\\"Lyndhurst\\\", \\\"country_code\\\": \\\"United States\\\", \\\"distance\\\": \\\"44.49\\\", \\\"entity_id\\\": \\\"233138\\\", \\\"entity_type\\\": \\\"campground\\\", \\\"go_live_date\\\": \\\"2018-09-30T00:00:00Z\\\", \\\"has_lottery\\\": false, \\\"id\\\": \\\"233138_asset\\\", \\\"latitude\\\": \\\"37.92972220000000\\\", \\\"longitude\\\": \\\"-78.97972220000000\\\", \\\"org_id\\\": \\\"131\\\", \\\"parent_id\\\": \\\"1050\\\", \\\"preview_image_url\\\": \\\"https://cdn.recreation.gov/public/2019/04/16/15/54/233138_c781207b-4bfe-4c1d-a694-f0e23d13e5e0_700.webp\\\", \\\"price_range\\\": {\\\"amount_max\\\": 50, \\\"amount_min\\\": 50, \\\"per_unit\\\": \\\"night\\\"}, \\\"reservable\\\": true, \\\"state_code\\\": \\\"Virginia\\\", \\\"type\\\": \\\"STANDARD\\\"}]}\"}, \"e_f830521f0638\": {\"id\": \"e_f830521f0638\", \"template\": \"/api/accounts/status\", \"method\": \"GET\", \"origin\": \"https://www.recreation.gov\", \"examples\": [{\"url\": \"https://www.recreation.gov/api/accounts/status\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://www.recreation.gov/api/accounts/status\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\", \"type\": \"object\", \"properties\": {\"announcement\": {\"type\": \"object\", \"properties\": {\"banner_background_color\": {\"type\": \"string\"}, \"banner_body\": {\"type\": \"string\"}, \"banner_body_color\": {\"type\": \"string\"}, \"banner_enable_hiding\": {\"type\": \"boolean\"}, \"banner_enabled\": {\"type\": \"boolean\"}, \"banner_homepage_only\": {\"type\": \"boolean\"}, \"banner_image\": {\"type\": \"string\"}, \"banner_key\": {\"type\": \"string\"}, \"banner_link\": {\"type\": \"string\"}, \"banner_link_button_title\": {\"type\": \"string\"}, \"banner_photo_credit\": {\"type\": \"string\"}, \"banner_title\": {\"type\": \"string\"}}, \"required\": [\"banner_background_color\", \"banner_body\", \"banner_body_color\", \"banner_enable_hiding\", \"banner_enabled\", \"banner_homepage_only\", \"banner_image\", \"banner_key\", \"banner_link\", \"banner_link_button_title\", \"banner_photo_credit\", \"banner_title\"]}, \"enabled\": {\"type\": \"boolean\"}, \"login_notice\": {\"type\": \"object\", \"properties\": {\"notice_body\": {\"type\": \"string\"}, \"notice_enabled\": {\"type\": \"boolean\"}, \"notice_title\": {\"type\": \"string\"}, \"ratings_enabled\": {\"type\": \"boolean\"}}, \"required\": [\"notice_body\", \"notice_enabled\", \"notice_title\", \"ratings_enabled\"]}, \"message\": {\"type\": \"string\"}}, \"required\": [\"announcement\", \"enabled\", \"login_notice\", \"message\"]}, \"response_sample\": \"{\\\"row_path\\\": [], \\\"rows\\\": {\\\"announcement\\\": {\\\"banner_link_button_title\\\": \\\"\\\", \\\"banner_title\\\": \\\"\\\", \\\"banner_background_color\\\": \\\"light\\\", \\\"banner_body\\\": \\\"\\\", \\\"banner_body_color\\\": \\\"dark\\\", \\\"banner_enable_hiding\\\": true, \\\"banner_enabled\\\": false, \\\"banner_homepage_only\\\": true, \\\"banner_image\\\": \\\"/img/announcements/NAME-OF-Image.jpg\\\", \\\"banner_key\\\": \\\"name_of_banner_prod_key\\\", \\\"banner_link\\\": \\\"\\\", \\\"banner_photo_credit\\\": \\\"\\\"}, \\\"enabled\\\": true, \\\"login_notice\\\": {\\\"notice_title\\\": \\\"\\\", \\\"ratings_enabled\\\": true, \\\"notice_body\\\": \\\"\\\", \\\"notice_enabled\\\": false}, \\\"message\\\": \\\"Account Service is currently Enabled\\\"}}\"}, \"e_fa62939de944\": {\"id\": \"e_fa62939de944\", \"template\": \"/pagead/viewthroughconversion/{path_3}/?async={async}&auid={auid}&bg={bg}&cv={cv}&data={data}&dma={dma}&en={en}&ept={ept}&fmt={fmt}&frm={frm}&fst={fst}&gcd={gcd}&gtm={gtm}&guid={guid}&hn={hn}&npa={npa}&pscdl={pscdl}&random={random}&rcb={rcb}&rfmt={rfmt}&tag_exp={tag_exp}&tiba={tiba}&u_h={u_h}&u_w={u_w}&uaa={uaa}&uab={uab}&uafvl={uafvl}&uam={uam}&uamb={uamb}&uap={uap}&uapv={uapv}&uaw={uaw}&url={url}\", \"method\": \"GET\", \"origin\": \"https://googleads.g.doubleclick.net\", \"examples\": [{\"url\": \"https://googleads.g.doubleclick.net/pagead/viewthroughconversion/751332302/?random=1793729565653&cv=11&fst=1793729565653&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6b20v879096453za20ozb79258538zd79258538xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938468~118897920~118897930~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123814184&u_w=1600&u_h=1000&url=https%3A%2F%2Fwww.recreation.gov%2F&rcb=19&frm=0&tiba=Recreation.gov%20-%20Camping%2C%20Cabins%2C%20RVs%2C%20Permits%2C%20Passes%20%26%20More&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=1803525396.1793727620&uaa=arm&uab=64&uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&rfmt=3&fmt=4\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://googleads.g.doubleclick.net/pagead/viewthroughconversion/751332302/?random=1793729590940&cv=11&fst=1793729590940&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6au1v879096453za20ozb79258538zd79258538xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~118897920~118897930~119793974~120213116~120385422~120469145~120469153~121246026~121246034~123691370~123814185~123814945&u_w=1600&u_h=1000&url=https%3A%2F%2Fwww.recreation.gov%2Fcamping%2Fcampgrounds%2F233415&rcb=6&frm=0&tiba=Alpine%20Ridge%2C%20Degray%20Lake%20-%20Recreation.gov&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=1803525396.1793727620&uaa=arm&uab=64&uafvl=Chromium%3B149.0.7827.114%7CNot)A%253BBrand%3B24.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=9&rfmt=3&fmt=4\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"{\\\"row_path\\\": [], \\\"rows\\\": null}\"}}",
+    "questions": [
+      {
+        "name": "e_f6fa7363519b_f26",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"state_code\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f27",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"ticket_facilities_count\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f28",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"type\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f29",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"aggregate_cell_coverage\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f30",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"average_rating\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f31",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"number_of_ratings\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f32",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"parent_id\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f33",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"parent_name\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f34",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"tours_count\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f35",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"accessible_campsites_count\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f36",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"campsite_accessible\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f37",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"campsite_reserve_type\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f38",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"campsites_count\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f39",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"price_range\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f40",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"price_range\", \"amount_max\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f41",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"price_range\", \"amount_min\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f42",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"price_range\", \"per_unit\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f43",
+        "type": "choice",
+        "instructions": "Classify response field path [\"results\", \"*\", \"treepermits_count\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f44",
+        "type": "choice",
+        "instructions": "Classify response field path [\"size\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f45",
+        "type": "choice",
+        "instructions": "Classify response field path [\"spelling_autocorrected\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f46",
+        "type": "choice",
+        "instructions": "Classify response field path [\"start\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_f47",
+        "type": "choice",
+        "instructions": "Classify response field path [\"total\"] in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'fq' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'lat' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'lng' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p3",
+        "type": "choice",
+        "instructions": "Classify query parameter 'location' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p4",
+        "type": "choice",
+        "instructions": "Classify query parameter 'radius' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p5",
+        "type": "choice",
+        "instructions": "Classify query parameter 'size' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f6fa7363519b_p6",
+        "type": "choice",
+        "instructions": "Classify query parameter 'sort' in endpoint e_f6fa7363519b.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_f830521f0638 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_f830521f0638 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      {
+        "name": "e_f830521f0638_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_f830521f0638 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_f830521f0638_f0",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f1",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_background_color\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f2",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_body\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f3",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_body_color\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f4",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_enable_hiding\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f5",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_enabled\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f6",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_homepage_only\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f7",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_image\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f8",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_key\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f9",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_link\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f10",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_link_button_title\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f11",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_photo_credit\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f12",
+        "type": "choice",
+        "instructions": "Classify response field path [\"announcement\", \"banner_title\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f13",
+        "type": "choice",
+        "instructions": "Classify response field path [\"enabled\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f14",
+        "type": "choice",
+        "instructions": "Classify response field path [\"login_notice\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f15",
+        "type": "choice",
+        "instructions": "Classify response field path [\"login_notice\", \"notice_body\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f16",
+        "type": "choice",
+        "instructions": "Classify response field path [\"login_notice\", \"notice_enabled\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f17",
+        "type": "choice",
+        "instructions": "Classify response field path [\"login_notice\", \"notice_title\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f18",
+        "type": "choice",
+        "instructions": "Classify response field path [\"login_notice\", \"ratings_enabled\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f830521f0638_f19",
+        "type": "choice",
+        "instructions": "Classify response field path [\"message\"] in endpoint e_f830521f0638.",
+        "choices": [
+          {
+            "value": "title"
+          },
+          {
+            "value": "price"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "date"
+          },
+          {
+            "value": "url"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "description"
+          },
+          {
+            "value": "count"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_fa62939de944 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_data",
+        "type": "predicate",
+        "instructions": "Does endpoint e_fa62939de944 carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges)."
+      },
+      {
+        "name": "e_fa62939de944_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_fa62939de944 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_fa62939de944_p0",
+        "type": "choice",
+        "instructions": "Classify path parameter 'path_3' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'async' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'auid' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p3",
+        "type": "choice",
+        "instructions": "Classify query parameter 'bg' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p4",
+        "type": "choice",
+        "instructions": "Classify query parameter 'cv' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p5",
+        "type": "choice",
+        "instructions": "Classify query parameter 'data' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p6",
+        "type": "choice",
+        "instructions": "Classify query parameter 'dma' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p7",
+        "type": "choice",
+        "instructions": "Classify query parameter 'en' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p8",
+        "type": "choice",
+        "instructions": "Classify query parameter 'ept' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p9",
+        "type": "choice",
+        "instructions": "Classify query parameter 'fmt' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p10",
+        "type": "choice",
+        "instructions": "Classify query parameter 'frm' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p11",
+        "type": "choice",
+        "instructions": "Classify query parameter 'fst' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p12",
+        "type": "choice",
+        "instructions": "Classify query parameter 'gcd' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p13",
+        "type": "choice",
+        "instructions": "Classify query parameter 'gtm' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p14",
+        "type": "choice",
+        "instructions": "Classify query parameter 'guid' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p15",
+        "type": "choice",
+        "instructions": "Classify query parameter 'hn' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p16",
+        "type": "choice",
+        "instructions": "Classify query parameter 'npa' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p17",
+        "type": "choice",
+        "instructions": "Classify query parameter 'pscdl' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p18",
+        "type": "choice",
+        "instructions": "Classify query parameter 'random' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p19",
+        "type": "choice",
+        "instructions": "Classify query parameter 'rcb' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p20",
+        "type": "choice",
+        "instructions": "Classify query parameter 'rfmt' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p21",
+        "type": "choice",
+        "instructions": "Classify query parameter 'tag_exp' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p22",
+        "type": "choice",
+        "instructions": "Classify query parameter 'tiba' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p23",
+        "type": "choice",
+        "instructions": "Classify query parameter 'u_h' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p24",
+        "type": "choice",
+        "instructions": "Classify query parameter 'u_w' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p25",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uaa' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p26",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uab' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p27",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uafvl' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p28",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uam' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p29",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uamb' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p30",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uap' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p31",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uapv' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p32",
+        "type": "choice",
+        "instructions": "Classify query parameter 'uaw' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fa62939de944_p33",
+        "type": "choice",
+        "instructions": "Classify query parameter 'url' in endpoint e_fa62939de944.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f26",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f27",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.99
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f28",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.02
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.97
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f29",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.08
+          },
+          {
+            "value": "rating",
+            "probability": 0.04
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.86
+          }
+        ],
+        "confidence": 0.84
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f30",
+        "choice": "rating",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 1.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f31",
+        "choice": "rating",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 1.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f32",
+        "choice": "id",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.99
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f33",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.35
+          },
+          {
+            "value": "price",
+            "probability": 0.03
+          },
+          {
+            "value": "rating",
+            "probability": 0.02
+          },
+          {
+            "value": "date",
+            "probability": 0.01
+          },
+          {
+            "value": "url",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.02
+          },
+          {
+            "value": "description",
+            "probability": 0.01
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.55
+          }
+        ],
+        "confidence": 0.49
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f34",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 1.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f35",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 1.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f36",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.88
+          },
+          {
+            "value": "other",
+            "probability": 0.1
+          }
+        ],
+        "confidence": 0.87
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f37",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.97
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f38",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 1.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f39",
+        "choice": "price",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.99
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f40",
+        "choice": "price",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 1.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f41",
+        "choice": "price",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 1.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f42",
+        "choice": "price",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.99
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f43",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 1.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f44",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.88
+          },
+          {
+            "value": "other",
+            "probability": 0.11
+          }
+        ],
+        "confidence": 0.87
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f45",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.97
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f46",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.19
+          },
+          {
+            "value": "url",
+            "probability": 0.04
+          },
+          {
+            "value": "id",
+            "probability": 0.03
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.11
+          },
+          {
+            "value": "other",
+            "probability": 0.61
+          }
+        ],
+        "confidence": 0.56
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_f47",
+        "choice": "count",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.01
+          },
+          {
+            "value": "count",
+            "probability": 0.77
+          },
+          {
+            "value": "other",
+            "probability": 0.19
+          }
+        ],
+        "confidence": 0.74
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p0",
+        "choice": "filter",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.03
+          },
+          {
+            "value": "filter",
+            "probability": 0.97
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p1",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.78
+          },
+          {
+            "value": "filter",
+            "probability": 0.07
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.15
+          }
+        ],
+        "confidence": 0.75
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p2",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p3",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p4",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.68
+          },
+          {
+            "value": "filter",
+            "probability": 0.32
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.63
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p5",
+        "choice": "size",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.02
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.01
+          },
+          {
+            "value": "size",
+            "probability": 0.97
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f6fa7363519b_p6",
+        "choice": "sort",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 1.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_kind",
+        "choice": "config",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.8
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.2
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.77
+      },
+      {
+        "type": "predicate",
+        "name": "e_f830521f0638_data",
+        "probability": 0.0
+      },
+      {
+        "type": "predicate",
+        "name": "e_f830521f0638_safe",
+        "probability": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f0",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.01
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.97
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f1",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.98
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f2",
+        "choice": "description",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.89
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.1
+          }
+        ],
+        "confidence": 0.88
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f3",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.03
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.01
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.96
+          }
+        ],
+        "confidence": 0.96
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f4",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.02
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.96
+          }
+        ],
+        "confidence": 0.96
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f5",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.02
+          },
+          {
+            "value": "price",
+            "probability": 0.02
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.95
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f6",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.03
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.94
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f7",
+        "choice": "url",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.94
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.06
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f8",
+        "choice": "id",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.99
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f9",
+        "choice": "url",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 1.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f10",
+        "choice": "title",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.8
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.19
+          }
+        ],
+        "confidence": 0.78
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f11",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.98
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f12",
+        "choice": "title",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.84
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.16
+          }
+        ],
+        "confidence": 0.82
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f13",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.02
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.97
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f14",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.01
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f15",
+        "choice": "description",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.05
+          },
+          {
+            "value": "price",
+            "probability": 0.01
+          },
+          {
+            "value": "rating",
+            "probability": 0.01
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.69
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.24
+          }
+        ],
+        "confidence": 0.65
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f16",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 1.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f17",
+        "choice": "title",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.85
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.15
+          }
+        ],
+        "confidence": 0.83
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f18",
+        "choice": "rating",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 1.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_f830521f0638_f19",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "title",
+            "probability": 0.0
+          },
+          {
+            "value": "price",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "date",
+            "probability": 0.0
+          },
+          {
+            "value": "url",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "description",
+            "probability": 0.0
+          },
+          {
+            "value": "count",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 1.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_kind",
+        "choice": "telemetry",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 1.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "predicate",
+        "name": "e_fa62939de944_data",
+        "probability": 0.0
+      },
+      {
+        "type": "predicate",
+        "name": "e_fa62939de944_safe",
+        "probability": 0.0
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p0",
+        "choice": "id",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.99
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p1",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p2",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p3",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p4",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p5",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.76
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.23
+          }
+        ],
+        "confidence": 0.73
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p6",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.91
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.08
+          }
+        ],
+        "confidence": 0.9
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p7",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 1.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p8",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.63
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.35
+          }
+        ],
+        "confidence": 0.58
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p9",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p10",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.88
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.11
+          }
+        ],
+        "confidence": 0.86
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p11",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.64
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.33
+          }
+        ],
+        "confidence": 0.59
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p12",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p13",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p14",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.85
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.01
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.13
+          }
+        ],
+        "confidence": 0.83
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p15",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.73
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.26
+          }
+        ],
+        "confidence": 0.69
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p16",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.97
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p17",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.9
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.1
+          }
+        ],
+        "confidence": 0.89
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p18",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.95
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.05
+          }
+        ],
+        "confidence": 0.94
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p19",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.79
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.2
+          }
+        ],
+        "confidence": 0.76
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p20",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p21",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 1.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p22",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.82
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.15
+          }
+        ],
+        "confidence": 0.79
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p23",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.89
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.09
+          }
+        ],
+        "confidence": 0.87
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p24",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p25",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p26",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.99
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p27",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.9
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.09
+          }
+        ],
+        "confidence": 0.89
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p28",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.92
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.08
+          }
+        ],
+        "confidence": 0.91
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p29",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.97
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p30",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p31",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.79
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.2
+          }
+        ],
+        "confidence": 0.76
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p32",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 1.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "choice",
+        "name": "e_fa62939de944_p33",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.98
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.98
+      }
+    ],
+    "usage": {
+      "input_tokens": 17181,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 4186,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 4186,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 17181
+    }
+  },
+  "status": 200,
+  "latency_s": 1.0518568069674075
+}

@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,379 +93,269 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_00bb12d1bf17: not generated: cross-origin
-# e_01a82a8d41f4: not generated: cross-origin
-# e_01cf6253bf0d: not generated: cross-origin
-# e_02183f30f12d: not generated: no successful complete response sample
-# e_037f53bf56b5: not generated: cross-origin
-# e_03a88e35f3da: not generated: not labelled page content
-# e_04af3766740f: not generated: cross-origin
-# e_04db7073072f: not generated: cross-origin
-# e_05f8ef2c9ce0: not generated: cross-origin
-# e_067254471d90: not generated: cross-origin
-# e_073ed13b1b7c: not generated: cross-origin
-# e_0759c0e3dc7f: not generated: cross-origin
+
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
+
+
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
+
+# e_00bb12d1bf17: not generated: not labelled page content
+# e_02d00b8479a6: not generated: not labelled page content
+# e_04db7073072f: not generated: not labelled page content
+# e_073ed13b1b7c: not generated: not labelled page content
 # e_07d4108d9eb4: not generated: not labelled page content
-# e_090ec83b13ac: not generated: cross-origin
+# e_090ec83b13ac: not generated: not labelled page content
 # e_0920ec807cd3: not generated: not labelled page content
-# e_0aa63ce5990d: not generated: cross-origin
-# e_0b899e2db496: not generated: cross-origin
+# e_0a519c739120: not generated: not labelled page content
 # e_0e7ec98c76bc: not generated: not labelled page content
-# e_101aac95316b: not generated: cross-origin
-# e_1028854b6735: not generated: no successful complete response sample
-# e_109e4d2cbf5f: not generated: cross-origin
-# e_10f52da0f3d8: not generated: cross-origin
+# e_101aac95316b: not generated: not labelled page content
+# e_109e4d2cbf5f: not generated: not labelled page content
 # e_12efeced5007: not generated: not labelled page content
-# e_130d418926f4: not generated: cross-origin
-# e_13704a116384: not generated: cross-origin
-# e_15fd0706f450: not generated: cross-origin
-# e_1781349a62d7: not generated: cross-origin
-# e_1928e5186938: not generated: not labelled page content
+# e_13704a116384: not generated: not labelled page content
+# e_163aa2fa4437: not generated: not labelled page content
+# e_1781349a62d7: not generated: not labelled page content
 # e_1965eca0de53: not generated: not labelled page content
 # e_19a28cb231f2: not generated: not labelled page content
 # e_19b3dca023dc: not generated: not labelled page content
-# e_1abbc3f1c669: not generated: cross-origin
-# e_1cda760ae83c: not generated: cross-origin
-# e_1d3c13843f4c: not generated: cross-origin
-# e_1d83ec5b9f30: not generated: cross-origin
+# e_1abbc3f1c669: not generated: not labelled page content
+# e_1d3c13843f4c: not generated: not labelled page content
 # e_1dd10f47408e: not generated: not labelled page content
-# e_1dd25a9d4ee3: not generated: cross-origin
-# e_1e3339c23a65: not generated: cross-origin
-# e_1e7cfbade876: not generated: cross-origin
-# e_1f5e458c503c: not generated: cross-origin
-# e_1f847e34dae6: not generated: cross-origin
-# e_200e1fae9979: not generated: cross-origin
+# e_1e7cfbade876: not generated: not labelled page content
+# e_200e1fae9979: not generated: not labelled page content
 # e_228afaa4f502: not generated: not labelled page content
-# e_233b7a18bebc: not generated: cross-origin
-# e_2855ce71f597: not generated: cross-origin
-# e_29b76f3675f8: not generated: not labelled page content
-# e_2a186b8cae42: not generated: cross-origin
-# e_2b07bfd8b08d: not generated: cross-origin
+# e_2567898a9940: not generated: not labelled page content
 # e_2bb9661b5f8b: not generated: not labelled page content
-# e_2c1ae0a50ffe: not generated: cross-origin
-# e_2e4a67f8e3da: not generated: not labelled page content
-# e_2f3bd57b9731: not generated: cross-origin
-# e_33369b98cf2a: not generated: cross-origin
-# e_3358cf18223c: not generated: cross-origin
-# e_3395230285fd: not generated: not labelled page content
-# e_353dfd1c70d9: not generated: not labelled page content
-# e_365b5a90682c: not generated: cross-origin
-# e_370eebc670ba: not generated: not labelled page content
-# e_389fc4135213: not generated: cross-origin
-# e_390b9ea682ec: not generated: not labelled page content
-# e_39ff5f7fc2b6: not generated: cross-origin
-# e_3b588d8679bd: not generated: not labelled page content
-# e_3be81a05d0a5: not generated: cross-origin
-# e_3c5095b6c6be: not generated: cross-origin
-# e_3c5c00ea9588: not generated: cross-origin
-# e_3d8f1d1056cc: not generated: cross-origin
-# e_3db04510e630: not generated: cross-origin
-# e_3db770b1ecdd: not generated: cross-origin
-# e_3e1358a72db0: not generated: cross-origin
-# e_429430510ca3: not generated: cross-origin
-# e_42a200852e71: not generated: not labelled page content
-# e_42aeb424800f: not generated: cross-origin
-# e_471b41ae07a6: not generated: not labelled page content
-# e_476b771e0e9b: not generated: not labelled page content
-# e_48481a11f90c: not generated: cross-origin
-# e_489c1d43f480: not generated: cross-origin
-# e_48a49fc8f0d5: not generated: cross-origin
-# e_49ad396b7781: not generated: cross-origin
-# e_4ab4ca92b0cc: not generated: not labelled page content
-# e_4c63fdef2272: not generated: not labelled page content
-# e_4d58ee4fe948: not generated: not labelled page content
-# e_4d93572f381a: not generated: cross-origin
-# e_4e142c84fc29: not generated: cross-origin
-# e_4ec9d12f8b69: not generated: not labelled page content
-# e_4f2b60378534: not generated: cross-origin
-# e_4fd2974d59f4: not generated: cross-origin
-# e_50eea693c5c3: not generated: cross-origin
-# e_510ae95e389e: not generated: not labelled page content
-# e_51c8788de0f2: not generated: cross-origin
-# e_5302d280a1c8: not generated: cross-origin
-# e_55f79576de97: not generated: cross-origin
-# e_5725eb25c664: not generated: not labelled page content
-# e_579907721e9f: not generated: no successful complete response sample
-# e_59cbe52bfb58: not generated: not labelled page content
-# e_5a2ae529198f: not generated: cross-origin
 
 @dataclass
-class Row_e_5b6914272d6e:
-    value: 'str' = None
+class Row_e_2cdc5e8b9539:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
 
-_e_5b6914272d6e = {'origin': 'https://www.bestbuy.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_2cdc5e8b9539 = {'origin': 'https://www.bestbuy.com', 'template': '/site/searchpage.jsp?id={id}&st={st}', 'method': 'GET', 'params': [{'name': 'id', 'location': 'query', 'type': 'str', 'example': 'pcat17071', 'required': True, 'semantics': 'query', 'probability': 0.65, 'python_name': 'id'}, {'name': 'st', 'location': 'query', 'type': 'str', 'example': 'Samsung 8K TV', 'required': True, 'semantics': 'query', 'probability': 0.42, 'python_name': 'st'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
-def other_e_5b6914272d6e() -> list[Row_e_5b6914272d6e]:
-    'other; /\n'
-    return _invoke(_e_5b6914272d6e, [], Row_e_5b6914272d6e)
-# e_5ce7a3fd19b0: not generated: cross-origin
-# e_5d2fc843ffea: not generated: cross-origin
-# e_5d5ce987dda0: not generated: cross-origin
-# e_5f665f67ec74: not generated: not labelled page content
+def search_e_2cdc5e8b9539(id: str, st: str) -> list[Row_e_2cdc5e8b9539]:
+    "search; /site/searchpage.jsp?id={id}&st={st}\nid: query; example 'pcat17071'\nst: query; example 'Samsung 8K TV'"
+    return _invoke(_e_2cdc5e8b9539, [id, st], Row_e_2cdc5e8b9539)
+# e_33369b98cf2a: not generated: not labelled page content
+# e_370eebc670ba: not generated: not labelled page content
+# e_390b9ea682ec: not generated: not labelled page content
+# e_39ff5f7fc2b6: not generated: not labelled page content
+# e_3a82578d2c13: not generated: not labelled page content
+# e_3b588d8679bd: not generated: not labelled page content
+# e_3c5c00ea9588: not generated: not labelled page content
+# e_3e1358a72db0: not generated: not labelled page content
+# e_42a200852e71: not generated: not labelled page content
+# e_471b41ae07a6: not generated: not labelled page content
+# e_476b771e0e9b: not generated: not labelled page content
+# e_4869856b7799: not generated: not labelled page content
+# e_4b129384d7c9: not generated: not labelled page content
+# e_4c63fdef2272: not generated: not labelled page content
+# e_510ae95e389e: not generated: not labelled page content
+# e_53447af91f32: not generated: not labelled page content
+# e_538922f98b56: not generated: not labelled page content
+# e_55f79576de97: not generated: not labelled page content
+# e_5725eb25c664: not generated: not labelled page content
+# e_579907721e9f: not generated: not labelled page content
+# e_59cbe52bfb58: not generated: not labelled page content
+# e_606033e77e08: not generated: not labelled page content
 
 @dataclass
 class Row_e_60d874683c6b:
     value: 'str' = None
 
-_e_60d874683c6b = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}', 'method': 'GET', 'params': [{'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'filter', 'probability': 0.58, 'python_name': 'deviceClass'}, {'name': 'locale', 'location': 'query', 'type': 'str', 'example': 'en-US', 'required': True, 'semantics': 'query', 'probability': 0.61, 'python_name': 'locale'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_60d874683c6b = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}', 'method': 'GET', 'params': [{'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'query', 'probability': 0.69, 'python_name': 'deviceClass'}, {'name': 'locale', 'location': 'query', 'type': 'str', 'example': 'en-US', 'required': True, 'semantics': 'query', 'probability': 0.89, 'python_name': 'locale'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
 def other_e_60d874683c6b(deviceClass: str, locale: str) -> list[Row_e_60d874683c6b]:
-    "other; /site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}\ndeviceClass: filter; example 'l'\nlocale: query; example 'en-US'"
+    "other; /site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}\ndeviceClass: query; example 'l'\nlocale: query; example 'en-US'"
     return _invoke(_e_60d874683c6b, [deviceClass, locale], Row_e_60d874683c6b)
-# e_615edf6d03a9: not generated: cross-origin
-# e_61a324296d1d: not generated: not labelled page content
-# e_62c1380e13f5: not generated: non-data or write semantics
-# e_652c043fc03c: not generated: cross-origin
-# e_67ac2341625c: not generated: cross-origin
-# e_67f7610497a8: not generated: not labelled page content
-# e_6812712fbd45: not generated: cross-origin
-# e_691cca36781e: not generated: cross-origin
+# e_615edf6d03a9: not generated: not labelled page content
+# e_6430a36b21d9: not generated: not labelled page content
+# e_65097220520d: not generated: not labelled page content
+# e_67ac2341625c: not generated: not labelled page content
+# e_6812712fbd45: not generated: not labelled page content
+# e_691cca36781e: not generated: not labelled page content
 # e_6a1a042d1ef6: not generated: not labelled page content
-# e_6a4911106594: not generated: cross-origin
-# e_6bdf7f039cb0: not generated: cross-origin
-# e_6ccf5bc3a563: not generated: cross-origin
-# e_6d07bdbb7429: not generated: cross-origin
+# e_6bdf7f039cb0: not generated: not labelled page content
 # e_6eabf5a92668: not generated: not labelled page content
-# e_6ecdbbeeb547: not generated: not labelled page content
-# e_7143f76a58ad: not generated: cross-origin
+# e_7143f76a58ad: not generated: not labelled page content
 
 @dataclass
 class Row_e_75fc9f5c5d51:
     value: 'str' = None
 
-_e_75fc9f5c5d51 = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}', 'method': 'GET', 'params': [{'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'filter', 'probability': 0.91, 'python_name': 'deviceClass'}, {'name': 'isBot', 'location': 'query', 'type': 'bool', 'example': 'false', 'required': True, 'semantics': 'filter', 'probability': 0.74, 'python_name': 'isBot'}, {'name': 'surveyId', 'location': 'query', 'type': 'str', 'example': 'assistive_footer_survey', 'required': True, 'semantics': 'id', 'probability': 0.98, 'python_name': 'surveyId'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_75fc9f5c5d51 = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}', 'method': 'GET', 'params': [{'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'query', 'probability': 0.6, 'python_name': 'deviceClass'}, {'name': 'isBot', 'location': 'query', 'type': 'bool', 'example': 'false', 'required': True, 'semantics': 'query', 'probability': 0.59, 'python_name': 'isBot'}, {'name': 'surveyId', 'location': 'query', 'type': 'str', 'example': 'assistive_footer_survey', 'required': True, 'semantics': 'id', 'probability': 0.96, 'python_name': 'surveyId'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
 def other_e_75fc9f5c5d51(deviceClass: str, isBot: bool, surveyId: str) -> list[Row_e_75fc9f5c5d51]:
-    "other; /site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}\ndeviceClass: filter; example 'l'\nisBot: filter; example 'false'\nsurveyId: id; example 'assistive_footer_survey'"
+    "other; /site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}\ndeviceClass: query; example 'l'\nisBot: query; example 'false'\nsurveyId: id; example 'assistive_footer_survey'"
     return _invoke(_e_75fc9f5c5d51, [deviceClass, isBot, surveyId], Row_e_75fc9f5c5d51)
-# e_76078f49e027: not generated: cross-origin
-# e_76701ff66c66: not generated: cross-origin
-# e_76a60f85bb48: not generated: cross-origin
-# e_76aa39e267b6: not generated: cross-origin
+# e_76aa39e267b6: not generated: not labelled page content
 # e_77323109d978: not generated: not labelled page content
-# e_775981baff26: not generated: not labelled page content
-# e_77add9a7d640: not generated: cross-origin
-# e_78040606f5d3: not generated: cross-origin
-# e_789dfb961f79: not generated: cross-origin
-# e_78d931ec0032: not generated: cross-origin
-# e_78ea0f8298bf: not generated: not labelled page content
-# e_79b8aca1d450: not generated: cross-origin
+
+@dataclass
+class Row_e_77353a958f50:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_77353a958f50 = {'origin': 'https://www.bestbuy.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
+
+def other_e_77353a958f50() -> list[Row_e_77353a958f50]:
+    'other; /\n'
+    return _invoke(_e_77353a958f50, [], Row_e_77353a958f50)
 # e_7a2d0b23a45b: not generated: not labelled page content
-# e_7b0c3874315a: not generated: cross-origin
 # e_7eda0fb63a2a: not generated: not labelled page content
 # e_7f71e4a0a955: not generated: not labelled page content
-# e_82c2f43edfa1: not generated: not labelled page content
-# e_82c43e462c6f: not generated: not labelled page content
-# e_83b4ab46a98d: not generated: cross-origin
-# e_86d92ca2b4b5: not generated: cross-origin
-# e_86e542c77cb4: not generated: not labelled page content
+# e_83b4ab46a98d: not generated: not labelled page content
+# e_8415262e68d1: not generated: not labelled page content
 # e_86f6d8699bc0: not generated: not labelled page content
-# e_88987836184a: not generated: cross-origin
 # e_8a2ec9d9fa43: not generated: not labelled page content
-# e_8d6c318102d9: not generated: cross-origin
-# e_8f7f27224a39: not generated: cross-origin
-# e_906231ae3c94: not generated: not labelled page content
-# e_90c6d782bc34: not generated: cross-origin
+# e_8ab58490297e: not generated: not labelled page content
+# e_90aa836d0da1: not generated: not labelled page content
+# e_90d90b9bc48a: not generated: not labelled page content
 # e_925dfcc6a4ba: not generated: not labelled page content
+# e_931d5f52e0df: not generated: no successful complete response sample
 # e_9381a78b7aae: not generated: not labelled page content
-# e_94a38fc4e9a0: not generated: cross-origin
-# e_952c84471980: not generated: no error-free GraphQL response sample
-# e_9783b2ee4e86: not generated: cross-origin
-# e_99f96b77cba9: not generated: cross-origin
-# e_9a17d590e991: not generated: cross-origin
-# e_9baeeed5593a: not generated: cross-origin
+# e_95d0a32ec9b6: not generated: not labelled page content
+# e_982b239e888b: not generated: not labelled page content
+# e_9baeeed5593a: not generated: not labelled page content
 # e_9bdb1dee1815: not generated: not labelled page content
-# e_9cbba57d0890: not generated: cross-origin
 
 @dataclass
 class Row_e_9d79e53aae89:
     url: 'str | None' = None
-    imageUrl: 'str | None' = None
+    url_2: 'str | None' = None
     description: 'str | None' = None
     title: 'str | None' = None
     id: 'str | None' = None
     rating: 'str | None' = None
     rating_2: 'str | None' = None
 
-_e_9d79e53aae89 = {'origin': 'https://www.bestbuy.com', 'template': '/suggest/v1/fragment/products/www?skuids={skuids}', 'method': 'GET', 'params': [{'name': 'skuids', 'location': 'query', 'type': 'str', 'example': '6671590,6671593,6670835,6671584,6670833,6670829,6671587,6670834,6671516', 'required': True, 'semantics': 'query', 'probability': 0.4, 'python_name': 'skuids'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'count': {'type': 'integer'}, 'queryResponseTime': {'type': 'integer'}, 'track': {'type': 'object', 'properties': {'variant': {'type': 'string'}}, 'required': ['variant']}, 'products': {'type': 'array', 'items': {'type': 'object', 'properties': {'pdpUrl': {'type': 'string'}, 'imageUrl': {'type': 'string'}, 'altText': {'type': 'string'}, 'skushortlabel': {'type': 'string'}, 'skuid': {'type': 'string'}, 'customerrating_facet': {'type': 'string'}, 'numberofreviews_facet': {'type': 'string'}}, 'required': ['altText', 'customerrating_facet', 'imageUrl', 'numberofreviews_facet', 'pdpUrl', 'skuid', 'skushortlabel']}}}, 'required': ['count', 'products', 'queryResponseTime', 'track']}, 'row_path': ['products'], 'row_fields': [{'name': 'url', 'path': ['pdpUrl'], 'type': 'str | None'}, {'name': 'imageUrl', 'path': ['imageUrl'], 'type': 'str | None'}, {'name': 'description', 'path': ['altText'], 'type': 'str | None'}, {'name': 'title', 'path': ['skushortlabel'], 'type': 'str | None'}, {'name': 'id', 'path': ['skuid'], 'type': 'str | None'}, {'name': 'rating', 'path': ['customerrating_facet'], 'type': 'str | None'}, {'name': 'rating_2', 'path': ['numberofreviews_facet'], 'type': 'str | None'}], 'body': None, 'graphql': None}
+_e_9d79e53aae89 = {'origin': 'https://www.bestbuy.com', 'template': '/suggest/v1/fragment/products/www?skuids={skuids}', 'method': 'GET', 'params': [{'name': 'skuids', 'location': 'query', 'type': 'str', 'example': '6614313,6689812,6691506,6691841,6677993,6691853,12945540,12945437,6428324', 'required': True, 'semantics': 'filter', 'probability': 0.53, 'python_name': 'skuids'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'count': {'type': 'integer'}, 'queryResponseTime': {'type': 'integer'}, 'track': {'type': 'object', 'properties': {'variant': {'type': 'string'}}, 'required': ['variant']}, 'products': {'type': 'array', 'items': {'type': 'object', 'properties': {'pdpUrl': {'type': 'string'}, 'imageUrl': {'type': 'string'}, 'altText': {'type': 'string'}, 'skushortlabel': {'type': 'string'}, 'skuid': {'type': 'string'}, 'customerrating_facet': {'type': 'string'}, 'numberofreviews_facet': {'type': 'string'}}, 'required': ['altText', 'imageUrl', 'pdpUrl', 'skuid', 'skushortlabel']}}}, 'required': ['count', 'products', 'queryResponseTime', 'track']}, 'row_path': ['products'], 'row_fields': [{'name': 'url', 'path': ['pdpUrl'], 'type': 'str | None'}, {'name': 'url_2', 'path': ['imageUrl'], 'type': 'str | None'}, {'name': 'description', 'path': ['altText'], 'type': 'str | None'}, {'name': 'title', 'path': ['skushortlabel'], 'type': 'str | None'}, {'name': 'id', 'path': ['skuid'], 'type': 'str | None'}, {'name': 'rating', 'path': ['customerrating_facet'], 'type': 'str | None'}, {'name': 'rating_2', 'path': ['numberofreviews_facet'], 'type': 'str | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
 def suggest_e_9d79e53aae89(skuids: str) -> list[Row_e_9d79e53aae89]:
-    "suggest; /suggest/v1/fragment/products/www?skuids={skuids}\nskuids: query; example '6671590,6671593,6670835,6671584,6670833,6670829,6671587,6670834,6671516'"
+    "suggest; /suggest/v1/fragment/products/www?skuids={skuids}\nskuids: filter; example '6614313,6689812,6691506,6691841,6677993,6691853,12945540,12945437,6428324'"
     return _invoke(_e_9d79e53aae89, [skuids], Row_e_9d79e53aae89)
-# e_9d9636466fd0: not generated: cross-origin
 # e_9dcd4d477aed: not generated: not labelled page content
-# e_9e308a44a1b8: not generated: cross-origin
-# e_9f198e5717ea: not generated: cross-origin
-# e_9f87a02916aa: not generated: cross-origin
-# e_a1be9f2865fa: not generated: not labelled page content
-# e_a2b6922f4899: not generated: not labelled page content
-# e_a3b523e461e6: not generated: cross-origin
-# e_a8f493e17e05: not generated: cross-origin
-# e_a90b44b6ddfe: not generated: not labelled page content
-# e_a9997be27619: not generated: not labelled page content
-# e_aa65a1207436: not generated: cross-origin
-# e_ab033aa292dc: not generated: cross-origin
-# e_ac26363c9bed: not generated: not labelled page content
+# e_a7f94daa1be1: not generated: not labelled page content
+# e_a85fb4ed3d96: not generated: not labelled page content
+# e_a8f493e17e05: not generated: not labelled page content
+# e_aa65a1207436: not generated: not labelled page content
 # e_acdd7ffa1285: not generated: not labelled page content
 # e_adff0ef2a0b1: not generated: not labelled page content
-# e_ae002d5ca5dc: not generated: cross-origin
-# e_aef1ea523238: not generated: cross-origin
-# e_b0b91e02f3fc: not generated: cross-origin
-# e_b265c3705074: not generated: cross-origin
-# e_b26a5b84a7db: not generated: cross-origin
-# e_b33fdd3bc055: not generated: cross-origin
-# e_b57af2e8128b: not generated: cross-origin
-# e_b5a3a0106c5e: not generated: cross-origin
+# e_aef1ea523238: not generated: not labelled page content
+# e_b0b91e02f3fc: not generated: not labelled page content
+# e_b33fdd3bc055: not generated: not labelled page content
+# e_b5a3a0106c5e: not generated: not labelled page content
 # e_b7528339b998: not generated: not labelled page content
 # e_b79ec667619e: not generated: not labelled page content
-
-@dataclass
-class Row_e_b911b20c568c:
-    reviewImages_totalResults: 'int | None' = None
-    reviewImages_images: 'list | None' = None
-    reviewImages___typename: 'str | None' = None
-    field__typename: 'str | None' = None
-    skuId: 'str | None' = None
-    openBoxCondition: 'None' = None
-
-_e_b911b20c568c = {'origin': 'https://www.bestbuy.com', 'template': '/gateway/graphql', 'method': 'POST', 'params': [{'name': 'skuId', 'location': 'body', 'type': 'str', 'example': '6688292', 'required': True, 'semantics': 'id', 'probability': 0.48, 'python_name': 'skuId'}, {'name': 'pageNumber', 'location': 'body', 'type': 'int', 'example': 1, 'required': True, 'semantics': 'page', 'probability': 0.89, 'python_name': 'pageNumber'}, {'name': 'pageSize', 'location': 'body', 'type': 'int', 'example': 20, 'required': True, 'semantics': 'size', 'probability': 0.58, 'python_name': 'pageSize'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'data': {'type': 'object', 'properties': {'productBySkuId': {'type': 'object', 'properties': {'reviewImages': {'type': 'object', 'properties': {'totalResults': {'type': 'integer'}, 'images': {'type': 'array', 'items': {'type': 'object', 'properties': {'id': {'type': 'string'}, 'reviewId': {'type': 'string'}, 'url': {'type': ['null', 'string']}, 'fallbackUrl': {'type': 'string'}, 'thumbnailUrl': {'type': 'string'}, 'review': {'type': 'object', 'properties': {'title': {'type': 'string'}, 'id': {'type': 'string'}, 'rating': {'type': 'integer'}, 'submissionTime': {'type': 'string'}, 'text': {'type': 'string'}, 'isRecommended': {'type': 'boolean'}, 'badges': {'type': 'array', 'items': {'type': 'object', 'properties': {'code': {'type': 'string'}, 'description': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'code', 'description']}}, 'userNickname': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'badges', 'id', 'isRecommended', 'rating', 'submissionTime', 'text', 'title', 'userNickname']}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'fallbackUrl', 'id', 'review', 'reviewId', 'thumbnailUrl', 'url']}}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'images', 'totalResults']}, '__typename': {'type': 'string'}, 'skuId': {'type': 'string'}, 'openBoxCondition': {'type': 'null'}}, 'required': ['__typename', 'openBoxCondition', 'reviewImages', 'skuId']}}, 'required': ['productBySkuId']}}, 'required': ['data']}, 'row_path': ['data', 'productBySkuId'], 'row_fields': [{'name': 'reviewImages_totalResults', 'path': ['reviewImages', 'totalResults'], 'type': 'int | None'}, {'name': 'reviewImages_images', 'path': ['reviewImages', 'images'], 'type': 'list | None'}, {'name': 'reviewImages___typename', 'path': ['reviewImages', '__typename'], 'type': 'str | None'}, {'name': 'field__typename', 'path': ['__typename'], 'type': 'str | None'}, {'name': 'skuId', 'path': ['skuId'], 'type': 'str | None'}, {'name': 'openBoxCondition', 'path': ['openBoxCondition'], 'type': 'None'}], 'body': '{"operationName":"FullScreenCustomerImageList_Init","variables":{"skuId":"6688292","pageNumber":1,"pageSize":20},"extensions":{"clientLibrary":{"name":"@apollo/client","version":"4.1.6"}},"query":"query FullScreenCustomerImageList_Init($skuId: String!, $pageNumber: Int!, $pageSize: Int!) {\\n  productBySkuId(skuId: $skuId) {\\n    reviewImages(filter: {page: $pageNumber, pageSize: $pageSize}) {\\n      totalResults\\n      images {\\n        id\\n        reviewId\\n        url\\n        fallbackUrl\\n        thumbnailUrl\\n        review {\\n          title\\n          id\\n          rating\\n          submissionTime\\n          text\\n          isRecommended\\n          badges {\\n            code\\n            description\\n            __typename\\n          }\\n          userNickname\\n          __typename\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n    skuId\\n    openBoxCondition\\n  }\\n}"}', 'graphql': {'operationName': 'FullScreenCustomerImageList_Init', 'variables': {'skuId': '6688292', 'pageNumber': 1, 'pageSize': 20}, 'extensions': {'clientLibrary': {'name': '@apollo/client', 'version': '4.1.6'}}, 'query': 'query FullScreenCustomerImageList_Init($skuId: String!, $pageNumber: Int!, $pageSize: Int!) {\n  productBySkuId(skuId: $skuId) {\n    reviewImages(filter: {page: $pageNumber, pageSize: $pageSize}) {\n      totalResults\n      images {\n        id\n        reviewId\n        url\n        fallbackUrl\n        thumbnailUrl\n        review {\n          title\n          id\n          rating\n          submissionTime\n          text\n          isRecommended\n          badges {\n            code\n            description\n            __typename\n          }\n          userNickname\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n    skuId\n    openBoxCondition\n  }\n}'}}
-
-def list_e_b911b20c568c(skuId: str, pageNumber: int, pageSize: int) -> list[Row_e_b911b20c568c]:
-    "list; /gateway/graphql\nskuId: id; example '6688292'\npageNumber: page; example 1\npageSize: size; example 20"
-    return _invoke(_e_b911b20c568c, [skuId, pageNumber, pageSize], Row_e_b911b20c568c)
-
-def list_e_b911b20c568c_pages(skuId: str, pageNumber: int, pageSize: int, *, max_pages: int = 10):
-    """Yield observed page-number pagination; bounded, stop on empty/repeated rows."""
-    previous = None
-    for _ in range(max_pages):
-        rows = list_e_b911b20c568c(skuId, pageNumber, pageSize)
-        if not rows or rows == previous: return
-        yield from rows
-        previous = rows
-        pageNumber += 1
 # e_ba7288b1f71d: not generated: not labelled page content
-# e_badc4ea164cf: not generated: cross-origin
-# e_bc70486656c5: not generated: cross-origin
-# e_bce35a0bb6cc: not generated: no error-free GraphQL response sample
-# e_be1bd691925f: not generated: cross-origin
-# e_be29a6f72a9c: not generated: cross-origin
+# e_bce35a0bb6cc: not generated: not labelled page content
 # e_bfe1d3c61199: not generated: not labelled page content
-# e_c01ff2183b51: not generated: not labelled page content
-# e_c092888765b8: not generated: cross-origin
-# e_c1e99b081dc9: not generated: cross-origin
-# e_c3933aeb8b81: not generated: cross-origin
-# e_c622d4ee1e9a: not generated: no error-free GraphQL response sample
+# e_c0d8b989ae70: not generated: not labelled page content
+# e_c1e99b081dc9: not generated: not labelled page content
 # e_c635b7bdc36d: not generated: not labelled page content
 # e_c6d768b38bc5: not generated: not labelled page content
-# e_c7765b5c3ec9: not generated: cross-origin
-# e_c886ba2812b9: not generated: cross-origin
-# e_c936681980a5: not generated: cross-origin
-# e_c939e92497ba: not generated: cross-origin
-# e_ca1194d0b827: not generated: cross-origin
+# e_c74a3893e4e8: not generated: not labelled page content
+# e_ca1194d0b827: not generated: not labelled page content
 # e_cb7cdbbab692: not generated: not labelled page content
 # e_cb9084064e60: not generated: not labelled page content
 # e_cc406bd30382: not generated: not labelled page content
-# e_ccd7a716add7: not generated: cross-origin
-# e_cdc6cae8a270: not generated: cross-origin
-# e_ce5aea7d1d71: not generated: not labelled page content
-# e_ce6ed3c65dbf: not generated: not labelled page content
-# e_cf995ce8b3f3: not generated: cross-origin
-# e_d0b82223ff56: not generated: not labelled page content
-
-@dataclass
-class Row_e_d2001fb2df9a:
-    id: 'str | None' = None
-    brand: 'str | None' = None
-    whatItIs: 'list | None' = None
-    title: 'str | None' = None
-    name___typename: 'str | None' = None
-    description: 'str | None' = None
-    description___typename: 'str | None' = None
-    primaryImage: 'object | None' = None
-    field__typename: 'str | None' = None
-    openBoxCondition: 'None' = None
-
-_e_d2001fb2df9a = {'origin': 'https://www.bestbuy.com', 'template': '/gateway/graphql', 'method': 'POST', 'params': [{'name': 'skuIds', 'location': 'body', 'type': 'list', 'example': ['6548823', '6453902'], 'required': True, 'semantics': 'id', 'probability': 0.77, 'python_name': 'skuIds'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'data': {'type': 'object', 'properties': {'productsBySkuIds': {'type': 'array', 'items': {'type': 'object', 'properties': {'skuId': {'type': 'string'}, 'brand': {'type': 'string'}, 'whatItIs': {'type': 'array', 'items': {'type': 'string'}}, 'name': {'type': 'object', 'properties': {'short': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'short']}, 'description': {'type': 'object', 'properties': {'long': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'long']}, 'primaryImage': {'anyOf': [{'type': 'null'}, {'type': 'object', 'properties': {'piscesHref': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'piscesHref']}]}, '__typename': {'type': 'string'}, 'openBoxCondition': {'type': 'null'}}, 'required': ['__typename', 'brand', 'description', 'name', 'openBoxCondition', 'primaryImage', 'skuId', 'whatItIs']}}}, 'required': ['productsBySkuIds']}}, 'required': ['data']}, 'row_path': ['data', 'productsBySkuIds'], 'row_fields': [{'name': 'id', 'path': ['skuId'], 'type': 'str | None'}, {'name': 'brand', 'path': ['brand'], 'type': 'str | None'}, {'name': 'whatItIs', 'path': ['whatItIs'], 'type': 'list | None'}, {'name': 'title', 'path': ['name', 'short'], 'type': 'str | None'}, {'name': 'name___typename', 'path': ['name', '__typename'], 'type': 'str | None'}, {'name': 'description', 'path': ['description', 'long'], 'type': 'str | None'}, {'name': 'description___typename', 'path': ['description', '__typename'], 'type': 'str | None'}, {'name': 'primaryImage', 'path': ['primaryImage'], 'type': 'object | None'}, {'name': 'field__typename', 'path': ['__typename'], 'type': 'str | None'}, {'name': 'openBoxCondition', 'path': ['openBoxCondition'], 'type': 'None'}], 'body': '{"operationName":"getProductDetail","variables":{"skuIds":["6548823","6453902"]},"extensions":{"clientLibrary":{"name":"@apollo/client","version":"4.1.6"}},"query":"query getProductDetail($skuIds: [String!]!) {\\n  productsBySkuIds(skuIds: $skuIds) {\\n    ... on Product {\\n      skuId\\n      brand\\n      whatItIs\\n      name {\\n        short\\n        __typename\\n      }\\n      description {\\n        long\\n        __typename\\n      }\\n      primaryImage {\\n        piscesHref\\n        __typename\\n      }\\n      __typename\\n      openBoxCondition\\n    }\\n    __typename\\n  }\\n}"}', 'graphql': {'operationName': 'getProductDetail', 'variables': {'skuIds': ['6548823', '6453902']}, 'extensions': {'clientLibrary': {'name': '@apollo/client', 'version': '4.1.6'}}, 'query': 'query getProductDetail($skuIds: [String!]!) {\n  productsBySkuIds(skuIds: $skuIds) {\n    ... on Product {\n      skuId\n      brand\n      whatItIs\n      name {\n        short\n        __typename\n      }\n      description {\n        long\n        __typename\n      }\n      primaryImage {\n        piscesHref\n        __typename\n      }\n      __typename\n      openBoxCondition\n    }\n    __typename\n  }\n}'}}
-
-def detail_e_d2001fb2df9a(skuIds: list) -> list[Row_e_d2001fb2df9a]:
-    "detail; /gateway/graphql\nskuIds: id; example ['6548823', '6453902']"
-    return _invoke(_e_d2001fb2df9a, [skuIds], Row_e_d2001fb2df9a)
-# e_d3fb2f5c8795: not generated: cross-origin
-# e_d60595df401c: not generated: cross-origin
-# e_d61428702225: not generated: cross-origin
-# e_d6b18a8a9a3e: not generated: not labelled page content
+# e_ccd7a716add7: not generated: not labelled page content
+# e_d61428702225: not generated: not labelled page content
 # e_d74b45db973e: not generated: not labelled page content
-# e_d74b6a535de4: not generated: cross-origin
-# e_d76f51e4a112: not generated: cross-origin
-# e_d7f37bbec8d2: not generated: cross-origin
+# e_d74b6a535de4: not generated: not labelled page content
+# e_d76f51e4a112: not generated: not labelled page content
+# e_d7f37bbec8d2: not generated: not labelled page content
 # e_d8489e37f43e: not generated: not labelled page content
-# e_d8ba783a2ba6: not generated: cross-origin
-# e_d9051544b0e2: not generated: not labelled page content
-# e_dac594bfe17a: not generated: cross-origin
 # e_dae8c17a218b: not generated: not labelled page content
-# e_dbf3188ef73e: not generated: not labelled page content
 # e_dc89d0c3cd31: not generated: not labelled page content
-# e_dccd68723d00: not generated: cross-origin
-# e_ddca0106e774: not generated: cross-origin
+# e_dccd68723d00: not generated: not labelled page content
 # e_ddfc720c6925: not generated: not labelled page content
-# e_e215882da210: not generated: cross-origin
-# e_e398499fc579: not generated: not labelled page content
-# e_e4028ddbb4ee: not generated: not labelled page content
-# e_e43894eb6af8: not generated: cross-origin
-# e_e5207b73924f: not generated: cross-origin
-# e_e6f5fb149fdf: not generated: not labelled page content
-# e_e77f6e37832c: not generated: not labelled page content
-# e_e9a3c191b9b3: not generated: cross-origin
-# e_eaa690b22305: not generated: cross-origin
-# e_eb1d99f8b9d7: not generated: not labelled page content
-# e_eb6f23b7c5bf: not generated: not labelled page content
-# e_ec63f98bb4a2: not generated: cross-origin
-# e_ec6f4b782526: not generated: cross-origin
-# e_ed3c4808ae32: not generated: not labelled page content
-# e_ee7c6d71834f: not generated: non-data or write semantics
-# e_eef5753ece74: not generated: not labelled page content
-# e_f1a641cfe353: not generated: cross-origin
-# e_f294a8a3e6e8: not generated: cross-origin
-# e_f330811b0548: not generated: cross-origin
-# e_f367df30bb9b: not generated: cross-origin
-# e_f3767d4c0cd3: not generated: cross-origin
-# e_f3d0502a3804: not generated: cross-origin
-# e_f3ec94d8c5c2: not generated: not labelled page content
-# e_f4bbb8976d7c: not generated: not labelled page content
+# e_e17bb01aa0bd: not generated: not labelled page content
+# e_e215882da210: not generated: not labelled page content
+# e_e24bb41b3110: not generated: not labelled page content
 
 @dataclass
-class Row_e_f7b25f3fa8c7:
+class Row_e_e398499fc579:
     value: 'str' = None
 
-_e_f7b25f3fa8c7 = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/shop/package-deals-carousel/v1?abtest353ScalingStrategy={abtest353ScalingStrategy}&abtest353Variant={abtest353Variant}&deviceClass={deviceClass}&displayLocation={displayLocation}&pageName={pageName}&skuId={skuId}', 'method': 'GET', 'params': [{'name': 'abtest353ScalingStrategy', 'location': 'query', 'type': 'str', 'example': 'undefined', 'required': True, 'semantics': 'query', 'probability': 0.6, 'python_name': 'abtest353ScalingStrategy'}, {'name': 'abtest353Variant', 'location': 'query', 'type': 'str', 'example': 'undefined', 'required': True, 'semantics': 'other', 'probability': 0.69, 'python_name': 'abtest353Variant'}, {'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'query', 'probability': 0.49, 'python_name': 'deviceClass'}, {'name': 'displayLocation', 'location': 'query', 'type': 'str', 'example': 'Product Detail Page', 'required': True, 'semantics': 'query', 'probability': 0.51, 'python_name': 'displayLocation'}, {'name': 'pageName', 'location': 'query', 'type': 'str', 'example': 'Product Detail Page', 'required': True, 'semantics': 'other', 'probability': 0.55, 'python_name': 'pageName'}, {'name': 'skuId', 'location': 'query', 'type': 'int', 'example': '6688292', 'required': True, 'semantics': 'id', 'probability': 0.92, 'python_name': 'skuId'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_e398499fc579 = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/shop/stips/v1?_lazyHydrate={_lazyHydrate}&deviceClass={deviceClass}&placement={placement}', 'method': 'GET', 'params': [{'name': '_lazyHydrate', 'location': 'query', 'type': 'bool', 'example': 'false', 'required': True, 'semantics': 'query', 'probability': 0.77, 'python_name': '_lazyHydrate'}, {'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'query', 'probability': 0.93, 'python_name': 'deviceClass'}, {'name': 'placement', 'location': 'query', 'type': 'str', 'example': 'footer', 'required': True, 'semantics': 'filter', 'probability': 0.69, 'python_name': 'placement'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
-def detail_e_f7b25f3fa8c7(abtest353ScalingStrategy: str, abtest353Variant: str, deviceClass: str, displayLocation: str, pageName: str, skuId: int) -> list[Row_e_f7b25f3fa8c7]:
-    "detail; /site/canopy/component/shop/package-deals-carousel/v1?abtest353ScalingStrategy={abtest353ScalingStrategy}&abtest353Variant={abtest353Variant}&deviceClass={deviceClass}&displayLocation={displayLocation}&pageName={pageName}&skuId={skuId}\nabtest353ScalingStrategy: query; example 'undefined'\nabtest353Variant: other; example 'undefined'\ndeviceClass: query; example 'l'\ndisplayLocation: query; example 'Product Detail Page'\npageName: other; example 'Product Detail Page'\nskuId: id; example '6688292'"
-    return _invoke(_e_f7b25f3fa8c7, [abtest353ScalingStrategy, abtest353Variant, deviceClass, displayLocation, pageName, skuId], Row_e_f7b25f3fa8c7)
-# e_f87d743d526b: not generated: cross-origin
-# e_fa4ffa9567df: not generated: cross-origin
-# e_fa62939de944: not generated: cross-origin
-# e_fa82c399622b: not generated: not labelled page content
-# e_fa9539442858: not generated: not labelled page content
-# e_fb22cf0dad7b: not generated: cross-origin
-# e_fc0447b4b67d: not generated: not labelled page content
-# e_fc7c1cb98d67: not generated: cross-origin
-# e_fc8e8478146d: not generated: cross-origin
-# e_fd7ad7f4352d: not generated: not labelled page content
-# e_fe3f5b316d26: not generated: cross-origin
+def other_e_e398499fc579(_lazyHydrate: bool, deviceClass: str, placement: str) -> list[Row_e_e398499fc579]:
+    "other; /site/canopy/component/shop/stips/v1?_lazyHydrate={_lazyHydrate}&deviceClass={deviceClass}&placement={placement}\n_lazyHydrate: query; example 'false'\ndeviceClass: query; example 'l'\nplacement: filter; example 'footer'"
+    return _invoke(_e_e398499fc579, [_lazyHydrate, deviceClass, placement], Row_e_e398499fc579)
+# e_e4028ddbb4ee: not generated: not labelled page content
+# e_e6f5fb149fdf: not generated: not labelled page content
+# e_e9a3c191b9b3: not generated: no successful complete response sample
+# e_eb6f23b7c5bf: not generated: not labelled page content
+# e_ed3c4808ae32: not generated: not labelled page content
 
 @dataclass
-class Row_e_fe641c591668:
-    url: 'str | None' = None
-    rel: 'str | None' = None
-    supportsOverlayDimensions: 'None' = None
-    description: 'str | None' = None
-    field__typename: 'str | None' = None
+class Row_e_ee7c6d71834f:
+    value: 'str' = None
 
-_e_fe641c591668 = {'origin': 'https://www.bestbuy.com', 'template': '/gateway/graphql', 'method': 'POST', 'params': [{'name': 'skuId', 'location': 'body', 'type': 'str', 'example': '6688292', 'required': True, 'semantics': 'id', 'probability': 0.58, 'python_name': 'skuId'}, {'name': 'includeDimensions', 'location': 'body', 'type': 'bool', 'example': False, 'required': True, 'semantics': 'other', 'probability': 0.42, 'python_name': 'includeDimensions'}, {'name': 'includeSpecifications', 'location': 'body', 'type': 'bool', 'example': False, 'required': True, 'semantics': 'other', 'probability': 0.57, 'python_name': 'includeSpecifications'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'data': {'type': 'object', 'properties': {'productBySkuId': {'type': 'object', 'properties': {'images': {'type': 'array', 'items': {'type': 'object', 'properties': {'piscesHref': {'type': 'string'}, 'rel': {'type': 'string'}, 'supportsOverlayDimensions': {'type': 'null'}, 'altText': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'altText', 'piscesHref', 'rel', 'supportsOverlayDimensions']}}, '__typename': {'type': 'string'}, 'skuId': {'type': 'string'}, 'openBoxCondition': {'type': 'null'}, 'openBoxOptions': {'type': 'array', 'items': {'type': 'object', 'properties': {'code': {'type': 'string'}, 'product': {'type': 'object', 'properties': {'url': {'type': 'object', 'properties': {'pdp': {'type': 'string'}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'pdp']}, '__typename': {'type': 'string'}, 'skuId': {'type': 'string'}, 'openBoxCondition': {'type': 'integer'}}, 'required': ['__typename', 'openBoxCondition', 'skuId', 'url']}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'code', 'product']}}}, 'required': ['__typename', 'images', 'openBoxCondition', 'openBoxOptions', 'skuId']}, '__typename': {'type': 'string'}}, 'required': ['__typename', 'productBySkuId']}}, 'required': ['data']}, 'row_path': ['data', 'productBySkuId', 'images'], 'row_fields': [{'name': 'url', 'path': ['piscesHref'], 'type': 'str | None'}, {'name': 'rel', 'path': ['rel'], 'type': 'str | None'}, {'name': 'supportsOverlayDimensions', 'path': ['supportsOverlayDimensions'], 'type': 'None'}, {'name': 'description', 'path': ['altText'], 'type': 'str | None'}, {'name': 'field__typename', 'path': ['__typename'], 'type': 'str | None'}], 'body': '{"operationName":"MediaGalleryImagesAndDetails_Init","variables":{"skuId":"6688292","includeDimensions":false,"includeSpecifications":false},"extensions":{"clientLibrary":{"name":"@apollo/client","version":"4.1.6"}},"query":"query MediaGalleryImagesAndDetails_Init($skuId: String!, $includeDimensions: Boolean!, $includeSpecifications: Boolean!) {\\n  ...MediaGallery_ImagesAndDetailsFragment\\n}\\n\\nfragment MediaGallery_ImagesAndDetailsFragment on Query {\\n  productBySkuId(skuId: $skuId) {\\n    ...MediaGallery_ProductImagesAndDetailsFragment\\n    __typename\\n    skuId\\n    openBoxCondition\\n  }\\n  __typename\\n}\\n\\nfragment MediaGallery_ProductImagesAndDetailsFragment on Product {\\n  ...MediaGallery_ProductImages\\n  ...MediaGallery_ProductDimension @include(if: $includeDimensions)\\n  ...MediaGallery_ProductSpecifications @include(if: $includeSpecifications)\\n  ...OpenBoxOptions_Fragment\\n  __typename\\n  skuId\\n  openBoxCondition\\n}\\n\\nfragment MediaGallery_ProductImages on Product {\\n  images {\\n    piscesHref\\n    rel\\n    supportsOverlayDimensions\\n    altText\\n    __typename\\n  }\\n  __typename\\n  skuId\\n  openBoxCondition\\n}\\n\\nfragment MediaGallery_ProductDimension on Product {\\n  dimension {\\n    depth\\n    height\\n    weight\\n    width\\n    __typename\\n  }\\n  __typename\\n  skuId\\n  openBoxCondition\\n}\\n\\nfragment MediaGallery_ProductSpecifications on Product {\\n  specificationGroups {\\n    specifications {\\n      definition\\n      displayName\\n      value\\n      __typename\\n    }\\n    name\\n    __typename\\n  }\\n  __typename\\n  skuId\\n  openBoxCondition\\n}\\n\\nfragment OpenBoxOptions_Fragment on Product {\\n  openBoxOptions {\\n    code\\n    product {\\n      url {\\n        pdp\\n        __typename\\n      }\\n      __typename\\n      skuId\\n      openBoxCondition\\n    }\\n    __typename\\n  }\\n  __typename\\n  skuId\\n  openBoxCondition\\n}"}', 'graphql': {'operationName': 'MediaGalleryImagesAndDetails_Init', 'variables': {'skuId': '6688292', 'includeDimensions': False, 'includeSpecifications': False}, 'extensions': {'clientLibrary': {'name': '@apollo/client', 'version': '4.1.6'}}, 'query': 'query MediaGalleryImagesAndDetails_Init($skuId: String!, $includeDimensions: Boolean!, $includeSpecifications: Boolean!) {\n  ...MediaGallery_ImagesAndDetailsFragment\n}\n\nfragment MediaGallery_ImagesAndDetailsFragment on Query {\n  productBySkuId(skuId: $skuId) {\n    ...MediaGallery_ProductImagesAndDetailsFragment\n    __typename\n    skuId\n    openBoxCondition\n  }\n  __typename\n}\n\nfragment MediaGallery_ProductImagesAndDetailsFragment on Product {\n  ...MediaGallery_ProductImages\n  ...MediaGallery_ProductDimension @include(if: $includeDimensions)\n  ...MediaGallery_ProductSpecifications @include(if: $includeSpecifications)\n  ...OpenBoxOptions_Fragment\n  __typename\n  skuId\n  openBoxCondition\n}\n\nfragment MediaGallery_ProductImages on Product {\n  images {\n    piscesHref\n    rel\n    supportsOverlayDimensions\n    altText\n    __typename\n  }\n  __typename\n  skuId\n  openBoxCondition\n}\n\nfragment MediaGallery_ProductDimension on Product {\n  dimension {\n    depth\n    height\n    weight\n    width\n    __typename\n  }\n  __typename\n  skuId\n  openBoxCondition\n}\n\nfragment MediaGallery_ProductSpecifications on Product {\n  specificationGroups {\n    specifications {\n      definition\n      displayName\n      value\n      __typename\n    }\n    name\n    __typename\n  }\n  __typename\n  skuId\n  openBoxCondition\n}\n\nfragment OpenBoxOptions_Fragment on Product {\n  openBoxOptions {\n    code\n    product {\n      url {\n        pdp\n        __typename\n      }\n      __typename\n      skuId\n      openBoxCondition\n    }\n    __typename\n  }\n  __typename\n  skuId\n  openBoxCondition\n}'}}
+_e_ee7c6d71834f = {'origin': 'https://www.bestbuy.com', 'template': '/site/canopy/component/shop/stips/v1?deviceClass={deviceClass}&placement={placement}', 'method': 'GET', 'params': [{'name': 'deviceClass', 'location': 'query', 'type': 'str', 'example': 'l', 'required': True, 'semantics': 'filter', 'probability': 0.84, 'python_name': 'deviceClass'}, {'name': 'placement', 'location': 'query', 'type': 'str', 'example': 'header', 'required': True, 'semantics': 'filter', 'probability': 0.56, 'python_name': 'placement'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://ad932aa8a02eb3599b0867e0d936c8a7.safeframe.googlesyndication.com', 'https://assets.bbystatic.com', 'https://bf26528hhp.bf.dynatrace.com', 'https://cdn.adsafeprotected.com', 'https://cdn.dv.tech', 'https://cm.g.doubleclick.net', 'https://data.privacy.ensighten.com', 'https://dt.adsafeprotected.com', 'https://e822c4d9a8145b81a405d52b823d6c00.safeframe.googlesyndication.com', 'https://fel-api.prod.browse.bestbuy.com', 'https://jsconfig.adsafeprotected.com', 'https://maestro-ue1.tps.dv.tech', 'https://nexus.ensighten.com', 'https://pagead2.googlesyndication.com', 'https://pisces.bbystatic.com', 'https://pixel.adsafeprotected.com', 'https://pub.dv.tech', 'https://retailmedia-static.criteo.com', 'https://securepubads.g.doubleclick.net', 'https://static.adsafeprotected.com', 'https://streams.bestbuy.com', 'https://t.nc0.co', 'https://tpc.googlesyndication.com', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://upa-logger.east.aws.openshift.bestbuy.com', 'https://www.bestbuy.com', 'https://www.google.com', 'https://www.gstatic.com']}
 
-def detail_e_fe641c591668(skuId: str, includeDimensions: bool, includeSpecifications: bool) -> list[Row_e_fe641c591668]:
-    "detail; /gateway/graphql\nskuId: id; example '6688292'\nincludeDimensions: other; example False\nincludeSpecifications: other; example False"
-    return _invoke(_e_fe641c591668, [skuId, includeDimensions, includeSpecifications], Row_e_fe641c591668)
+def other_e_ee7c6d71834f(deviceClass: str, placement: str) -> list[Row_e_ee7c6d71834f]:
+    "other; /site/canopy/component/shop/stips/v1?deviceClass={deviceClass}&placement={placement}\ndeviceClass: filter; example 'l'\nplacement: filter; example 'header'"
+    return _invoke(_e_ee7c6d71834f, [deviceClass, placement], Row_e_ee7c6d71834f)
+# e_ef26aa0c8813: not generated: not labelled page content
+# e_efe7cdcc8ded: not generated: not labelled page content
+# e_f294a8a3e6e8: not generated: not labelled page content
+# e_f330811b0548: not generated: not labelled page content
+# e_f3767d4c0cd3: not generated: not labelled page content
+# e_f3d0502a3804: not generated: not labelled page content
+# e_f3ec94d8c5c2: not generated: not labelled page content
+# e_f4bbb8976d7c: not generated: not labelled page content
+# e_f6bb23b34e1a: not generated: not labelled page content
+# e_f7a3d4d45196: not generated: not labelled page content
+# e_fa9539442858: not generated: not labelled page content
+# e_fc0447b4b67d: not generated: not labelled page content
+# e_fc7c1cb98d67: not generated: not labelled page content
+# e_fdc59c7134f5: not generated: not labelled page content
+# e_fe3f5b316d26: not generated: not labelled page content
+# e_fe46a86a2a31: not generated: not labelled page content

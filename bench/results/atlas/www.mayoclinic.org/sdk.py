@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,70 +93,208 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_030e9ef14287: not generated: cross-origin
-# e_0640f2ae675e: not generated: cross-origin
-# e_0a599c08e0b0: not generated: cross-origin
-# e_0c8bdcea6c80: not generated: cross-origin
-# e_2592829fb276: not generated: cross-origin
-# e_2db851feb9ec: not generated: cross-origin
-# e_2dca5d2df488: not generated: cross-origin
-# e_31f1d426506b: not generated: cross-origin
-# e_3257b6c7deb5: not generated: cross-origin
+
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
+
+
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
+
+# e_02d00b8479a6: not generated: not labelled page content
+# e_030e9ef14287: not generated: not labelled page content
+# e_0640f2ae675e: not generated: not labelled page content
+# e_0770eafc8aca: not generated: not labelled page content
 
 @dataclass
-class Row_e_32ca34d93d46:
-    name: 'str | None' = None
-    description: 'str | None' = None
+class Row_e_07abcf9e05fd:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
 
-_e_32ca34d93d46 = {'origin': 'https://www.mayoclinic.org', 'template': '/api/en/diseases-conditions/search-suggest/fever', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'items': {'type': 'array', 'items': {'type': 'object', 'properties': {'name': {'type': 'string'}, 'text': {'type': 'string'}}, 'required': ['name', 'text']}}}, 'required': ['items']}, 'row_path': ['items'], 'row_fields': [{'name': 'name', 'path': ['name'], 'type': 'str | None'}, {'name': 'description', 'path': ['text'], 'type': 'str | None'}], 'body': None, 'graphql': None}
+_e_07abcf9e05fd = {'origin': 'https://www.mayoclinic.org', 'template': '/diseases-conditions/search-results?q={q}', 'method': 'GET', 'params': [{'name': 'q', 'location': 'query', 'type': 'str', 'example': 'fever', 'required': True, 'semantics': 'query', 'probability': 0.97, 'python_name': 'q'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://73-171-119-247_s-23-205-106-157_ts-1793729782-clienttons-s.akamaihd.net', 'https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com', 'https://ade.googlesyndication.com', 'https://ads.rubiconproject.com', 'https://aim-tag.hcn.health', 'https://analytics-fe.digital-cloud-west.medallia.com', 'https://api.trustedcareaccess.com', 'https://app.launchdarkly.com', 'https://assets.mayoclinic.org', 'https://c.amazon-adsystem.com', 'https://c.go-mpulse.net', 'https://cdn.decibelinsight.net', 'https://cdn.doubleverify.com', 'https://cdn.jsdelivr.net', 'https://cdn.trustedcareaccess.com', 'https://cdn1.adoberesources.net', 'https://cdn5.userzoom.com', 'https://cfvod.kaltura.com', 'https://clientstream.launchdarkly.com', 'https://cm.g.doubleclick.net', 'https://collection.decibelinsight.net', 'https://config.aps.amazon-adsystem.com', 'https://direct.adsrvr.org', 'https://ep1.adtrafficquality.google', 'https://ep2.adtrafficquality.google', 'https://events.launchdarkly.com', 'https://fastlane.rubiconproject.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads4.g.doubleclick.net', 'https://htlb.casalemedia.com', 'https://jgvxp5yxzvuyk2xket3a-p59zjr-936818c4c-clientnsv4-s.akamaihd.net', 'https://maestro-ue1.tps.dv.tech', 'https://match.deepintent.com', 'https://micro.rubiconproject.com', 'https://na-data.kameleoon.io', 'https://p.alcmpn.com', 'https://pagead2.googlesyndication.com', 'https://prebid-a.rubiconproject.com', 'https://prebid-server.rubiconproject.com', 'https://prebid.media.net', 'https://preferences.mayoclinic.org', 'https://pub.doubleverify.com', 'https://resources.digital-cloud-west.medallia.com', 'https://rtb.openx.net', 'https://s.go-mpulse.net', 'https://s0.2mdn.net', 'https://s74881809.t.eloqua.com', 'https://sb.scorecardresearch.com', 'https://securepubads.g.doubleclick.net', 'https://sync.graph.bluecava.com', 'https://tagan.adlightning.com', 'https://tagdelivery.mayoclinic.org', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://transcend-cdn.com', 'https://trial-eum-clientnsv4-s.akamaihd.net', 'https://trial-eum-clienttons-s.akamaihd.net', 'https://vtrk.dv.tech', 'https://web-banner.ads.aps.amazon-adsystem.com', 'https://webmetrics.mayoclinic.org', 'https://www.google.com', 'https://www.mayoclinic.org', 'https://x.bidswitch.net', 'https://xih9lsprjt.kameleoon.io']}
 
-def suggest_e_32ca34d93d46() -> list[Row_e_32ca34d93d46]:
-    'suggest; /api/en/diseases-conditions/search-suggest/fever\n'
-    return _invoke(_e_32ca34d93d46, [], Row_e_32ca34d93d46)
-# e_39435e498dc6: not generated: cross-origin
-# e_43e7e854106f: not generated: not labelled page content
-# e_45d22765e016: not generated: cross-origin
-# e_531050a7e54a: not generated: cross-origin
+def search_e_07abcf9e05fd(q: str) -> list[Row_e_07abcf9e05fd]:
+    "search; /diseases-conditions/search-results?q={q}\nq: query; example 'fever'"
+    return _invoke(_e_07abcf9e05fd, [q], Row_e_07abcf9e05fd)
+# e_09177541cf61: not generated: not labelled page content
+# e_0a599c08e0b0: not generated: not labelled page content
+# e_0c8bdcea6c80: not generated: not labelled page content
+# e_0d22215bb847: not generated: not labelled page content
+# e_123f632a5ce8: not generated: not labelled page content
+# e_1781349a62d7: not generated: not labelled page content
+# e_1c5f59a83d83: not generated: not labelled page content
+# e_22dacd4b9a72: not generated: not labelled page content
+# e_2592829fb276: not generated: not labelled page content
+# e_260f63066a6f: not generated: not labelled page content
+# e_266c663aa74a: not generated: not labelled page content
+# e_275cd7d55c99: not generated: not labelled page content
+# e_2cb366c7e0b4: not generated: not labelled page content
+# e_2db851feb9ec: not generated: not labelled page content
+# e_306edb09d2a5: not generated: not labelled page content
+# e_31a6c6f67de8: not generated: not labelled page content
+# e_31f1d426506b: not generated: not labelled page content
+# e_325760c6b62f: not generated: not labelled page content
+# e_3257b6c7deb5: not generated: not labelled page content
+# e_36514f1a3f59: not generated: not labelled page content
+# e_377c52ba4ece: not generated: not labelled page content
+# e_39435e498dc6: not generated: not labelled page content
+
+@dataclass
+class Row_e_43133c418a91:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_43133c418a91 = {'origin': 'https://www.mayoclinic.org', 'template': '/diseases-conditions/fever/symptoms-causes/syc-20352759', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://73-171-119-247_s-23-205-106-157_ts-1793729782-clienttons-s.akamaihd.net', 'https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com', 'https://ade.googlesyndication.com', 'https://ads.rubiconproject.com', 'https://aim-tag.hcn.health', 'https://analytics-fe.digital-cloud-west.medallia.com', 'https://api.trustedcareaccess.com', 'https://app.launchdarkly.com', 'https://assets.mayoclinic.org', 'https://c.amazon-adsystem.com', 'https://c.go-mpulse.net', 'https://cdn.decibelinsight.net', 'https://cdn.doubleverify.com', 'https://cdn.jsdelivr.net', 'https://cdn.trustedcareaccess.com', 'https://cdn1.adoberesources.net', 'https://cdn5.userzoom.com', 'https://cfvod.kaltura.com', 'https://clientstream.launchdarkly.com', 'https://cm.g.doubleclick.net', 'https://collection.decibelinsight.net', 'https://config.aps.amazon-adsystem.com', 'https://direct.adsrvr.org', 'https://ep1.adtrafficquality.google', 'https://ep2.adtrafficquality.google', 'https://events.launchdarkly.com', 'https://fastlane.rubiconproject.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads4.g.doubleclick.net', 'https://htlb.casalemedia.com', 'https://jgvxp5yxzvuyk2xket3a-p59zjr-936818c4c-clientnsv4-s.akamaihd.net', 'https://maestro-ue1.tps.dv.tech', 'https://match.deepintent.com', 'https://micro.rubiconproject.com', 'https://na-data.kameleoon.io', 'https://p.alcmpn.com', 'https://pagead2.googlesyndication.com', 'https://prebid-a.rubiconproject.com', 'https://prebid-server.rubiconproject.com', 'https://prebid.media.net', 'https://preferences.mayoclinic.org', 'https://pub.doubleverify.com', 'https://resources.digital-cloud-west.medallia.com', 'https://rtb.openx.net', 'https://s.go-mpulse.net', 'https://s0.2mdn.net', 'https://s74881809.t.eloqua.com', 'https://sb.scorecardresearch.com', 'https://securepubads.g.doubleclick.net', 'https://sync.graph.bluecava.com', 'https://tagan.adlightning.com', 'https://tagdelivery.mayoclinic.org', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://transcend-cdn.com', 'https://trial-eum-clientnsv4-s.akamaihd.net', 'https://trial-eum-clienttons-s.akamaihd.net', 'https://vtrk.dv.tech', 'https://web-banner.ads.aps.amazon-adsystem.com', 'https://webmetrics.mayoclinic.org', 'https://www.google.com', 'https://www.mayoclinic.org', 'https://x.bidswitch.net', 'https://xih9lsprjt.kameleoon.io']}
+
+def detail_e_43133c418a91() -> list[Row_e_43133c418a91]:
+    'detail; /diseases-conditions/fever/symptoms-causes/syc-20352759\n'
+    return _invoke(_e_43133c418a91, [], Row_e_43133c418a91)
+# e_44ed5063dc78: not generated: not labelled page content
+# e_45d22765e016: not generated: not labelled page content
+# e_461125aef14a: not generated: not labelled page content
+# e_4b2bcda5c91e: not generated: not labelled page content
+# e_4df860150715: not generated: not labelled page content
+# e_50eea693c5c3: not generated: not labelled page content
+# e_531050a7e54a: not generated: not labelled page content
+# e_538922f98b56: not generated: not labelled page content
+# e_53b204d6cf27: not generated: not labelled page content
 # e_55931f5dd0e8: not generated: not labelled page content
-# e_56f4a8130601: not generated: cross-origin
-# e_5ab0df949567: not generated: cross-origin
-# e_63d13b5b0b67: not generated: cross-origin
-# e_65383d144a3f: not generated: cross-origin
-# e_65464199ebe1: not generated: cross-origin
-# e_66473ed4fb8c: not generated: no successful complete response sample
-# e_6cefaf51420e: not generated: cross-origin
-# e_6d1fc91869d1: not generated: cross-origin
-# e_6d2d8ddb7932: not generated: cross-origin
-# e_76f68b6650f1: not generated: cross-origin
-# e_77b2c000654b: not generated: cross-origin
+# e_56f4a8130601: not generated: not labelled page content
+# e_5ab0df949567: not generated: not labelled page content
+# e_5b1eef2e1712: not generated: not labelled page content
+# e_5e787110328a: not generated: not labelled page content
+# e_63d13b5b0b67: not generated: not labelled page content
+# e_65383d144a3f: not generated: not labelled page content
+# e_65e2c498c7df: not generated: not labelled page content
+# e_67ac2341625c: not generated: not labelled page content
+# e_67aeb3d3468d: not generated: not labelled page content
+# e_6cefaf51420e: not generated: not labelled page content
+# e_6d0a38c970bb: not generated: not labelled page content
+# e_6d1fc91869d1: not generated: not labelled page content
+# e_6ddb6549bda4: not generated: not labelled page content
+# e_70d1ae5b2b6f: not generated: not labelled page content
+# e_72a78f883b07: not generated: not labelled page content
+# e_72e35bc73a4d: not generated: not labelled page content
+# e_7679495f113a: not generated: not labelled page content
+# e_76f68b6650f1: not generated: not labelled page content
+# e_77b2c000654b: not generated: not labelled page content
+# e_7b639a6d0a45: not generated: not labelled page content
+# e_7bc2e66c038f: not generated: not labelled page content
+
+@dataclass
+class Row_e_7c44fa51fd04:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_7c44fa51fd04 = {'origin': 'https://www.mayoclinic.org', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://73-171-119-247_s-23-205-106-157_ts-1793729782-clienttons-s.akamaihd.net', 'https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com', 'https://ade.googlesyndication.com', 'https://ads.rubiconproject.com', 'https://aim-tag.hcn.health', 'https://analytics-fe.digital-cloud-west.medallia.com', 'https://api.trustedcareaccess.com', 'https://app.launchdarkly.com', 'https://assets.mayoclinic.org', 'https://c.amazon-adsystem.com', 'https://c.go-mpulse.net', 'https://cdn.decibelinsight.net', 'https://cdn.doubleverify.com', 'https://cdn.jsdelivr.net', 'https://cdn.trustedcareaccess.com', 'https://cdn1.adoberesources.net', 'https://cdn5.userzoom.com', 'https://cfvod.kaltura.com', 'https://clientstream.launchdarkly.com', 'https://cm.g.doubleclick.net', 'https://collection.decibelinsight.net', 'https://config.aps.amazon-adsystem.com', 'https://direct.adsrvr.org', 'https://ep1.adtrafficquality.google', 'https://ep2.adtrafficquality.google', 'https://events.launchdarkly.com', 'https://fastlane.rubiconproject.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads4.g.doubleclick.net', 'https://htlb.casalemedia.com', 'https://jgvxp5yxzvuyk2xket3a-p59zjr-936818c4c-clientnsv4-s.akamaihd.net', 'https://maestro-ue1.tps.dv.tech', 'https://match.deepintent.com', 'https://micro.rubiconproject.com', 'https://na-data.kameleoon.io', 'https://p.alcmpn.com', 'https://pagead2.googlesyndication.com', 'https://prebid-a.rubiconproject.com', 'https://prebid-server.rubiconproject.com', 'https://prebid.media.net', 'https://preferences.mayoclinic.org', 'https://pub.doubleverify.com', 'https://resources.digital-cloud-west.medallia.com', 'https://rtb.openx.net', 'https://s.go-mpulse.net', 'https://s0.2mdn.net', 'https://s74881809.t.eloqua.com', 'https://sb.scorecardresearch.com', 'https://securepubads.g.doubleclick.net', 'https://sync.graph.bluecava.com', 'https://tagan.adlightning.com', 'https://tagdelivery.mayoclinic.org', 'https://tps-dn-ue1.doubleverify.com', 'https://tps.doubleverify.com', 'https://transcend-cdn.com', 'https://trial-eum-clientnsv4-s.akamaihd.net', 'https://trial-eum-clienttons-s.akamaihd.net', 'https://vtrk.dv.tech', 'https://web-banner.ads.aps.amazon-adsystem.com', 'https://webmetrics.mayoclinic.org', 'https://www.google.com', 'https://www.mayoclinic.org', 'https://x.bidswitch.net', 'https://xih9lsprjt.kameleoon.io']}
+
+def other_e_7c44fa51fd04() -> list[Row_e_7c44fa51fd04]:
+    'other; /\n'
+    return _invoke(_e_7c44fa51fd04, [], Row_e_7c44fa51fd04)
+# e_7d6128450ea3: not generated: not labelled page content
+# e_7d94c39945ef: not generated: not labelled page content
+# e_7da9e154f7b3: not generated: not labelled page content
+# e_7e81e15a64a6: not generated: not labelled page content
 # e_7f16c99b628d: not generated: not labelled page content
-# e_80f5103bfe80: not generated: cross-origin
-# e_815791842a1c: not generated: cross-origin
-# e_86acb055b85c: not generated: cross-origin
+# e_7f9a879894bf: not generated: not labelled page content
+# e_80f5103bfe80: not generated: not labelled page content
+# e_815791842a1c: not generated: not labelled page content
+# e_86acb055b85c: not generated: not labelled page content
+# e_88df1095d6b5: not generated: not labelled page content
 # e_8d3a421b7d30: not generated: not labelled page content
-# e_8ff55ec843a7: not generated: cross-origin
-# e_9379f34b60ec: not generated: cross-origin
-# e_9ada0bd5bc9e: not generated: cross-origin
-# e_9d816a9f6ee7: not generated: cross-origin
+# e_8ff55ec843a7: not generated: not labelled page content
+# e_9379f34b60ec: not generated: not labelled page content
+# e_96e92df0c63f: not generated: not labelled page content
+# e_97257fa0597b: not generated: not labelled page content
+# e_9ada0bd5bc9e: not generated: not labelled page content
+# e_9baeeed5593a: not generated: not labelled page content
+# e_9d816a9f6ee7: not generated: not labelled page content
 # e_a11f9696fe84: not generated: not labelled page content
-# e_a7adbd43ddd3: not generated: cross-origin
-# e_a7bb6463a89c: not generated: cross-origin
-# e_a7ecca90063e: not generated: cross-origin
+# e_a7adbd43ddd3: not generated: not labelled page content
+# e_a7bb6463a89c: not generated: not labelled page content
+# e_a7ecca90063e: not generated: non-data or write semantics
 # e_a97db13e77b2: not generated: not labelled page content
-# e_a993f4a4c833: not generated: cross-origin
-# e_af9db8d81497: not generated: cross-origin
+# e_a993f4a4c833: not generated: not labelled page content
+# e_abbe6d13c639: not generated: not labelled page content
+# e_af259e272e3d: not generated: not labelled page content
+# e_af9db8d81497: not generated: not labelled page content
+# e_b0b91e02f3fc: not generated: not labelled page content
+# e_b567915ef962: not generated: not labelled page content
+# e_bc43948ad488: not generated: not labelled page content
+# e_c0c10c82a0d4: not generated: not labelled page content
+# e_c0d8b989ae70: not generated: not labelled page content
+# e_c1626e05b008: not generated: not labelled page content
 # e_c57b302c58c1: not generated: not labelled page content
-# e_c99344ea0f60: not generated: cross-origin
+# e_c7222e6aa8f5: not generated: not labelled page content
+# e_c99344ea0f60: not generated: not labelled page content
 # e_cb079c1e4bdd: not generated: not labelled page content
-# e_cbc003e5093f: not generated: cross-origin
+# e_cbc003e5093f: not generated: not labelled page content
+# e_cc01ae37a26b: not generated: not labelled page content
+# e_cc348481ce58: not generated: not labelled page content
+# e_cc6810362b18: not generated: not labelled page content
 # e_d36732510036: not generated: not labelled page content
 # e_d3a38b67d0ac: not generated: not labelled page content
-# e_e8db37db15c7: not generated: cross-origin
+# e_d42d0e339db6: not generated: not labelled page content
+# e_d74b6a535de4: not generated: not labelled page content
+# e_d76f51e4a112: not generated: not labelled page content
+# e_dacb1881168c: not generated: not labelled page content
+# e_dcd614c1360e: not generated: not labelled page content
+# e_e8db37db15c7: not generated: not labelled page content
+# e_ea1b77461069: not generated: not labelled page content
+# e_ea58606b1841: not generated: not labelled page content
+# e_eaa690b22305: not generated: not labelled page content
 # e_eae3f1834cb2: not generated: not labelled page content
 # e_eafd8063aa44: not generated: not labelled page content
-# e_ec512aeb17dc: not generated: no successful complete response sample
-# e_efb87292db01: not generated: cross-origin
-# e_f0e45045144c: not generated: cross-origin
-# e_fa6b79ed4d19: not generated: no successful complete response sample
+# e_efb87292db01: not generated: not labelled page content
+# e_f0e45045144c: not generated: not labelled page content
+# e_f3767d4c0cd3: not generated: not labelled page content
+# e_f6bb23b34e1a: not generated: not labelled page content
+# e_f82aab9690e8: not generated: not labelled page content
+# e_fb7ab4163e36: not generated: not labelled page content
+# e_fe3f5b316d26: not generated: not labelled page content

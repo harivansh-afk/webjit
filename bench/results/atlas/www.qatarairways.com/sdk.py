@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,199 +93,427 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_0076781688e2: not generated: not labelled page content
-# e_025cf218fd41: not generated: cross-origin
-# e_02d01f55dd60: not generated: cross-origin
+
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
+
+
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
+
+# e_025cf218fd41: not generated: not labelled page content
+# e_02fe4a22e049: not generated: no successful complete response sample
+# e_045141c4ae88: not generated: not labelled page content
 # e_04e8a9bd6950: not generated: not labelled page content
-# e_05dafe8b002f: not generated: cross-origin
-# e_0cb9afa86412: not generated: cross-origin
-# e_0d205ce0dcec: not generated: cross-origin
-# e_0ef7c57ac2d6: not generated: cross-origin
-# e_103a70a3c5d9: not generated: cross-origin
-# e_10849998d833: not generated: cross-origin
-# e_11e4b8a7eeb3: not generated: cross-origin
-# e_12d0a9fa9033: not generated: cross-origin
+# e_05199452ad46: not generated: no successful complete response sample
+# e_05dafe8b002f: not generated: not labelled page content
+# e_083bbce96544: not generated: not labelled page content
+# e_0cb9afa86412: not generated: not labelled page content
+# e_0d205ce0dcec: not generated: not labelled page content
+# e_0d7aed6046b2: not generated: not labelled page content
+# e_0e2b5dd19762: not generated: not labelled page content
+# e_0ef7c57ac2d6: not generated: not labelled page content
+# e_103a70a3c5d9: not generated: not labelled page content
+# e_11e4b8a7eeb3: not generated: not labelled page content
+# e_12d0a9fa9033: not generated: not labelled page content
 # e_13ec54b98988: not generated: not labelled page content
 # e_14cd3b398a9b: not generated: not labelled page content
-# e_1521776709c5: not generated: cross-origin
-# e_16c9a9f0ef69: not generated: cross-origin
+# e_1521776709c5: not generated: not labelled page content
+# e_160ed349422e: not generated: not labelled page content
+# e_16c9a9f0ef69: not generated: not labelled page content
 # e_18545bafa132: not generated: not labelled page content
-# e_1ae19ecbba45: not generated: cross-origin
+# e_187d61f773a1: not generated: no successful complete response sample
+# e_1951541e352a: not generated: no successful complete response sample
+# e_1a4c7e8290a2: not generated: not labelled page content
+# e_1ae19ecbba45: not generated: not labelled page content
 # e_1b07cc90a965: not generated: not labelled page content
-# e_1c9f1f2b3f78: not generated: cross-origin
+# e_1c9f1f2b3f78: not generated: not labelled page content
+# e_1cbb8a7ffa5b: not generated: not labelled page content
 # e_1d20cd84d484: not generated: not labelled page content
-# e_209c89ba8979: not generated: cross-origin
+# e_209c89ba8979: not generated: not labelled page content
+# e_223ce2b3e39f: not generated: not labelled page content
 # e_2268419fe7c6: not generated: not labelled page content
-# e_22c7e7adfcc3: not generated: cross-origin
-# e_26cda5dbcd65: not generated: cross-origin
-# e_28b6f703393b: not generated: cross-origin
-# e_29c0b6cb0777: not generated: cross-origin
-# e_29fdac744034: not generated: cross-origin
-# e_29ff975caf44: not generated: cross-origin
-# e_2b07bfd8b08d: not generated: cross-origin
-# e_2bdee8710587: not generated: cross-origin
-# e_2ef3a0ee5ddf: not generated: not labelled page content
-# e_31aaa342257e: not generated: not labelled page content
-# e_34a3f0bf0498: not generated: cross-origin
-# e_34d4554ee192: not generated: not labelled page content
-# e_36a91e1172bb: not generated: not labelled page content
+# e_23490bbdb00b: not generated: not labelled page content
+# e_259dc3458aee: not generated: not labelled page content
+# e_26cda5dbcd65: not generated: not labelled page content
+# e_273bf381943c: not generated: not labelled page content
+# e_28b6f703393b: not generated: not labelled page content
 
 @dataclass
-class Row_e_37beeb8c9db9:
+class Row_e_29845a343269:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_29845a343269 = {'origin': 'https://www.qatarairways.com', 'template': '/en-us/help.html?iid={iid}', 'method': 'GET', 'params': [{'name': 'iid', 'location': 'query', 'type': 'str', 'example': 'ALL75199970', 'required': True, 'semantics': 'id', 'probability': 0.71, 'python_name': 'iid'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def detail_e_29845a343269(iid: str) -> list[Row_e_29845a343269]:
+    "detail; /en-us/help.html?iid={iid}\niid: id; example 'ALL75199970'"
+    return _invoke(_e_29845a343269, [iid], Row_e_29845a343269)
+# e_29dec87c6ac2: not generated: not labelled page content
+# e_29ff975caf44: not generated: not labelled page content
+# e_2b1513fd4ef2: not generated: not labelled page content
+# e_2b2b8884a6ce: not generated: not labelled page content
+# e_2d84d5017013: not generated: not labelled page content
+# e_2e46ee9c98b2: not generated: not labelled page content
+# e_2ef0104850f4: not generated: not labelled page content
+# e_2ef3a0ee5ddf: not generated: not labelled page content
+# e_30a7823bdd3a: not generated: not labelled page content
+# e_31aaa342257e: not generated: not labelled page content
+# e_32f4167a110f: not generated: not labelled page content
+# e_349ca9a1a615: not generated: not labelled page content
+# e_34a3f0bf0498: not generated: not labelled page content
+# e_34d4554ee192: not generated: not labelled page content
+# e_36a91e1172bb: not generated: not labelled page content
+# e_3790f7e1da76: not generated: not labelled page content
+# e_37beeb8c9db9: not generated: not labelled page content
+# e_3818383c67b7: not generated: not labelled page content
+# e_382b7fc88ff8: not generated: not labelled page content
+# e_386dd1a201d8: not generated: not labelled page content
+# e_3a1016e3e278: not generated: not labelled page content
+# e_3b336f85330c: not generated: not labelled page content
+# e_3b5f0f0d3f65: not generated: not labelled page content
+# e_3d9100af4472: not generated: not labelled page content
+# e_3e0294aaf7d5: not generated: not labelled page content
+# e_3ef04ee7e7c9: not generated: not labelled page content
+# e_406a6049a72d: not generated: not labelled page content
+# e_4111555415b7: not generated: no successful complete response sample
+# e_4212d94562f8: not generated: not labelled page content
+# e_42298fa29dc2: not generated: not labelled page content
+# e_42c60b0971a5: not generated: not labelled page content
+# e_4330438f7775: not generated: not labelled page content
+# e_4335d3427705: not generated: not labelled page content
+# e_43db1bf02b5c: not generated: not labelled page content
+# e_44d894f30229: not generated: not labelled page content
+# e_4805b6eaaab5: not generated: not labelled page content
+# e_480703363ce2: not generated: not labelled page content
+# e_48ee172dbe91: not generated: not labelled page content
+# e_49411e964ba8: not generated: not labelled page content
+# e_4a644a017e80: not generated: not labelled page content
+# e_4ca30094c9a0: not generated: not labelled page content
+# e_4cc1d649f6ca: not generated: not labelled page content
+# e_4d76161fede9: not generated: not labelled page content
+# e_4d93572f381a: not generated: not labelled page content
+# e_5142306ee854: not generated: not labelled page content
+# e_548f8ba30c1f: not generated: not labelled page content
+# e_54e389663658: not generated: not labelled page content
+# e_55fff3bb5020: not generated: not labelled page content
+# e_56329cd2c506: not generated: not labelled page content
+# e_56ecf4fa1d6b: not generated: not labelled page content
+# e_57c3dad11066: not generated: not labelled page content
+# e_58b59e990028: not generated: not labelled page content
+# e_59700ad49ebb: not generated: not labelled page content
+# e_5a3f64cb07eb: not generated: not labelled page content
+# e_5a45f4d0a317: not generated: not labelled page content
+# e_5adfc61aa782: not generated: not labelled page content
+# e_5d1974908652: not generated: not labelled page content
+# e_5d41695d2bdb: not generated: not labelled page content
+# e_5df0eb198926: not generated: not labelled page content
+# e_5fbce56719c7: not generated: not labelled page content
+# e_602179819d2b: not generated: no successful complete response sample
+# e_6057bf0391cc: not generated: not labelled page content
+# e_6102ca9121a3: not generated: not labelled page content
+# e_618557f1621c: not generated: not labelled page content
+# e_61edee760128: not generated: not labelled page content
+# e_62e3a2feb00a: not generated: not labelled page content
+# e_633feeae5d1e: not generated: not labelled page content
+# e_63fd9c27454d: not generated: not labelled page content
+# e_6407d1e0b37d: not generated: not labelled page content
+# e_6430a36b21d9: not generated: not labelled page content
+# e_64ca91943a9e: not generated: not labelled page content
+# e_64de27219495: not generated: not labelled page content
+# e_666dc1f25d7e: not generated: not labelled page content
+# e_66c4b65ebb07: not generated: not labelled page content
+# e_6704ad939986: not generated: not labelled page content
+# e_691cca36781e: not generated: not labelled page content
+# e_6a00a82bc9d0: not generated: not labelled page content
+# e_6a46dac46835: not generated: not labelled page content
+# e_6a4911106594: not generated: not labelled page content
+# e_6a61cfbc2a28: not generated: not labelled page content
+
+@dataclass
+class Row_e_6b71d8aae379:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_6b71d8aae379 = {'origin': 'https://www.qatarairways.com', 'template': '/en-us/{path_2}', 'method': 'GET', 'params': [{'name': 'path_2', 'location': 'path', 'type': 'str', 'example': 'homepage.html', 'required': True, 'semantics': 'other', 'probability': 0.97, 'python_name': 'path_2'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def detail_e_6b71d8aae379(path_2: str) -> list[Row_e_6b71d8aae379]:
+    "detail; /en-us/{path_2}\npath_2: other; example 'homepage.html'"
+    return _invoke(_e_6b71d8aae379, [path_2], Row_e_6b71d8aae379)
+# e_6c43b38c8964: not generated: not labelled page content
+# e_6c8db502d32f: not generated: not labelled page content
+# e_6f4b39b5ebb2: not generated: not labelled page content
+# e_71f61536b111: not generated: not labelled page content
+# e_723e3cfe6cba: not generated: not labelled page content
+# e_72bb437811fd: not generated: not labelled page content
+# e_72f6b2ed33ee: not generated: not labelled page content
+# e_74dd9d3ca09c: not generated: not labelled page content
+# e_762263a297e9: not generated: not labelled page content
+# e_77652aa4021e: not generated: not labelled page content
+# e_778671bfab76: not generated: not labelled page content
+# e_790ebfe616a7: not generated: not labelled page content
+# e_7926a47b0566: not generated: not labelled page content
+# e_7c08a95ab137: not generated: not labelled page content
+# e_7c49b066a9b2: not generated: not labelled page content
+# e_7e5798872329: not generated: not labelled page content
+# e_7efe0ac2362d: not generated: not labelled page content
+# e_7f1351e60fb2: not generated: not labelled page content
+# e_7fd4a9cb9cb7: not generated: not labelled page content
+# e_8000040a82de: not generated: not labelled page content
+# e_831d4b3eaa70: not generated: not labelled page content
+# e_837079efec11: not generated: not labelled page content
+# e_83a47c3370c7: not generated: not labelled page content
+# e_8408829faa34: not generated: not labelled page content
+# e_84bad2cf1b51: not generated: not labelled page content
+# e_850486696e83: not generated: not labelled page content
+# e_85177a7430e0: not generated: no successful complete response sample
+# e_854974268338: not generated: not labelled page content
+# e_8ab8504a8231: not generated: not labelled page content
+# e_8b16bb7e7efc: not generated: not labelled page content
+# e_8b7df9601f31: not generated: not labelled page content
+# e_8b8895196582: not generated: not labelled page content
+# e_8bf7829897b4: not generated: not labelled page content
+# e_8d4016de73a7: not generated: not labelled page content
+# e_8d6aac7ec86f: not generated: not labelled page content
+# e_8f62260a20b3: not generated: not labelled page content
+# e_8f9eed1f0287: not generated: not labelled page content
+# e_901afaf3a8de: not generated: not labelled page content
+# e_911e80c1ac0f: not generated: not labelled page content
+# e_91ba34b89e94: not generated: not labelled page content
+# e_9280e2d1cc47: not generated: not labelled page content
+# e_95cc795732f0: not generated: not labelled page content
+# e_96bf847e28bd: not generated: not labelled page content
+# e_978fe4298f7e: not generated: not labelled page content
+
+@dataclass
+class Row_e_98d163130578:
     value: 'object' = None
 
-_e_37beeb8c9db9 = {'origin': 'https://www.qatarairways.com', 'template': '/en-us/{path_2}', 'method': 'GET', 'params': [{'name': 'path_2', 'location': 'path', 'type': 'str', 'example': 'homepage.html', 'required': True, 'semantics': 'other', 'probability': 0.92, 'python_name': 'path_2'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'anyOf': [{'type': 'string'}, {'type': 'object', 'properties': {'bookingContainer': {'type': 'object', 'properties': {'flightsModel': {'type': 'object', 'properties': {'enableCalendarFares': {'type': 'string'}, 'numOfAdults': {'type': 'string'}, 'defaultTripType': {'type': 'string'}, 'enableAwardBook': {'type': 'string'}, 'defaultbookingClass': {'type': 'string'}, 'qatariNationalRetirees': {'type': 'string'}, 'enableFlexibleDate': {'type': 'string'}}, 'required': ['defaultTripType', 'defaultbookingClass', 'enableAwardBook', 'enableCalendarFares', 'enableFlexibleDate', 'numOfAdults', 'qatariNationalRetirees']}, 'flightStatusByRoute': {'type': 'string'}, 'flightStatusByFlightNumber': {'type': 'string'}, 'hidePromoCode': {'type': 'string'}, 'addons': {'type': 'string'}, 'flightsHotelQrh': {'type': 'string'}, 'flightsHotelsEvent': {'type': 'string'}, 'hotelsQrh': {'type': 'string'}, 'tours': {'type': 'string'}, 'stopOverModel': {'type': 'object', 'properties': {'utmSource': {'type': 'string'}, 'stopoverDefaultOption': {'type': 'string'}, 'utmMedium': {'type': 'string'}, 'disableEndDate': {'type': 'string'}, 'utmCampaign': {'type': 'string'}, 'disableStopOverDateCheck': {'type': 'string'}, 'disableStartDate': {'type': 'string'}}, 'required': ['disableEndDate', 'disableStartDate', 'disableStopOverDateCheck', 'stopoverDefaultOption', 'utmCampaign', 'utmMedium', 'utmSource']}, 'manageBooking': {'type': 'string'}, 'enableCUGValidation': {'type': 'string'}, 'checkIn': {'type': 'string'}, 'stopoverFlights': {'type': 'string'}, 'hotels': {'type': 'string'}, 'secureBooking': {'type': 'string'}, 'refundTracker': {'type': 'string'}, 'weekStartDate': {'type': 'string'}, 'flights': {'type': 'string'}, 'hotelsVibe': {'type': 'string'}, 'refund': {'type': 'string'}, 'i18nKeys': {'type': 'object', 'properties': {'containerFlightHotelRoom': {'type': 'string'}, 'bookingMonthJune': {'type': 'string'}, 'minReturnOffsetDaysInfoHotel': {'type': 'string'}, 'nearYou': {'type': 'string'}, 'containerFlightHotelTitle': {'type': 'string'}, 'allBusStations': {'type': 'string'}, 'toursCTA': {'type': 'string'}, 'infant': {'type': 'string'}, 'hotelDestination': {'type': 'string'}, 'tabFlights': {'type': 'string'}, 'oneWay': {'type': 'string'}, 'clearAll': {'type': 'string'}, 'bookingMonthSeptember': {'type': 'string'}, 'bookingContainerMonthOct': {'type': 'string'}, 'fareFinderSept': {'type': 'string'}, 'bookingContainerMonthApr': {'type': 'string'}, 'checkInETicketNumberText': {'type': 'string'}, 'infantInfoTitle': {'type': 'string'}, 'busStations': {'type': 'string'}, 'bookingWidgetSearchFlights': {'type': 'string'}, 'containerFlightStatusByRoute': {'type': 'string'}, 'flightsHotelCTA': {'type': 'string'}, 'checkInReferenceMinErrorMessage': {'type': 'string'}, 'addAnotherRoom': {'type': 'string'}, 'passengers': {'type': 'string'}, 'bookingContainerMonthJuly': {'type': 'string'}, 'infantToolTip': {'type': 'string'}, 'addaFlight': {'type': 'string'}, 'qatarStopOverDaysLabel': {'type': 'string'}, 'economy': {'type': 'string'}, 'departureDateErrorMsg': {'type': 'string'}, 'checkInLastNameText': {'type': 'string'}, 'bookingMonthMarch': {'type': 'string'}, 'fareFinderOct': {'type': 'string'}, 'containerManageBooking': {'type': 'string'}, 'bookingEnterPromoCode': {'type': 'string'}, 'fareFinderApr': {'type': 'string'}, 'passenger': {'type': 'string'}, 'hotelTabText': {'type': 'string'}, 'bookingMonthNovember': {'type': 'string'}, 'qrhInfantInfoDescription': {'type': 'string'}, 'bookingMonthFebruary': {'type': 'string'}, 'fareFinderJan': {'type': 'string'}, 'railStations': {'type': 'string'}, 'flight': {'type': 'string'}, 'multiCity': {'type': 'string'}, 'allRailStations': {'type': 'string'}, 'trackFlightDeparture': {'type': 'string'}, 'nocitymatching': {'type': 'string'}, 'awardBookLabelText': {'type': 'string'}, 'cabin': {'type': 'string'}, '12to15years': {'type': 'string'}, 'ofwSubText': {'type': 'string'}, 'selectCheckInDateErrorMsg': {'type': 'string'}, 'tabRefund': {'type': 'string'}, 'tabFlightHotelMobile': {'type': 'string'}, 'containerRefund': {'type': 'string'}, 'fareFinderFeb': {'type': 'string'}, 'premium': {'type': 'string'}, 'bookingMonthApril': {'type': 'string'}, 'qatarStopOverInBound': {'type': 'string'}, 'qrhChildSubLabel': {'type': 'string'}, 'ageOfChildren': {'type': 'string'}, 'teenager': {'type': 'string'}, 'arrivalDateErrorMsg': {'type': 'string'}, 'bookingMonthDecember': {'type': 'string'}, 'checkInCTA': {'type': 'string'}, 'business': {'type': 'string'}, 'bookingContainerMonthJan': {'type': 'string'}, '12years': {'type': 'string'}, 'bookingMonthOctober': {'type': 'string'}, 'bookingContainerCalenderPerAdult': {'type': 'string'}, 'fareFinderMay': {'type': 'string'}, '2to11years': {'type': 'string'}, 'confirm': {'type': 'string'}, 'calendarDayThu': {'type': 'string'}, 'bookingContainerMonthDec': {'type': 'string'}, 'checkInBookingRefText': {'type': 'string'}, 'qrhAdultSubLabel': {'type': 'string'}, 'fareFinderMar': {'type': 'string'}, 'checkInNameEmptyErrorMessage': {'type': 'string'}, 'to': {'type': 'string'}, 'hotelsGeneralText': {'type': 'string'}, 'trackFlightFindFlights': {'type': 'string'}, 'return': {'type': 'string'}, 'first': {'type': 'string'}, 'ofw': {'type': 'string'}, 'bookingContainerMonthAug': {'type': 'string'}, 'qrewardsBookTooltipText': {'type': 'string'}, 'fromErrorMsg': {'type': 'string'}, 'bookingArrival': {'type': 'string'}, 'tours': {'type': 'string'}, 'travelDates': {'type': 'string'}, 'childTooltip': {'type': 'string'}, 'continue': {'type': 'string'}, 'from': {'type': 'string'}, 'qatarStopOverLabel': {'type': 'string'}, 'bwFlightHotelCheck': {'type': 'string'}, 'fareFinderJune': {'type': 'string'}, 'fareFinderAug': {'type': 'string'}, 'bookingContainerMonthNov': {'type': 'string'}, 'bookingWidgetFlightHotelCheckIn': {'type': 'string'}, 'bookingWidgetFlightHotelCheckOut': {'type': 'string'}, 'calendarDayWed': {'type': 'string'}, 'myDatesFlexible': {'type': 'string'}, 'airports': {'type': 'string'}, 'qrewardsBookLabelText': {'type': 'string'}, 'flightstatusCTA': {'type': 'string'}, 'differentDestination': {'type': 'string'}, 'tabFlightHotel': {'type': 'string'}, 'hotelsToInputMissing': {'type': 'string'}, 'departure': {'type': 'string'}, 'trackFlightInvalidFlightError': {'type': 'string'}, 'calendarDaySun': {'type': 'string'}, 'child': {'type': 'string'}, 'noCityMatch': {'type': 'string'}, 'stopInDohaLink': {'type': 'string'}, 'arrival': {'type': 'string'}, 'adults': {'type': 'string'}, 'minReturnOffsetDaysInfo': {'type': 'string'}, 'bookingContainerMonthJune': {'type': 'string'}, 'allAirports': {'type': 'string'}, 'selectDestinationHotelErrorMsg': {'type': 'string'}, 'containerCheckin': {'type': 'string'}, 'stopInDohaNoCityErrorMsg': {'type': 'string'}, 'childInfoTitle': {'type': 'string'}, 'bookingMonthMay': {'type': 'string'}, 'stopoverOutboundReturnDateInfo': {'type': 'string'}, '2years': {'type': 'string'}, 'premiumTooltip': {'type': 'string'}, 'twoOfYourConsecutiveFlights': {'type': 'string'}, 'bookingMonthAugust': {'type': 'string'}, 'fareFinderDec': {'type': 'string'}, 'selectCheckOutDateErrorMsg': {'type': 'string'}, 'bookingMonthJanuary': {'type': 'string'}, 'bookingContainerMonthMay': {'type': 'string'}, 'bookingMonthJuly': {'type': 'string'}, 'fareFinderJuly': {'type': 'string'}, 'calendarDaySat': {'type': 'string'}, 'bookingContainerMonthMar': {'type': 'string'}, 'bookingContainerMonthSep': {'type': 'string'}, 'hotelsToInput': {'type': 'string'}, 'stopInDohaTitle': {'type': 'string'}, 'tabFlightStatus': {'type': 'string'}, 'containerAddons': {'type': 'string'}, 'qrhChildInfoDescription': {'type': 'string'}, 'checkInReferenceEmptyErrorMessage': {'type': 'string'}, 'stopInDohaInfoMessage': {'type': 'string'}, 'containerFlightStopindohaTitle': {'type': 'string'}, 'refundTrackerCTA': {'type': 'string'}, 'calendarDayFri': {'type': 'string'}, 'containerRefundTracker': {'type': 'string'}, 'toErrorMsg': {'type': 'string'}, 'containerFlightHotelRooms': {'type': 'string'}, 'bookingContainerMonthFeb': {'type': 'string'}, 'containerFlightStatusByFlightNumber': {'type': 'string'}, 'hotelsToHeaderMobile': {'type': 'string'}, 'noCityMatchingMoreinfo': {'type': 'string'}, 'manageBookingCTA': {'type': 'string'}, 'hotels': {'type': 'string'}, 'addPromoCode': {'type': 'string'}, 'qatarStopoverOutBound': {'type': 'string'}, 'calendarDayTue': {'type': 'string'}, 'tabManageBooking': {'type': 'string'}, 'fareFinderNov': {'type': 'string'}, '16Years': {'type': 'string'}, 'calendarDayMon': {'type': 'string'}}, 'required': ['12to15years', '12years', '16Years', '2to11years', '2years', 'addAnotherRoom', 'addPromoCode', 'addaFlight', 'adults', 'ageOfChildren', 'airports', 'allAirports', 'allBusStations', 'allRailStations', 'arrival', 'arrivalDateErrorMsg', 'awardBookLabelText', 'bookingArrival', 'bookingContainerCalenderPerAdult', 'bookingContainerMonthApr', 'bookingContainerMonthAug', 'bookingContainerMonthDec', 'bookingContainerMonthFeb', 'bookingContainerMonthJan', 'bookingContainerMonthJuly', 'bookingContainerMonthJune', 'bookingContainerMonthMar', 'bookingContainerMonthMay', 'bookingContainerMonthNov', 'bookingContainerMonthOct', 'bookingContainerMonthSep', 'bookingEnterPromoCode', 'bookingMonthApril', 'bookingMonthAugust', 'bookingMonthDecember', 'bookingMonthFebruary', 'bookingMonthJanuary', 'bookingMonthJuly', 'bookingMonthJune', 'bookingMonthMarch', 'bookingMonthMay', 'bookingMonthNovember', 'bookingMonthOctober', 'bookingMonthSeptember', 'bookingWidgetFlightHotelCheckIn', 'bookingWidgetFlightHotelCheckOut', 'bookingWidgetSearchFlights', 'busStations', 'business', 'bwFlightHotelCheck', 'cabin', 'calendarDayFri', 'calendarDayMon', 'calendarDaySat', 'calendarDaySun', 'calendarDayThu', 'calendarDayTue', 'calendarDayWed', 'checkInBookingRefText', 'checkInCTA', 'checkInETicketNumberText', 'checkInLastNameText', 'checkInNameEmptyErrorMessage', 'checkInReferenceEmptyErrorMessage', 'checkInReferenceMinErrorMessage', 'child', 'childInfoTitle', 'childTooltip', 'clearAll', 'confirm', 'containerAddons', 'containerCheckin', 'containerFlightHotelRoom', 'containerFlightHotelRooms', 'containerFlightHotelTitle', 'containerFlightStatusByFlightNumber', 'containerFlightStatusByRoute', 'containerFlightStopindohaTitle', 'containerManageBooking', 'containerRefund', 'containerRefundTracker', 'continue', 'departure', 'departureDateErrorMsg', 'differentDestination', 'economy', 'fareFinderApr', 'fareFinderAug', 'fareFinderDec', 'fareFinderFeb', 'fareFinderJan', 'fareFinderJuly', 'fareFinderJune', 'fareFinderMar', 'fareFinderMay', 'fareFinderNov', 'fareFinderOct', 'fareFinderSept', 'first', 'flight', 'flightsHotelCTA', 'flightstatusCTA', 'from', 'fromErrorMsg', 'hotelDestination', 'hotelTabText', 'hotels', 'hotelsGeneralText', 'hotelsToHeaderMobile', 'hotelsToInput', 'hotelsToInputMissing', 'infant', 'infantInfoTitle', 'infantToolTip', 'manageBookingCTA', 'minReturnOffsetDaysInfo', 'minReturnOffsetDaysInfoHotel', 'multiCity', 'myDatesFlexible', 'nearYou', 'noCityMatch', 'noCityMatchingMoreinfo', 'nocitymatching', 'ofw', 'ofwSubText', 'oneWay', 'passenger', 'passengers', 'premium', 'premiumTooltip', 'qatarStopOverDaysLabel', 'qatarStopOverInBound', 'qatarStopOverLabel', 'qatarStopoverOutBound', 'qrewardsBookLabelText', 'qrewardsBookTooltipText', 'qrhAdultSubLabel', 'qrhChildInfoDescription', 'qrhChildSubLabel', 'qrhInfantInfoDescription', 'railStations', 'refundTrackerCTA', 'return', 'selectCheckInDateErrorMsg', 'selectCheckOutDateErrorMsg', 'selectDestinationHotelErrorMsg', 'stopInDohaInfoMessage', 'stopInDohaLink', 'stopInDohaNoCityErrorMsg', 'stopInDohaTitle', 'stopoverOutboundReturnDateInfo', 'tabFlightHotel', 'tabFlightHotelMobile', 'tabFlightStatus', 'tabFlights', 'tabManageBooking', 'tabRefund', 'teenager', 'to', 'toErrorMsg', 'tours', 'toursCTA', 'trackFlightDeparture', 'trackFlightFindFlights', 'trackFlightInvalidFlightError', 'travelDates', 'twoOfYourConsecutiveFlights']}}, 'required': ['addons', 'checkIn', 'enableCUGValidation', 'flightStatusByFlightNumber', 'flightStatusByRoute', 'flights', 'flightsHotelQrh', 'flightsHotelsEvent', 'flightsModel', 'hidePromoCode', 'hotels', 'hotelsQrh', 'hotelsVibe', 'i18nKeys', 'manageBooking', 'refund', 'refundTracker', 'secureBooking', 'stopOverModel', 'stopoverFlights', 'tours', 'weekStartDate']}, 'languageCode': {'type': 'string'}, 'originTitles': {'type': 'string'}, 'destnRepoData': {'type': 'object', 'properties': {'IAD': {'type': 'array'}, 'IAD-teaserLen': {'type': 'integer'}}, 'required': ['IAD', 'IAD-teaserLen']}, 'pricingResponse': {'type': 'array', 'items': {'type': 'object', 'properties': {'origin': {'type': 'string'}, 'currencyCode': {'type': 'string'}, 'destinationFares': {'type': 'object', 'properties': {'ABV': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ACC': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ADD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ADL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ALA': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ALG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'AMD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'AMM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'APL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ATQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'AUH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BAH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BBI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BCD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BEY': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BGW': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BKI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BKK': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BLR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BNE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BOM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BSR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BUQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'BWN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CAI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CAN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CBR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CCJ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CCU': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CEB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CGK': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CGY': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CMB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CMN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CNX': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'COK': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CPT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'CRK': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DAC': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DAD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DAR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DEL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DMM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DOH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DPS': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DUR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DVO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'DXB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'EBB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'EBL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ELQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ESB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'EVN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'FOC': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'GAU': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'GBE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'GOX': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'GYD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HAN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HGH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HKG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HKT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HND': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HRE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'HYD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ICN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'IDR': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ILO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ISB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'IST': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ISU': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'IXB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'IXM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'JED': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'JIB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'JNB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'JRO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KBV': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KCH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KGL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KHI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KMG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KRT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KTM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KUL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'KWI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LCA': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LHE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LKO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LOS': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LPQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LUN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'LVI': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MAA': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MCT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MED': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MEL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MGQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MLE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MNL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MPM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MUX': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'MYY': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NAG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NBJ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NBO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NJF': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NKG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'NRT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PEN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PER': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PEW': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PHC': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PKX': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PLZ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PNQ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'POM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'PVG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'RGN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'RUH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SAW': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SDK': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SEZ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SGN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SHJ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SIN': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SKT': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SLL': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SRG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SUB': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SVO': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'SYD': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TAC': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TAG': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TBS': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TFU': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TRV': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'TUU': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'USM': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'VTE': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'VTZ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'WDH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'WUH': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'YIA': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}, 'ZNZ': {'type': 'array', 'items': {'type': 'object', 'properties': {'cabinClass': {'type': 'string'}, 'lowestFare': {'type': 'number'}, 'outboundDate': {'type': 'string'}, 'deepLink': {'type': 'string'}, 'tripType': {'type': 'string'}, 'inboundDate': {'type': 'string'}}, 'required': ['cabinClass', 'deepLink', 'lowestFare', 'outboundDate', 'tripType']}}}, 'required': ['ABV', 'ACC', 'ADD', 'ADL', 'ALA', 'ALG', 'AMD', 'AMM', 'APL', 'ATQ', 'AUH', 'BAH', 'BBI', 'BCD', 'BEY', 'BGW', 'BKI', 'BKK', 'BLR', 'BNE', 'BOM', 'BSR', 'BUQ', 'BWN', 'CAI', 'CAN', 'CBR', 'CCJ', 'CCU', 'CEB', 'CGK', 'CGY', 'CMB', 'CMN', 'CNX', 'COK', 'CPT', 'CRK', 'DAC', 'DAD', 'DAR', 'DEL', 'DMM', 'DOH', 'DPS', 'DUR', 'DVO', 'DXB', 'EBB', 'EBL', 'ELQ', 'ESB', 'EVN', 'FOC', 'GAU', 'GBE', 'GOX', 'GYD', 'HAN', 'HGH', 'HKG', 'HKT', 'HND', 'HRE', 'HYD', 'ICN', 'IDR', 'ILO', 'ISB', 'IST', 'ISU', 'IXB', 'IXM', 'JED', 'JIB', 'JNB', 'JRO', 'KBV', 'KCH', 'KGL', 'KHI', 'KMG', 'KRT', 'KTM', 'KUL', 'KWI', 'LCA', 'LHE', 'LKO', 'LOS', 'LPQ', 'LUN', 'LVI', 'MAA', 'MCT', 'MED', 'MEL', 'MGQ', 'MLE', 'MNL', 'MPM', 'MUX', 'MYY', 'NAG', 'NBJ', 'NBO', 'NJF', 'NKG', 'NRT', 'PEN', 'PER', 'PEW', 'PHC', 'PKX', 'PLZ', 'PNQ', 'POM', 'PVG', 'RGN', 'RUH', 'SAW', 'SDK', 'SEZ', 'SGN', 'SHJ', 'SIN', 'SKT', 'SLL', 'SRG', 'SUB', 'SVO', 'SYD', 'TAC', 'TAG', 'TBS', 'TFU', 'TRV', 'TUU', 'USM', 'VTE', 'VTZ', 'WDH', 'WUH', 'YIA', 'ZNZ']}}, 'required': ['currencyCode', 'destinationFares', 'origin']}}}}]}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'object'}], 'body': None, 'graphql': None}
+_e_98d163130578 = {'origin': 'https://www.qatarairways.com', 'template': '/qr/qrweb/{path_3}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'str', 'example': 'metabar-travel-alerts.en.json', 'required': True, 'semantics': 'other', 'probability': 0.91, 'python_name': 'path_3'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'anyOf': [{'type': 'object', 'properties': {'alerts': {'type': 'array', 'items': {'type': 'object', 'properties': {'titles': {'type': 'array', 'items': {'type': 'object', 'properties': {'alertTitles': {'type': 'string'}, 'id': {'type': 'string'}, 'description': {'type': 'string'}, 'countryList': {'type': 'string'}, 'excludedCountryList': {'type': 'string'}, 'modifiedDateTime': {'type': 'string'}, 'priority': {'type': 'integer'}}, 'required': ['alertTitles', 'countryList', 'description', 'excludedCountryList', 'id', 'modifiedDateTime', 'priority']}}}, 'required': ['titles']}}, 'nonMetabarAlerts': {'type': 'array'}, 'alertPath': {'type': 'string'}, 'highlightAlertInYellow': {'type': 'boolean'}, 'showAsHomepagePopup': {'type': 'boolean'}, 'showEveryTime': {'type': 'boolean'}}, 'required': ['alertPath', 'alerts', 'highlightAlertInYellow', 'nonMetabarAlerts', 'showAsHomepagePopup', 'showEveryTime']}, {'type': 'array', 'items': {'type': 'object', 'properties': {'locationCode': {'type': ['null', 'string']}, 'countryName': {'type': 'string'}, 'localizedCountryName': {'type': 'string'}, 'contactNumbers': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['contactNumbers', 'countryName', 'localizedCountryName', 'locationCode']}}]}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'object'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
 
-def other_e_37beeb8c9db9(path_2: str) -> list[Row_e_37beeb8c9db9]:
-    "other; /en-us/{path_2}\npath_2: other; example 'homepage.html'"
-    return _invoke(_e_37beeb8c9db9, [path_2], Row_e_37beeb8c9db9)
-# e_3818383c67b7: not generated: cross-origin
-# e_382b7fc88ff8: not generated: not labelled page content
-# e_386dd1a201d8: not generated: cross-origin
-# e_3a1016e3e278: not generated: cross-origin
-# e_3b336f85330c: not generated: not labelled page content
-# e_3e0294aaf7d5: not generated: cross-origin
-# e_3ed8ed775c99: not generated: not labelled page content
-# e_3efdb29dc0fc: not generated: cross-origin
-# e_3f020feca62a: not generated: cross-origin
-# e_3f5e793343f3: not generated: not labelled page content
-# e_406a6049a72d: not generated: cross-origin
-# e_42c60b0971a5: not generated: cross-origin
-# e_4335d3427705: not generated: cross-origin
-# e_4805b6eaaab5: not generated: cross-origin
-# e_480703363ce2: not generated: cross-origin
-# e_48ee172dbe91: not generated: cross-origin
-# e_49411e964ba8: not generated: cross-origin
-# e_4a644a017e80: not generated: cross-origin
-# e_4b62267676b5: not generated: cross-origin
-# e_4d93572f381a: not generated: cross-origin
-# e_5142306ee854: not generated: not labelled page content
-# e_54e389663658: not generated: cross-origin
-# e_56329cd2c506: not generated: cross-origin
-# e_56ecf4fa1d6b: not generated: cross-origin
-# e_57bdf50d6b52: not generated: cross-origin
-# e_58b59e990028: not generated: cross-origin
-# e_5a3f64cb07eb: not generated: cross-origin
-# e_5a45f4d0a317: not generated: not labelled page content
-# e_5d1974908652: not generated: cross-origin
-# e_5df0eb198926: not generated: not labelled page content
-# e_6057bf0391cc: not generated: cross-origin
-# e_618557f1621c: not generated: not labelled page content
-# e_61edee760128: not generated: cross-origin
-# e_62e3a2feb00a: not generated: cross-origin
-# e_630402998f7f: not generated: cross-origin
-# e_6407d1e0b37d: not generated: not labelled page content
-# e_64ca91943a9e: not generated: not labelled page content
-# e_64de27219495: not generated: cross-origin
-# e_666fa8435334: not generated: cross-origin
-# e_66f1db2a8339: not generated: cross-origin
-# e_691cca36781e: not generated: cross-origin
-# e_695ce8e4fb67: not generated: cross-origin
-# e_6a4911106594: not generated: cross-origin
-# e_6adde0084d31: not generated: cross-origin
-# e_6c8db502d32f: not generated: cross-origin
-# e_723e3cfe6cba: not generated: not labelled page content
-# e_74dd9d3ca09c: not generated: cross-origin
-# e_7548e63096b6: not generated: not labelled page content
-# e_762263a297e9: not generated: cross-origin
-# e_77652aa4021e: not generated: cross-origin
-# e_7c08a95ab137: not generated: cross-origin
-# e_7e5798872329: not generated: not labelled page content
-# e_7efe0ac2362d: not generated: cross-origin
-# e_8000040a82de: not generated: cross-origin
-# e_837079efec11: not generated: cross-origin
-# e_8408829faa34: not generated: not labelled page content
-# e_84bad2cf1b51: not generated: cross-origin
-# e_850486696e83: not generated: no successful complete response sample
-# e_8ab8504a8231: not generated: cross-origin
-# e_8b16bb7e7efc: not generated: cross-origin
-# e_8b7df9601f31: not generated: not labelled page content
-# e_8b8895196582: not generated: cross-origin
-# e_8bf7829897b4: not generated: cross-origin
-# e_8d4016de73a7: not generated: not labelled page content
-# e_8d6aac7ec86f: not generated: cross-origin
-# e_8f2f262088d7: not generated: not labelled page content
-# e_8f9eed1f0287: not generated: cross-origin
-# e_901afaf3a8de: not generated: not labelled page content
-# e_9280e2d1cc47: not generated: cross-origin
-# e_95cc795732f0: not generated: cross-origin
-# e_96bf847e28bd: not generated: cross-origin
-# e_978fe4298f7e: not generated: cross-origin
-# e_9b71c40444ae: not generated: not labelled page content
-# e_9b7747df71d2: not generated: non-data or write semantics
+def list_e_98d163130578(path_3: str) -> list[Row_e_98d163130578]:
+    "list; /qr/qrweb/{path_3}\npath_3: other; example 'metabar-travel-alerts.en.json'"
+    return _invoke(_e_98d163130578, [path_3], Row_e_98d163130578)
+# e_9b05d85f80be: not generated: not labelled page content
+# e_9b71c40444ae: not generated: non-data or write semantics
+
+@dataclass
+class Row_e_9b7747df71d2:
+    locationName: 'str | None' = None
+    languageNodeList: 'list | None' = None
+
+_e_9b7747df71d2 = {'origin': 'https://www.qatarairways.com', 'template': '/qr/content-service/i18n/content/cq:i18n/qr-web/emergency/disruption-agent.i18nListPublish.en.json', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'i18nTreeList': {'type': 'array', 'items': {'type': 'object', 'properties': {'locationName': {'type': 'string'}, 'languageNodeList': {'type': 'array', 'items': {'type': 'object', 'properties': {'languageCode': {'type': 'string'}, 'i18nValueMap': {'type': 'object', 'properties': {'reactionImproveQuestion': {'type': 'string'}, 'suggestedQuestion1': {'type': 'string'}, 'suggestedQuestion2': {'type': 'string'}, 'suggestedQuestion3': {'type': 'string'}, 'suggestedQuestion4': {'type': 'string'}, 'suggestedQuestion5': {'type': 'string'}, 'appIcon': {'type': 'string'}, 'exitLinkSend': {'type': 'string'}, 'suggestedAnswer5': {'type': 'string'}, 'suggestedAnswer4': {'type': 'string'}, 'bookingFormLastName': {'type': 'string'}, 'suggestedAnswer3': {'type': 'string'}, 'suggestedAnswer2': {'type': 'string'}, 'suggestedAnswer1': {'type': 'string'}, 'reactionSubmitButton': {'type': 'string'}, 'bookingFormPnrError': {'type': 'string'}, 'flightStatusTitle': {'type': 'string'}, 'refundTitle': {'type': 'string'}, 'chatMessagePlaceholder': {'type': 'string'}, 'flightStatusIcon': {'type': 'string'}, 'loadingText': {'type': 'string'}, 'reactionToastMessage': {'type': 'string'}, 'greetingAfternoon': {'type': 'string'}, 'error_10402': {'type': 'string'}, 'agentTitle': {'type': 'string'}, 'bookingFormSubmit': {'type': 'string'}, 'refundUrl': {'type': 'string'}, 'latestUpdateIcon': {'type': 'string'}, 'chatAction': {'type': 'string'}, 'reactionComment1': {'type': 'string'}, 'reactionComment2': {'type': 'string'}, 'reactionComment3': {'type': 'string'}, 'reactionComment4': {'type': 'string'}, 'latestUpdateUrl': {'type': 'string'}, 'appTitle': {'type': 'string'}, 'greetingEvening': {'type': 'string'}, 'reactionOtherLabel': {'type': 'string'}, 'suggestedQuestionHeading': {'type': 'string'}, 'exitConfirmation': {'type': 'string'}, 'latestUpdateTitle': {'type': 'string'}, 'disclaimer': {'type': 'string'}, 'bookingFormLastNameError': {'type': 'string'}, 'bookingRefLabel': {'type': 'string'}, 'helpQuestion': {'type': 'string'}, 'appUrl': {'type': 'string'}, 'exitQuestion': {'type': 'string'}, 'helpMessage': {'type': 'string'}, 'refundIcon': {'type': 'string'}, 'greetingMorning': {'type': 'string'}, 'exitLinkBefore': {'type': 'string'}, 'reactionOtherPlaceholder': {'type': 'string'}, 'exitCancellation': {'type': 'string'}, 'bookingFormPnr': {'type': 'string'}, 'flightStatusUrl': {'type': 'string'}}, 'required': ['agentTitle', 'appIcon', 'appTitle', 'appUrl', 'bookingFormLastName', 'bookingFormLastNameError', 'bookingFormPnr', 'bookingFormPnrError', 'bookingFormSubmit', 'bookingRefLabel', 'chatAction', 'chatMessagePlaceholder', 'disclaimer', 'error_10402', 'exitCancellation', 'exitConfirmation', 'exitLinkBefore', 'exitLinkSend', 'exitQuestion', 'flightStatusIcon', 'flightStatusTitle', 'flightStatusUrl', 'greetingAfternoon', 'greetingEvening', 'greetingMorning', 'helpMessage', 'helpQuestion', 'latestUpdateIcon', 'latestUpdateTitle', 'latestUpdateUrl', 'loadingText', 'reactionComment1', 'reactionComment2', 'reactionComment3', 'reactionComment4', 'reactionImproveQuestion', 'reactionOtherLabel', 'reactionOtherPlaceholder', 'reactionSubmitButton', 'reactionToastMessage', 'refundIcon', 'refundTitle', 'refundUrl', 'suggestedAnswer1', 'suggestedAnswer2', 'suggestedAnswer3', 'suggestedAnswer4', 'suggestedAnswer5', 'suggestedQuestion1', 'suggestedQuestion2', 'suggestedQuestion3', 'suggestedQuestion4', 'suggestedQuestion5', 'suggestedQuestionHeading']}}, 'required': ['i18nValueMap', 'languageCode']}}}, 'required': ['languageNodeList', 'locationName']}}}, 'required': ['i18nTreeList']}, 'row_path': ['i18nTreeList'], 'row_fields': [{'name': 'locationName', 'path': ['locationName'], 'type': 'str | None'}, {'name': 'languageNodeList', 'path': ['languageNodeList'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def list_e_9b7747df71d2() -> list[Row_e_9b7747df71d2]:
+    'list; /qr/content-service/i18n/content/cq:i18n/qr-web/emergency/disruption-agent.i18nListPublish.en.json\n'
+    return _invoke(_e_9b7747df71d2, [], Row_e_9b7747df71d2)
+
+@dataclass
+class Row_e_9b91c73a3a9a:
+    id: 'str | None' = None
+    label: 'str | None' = None
+    city: 'str | None' = None
+    country: 'str | None' = None
+    description: 'str | None' = None
+    description_2: 'str | None' = None
+    description_3: 'str | None' = None
+    latitude: 'float | None' = None
+    longitude: 'float | None' = None
+
+_e_9b91c73a3a9a = {'origin': 'https://www.qatarairways.com', 'template': '/qr/qrweb/offices-details.json?city={city}&countryCode={countryCode}&defaultOfficeId={defaultOfficeId}', 'method': 'GET', 'params': [{'name': 'city', 'location': 'query', 'type': 'str', 'example': 'CHARLOTTESVILLE', 'required': True, 'semantics': 'filter', 'probability': 0.84, 'python_name': 'city'}, {'name': 'countryCode', 'location': 'query', 'type': 'str', 'example': 'US', 'required': True, 'semantics': 'query', 'probability': 0.82, 'python_name': 'countryCode'}, {'name': 'defaultOfficeId', 'location': 'query', 'type': 'str', 'example': '', 'required': True, 'semantics': 'query', 'probability': 0.7, 'python_name': 'defaultOfficeId'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'id': {'type': 'string'}, 'label': {'type': 'string'}, 'city': {'type': 'string'}, 'country': {'type': 'string'}, 'addressFirstLine': {'type': 'string'}, 'addressSecondLine': {'type': 'string'}, 'workingHours': {'type': 'string'}, 'latitude': {'type': 'number'}, 'longitude': {'type': 'number'}}, 'required': ['addressFirstLine', 'addressSecondLine', 'city', 'country', 'id', 'label', 'latitude', 'longitude', 'workingHours']}, 'row_path': [], 'row_fields': [{'name': 'id', 'path': ['id'], 'type': 'str | None'}, {'name': 'label', 'path': ['label'], 'type': 'str | None'}, {'name': 'city', 'path': ['city'], 'type': 'str | None'}, {'name': 'country', 'path': ['country'], 'type': 'str | None'}, {'name': 'description', 'path': ['addressFirstLine'], 'type': 'str | None'}, {'name': 'description_2', 'path': ['addressSecondLine'], 'type': 'str | None'}, {'name': 'description_3', 'path': ['workingHours'], 'type': 'str | None'}, {'name': 'latitude', 'path': ['latitude'], 'type': 'float | None'}, {'name': 'longitude', 'path': ['longitude'], 'type': 'float | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def detail_e_9b91c73a3a9a(city: str, countryCode: str, defaultOfficeId: str) -> list[Row_e_9b91c73a3a9a]:
+    "detail; /qr/qrweb/offices-details.json?city={city}&countryCode={countryCode}&defaultOfficeId={defaultOfficeId}\ncity: filter; example 'CHARLOTTESVILLE'\ncountryCode: query; example 'US'\ndefaultOfficeId: query; example ''"
+    return _invoke(_e_9b91c73a3a9a, [city, countryCode, defaultOfficeId], Row_e_9b91c73a3a9a)
 # e_9c30b3258d63: not generated: not labelled page content
-# e_9d5726038aae: not generated: cross-origin
-# e_9e122fdf1945: not generated: cross-origin
-# e_9e2a708570db: not generated: cross-origin
-# e_9fe6d5850cf9: not generated: cross-origin
-# e_a1ba770d6dfd: not generated: cross-origin
-# e_a5860f9df1a5: not generated: cross-origin
-# e_a6014101a6fb: not generated: cross-origin
-# e_a62fd282de9f: not generated: cross-origin
-# e_a7a49e0e0f70: not generated: cross-origin
-# e_a83c664f3fe8: not generated: cross-origin
-# e_a98c2b63a38d: not generated: cross-origin
-# e_ac0075c9d526: not generated: cross-origin
-# e_ac24fc19affd: not generated: cross-origin
-# e_adc7e9450c96: not generated: cross-origin
-# e_ae002d5ca5dc: not generated: cross-origin
-# e_ae48b28d1ebd: not generated: cross-origin
+# e_9e122fdf1945: not generated: not labelled page content
+# e_9e1aa23795d4: not generated: not labelled page content
+# e_9e2a708570db: not generated: not labelled page content
+# e_9fe6d5850cf9: not generated: not labelled page content
+# e_a1ba770d6dfd: not generated: not labelled page content
+# e_a292974c2f80: not generated: not labelled page content
+# e_a3f8e9f9afd5: not generated: not labelled page content
+# e_a43673c1f57b: not generated: no successful complete response sample
+# e_a5860f9df1a5: not generated: not labelled page content
+# e_a5e5d7388ba8: not generated: not labelled page content
+# e_a6014101a6fb: not generated: not labelled page content
+# e_a62fd282de9f: not generated: not labelled page content
+# e_a7a49e0e0f70: not generated: not labelled page content
+# e_a83c664f3fe8: not generated: not labelled page content
+# e_a878b63acbd2: not generated: not labelled page content
+# e_a98c2b63a38d: not generated: not labelled page content
+# e_aadabfc070b3: not generated: not labelled page content
+# e_ac0075c9d526: not generated: not labelled page content
+# e_ac40956e826e: not generated: not labelled page content
+# e_ad25c808b59e: not generated: not labelled page content
+# e_adc7e9450c96: not generated: not labelled page content
+# e_ae48b28d1ebd: not generated: not labelled page content
+# e_ae73d3f9f856: not generated: not labelled page content
 # e_b22f1594a91d: not generated: not labelled page content
-# e_b24f329ce0be: not generated: cross-origin
-# e_b418fca650f5: not generated: cross-origin
+# e_b24f329ce0be: not generated: not labelled page content
+# e_b27b0dd3e1d2: not generated: not labelled page content
+# e_b3f0369f7884: not generated: not labelled page content
+# e_b418fca650f5: not generated: not labelled page content
 # e_b42fcad354e6: not generated: not labelled page content
-# e_b57af2e8128b: not generated: cross-origin
-# e_b5d87a217cc8: not generated: cross-origin
+# e_b54aff8f5148: not generated: not labelled page content
+# e_b57af2e8128b: not generated: not labelled page content
+# e_b5d87a217cc8: not generated: not labelled page content
+# e_b61bff6424ca: not generated: not labelled page content
 # e_b684c4034f15: not generated: not labelled page content
+# e_b7f3bb707f74: not generated: not labelled page content
+# e_b7fd6c830b81: not generated: not labelled page content
+# e_b8a2f87713d5: not generated: no successful complete response sample
 # e_ba596a55fa5c: not generated: not labelled page content
-# e_bbbd8f4f2981: not generated: cross-origin
-# e_bbe474250c31: not generated: cross-origin
-# e_bd8e8de15fdc: not generated: cross-origin
-# e_bdb742cb3f71: not generated: cross-origin
-# e_c1f04977a8c2: not generated: cross-origin
-# e_c41918042946: not generated: cross-origin
-# e_c4f51e6cd107: not generated: cross-origin
-# e_c7476acafff7: not generated: cross-origin
-# e_cb07f14cd15a: not generated: cross-origin
-# e_cb57303b0943: not generated: cross-origin
-# e_d03ca3cbd60e: not generated: cross-origin
-# e_d438aade6929: not generated: cross-origin
-# e_d4badf284857: not generated: cross-origin
-# e_d4c4ae145e84: not generated: cross-origin
-# e_d5dde71f1317: not generated: cross-origin
-# e_d623331115b6: not generated: cross-origin
-# e_d651bfd77b47: not generated: not labelled page content
-# e_d6dcec780310: not generated: cross-origin
-# e_d716b12dde6d: not generated: cross-origin
+# e_bbbd8f4f2981: not generated: not labelled page content
+# e_bbcb8097cded: not generated: no successful complete response sample
+# e_bbe474250c31: not generated: not labelled page content
+# e_bcf17709389b: not generated: not labelled page content
+# e_bd7fe456a938: not generated: not labelled page content
+# e_bdb742cb3f71: not generated: not labelled page content
+# e_bee27ad2dd77: not generated: not labelled page content
+# e_bf9f94e1a9dd: not generated: no successful complete response sample
+# e_c1f04977a8c2: not generated: not labelled page content
+# e_c23a700d9a5f: not generated: not labelled page content
+# e_c33c290a3939: not generated: not labelled page content
+# e_c4f51e6cd107: not generated: not labelled page content
+# e_c7476acafff7: not generated: not labelled page content
+# e_c786d9693973: not generated: not labelled page content
+# e_c84c6f284978: not generated: not labelled page content
+# e_c90a1f512e69: not generated: not labelled page content
+# e_cb07f14cd15a: not generated: not labelled page content
+# e_cb57303b0943: not generated: not labelled page content
+# e_cb6099cdc469: not generated: not labelled page content
+# e_cc04c1abbd6e: not generated: not labelled page content
+# e_cc2aa0f807b6: not generated: not labelled page content
+# e_cead59cfc4fa: not generated: not labelled page content
+# e_d03ca3cbd60e: not generated: not labelled page content
+# e_d1c1d7fad2ec: not generated: not labelled page content
+# e_d3a638282b06: not generated: not labelled page content
+# e_d3de040fd33e: not generated: not labelled page content
+# e_d438aade6929: not generated: not labelled page content
+# e_d5a0a2f60b7f: not generated: not labelled page content
+# e_d5dde71f1317: not generated: not labelled page content
+# e_d623331115b6: not generated: not labelled page content
+# e_d6dcec780310: not generated: not labelled page content
+# e_d7baed75c1a7: not generated: not labelled page content
+# e_d875047c4a14: not generated: not labelled page content
+# e_d8ada2543fc0: not generated: not labelled page content
 # e_d90defd82b3b: not generated: not labelled page content
-# e_db414b053402: not generated: cross-origin
-# e_dface03d546f: not generated: cross-origin
-# e_dfbf3cdbd482: not generated: cross-origin
+# e_d94344ac94fe: not generated: no successful complete response sample
+# e_db414b053402: not generated: not labelled page content
+# e_dcbcb2a525e9: not generated: not labelled page content
+
+@dataclass
+class Row_e_de509cc58882:
+    id: 'str | None' = None
+    description: 'str | None' = None
+    id_2: 'str | None' = None
+    date: 'float | None' = None
+    vkm_name: 'str | None' = None
+
+_e_de509cc58882 = {'origin': 'https://www.qatarairways.com', 'template': '/qhelpservices/km/fetchFaqs.topfaqs.kbase_qrdigitalfaqs.json', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'array', 'items': {'type': 'object', 'properties': {'faqId': {'type': 'string'}, 'vkm:articleBody': {'type': 'string'}, 'articleId': {'type': 'string'}, 'articleVersion': {'type': 'number'}, 'vkm:name': {'type': 'string'}}, 'required': ['articleId', 'articleVersion', 'vkm:name']}}, 'row_path': [], 'row_fields': [{'name': 'id', 'path': ['faqId'], 'type': 'str | None'}, {'name': 'description', 'path': ['vkm:articleBody'], 'type': 'str | None'}, {'name': 'id_2', 'path': ['articleId'], 'type': 'str | None'}, {'name': 'date', 'path': ['articleVersion'], 'type': 'float | None'}, {'name': 'vkm_name', 'path': ['vkm:name'], 'type': 'str | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'json', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def list_e_de509cc58882() -> list[Row_e_de509cc58882]:
+    'list; /qhelpservices/km/fetchFaqs.topfaqs.kbase_qrdigitalfaqs.json\n'
+    return _invoke(_e_de509cc58882, [], Row_e_de509cc58882)
+# e_dface03d546f: not generated: not labelled page content
+
+@dataclass
+class Row_e_e1755a27e3c2:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_e1755a27e3c2 = {'origin': 'https://www.qatarairways.com', 'template': '/en-us/baggage/allowance.html', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'string'}}}}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://5035110.fls.doubleclick.net', 'https://__bridge_loaded__', 'https://a.quora.com', 'https://ad.doubleclick.net', 'https://ams.creativecdn.com', 'https://ams46.creativecdn.com', 'https://analytics-ipv6.tiktokw.us', 'https://analytics.google.com', 'https://analytics.tiktok.com', 'https://analytics.twitter.com', 'https://ara.paa-reporting-advertising.amazon', 'https://assets.adobedtm.com', 'https://bat.bing.com', 'https://c.amazon-adsystem.com', 'https://cdn-ukwest.onetrust.com', 'https://cdn.quantummetric.com', 'https://cm.creativecdn.com', 'https://cm.g.doubleclick.net', 'https://connect.facebook.net', 'https://dmassets.qatarairways.com', 'https://dpm.demdex.net', 'https://fonts.googleapis.com', 'https://googleads.g.doubleclick.net', 'https://gtms.qatarairways.com', 'https://ingesteu.quantummetric.com', 'https://j.clarity.ms', 'https://js.monitor.azure.com', 'https://maps.googleapis.com', 'https://n.clarity.ms', 'https://pixel.rubiconproject.com', 'https://px.ads.linkedin.com', 'https://q.quora.com', 'https://qatarairways.com', 'https://qatarairways.demdex.net', 'https://qatarairways.sjv.io', 'https://qatarairways.tt.omtrdc.net', 'https://rt.udmserve.net', 'https://s.amazon-adsystem.com', 'https://s2.go-mpulse.net', 'https://sc-static.net', 'https://scripts.clarity.ms', 'https://smetrics.qatarairways.com', 'https://snap.licdn.com', 'https://static.ads-twitter.com', 'https://t.co', 'https://tags.creativecdn.com', 'https://tr.snapchat.com', 'https://tr6.snapchat.com', 'https://utt.impactcdn.com', 'https://westeurope-5.in.applicationinsights.azure.com', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.googletagmanager.com', 'https://www.gstatic.com', 'https://www.qatarairways.com', 'https://www.recaptcha.net']}
+
+def detail_e_e1755a27e3c2() -> list[Row_e_e1755a27e3c2]:
+    'detail; /en-us/baggage/allowance.html\n'
+    return _invoke(_e_e1755a27e3c2, [], Row_e_e1755a27e3c2)
+# e_e1be6bfd3505: not generated: not labelled page content
+# e_e1c487c05821: not generated: not labelled page content
 # e_e1efa8296a32: not generated: not labelled page content
-# e_e5699a2a7610: not generated: cross-origin
-# e_e60c52fe6423: not generated: cross-origin
-# e_e6b4261f6db3: not generated: cross-origin
+# e_e222fc8b8a08: not generated: not labelled page content
+# e_e3918cd12bee: not generated: not labelled page content
+# e_e519d9d82f39: not generated: not labelled page content
+# e_e5385f4f93e7: not generated: not labelled page content
+# e_e5699a2a7610: not generated: not labelled page content
+# e_e6ef904aea45: not generated: not labelled page content
 # e_e7971cff8cdf: not generated: not labelled page content
-# e_e800d9133095: not generated: cross-origin
-# e_eb75b63aea35: not generated: cross-origin
+# e_e7f431e22d14: not generated: not labelled page content
+# e_e800d9133095: not generated: not labelled page content
+# e_e84cccf80776: not generated: not labelled page content
+# e_eb75b63aea35: not generated: not labelled page content
 # e_ebfced760799: not generated: not labelled page content
 # e_ec470ecb87b1: not generated: not labelled page content
-# e_ec6f4b782526: not generated: cross-origin
-# e_ecea2e93b7f6: not generated: not labelled page content
-# e_ed704297468a: not generated: cross-origin
-# e_ee2c51b2c123: not generated: cross-origin
-# e_eed9af1b16c4: not generated: cross-origin
-# e_ef098bc02953: not generated: cross-origin
-# e_f02aea08957c: not generated: cross-origin
-# e_f41badfebc10: not generated: cross-origin
-# e_f5c744f3d101: not generated: cross-origin
-# e_f74bb0c27684: not generated: cross-origin
-# e_f8af778528ba: not generated: cross-origin
-# e_f99a448bbb78: not generated: cross-origin
-# e_fb32c1a1e32e: not generated: cross-origin
-# e_fe97674009db: not generated: cross-origin
-# e_fe99bf3c5b7f: not generated: cross-origin
-# e_ff0aa661269e: not generated: cross-origin
-# e_ffdd78a3d335: not generated: not labelled page content
+# e_ec6f4b782526: not generated: not labelled page content
+# e_ecea2e93b7f6: not generated: no successful complete response sample
+# e_ed704297468a: not generated: not labelled page content
+# e_ee2c51b2c123: not generated: not labelled page content
+# e_eed9af1b16c4: not generated: not labelled page content
+# e_ef098bc02953: not generated: not labelled page content
+# e_ef37dab2916e: not generated: not labelled page content
+# e_f01d1a1ce02a: not generated: not labelled page content
+# e_f02aea08957c: not generated: not labelled page content
+# e_f10c4eee9758: not generated: not labelled page content
+# e_f41b9fe9bfce: not generated: not labelled page content
+# e_f41badfebc10: not generated: not labelled page content
+# e_f5c744f3d101: not generated: not labelled page content
+# e_f74bb0c27684: not generated: not labelled page content
+# e_f8af778528ba: not generated: not labelled page content
+# e_fa144b9e7854: not generated: not labelled page content
+# e_fa3e1029e8e8: not generated: no successful complete response sample
+# e_fb14520128f0: not generated: not labelled page content
+# e_fb303c6ea0e1: not generated: not labelled page content
+# e_fbec19e85b89: not generated: not labelled page content
+# e_fc33740e0e10: not generated: not labelled page content
+# e_fcf543d8d6ba: not generated: not labelled page content
+# e_fd2a094771d0: not generated: not labelled page content
+# e_fe97674009db: not generated: not labelled page content
+# e_fe99bf3c5b7f: not generated: not labelled page content
+# e_ff0aa661269e: not generated: not labelled page content
+# e_ffdd78a3d335: not generated: no successful complete response sample
