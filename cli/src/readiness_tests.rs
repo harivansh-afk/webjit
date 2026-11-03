@@ -98,6 +98,7 @@ async fn delayed_document_xhr_read_and_spinner_cap() -> Result<()> {
             name: String::new(),
             index: 0,
             r#ref: None,
+            variable: None,
         };
         let error = surface.read_tree(Some(&target), false).await.unwrap_err();
         assert!(
