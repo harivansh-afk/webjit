@@ -498,3 +498,32 @@ apart. The substring judge is lenient and literal in both directions: ab-step "p
 ddg-search by naming `agent-browser` while explaining the bot wall, and Stagehand
 "failed" gh-repo with correct values and a different label. Both competitors run their
 own agent loops and prompts, as bdu does; agent-browser arms run a harness-written loop.
+
+## Headline: official Online-Mind2Web Easy (2026-11-03)
+
+The pinned Stagehand mirror contains **83 official Easy tasks**, selected by `level`
+into `bench/omw-easy.json`; no reference-length sampling is used for this headline.
+Agent: `claude-sonnet-5-5`, 12-call bdu cap, registry disabled, user's Chrome on
+`http://127.0.0.1:19222`. Judge: `claude-opus-5-5`, existing two text judges;
+judge b is the headline verdict. This is a text-only adaptation, not the paper's
+screenshot-based evaluation. Blocked/challenge task-arm pairs are excluded across
+all repeats and listed separately; other errors remain failures. All attempted
+runs remain in latency/call/token medians. Judge errors are never passes.
+
+### SOTA references
+
+| System | Benchmark / evidence | Success / score | Median wall |
+| --- | --- | --- | --- |
+| Browser Use Cloud ultrafast | Vendor production completed-run median, Oct 16–29, 2026; not OMW Easy | Not reported | ~22 s |
+| GPT-6.1 Sol medium + browser-use | Browser Use Bench v2.1, 180 tasks; encrypted benchmark, not runnable here | 79.6/100 rubric score | 7.9 min |
+| Claude Computer Use 3.7 | Online-Mind2Web paper, Easy, human evaluation | 90.4% | Not stated for Easy |
+| OpenAI Operator | Online-Mind2Web paper, Easy, human evaluation | 83.1% | Not stated for Easy |
+
+Sources: [Ultrafast vendor report](https://browser-use.com/posts/bu-ultrafast-is-live),
+[Browser Use agent leaderboard](https://browser-use.com/benchmarks/agents),
+[Online-Mind2Web paper v4, §4.2](https://arxiv.org/html/2504.01382v4#S4.SS2).
+These different datasets, judges, scoring rules and environments do not establish
+an apples-to-apples ranking. In particular, G1's 80% target is below both Easy
+paper reference rows, and BU Bench's 79.6 is a rubric score, not an OMW pass rate.
+
+Baseline and final measurements will be appended after complete runs.

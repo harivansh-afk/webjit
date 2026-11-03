@@ -54,6 +54,13 @@ def reply(name, payload):
 
 
 class HarnessTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = patch.object(harness, "CHROME_LOCK", Path(tmp.name) / "chrome.lock")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_bdu_block_fields_reach_results(self):
         raw = dict(success=True, answer="The site blocked access.", blocked=True,
                    blocked_text="access denied", model_calls=1, input_tokens=3,
