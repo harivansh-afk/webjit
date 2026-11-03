@@ -63,6 +63,8 @@ for arm, rs in arms.items():
     errors = sum(bool(r.get('error')) for r in rs)
     exhausted = sum(r.get('model_calls', 0) == 12 and not r.get('completed') for r in rs)
     unavailable = sum(t.get('verifier') == 'unavailable' for t in events)
+    judge_errors = {k: sum(r[k].get('status') == 'ungraded' for r in rs) for k in ['judge_a', 'judge_b']}
+    print(f'{arm}: judge errors {judge_errors}.')
     print(f'{arm}: row errors {errors}, exhausted call cap {exhausted}, verifier attempts {len(events)}, unavailable {unavailable}.')
     if scored:
         print(f'Live verifier median latency {statistics.median(v["latency_ms"] for v in scored):.1f} ms; '
