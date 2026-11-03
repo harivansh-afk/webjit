@@ -1,6 +1,33 @@
 # Recorder acceptance — 2026-11-03
 
-The merge gate failed: judge A fell from 50% to 46.7%, and judge B from 60% to 53.3%. [PR #30](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/30) remains open. Ten header-redacted recordings are ready for the compiler.
+## Revised capability-only acceptance
+
+The owner superseded the benchmark merge gate: identical-code repeats agreed on judge B in only 47/70 cases, so the ten-task difference cannot decide a merge. No benchmark rerun was performed. Historical results below remain unchanged.
+
+Rebased onto `1195bba` (includes verifier #29, compiler #31/#32 and experiment #33). `BDU_BRIEF_DATA=1` enables the data line; unset, empty, `0`, and `true` leave brief bytes untouched. Recorder and explicit data hosts stay available. Planner language files and all of `crates/model` and `crates/lift` have an empty diff against main. Action attribution uses only cached trees, never a fresh observation; existing eval error formatting is preserved, with richer errors restricted to the new data hosts.
+
+Validation: 252 tests passed, nine existing opt-in tests ignored; strict Clippy and fmt passed. Core flag tests assert that only the data line changes. Headless acceptance checks default brief bytes against main's unchanged compact renderer and also passes with the flag enabled. The same DSL/Python fixture was run against this branch and an archived main checkout: serialized action calls, status, answer, and reason were byte-identical. This verifies deterministic execution semantics, not identical live-site scheduling or latency.
+
+Per-action recording overhead was **not measured**. `Network.enable` already exists in main's attach sequence (no incremental call). `getResponseBody` is asynchronous and not awaited by actions; its CPU/transport contention cost is unknown. Existing measurements cover only end-of-run persistence: median 4.65 ms, maximum 73.33 ms, not per-action cost. There is no measured result above the 20 ms/action threshold; capture remains eager to avoid losing bodies evicted before run end.
+
+Commands for revised acceptance:
+
+```sh
+git rebase origin/main
+cargo test --workspace
+BDU_BRIEF_DATA=1 cargo test -p bdu --bin bdu recorder_tests::recorder_headless_chrome
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+git diff origin/main -- crates/model crates/lift
+cargo test -p bdu-program --test executor default_program_equivalence_trace -- --nocapture
+CARGO_TARGET_DIR=target/main-equivalence-build cargo test --manifest-path target/main-equivalence/Cargo.toml -p bdu-program --test executor default_program_equivalence_trace -- --nocapture
+```
+
+The archived-main test uses the identical committed `default_program_equivalence_trace` fixture; diff the lines prefixed `DEFAULT_EQUIVALENCE`. The initial headless assertion expected the formerly unconditional hint and failed; it was updated for the new default, then both configurations passed.
+
+## Historical benchmark acceptance
+
+The original merge gate failed: judge A fell from 50% to 46.7%, and judge B from 60% to 53.3%. Ten header-redacted recordings are ready for the compiler. [PR #30](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/30) now uses the revised capability-only acceptance above.
 
 Benchmarked runtime source: `eaca57d`; upstream integration `145d653` adds the opt-in verifier (disabled in this comparison) and compiler updates. Browser: owned build 3 at `http://127.0.0.1:19223`; native engine, registry disabled, Sonnet 5.5. Three repeats of each of the ten easy tasks. Judges: `bench/judge.py` (Opus 5.5).
 
