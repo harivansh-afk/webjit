@@ -218,6 +218,7 @@ its tab. Each row uses the [JIT recording format](JIT.md): request, response,
 relative millisecond timing and the most recent action mark (one-based index,
 kind, target). Initial load has a null action. Redirect hops have separate rows.
 Cookie and authorization header values are `<redacted>` in both directions.
+Requests without a received response have `status: 0` and `mime: ""`.
 JSON and HTML bodies are retained only below 1 MiB; unavailable, oversized and
 other bodies are null with `body_truncated: true`. `size` is CDP's encoded
 transfer size; the decoded body also has a strict 1 MiB limit. Body retrieval

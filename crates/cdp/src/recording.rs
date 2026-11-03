@@ -102,7 +102,7 @@ impl Recording {
                 self.rows.push(json!({"session": session, "origin": origin, "page_url": page_url, "seq": i + 1,
                     "action": self.action(session),
                     "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "initiator": initiator},
-                    "response": {"status": null, "mime": null, "headers": {}, "body": null, "body_truncated": true, "size": 0},
+                    "response": {"status": 0, "mime": "", "headers": {}, "body": null, "body_truncated": true, "size": 0},
                     "timing": {"started_ms": now, "finished_ms": null}}));
                 self.pending.insert(key, i);
             }
