@@ -502,6 +502,7 @@ def run_competitor(task, arm, model, metrics, cwd):
     metrics["env_ms"] = raw.get("env_ms")
     metrics["commands"] = raw.get("steps") or 0
     metrics["arm_wall_s"] = raw.get("wall_s")
+    metrics["arm_cleanup_s"] = raw.get("cleanup_s", 0)
     if raw.get("error"):
         metrics["error"] = raw["error"]
 
@@ -644,7 +645,9 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
             signal.signal(signal.SIGALRM, previous_handler)
-            metrics["wall_s"] = time.perf_counter() - start
+            metrics["wall_s"] = max(
+                0, time.perf_counter() - start - metrics.get("arm_cleanup_s", 0)
+            )
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
                 if browser and not browser_created:

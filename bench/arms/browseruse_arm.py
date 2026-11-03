@@ -93,11 +93,14 @@ async def run(config):
         history = getattr(agent, "history", None)
     finally:
         result["wall_s"] = time.perf_counter() - started
+        cleanup_started = time.perf_counter()
         with contextlib.suppress(Exception):
             for opened in await browser.get_pages():
                 if opened._target_id not in original_tabs:
                     await browser.close_page(opened)
+            await browser.stop()
             await agent.close()
+        result["cleanup_s"] = time.perf_counter() - cleanup_started
     if history is not None:
         usage = getattr(history, "usage", None)
         if usage is None:

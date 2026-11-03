@@ -241,3 +241,7 @@ Medians cover all attempted rows. Browser Use environment time is unreported.
 Repeat agreement reports unanimous tasks and pairwise judge-b verdict agreement;
 one-repeat runs have no agreement estimate. The judge is the existing conservative
 text-only adaptation, not official visual WebJudge.
+
+Browser Use reports teardown duration separately; headline wall includes process
+startup and browser attachment but subtracts teardown, matching bdu's cleanup
+boundary. Its CDP session is stopped after owned tabs close, leaving Chrome alive.

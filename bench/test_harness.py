@@ -487,6 +487,7 @@ class HarnessTests(unittest.TestCase):
             "model_ms": 2500.5,
             "steps": 4,
             "wall_s": 9.5,
+            "cleanup_s": 2.0,
         }
         for arm, script, key in [
             ("browser-use", "browseruse_arm.py", "browser_use"),
@@ -516,6 +517,7 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(metrics["model_ms"], 2500.5)
                 self.assertEqual(metrics["commands"], 4)
                 self.assertEqual(metrics["arm_wall_s"], 9.5)
+                self.assertEqual(metrics["arm_cleanup_s"], 2.0)
                 self.assertEqual(metrics[key], raw)
                 self.assertEqual(metrics["log_tail"], "arm log")
                 self.assertNotIn("error", metrics)
