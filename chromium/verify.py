@@ -88,6 +88,9 @@ def main():
         result["annotated_page_content_bytes"] = len(base64.b64decode(content["content"]))
         assert result["annotated_page_content_bytes"] > 0
         if not args.stock:
+            # Repeat on the same session: catches callbacks retained after completion.
+            assert cdp.call("Agent.waitStable", dict(timeoutMs=10000), session)["reason"] == "monitorCompleted"
+            assert cdp.call("Agent.waitStable", dict(timeoutMs=10000), session)["reason"] == "monitorCompleted"
             def invoke(node, action):
                 return cdp.call("Agent.invoke", dict(nodeId=node, action=action), session)
 

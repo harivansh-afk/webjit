@@ -40,15 +40,18 @@ def main():
         raw(session, "Agent.waitStable", dict(timeoutMs=3000))
         raw(session, "Agent.waitStable", dict(timeoutMs=3000))
         raw(session, "Agent.invoke", dict(x=10,y=10,action=dict(mouseMove={})))
-        fixture = '<button id=b onclick="window.clicked=(window.clicked||0)+1">Click</button><input id=t aria-label="Text"><select id=s aria-label="Choice"><option value=a>A</option><option value=b>B</option></select>'
+        fixture = '<button id=b onclick="window.clicked=(window.clicked||0)+1;window.trustedClick=event.isTrusted">Click</button><input id=t aria-label="Text"><select id=s aria-label="Choice"><option value=a>A</option><option value=b>B</option></select>'
         target, session = cdp.tab("data:text/html," + urllib.parse.quote(fixture))
         for _ in range(100):
             if cdp.eval(session, "!!document.querySelector('#b')"):
                 break
             time.sleep(0.02)
+        foreground, _ = cdp.tab("about:blank")
+        cdp.call("Target.activateTarget", dict(targetId=foreground))
+        rows.append(dict(hidden=cdp.eval(session,"document.hidden")))
         node = cdp.node(session, "#b")
         raw(session, "Agent.invoke", dict(nodeId=node, action=dict(click=dict(button="left",count=1))))
-        rows.append(dict(clicked=cdp.eval(session,"window.clicked")))
+        rows.append(dict(clicked=cdp.eval(session,"window.clicked"), trustedClick=cdp.eval(session,"window.trustedClick")))
         text = cdp.node(session,"#t")
         raw(session, "Agent.invoke", dict(nodeId=text, action={"type":dict(text="hello",mode="replace")}))
         raw(session, "Agent.waitStable", dict(timeoutMs=3000))
