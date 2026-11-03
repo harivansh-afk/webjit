@@ -1,0 +1,105 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.imdb.com/ and find the IMDb rating of the film Heat (1995).",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "IMDb"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "film"
+          },
+          {
+            "value": "Heat"
+          },
+          {
+            "value": "1995"
+          },
+          {
+            "value": "IMDb rating"
+          },
+          {
+            "value": "film Heat"
+          },
+          {
+            "value": "Heat 1995"
+          },
+          {
+            "value": "film Heat 1995"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "Heat",
+        "probabilities": [
+          {
+            "value": "IMDb",
+            "probability": 0.07
+          },
+          {
+            "value": "rating",
+            "probability": 0.04
+          },
+          {
+            "value": "film",
+            "probability": 0.03
+          },
+          {
+            "value": "Heat",
+            "probability": 0.4
+          },
+          {
+            "value": "1995",
+            "probability": 0.02
+          },
+          {
+            "value": "IMDb rating",
+            "probability": 0.17
+          },
+          {
+            "value": "film Heat",
+            "probability": 0.04
+          },
+          {
+            "value": "Heat 1995",
+            "probability": 0.13
+          },
+          {
+            "value": "film Heat 1995",
+            "probability": 0.1
+          }
+        ],
+        "confidence": 0.33
+      }
+    ],
+    "usage": {
+      "input_tokens": 179,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 179
+    }
+  },
+  "status": 200,
+  "latency_s": 0.2900097460951656
+}

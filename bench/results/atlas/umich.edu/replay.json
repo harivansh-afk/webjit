@@ -1,7 +1,7 @@
 [
   {
     "id": "e_29caa3c6b43e",
-    "function": "other_e_29caa3c6b43e",
+    "function": "other_content",
     "origin": "https://umdearborn.edu",
     "template": "/",
     "semantics": "other",
@@ -42,7 +42,7 @@
   },
   {
     "id": "e_a424c50645ab",
-    "function": "other_e_a424c50645ab",
+    "function": "other_content_2",
     "origin": "https://umich.edu",
     "template": "/",
     "semantics": "other",
@@ -83,7 +83,7 @@
   },
   {
     "id": "e_d7841b692513",
-    "function": "detail_e_d7841b692513",
+    "function": "detail_giving",
     "origin": "https://umdearborn.edu",
     "template": "/giving",
     "semantics": "detail",

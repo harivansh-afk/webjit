@@ -143,7 +143,28 @@
     "data_probability": 0.95,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0360b6cda82a",
@@ -272,7 +293,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_061950c404eb",
@@ -1121,7 +1163,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_080dd701fa72",
@@ -1238,7 +1294,21 @@
     "data_probability": 0.42,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0951f0888104",
@@ -1355,7 +1425,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.61,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0ab44f91e112",
@@ -1533,7 +1617,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0b61ee90b825",
@@ -1625,7 +1730,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0ecba6de1122",
@@ -1736,7 +1855,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.56,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0f90bb554417",
@@ -1855,7 +1988,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0fda485c9843",
@@ -1985,7 +2139,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0ff934bbc9dd",
@@ -2102,7 +2277,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.32,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_103a70a3c5d9",
@@ -2211,7 +2400,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_11e4b8a7eeb3",
@@ -2318,7 +2535,28 @@
     "data_probability": 0.03,
     "safe_probability": 0.77,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_147e84792574",
@@ -2447,7 +2685,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1cda760ae83c",
@@ -2743,7 +3002,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1da3ac131dad",
@@ -2878,7 +3158,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1e3339c23a65",
@@ -3165,7 +3459,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_22ae6efab847",
@@ -3269,7 +3584,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2352deda9c01",
@@ -3407,7 +3743,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.49,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_23b3bed9079e",
@@ -3527,7 +3877,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.78,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_23fe57d0b2d7",
@@ -4349,7 +4713,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_25c544ea9921",
@@ -4457,7 +4835,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_25f47067011c",
@@ -4565,7 +4957,21 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_271d66da9830",
@@ -4663,7 +5069,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_29caa3c6b43e",
@@ -5023,9 +5443,32 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_29caa3c6b43e",
-    "signature": "other_e_29caa3c6b43e() -> list[Row_e_29caa3c6b43e]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6716.47,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'University of Michigan-Dearborn'\n  headings (list | None; raw headings): ['Dreams In Practice', 'A Michigan Degree', 'College of Arts, Sciences, & Letters', 'College of Business', 'College of Education, Health, and Human Services', 'College of Engineering and Computer Science', 'Every Student. Every Background.', 'Affordability', 'Return on Investment', 'Driving Student \n  links (list | None; raw links): [{'text': 'Undergraduate Programs', 'href': 'https://umdearborn.edu/academics/program?key=&degree%5B2334%5D=2334'}, {'text': 'Graduate Programs', 'href': 'https://umdearborn.edu/academics/program?key=&degree%5B2335%5D=2335'}, {'text': 'Certificates', 'href': 'https://umdearborn.edu/academics/program\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['At the University of Michigan-Dearborn, we open the door to accessible higher education while equipping students with the practice-based experiences that enable them to excel, innovate and make a lasting difference.', 'Aspire to cure cancer? Or to chase breaking news, improve local government, ref\nObserved UI action: [{'index': 3, 'kind': 'navigate', 'target': 'https://umdearborn.edu/', 'mark_ms': 6716.47, 'target_id': 'BAA1A8A8BC1DF52D3155A0CB07CE045F'}, {'index': 4, 'kind': 'navigate', 'target': 'https://umdearborn.edu/', 'mark_ms': 6790.92, 'target_id': 'BAA1A8A8BC1DF52D3155A0CB07CE045F'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_35784417c0cc",
@@ -5153,7 +5596,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_386dd1a201d8",
@@ -5270,7 +5734,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_38c9504c7eb5",
@@ -5381,7 +5873,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.8,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3957e8a3c7b3",
@@ -5555,7 +6061,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_396ff8e8e488",
@@ -5692,7 +6212,28 @@
     "data_probability": 0.07,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_39db14735ae1",
@@ -5821,7 +6362,28 @@
     "data_probability": 0.05,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3dc850e7d61c",
@@ -5950,7 +6512,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3edd19d0dc93",
@@ -6088,7 +6671,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4107dc050d46",
@@ -6195,7 +6806,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_42b701ec1e76",
@@ -6360,7 +6992,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_43bea8117c9c",
@@ -6633,7 +7279,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4406d92e64b3",
@@ -6780,7 +7440,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_455208b5a918",
@@ -6909,7 +7583,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4559dd2710e4",
@@ -7682,7 +8377,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_46086e918c1b",
@@ -7810,7 +8526,28 @@
     "data_probability": 0.2,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4749585c553d",
@@ -7939,7 +8676,28 @@
     "data_probability": 0.49,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_48adc0d4a370",
@@ -8069,7 +8827,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_48ee172dbe91",
@@ -8200,7 +8979,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_490e317bef30",
@@ -8311,7 +9118,21 @@
     "data_probability": 0.03,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_49ad396b7781",
@@ -8724,7 +9545,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4dc4430a32ca",
@@ -8832,7 +9674,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4efc050d81b7",
@@ -8987,7 +9843,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4f2b60378534",
@@ -9409,7 +10286,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_54597f1ad594",
@@ -9526,7 +10424,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_54e389663658",
@@ -9643,7 +10562,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.37,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_577b3f0d89be",
@@ -9778,7 +10718,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5a907b88ac15",
@@ -9898,7 +10852,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5ba1786629e9",
@@ -10026,7 +11001,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5daef55bab90",
@@ -10155,7 +11151,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5f308ab6289d",
@@ -10284,7 +11301,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_61edee760128",
@@ -10410,7 +11441,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_633f01f9901d",
@@ -10517,7 +11569,28 @@
     "data_probability": 0.05,
     "safe_probability": 0.45,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_68c7a3bbac8e",
@@ -10619,7 +11692,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.09,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_69073630012f",
@@ -11045,7 +12132,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a2373ac0083",
@@ -11181,7 +12282,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a4911106594",
@@ -11283,7 +12412,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6b0cfb616db9",
@@ -11421,7 +12564,28 @@
     "data_probability": 0.02,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6cdaa5b3ee19",
@@ -11542,7 +12706,28 @@
     "data_probability": 0.09,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d23b0c6b02d",
@@ -11662,7 +12847,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.68,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6e187e5467c8",
@@ -11791,7 +12990,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7068312c7d98",
@@ -11920,7 +13140,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_77802aadbdd8",
@@ -12049,7 +13290,21 @@
     "data_probability": 0.06,
     "safe_probability": 0.65,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7b13437133ee",
@@ -12331,7 +13586,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7c4bf64833f2",
@@ -12439,7 +13708,21 @@
     "data_probability": 0.07,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7cb233c63a82",
@@ -12537,7 +13820,21 @@
     "data_probability": 0.33,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ea8049310a3",
@@ -12657,7 +13954,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8000040a82de",
@@ -12764,7 +14075,28 @@
     "data_probability": 0.02,
     "safe_probability": 0.16,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_80ab0d1de258",
@@ -12862,7 +14194,21 @@
     "data_probability": 0.02,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_81c08df52b85",
@@ -12960,7 +14306,21 @@
     "data_probability": 0.07,
     "safe_probability": 0.44,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_822921d99bed",
@@ -13052,7 +14412,28 @@
     "data_probability": 0.96,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6716.47,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_827a98f7b395",
@@ -13191,7 +14572,28 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_83bf37c2b515",
@@ -13299,7 +14701,21 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_86faade4d390",
@@ -13445,7 +14861,28 @@
     "data_probability": 0.93,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_88168c1bbc0a",
@@ -13637,7 +15074,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_89e53386bf0c",
@@ -13754,7 +15205,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8a1c6e1b7c5f",
@@ -13874,7 +15339,21 @@
     "data_probability": 0.05,
     "safe_probability": 0.24,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ab8504a8231",
@@ -13968,7 +15447,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8be0171e1700",
@@ -14097,7 +15590,35 @@
     "data_probability": 0.11,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8d997a4dd545",
@@ -14234,7 +15755,28 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ee5f9c8e368",
@@ -14372,7 +15914,35 @@
     "data_probability": 0.04,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_921fd8bd3015",
@@ -14524,7 +16094,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_96a442b2faa4",
@@ -14645,7 +16229,28 @@
     "data_probability": 0.03,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9783b2ee4e86",
@@ -15083,7 +16688,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9944b621bb8d",
@@ -15190,7 +16809,28 @@
     "data_probability": 0.05,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9d0978f49e2d",
@@ -15322,7 +16962,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9d1e2f9e6768",
@@ -15420,7 +17081,21 @@
     "data_probability": 0.23,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a204bcc9aab4",
@@ -15529,7 +17204,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a3c111e7b4b3",
@@ -15650,7 +17353,28 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a424c50645ab",
@@ -16120,9 +17844,25 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_a424c50645ab",
-    "signature": "other_e_a424c50645ab() -> list[Row_e_a424c50645ab]",
-    "pagination": null
+    "function": "other_content_2",
+    "signature": "other_content_2() -> list[OtherContent2Row]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContent2Row rows:\n  title (str | None; raw title): 'University of Michigan'\n  headings (list | None; raw headings): ['Featured Stories', 'Histotripsy research center', 'Under the Quiet, Beyond the Eye', 'A Living Language', 'Fighting stage fright with VR', 'Most powerful laser in US funded for another 5 years', 'News', 'News', 'Visit Michigan News', 'Visit The University Record', 'In The News', 'View more In The \n  links (list | None; raw links): [{'text': 'Learn more about the research center', 'href': 'https://news.umich.edu/10m-histotripsy-research-center-launches-to-advance-sound-wave-based-cancer-treatment/'}, {'text': 'Learn more about the exhibition', 'href': 'https://stamps.umich.edu/events/cosmo-whyte-under-the-quiet-beyond-the-eye'\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Histotripsy research center Expanding use of a noninvasive, ultrasound-based cancer treatment is the ultimate goal of the new University of Michigan Histotripsy Center, a first-of-its-kind facility. Invented at University of Michigan Engineering, histotripsy is the first commercially available ult\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://umich.edu/', 'mark_ms': 63.64, 'target_id': 'BAA1A8A8BC1DF52D3155A0CB07CE045F'}]",
+    "answerable": {
+      "function": "other_content_2",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_a52445b19ef5",
@@ -16319,7 +18059,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.74,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a6f6d38c11b7",
@@ -16439,7 +18200,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.37,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a93818467d08",
@@ -16565,7 +18340,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ad947bf2ecbc",
@@ -16761,7 +18550,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_aeac055d56f0",
@@ -16878,7 +18688,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.64,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b57af2e8128b",
@@ -16998,7 +18822,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.06,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b5d557933f44",
@@ -17115,7 +18953,21 @@
     "data_probability": 0.14,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b69c31e14c69",
@@ -17288,7 +19140,28 @@
     "data_probability": 0.12,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b7976c79dc75",
@@ -17417,7 +19290,28 @@
     "data_probability": 0.01,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b81fea571092",
@@ -17509,7 +19403,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b96b7213d52b",
@@ -17635,7 +19543,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c0804f2dccd1",
@@ -17743,7 +19665,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.74,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c0de5539057f",
@@ -17874,7 +19810,28 @@
     "data_probability": 0.95,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c3273ddd97fa",
@@ -18273,7 +20230,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c3fbd27329e4",
@@ -18408,7 +20379,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.1,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c463bf020013",
@@ -18834,7 +20826,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c735b4f70670",
@@ -18936,7 +20942,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cbad517d4838",
@@ -19044,7 +21064,21 @@
     "data_probability": 0.04,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cd782a010ba0",
@@ -19164,7 +21198,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d058ea0fed70",
@@ -19302,7 +21350,35 @@
     "data_probability": 0.05,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d064c10f43cc",
@@ -20133,7 +22209,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d18cbe3ab7be",
@@ -20231,7 +22321,21 @@
     "data_probability": 0.06,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d28e3b1ad0ed",
@@ -20339,7 +22443,21 @@
     "data_probability": 0.04,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d438aade6929",
@@ -20501,7 +22619,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d449a209965d",
@@ -20631,7 +22777,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.52,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://www.facebook.com/tr/",
+        "mark_ms": 9720.0,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d4bb219feb2d",
@@ -20775,7 +22942,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.59,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d4de4eb7bbf6",
@@ -20877,7 +23065,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.11,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d60595df401c",
@@ -21324,7 +23526,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d7841b692513",
@@ -21623,9 +23839,25 @@
         "type": "list | None"
       }
     ],
-    "function": "detail_e_d7841b692513",
-    "signature": "detail_e_d7841b692513() -> list[Row_e_d7841b692513]",
-    "pagination": null
+    "function": "detail_giving",
+    "signature": "detail_giving() -> list[DetailGivingRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "noun": "giving",
+    "docstring": "Detail giving from GET /giving.\nReturns DetailGivingRow rows:\n  title (str | None; raw title): 'Giving | University of Michigan-Dearborn'\n  headings (list | None; raw headings): ['Support Dreams in Practice', \"Building What's Next\", 'Look to Michigan Campaign', 'Why Give?', 'Annual Giving', 'Planned Giving', 'Corporate and Foundation Relations', 'How to Reach Us']\n  links (list | None; raw links): [{'text': 'Give Now', 'href': 'https://giving.umich.edu/um/make-a-gift#!um%2Ddearborn'}, {'text': 'Ways to Give', 'href': 'https://umdearborn.edu/giving/ways-give'}, {'text': 'Find Out More', 'href': 'https://umdearborn.edu/look-michigan'}, {'text': 'Why Give? Discover the Impact of Giving.', 'href'\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['We conduct university business both in-person and virtually. Our office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m. Feel free to connect directly with a member of our team.']\nObserved UI action: [{'index': 7, 'kind': 'navigate', 'target': 'https://umdearborn.edu/giving', 'mark_ms': 11676.75, 'target_id': 'BAA1A8A8BC1DF52D3155A0CB07CE045F'}]",
+    "answerable": {
+      "function": "detail_giving",
+      "args": [],
+      "p": 0.99
+    }
   },
   {
     "id": "e_d840f6c8a268",
@@ -21762,7 +23994,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d84ace50ba47",
@@ -21891,7 +24144,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ddc8680ad208",
@@ -22010,7 +24284,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_de84ea0ad0a6",
@@ -22099,7 +24394,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.76,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e947137e0e94",
@@ -22210,7 +24519,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.1,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ec263cf08b95",
@@ -22317,7 +24640,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.05,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ec6f4b782526",
@@ -22452,7 +24796,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.69,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f367df30bb9b",
@@ -22874,7 +25246,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f5704054199b",
@@ -22967,7 +25360,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f7ee5f7db33e",
@@ -23086,7 +25507,35 @@
     "data_probability": 0.02,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fa3f02e3f973",
@@ -23184,7 +25633,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fa62939de944",
@@ -23597,7 +26060,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fb801cb3b1ae",
@@ -23752,7 +26236,28 @@
     "data_probability": 0.05,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://umich.edu/",
+        "mark_ms": 63.64,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fe3be600d466",
@@ -24169,7 +26674,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ff0aa661269e",
@@ -24340,7 +26859,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ff0ffb8f861f",
@@ -24466,7 +27006,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.03,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ff98983ad538",
@@ -24595,6 +27149,27 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/",
+        "mark_ms": 6790.92,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      },
+      {
+        "index": 7,
+        "kind": "navigate",
+        "target": "https://umdearborn.edu/giving",
+        "mark_ms": 11676.75,
+        "target_id": "BAA1A8A8BC1DF52D3155A0CB07CE045F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

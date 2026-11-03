@@ -1,0 +1,168 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "Browse"
+          },
+          {
+            "value": "optometrists"
+          },
+          {
+            "value": "who"
+          },
+          {
+            "value": "offer"
+          },
+          {
+            "value": "telehealth"
+          },
+          {
+            "value": "services"
+          },
+          {
+            "value": "Columbus"
+          },
+          {
+            "value": "OH"
+          },
+          {
+            "value": "Browse optometrists"
+          },
+          {
+            "value": "optometrists who"
+          },
+          {
+            "value": "who offer"
+          },
+          {
+            "value": "offer telehealth"
+          },
+          {
+            "value": "telehealth services"
+          },
+          {
+            "value": "Columbus OH"
+          },
+          {
+            "value": "Browse optometrists who"
+          },
+          {
+            "value": "optometrists who offer"
+          },
+          {
+            "value": "who offer telehealth"
+          },
+          {
+            "value": "offer telehealth services"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "optometrists",
+        "probabilities": [
+          {
+            "value": "Browse",
+            "probability": 0.01
+          },
+          {
+            "value": "optometrists",
+            "probability": 0.7
+          },
+          {
+            "value": "who",
+            "probability": 0.01
+          },
+          {
+            "value": "offer",
+            "probability": 0.0
+          },
+          {
+            "value": "telehealth",
+            "probability": 0.14
+          },
+          {
+            "value": "services",
+            "probability": 0.0
+          },
+          {
+            "value": "Columbus",
+            "probability": 0.01
+          },
+          {
+            "value": "OH",
+            "probability": 0.0
+          },
+          {
+            "value": "Browse optometrists",
+            "probability": 0.01
+          },
+          {
+            "value": "optometrists who",
+            "probability": 0.0
+          },
+          {
+            "value": "who offer",
+            "probability": 0.0
+          },
+          {
+            "value": "offer telehealth",
+            "probability": 0.0
+          },
+          {
+            "value": "telehealth services",
+            "probability": 0.1
+          },
+          {
+            "value": "Columbus OH",
+            "probability": 0.02
+          },
+          {
+            "value": "Browse optometrists who",
+            "probability": 0.0
+          },
+          {
+            "value": "optometrists who offer",
+            "probability": 0.0
+          },
+          {
+            "value": "who offer telehealth",
+            "probability": 0.0
+          },
+          {
+            "value": "offer telehealth services",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.68
+      }
+    ],
+    "usage": {
+      "input_tokens": 235,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 235
+    }
+  },
+  "status": 200,
+  "latency_s": 0.20038044988177717
+}

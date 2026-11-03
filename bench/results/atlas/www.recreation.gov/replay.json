@@ -1,7 +1,7 @@
 [
   {
     "id": "e_06cc5d029ea3",
-    "function": "list_e_06cc5d029ea3",
+    "function": "list_amenities",
     "origin": "https://www.recreation.gov",
     "template": "/api/search/amenities?fq={fq}&size={size}",
     "semantics": "list",
@@ -62,7 +62,7 @@
   },
   {
     "id": "e_16b3f922fbf5",
-    "function": "detail_e_16b3f922fbf5",
+    "function": "detail_campground",
     "origin": "https://www.recreation.gov",
     "template": "/api/camps/availability/campground/{path_5}/month?start_date={start_date}",
     "semantics": "detail",
@@ -3537,7 +3537,7 @@
   },
   {
     "id": "e_5131069ce08a",
-    "function": "other_e_5131069ce08a",
+    "function": "other_content",
     "origin": "https://www.recreation.gov",
     "template": "/",
     "semantics": "other",
@@ -3578,7 +3578,7 @@
   },
   {
     "id": "e_6aeaeaa3be56",
-    "function": "detail_e_6aeaeaa3be56",
+    "function": "detail_asset",
     "origin": "https://www.recreation.gov",
     "template": "/api/media/public/asset/{path_5}",
     "semantics": "detail",
@@ -3689,7 +3689,7 @@
   },
   {
     "id": "e_6b17058e490f",
-    "function": "search_e_6b17058e490f",
+    "function": "search_campsites",
     "origin": "https://www.recreation.gov",
     "template": "/api/search/campsites?fq={fq}&include_non_site_specific_campsites={include_non_site_specific_campsites}&size={size}&start={start}",
     "semantics": "search",
@@ -4244,7 +4244,7 @@
   },
   {
     "id": "e_7ddf41a294c9",
-    "function": "search_e_7ddf41a294c9",
+    "function": "search_geo",
     "origin": "https://www.recreation.gov",
     "template": "/api/search/geo?exact={exact}&fq={fq}&q={q}&radius={radius}&size={size}&sort={sort}&start={start}",
     "semantics": "search",
@@ -4384,7 +4384,7 @@
   },
   {
     "id": "e_8229dc002a76",
-    "function": "other_e_8229dc002a76",
+    "function": "other_aggregate",
     "origin": "https://www.recreation.gov",
     "template": "/api/ratingreview/aggregate?location_id={location_id}&location_type={location_type}",
     "semantics": "other",
@@ -4430,7 +4430,7 @@
   },
   {
     "id": "e_939caa422eba",
-    "function": "search_e_939caa422eba",
+    "function": "search_results",
     "origin": "https://www.recreation.gov",
     "template": "/api/search?fq={fq}",
     "semantics": "search",
@@ -4553,7 +4553,7 @@
   },
   {
     "id": "e_997f5f3fbd10",
-    "function": "list_e_997f5f3fbd10",
+    "function": "list_homepage",
     "origin": "https://help.recreation.gov",
     "template": "/api/g_ba2/content/homepage",
     "semantics": "list",
@@ -4611,7 +4611,7 @@
   },
   {
     "id": "e_9d6c79003c21",
-    "function": "detail_e_9d6c79003c21",
+    "function": "detail_campgrounds",
     "origin": "https://www.recreation.gov",
     "template": "/camping/campgrounds/{path_3}",
     "semantics": "detail",
@@ -4654,7 +4654,7 @@
   },
   {
     "id": "e_a59fed5a6d53",
-    "function": "search_e_a59fed5a6d53",
+    "function": "search_campsites_2",
     "origin": "https://www.recreation.gov",
     "template": "/api/search/campsites?agg={agg}&fq={fq}&size={size}",
     "semantics": "search",
@@ -5208,7 +5208,7 @@
   },
   {
     "id": "e_a7758fd2ce84",
-    "function": "search_e_a7758fd2ce84",
+    "function": "search_public",
     "origin": "https://www.recreation.gov",
     "template": "/api/ratingreview/public?page_size={page_size}&parent_location_id={parent_location_id}&parent_location_type={parent_location_type}&rating={rating}&sort_key={sort_key}&start_key={start_key}",
     "semantics": "search",
@@ -5333,7 +5333,7 @@
   },
   {
     "id": "e_a7cff560fece",
-    "function": "detail_e_a7cff560fece",
+    "function": "detail_campgrounds_2",
     "origin": "https://www.recreation.gov",
     "template": "/api/camps/campgrounds/{path_4}",
     "semantics": "detail",
@@ -5364,7 +5364,7 @@
   },
   {
     "id": "e_af0f02ce84b8",
-    "function": "search_e_af0f02ce84b8",
+    "function": "search_campgrounds",
     "origin": "https://www.recreation.gov",
     "template": "/search?q={q}",
     "semantics": "search",
@@ -5407,7 +5407,7 @@
   },
   {
     "id": "e_eb4ee10aa70b",
-    "function": "search_e_eb4ee10aa70b",
+    "function": "search_results_2",
     "origin": "https://www.recreation.gov",
     "template": "/api/search?end_date={end_date}&fq={fq}&include_notreservable={include_notreservable}&include_partially_available={include_partially_available}&include_unavailable={include_unavailable}&lat={lat}&lng={lng}&location={location}&radius={radius}&size={size}&sort={sort}&start={start}&start_date={start_date}",
     "semantics": "search",
@@ -5778,7 +5778,7 @@
   },
   {
     "id": "e_f6fa7363519b",
-    "function": "search_e_f6fa7363519b",
+    "function": "search_geo_2",
     "origin": "https://www.recreation.gov",
     "template": "/api/search/geo?fq={fq}&lat={lat}&lng={lng}&location={location}&radius={radius}&size={size}&sort={sort}",
     "semantics": "search",

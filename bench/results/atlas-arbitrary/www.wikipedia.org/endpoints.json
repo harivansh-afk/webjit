@@ -48,7 +48,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_047c3d135395",
@@ -123,7 +137,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_07ac847b209b",
@@ -174,7 +209,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_08fcb2ca7dd6",
@@ -245,7 +294,21 @@
     "data_probability": 0.02,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Special:Search?search=Lisbon&go=Go",
+        "mark_ms": 3072.87,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0bb00b435ba1",
@@ -338,7 +401,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0fc261dab22f",
@@ -435,7 +519,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_17987c44c5b1",
@@ -541,7 +639,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_19ab9e3dea11",
@@ -638,7 +750,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1bcd2e456631",
@@ -717,7 +843,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_26c5df84d265",
@@ -819,7 +959,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_36b9d2b66f30",
@@ -907,7 +1068,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3acc9bd130dc",
@@ -968,7 +1143,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3c622a6e97d7",
@@ -1047,7 +1236,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_435568cea8a2",
@@ -1144,7 +1347,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4f3ae7dcaf3d",
@@ -26922,9 +27139,25 @@
         "type": "list | None"
       }
     ],
-    "function": "detail_e_4f3ae7dcaf3d",
-    "signature": "detail_e_4f3ae7dcaf3d() -> list[Row_e_4f3ae7dcaf3d]",
-    "pagination": null
+    "function": "detail_wiki",
+    "signature": "detail_wiki() -> list[DetailWikiRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "noun": "wiki",
+    "docstring": "Detail wiki from GET /wiki/Lisbon.\nReturns DetailWikiRow rows:\n  title (str | None; raw title): 'Lisbon - Wikipedia'\n  headings (list | None; raw headings): ['Etymology', 'History', 'Origins', 'Roman era', 'Middle Ages', 'Early Modern', 'Modern era', 'Contemporary', 'Geography', 'Physical geography', 'Climate', 'Freguesias', 'Neighbourhoods', 'Alc\u00e2ntara', 'Alfama', 'Mouraria', 'Bairro Alto', 'Baixa', 'Beato', 'Bel\u00e9m', 'Chiado', 'Estrela', 'Parque das Na\n  links (list | None; raw links): [{'text': 'Coordinates', 'href': 'https://en.wikipedia.org/wiki/Geographic_coordinate_system'}, {'text': '38\u00b043\u203231\u2033N 09\u00b009\u203200\u2033W \\ufeff / \\ufeff 38.72528\u00b0N 9.15000\u00b0W \\ufeff / 38.72528; -9.15000', 'href': 'https://geohack.toolforge.org/geohack.php?pagename=Lisbon&params=38_43_31_N_09_09_00_W_type:city\n  tables (list | None; raw tables): [[['Lisbon Lisboa ( Portuguese )', 'Lisbon Lisboa ( Portuguese )'], ['Capital city and municipality', 'Capital city and municipality'], ['View of the Tagus riverfront and Alfama Bel\u00e9m Tower Rua Augusta Arch Lisbon Cathedral Chiado Campo Pequeno Vasco da Gama Tower (left) in the Parque das Na\u00e7\u00f5es wit\n  text_blocks (list | None; raw text_blocks): ['Lisbon ( / \u02c8 l \u026a z b \u0259n / \u24d8 LIZ -b\u0259n ; Portuguese : Lisboa [ li\u0292\u02c8\u03b2o\u0250 ] \u24d8 ) [ 3 ] is the capital and most populous city of Portugal , with an estimated population of 658,236 as of 2025, within its administrative limits [ 1 ] [ 4 ] and 3,353,000 within the metropolis , as of 2025. [ 1 ] The city lie\nObserved UI action: [{'index': 15, 'kind': 'navigate', 'target': 'https://en.wikipedia.org/wiki/Lisbon', 'mark_ms': 3137.22, 'target_id': 'DBCA60CC47AF5854298E565790D36AF8'}]",
+    "answerable": {
+      "function": "detail_wiki",
+      "args": [],
+      "p": 1.0
+    }
   },
   {
     "id": "e_5723184d956e",
@@ -27021,7 +27254,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_61cb89d7d166",
@@ -27190,7 +27437,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Special:Search?search=Lisbon&go=Go",
+        "mark_ms": 3072.87,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_67967288f58c",
@@ -27269,7 +27530,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_687766a70670",
@@ -27320,7 +27595,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_68e6193b11c8",
@@ -27417,7 +27706,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a15cb01b902",
@@ -27514,7 +27817,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_90b0403249db",
@@ -27593,7 +27910,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9247f85796a9",
@@ -27644,7 +27975,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a29f175cff96",
@@ -27706,7 +28051,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_abd5f9b2712a",
@@ -27781,7 +28140,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b03635c9d7bb",
@@ -27878,7 +28258,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b1290bca44cf",
@@ -28000,7 +28394,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b2b3b044253a",
@@ -28075,7 +28490,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b5ba256207fa",
@@ -28126,7 +28562,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bd0d81b2b104",
@@ -28223,7 +28673,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bfab35ce1a36",
@@ -28325,7 +28789,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c02b582233a1",
@@ -28395,7 +28880,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c51cd3656e2d",
@@ -28456,7 +28955,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c7c55cfd5686",
@@ -28535,7 +29048,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d23f90fb9c4f",
@@ -28596,7 +29123,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d694aa7dc5eb",
@@ -28727,7 +29268,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_db19527b3033",
@@ -28958,9 +29520,25 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_db19527b3033",
-    "signature": "other_e_db19527b3033() -> list[Row_e_db19527b3033]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/",
+        "mark_ms": 25.25,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): 'Wikipedia'\n  headings (list | None; raw headings): ['Wikipedia The Free Encyclopedia', 'The internet we were promised', 'The internet we were promised']\n  links (list | None; raw links): [{'text': 'Donate now', 'href': 'https://www.wikipedia.org/'}, {'text': 'I already donated', 'href': 'https://www.wikipedia.org/'}, {'text': 'donor privacy policy', 'href': 'https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en'}, {'text': 'Wikimedia Foundat\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['An important update for readers in the United States .', \"You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recen\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.wikipedia.org/', 'mark_ms': 25.25, 'target_id': 'DBCA60CC47AF5854298E565790D36AF8'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_e1417e3b39ab",
@@ -29049,7 +29627,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.wikipedia.org/search-redirect.php?family=wikipedia&search=Lisbon&language=en&go=Go",
+        "mark_ms": 3044.1,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e354ea2376a6",
@@ -29128,7 +29720,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e9fb80ce3e0e",
@@ -29190,7 +29796,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f871e1b35ad1",
@@ -29275,7 +29895,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.91,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f92549b11c22",
@@ -29326,6 +29960,20 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://en.wikipedia.org/wiki/Lisbon",
+        "mark_ms": 3137.22,
+        "target_id": "DBCA60CC47AF5854298E565790D36AF8"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

@@ -1,0 +1,112 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "weight"
+          },
+          {
+            "value": "baggage"
+          },
+          {
+            "value": "allowance"
+          },
+          {
+            "value": "economy"
+          },
+          {
+            "value": "class"
+          },
+          {
+            "value": "Qatar"
+          },
+          {
+            "value": "Airways"
+          },
+          {
+            "value": "baggage allowance"
+          },
+          {
+            "value": "economy class"
+          },
+          {
+            "value": "Qatar Airways"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "baggage allowance",
+        "probabilities": [
+          {
+            "value": "weight",
+            "probability": 0.03
+          },
+          {
+            "value": "baggage",
+            "probability": 0.22
+          },
+          {
+            "value": "allowance",
+            "probability": 0.01
+          },
+          {
+            "value": "economy",
+            "probability": 0.01
+          },
+          {
+            "value": "class",
+            "probability": 0.0
+          },
+          {
+            "value": "Qatar",
+            "probability": 0.0
+          },
+          {
+            "value": "Airways",
+            "probability": 0.01
+          },
+          {
+            "value": "baggage allowance",
+            "probability": 0.68
+          },
+          {
+            "value": "economy class",
+            "probability": 0.01
+          },
+          {
+            "value": "Qatar Airways",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.64
+      }
+    ],
+    "usage": {
+      "input_tokens": 178,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 178
+    }
+  },
+  "status": 200,
+  "latency_s": 0.6876002429053187
+}

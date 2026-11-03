@@ -91,7 +91,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_00ffe626b14b",
@@ -188,7 +202,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 36,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 8278.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_02d14a5fe0d3",
@@ -295,7 +330,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_03a7bee18f22",
@@ -448,7 +511,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0655260c6df7",
@@ -609,7 +686,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.63,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=4f17f770-d7b1-11f1-bf4e-9dcea2c54fd2&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 1798.73,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 40,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=25769637632956477",
+        "mark_ms": 8490.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0750ac97b637",
@@ -825,7 +930,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_076bfa375d2c",
@@ -1428,7 +1547,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_083c6d4e6e27",
@@ -1523,7 +1656,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_086d19c48099",
@@ -1617,7 +1771,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0cede0698646",
@@ -1716,7 +1884,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.39,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0f722a9ebeed",
@@ -1814,7 +1996,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_11680aa6a266",
@@ -1999,7 +2209,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1b74f1500b80",
@@ -2135,7 +2359,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1bb6fe07aa49",
@@ -2397,7 +2635,30 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1c910dd9668e",
@@ -2491,7 +2752,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1ebea3240817",
@@ -2571,7 +2846,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1fdc88964523",
@@ -4160,7 +4449,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_218a84fe9261",
@@ -4324,7 +4627,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_295306088c89",
@@ -4428,7 +4752,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3508d0b7a72b",
@@ -4493,7 +4838,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.88,
-        "python_name": "code"
+        "python_name": "usearch_id"
       },
       {
         "name": "entityCode",
@@ -4503,7 +4848,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.63,
-        "python_name": "entityCode"
+        "python_name": "usearch_id_"
       },
       {
         "name": "hgTrace",
@@ -4573,7 +4918,7 @@
         "required": true,
         "semantics": "page",
         "probability": 1.0,
-        "python_name": "pageNum"
+        "python_name": "page"
       },
       {
         "name": "pt",
@@ -4593,7 +4938,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.92,
-        "python_name": "requestId"
+        "python_name": "usearch_id__"
       },
       {
         "name": "searchType",
@@ -4613,7 +4958,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.98,
-        "python_name": "sessionId"
+        "python_name": "usearch_id___"
       },
       {
         "name": "sort.provider",
@@ -4623,7 +4968,7 @@
         "required": true,
         "semantics": "sort",
         "probability": 1.0,
-        "python_name": "sort_provider"
+        "python_name": "sort"
       },
       {
         "name": "userLocalTime",
@@ -40950,13 +41295,55 @@
         "type": "str | None"
       }
     ],
-    "function": "search_e_3508d0b7a72b",
-    "signature": "search_e_3508d0b7a72b(category: str, code: str, entityCode: str, hgTrace: bool, highlight: str, isFirstRequest: bool, isFsr: bool, isPsr: bool, mm: str, pageNum: int, pt: str, requestId: str, searchType: str, sessionId: str, sort_provider: str, userLocalTime: str, what: str, where: str) -> list[Row_e_3508d0b7a72b]",
+    "function": "search_usearch",
+    "signature": "search_usearch(category: str, usearch_id: str, usearch_id_: str, hgTrace: bool, highlight: str, isFirstRequest: bool, isFsr: bool, isPsr: bool, mm: str, page: int, pt: str, usearch_id__: str, searchType: str, usearch_id___: str, sort: str, userLocalTime: str, what: str, where: str) -> list[SearchUsearchRow]",
     "pagination": {
       "mode": "page",
       "param_index": 9,
       "size_index": null,
       "observed": false
+    },
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "noun": "usearch",
+    "docstring": "Search usearch from GET /api/usearch?category={category}&code={code}&entityCode={entityCode}&hgTrace={hgTrace}&highlight={highlight}&isFirstRequest={isFirstRequest}&isFsr={isFsr}&isPsr={isPsr}&mm={mm}&pageNum={pageNum}&pt={pt}&requestId={requestId}&searchType={searchType}&sessionId={sessionId}&sort.provider={sort.provider}&userLocalTime={userLocalTime}&what={what}&where={where}.\ncategory: query (query category); example 'provider'\nusearch_id: id (query code); example 'PS609'\nusearch_id_: id (query entityCode); example 'PS609'\nhgTrace: other (query hgTrace); example 'false'\nhighlight: other (query highlight); example 'Optometrist'\nisFirstRequest: other (query isFirstRequest); example 'true'\nisFsr: other (query isFsr); example 'false'\nisPsr: other (query isPsr); example 'false'\nmm: other (query mm); example ''\npage: page (query pageNum); example '1'\npt: query (query pt); example '39.961960,-83.002983'\nusearch_id__: id (query requestId); example 'R5177ec6b4b55c76dae'\nsearchType: other (query searchType); example 'PracticingSpecialty'\nusearch_id___: id (query sessionId); example 'S96e3'\nsort: sort (query sort.provider); example 'bestmatch'\nuserLocalTime: other (query userLocalTime); example '18:06'\nwhat: query (query what); example 'Optometrist'\nwhere: query (query where); example 'Columbus, OH'\nReturns SearchUsearchRow rows:\n  acceptsNewPatients (bool | None; raw acceptsNewPatients): True\n  telehealthAvailable (bool | None; raw telehealthAvailable): False\n  isTelehealthOnly (bool | None; raw isTelehealthOnly): False\n  sponsorHidePhone (bool | None; raw sponsorHidePhone): False\n  sponsorHideAddress (bool | None; raw sponsorHideAddress): False\n  hasAffirmingCare (bool | None; raw hasAffirmingCare): False\n  address_line1 (str | None; raw address.line1): '81 E Gay St'\n  address_line2 (str | None; raw address.line2): 'Columbus, OH 43215'\n  addresses (list | None; raw addresses): [{'address1': '81 E Gay St', 'address2': None, 'officeCode': 'XRPT3L', 'officeGuid': '54505258-4c33-0000-0000-000000000000', 'location': {'cityName': 'Columbus', 'neCorner': None, 'swCorner': None, 'midpoint': None, 'cityAndState': 'Columbus, OH', 'encodedCityAndState': 'Columbus%2C+OH', 'cityLink':\n  displayLastName (str | None; raw displayLastName): 'Dr. Jordan'\n  medChatRefId (None; raw medChatRefId): None\n  title (str | None; raw displayName): 'Dr. Christopher Jordan, OD'\n  date (None; raw yearsSinceGraduation): None\n  hasOasInventoryInTimeframe (bool | None; raw hasOasInventoryInTimeframe): False\n  description (list | None; raw specialistDesc): ['Optometrist']\n  syndication (None; raw syndication): None\n  distance (float | None; raw distance): 0.2\n  images (list | None; raw images): [{'type': 'small', 'description': 'small image', 'width': 60, 'height': 80, 'url': '//photos.healthgrades.com/img/silhouettes/silhouette-male_w60h80_v1.jpg'}, {'type': 'medium', 'description': 'medium image', 'width': 90, 'height': 120, 'url': '//photos.healthgrades.com/img/silhouettes/silhouette-ma\n  imagePaths (list | None; raw imagePaths): ['//photos.healthgrades.com/img/silhouettes/silhouette-male_w90h120_v1.jpg']\n  isOas (bool | None; raw isOas): False\n  isOar (bool | None; raw isOar): False\n  isHgChoice (None; raw isHgChoice): None\n  isPatientFavorite (bool | None; raw isPatientFavorite): False\n  isRecommendedProvider (bool | None; raw isRecommendedProvider): True\n  enhancedMessage (None; raw enhancedMessage): None\n  isPremium (bool | None; raw isPremium): False\n  specialty (str | None; raw specialty): 'Optometry'\n  id (str | None; raw primaryPracticingSpecialtyCode): 'PS609'\n  providerSponsorships (None; raw providerSponsorships): None\n  url (str | None; raw providerUrl): '/providers/christopher-jordan-2d6jv'\n  gender (str | None; raw gender): 'M'\n  strengths (list | None; raw strengths): [{'displayIcon': 'ClockIcon', 'groupIdType': 0, 'isRecentReview': False, 'isTelehealthLink': False, 'linkToSection': None, 'sortOrder': 0, 'telehealthLink': None, 'telehealthVendor': None, 'text': None, 'title': \"Appt. wasn't rushed\", 'trackingId': None, 'count': 2, 'positiveCount': 2}, {'displayIco\n  attributes (list | None; raw attributes): []\n  id_2 (str | None; raw pwid): '2D6JV'\n  id_3 (str | None; raw npi): '1104848951'\n  description_2 (str | None; raw aboutMe): 'Dr. Christopher Jordan, OD, graduated from the Ohio State College of Optometry in 1993, and has practiced full-scope optometric care in Westerville, Ohio for 28 years. Dr. Jordan is a member of the American Optometric Association and serves as Regional Medical Director for the Central Ohio region o\n  primaryOfficeName (None; raw primaryOfficeName): None\n  age (int | None; raw age): 58\n  availability (object | None; raw availability): None\n  hasStaticAvailability (bool | None; raw hasStaticAvailability): False\n  count (int | None; raw surveyUserCount): 2\n  count_2 (int | None; raw surveyCommentCount): None\n  roundedYearsOfExperience (None; raw roundedYearsOfExperience): None\n  rating (float | None; raw surveyOverallRatingPercent): 100\n  rating_2 (float | None; raw surveyOverallRatingScore): 5\n  suppressSurveys (bool | None; raw suppressSurveys): False\n  rating_3 (int | None; raw surveyStarRatingScore): 10\n  sponsor_isPdc (None; raw sponsor.isPdc): None\n  sponsor_isEpp (None; raw sponsor.isEpp): None\n  sponsor_isAffiliated (bool | None; raw sponsor.isAffiliated): False\n  sponsor_featuredHospitalPhoneNumber (None; raw sponsor.featuredHospitalPhoneNumber): None\n  url_2 (None; raw sponsor.href): None\n  sponsor_logoUrl (None; raw sponsor.logoUrl): None\n  sponsor_awardDisplayText (None; raw sponsor.awardDisplayText): None\n  sponsor_awardImagePath (None; raw sponsor.awardImagePath): None\n  sponsor_name (None; raw sponsor.name): None\n  sponsor_phoneNumber (None; raw sponsor.phoneNumber): None\n  sponsor_productCode (None; raw sponsor.productCode): None\n  id_4 (None; raw sponsor.partnerCode): None\n  url_3 (None; raw sponsor.partnerFullAppointmentUrl): None\n  description_3 (None; raw sponsor.safeHarborMessage): None\n  sponsor_ctaText (None; raw sponsor.ctaText): None\n  sponsor_bookingCtaText (str | None; raw sponsor.bookingCtaText): 'Schedule Now'\n  id_5 (None; raw displayOffice.guid): None\n  id_6 (str | None; raw displayOffice.id): 'XRPT3L'\n  displayOffice_rank (str | None; raw displayOffice.rank): '2'\n  displayOffice_type (str | None; raw displayOffice.type): 'Office'\n  id_7 (str | None; raw displayOffice.cd): 'AD000070659D'\n  displayOffice_address (str | None; raw displayOffice.address): '81 E Gay St'\n  displayOffice_city (str | None; raw displayOffice.city): 'Columbus'\n  displayOffice_state (str | None; raw displayOffice.state): 'OH'\n  displayOffice_zip (str | None; raw displayOffice.zip): '43215'\n  displayOffice_lat (float | None; raw displayOffice.lat): 39.96371\n  displayOffice_lng (float | None; raw displayOffice.lng): -82.99926\n  url_4 (None | str; raw displayOffice.url): None\n  displayOffice_name (None; raw displayOffice.name): None\n  displayOffice_officeName (str | None; raw displayOffice.officeName): 'Dr Mark H Rinkov Inc'\n  displayOffice_isPrimaryOffice (bool | None; raw displayOffice.isPrimaryOffice): False\n  displayOffice_distanceInMiles (float | None; raw displayOffice.distanceInMiles): 0.23\n  displayOffice_phoneNumbers (list | None; raw displayOffice.phoneNumbers): ['(614) 890-3577']\n  displayOffice_displayOfficeCityState (str | None; raw displayOffice.displayOfficeCityState): 'Columbus, OH'\n  isOasApi (None; raw isOasApi): None\n  hasOasAppt (bool | None; raw hasOasAppt): False\n  count_3 (int | None; raw payorCount): 0\n  payors (None; raw payors): None\n  payorCodesNew (list | None; raw payorCodesNew): ['HPY00006D9', 'HPY0000696', 'HPY00005A3', 'HPY0000453', 'HPY00006F7']\n  payorNames (list | None; raw payorNames): ['Aetna', 'Anthem Blue Cross Blue Shield', 'Blue Cross Blue Shield', 'Cigna', 'Humana']\n  hasNextDayAppointment (bool | None; raw hasNextDayAppointment): None\n  id_8 (object | None; raw affiliatedHospitalIDs): None\n  hasTopHospital (bool | None; raw hasTopHospital): False\n  hasSpecialtyExcellenceHospital (bool | None; raw hasSpecialtyExcellenceHospital): False\n  hasTreatmentExcellenceHospital (bool | None; raw hasTreatmentExcellenceHospital): False\n  dearDocApiKey (None; raw dearDocApiKey): None\n  description_4 (object | None; raw carePhilosophy): None\n  zocDocData_physicalLocations (list | None; raw zocDocData.physicalLocations): [{'address1': '636 West Schrock Rd', 'address2': '', 'city': 'Westerville', 'latitude': 40.11165, 'longitude': -82.94777, 'locationName': 'Westerville', 'locationId': 'pr_2cpsLTuUdke4uoapzPqmOS|lo_nR3EUD_MAECy7MTLvJsU8S', 'state': 'OH', 'zipCode': '43081'}]\n  zocDocData_virtualLocations (None; raw zocDocData.virtualLocations): None\n  zocDocData_nearestPhysicalLocation (None; raw zocDocData.nearestPhysicalLocation): None\n  zocDocDataFiltered_physicalLocations (list | None; raw zocDocDataFiltered.physicalLocations): []\n  zocDocDataFiltered_virtualLocations (None; raw zocDocDataFiltered.virtualLocations): None\n  zocDocDataFiltered_nearestPhysicalLocation (object | None; raw zocDocDataFiltered.nearestPhysicalLocation): {'address1': '636 West Schrock Rd', 'address2': '', 'city': 'Westerville', 'latitude': 40.11165, 'longitude': -82.94777, 'locationName': 'Westerville', 'locationId': 'pr_2cpsLTuUdke4uoapzPqmOS|lo_nR3EUD_MAECy7MTLvJsU8S', 'state': 'OH', 'zipCode': '43081'}\n  premiumDisplayOasLabel (str | None; raw premiumDisplayOasLabel): 'call'\n  id_9 (str | None; raw zocDocReasonId): 'pc_YWAS2niyPE2v4zui4akrWB'\nObserved UI action: [{'index': 34, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'mark_ms': 6716.47, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'index': 34, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'mark_ms': 6716.47, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}]",
+    "answerable": {
+      "function": "search_usearch",
+      "args": [
+        "provider",
+        "PS609",
+        "PS609",
+        false,
+        "Optometrist",
+        true,
+        false,
+        false,
+        "",
+        1,
+        "39.961960,-83.002983",
+        "R5177ec6b4b55c76dae",
+        "PracticingSpecialty",
+        "S96e3",
+        "bestmatch",
+        "18:06",
+        "Optometrist",
+        "Columbus, OH"
+      ],
+      "p": 0.0
     }
   },
   {
@@ -41038,7 +41425,28 @@
     "data_probability": 0.82,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_38c80f49a0a0",
@@ -41118,7 +41526,21 @@
     "data_probability": 0.01,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3b2b7e76c89a",
@@ -41225,7 +41647,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.89,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3c5715d453bb",
@@ -41942,7 +42385,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "unsafe method or insufficient safe probability"
+    "not_generated_reason": "unsafe method or insufficient safe probability",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3eca981cb727",
@@ -42022,7 +42486,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_406e6e0ef6bb",
@@ -42117,7 +42595,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 38,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5303d7a0-d7b1-11f1-82b7-138974f41d07&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8376.41,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_411b4e641fd3",
@@ -42231,7 +42730,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.27,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_421b7198b8d9",
@@ -42354,7 +42874,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.81,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4665f022d56d",
@@ -42992,7 +43533,22 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT combobox",
+        "page_url": "https://www.healthgrades.com/",
+        "index": 31,
+        "mark_ms": 5642.05,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_496bb0dfff4e",
@@ -43190,7 +43746,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.9,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_49c6a4fe65e9",
@@ -43295,7 +43865,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4bf0ab4ddd66",
@@ -43405,7 +44003,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_521594c0d3a9",
@@ -43538,7 +44164,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_524a14c4db0c",
@@ -43646,7 +44293,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_59585364bf9a",
@@ -43750,7 +44411,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5b5e7c2a2626",
@@ -43840,7 +44522,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.39,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5ded2d37d70e",
@@ -44007,7 +44703,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 42,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=cc018176-8275-45b2-a40d-62d4d047e012",
+        "mark_ms": 8731.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 42,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=cc018176-8275-45b2-a40d-62d4d047e012",
+        "mark_ms": 8731.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 42,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=cc018176-8275-45b2-a40d-62d4d047e012",
+        "mark_ms": 8731.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_60df2afe421e",
@@ -44097,7 +44821,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_633a68629951",
@@ -44196,7 +44934,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 41,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5317adc0-d7b1-11f1-b593-b92c9add1a32&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8503.64,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_68cdb1e6025f",
@@ -44416,7 +45182,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=b5a3da51-227b-41e7-837f-8c1a8e1ffc4b",
+        "mark_ms": 2061.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6a94820b3677",
@@ -44511,7 +45291,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 38,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5303d7a0-d7b1-11f1-82b7-138974f41d07&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8376.41,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6b116bb91767",
@@ -44755,7 +45556,28 @@
     "data_probability": 1.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "no successful complete response sample"
+    "not_generated_reason": "no successful complete response sample",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6e810fab758d",
@@ -44975,7 +45797,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 42,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=cc018176-8275-45b2-a40d-62d4d047e012",
+        "mark_ms": 8731.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6e831360f42a",
@@ -45109,7 +45945,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.83,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 38,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5303d7a0-d7b1-11f1-82b7-138974f41d07&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8376.41,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6f5f9196188f",
@@ -45213,7 +46070,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_73874bff63fc",
@@ -45307,7 +46185,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7a1f86632175",
@@ -45507,7 +46399,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ad91ffd2b6e",
@@ -45697,7 +46603,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7c030c57eb4a",
@@ -45811,7 +46738,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7c4adb49709d",
@@ -45947,7 +46902,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 3,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=4f17f770-d7b1-11f1-bf4e-9dcea2c54fd2&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 1798.73,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 38,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5303d7a0-d7b1-11f1-82b7-138974f41d07&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8376.41,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ddc7227b315",
@@ -51006,9 +51982,32 @@
         "type": "list | None"
       }
     ],
-    "function": "list_e_7ddc7227b315",
-    "signature": "list_e_7ddc7227b315() -> list[Row_e_7ddc7227b315]",
-    "pagination": null
+    "function": "list_providers",
+    "signature": "list_providers() -> list[ListProvidersRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "noun": "providers",
+    "docstring": "List providers from GET /providers/1013116581,1104848951,1184605180,1265808125,1407901556,1598311979,1639193675,1639424633,1851314108,1881186302.\nReturns ListProvidersRow rows:\n  defaultVisitReason_category (str | None; raw defaultVisitReason.category): 'Vision'\n  id (str | None; raw defaultVisitReason.id): 'pc_XtIIIaJ2qkmCvfRfrNTCmh'\n  title (str | None; raw defaultVisitReason.name): 'Eyeglasses'\n  id_2 (str | None; raw defaultVisitReason.specialtyId): 'sp_157'\n  defaultVisitReason_specialtyName (str | None; raw defaultVisitReason.specialtyName): 'Optometrist'\n  id_3 (str | None; raw npi): '1013116581'\n  isValid (bool | None; raw isValid): True\n  physicalLocations (list | None; raw physicalLocations): [{'address': {'city': 'Worthington', 'latitude': 40.092186, 'longitude': -83.017624, 'state': 'OH', 'street1': '890 High St', 'street2': 'Ste A', 'zipCode': '43085'}, 'firstAvailabilityDate': '2026-11-05', 'id': 'pr_PrTfaaMgRU2TyMTugbgtJy|lo_C02qVB6dIEKlMZcpQ0Dpdi', 'locationName': 'Clarkson Eyecare\n  virtualLocations (list | None; raw virtualLocations): []\n  visitReasons (list | None; raw visitReasons): [{'category': 'Vision', 'id': 'pc_VvPZhjU6HkOqFmmtMRICZh', 'name': 'Cataract Consultation', 'specialtyId': 'sp_116', 'specialtyName': 'Ophthalmologist'}, {'category': 'Vision', 'id': 'pc_1Hf7u1J95kGCxAqr69z-Bh', 'name': 'Computer Vision Syndrome', 'specialtyId': 'sp_157', 'specialtyName': 'Optometri\nObserved UI action: [{'index': 34, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'mark_ms': 6716.47, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'index': 34, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'mark_ms': 6716.47, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}]",
+    "answerable": {
+      "function": "list_providers",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_7ea8d31e61a2",
@@ -51147,7 +52146,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7ecb486593a2",
@@ -51202,7 +52222,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 1.0,
-        "python_name": "availability"
+        "python_name": "filter"
       },
       {
         "name": "category",
@@ -51222,7 +52242,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.52,
-        "python_name": "code"
+        "python_name": "filter_"
       },
       {
         "name": "distances",
@@ -51232,7 +52252,7 @@
         "required": true,
         "semantics": "filter",
         "probability": 0.99,
-        "python_name": "distances"
+        "python_name": "filter__"
       },
       {
         "name": "entityCode",
@@ -51242,7 +52262,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.95,
-        "python_name": "entityCode"
+        "python_name": "usearch_id"
       },
       {
         "name": "hgTrace",
@@ -51312,7 +52332,7 @@
         "required": true,
         "semantics": "page",
         "probability": 1.0,
-        "python_name": "pageNum"
+        "python_name": "page"
       },
       {
         "name": "pt",
@@ -51332,7 +52352,7 @@
         "required": true,
         "semantics": "id",
         "probability": 0.62,
-        "python_name": "requestId"
+        "python_name": "usearch_id_"
       },
       {
         "name": "searchType",
@@ -51362,7 +52382,7 @@
         "required": true,
         "semantics": "sort",
         "probability": 1.0,
-        "python_name": "sort_provider"
+        "python_name": "sort"
       },
       {
         "name": "userLocalTime",
@@ -76319,13 +77339,59 @@
         "type": "str | None"
       }
     ],
-    "function": "search_e_7ecb486593a2",
-    "signature": "search_e_7ecb486593a2(availability: str, category: str, code: str, distances: int, entityCode: str, hgTrace: bool, highlight: str, isFirstRequest: bool, isFsr: bool, isPsr: bool, mm: str, pageNum: int, pt: str, requestId: str, searchType: str, sessionId: str, sort_provider: str, userLocalTime: str, what: str, where: str) -> list[Row_e_7ecb486593a2]",
+    "function": "search_usearch_2",
+    "signature": "search_usearch_2(filter: str, category: str, filter_: str, filter__: int, usearch_id: str, hgTrace: bool, highlight: str, isFirstRequest: bool, isFsr: bool, isPsr: bool, mm: str, page: int, pt: str, usearch_id_: str, searchType: str, sessionId: str, sort: str, userLocalTime: str, what: str, where: str) -> list[SearchUsearch2Row]",
     "pagination": {
       "mode": "page",
       "param_index": 11,
       "size_index": null,
       "observed": false
+    },
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "noun": "usearch",
+    "docstring": "Search usearch from GET /api/usearch?availability={availability}&category={category}&code={code}&distances={distances}&entityCode={entityCode}&hgTrace={hgTrace}&highlight={highlight}&isFirstRequest={isFirstRequest}&isFsr={isFsr}&isPsr={isPsr}&mm={mm}&pageNum={pageNum}&pt={pt}&requestId={requestId}&searchType={searchType}&sessionId={sessionId}&sort.provider={sort.provider}&userLocalTime={userLocalTime}&what={what}&where={where}.\nfilter: filter (query availability); example 'telehealth'\ncategory: query (query category); example 'provider'\nfilter_: filter (query code); example 'PS609'\nfilter__: filter (query distances); example '10'\nusearch_id: id (query entityCode); example 'PS609'\nhgTrace: other (query hgTrace); example 'false'\nhighlight: query (query highlight); example 'Optometrist'\nisFirstRequest: query (query isFirstRequest); example 'false'\nisFsr: query (query isFsr); example 'false'\nisPsr: other (query isPsr); example 'false'\nmm: other (query mm); example ''\npage: page (query pageNum); example '1'\npt: query (query pt); example '39.961960,-83.002983'\nusearch_id_: id (query requestId); example 'R5177ec6b4b55c76dae'\nsearchType: query (query searchType); example 'PracticingSpecialty'\nsessionId: other (query sessionId); example 'S96e3'\nsort: sort (query sort.provider); example 'bestmatch'\nuserLocalTime: query (query userLocalTime); example '18:06'\nwhat: query (query what); example 'Optometrist'\nwhere: query (query where); example 'Columbus, OH'\nReturns SearchUsearch2Row rows:\n  acceptsNewPatients (bool | None; raw acceptsNewPatients): True\n  telehealthAvailable (bool | None; raw telehealthAvailable): True\n  isTelehealthOnly (bool | None; raw isTelehealthOnly): False\n  sponsorHidePhone (bool | None; raw sponsorHidePhone): False\n  sponsorHideAddress (bool | None; raw sponsorHideAddress): False\n  hasAffirmingCare (bool | None; raw hasAffirmingCare): False\n  address_line1 (str | None; raw address.line1): '915 Olentangy River Rd Ste 5000'\n  address_line2 (str | None; raw address.line2): 'Columbus, OH 43212'\n  addresses (list | None; raw addresses): [{'address1': '915 Olentangy River Rd Ste 5000', 'address2': None, 'officeCode': 'X84RCS', 'officeGuid': '52343858-5343-0000-0000-000000000000', 'location': {'cityName': 'Columbus', 'neCorner': None, 'swCorner': None, 'midpoint': None, 'cityAndState': 'Columbus, OH', 'encodedCityAndState': 'Columbus\n  displayLastName (str | None; raw displayLastName): 'Dr. Pisano'\n  medChatRefId (None; raw medChatRefId): None\n  title (str | None; raw displayName): 'Dr. Stephanie Pisano, OD'\n  date (None; raw yearsSinceGraduation): None\n  hasOasInventoryInTimeframe (bool | None; raw hasOasInventoryInTimeframe): False\n  description (list | None; raw specialistDesc): ['Optometrist']\n  syndication (None; raw syndication): None\n  distance (float | None; raw distance): 1.4\n  images (list | None; raw images): [{'type': 'small', 'description': 'small image', 'width': 60, 'height': 80, 'url': '//photos.healthgrades.com/img/prov/x/y/l/xylgstp_w60h80_va077ad0f20eff5d62b5f4b38f0438b9912eb506f.jpg'}, {'type': 'medium', 'description': 'medium image', 'width': 90, 'height': 120, 'url': '//photos.healthgrades.com\n  imagePaths (list | None; raw imagePaths): ['//photos.healthgrades.com/img/prov/x/y/l/xylgstp_w90h120_va077ad0f20eff5d62b5f4b38f0438b9912eb506f.jpg']\n  isOas (bool | None; raw isOas): False\n  isOar (bool | None; raw isOar): False\n  isHgChoice (None; raw isHgChoice): None\n  isPatientFavorite (bool | None; raw isPatientFavorite): False\n  isRecommendedProvider (bool | None; raw isRecommendedProvider): False\n  description_2 (None; raw enhancedMessage): None\n  isPremium (bool | None; raw isPremium): False\n  specialty (str | None; raw specialty): 'Optometry'\n  id (str | None; raw primaryPracticingSpecialtyCode): 'PS609'\n  providerSponsorships (None; raw providerSponsorships): None\n  url (str | None; raw providerUrl): '/providers/stephanie-pisano-xylgstp'\n  gender (str | None; raw gender): 'F'\n  count (list | None; raw strengths): [{'displayIcon': 'QuoteOpenIcon', 'groupIdType': 0, 'isRecentReview': False, 'isTelehealthLink': False, 'linkToSection': None, 'sortOrder': 0, 'telehealthLink': None, 'telehealthVendor': None, 'text': None, 'title': 'Listened/answered questions', 'trackingId': None, 'count': 1, 'positiveCount': 1}]\n  attributes (list | None; raw attributes): [{'displayIcon': 'TelehealthIcon', 'title': 'Offers Telehealth'}]\n  id_2 (str | None; raw pwid): 'XYLGSTP'\n  id_3 (str | None; raw npi): '1487068953'\n  description_3 (str | None; raw aboutMe): 'Fellow of the American Academy of Optometry (FAAO) - estimated only 10% of optometrists hold this accomplishmentFellow of The Scleral Lens Education Soci'\n  primaryOfficeName (None; raw primaryOfficeName): None\n  age (int | None; raw age): None\n  availability (object | None; raw availability): None\n  hasStaticAvailability (bool | None; raw hasStaticAvailability): False\n  count_2 (int | None; raw surveyUserCount): 2\n  count_3 (int | None; raw surveyCommentCount): 2\n  roundedYearsOfExperience (None; raw roundedYearsOfExperience): None\n  rating (None | float; raw surveyOverallRatingPercent): 60\n  rating_2 (None | float; raw surveyOverallRatingScore): 3\n  suppressSurveys (bool | None; raw suppressSurveys): False\n  rating_3 (int | None; raw surveyStarRatingScore): 6\n  sponsor_isPdc (None; raw sponsor.isPdc): None\n  sponsor_isEpp (None; raw sponsor.isEpp): None\n  sponsor_isAffiliated (bool | None; raw sponsor.isAffiliated): False\n  sponsor_featuredHospitalPhoneNumber (None; raw sponsor.featuredHospitalPhoneNumber): None\n  url_2 (None; raw sponsor.href): None\n  sponsor_logoUrl (None; raw sponsor.logoUrl): None\n  description_4 (None; raw sponsor.awardDisplayText): None\n  sponsor_awardImagePath (None; raw sponsor.awardImagePath): None\n  sponsor_name (None; raw sponsor.name): None\n  sponsor_phoneNumber (None; raw sponsor.phoneNumber): None\n  id_4 (None; raw sponsor.productCode): None\n  id_5 (None; raw sponsor.partnerCode): None\n  url_3 (None; raw sponsor.partnerFullAppointmentUrl): None\n  description_5 (None; raw sponsor.safeHarborMessage): None\n  sponsor_ctaText (None; raw sponsor.ctaText): None\n  sponsor_bookingCtaText (str | None; raw sponsor.bookingCtaText): 'Schedule Now'\n  id_6 (None; raw displayOffice.guid): None\n  id_7 (str | None; raw displayOffice.id): 'X84RCS'\n  displayOffice_rank (str | None; raw displayOffice.rank): '1'\n  displayOffice_type (str | None; raw displayOffice.type): 'Office'\n  id_8 (str | None; raw displayOffice.cd): 'AD0000BD1739'\n  displayOffice_address (str | None; raw displayOffice.address): '915 Olentangy River Rd Ste 5000'\n  displayOffice_city (str | None; raw displayOffice.city): 'Columbus'\n  displayOffice_state (str | None; raw displayOffice.state): 'OH'\n  displayOffice_zip (str | None; raw displayOffice.zip): '43212'\n  displayOffice_lat (float | None; raw displayOffice.lat): 39.97632\n  displayOffice_lng (float | None; raw displayOffice.lng): -83.0227\n  url_4 (None | str; raw displayOffice.url): '/group-directory/oh-ohio/columbus/ohio-state-havener-eye-institute-eye-and-ear-institute-x84rcs'\n  displayOffice_name (None; raw displayOffice.name): None\n  displayOffice_officeName (str | None; raw displayOffice.officeName): 'Ohio State Havener Eye Institute Eye and Ear Institute'\n  displayOffice_isPrimaryOffice (bool | None; raw displayOffice.isPrimaryOffice): True\n  displayOffice_distanceInMiles (float | None; raw displayOffice.distanceInMiles): 1.44\n  displayOffice_phoneNumbers (list | None; raw displayOffice.phoneNumbers): ['(614) 293-8116']\n  displayOffice_displayOfficeCityState (str | None; raw displayOffice.displayOfficeCityState): 'Columbus, OH'\n  isOasApi (None; raw isOasApi): None\n  hasOasAppt (bool | None; raw hasOasAppt): False\n  count_4 (int | None; raw payorCount): 0\n  payors (None; raw payors): None\n  id_9 (list | None; raw payorCodesNew): ['HPY0000619', 'HPY900057B', 'HPY00005A3', 'HPY00006D9', 'HPY000044E', 'HPY0000453', 'HPY0000696', 'HPY0000768', 'HPY0000734']\n  payorNames (list | None; raw payorNames): ['Aetna', 'Anthem', 'Anthem Blue Cross Blue Shield', 'Blue Cross Blue Shield', 'Curative', 'First Health', 'Humana', 'Medical Mutual of Ohio', 'UnitedHealthCare']\n  hasNextDayAppointment (bool | None; raw hasNextDayAppointment): None\n  id_10 (object | None; raw affiliatedHospitalIDs): ['HGSTCCD80596360085']\n  hasTopHospital (bool | None; raw hasTopHospital): False\n  hasSpecialtyExcellenceHospital (bool | None; raw hasSpecialtyExcellenceHospital): False\n  hasTreatmentExcellenceHospital (bool | None; raw hasTreatmentExcellenceHospital): False\n  dearDocApiKey (None; raw dearDocApiKey): None\n  description_6 (object | None; raw carePhilosophy): None\n  premiumDisplayOasLabel (str | None; raw premiumDisplayOasLabel): 'call'\nObserved UI action: [{'kind': 'click', 'target': 'SPAN Virtual Visits', 'page_url': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'index': 43, 'mark_ms': 16738.99, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'kind': 'click', 'target': 'SPAN Virtual Visits', 'page_url': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'index': 43, 'mark_ms': 16738.99, 'target_id': '159B70E7D93FCB2",
+    "answerable": {
+      "function": "search_usearch_2",
+      "args": [
+        "telehealth",
+        "provider",
+        "PS609",
+        10,
+        "PS609",
+        false,
+        "Optometrist",
+        false,
+        false,
+        false,
+        "",
+        1,
+        "39.961960,-83.002983",
+        "R5177ec6b4b55c76dae",
+        "PracticingSpecialty",
+        "S96e3",
+        "bestmatch",
+        "18:06",
+        "Optometrist",
+        "Columbus, OH"
+      ],
+      "p": 0.85
     }
   },
   {
@@ -76470,7 +77536,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9379f34b60ec",
@@ -76581,7 +77661,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 41,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5317adc0-d7b1-11f1-b593-b92c9add1a32&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8503.64,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_93bb6c28cd9a",
@@ -76685,7 +77786,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_95aed560f77f",
@@ -76864,7 +77986,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.71,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=b5a3da51-227b-41e7-837f-8c1a8e1ffc4b",
+        "mark_ms": 2061.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 42,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=cc018176-8275-45b2-a40d-62d4d047e012",
+        "mark_ms": 8731.76,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_96995a0f1e37",
@@ -76960,7 +78103,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.49,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9b41d1aac6f4",
@@ -77055,7 +78226,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9c9c79599c3a",
@@ -77150,7 +78342,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a03d6c639901",
@@ -77256,7 +78469,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a18fa2e4c5da",
@@ -77436,7 +78670,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a1f1a2c424b5",
@@ -77615,7 +78864,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 4,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2F&pf=&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=5350440910603542",
+        "mark_ms": 1812.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=b5a3da51-227b-41e7-837f-8c1a8e1ffc4b",
+        "mark_ms": 2061.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 5,
+        "kind": "navigate",
+        "target": "https://i.liadm.com/sync-container?duid=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ds=did-0049&euns=1&s=CgA&gpp_s=DBABLA~BVVqqqqqCgA.QA&gpp_as=7&version=v3.20.0&cd=.healthgrades.com&pv=b5a3da51-227b-41e7-837f-8c1a8e1ffc4b",
+        "mark_ms": 2061.3,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a4b346f573ab",
@@ -77709,7 +78986,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a827b6b64aef",
@@ -77804,7 +79095,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 38,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5303d7a0-d7b1-11f1-82b7-138974f41d07&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8376.41,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b0779f9a4101",
@@ -78020,7 +79332,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b0b8a4d61202",
@@ -78709,7 +80035,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b80587649f92",
@@ -78852,7 +80199,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b95eac7bc24e",
@@ -78946,7 +80307,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bb528ca1fa57",
@@ -81437,9 +82812,38 @@
         "type": "str | None"
       }
     ],
-    "function": "suggest_e_bb528ca1fa57",
-    "signature": "suggest_e_bb528ca1fa57(hl: bool, pt: str, term: str) -> list[Row_e_bb528ca1fa57]",
-    "pagination": null
+    "function": "search_what",
+    "signature": "search_what(hl: bool, pt: str, term: str) -> list[SearchWhatRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT combobox",
+        "page_url": "https://www.healthgrades.com/",
+        "index": 7,
+        "mark_ms": 3222.49,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "kind": "input",
+        "target": "INPUT combobox",
+        "page_url": "https://www.healthgrades.com/",
+        "index": 8,
+        "mark_ms": 3284.7,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "noun": "what",
+    "docstring": "Suggest what from GET /api/autosuggest/what?hl={hl}&pt={pt}&term={term}.\nhl: query (query hl); example 'true'\npt: query (query pt); example '38.900372,-77.263649'\nterm: query (query term); example 'O'\nReturns SearchWhatRow rows:\n  title (str | None; raw title): 'Healthcare Providers Near {Location}'\n  category (str | None; raw category): 'Provider'\n  catType (str | None; raw catType): 'Provider'\n  categoryEnum (int | None; raw categoryEnum): 2\n  suggestions (list | None; raw suggestions): [{'content': {'hasContent': True}, 'entity': {'profileUrl': '/physician/dr-ogechi-opara-wd44h?referrerSource=autosuggest', 'providerId': 'WD44H', 'officeCode': 'U4XQ73C', 'cityState': 'Mc Lean, VA', 'imageUrl': '/img/silhouettes/silhouette-female_w60h80_v1.jpg', 'practicingSpecialistDescription': 'F\n  searchType (str | None; raw searchType): None\nObserved UI action: [{'kind': 'input', 'target': 'INPUT combobox', 'page_url': 'https://www.healthgrades.com/', 'index': 7, 'mark_ms': 3222.49, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'kind': 'input', 'target': 'INPUT combobox', 'page_url': 'https://www.healthgrades.com/', 'index': 8, 'mark_ms': 3284.7, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}]",
+    "answerable": {
+      "function": "search_what",
+      "args": [
+        true,
+        "39.961960,-83.002983",
+        "Optometrist"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_bc7ec3f92d61",
@@ -81530,7 +82934,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_be54e98820d0",
@@ -81645,7 +83063,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "kind": "click",
+        "target": "SPAN Virtual Visits",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "index": 43,
+        "mark_ms": 16738.99,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c2a32b05fbc8",
@@ -111661,7 +113108,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c46965d6b241",
@@ -111756,7 +113224,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c7a88d3bcf54",
@@ -112035,7 +113524,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 41,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5317adc0-d7b1-11f1-b593-b92c9add1a32&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8503.64,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c832b1df3132",
@@ -112116,7 +113619,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c89a8c488f97",
@@ -112224,7 +113748,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.66,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ca2951a753c7",
@@ -112386,7 +113938,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 41,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5317adc0-d7b1-11f1-b593-b92c9add1a32&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8503.64,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 44,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3Fwhat%3DOptometrist%26entityCode%3DPS609%26searchType%3DPracticingSpecialty%26where%3DColumbus%252C%2520OH%26pt%3D39.961960%252C-83.002983%26distances%3D10%26availability%3Dtelehealth%26pageNum%3D1%26sort.provider%3Dbestmatch%26state%3DOH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=6174026544660467",
+        "mark_ms": 17113.28,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ce57f414a2ab",
@@ -112593,7 +114166,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d5c85ef39cda",
@@ -112698,7 +114285,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.69,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d76f51e4a112",
@@ -112778,7 +114386,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.82,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 41,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.healthgrades.com&pageview-id=5317adc0-d7b1-11f1-b593-b92c9add1a32&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D&target=ie11",
+        "mark_ms": 8503.64,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_da6b1e22a5aa",
@@ -115484,7 +117106,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_deda8b0e834d",
@@ -115682,7 +117325,22 @@
     "data_probability": 0.0,
     "safe_probability": 0.43,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT combobox",
+        "page_url": "https://www.healthgrades.com/",
+        "index": 9,
+        "mark_ms": 3346.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_df2717ba9fb5",
@@ -115772,7 +117430,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.39,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e26fc2c5feed",
@@ -117029,9 +118701,39 @@
         "type": "str | None"
       }
     ],
-    "function": "list_e_e26fc2c5feed",
-    "signature": "list_e_e26fc2c5feed() -> list[Row_e_e26fc2c5feed]",
-    "pagination": null
+    "function": "list_hg_ucms_header",
+    "signature": "list_hg_ucms_header() -> list[ListHgUcmsHeaderRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "noun": "hg_ucms_header",
+    "docstring": "List hg ucms header from GET /healthguides/ucms-api/hg-ucms-header.\nReturns ListHgUcmsHeaderRow rows:\n  sideItems (list | None; raw sideItems): [{'link': {'text': 'Find a Doctor By Insurance', 'url': 'https://www.healthgrades.com/insurance-search'}, 'id': 'find-a-doctor-by-insurance', 'title': 'Find a Doctor by Insurance'}, {'link': {'text': 'Help millions of people find the right doctor and care they need', 'url': 'https://www.healthgrades\n  subItems (list | None; raw subItems): [{'links': [{'text': 'Family Medicine', 'url': 'https://www.healthgrades.com/family-practice-directory'}, {'text': 'Internal Medicine', 'url': 'https://www.healthgrades.com/internal-medicine-directory'}, {'text': 'Obstetrics & Gynecology', 'url': 'https://www.healthgrades.com/obstetrics-gynecology-d\n  id (str | None; raw id): 'find-a-doctor'\n  title (str | None; raw title): 'Find a Doctor'\n  url (str | None; raw url): 'https://www.healthgrades.com/find-a-doctor'\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/', 'mark_ms': 34.32, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'index': 1, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/', 'mark_ms': 34.32, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}, {'index': 34, 'kind': 'navigate', 'target': 'https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH', 'mark_ms': 6716.47, 'target_id': '159B70E7D93FCB20C465D768E01D2C44'}]",
+    "answerable": {
+      "function": "list_hg_ucms_header",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_e3891c2408a2",
@@ -117137,7 +118839,35 @@
     "data_probability": 0.39,
     "safe_probability": 0.86,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 37,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 8335.63,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e856aa3d16ce",
@@ -117231,7 +118961,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eb04f93e193e",
@@ -117326,7 +119077,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eb36f869b864",
@@ -118240,7 +120012,28 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://cdn.rvohealth.com/cohesion/xs1.html?xsid=4eb2f9c3-8bfe-4662-b499-b0e6a47e0b3a",
+        "mark_ms": 1422.5,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 39,
+        "kind": "navigate",
+        "target": "https://20837458p.rfihub.com/ca.html?ver=9&rb=45486&ca=20837458&_o=45486&_t=20837458&userid=17a75474-c81f-4acd-a407-1fe9605f08a2%3A1793727586.4699845&pe=https%3A%2F%2Fwww.healthgrades.com%2Fusearch%3FentityCode%3DPS609%26searchType%3DPracticingSpecialty%26what%3DOptometrist%26pt%3D39.961960%252C-83.002983%26state%3DOH%26where%3DColumbus%252C%2520OH&pf=https%3A%2F%2Fwww.healthgrades.com%2F&fpc=3b4020ec8c03--01m6h8bwq39mnxg51keaxpnfgm&ra=8825730022149315",
+        "mark_ms": 8386.35,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ebb05ddd5bf6",
@@ -118363,7 +120156,28 @@
     "data_probability": 0.47,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 35,
+        "kind": "navigate",
+        "target": "https://05df555077fde3f42db2f0c4675ef4b0.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 7693.92,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f363f052d718",
@@ -118467,7 +120281,28 @@
     "data_probability": 0.01,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      },
+      {
+        "index": 34,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C%20OH",
+        "mark_ms": 6716.47,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fbe8b96a738a",
@@ -118566,7 +120401,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.76,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.healthgrades.com/",
+        "mark_ms": 34.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fd8ee8365a42",
@@ -118728,6 +120577,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.3,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "input",
+        "target": "INPUT combobox",
+        "page_url": "https://www.healthgrades.com/",
+        "index": 9,
+        "mark_ms": 3346.32,
+        "target_id": "159B70E7D93FCB20C465D768E01D2C44"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

@@ -141,7 +141,7 @@ def _paginate(endpoint,values,row_type,max_pages):
 # e_3c134269191a: not generated: not labelled page content
 
 @dataclass
-class Row_e_5a55110bdceb:
+class ListContentRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -150,9 +150,9 @@ class Row_e_5a55110bdceb:
 
 _e_5a55110bdceb = {'origin': 'https://news.ycombinator.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'string'}}}}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://news.ycombinator.com']}
 
-def list_e_5a55110bdceb() -> list[Row_e_5a55110bdceb]:
-    'list; /\n'
-    return _invoke(_e_5a55110bdceb, [], Row_e_5a55110bdceb)
+def list_content() -> list[ListContentRow]:
+    'List content from GET /.\nReturns ListContentRow rows:\n  title (str | None; raw title): \'Hacker News\'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): [{\'text\': \'Hacker News\', \'href\': \'https://news.ycombinator.com/news\'}, {\'text\': \'new\', \'href\': \'https://news.ycombinator.com/newest\'}, {\'text\': \'past\', \'href\': \'https://news.ycombinator.com/front\'}, {\'text\': \'comments\', \'href\': \'https://news.ycombinator.com/newcomments\'}, {\'text\': \'ask\', \'href\': \'ht\n  tables (list | None; raw tables): [[[\'Hacker News new | past | comments | ask | show | jobs | submit login\', \'\', \'Hacker News new | past | comments | ask | show | jobs | submit\', \'login\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\', \'\'\n  text_blocks (list | None; raw text_blocks): ["Hacker News new | past | comments | ask | show | jobs | submit login 1. Postman silently auto-installs AI plugins and attempts to share all API data ( github.com/postmanlabs ) 662 points by sidgarimella 2 hours ago | hide | 211 comments 2. Qwen 3.8 27B on my laptop can interpret model weights, too\nObserved UI action: [{\'index\': 1, \'kind\': \'navigate\', \'target\': \'https://news.ycombinator.com/\', \'mark_ms\': 35.99, \'target_id\': \'691D7CE21D1BBD44EE5BB7B6819DBD24\'}, {\'index\': 2, \'kind\': \'navigate\', \'target\': \'https://news.ycombinator.com/\', \'mark_ms\': 6521.29, \'target_id\': \'691D7CE21D1BBD44EE5BB7B6819DBD24\'}]'
+    return _invoke(_e_5a55110bdceb, [], ListContentRow)
 # e_707e8cabe098: not generated: not labelled page content
 # e_b53c93a5c724: not generated: not labelled page content
 # e_e3e94f8b1597: not generated: not labelled page content

@@ -154,7 +154,7 @@ def _paginate(endpoint,values,row_type,max_pages):
 # e_435568cea8a2: not generated: not labelled page content
 
 @dataclass
-class Row_e_4f3ae7dcaf3d:
+class DetailWikiRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -163,9 +163,9 @@ class Row_e_4f3ae7dcaf3d:
 
 _e_4f3ae7dcaf3d = {'origin': 'https://en.wikipedia.org', 'template': '/wiki/Lisbon', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'string'}}}}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://auth.wikimedia.org', 'https://en.wikipedia.org', 'https://maps.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org', 'https://www.wikipedia.org']}
 
-def detail_e_4f3ae7dcaf3d() -> list[Row_e_4f3ae7dcaf3d]:
-    'detail; /wiki/Lisbon\n'
-    return _invoke(_e_4f3ae7dcaf3d, [], Row_e_4f3ae7dcaf3d)
+def detail_wiki() -> list[DetailWikiRow]:
+    "Detail wiki from GET /wiki/Lisbon.\nReturns DetailWikiRow rows:\n  title (str | None; raw title): 'Lisbon - Wikipedia'\n  headings (list | None; raw headings): ['Etymology', 'History', 'Origins', 'Roman era', 'Middle Ages', 'Early Modern', 'Modern era', 'Contemporary', 'Geography', 'Physical geography', 'Climate', 'Freguesias', 'Neighbourhoods', 'Alcântara', 'Alfama', 'Mouraria', 'Bairro Alto', 'Baixa', 'Beato', 'Belém', 'Chiado', 'Estrela', 'Parque das Na\n  links (list | None; raw links): [{'text': 'Coordinates', 'href': 'https://en.wikipedia.org/wiki/Geographic_coordinate_system'}, {'text': '38°43′31″N 09°09′00″W \\ufeff / \\ufeff 38.72528°N 9.15000°W \\ufeff / 38.72528; -9.15000', 'href': 'https://geohack.toolforge.org/geohack.php?pagename=Lisbon&params=38_43_31_N_09_09_00_W_type:city\n  tables (list | None; raw tables): [[['Lisbon Lisboa ( Portuguese )', 'Lisbon Lisboa ( Portuguese )'], ['Capital city and municipality', 'Capital city and municipality'], ['View of the Tagus riverfront and Alfama Belém Tower Rua Augusta Arch Lisbon Cathedral Chiado Campo Pequeno Vasco da Gama Tower (left) in the Parque das Nações wit\n  text_blocks (list | None; raw text_blocks): ['Lisbon ( / ˈ l ɪ z b ən / ⓘ LIZ -bən ; Portuguese : Lisboa [ liʒˈβoɐ ] ⓘ ) [ 3 ] is the capital and most populous city of Portugal , with an estimated population of 658,236 as of 2025, within its administrative limits [ 1 ] [ 4 ] and 3,353,000 within the metropolis , as of 2025. [ 1 ] The city lie\nObserved UI action: [{'index': 15, 'kind': 'navigate', 'target': 'https://en.wikipedia.org/wiki/Lisbon', 'mark_ms': 3137.22, 'target_id': 'DBCA60CC47AF5854298E565790D36AF8'}]"
+    return _invoke(_e_4f3ae7dcaf3d, [], DetailWikiRow)
 # e_5723184d956e: not generated: not labelled page content
 # e_61cb89d7d166: not generated: not labelled page content
 # e_67967288f58c: not generated: not labelled page content
@@ -189,7 +189,7 @@ def detail_e_4f3ae7dcaf3d() -> list[Row_e_4f3ae7dcaf3d]:
 # e_d694aa7dc5eb: not generated: not labelled page content
 
 @dataclass
-class Row_e_db19527b3033:
+class OtherContentRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -198,9 +198,9 @@ class Row_e_db19527b3033:
 
 _e_db19527b3033 = {'origin': 'https://www.wikipedia.org', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://auth.wikimedia.org', 'https://en.wikipedia.org', 'https://maps.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org', 'https://www.wikipedia.org']}
 
-def other_e_db19527b3033() -> list[Row_e_db19527b3033]:
-    'other; /\n'
-    return _invoke(_e_db19527b3033, [], Row_e_db19527b3033)
+def other_content() -> list[OtherContentRow]:
+    'Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): \'Wikipedia\'\n  headings (list | None; raw headings): [\'Wikipedia The Free Encyclopedia\', \'The internet we were promised\', \'The internet we were promised\']\n  links (list | None; raw links): [{\'text\': \'Donate now\', \'href\': \'https://www.wikipedia.org/\'}, {\'text\': \'I already donated\', \'href\': \'https://www.wikipedia.org/\'}, {\'text\': \'donor privacy policy\', \'href\': \'https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:Donor_privacy_policy?uselang=en\'}, {\'text\': \'Wikimedia Foundat\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): [\'An important update for readers in the United States .\', "You deserve an explanation, so please don\'t skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia\'s given you at least $2.75 of knowledge recen\nObserved UI action: [{\'index\': 1, \'kind\': \'navigate\', \'target\': \'https://www.wikipedia.org/\', \'mark_ms\': 25.25, \'target_id\': \'DBCA60CC47AF5854298E565790D36AF8\'}]'
+    return _invoke(_e_db19527b3033, [], OtherContentRow)
 # e_e1417e3b39ab: not generated: not labelled page content
 # e_e354ea2376a6: not generated: not labelled page content
 # e_e9fb80ce3e0e: not generated: not labelled page content

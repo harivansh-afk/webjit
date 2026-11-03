@@ -1,0 +1,112 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.allrecipes.com/ and search for banana bread; report the name and star rating of the first recipe result.",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "banana"
+          },
+          {
+            "value": "bread"
+          },
+          {
+            "value": "name"
+          },
+          {
+            "value": "star"
+          },
+          {
+            "value": "rating"
+          },
+          {
+            "value": "recipe"
+          },
+          {
+            "value": "result"
+          },
+          {
+            "value": "banana bread"
+          },
+          {
+            "value": "star rating"
+          },
+          {
+            "value": "recipe result"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "banana bread",
+        "probabilities": [
+          {
+            "value": "banana",
+            "probability": 0.0
+          },
+          {
+            "value": "bread",
+            "probability": 0.01
+          },
+          {
+            "value": "name",
+            "probability": 0.0
+          },
+          {
+            "value": "star",
+            "probability": 0.0
+          },
+          {
+            "value": "rating",
+            "probability": 0.0
+          },
+          {
+            "value": "recipe",
+            "probability": 0.0
+          },
+          {
+            "value": "result",
+            "probability": 0.0
+          },
+          {
+            "value": "banana bread",
+            "probability": 0.99
+          },
+          {
+            "value": "star rating",
+            "probability": 0.0
+          },
+          {
+            "value": "recipe result",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.99
+      }
+    ],
+    "usage": {
+      "input_tokens": 180,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 180
+    }
+  },
+  "status": 200,
+  "latency_s": 0.6341089210473001
+}

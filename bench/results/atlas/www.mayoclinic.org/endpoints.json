@@ -158,7 +158,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.58,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_030e9ef14287",
@@ -311,7 +325,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.41,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0640f2ae675e",
@@ -458,7 +493,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0770eafc8aca",
@@ -1506,7 +1570,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_07abcf9e05fd",
@@ -2120,9 +2198,35 @@
         "type": "list | None"
       }
     ],
-    "function": "search_e_07abcf9e05fd",
-    "signature": "search_e_07abcf9e05fd(q: str) -> list[Row_e_07abcf9e05fd]",
-    "pagination": null
+    "function": "search_results",
+    "signature": "search_results(q: str) -> list[SearchResultsRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/search-results?q=fever",
+        "mark_ms": 4237.83,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "noun": "results",
+    "docstring": "Search results from GET /diseases-conditions/search-results?q={q}.\nq: query (query q); example 'fever'\nReturns SearchResultsRow rows:\n  title (str | None; raw title): 'Search Results - Mayo Clinic'\n  headings (list | None; raw headings): ['Diseases & Conditions', 'Find diseases & conditions by first letter', 'From research to reality, faster']\n  links (list | None; raw links): [{'text': 'Home', 'href': 'https://www.mayoclinic.org/'}, {'text': 'Diseases & Conditions', 'href': 'https://www.mayoclinic.org/diseases-conditions'}, {'text': 'Skip this Section', 'href': 'https://www.mayoclinic.org/diseases-conditions/search-results?q=fever#cmp-skip-alphabet-facet'}, {'text': 'A',\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Home', 'Diseases & Conditions', 'Easy-to-understand answers about diseases and conditions', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#', 'Your generosity fuels discoveries that move innovative treatments into care\nObserved UI action: [{'index': 10, 'kind': 'navigate', 'target': 'https://www.mayoclinic.org/diseases-conditions/search-results?q=fever', 'mark_ms': 4237.83, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}, {'kind': 'change', 'target': 'INPUT combobox', 'page_url': 'https://www.mayoclinic.org/', 'index': 11, 'mark_ms': 4238.92, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}]",
+    "answerable": {
+      "function": "search_results",
+      "args": [
+        "fever"
+      ],
+      "p": 0.0
+    }
   },
   {
     "id": "e_09177541cf61",
@@ -2232,7 +2336,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.85,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0a599c08e0b0",
@@ -2342,7 +2452,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.71,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0c8bdcea6c80",
@@ -3838,7 +3962,36 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_0d22215bb847",
@@ -3958,7 +4111,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.81,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_123f632a5ce8",
@@ -4068,7 +4235,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.9,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1781349a62d7",
@@ -4206,7 +4379,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.75,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_1c5f59a83d83",
@@ -13368,7 +13555,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_22dacd4b9a72",
@@ -13568,7 +13769,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2592829fb276",
@@ -13704,7 +13919,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.91,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_260f63066a6f",
@@ -13814,7 +14058,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.84,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_266c663aa74a",
@@ -13924,7 +14182,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.91,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_275cd7d55c99",
@@ -14080,7 +14352,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.44,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2cb366c7e0b4",
@@ -14313,7 +14591,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_2db851feb9ec",
@@ -15401,7 +15693,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_306edb09d2a5",
@@ -15527,7 +15833,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_31a6c6f67de8",
@@ -15661,7 +15973,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_31f1d426506b",
@@ -15796,7 +16129,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_325760c6b62f",
@@ -15906,7 +16260,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_3257b6c7deb5",
@@ -16646,7 +17014,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_36514f1a3f59",
@@ -16766,7 +17148,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_377c52ba4ece",
@@ -16876,7 +17264,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.66,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_39435e498dc6",
@@ -17021,7 +17423,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.5,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_43133c418a91",
@@ -17687,9 +18110,32 @@
         "type": "list | None"
       }
     ],
-    "function": "detail_e_43133c418a91",
-    "signature": "detail_e_43133c418a91() -> list[Row_e_43133c418a91]",
-    "pagination": null
+    "function": "detail_symptoms_causes",
+    "signature": "detail_symptoms_causes() -> list[DetailSymptomsCausesRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "noun": "symptoms_causes",
+    "docstring": "Detail symptoms causes from GET /diseases-conditions/fever/symptoms-causes/syc-20352759.\nReturns DetailSymptomsCausesRow rows:\n  title (str | None; raw title): 'Fever - Symptoms and causes - Mayo Clinic'\n  headings (list | None; raw headings): ['Fever Symptoms and causes', 'Overview', 'Symptoms', 'Taking a temperature', 'When to see a doctor', 'Infants and toddlers', 'Children', 'Adults', 'Causes', 'Risk factors', 'From Mayo Clinic to your inbox', 'Complications', 'Prevention', 'Advertising & Sponsorship', 'Mayo Clinic Press', 'From resea\n  links (list | None; raw links): [{'text': 'Home', 'href': 'https://www.mayoclinic.org/'}, {'text': 'Diseases & Conditions', 'href': 'https://www.mayoclinic.org/diseases-conditions'}, {'text': 'Fever', 'href': 'https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759'}, {'text': 'By Mayo Clinic Staff', 'hre\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['Home', 'Diseases & Conditions', 'Fever', 'Symptoms and causes', \"A fever is a temporary rise in body temperature. It's one part of an overall response from the body's immune system. A fever is usually caused by an infection.\", \"For most children and adults, a fever may be uncomfortable. But it usu\nObserved UI action: [{'index': 13, 'kind': 'navigate', 'target': 'https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759', 'mark_ms': 6862.57, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}, {'index': 13, 'kind': 'navigate', 'target': 'https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759', 'mark_ms': 6862.57, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}]",
+    "answerable": {
+      "function": "detail_symptoms_causes",
+      "args": [],
+      "p": 1.0
+    }
   },
   {
     "id": "e_44ed5063dc78",
@@ -17800,7 +18246,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_45d22765e016",
@@ -18009,7 +18469,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.01,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 10,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/search-results?q=fever",
+        "mark_ms": 4237.83,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_461125aef14a",
@@ -18129,7 +18610,13 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4b2bcda5c91e",
@@ -18292,7 +18779,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_4df860150715",
@@ -18466,7 +18967,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.93,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_50eea693c5c3",
@@ -18631,7 +19146,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.91,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_531050a7e54a",
@@ -20007,7 +20536,36 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_538922f98b56",
@@ -20154,7 +20712,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_53b204d6cf27",
@@ -20349,7 +20921,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_55931f5dd0e8",
@@ -20573,7 +21159,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_56f4a8130601",
@@ -20699,7 +21314,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5ab0df949567",
@@ -20861,7 +21505,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5b1eef2e1712",
@@ -21062,7 +21727,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.5,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5e787110328a",
@@ -21182,7 +21868,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_63d13b5b0b67",
@@ -21356,7 +22048,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_65383d144a3f",
@@ -21496,7 +22217,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_65e2c498c7df",
@@ -21617,7 +22366,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 17,
+        "kind": "navigate",
+        "target": "https://ep2.adtrafficquality.google/sodar/sodar2/257/runner.html",
+        "mark_ms": 9921.24,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_67ac2341625c",
@@ -21742,7 +22505,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 19,
+        "kind": "navigate",
+        "target": "https://ep2.adtrafficquality.google/sodar/Klz6NWr5.html",
+        "mark_ms": 10720.88,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_67aeb3d3468d",
@@ -21953,7 +22737,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.04,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6cefaf51420e",
@@ -22205,7 +23003,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d0a38c970bb",
@@ -22339,7 +23158,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.49,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6d1fc91869d1",
@@ -22465,7 +23298,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_6ddb6549bda4",
@@ -22576,7 +23437,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.86,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 16,
+        "kind": "navigate",
+        "target": "https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 9901.77,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_70d1ae5b2b6f",
@@ -23263,7 +24138,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_72a78f883b07",
@@ -23419,7 +24308,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_72e35bc73a4d",
@@ -23539,7 +24434,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7679495f113a",
@@ -23650,7 +24559,13 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_76f68b6650f1",
@@ -28839,7 +29754,35 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 16,
+        "kind": "navigate",
+        "target": "https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 9901.77,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_77b2c000654b",
@@ -28976,7 +29919,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7b639a6d0a45",
@@ -29140,7 +30104,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7bc2e66c038f",
@@ -29250,7 +30235,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.47,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7c44fa51fd04",
@@ -30071,9 +31070,32 @@
         "type": "list | None"
       }
     ],
-    "function": "other_e_7c44fa51fd04",
-    "signature": "other_e_7c44fa51fd04() -> list[Row_e_7c44fa51fd04]",
-    "pagination": null
+    "function": "other_content",
+    "signature": "other_content() -> list[OtherContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "noun": "content",
+    "docstring": "Other content from GET /.\nReturns OtherContentRow rows:\n  title (str | None; raw title): \"The world's best hospital - Mayo Clinic\"\n  headings (list | None; raw headings): ['Transforming your care', 'Find diseases & conditions by first letter', 'Healing starts here', 'World-class care for global patients', 'Locations', 'Mayo Clinic in Arizona', 'Mayo Clinic in Florida', 'Mayo Clinic in Minnesota', 'Mayo Clinic Health System', 'Mayo Clinic Healthcare', 'Featured care a\n  links (list | None; raw links): [{'text': 'Learn how we drive innovation', 'href': 'https://www.mayoclinic.org/change-every-future'}, {'text': 'Request appointment', 'href': 'https://www.mayoclinic.org/appointments'}, {'text': 'Skip this Section', 'href': 'https://www.mayoclinic.org/#cmp-skip-alphabet-facet'}, {'text': 'A', 'href'\n  tables (list | None; raw tables): []\n  text_blocks (list | None; raw text_blocks): ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#', 'The right answers the first time', 'Effective treatment depends on getting the right diagnosis. Our experts diagnose and treat the toughest medical challenges.', \"The w\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://www.mayoclinic.org/', 'mark_ms': 60.47, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}, {'index': 1, 'kind': 'navigate', 'target': 'https://www.mayoclinic.org/', 'mark_ms': 60.47, 'target_id': '8B0A8A13EBFD7BBC166A4EB3D8D21E4F'}]",
+    "answerable": {
+      "function": "other_content",
+      "args": [],
+      "p": 0.0
+    }
   },
   {
     "id": "e_7d6128450ea3",
@@ -30184,7 +31206,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.95,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7d94c39945ef",
@@ -31033,7 +32069,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.05,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7da9e154f7b3",
@@ -31144,7 +32194,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7e81e15a64a6",
@@ -31254,7 +32318,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.96,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7f16c99b628d",
@@ -31390,7 +32468,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_7f9a879894bf",
@@ -31510,7 +32617,21 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_80f5103bfe80",
@@ -31647,7 +32768,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.97,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_815791842a1c",
@@ -31757,7 +32907,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_86acb055b85c",
@@ -31883,7 +33047,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.94,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_88df1095d6b5",
@@ -32104,7 +33297,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8d3a421b7d30",
@@ -32230,7 +33437,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_8ff55ec843a7",
@@ -32358,7 +33594,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9379f34b60ec",
@@ -32500,7 +33764,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_96e92df0c63f",
@@ -32621,7 +33913,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_97257fa0597b",
@@ -32727,7 +34033,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9ada0bd5bc9e",
@@ -32859,7 +34179,35 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9baeeed5593a",
@@ -32969,7 +34317,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_9d816a9f6ee7",
@@ -33095,7 +34457,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.75,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a11f9696fe84",
@@ -33205,7 +34596,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a7adbd43ddd3",
@@ -33351,7 +34756,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a7bb6463a89c",
@@ -33485,7 +34919,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.98,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a7ecca90063e",
@@ -35284,7 +36739,36 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "non-data or write semantics"
+    "not_generated_reason": "non-data or write semantics",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a97db13e77b2",
@@ -35420,7 +36904,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_a993f4a4c833",
@@ -35541,7 +37054,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.31,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_abbe6d13c639",
@@ -35931,7 +37473,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_af259e272e3d",
@@ -36086,7 +37642,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_af9db8d81497",
@@ -36206,7 +37776,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.83,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b0b91e02f3fc",
@@ -36344,7 +37928,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.88,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b567915ef962",
@@ -36465,7 +38063,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_bc43948ad488",
@@ -36770,7 +38382,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c0c10c82a0d4",
@@ -36890,7 +38516,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.86,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c0d8b989ae70",
@@ -37043,7 +38683,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.08,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c1626e05b008",
@@ -37173,7 +38827,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.58,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c57b302c58c1",
@@ -37299,7 +38959,36 @@
     "data_probability": 0.05,
     "safe_probability": 0.6,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c7222e6aa8f5",
@@ -37505,7 +39194,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_c99344ea0f60",
@@ -37652,7 +39355,36 @@
     "data_probability": 0.04,
     "safe_probability": 0.41,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cb079c1e4bdd",
@@ -38531,7 +40263,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cbc003e5093f",
@@ -38676,7 +40437,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.78,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 14,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=b0c72df0-d7b2-11f1-8d96-7167ed16cef4&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729783000%7D&stps=%7B%22clientWindowNameStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientSessionStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 8944.61,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cc01ae37a26b",
@@ -38801,7 +40591,29 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cc348481ce58",
@@ -39011,7 +40823,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_cc6810362b18",
@@ -39122,7 +40948,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d36732510036",
@@ -39258,7 +41098,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d3a38b67d0ac",
@@ -39384,7 +41245,36 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d42d0e339db6",
@@ -39495,7 +41385,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.86,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 19,
+        "kind": "navigate",
+        "target": "https://ep2.adtrafficquality.google/sodar/Klz6NWr5.html",
+        "mark_ms": 10720.88,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d74b6a535de4",
@@ -39624,7 +41528,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.4,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_d76f51e4a112",
@@ -39734,7 +41652,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.21,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 16,
+        "kind": "navigate",
+        "target": "https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 9901.77,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dacb1881168c",
@@ -39845,7 +41777,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_dcd614c1360e",
@@ -39975,7 +41913,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.39,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e8db37db15c7",
@@ -40119,7 +42071,36 @@
     "data_probability": 0.01,
     "safe_probability": 0.87,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ea1b77461069",
@@ -40266,7 +42247,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.16,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_ea58606b1841",
@@ -40372,7 +42367,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.4,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eaa690b22305",
@@ -40622,7 +42631,21 @@
       }
     ],
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eae3f1834cb2",
@@ -40760,7 +42783,36 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_eafd8063aa44",
@@ -40892,7 +42944,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.79,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_efb87292db01",
@@ -41036,7 +43117,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.47,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://aim-tag.hcn.health/iframe.html?client-origin=https%3A%2F%2Fwww.mayoclinic.org&pageview-id=acb6fce0-d7b2-11f1-8ccd-c70460aeb556&session=%7B%22id%22%3A%22a2a19e00-d7b1-11f1-9b5f-a98db05c2ed3%22%2C%22timestamp%22%3A1793729336000%2C%22lastUpdate%22%3A1793729358000%7D&stps=%7B%22clientCookieStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%2C%22clientLocalStorageStore%22%3A%229a981c10-d7ad-11f1-ba89-ff2041499643%22%7D",
+        "mark_ms": 2150.04,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f0e45045144c",
@@ -41173,7 +43275,36 @@
     "data_probability": 0.0,
     "safe_probability": 0.32,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/",
+        "mark_ms": 60.47,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "kind": "change",
+        "target": "INPUT combobox",
+        "page_url": "https://www.mayoclinic.org/",
+        "index": 11,
+        "mark_ms": 4238.92,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 13,
+        "kind": "navigate",
+        "target": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759",
+        "mark_ms": 6862.57,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f3767d4c0cd3",
@@ -41365,7 +43496,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.04,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f6bb23b34e1a",
@@ -41486,7 +43631,21 @@
     "data_probability": 0.0,
     "safe_probability": 0.04,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 15,
+        "kind": "navigate",
+        "target": "https://cm.g.doubleclick.net/partnerpixels?url=https%3A%2F%2Fwww.mayoclinic.org%2Fdiseases-conditions%2Ffever%2Fsymptoms-causes%2Fsyc-20352759",
+        "mark_ms": 9397.85,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f82aab9690e8",
@@ -41621,7 +43780,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.12,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 16,
+        "kind": "navigate",
+        "target": "https://ab12b612cf34a111ab0b2adb9d39fc35.safeframe.googlesyndication.com/safeframe/1-0-45/html/container.html",
+        "mark_ms": 9901.77,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      },
+      {
+        "index": 18,
+        "kind": "navigate",
+        "target": "https://www.google.com/recaptcha/api2/aframe",
+        "mark_ms": 9927.48,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fb7ab4163e36",
@@ -41764,7 +43944,13 @@
     "data_probability": 0.0,
     "safe_probability": 0.79,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_fe3f5b316d26",
@@ -42226,6 +44412,20 @@
     "data_probability": 0.0,
     "safe_probability": 0.02,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 20,
+        "kind": "navigate",
+        "target": "https://s0.2mdn.net/sadbundle/15024013481171559549/index.html?ev=01_262",
+        "mark_ms": 10747.7,
+        "target_id": "8B0A8A13EBFD7BBC166A4EB3D8D21E4F"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

@@ -1,7 +1,7 @@
 [
   {
     "id": "e_3508d0b7a72b",
-    "function": "search_e_3508d0b7a72b",
+    "function": "search_usearch",
     "origin": "https://provider-search-api-east-blue.healthgrades.com",
     "template": "/api/usearch?category={category}&code={code}&entityCode={entityCode}&hgTrace={hgTrace}&highlight={highlight}&isFirstRequest={isFirstRequest}&isFsr={isFsr}&isPsr={isPsr}&mm={mm}&pageNum={pageNum}&pt={pt}&requestId={requestId}&searchType={searchType}&sessionId={sessionId}&sort.provider={sort.provider}&userLocalTime={userLocalTime}&what={what}&where={where}",
     "semantics": "search",
@@ -1063,7 +1063,7 @@
   },
   {
     "id": "e_7ddc7227b315",
-    "function": "list_e_7ddc7227b315",
+    "function": "list_providers",
     "origin": "https://zocdoc-api.healthgrades.com",
     "template": "/providers/1013116581,1104848951,1184605180,1265808125,1407901556,1598311979,1639193675,1639424633,1851314108,1881186302",
     "semantics": "list",
@@ -1223,7 +1223,7 @@
   },
   {
     "id": "e_7ecb486593a2",
-    "function": "search_e_7ecb486593a2",
+    "function": "search_usearch_2",
     "origin": "https://provider-search-api-east-blue.healthgrades.com",
     "template": "/api/usearch?availability={availability}&category={category}&code={code}&distances={distances}&entityCode={entityCode}&hgTrace={hgTrace}&highlight={highlight}&isFirstRequest={isFirstRequest}&isFsr={isFsr}&isPsr={isPsr}&mm={mm}&pageNum={pageNum}&pt={pt}&requestId={requestId}&searchType={searchType}&sessionId={sessionId}&sort.provider={sort.provider}&userLocalTime={userLocalTime}&what={what}&where={where}",
     "semantics": "search",
@@ -2207,7 +2207,7 @@
   },
   {
     "id": "e_bb528ca1fa57",
-    "function": "suggest_e_bb528ca1fa57",
+    "function": "search_what",
     "origin": "https://www.healthgrades.com",
     "template": "/api/autosuggest/what?hl={hl}&pt={pt}&term={term}",
     "semantics": "suggest",
@@ -2404,7 +2404,7 @@
   },
   {
     "id": "e_e26fc2c5feed",
-    "function": "list_e_e26fc2c5feed",
+    "function": "list_hg_ucms_header",
     "origin": "https://www.healthgrades.com",
     "template": "/healthguides/ucms-api/hg-ucms-header",
     "semantics": "list",

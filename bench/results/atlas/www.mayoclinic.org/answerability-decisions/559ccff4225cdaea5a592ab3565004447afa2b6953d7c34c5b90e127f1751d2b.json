@@ -1,0 +1,63 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+    "questions": [
+      {
+        "name": "term",
+        "type": "choice",
+        "instructions": "Choose the noun or noun phrase from this goal best suited as the site search query.",
+        "choices": [
+          {
+            "value": "Symptoms"
+          },
+          {
+            "value": "causes"
+          },
+          {
+            "value": "fever"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "term",
+        "choice": "fever",
+        "probabilities": [
+          {
+            "value": "Symptoms",
+            "probability": 0.07
+          },
+          {
+            "value": "causes",
+            "probability": 0.01
+          },
+          {
+            "value": "fever",
+            "probability": 0.92
+          }
+        ],
+        "confidence": 0.88
+      }
+    ],
+    "usage": {
+      "input_tokens": 144,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 144
+    }
+  },
+  "status": 200,
+  "latency_s": 0.24083357490599155
+}

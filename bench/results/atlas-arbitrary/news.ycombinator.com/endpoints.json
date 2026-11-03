@@ -58,7 +58,35 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_5a55110bdceb",
@@ -39224,9 +39252,32 @@
         "type": "list | None"
       }
     ],
-    "function": "list_e_5a55110bdceb",
-    "signature": "list_e_5a55110bdceb() -> list[Row_e_5a55110bdceb]",
-    "pagination": null
+    "function": "list_content",
+    "signature": "list_content() -> list[ListContentRow]",
+    "pagination": null,
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "noun": "content",
+    "docstring": "List content from GET /.\nReturns ListContentRow rows:\n  title (str | None; raw title): 'Hacker News'\n  headings (list | None; raw headings): []\n  links (list | None; raw links): [{'text': 'Hacker News', 'href': 'https://news.ycombinator.com/news'}, {'text': 'new', 'href': 'https://news.ycombinator.com/newest'}, {'text': 'past', 'href': 'https://news.ycombinator.com/front'}, {'text': 'comments', 'href': 'https://news.ycombinator.com/newcomments'}, {'text': 'ask', 'href': 'ht\n  tables (list | None; raw tables): [[['Hacker News new | past | comments | ask | show | jobs | submit login', '', 'Hacker News new | past | comments | ask | show | jobs | submit', 'login', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''\n  text_blocks (list | None; raw text_blocks): [\"Hacker News new | past | comments | ask | show | jobs | submit login 1. Postman silently auto-installs AI plugins and attempts to share all API data ( github.com/postmanlabs ) 662 points by sidgarimella 2 hours ago | hide | 211 comments 2. Qwen 3.8 27B on my laptop can interpret model weights, too\nObserved UI action: [{'index': 1, 'kind': 'navigate', 'target': 'https://news.ycombinator.com/', 'mark_ms': 35.99, 'target_id': '691D7CE21D1BBD44EE5BB7B6819DBD24'}, {'index': 2, 'kind': 'navigate', 'target': 'https://news.ycombinator.com/', 'mark_ms': 6521.29, 'target_id': '691D7CE21D1BBD44EE5BB7B6819DBD24'}]",
+    "answerable": {
+      "function": "list_content",
+      "args": [],
+      "p": 1.0
+    }
   },
   {
     "id": "e_707e8cabe098",
@@ -39297,7 +39348,28 @@
     "data_probability": 0.0,
     "safe_probability": 1.0,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_b53c93a5c724",
@@ -39368,7 +39440,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_e3e94f8b1597",
@@ -39429,7 +39522,28 @@
     "data_probability": 0.0,
     "safe_probability": 0.38,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   },
   {
     "id": "e_f3a014cd35e4",
@@ -39486,6 +39600,27 @@
     "data_probability": 0.0,
     "safe_probability": 0.99,
     "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "not_generated_reason": "not labelled page content",
+    "actions": [
+      {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 35.99,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      },
+      {
+        "index": 2,
+        "kind": "navigate",
+        "target": "https://news.ycombinator.com/",
+        "mark_ms": 6521.29,
+        "target_id": "691D7CE21D1BBD44EE5BB7B6819DBD24"
+      }
+    ],
+    "answerable": {
+      "function": null,
+      "args": [],
+      "p": 0
+    }
   }
 ]

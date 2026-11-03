@@ -1,0 +1,2694 @@
+{
+  "goal": "Go to https://www.imdb.com/ and find the IMDb rating of the film Heat (1995).",
+  "term": "Heat",
+  "term_answer": {
+    "type": "choice",
+    "name": "term",
+    "choice": "Heat",
+    "probabilities": [
+      {
+        "value": "IMDb",
+        "probability": 0.07
+      },
+      {
+        "value": "rating",
+        "probability": 0.04
+      },
+      {
+        "value": "film",
+        "probability": 0.03
+      },
+      {
+        "value": "Heat",
+        "probability": 0.4
+      },
+      {
+        "value": "1995",
+        "probability": 0.02
+      },
+      {
+        "value": "IMDb rating",
+        "probability": 0.17
+      },
+      {
+        "value": "film Heat",
+        "probability": 0.04
+      },
+      {
+        "value": "Heat 1995",
+        "probability": 0.13
+      },
+      {
+        "value": "film Heat 1995",
+        "probability": 0.1
+      }
+    ],
+    "confidence": 0.33
+  },
+  "answerable": {
+    "function": "search_titles",
+    "args": [
+      "Heat 1995",
+      "hm_nv_srb_sm"
+    ],
+    "p": 1.0
+  },
+  "candidates": [
+    {
+      "endpoint": "e_0aa3d4b6e22f",
+      "function": "other_creative_info",
+      "args": [
+        {
+          "adParameters": {
+            "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+            "pageType": "home",
+            "subPageType": "main"
+          },
+          "displayAdTargetingParameters": {
+            "adLayout": "home"
+          },
+          "webAdTargetingParameters": {
+            "site": "CONSUMER",
+            "url": "https://www.imdb.com/",
+            "referrer": "https://www.imdb.com/",
+            "slotSizeMap": [
+              {
+                "name": "inline20",
+                "width": 970,
+                "height": 250
+              },
+              {
+                "name": "adhesion_bottom",
+                "width": 728,
+                "height": 90
+              },
+              {
+                "name": "inline40",
+                "width": 300,
+                "height": 250
+              }
+            ]
+          }
+        }
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "name": "inline20",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline20_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline20_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE20 -->\n<div id=\"inline20_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline20\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline20');\n}\n});\n</script>\n<div id=\"inline20placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline20\" name=\"inline20\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline20_reflow_helper\"></div>\n<script id=\"inline20_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline20', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline20',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE20_970X250 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "adhesion_bottom",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<!-- begin ADHESION_BOTTOM -->\n<div id=\"adhesion_bottom_wrapper\"\nclass=\"cornerstone_slot celwidget\"\ncel_widget_id=\"adhesion_bottom\"\naria-label=\"Sponsored Content\"\nstyle=\"\nwidth: 0px;\nheight: 0px;\nposition: relative;\noverflow: hidden;\n\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('adhesion_bottom');\n}\n});\n</script>\n<iframe title=\"Advertisement\" id=\"adhesion_bottom\" name=\"adhesion_bottom\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative\" onload=\"doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } this.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe> </div>\n<script id=\"adhesion_bottom_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: false};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('adhesion_bottom', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'adhesion_bottom',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End ADHESION_BOTTOM -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "inline40",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline40_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n#inline40_wrapper {\nheight: 250px;\nwidth: 300px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline40_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE40 -->\n<div id=\"inline40_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline40\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline40');\n}\n});\n</script>\n<div id=\"inline40placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline40\" name=\"inline40\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline40_reflow_helper\"></div>\n<script id=\"inline40_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline40', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline40',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE40 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_0aa3d4b6e22f",
+      "function": "other_creative_info",
+      "args": [
+        {
+          "adParameters": {
+            "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+            "pageType": "search",
+            "subPageType": "main"
+          },
+          "displayAdTargetingParameters": {
+            "adLayout": "desktop_standard"
+          },
+          "webAdTargetingParameters": {
+            "site": "CONSUMER",
+            "url": "https://www.imdb.com/find/?q=Heat%201995&ref_=hm_nv_srb_sm",
+            "referrer": "https://www.imdb.com/",
+            "slotSizeMap": [
+              {
+                "name": "inlinebottom",
+                "width": 970,
+                "height": 250
+              },
+              {
+                "name": "inline20",
+                "width": 970,
+                "height": 250
+              },
+              {
+                "name": "adhesion_bottom",
+                "width": 728,
+                "height": 90
+              },
+              {
+                "name": "inline40",
+                "width": 300,
+                "height": 250
+              }
+            ]
+          }
+        }
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "name": "inlinebottom",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inlinebottom_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inlinebottom_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINEBOTTOM -->\n<div id=\"inlinebottom_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inlinebottom\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inlinebottom');\n}\n});\n</script>\n<div id=\"inlinebottomplaceholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inlinebottom\" name=\"inlinebottom\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inlinebottom_reflow_helper\"></div>\n<script id=\"inlinebottom_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inlinebottom', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inlinebottom',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINEBOTTOM_970X250 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "inline20",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline20_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline20_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE20 -->\n<div id=\"inline20_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline20\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline20');\n}\n});\n</script>\n<div id=\"inline20placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline20\" name=\"inline20\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline20_reflow_helper\"></div>\n<script id=\"inline20_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline20', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline20',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE20_970X250 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "adhesion_bottom",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<!-- begin ADHESION_BOTTOM -->\n<div id=\"adhesion_bottom_wrapper\"\nclass=\"cornerstone_slot celwidget\"\ncel_widget_id=\"adhesion_bottom\"\naria-label=\"Sponsored Content\"\nstyle=\"\nwidth: 0px;\nheight: 0px;\nposition: relative;\noverflow: hidden;\n\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('adhesion_bottom');\n}\n});\n</script>\n<iframe title=\"Advertisement\" id=\"adhesion_bottom\" name=\"adhesion_bottom\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative\" onload=\"doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } this.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe> </div>\n<script id=\"adhesion_bottom_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: false};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('adhesion_bottom', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'adhesion_bottom',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End ADHESION_BOTTOM -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "inline40",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline40_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n#inline40_wrapper {\nheight: 250px;\nwidth: 300px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline40_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE40 -->\n<div id=\"inline40_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline40\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline40');\n}\n});\n</script>\n<div id=\"inline40placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline40\" name=\"inline40\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline40_reflow_helper\"></div>\n<script id=\"inline40_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline40', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline40',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE40 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_0aa3d4b6e22f",
+      "function": "other_creative_info",
+      "args": [
+        {
+          "adParameters": {
+            "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+            "pageType": "home",
+            "subPageType": "main"
+          },
+          "displayAdTargetingParameters": {
+            "adLayout": "home"
+          },
+          "webAdTargetingParameters": {
+            "site": "CONSUMER",
+            "url": "https://www.imdb.com/",
+            "slotSizeMap": [
+              {
+                "name": "inline20",
+                "width": 970,
+                "height": 250
+              },
+              {
+                "name": "adhesion_bottom",
+                "width": 728,
+                "height": 90
+              },
+              {
+                "name": "inline40",
+                "width": 300,
+                "height": 250
+              }
+            ]
+          }
+        }
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "name": "inline20",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline20_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline20_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE20 -->\n<div id=\"inline20_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline20\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline20');\n}\n});\n</script>\n<div id=\"inline20placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline20\" name=\"inline20\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline20_reflow_helper\"></div>\n<script id=\"inline20_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline20', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline20',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE20_970X250 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "adhesion_bottom",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<!-- begin ADHESION_BOTTOM -->\n<div id=\"adhesion_bottom_wrapper\"\nclass=\"cornerstone_slot celwidget\"\ncel_widget_id=\"adhesion_bottom\"\naria-label=\"Sponsored Content\"\nstyle=\"\nwidth: 0px;\nheight: 0px;\nposition: relative;\noverflow: hidden;\n\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('adhesion_bottom');\n}\n});\n</script>\n<iframe title=\"Advertisement\" id=\"adhesion_bottom\" name=\"adhesion_bottom\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative\" onload=\"doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } this.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe> </div>\n<script id=\"adhesion_bottom_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: false};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('adhesion_bottom', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'adhesion_bottom',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End ADHESION_BOTTOM -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        },
+        {
+          "name": "inline40",
+          "creativeInfo_size_width": 0,
+          "creativeInfo_size_height": 0,
+          "description": "\n<style>\n@media only screen and (min-width : 641px) {\n.orientation_inline40_wrapper {\nwidth: 0px;\nheight: 0px;\n}\n#inline40_wrapper {\nheight: 250px;\nwidth: 300px;\n}\n}\n@media only screen and (max-width : 640px) {\n.orientation_inline40_wrapper {\nwidth: 100vw;\n}\n}\n</style>\n<!-- begin INLINE40 -->\n<div id=\"inline40_wrapper\"\nclass=\"cornerstone_slot\niframe_tweening\ncelwidget\"\ncel_widget_id=\"inline40\"\naria-label=\"Sponsored Content\"\nrole=\"complementary\">\n<script type=\"text/javascript\">\ndoWithAds(function(){\nif (ad_utils && ad_utils.register_ad) {\nad_utils.register_ad('inline40');\n}\n});\n</script>\n<div id=\"inline40placeholderPattern\" style=\"\nheight: 0px;\nwidth: 0px;\nposition: relative;\"\nclass=\"placeholder_pattern\">\n</div>\n<iframe title=\"Advertisement\" aria-label=\"Sponsored Content\" id=\"inline40\" name=\"inline40\" width=\"0\" height=\"0\" marginwidth=\"0\" marginheight=\"0\" frameborder=\"0\" scrolling=\"no\" allowtransparency=\"true\" class=\"yesScript iframe_position_relative \" onload=\" doWithAds.call(this, function(){ if (ad_utils && ad_utils.on_ad_load) { ad_utils.on_ad_load(this); } var resizeElementAttr = this.parentElement.getAttribute('data-resizeelement'); var resizeDims = resizeElementAttr ? resizeElementAttr.split('|') : []; var resizeWidth = resizeDims[0]; var resizeHeight = resizeDims[1]; if (this.height && this.height > 0) { this.parentElement.style.height = resizeHeight ? resizeHeight : this.height + 'px'; } if (this.width && this.width > 0) { this.parentElement.style.width = resizeWidth ? resizeWidth : this.width + 'px'; } if (resizeDims.length > 0) { this.style.position = 'relative'; } this.parentElement.style.position = 'relative'; });\" data-blank-serverside data-original-width=\"0\" data-original-height=\"0\" ></iframe>\n</div>\n<div id=\"inline40_reflow_helper\"></div>\n<script id=\"inline40_rendering\">\nvar code = ' <script>document.defaultAd = {h:0,w:0}; document.ad = document.defaultAd; document.adSlotConfig = {allowFadeIn: true, resizeIframe: true};<\\/script>\\n \\n\\n';\ndoWithAds(function() {\nif (ad_utils) {\nif (ad_utils.inject_serverside_ad) {\nad_utils.inject_serverside_ad('inline40', code);\n}\n}\n}, \"ad_utils not defined, unable to inject serverside ad\");\nvar videoEvt = {\ntype: '',\ndispatcher: 'video-handler',\nslotName: 'inline40',\ntimestamp: Date.now()\n};\nvar genericEvt;\nvideoEvt.type = '3P-ad-no-autoplay-video-detected';\nif (window && window.origin) {\nwindow.postMessage(videoEvt, window.origin);\nif (genericEvt) {\nwindow.postMessage(genericEvt, window.origin);\n}\n}\n</script>\n<!-- End INLINE40 -->",
+          "creativeInfo_isPremium": false,
+          "creativeInfo_isEligibleFor3pAd": false,
+          "creativeInfo_isEligibleForRefresh": false,
+          "creativeInfo_aaxAdType": "other",
+          "creativeInfo_dealType": null,
+          "creativeInfo_adProductType_name": "blank",
+          "creativeInfo_adProductType_symbol": "blk",
+          "creativeInfo_adProductType_grade": "STANDARD",
+          "id": null,
+          "url": "",
+          "unservedOpportunityPixelUrl": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_1a87ef0321fb",
+      "function": "search_titles",
+      "args": [
+        "Heat 1995",
+        "hm_nv_srb_sm"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "title": "Find - IMDb",
+          "headings": [
+            "Search \"heat 1995\"",
+            "Titles",
+            "Heat",
+            "Thunderbolt",
+            "Undercover Heat",
+            "Caged Heat 3000",
+            "California Heat",
+            "Person",
+            "Heather Whitestone",
+            "Interests",
+            "More results",
+            "Advanced search"
+          ],
+          "links": [
+            {
+              "text": "Exact matches",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&exact=true&ref_=fn_ttl_ex"
+            },
+            {
+              "text": "Heat",
+              "href": "https://www.imdb.com/title/tt0113277/?ref_=fn_t_1"
+            },
+            {
+              "text": "Thunderbolt",
+              "href": "https://www.imdb.com/title/tt0114126/?ref_=fn_t_2"
+            },
+            {
+              "text": "Undercover Heat",
+              "href": "https://www.imdb.com/title/tt0114786/?ref_=fn_t_3"
+            },
+            {
+              "text": "Caged Heat 3000",
+              "href": "https://www.imdb.com/title/tt0112613/?ref_=fn_t_4"
+            },
+            {
+              "text": "California Heat",
+              "href": "https://www.imdb.com/title/tt0112617/?ref_=fn_t_5"
+            },
+            {
+              "text": "Heather Whitestone",
+              "href": "https://www.imdb.com/name/nm2850876/?ref_=fn_t_1"
+            },
+            {
+              "text": "American Royalty (2022)",
+              "href": "https://www.imdb.com/title/tt16058668/?ref_=fn_knf_1"
+            },
+            {
+              "text": "Movies",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=ft&ref_=fn_mov"
+            },
+            {
+              "text": "TV",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=tv&ref_=fn_tv"
+            },
+            {
+              "text": "TV Episodes",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=ep&ref_=fn_ep"
+            },
+            {
+              "text": "Music Videos",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=mu&ref_=fn_muv"
+            },
+            {
+              "text": "Podcasts",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=ps&ref_=fn_ps"
+            },
+            {
+              "text": "Podcast Episodes",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=pe&ref_=fn_pe"
+            },
+            {
+              "text": "Video Games",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=tt&ttype=vg&ref_=fn_vg"
+            },
+            {
+              "text": "Companies",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=co&ref_=fn_cmpy"
+            },
+            {
+              "text": "Keywords",
+              "href": "https://www.imdb.com/find/?q=heat%201995&s=kw&ref_=fn_kw"
+            },
+            {
+              "text": "Quotes",
+              "href": "https://www.imdb.com/search/title/?quotes=heat%201995&ref_=fn_qu"
+            },
+            {
+              "text": "Plot Summaries",
+              "href": "https://www.imdb.com/search/title/?plot=heat%201995&ref_=fn_pl"
+            },
+            {
+              "text": "Biographies",
+              "href": "https://www.imdb.com/search/name/?bio=heat%201995&ref_=fn_bio"
+            },
+            {
+              "text": "Movies, TV & more",
+              "href": "https://www.imdb.com/search/title/?ref_=fn_asr_ttl"
+            },
+            {
+              "text": "People",
+              "href": "https://www.imdb.com/search/name/?ref_=fn_asr_nme"
+            },
+            {
+              "text": "Collaborations",
+              "href": "https://www.imdb.com/search/common/?ref_=fn_asr_cmm"
+            },
+            {
+              "text": "Genres",
+              "href": "https://www.imdb.com/interest/all/?ref_=fn_asr_gnr"
+            },
+            {
+              "text": "Keywords",
+              "href": "https://www.imdb.com/search/keyword/?ref_=fn_asr_kw"
+            },
+            {
+              "text": "Sign in to enable adult matches",
+              "href": "https://www.imdb.com/registration/signin/?u=%2Ffind%2F%3Fq%3Dheat%25201995%26ref_%3Dfn_enadma&ref_=fn_adu"
+            }
+          ],
+          "tables": [],
+          "text_blocks": [
+            "Heat 1995 2h 50m R 76 Metascore 8.3 ( 823K ) Rate Mark as watched",
+            "1995",
+            "2h 50m",
+            "R",
+            "Thunderbolt 1995 1h 50m R 6.3 ( 11K ) Rate Mark as watched",
+            "1h 50m",
+            "Undercover Heat 1995 1h 33m R 5.1 ( 997 ) Rate Mark as watched",
+            "1h 33m",
+            "Caged Heat 3000 1995 1h 20m 3.5 ( 373 ) Rate Mark as watched",
+            "1h 20m",
+            "California Heat 1995 1h 27m 5.2 ( 55 ) Rate Mark as watched",
+            "1h 27m",
+            "Heather Whitestone American Royalty (2022)",
+            "Genres",
+            "Keywords",
+            "Search \"heat 1995\" Titles Exact matches Heat 1995 2h 50m R 76 Metascore 8.3 ( 823K ) Rate Mark as watched Thunderbolt 1995 1h 50m R 6.3 ( 11K ) Rate Mark as watched Undercover Heat 1995 1h 33m R 5.1 ( 997 ) Rate Mark as watched Caged Heat 3000 1995 1h 20m 3.5 ( 373 ) Rate Mark as watched California Heat 1995 1h 27m 5.2 ( 55 ) Rate Mark as watched More popular matches Person Heather Whitestone American Royalty (2022) Interests No results found for \"heat 1995\" More results Search \"heat 1995\" within... Movies TV TV Episodes Music Videos Podcasts Podcast Episodes Video Games Companies Keywords Quotes Plot Summaries Biographies Advanced search Create a more specific search using a variety of options and filters Movies, TV & more People Collaborations Browse Genres Keywords Sign in to enable adult matches"
+          ]
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 1.0
+    },
+    {
+      "endpoint": "e_1a87ef0321fb",
+      "function": "search_titles",
+      "args": [
+        "Heat",
+        "hm_nv_srb_sm"
+      ],
+      "source": "goal term",
+      "replayed": false,
+      "p": 0,
+      "error": "Replay miss: no exact recorded request for GET https://www.imdb.com/find/?q=Heat&ref_=hm_nv_srb_sm"
+    },
+    {
+      "endpoint": "e_28df693730a9",
+      "function": "list_winners_widget",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"59ef847e86b1ffced67becd90fedcc8b5205c2b97bc5d581d712d8b9fe72c820\",\"version\":1}}",
+        "WinnersWidget",
+        "{\"enableOverride\":false,\"locale\":\"en-US\",\"numWinners\":3}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": null,
+          "title": null,
+          "node_rank": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_28df693730a9",
+      "function": "list_winners_widget",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"976af4c7da8fd73a9afc9119cc7694c8ea10b45ed694bd2c0cd25731ba87ea7e\",\"version\":1}}",
+        "EpisodeRatings_SeasonDetail",
+        "{\"id\":\"tt7441658\",\"locale\":\"en-US\",\"seasons\":[\"5\"]}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": null,
+          "title": null,
+          "node_rank": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_28df693730a9",
+      "function": "list_winners_widget",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"419b4fc66817a78c3046e0cedef747033d5ac2711080338a59a366630f9742c1\",\"version\":1}}",
+        "Trending",
+        "{\"first\":8,\"input\":{\"dataWindow\":\"HOURS\",\"trafficSource\":\"XWW\"}}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": "tt0468569",
+          "title": "The Dark Knight",
+          "node_rank": 1
+        },
+        {
+          "id": "tt45368240",
+          "title": "You Can See Everything",
+          "node_rank": 2
+        },
+        {
+          "id": "tt26598805",
+          "title": "Nocturne",
+          "node_rank": 3
+        },
+        {
+          "id": "tt36843594",
+          "title": "Dig",
+          "node_rank": 4
+        },
+        {
+          "id": "tt9813792",
+          "title": "From",
+          "node_rank": 5
+        },
+        {
+          "id": "tt4406178",
+          "title": "The Gilded Age",
+          "node_rank": 6
+        },
+        {
+          "id": "tt2056785",
+          "title": "Wildwood",
+          "node_rank": 7
+        },
+        {
+          "id": "tt11540908",
+          "title": "Carrie",
+          "node_rank": 8
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_cb46e49550a7",
+      "function": "list_nav_bar_flyout_cta",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"2a375844cd5537a920b43e49cdc95896542dc46aa8429e66b407bbe8a749b9c0\",\"version\":1}}",
+        "NavBarFlyoutCTA",
+        "{\"isLoggedIn\":false}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": null,
+          "count": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_cb46e49550a7",
+      "function": "list_nav_bar_flyout_cta",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"32eda43bfa1053f69036b945638fc4a0ae6cc4a2429de224b3185f8b0e37717b\",\"version\":1}}",
+        "RVI_Items",
+        "{\"count\":15,\"locale\":\"en-US\"}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": null,
+          "count": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_cb46e49550a7",
+      "function": "list_nav_bar_flyout_cta",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"60c3e6ca9f78c1562108efac862e83d46807e873ed461a3692959fa4c9a780e8\",\"version\":1}}",
+        "ReactionsForEntities",
+        "{\"aggregateEntityIds\":[\"vi3991325209\",\"vi3739666969\",\"vi3555183129\",\"vi1776405017\",\"vi1172425241\",\"vi48417305\"],\"userEntityIds\":[]}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": "vi3991325209",
+          "count": [
+            {
+              "aggregateCount": 30,
+              "displayCount": {
+                "value": "30",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 30,
+                  "displayCount": {
+                    "value": "30",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 24,
+              "displayCount": {
+                "value": "24",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 7,
+                  "displayCount": {
+                    "value": "7",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 6,
+                  "displayCount": {
+                    "value": "6",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi3739666969",
+          "count": [
+            {
+              "aggregateCount": 10,
+              "displayCount": {
+                "value": "10",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 10,
+                  "displayCount": {
+                    "value": "10",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 13,
+              "displayCount": {
+                "value": "13",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 5,
+                  "displayCount": {
+                    "value": "5",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi3555183129",
+          "count": [
+            {
+              "aggregateCount": 8,
+              "displayCount": {
+                "value": "8",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 8,
+                  "displayCount": {
+                    "value": "8",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 8,
+              "displayCount": {
+                "value": "8",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi1776405017",
+          "count": [
+            {
+              "aggregateCount": 232,
+              "displayCount": {
+                "value": "232",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 232,
+                  "displayCount": {
+                    "value": "232",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 174,
+              "displayCount": {
+                "value": "174",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 60,
+                  "displayCount": {
+                    "value": "60",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 28,
+                  "displayCount": {
+                    "value": "28",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 25,
+                  "displayCount": {
+                    "value": "25",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 24,
+                  "displayCount": {
+                    "value": "24",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 37,
+                  "displayCount": {
+                    "value": "37",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi1172425241",
+          "count": [
+            {
+              "aggregateCount": 140,
+              "displayCount": {
+                "value": "140",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 140,
+                  "displayCount": {
+                    "value": "140",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 90,
+              "displayCount": {
+                "value": "90",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 36,
+                  "displayCount": {
+                    "value": "36",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 17,
+                  "displayCount": {
+                    "value": "17",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 15,
+                  "displayCount": {
+                    "value": "15",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 6,
+                  "displayCount": {
+                    "value": "6",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 16,
+                  "displayCount": {
+                    "value": "16",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi48417305",
+          "count": [
+            {
+              "aggregateCount": 113,
+              "displayCount": {
+                "value": "113",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 113,
+                  "displayCount": {
+                    "value": "113",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 70,
+              "displayCount": {
+                "value": "70",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 35,
+                  "displayCount": {
+                    "value": "35",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 11,
+                  "displayCount": {
+                    "value": "11",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 7,
+                  "displayCount": {
+                    "value": "7",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 13,
+                  "displayCount": {
+                    "value": "13",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_cb46e49550a7",
+      "function": "list_nav_bar_flyout_cta",
+      "args": [
+        "{\"persistedQuery\":{\"sha256Hash\":\"60c3e6ca9f78c1562108efac862e83d46807e873ed461a3692959fa4c9a780e8\",\"version\":1}}",
+        "ReactionsForEntities",
+        "{\"aggregateEntityIds\":[\"vi1172425241\",\"vi1776405017\",\"vi3991325209\",\"vi3739666969\",\"vi3555183129\",\"vi48417305\"],\"userEntityIds\":[]}"
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "id": "vi1172425241",
+          "count": [
+            {
+              "aggregateCount": 140,
+              "displayCount": {
+                "value": "140",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 140,
+                  "displayCount": {
+                    "value": "140",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 90,
+              "displayCount": {
+                "value": "90",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 36,
+                  "displayCount": {
+                    "value": "36",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 17,
+                  "displayCount": {
+                    "value": "17",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 15,
+                  "displayCount": {
+                    "value": "15",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 6,
+                  "displayCount": {
+                    "value": "6",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 16,
+                  "displayCount": {
+                    "value": "16",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi1776405017",
+          "count": [
+            {
+              "aggregateCount": 232,
+              "displayCount": {
+                "value": "232",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 232,
+                  "displayCount": {
+                    "value": "232",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 174,
+              "displayCount": {
+                "value": "174",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 60,
+                  "displayCount": {
+                    "value": "60",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 28,
+                  "displayCount": {
+                    "value": "28",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 25,
+                  "displayCount": {
+                    "value": "25",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 24,
+                  "displayCount": {
+                    "value": "24",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 37,
+                  "displayCount": {
+                    "value": "37",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi3991325209",
+          "count": [
+            {
+              "aggregateCount": 30,
+              "displayCount": {
+                "value": "30",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 30,
+                  "displayCount": {
+                    "value": "30",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 24,
+              "displayCount": {
+                "value": "24",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 7,
+                  "displayCount": {
+                    "value": "7",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 6,
+                  "displayCount": {
+                    "value": "6",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi3739666969",
+          "count": [
+            {
+              "aggregateCount": 10,
+              "displayCount": {
+                "value": "10",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 10,
+                  "displayCount": {
+                    "value": "10",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 13,
+              "displayCount": {
+                "value": "13",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 5,
+                  "displayCount": {
+                    "value": "5",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi3555183129",
+          "count": [
+            {
+              "aggregateCount": 8,
+              "displayCount": {
+                "value": "8",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 8,
+                  "displayCount": {
+                    "value": "8",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 8,
+              "displayCount": {
+                "value": "8",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 3,
+                  "displayCount": {
+                    "value": "3",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 2,
+                  "displayCount": {
+                    "value": "2",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 1,
+                  "displayCount": {
+                    "value": "1",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        },
+        {
+          "id": "vi48417305",
+          "count": [
+            {
+              "aggregateCount": 113,
+              "displayCount": {
+                "value": "113",
+                "language": "en-US"
+              },
+              "groupId": "INTERESTING",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsup",
+                    "text": "Thumbs up",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzdXAuZW4tVVM="
+                  },
+                  "count": 113,
+                  "displayCount": {
+                    "value": "113",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "interesting.thumbsdown",
+                    "text": "Thumbs down",
+                    "id": "aW50ZXJlc3RpbmcudGh1bWJzZG93bi5lbi1VUw=="
+                  },
+                  "count": 0,
+                  "displayCount": {
+                    "value": "0",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "SINGLE"
+            },
+            {
+              "aggregateCount": 70,
+              "displayCount": {
+                "value": "70",
+                "language": "en-US"
+              },
+              "groupId": "EMOJI",
+              "reactionSummaries": [
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.heart",
+                    "text": "Love it",
+                    "id": "ZW1vamkuaGVhcnQuZW4tVVM="
+                  },
+                  "count": 35,
+                  "displayCount": {
+                    "value": "35",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.clappinghands",
+                    "text": "Appreciate",
+                    "id": "ZW1vamkuY2xhcHBpbmdoYW5kcy5lbi1VUw=="
+                  },
+                  "count": 11,
+                  "displayCount": {
+                    "value": "11",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.lightbulb",
+                    "text": "Insightful",
+                    "id": "ZW1vamkubGlnaHRidWxiLmVuLVVT"
+                  },
+                  "count": 7,
+                  "displayCount": {
+                    "value": "7",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.laugh",
+                    "text": "Funny",
+                    "id": "ZW1vamkubGF1Z2guZW4tVVM="
+                  },
+                  "count": 4,
+                  "displayCount": {
+                    "value": "4",
+                    "language": "en-US"
+                  }
+                },
+                {
+                  "reaction": {
+                    "language": {
+                      "id": "en-US",
+                      "text": "English (United States)"
+                    },
+                    "reactionId": "emoji.excited",
+                    "text": "Excited",
+                    "id": "ZW1vamkuZXhjaXRlZC5lbi1VUw=="
+                  },
+                  "count": 13,
+                  "displayCount": {
+                    "value": "13",
+                    "language": "en-US"
+                  }
+                }
+              ],
+              "selectionType": "MULTIPLE"
+            }
+          ]
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_d381153f9527",
+      "function": "search_titles_2",
+      "args": [
+        "heat 1995.json",
+        1
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "i_height": 2956,
+          "url": "https://m.media-amazon.com/images/M/MV5BMTkxYjU1OTMtYWViZC00ZjAzLWI3MDktZGQ2N2VmMjVjNDRlXkEyXkFqcGc@._V1_.jpg",
+          "i_width": 2057,
+          "id": "tt0113277",
+          "title": "Heat",
+          "description": "Al Pacino, Robert De Niro",
+          "rank": 462,
+          "id_2": [
+            {
+              "i": {
+                "height": 1080,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BMTY2NTRlY2ItY2FmNC00ODQwLTg3YjYtNTMzZmViZTc1OGYzXkEyXkFqcGdeQXJoYW5uYWg@._V1_.jpg",
+                "width": 1920
+              },
+              "id": "vi86755609",
+              "l": "25 Movies That Make Us Love L.A.",
+              "s": "1:34"
+            },
+            {
+              "i": {
+                "height": 1080,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BZmE2N2IzODYtNDRhOC00YTk3LTg5ZmItOWZkMTI2NTg2YjExXkEyXkFqcGdeQWFsZWxvZw@@._V1_.jpg",
+                "width": 1920
+              },
+              "id": "vi1319420697",
+              "l": "Remembering Val Kilmer (1959-2025)",
+              "s": "0:55"
+            }
+          ],
+          "count": 11,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 1870,
+          "url": "https://m.media-amazon.com/images/M/MV5BMDQxN2IwNmYtYmFhMS00MWVlLWFjMWItMzE4ZjQxNjM3YjI3XkEyXkFqcGc@._V1_.jpg",
+          "i_width": 1280,
+          "id": "tt0114126",
+          "title": "Thunderbolt",
+          "description": "Jackie Chan, Anita Yuen",
+          "rank": 13107,
+          "id_2": null,
+          "count": 0,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 1000,
+          "url": "https://m.media-amazon.com/images/M/MV5BM2FkMTVhNzEtMTRjMC00M2E2LWEzOWUtODliODlmYjZhMjU3XkEyXkFqcGc@._V1_.jpg",
+          "i_width": 700,
+          "id": "tt0114786",
+          "title": "Undercover Heat",
+          "description": "Athena Massey, Jeffrey Dean Morgan",
+          "rank": 35565,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 475,
+          "url": "https://m.media-amazon.com/images/M/MV5BMTgzMDQyNzgwMl5BMl5BanBnXkFtZTcwMDMxMTkxMQ@@._V1_.jpg",
+          "i_width": 261,
+          "id": "tt0112613",
+          "title": "Caged Heat 3000",
+          "description": "Lisa Boyle, Kena Land",
+          "rank": 77475,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 1349,
+          "url": "https://m.media-amazon.com/images/M/MV5BODk5ZTliMjEtOTc1Zi00NmFiLWFiYjYtNGY3MTdkZjFmNWI2XkEyXkFqcGc@._V1_.jpg",
+          "i_width": 761,
+          "id": "tt0112617",
+          "title": "California Heat",
+          "description": "Ken Fording, Gretchen Stockdale",
+          "rank": 131434,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 1000,
+          "url": "https://m.media-amazon.com/images/M/MV5BOWI0NTJlYmUtZjMxNC00YTVmLWI3OTgtODE5ZWQ3YjAwZWI5XkEyXkFqcGc@._V1_.jpg",
+          "i_width": 675,
+          "id": "tt0113814",
+          "title": "Midnight Heat",
+          "description": "Tim Matheson, Stephen Mendel",
+          "rank": 185298,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 500,
+          "url": "https://m.media-amazon.com/images/M/MV5BMTc4NjU1NTk1NF5BMl5BanBnXkFtZTgwODI4ODk1MDE@._V1_.jpg",
+          "i_width": 333,
+          "id": "tt0113278",
+          "title": "Heatseeker",
+          "description": "Keith Cooke, Tina Cote",
+          "rank": 113444,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        },
+        {
+          "i_height": 770,
+          "url": "https://m.media-amazon.com/images/M/MV5BMGVhYjE2Y2ItMmQ0MC00OTcyLWEwM2YtM2FlNGY0NzE3MDVhXkEyXkFqcGc@._V1_.jpg",
+          "i_width": 520,
+          "id": "tt0113939",
+          "title": "The Nature of the Beast",
+          "description": "Eric Roberts, Lance Henriksen",
+          "rank": 45107,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1995",
+          "date_2": 1995
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    },
+    {
+      "endpoint": "e_d381153f9527",
+      "function": "search_titles_2",
+      "args": [
+        "h.json",
+        1
+      ],
+      "source": "observed",
+      "rows": [
+        {
+          "i_height": 1000,
+          "url": "https://m.media-amazon.com/images/M/MV5BNjZlMjFkODQtNjExNi00NWM1LTg3MGEtNmQ5YjEzNTMxYWFjXkEyXkFqcGc@._V1_.jpg",
+          "i_width": 675,
+          "id": "/spotlight/",
+          "title": "IMDb Spotlight",
+          "description": "Discover diverse creators and explore heritage and identity celebrations",
+          "rank": null,
+          "id_2": null,
+          "count": null,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 1500,
+          "url": "https://m.media-amazon.com/images/I/314t8YNB69L.png",
+          "i_width": 1013,
+          "id": "/india",
+          "title": "India Spotlight",
+          "description": "Discover movies and TV shows popular in India",
+          "rank": null,
+          "id_2": null,
+          "count": null,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 541,
+          "url": "https://m.media-amazon.com/images/M/MV5BMTIwNTE1NTMyMl5BMl5BanBnXkFtZTYwOTU3NDE3.jpg",
+          "i_width": 475,
+          "id": "/scary-good",
+          "title": "Scary Good",
+          "description": "Classic chills and modern-day thrills at IMDb's guide to horror",
+          "rank": null,
+          "id_2": null,
+          "count": null,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 1500,
+          "url": "https://m.media-amazon.com/images/I/314t8YNB69L.png",
+          "i_width": 1013,
+          "id": "/streaming",
+          "title": "Streaming",
+          "description": "Discover binge-worthy titles to enjoy now or later",
+          "rank": null,
+          "id_2": null,
+          "count": null,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 4000,
+          "url": "https://m.media-amazon.com/images/M/MV5BMmExMzZmMGItMzc2Ni00Y2Y1LTlhYzgtZGY5MzFkZTJhZGU5XkEyXkFqcGc@._V1_.jpg",
+          "i_width": 3000,
+          "id": "nm5640132",
+          "title": "Summer H. Howell",
+          "description": "Actress, Carrie (2026-2027)",
+          "rank": 4,
+          "id_2": [
+            {
+              "i": {
+                "height": 1667,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BMDY1MTZhNGQtZGE0ZS00NWE0LTk2Y2EtNTQ5NTkyOTY4ZWFlXkEyXkFqcGdeQWFkcmllY2xh._V1_.jpg",
+                "width": 2963
+              },
+              "id": "vi244697625",
+              "l": "Trailer",
+              "s": "1:54"
+            },
+            {
+              "i": {
+                "height": 1080,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BMzc5MTQ3ZDItODE2Ny00MzE0LTkzZGItZWY3MTE1ZTQ3MDVkXkEyXkFqcGdeQWNncmlzY29t._V1_.jpg",
+                "width": 1920
+              },
+              "id": "vi111004185",
+              "l": "Summer H. Howell and Mike Flanagan Confront Modern Cruelty in \"Carrie\"",
+              "s": "4:51"
+            }
+          ],
+          "count": 18,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 2048,
+          "url": "https://m.media-amazon.com/images/M/MV5BMjEwNzE1Mjc1MV5BMl5BanBnXkFtZTgwNTgyMjgyNzE@._V1_.jpg",
+          "i_width": 1683,
+          "id": "nm0512934",
+          "title": "Hamish Linklater",
+          "description": "Actor, The Big Short (2015)",
+          "rank": 30,
+          "id_2": [
+            {
+              "i": {
+                "height": 1080,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BNGRkMzhjZmUtNTVjNS00ZDQxLWFmNGEtN2IxOTUzNzA2MDQ0XkEyXkFqcGdeQW1pYnJ5YW50._V1_.jpg",
+                "width": 1920
+              },
+              "id": "vi1528873753",
+              "l": "Hamish Linklater | Career Retrospective",
+              "s": "1:29"
+            },
+            {
+              "i": {
+                "height": 1451,
+                "imageUrl": "https://m.media-amazon.com/images/M/MV5BOWY2ZjFmMGMtMzNjYS00NzY1LWIxMjQtNDQ4N2E5MjNlNzcyXkEyXkFqcGdeQWFybm8@._V1_.jpg",
+                "width": 2580
+              },
+              "id": "vi351455769",
+              "l": "The Exorcist: Martyrs | Trailer",
+              "s": "2:24"
+            }
+          ],
+          "count": 37,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        },
+        {
+          "i_height": 3252,
+          "url": "https://m.media-amazon.com/images/M/MV5BYWRhOThjM2UtNmRhMi00YzFiLWI4MDYtOGQwNGY0ZjFlOGFkXkEyXkFqcGc@._V1_.jpg",
+          "i_width": 2187,
+          "id": "tt0107120",
+          "title": "Hocus Pocus",
+          "description": "Bette Midler, Sarah Jessica Parker",
+          "rank": 12,
+          "id_2": null,
+          "count": null,
+          "q": "feature",
+          "id_3": "movie",
+          "date": "1993",
+          "date_2": 1993
+        },
+        {
+          "i_height": 2048,
+          "url": "https://m.media-amazon.com/images/M/MV5BMTQ2MjMwNDA3Nl5BMl5BanBnXkFtZTcwMTA2NDY3NQ@@._V1_.jpg",
+          "i_width": 1417,
+          "id": "nm0000158",
+          "title": "Tom Hanks",
+          "description": "Producer, Cast Away (2000)",
+          "rank": 198,
+          "id_2": null,
+          "count": null,
+          "q": null,
+          "id_3": null,
+          "date": null,
+          "date_2": null
+        }
+      ],
+      "replayed": true,
+      "evidence_truncated": false,
+      "p": 0.0
+    }
+  ]
+}
