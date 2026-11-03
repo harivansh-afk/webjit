@@ -58,3 +58,5 @@ and ENDS WITHOUT return so you see the new brief; only return when the values yo
 answer the goal. Never return page text as the answer; write the answer in your own words
 from the values. If the brief says BLOCKED, explain the block briefly.
 Use exactly one run_program call per response.
+
+`screenshot` captures now and attaches to the next model turn; use only when the brief cannot describe what matters (images, charts, icon-only controls, canvas).
