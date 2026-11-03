@@ -430,6 +430,9 @@ def run_bdu(task, model, metrics, binary):
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
     )
+    # Capture invocation provenance before a timeout can discard the CLI's JSON.
+    metrics["prompt_variant"] = env.get("BDU_PROMPT")
+    metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     proc = subprocess.run(
         [str(binary), "--profile", "--json", "run", task["goal"]],
         env=env,
@@ -450,7 +453,6 @@ def run_bdu(task, model, metrics, binary):
     metrics["action_history"] = raw.get("programs", [])
     metrics["trace"] = bdu_trace(raw)
     metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
-    metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     for key in (
         "answer",
         "model_calls",

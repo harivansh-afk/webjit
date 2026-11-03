@@ -96,6 +96,18 @@ class HarnessTests(unittest.TestCase):
         self.assertIsNone(legacy["tool_result"])
         self.assertFalse(legacy["trace_available"])
 
+    def test_bdu_invocation_provenance_survives_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "bdu"
+            binary.write_bytes(b"frozen control")
+            metrics = {}
+            with (patch.dict("os.environ", {"BDU_PROMPT": "whole"}),
+                  patch("harness.subprocess.run", side_effect=TimeoutError("deadline")),
+                  self.assertRaises(TimeoutError)):
+                run_bdu({"goal": "Read"}, "model", metrics, binary)
+            self.assertEqual(metrics["prompt_variant"], "whole")
+            self.assertEqual(metrics["binary_sha256"], harness.hashlib.sha256(b"frozen control").hexdigest())
+
     def test_loadavg_is_recorded_at_both_task_boundaries(self):
         def complete(task, model, metrics, binary):
             metrics.update(answer="Title", completed=True, action_history=["read title"])
