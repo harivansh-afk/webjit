@@ -175,7 +175,7 @@ used the same browser/profile/viewport serially. **Historical before rows used t
 viewport**, so before/after improvements cannot all be attributed to read semantics. Python
 prompt guidance also now explains role targets versus CSS selectors, checked-state membership,
 and formatting answers rather than returning dictionaries. The first implementation-only run
-(`py-reads-whole-py.jsonl`) scored 4/8 in 11 calls; `checkboxes-both` had correctly checked both
+(`py-reads-whole-py.jsonl`) scored 4/8 in 10 calls; `checkboxes-both` had correctly checked both
 controls but returned raw state dictionaries, and wiki-search used `main p` as though it were CSS.
 The final full eight-task rerun below includes the prompt clarification; no individual retries
 were substituted into the final table.
