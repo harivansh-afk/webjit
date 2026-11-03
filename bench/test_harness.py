@@ -369,11 +369,10 @@ class HarnessTests(unittest.TestCase):
             lock_path = Path(tmp) / "chrome.lock"
 
             def fake_run():
-                with lock_path.open("a") as other:
-                    with self.assertRaises(BlockingIOError):
-                        harness.fcntl.flock(
-                            other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB
-                        )
+                with lock_path.open("a") as other, self.assertRaises(BlockingIOError):
+                    harness.fcntl.flock(
+                        other, harness.fcntl.LOCK_EX | harness.fcntl.LOCK_NB
+                    )
                 return {}
 
             with (
