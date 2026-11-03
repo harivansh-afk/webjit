@@ -399,6 +399,22 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
     #[test]
+    fn worked_examples_use_recording_arguments_and_threshold() {
+        let mut e = serde_json::json!({"generated":true,"function":"search_titles","params":[{"python_name":"q"}],"answerable":{"function":"search_titles","args":["Heat 1995"],"p":0.9},"recorded_first_row":{"title":"Heat","year":"1995"}});
+        let mut sdk = Sdk {
+            source: String::new(),
+            endpoints: vec![e.clone()],
+        };
+        let text = sdk.examples(None);
+        assert!(text.contains("site.search_titles(q=\"Heat 1995\")"));
+        assert!(text.contains("1995") && text.contains("recording"));
+        e["recorded_first_row"]["title"] = serde_json::json!("猫".repeat(800));
+        sdk.endpoints = vec![e];
+        assert!(sdk.examples(None).chars().count() <= 400);
+        sdk.endpoints[0]["answerable"]["p"] = serde_json::json!(0.89);
+        assert!(sdk.examples(None).is_empty());
+    }
+    #[test]
     fn host_loader_and_schema_errors() {
         let root = std::env::temp_dir().join(format!("bdu-sdk-unit-{}", std::process::id()));
         let dir = root.join("example.com");
