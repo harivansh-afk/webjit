@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,112 +93,112 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_09722ac6c6c3: not generated: cross-origin
-# e_0eb485581d5a: not generated: cross-origin
-# e_18a2b931130f: not generated: cross-origin
-# e_200d08da28d1: not generated: cross-origin
-# e_24a5c6f61735: not generated: cross-origin
-# e_2bfd1e617c14: not generated: cross-origin
-# e_2e0365b47a6c: not generated: cross-origin
-# e_2ee65b548c1a: not generated: cross-origin
-# e_301d5322ca9a: not generated: cross-origin
-# e_334f1d3d9901: not generated: cross-origin
-# e_3686d5e8b6cf: not generated: cross-origin
-# e_3b0b23621224: not generated: cross-origin
 
-@dataclass
-class Row_e_3db49cab7f7d:
-    value: 'str' = None
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
 
-_e_3db49cab7f7d = {'origin': 'https://cookpad.com', 'template': '/us/recipes/{path_3}/{path_4}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '25529575', 'required': True, 'semantics': 'id', 'probability': 0.99, 'python_name': 'path_3'}, {'name': 'path_4', 'location': 'path', 'type': 'str', 'example': 'similar_recipes', 'required': True, 'semantics': 'other', 'probability': 0.99, 'python_name': 'path_4'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
 
-def list_e_3db49cab7f7d(path_3: int, path_4: str) -> list[Row_e_3db49cab7f7d]:
-    "list; /us/recipes/{path_3}/{path_4}\npath_3: id; example '25529575'\npath_4: other; example 'similar_recipes'"
-    return _invoke(_e_3db49cab7f7d, [path_3, path_4], Row_e_3db49cab7f7d)
-# e_411514c2f477: not generated: cross-origin
-# e_4a12116b0b96: not generated: cross-origin
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
 
-@dataclass
-class Row_e_4acecb4a0f3d:
-    value: 'str' = None
-
-_e_4acecb4a0f3d = {'origin': 'https://cookpad.com', 'template': '/us/recipes/{path_3}/reactions?readonly={readonly}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '25529575', 'required': True, 'semantics': 'id', 'probability': 0.9, 'python_name': 'path_3'}, {'name': 'readonly', 'location': 'query', 'type': 'bool', 'example': 'false', 'required': True, 'semantics': 'query', 'probability': 0.56, 'python_name': 'readonly'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
-
-def detail_e_4acecb4a0f3d(path_3: int, readonly: bool) -> list[Row_e_4acecb4a0f3d]:
-    "detail; /us/recipes/{path_3}/reactions?readonly={readonly}\npath_3: id; example '25529575'\nreadonly: query; example 'false'"
-    return _invoke(_e_4acecb4a0f3d, [path_3, readonly], Row_e_4acecb4a0f3d)
-# e_4be76cec31e3: not generated: cross-origin
-# e_4d9bfca0f579: not generated: cross-origin
-
-@dataclass
-class Row_e_5454a625f10b:
-    value: 'str' = None
-
-_e_5454a625f10b = {'origin': 'https://cookpad.com', 'template': '/eng/recipes/{path_3}?ref={ref}&search_term={search_term}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '25529575', 'required': True, 'semantics': 'id', 'probability': 1.0, 'python_name': 'path_3'}, {'name': 'ref', 'location': 'query', 'type': 'str', 'example': 'search', 'required': True, 'semantics': 'query', 'probability': 0.65, 'python_name': 'ref'}, {'name': 'search_term', 'location': 'query', 'type': 'str', 'example': 'gluten-free chocolate chip cookies', 'required': True, 'semantics': 'query', 'probability': 0.94, 'python_name': 'search_term'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
-
-def detail_e_5454a625f10b(path_3: int, ref: str, search_term: str) -> list[Row_e_5454a625f10b]:
-    "detail; /eng/recipes/{path_3}?ref={ref}&search_term={search_term}\npath_3: id; example '25529575'\nref: query; example 'search'\nsearch_term: query; example 'gluten-free chocolate chip cookies'"
-    return _invoke(_e_5454a625f10b, [path_3, ref, search_term], Row_e_5454a625f10b)
-# e_551e31a34423: not generated: cross-origin
-
-@dataclass
-class Row_e_600561753bab:
-    value: 'str | None' = None
-    url: 'str | None' = None
-    description: 'str | None' = None
-    url_2: 'str | None' = None
-    data_clickLog_params_event: 'str | None' = None
-    data_clickLog_params_keyword: 'str | None' = None
-    data_clickLog_params_search_bar_input: 'str | None' = None
-    data_clickLog_params_suggestion_type: 'str | None' = None
-    id: 'int | None' = None
-
-_e_600561753bab = {'origin': 'https://cookpad.com', 'template': '/us/suggestions.json?q={q}', 'method': 'GET', 'params': [{'name': 'q', 'location': 'query', 'type': 'str', 'example': '', 'required': True, 'semantics': 'query', 'probability': 0.74, 'python_name': 'q'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'suggestions': {'type': 'array', 'items': {'type': 'object', 'properties': {'value': {'type': 'string'}, 'data': {'type': 'object', 'properties': {'url': {'type': 'string'}, 'html': {'type': 'string'}, 'clickLog': {'type': 'object', 'properties': {'url': {'type': 'string'}, 'params': {'type': 'object', 'properties': {'event': {'type': 'string'}, 'keyword': {'type': 'string'}, 'search_bar_input': {'type': 'string'}, 'suggestion_type': {'type': 'string'}, 'position': {'type': 'integer'}}, 'required': ['event', 'keyword', 'position', 'search_bar_input', 'suggestion_type']}}, 'required': ['params', 'url']}}, 'required': ['html', 'url']}}, 'required': ['data', 'value']}}}, 'required': ['suggestions']}, 'row_path': ['suggestions'], 'row_fields': [{'name': 'value', 'path': ['value'], 'type': 'str | None'}, {'name': 'url', 'path': ['data', 'url'], 'type': 'str | None'}, {'name': 'description', 'path': ['data', 'html'], 'type': 'str | None'}, {'name': 'url_2', 'path': ['data', 'clickLog', 'url'], 'type': 'str | None'}, {'name': 'data_clickLog_params_event', 'path': ['data', 'clickLog', 'params', 'event'], 'type': 'str | None'}, {'name': 'data_clickLog_params_keyword', 'path': ['data', 'clickLog', 'params', 'keyword'], 'type': 'str | None'}, {'name': 'data_clickLog_params_search_bar_input', 'path': ['data', 'clickLog', 'params', 'search_bar_input'], 'type': 'str | None'}, {'name': 'data_clickLog_params_suggestion_type', 'path': ['data', 'clickLog', 'params', 'suggestion_type'], 'type': 'str | None'}, {'name': 'id', 'path': ['data', 'clickLog', 'params', 'position'], 'type': 'int | None'}], 'body': None, 'graphql': None}
-
-def suggest_e_600561753bab(q: str) -> list[Row_e_600561753bab]:
-    "suggest; /us/suggestions.json?q={q}\nq: query; example ''"
-    return _invoke(_e_600561753bab, [q], Row_e_600561753bab)
-# e_609580b2c5d3: not generated: cross-origin
-# e_6a4911106594: not generated: cross-origin
-# e_6c43b38c8964: not generated: cross-origin
-# e_7b26c8e1e60b: not generated: not labelled page content
-# e_8000040a82de: not generated: cross-origin
-# e_812afc7d325d: not generated: cross-origin
-# e_8ab8504a8231: not generated: cross-origin
-# e_9011e1d60f39: not generated: cross-origin
+# e_07e2d9aad511: not generated: not labelled page content
+# e_0eb485581d5a: not generated: not labelled page content
+# e_109968b6ad52: not generated: not labelled page content
+# e_18a2b931130f: not generated: not labelled page content
+# e_2034de385367: not generated: not labelled page content
+# e_24a5c6f61735: not generated: not labelled page content
+# e_2bfd1e617c14: not generated: not labelled page content
+# e_2ee65b548c1a: not generated: not labelled page content
+# e_301d5322ca9a: not generated: not labelled page content
+# e_35b365c2d7af: not generated: not labelled page content
+# e_3686d5e8b6cf: not generated: no successful complete response sample
+# e_411514c2f477: not generated: not labelled page content
+# e_4a12116b0b96: not generated: not labelled page content
+# e_4be76cec31e3: not generated: not labelled page content
+# e_505a09213282: not generated: not labelled page content
+# e_551e31a34423: not generated: not labelled page content
+# e_609580b2c5d3: not generated: not labelled page content
+# e_6281892187a2: not generated: not labelled page content
+# e_6a4911106594: not generated: not labelled page content
+# e_6c43b38c8964: not generated: not labelled page content
+# e_8000040a82de: not generated: not labelled page content
+# e_812afc7d325d: not generated: not labelled page content
 
 @dataclass
-class Row_e_96c67499cd8b:
-    value: 'str' = None
+class Row_e_843e928341c9:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
 
-_e_96c67499cd8b = {'origin': 'https://cookpad.com', 'template': '/us', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_843e928341c9 = {'origin': 'https://cookpad.com', 'template': '/us', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://connect.facebook.net', 'https://cookpad.com', 'https://global-web-assets.cpcdn.com', 'https://h.clarity.ms', 'https://img-global.cpcdn.com', 'https://mpc2-prod-21-is5qnl632q-uc.a.run.app', 'https://p.typekit.net', 'https://pagead2.googlesyndication.com', 'https://scripts.clarity.ms', 'https://static.cookpad.com', 'https://use.typekit.net', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.googletagmanager.com']}
 
-def list_e_96c67499cd8b() -> list[Row_e_96c67499cd8b]:
+def list_e_843e928341c9() -> list[Row_e_843e928341c9]:
     'list; /us\n'
-    return _invoke(_e_96c67499cd8b, [], Row_e_96c67499cd8b)
+    return _invoke(_e_843e928341c9, [], Row_e_843e928341c9)
+# e_8ab8504a8231: not generated: not labelled page content
 # e_9a0bfd10d740: not generated: not labelled page content
-# e_aea998c42e96: not generated: cross-origin
-# e_ba78df9567bf: not generated: cross-origin
-# e_bd7026eec723: not generated: cross-origin
-# e_be8de9bb75cc: not generated: cross-origin
+# e_aea998c42e96: not generated: not labelled page content
+# e_ba78df9567bf: not generated: not labelled page content
+# e_be8de9bb75cc: not generated: not labelled page content
+# e_bfc248bebca8: not generated: not labelled page content
+# e_d320a7a453a3: not generated: not labelled page content
+# e_d438aade6929: not generated: not labelled page content
+# e_eb21d4d13733: not generated: not labelled page content
+# e_eba0bc606c9f: not generated: not labelled page content
 
 @dataclass
-class Row_e_c259267dbbf6:
-    value: 'str' = None
+class Row_e_f1d036c9d0a5:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
 
-_e_c259267dbbf6 = {'origin': 'https://cookpad.com', 'template': '/eng/search/gluten-free%20chocolate%20chip%20cookies', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
+_e_f1d036c9d0a5 = {'origin': 'https://cookpad.com', 'template': '/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}', 'method': 'GET', 'params': [{'name': 'event', 'location': 'query', 'type': 'str', 'example': 'search.trending_keywords', 'required': True, 'semantics': 'other', 'probability': 0.56, 'python_name': 'event'}, {'name': 'position', 'location': 'query', 'type': 'int', 'example': '1', 'required': True, 'semantics': 'query', 'probability': 0.81, 'python_name': 'position'}, {'name': 'ref', 'location': 'query', 'type': 'str', 'example': 'search_top', 'required': True, 'semantics': 'query', 'probability': 0.51, 'python_name': 'ref'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://connect.facebook.net', 'https://cookpad.com', 'https://global-web-assets.cpcdn.com', 'https://h.clarity.ms', 'https://img-global.cpcdn.com', 'https://mpc2-prod-21-is5qnl632q-uc.a.run.app', 'https://p.typekit.net', 'https://pagead2.googlesyndication.com', 'https://scripts.clarity.ms', 'https://static.cookpad.com', 'https://use.typekit.net', 'https://www.clarity.ms', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.googletagmanager.com']}
 
-def search_e_c259267dbbf6() -> list[Row_e_c259267dbbf6]:
-    'search; /eng/search/gluten-free%20chocolate%20chip%20cookies\n'
-    return _invoke(_e_c259267dbbf6, [], Row_e_c259267dbbf6)
-# e_d087a4ac090f: not generated: cross-origin
-# e_d438aade6929: not generated: cross-origin
-# e_d47ad3cc85f0: not generated: cross-origin
-# e_e8f123fd2e85: not generated: not labelled page content
-# e_f17d5292e86d: not generated: cross-origin
-# e_f699e50f8523: not generated: cross-origin
-# e_f8254bd8cea6: not generated: cross-origin
-# e_fdfc5fc28424: not generated: cross-origin
-# e_ffdc93f72ad7: not generated: no successful complete response sample
+def search_e_f1d036c9d0a5(event: str, position: int, ref: str) -> list[Row_e_f1d036c9d0a5]:
+    "search; /eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event={event}&position={position}&ref={ref}\nevent: other; example 'search.trending_keywords'\nposition: query; example '1'\nref: query; example 'search_top'"
+    return _invoke(_e_f1d036c9d0a5, [event, position, ref], Row_e_f1d036c9d0a5)
+# e_f699e50f8523: not generated: not labelled page content
+# e_fb6e45736231: not generated: not labelled page content
+# e_fdfc5fc28424: not generated: not labelled page content
+# e_ffdc93f72ad7: not generated: not labelled page content

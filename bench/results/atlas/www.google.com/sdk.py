@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,70 +93,101 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_0138ddd65994: not generated: cross-origin
+
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
+
+
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
+
 # e_01ce40f4267b: not generated: not labelled page content
-# e_0aa6e9be9147: not generated: not labelled page content
-# e_10617fe69b6e: not generated: cross-origin
-# e_10eaeb497e6b: not generated: cross-origin
-# e_11b309d71ac9: not generated: cross-origin
-# e_13d9be5614f3: not generated: cross-origin
-# e_1c0556fb7f32: not generated: cross-origin
-# e_1c1db7642a1c: not generated: cross-origin
-# e_1c3cdbba5b6c: not generated: cross-origin
-# e_1f213f3485f2: not generated: cross-origin
-# e_2d7d27cce40d: not generated: cross-origin
-# e_35707fa52be4: not generated: cross-origin
-# e_37de25ca877a: not generated: cross-origin
-# e_3eee1baf832f: not generated: cross-origin
-# e_444d6864cf84: not generated: cross-origin
-# e_4edd3708564a: not generated: cross-origin
-# e_50d567530684: not generated: not labelled page content
-# e_54597f1ad594: not generated: cross-origin
-# e_5897e31d24ea: not generated: cross-origin
-# e_610552901b49: not generated: cross-origin
-# e_6163d9adb05a: not generated: cross-origin
-# e_6715a2f68646: not generated: cross-origin
-# e_6a4911106594: not generated: cross-origin
+# e_0aa6e9be9147: not generated: no successful complete response sample
+# e_10617fe69b6e: not generated: not labelled page content
+# e_13d9be5614f3: not generated: not labelled page content
+# e_1b15822777ca: not generated: not labelled page content
+# e_1c0556fb7f32: not generated: not labelled page content
+# e_1d582d58fb30: not generated: not labelled page content
+# e_22aaac11ff73: not generated: not labelled page content
+# e_239c9fd712d0: not generated: not labelled page content
+# e_255c7d6417ab: not generated: not labelled page content
+# e_28f00f4e9b76: not generated: not labelled page content
+# e_327758c70ce5: not generated: not labelled page content
+# e_327b34e856da: not generated: not labelled page content
+# e_35707fa52be4: not generated: not labelled page content
+# e_37de25ca877a: not generated: not labelled page content
+# e_3cf4fa526703: not generated: not labelled page content
+# e_3d20a94b04f3: not generated: not labelled page content
+# e_3f16fa685833: not generated: not labelled page content
+# e_42099763c433: not generated: not labelled page content
+# e_444d6864cf84: not generated: not labelled page content
+# e_5367941977c8: not generated: not labelled page content
+# e_54597f1ad594: not generated: not labelled page content
+# e_5897e31d24ea: not generated: not labelled page content
+# e_6163d9adb05a: not generated: not labelled page content
+# e_63fb02a55f91: not generated: not labelled page content
+# e_6715a2f68646: not generated: not labelled page content
+# e_6a4911106594: not generated: not labelled page content
 # e_6d319dc83e37: not generated: not labelled page content
-# e_7702b0369911: not generated: cross-origin
-# e_79dffb14d82b: not generated: cross-origin
-# e_7e5b0355eedd: not generated: cross-origin
-# e_7f76d99f1487: not generated: no successful complete response sample
-# e_9459a5cf016e: not generated: cross-origin
+# e_7ea179e22001: not generated: not labelled page content
+# e_9337009fbc13: not generated: not labelled page content
+# e_9459a5cf016e: not generated: not labelled page content
 # e_94f7df0aea91: not generated: not labelled page content
-# e_9672446305e8: not generated: cross-origin
-# e_9e0fbe72dfc2: not generated: cross-origin
-# e_a025be2ae6a5: not generated: cross-origin
-# e_a07e816f6c61: not generated: cross-origin
-# e_a2b8067b9823: not generated: cross-origin
-# e_a7917a535a46: not generated: cross-origin
-
-@dataclass
-class Row_e_ab05dbbd5d2e:
-    value: 'str' = None
-
-_e_ab05dbbd5d2e = {'origin': 'https://www.google.com', 'template': '/finance/quote/QBTC:TSE', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
-
-def detail_e_ab05dbbd5d2e() -> list[Row_e_ab05dbbd5d2e]:
-    'detail; /finance/quote/QBTC:TSE\n'
-    return _invoke(_e_ab05dbbd5d2e, [], Row_e_ab05dbbd5d2e)
-# e_aee8bb099b54: not generated: cross-origin
+# e_9e0fbe72dfc2: not generated: not labelled page content
+# e_a025be2ae6a5: not generated: not labelled page content
+# e_a17e1429983e: not generated: not labelled page content
+# e_a2b8067b9823: not generated: not labelled page content
+# e_a307c6c1c9a4: not generated: not labelled page content
+# e_a536f8c05910: not generated: not labelled page content
+# e_ac2a4cfacfd1: not generated: not labelled page content
+# e_aee8bb099b54: not generated: not labelled page content
+# e_b35f3adfcbf0: not generated: not labelled page content
 # e_b67799ebcf99: not generated: not labelled page content
-# e_c303c9559742: not generated: cross-origin
-# e_c3aa33409385: not generated: cross-origin
-# e_c878f687b0e8: not generated: cross-origin
+# e_be9219c21d23: not generated: not labelled page content
+# e_bef35ed6b52e: not generated: not labelled page content
+# e_c303c9559742: not generated: not labelled page content
+# e_c4e0279d3c12: not generated: not labelled page content
+# e_c844b6e5212a: not generated: not labelled page content
+# e_c878f687b0e8: not generated: not labelled page content
 # e_ce237c797b5a: not generated: not labelled page content
-# e_d04ed45396e2: not generated: cross-origin
 # e_d0e0cbe26773: not generated: not labelled page content
-# e_d60205731d9f: not generated: cross-origin
-# e_e2f6c9f705d3: not generated: not labelled page content
-# e_e34c47bf03d7: not generated: cross-origin
-# e_e7f4281670be: not generated: cross-origin
-# e_e97ec3ba6da9: not generated: cross-origin
-# e_ed216657f745: not generated: not labelled page content
-# e_ed5997cda732: not generated: cross-origin
-# e_f412ac95a733: not generated: cross-origin
-# e_fd166cbb2296: not generated: cross-origin
-# e_fe9745e29b68: not generated: cross-origin
+# e_d60205731d9f: not generated: not labelled page content
+# e_fd166cbb2296: not generated: not labelled page content
+# e_fe9745e29b68: not generated: not labelled page content

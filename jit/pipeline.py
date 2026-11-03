@@ -8,6 +8,7 @@ from .generate import generate
 
 def compile_all(recordings, out, atlas, only=None):
     for path in sorted(recordings.glob('*.jsonl')):
+        if path.name.endswith('.generic.jsonl'):continue
         host = path.stem
         if only and host != only: continue
         print(host, flush=True)
@@ -17,6 +18,7 @@ def compile_all(recordings, out, atlas, only=None):
         dest.mkdir(parents=True,exist_ok=True)
         labels = label(endpoints,dest/'decisions')
         sdk = generate(endpoints)
+        for e in endpoints:e.pop('pagination_observations',None)
         (dest/'sdk.py').write_text(sdk)
         (dest/'endpoints.json').write_text(json.dumps(endpoints,indent=2))
         (dest/'labels.json').write_text(json.dumps(labels,indent=2))

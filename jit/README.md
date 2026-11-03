@@ -1,6 +1,6 @@
 # Traffic → typed SDK compiler
 
-Python 3.12 uv project. From `jit/`, run `uv run jit collect`,
+Python 3.12 uv project. From `jit/`, run `uv run jit collect-tasks`,
 `uv run jit compile ../bench/results/recordings`, and `uv run jit report`.
 From the worktree root, use `uv run --project jit jit ...` and explicit recording/output paths.
 
@@ -9,17 +9,27 @@ The collector connects **only** to loopback CDP port **19226**. Start build 3 wi
 `/tmp/bdu-jit-compiler/profile` and port with 19226; use
 `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`. It enforces a desktop
 1280×900 viewport. The fresh scratch profile contains no user's logged-in sessions.
-`--host HOST` retries one of the first 12 distinct Easy hosts. Each recording has
-three synthetic action markers, including the initial navigation (the requested
-collector extension to the recorder's null initial-action convention). The adjacent
-`.actions.json` records typed values, resulting URLs and failures; a successful
-Input dispatch is not a claim that the Easy task was completed.
+`--host HOST` retries one of the first 12 distinct Easy hosts. `collect-tasks`
+runs the task goal through a binary built from current main, with Sonnet 5.5,
+`BDU_CDP=http://127.0.0.1:19226`, `BDU_NO_REGISTRY=1`, and the desktop viewport.
+It attaches at the browser level to all page targets and their frames, enables
+Network per target, and records DOM action markers and navigations. The adjacent
+`.task.json` contains the exact command, planner programs/result, target count,
+recorder diagnostics and timings. A successful planner result is not proof of an
+SDK answer. The binary hash/source commit are in `bench/results/recordings/build.json`.
+
+The generic collector remains available as `jit collect`; its first-pass captures
+are preserved as `<host>.generic.jsonl` and `.generic.actions.json`. Retry attempts
+are retained under `task-attempts/`. All browser runs are sequential on the owned
+port. `--max-calls` defaults to 12; Recreation.gov was also retried with 24 calls.
 
 Requests include redirects and loading failures. JSON/HTML response bodies below
-1 MiB are retained, other bodies explicitly marked truncated. Cookie,
-authorization, token and secret header values are redacted. CDP body retrieval
-errors are retained. The temporary collector does not capture new-tab traffic or
-service-worker internal requests; it targets the three actions in its owned tab.
+1 MiB are retained; other bodies remain explicitly truncated. Durable buffering
+preserves bodies across renderer swaps. Oversized HTML may retain an additional
+`body_lifted` main-content object under 1 MiB, computed from the response before
+its raw bytes are discarded. This preserves the original raw-body cap. Cookie,
+authorization, token and secret headers are redacted. Final captures end after a
+bounded two-second post-planner drain plus outstanding response-body retrievals.
 
 ## Compiler
 
@@ -29,39 +39,50 @@ shared static anchor and at most one differing literal column; it avoids merging
 unrelated routes differing in multiple columns. Repeated query values remain lists.
 Genson merges successful response schemas, including optional and nullable fields.
 
-`label.py` batches at most 200 questions (API limit 400), classifies every endpoint,
+`label.py` batches at most 400 questions (API limit 400), classifies every endpoint,
 response field path and parameter, and stores probabilities plus raw answers.
 Each endpoint's evidence includes its template, up to two observed request examples,
-schema and truncated response sample. Single observations are not duplicated to
+schema and a truncated sample of the inferred content rows. Mixed responses count
+as readable data when any user-facing content is present, even alongside config. Single observations are not duplicated to
 invent a second example. Large request bodies are capped at 6000 characters in the
 model evidence; recordings retain the original request body.
 
 `generate.py` emits typed functions, dataclasses and labelled raw-field paths.
 The SDK imports **nothing**. Its embedding host must supply `fetch(url, method,
-body)` and Python's `dataclasses.dataclass` in its execution namespace. Fetch must
-return decoded JSON or an HTML string and enforce page-context same-origin execution,
-including redirects. Body is a JSON string or the recorded POST string. Standard
+body)`, `jit.ssr.lift_html`, and Python's `dataclasses.dataclass` in its execution namespace. Fetch must
+return decoded JSON or an HTML string and enforce the recorded origin allowlist,
+including redirects. This permits observed API/CDN/provider origins; it is not a
+CORS bypass or proof that an offline replay will work live. The runtime must use
+the page context and its own observed request headers/credentials. Body is a JSON string or the recorded POST string. Standard
 Python replay is supplied by `fake_runtime.py`; adapting the restricted Rust program
 interpreter to dataclasses is an integration task, not implemented by this compiler.
 
 The SDK validates every response against its inferred schema and raises `Deopt`
 on mismatches or GraphQL error payloads. It URL-encodes parameter values, rejects dot-path traversal, rejects
-cross-origin endpoints and GraphQL mutations/ambiguous persisted operations, and
+unobserved-origin endpoints and GraphQL mutations/ambiguous persisted operations, and
 requires a safe probability **above** 0.9 for ordinary POST. GET/HEAD and parsed
 GraphQL queries follow the spec's method allowlist. Auth, telemetry, config and
 write classifications are never emitted. Endpoints include `generated` and
 `not_generated_reason` for review. Token/cursor expiration can still cause deopts.
 
 For JSON, the content object arrays take precedence over filter/facet arrays for the inferred row set; nested objects flatten
-into typed fields. Semantic-name collisions get suffixes. HTML remains a string
-row: no claim of structured HTML extraction. Integer page parameters get bounded
-pagination helpers. Cursor pagination and size-only pagination cannot be inferred
-from one observation and are not fabricated.
+into typed fields. Semantic-name collisions get suffixes. HTML navigation/fetch endpoints return a
+single typed page row with `title`, `headings`, `links`, `tables`, and `text_blocks`.
+Selectolax/Lexbor lifts the main landmark and resolves links; merged table cells
+are expanded, and a consolidated text block preserves div/span-only values.
+
+Pagination supports integer pages/offsets, observed cursor hand-offs (including
+nested GraphQL variables), and observed growing-size prefixes. Cursor loops and
+changed growing-size prefixes deopt; helpers are bounded. A single size value
+still does not establish a continuation protocol. Cursor and growing-size behavior
+is tested with fixtures; this task corpus did not exercise those transitions.
 
 `fake_runtime.py` matches the exact method, normalized URL/query and JSON body.
-It never falls back to unrelated responses or live networking. `reporting.py`
-executes **every** generated function using recorded example arguments, emits
-`replay.json`, and combines those results with explicit hand assessments.
+It never falls back to unrelated responses or live networking. `reporting_v2.py`
+executes **every** generated function using recorded arguments, emits
+`replay.json`, and combines those results with explicit hand assessments. Every yes case has an
+executed `proof.py` sequence and complete `proof.json` rows pinned to the cited
+request sequence IDs. The first-pass table stays below the new table in the report.
 
 Atlas files are written to `~/.local/share/bdu/atlas/<host>/` and copied under
 `bench/results/atlas/`. The latter also contains exact Decisions audits and replay
@@ -105,8 +126,8 @@ git diff --check
 ```
 
 See [report.md](report.md) for per-site failures, exact signatures, replayed rows,
-hand assessments and all API latencies. No agent benchmark or UI/jit speedup claim
-is made. Stop only the owned scratch browser when finished:
+hand assessments and all API latencies. The task runs collect training/evaluation evidence; no repeated-arm benchmark or
+UI/jit speedup claim is made. Stop only the owned scratch browser when finished:
 
 ```sh
 pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-jit-compiler/profile'

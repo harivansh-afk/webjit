@@ -10,6 +10,13 @@ def main():
     c.add_argument('--tasks', default='../bench/omw-easy.json')
     c.add_argument('--out', default='../bench/results/recordings')
     c.add_argument('--host')
+    c = sub.add_parser('collect-tasks')
+    c.add_argument('--tasks', default='../bench/omw-easy.json')
+    c.add_argument('--out', default='../bench/results/recordings')
+    c.add_argument('--binary', default='../target/release/bdu')
+    c.add_argument('--host')
+    c.add_argument('--timeout', type=int, default=300)
+    c.add_argument('--max-calls',type=int,default=12)
     c = sub.add_parser('compile')
     c.add_argument('recordings', type=Path)
     c.add_argument('--out', type=Path, default=Path('../bench/results/atlas'))
@@ -21,9 +28,12 @@ def main():
     if args.command == 'collect':
         from .collect import collect
         asyncio.run(collect(args.tasks, args.out, args.host))
+    elif args.command == 'collect-tasks':
+        from .task_collect import collect_tasks
+        asyncio.run(collect_tasks(args.tasks,args.out,args.binary,args.host,args.timeout,args.max_calls))
     elif args.command == 'report':
-        from .reporting import report
-        report(args.root, args.root/'jit/assessments.json')
+        from .reporting_v2 import run_report
+        if run_report(args.root):raise SystemExit(1)
     else:
         from .pipeline import compile_all
         compile_all(args.recordings, args.out, args.atlas, args.host)

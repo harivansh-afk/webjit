@@ -56,13 +56,15 @@ def _path(value, path):
     return value
 
 
-def _invoke(endpoint, values, row_type):
+def _invoke(endpoint, values, row_type, with_response=False):
+    if endpoint['origin'] not in endpoint.get('observed_origins',[endpoint['origin']]):
+        raise Deopt('Unobserved origin')
     path = endpoint['template'].split('?')[0]
     query = []
     body = endpoint.get('body')
     if endpoint.get('graphql'):
         graph = dict(endpoint['graphql'])
-        graph['variables'] = dict(graph.get('variables', {}))
+        if 'variables' in graph:graph['variables'] = dict(graph.get('variables') or {})
     for p, value in zip(endpoint['params'], values):
         expected = p['type']
         valid = {'int': isinstance(value,int) and not isinstance(value,bool),
@@ -76,10 +78,12 @@ def _invoke(endpoint, values, row_type):
         elif p['location']=='query':
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
-        elif p['location']=='body': graph['variables'][p['name']] = value
+        elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
     if endpoint.get('graphql'): body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
+    if endpoint.get('response_format')=='html-lift':
+        response=lift_html(response,url)
     if endpoint.get('graphql') and isinstance(response,dict) and response.get('errors'):
         raise Deopt('GraphQL response contains errors')
     _validate(response, endpoint['response_schema'])
@@ -89,122 +93,158 @@ def _invoke(endpoint, values, row_type):
     for row in rows:
         values = {f['name']: _path(row, f['path']) for f in endpoint['row_fields']}
         result.append(row_type(**values))
-    return result
+    return (result,response) if with_response else result
 
-# e_001645301b8d: not generated: cross-origin
-# e_05521d866000: not generated: cross-origin
-# e_083bbce96544: not generated: cross-origin
 
-@dataclass
-class Row_e_0e809f9cc9a8:
-    value: 'str' = None
+def _copy(value):
+    if isinstance(value,dict):return {k:_copy(v) for k,v in value.items()}
+    if isinstance(value,list):return [_copy(v) for v in value]
+    return value
 
-_e_0e809f9cc9a8 = {'origin': 'https://www.stubhub.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
 
-def other_e_0e809f9cc9a8() -> list[Row_e_0e809f9cc9a8]:
-    'other; /\n'
-    return _invoke(_e_0e809f9cc9a8, [], Row_e_0e809f9cc9a8)
+def _paginate(endpoint,values,row_type,max_pages):
+    pagination=endpoint['pagination'];values=_copy(values)
+    previous=None;seen=[]
+    for _ in range(max_pages):
+        rows,response=_invoke(endpoint,values,row_type,True)
+        if not rows:return
+        mode=pagination['mode'];index=pagination['param_index']
+        if mode=='growing_size':
+            if previous is not None and rows[:len(previous)]!=previous:
+                raise Deopt('Growing-size page changed its previous prefix')
+            fresh=rows[len(previous or []):]
+            if not fresh:return
+            yield from fresh
+            values[index]+=pagination['increment']
+        else:
+            if rows==previous:return
+            yield from rows
+            if mode=='cursor':
+                cursor=_path(response,pagination['response_path'])
+                if cursor is None or cursor=='':return
+                current=_path(values[index],pagination['param_path'])
+                if cursor==current or cursor in seen:raise Deopt('Pagination cursor did not advance')
+                seen.append(cursor)
+                if pagination['param_path']:
+                    obj=values[index]
+                    for key in pagination['param_path'][:-1]:obj=obj[key]
+                    obj[pagination['param_path'][-1]]=cursor
+                else:values[index]=cursor
+            elif mode=='offset':
+                size_index=pagination.get('size_index')
+                step=values[size_index] if size_index is not None else len(rows)
+                if step<=0:raise Deopt('Pagination size must be positive')
+                values[index]+=step
+            else:values[index]+=1
+        previous=rows
 
-@dataclass
-class Row_e_1a14603234af:
-    value: 'str' = None
-
-_e_1a14603234af = {'origin': 'https://www.stubhub.com', 'template': '/las-vegas-raiders-tickets/performer/{path_3}?agi={agi}&agqi={agqi}&agut={agut}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '139', 'required': True, 'semantics': 'id', 'probability': 0.97, 'python_name': 'path_3'}, {'name': 'agi', 'location': 'query', 'type': 'str', 'example': 'stubhub-v2', 'required': True, 'semantics': 'query', 'probability': 0.51, 'python_name': 'agi'}, {'name': 'agqi', 'location': 'query', 'type': 'str', 'example': 'da107d8a-f200-476a-9ab0-d9215270ccda', 'required': True, 'semantics': 'query', 'probability': 0.4, 'python_name': 'agqi'}, {'name': 'agut', 'location': 'query', 'type': 'str', 'example': 'c70c297f-b7d5-4480-9a9a-702c96e20772', 'required': True, 'semantics': 'query', 'probability': 0.45, 'python_name': 'agut'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
-
-def list_e_1a14603234af(path_3: int, agi: str, agqi: str, agut: str) -> list[Row_e_1a14603234af]:
-    "list; /las-vegas-raiders-tickets/performer/{path_3}?agi={agi}&agqi={agqi}&agut={agut}\npath_3: id; example '139'\nagi: query; example 'stubhub-v2'\nagqi: query; example 'da107d8a-f200-476a-9ab0-d9215270ccda'\nagut: query; example 'c70c297f-b7d5-4480-9a9a-702c96e20772'"
-    return _invoke(_e_1a14603234af, [path_3, agi, agqi, agut], Row_e_1a14603234af)
-# e_1b6a939abc0e: not generated: cross-origin
+# e_05521d866000: not generated: not labelled page content
+# e_083bbce96544: not generated: not labelled page content
+# e_1b6a939abc0e: not generated: not labelled page content
 # e_1e9695bc3257: not generated: not labelled page content
-# e_1fa312e16599: not generated: cross-origin
-# e_24d76f3b64b1: not generated: not labelled page content
-# e_29e0b40a44bc: not generated: cross-origin
-# e_2a66d760a2aa: not generated: cross-origin
-# e_2ccf14ef1dfe: not generated: cross-origin
-# e_2db76a70a0a3: not generated: cross-origin
-# e_3147569b0902: not generated: not labelled page content
-# e_3227c07a93fe: not generated: cross-origin
-# e_336539394805: not generated: cross-origin
-
-@dataclass
-class Row_e_33bf82b2591c:
-    value: 'str' = None
-
-_e_33bf82b2591c = {'origin': 'https://www.stubhub.com', 'template': '/secure/Search?q={q}&searchGuid={searchGuid}', 'method': 'GET', 'params': [{'name': 'q', 'location': 'query', 'type': 'str', 'example': 'Las Vegas', 'required': True, 'semantics': 'query', 'probability': 0.83, 'python_name': 'q'}, {'name': 'searchGuid', 'location': 'query', 'type': 'str', 'example': '05758BCC-291F-48FE-8E5E-7A69911C97B6', 'required': True, 'semantics': 'token', 'probability': 0.44, 'python_name': 'searchGuid'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'string'}, 'row_path': [], 'row_fields': [{'name': 'value', 'path': [], 'type': 'str'}], 'body': None, 'graphql': None}
-
-def search_e_33bf82b2591c(q: str, searchGuid: str) -> list[Row_e_33bf82b2591c]:
-    "search; /secure/Search?q={q}&searchGuid={searchGuid}\nq: query; example 'Las Vegas'\nsearchGuid: token; example '05758BCC-291F-48FE-8E5E-7A69911C97B6'"
-    return _invoke(_e_33bf82b2591c, [q, searchGuid], Row_e_33bf82b2591c)
-# e_345f7e4e0bf0: not generated: cross-origin
-# e_349ef5377f61: not generated: cross-origin
-# e_36fca50a8985: not generated: cross-origin
-# e_3cd48eebabbe: not generated: cross-origin
-# e_411514c2f477: not generated: cross-origin
-# e_4274f521eb33: not generated: cross-origin
-# e_45b115e82a8c: not generated: unsafe method or insufficient safe probability
-# e_45e91a2b9ad1: not generated: cross-origin
-# e_4e6d4fea0cd2: not generated: cross-origin
-# e_5390e7e9925b: not generated: cross-origin
-# e_53fc9ddb7aaa: not generated: cross-origin
-# e_54a95b3bfc73: not generated: not labelled page content
-# e_58b59e990028: not generated: cross-origin
+# e_1fa312e16599: not generated: not labelled page content
+# e_29e0b40a44bc: not generated: not labelled page content
+# e_2a66d760a2aa: not generated: not labelled page content
+# e_2b74104bbf0a: not generated: not labelled page content
+# e_2db76a70a0a3: not generated: not labelled page content
+# e_3227c07a93fe: not generated: not labelled page content
+# e_336539394805: not generated: not labelled page content
+# e_345f7e4e0bf0: not generated: not labelled page content
+# e_3cd48eebabbe: not generated: not labelled page content
+# e_3eeab28a2adf: not generated: not labelled page content
+# e_411514c2f477: not generated: not labelled page content
+# e_4274f521eb33: not generated: not labelled page content
+# e_45e91a2b9ad1: not generated: not labelled page content
+# e_4e6d4fea0cd2: not generated: not labelled page content
+# e_5390e7e9925b: not generated: not labelled page content
+# e_58b59e990028: not generated: not labelled page content
 # e_592947ea6bc1: not generated: not labelled page content
 # e_5a2bc75868ea: not generated: not labelled page content
-# e_5b0c7b9be634: not generated: cross-origin
+# e_5b0c7b9be634: not generated: not labelled page content
 # e_621467de5e39: not generated: not labelled page content
-# e_6929a8ad4c26: not generated: cross-origin
-# e_6b119e33b6e5: not generated: cross-origin
-# e_6d34538d41b1: not generated: cross-origin
-# e_6dbf09543bd2: not generated: not labelled page content
-# e_6e25aa5c36d6: not generated: cross-origin
-# e_732e93c313c8: not generated: cross-origin
+
+@dataclass
+class Row_e_637526643cb3:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_637526643cb3 = {'origin': 'https://www.stubhub.com', 'template': '/absinthe-tickets/grouping/{path_3}', 'method': 'GET', 'params': [{'name': 'path_3', 'location': 'path', 'type': 'int', 'example': '405121', 'required': True, 'semantics': 'id', 'probability': 1.0, 'python_name': 'path_3'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array'}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://accounts.google.com', 'https://ad.doubleclick.net', 'https://b2037b2ab8ee.edge.sdk.awswaf.com', 'https://bat.bing.com', 'https://connect.facebook.net', 'https://crowdcontrol.stubhub.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads.g.doubleclick.net', 'https://img.vggcdn.net', 'https://maps.googleapis.com', 'https://media.stubhubstatic.com', 'https://o4507805351280640.ingest.us.sentry.io', 'https://pt.stubhub.net', 'https://us-assets.i.posthog.com', 'https://ws.vggcdn.net', 'https://wt.viagogo.net', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.stubhub.com']}
+
+def detail_e_637526643cb3(path_3: int) -> list[Row_e_637526643cb3]:
+    "detail; /absinthe-tickets/grouping/{path_3}\npath_3: id; example '405121'"
+    return _invoke(_e_637526643cb3, [path_3], Row_e_637526643cb3)
+# e_64b482b210ec: not generated: not labelled page content
+# e_6b119e33b6e5: not generated: not labelled page content
+# e_6d34538d41b1: not generated: not labelled page content
+# e_6e25aa5c36d6: not generated: not labelled page content
+# e_7976741b0a13: not generated: not labelled page content
 # e_7978b7a714bd: not generated: unsafe method or insufficient safe probability
-# e_8000040a82de: not generated: cross-origin
-# e_815333c235a2: not generated: cross-origin
-# e_84514471f559: not generated: cross-origin
-# e_85493b722034: not generated: cross-origin
-# e_880a630a4c79: not generated: cross-origin
-# e_88cc4d69af76: not generated: not labelled page content
-# e_8a1afabfa761: not generated: cross-origin
+# e_7efe5996c3df: not generated: unsafe method or insufficient safe probability
+# e_8000040a82de: not generated: not labelled page content
+# e_802147e30b6c: not generated: not labelled page content
+# e_815333c235a2: not generated: not labelled page content
+# e_84514471f559: not generated: not labelled page content
+# e_85493b722034: not generated: not labelled page content
+# e_880a630a4c79: not generated: not labelled page content
+# e_8a1afabfa761: not generated: not labelled page content
+# e_8ab8504a8231: not generated: not labelled page content
 # e_90002ba34605: not generated: not labelled page content
 # e_92e53b494515: not generated: not labelled page content
-# e_9d5f5d5b5fdb: not generated: cross-origin
-# e_a0f272e81dcd: not generated: cross-origin
-# e_a3877706053d: not generated: not labelled page content
-# e_a414fe9b454c: not generated: cross-origin
-# e_ab7eed755b2c: not generated: cross-origin
-# e_b062f6fd7e8f: not generated: not labelled page content
+# e_940505ca45bf: not generated: not labelled page content
+# e_a0f272e81dcd: not generated: not labelled page content
+# e_a414fe9b454c: not generated: not labelled page content
+
+@dataclass
+class Row_e_a42a15a90d93:
+    title: 'str | None' = None
+    headings: 'list | None' = None
+    links: 'list | None' = None
+    tables: 'list | None' = None
+    text_blocks: 'list | None' = None
+
+_e_a42a15a90d93 = {'origin': 'https://www.stubhub.com', 'template': '/', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array'}, 'links': {'type': 'array'}, 'tables': {'type': 'array'}, 'text_blocks': {'type': 'array'}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://accounts.google.com', 'https://ad.doubleclick.net', 'https://b2037b2ab8ee.edge.sdk.awswaf.com', 'https://bat.bing.com', 'https://connect.facebook.net', 'https://crowdcontrol.stubhub.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://googleads.g.doubleclick.net', 'https://img.vggcdn.net', 'https://maps.googleapis.com', 'https://media.stubhubstatic.com', 'https://o4507805351280640.ingest.us.sentry.io', 'https://pt.stubhub.net', 'https://us-assets.i.posthog.com', 'https://ws.vggcdn.net', 'https://wt.viagogo.net', 'https://www.facebook.com', 'https://www.google-analytics.com', 'https://www.google.com', 'https://www.googleadservices.com', 'https://www.stubhub.com']}
+
+def other_e_a42a15a90d93() -> list[Row_e_a42a15a90d93]:
+    'other; /\n'
+    return _invoke(_e_a42a15a90d93, [], Row_e_a42a15a90d93)
+# e_ab7eed755b2c: not generated: not labelled page content
+# e_aff33ee37e9c: not generated: not labelled page content
 # e_b188836925f7: not generated: not labelled page content
-# e_b57af2e8128b: not generated: cross-origin
-# e_b822162185a0: not generated: cross-origin
-# e_bb08ed4a1bc3: not generated: cross-origin
+# e_b2a47e4342fc: not generated: not labelled page content
+# e_b57af2e8128b: not generated: not labelled page content
+# e_b822162185a0: not generated: not labelled page content
+# e_bb08ed4a1bc3: not generated: not labelled page content
 # e_bb39e98ddda8: not generated: not labelled page content
-# e_be370fd6a3e9: not generated: cross-origin
-# e_bfb0c1ac7f50: not generated: cross-origin
-# e_c098c11c7c36: not generated: cross-origin
-# e_c4d8857071df: not generated: unsafe method or insufficient safe probability
-# e_c4f51e6cd107: not generated: cross-origin
-# e_cb6099cdc469: not generated: cross-origin
-# e_cda2dff03957: not generated: cross-origin
-# e_ce30a15a460c: not generated: cross-origin
-# e_cfc2f34219ee: not generated: cross-origin
-# e_d03ca3cbd60e: not generated: cross-origin
-# e_d279e5931f8e: not generated: cross-origin
-# e_d438aade6929: not generated: cross-origin
-# e_d4aafe5c8134: not generated: cross-origin
-# e_d4d663527256: not generated: cross-origin
+# e_bbb15534f80c: not generated: not labelled page content
+# e_be370fd6a3e9: not generated: not labelled page content
+# e_bfb0c1ac7f50: not generated: not labelled page content
+# e_c098c11c7c36: not generated: not labelled page content
+# e_c4d8857071df: not generated: not labelled page content
+# e_c4f51e6cd107: not generated: not labelled page content
+# e_cb6099cdc469: not generated: not labelled page content
+# e_cda2dff03957: not generated: not labelled page content
+# e_ce30a15a460c: not generated: not labelled page content
+# e_cfc2f34219ee: not generated: not labelled page content
+# e_d03ca3cbd60e: not generated: not labelled page content
+# e_d279e5931f8e: not generated: not labelled page content
+# e_d438aade6929: not generated: not labelled page content
+# e_d4aafe5c8134: not generated: not labelled page content
+# e_d4d663527256: not generated: not labelled page content
 # e_d5a4f544da7f: not generated: not labelled page content
-# e_d7b73bb44f3a: not generated: cross-origin
-# e_dd4c371ead26: not generated: cross-origin
-# e_e0e4167d2036: not generated: not labelled page content
-# e_e7198ffa11d4: not generated: not labelled page content
-# e_e99417c39e1e: not generated: cross-origin
-# e_ed56fda3d70b: not generated: cross-origin
-# e_ed986456f4e7: not generated: cross-origin
-# e_eddd4b929b5d: not generated: cross-origin
-# e_eef1a26b11eb: not generated: cross-origin
-# e_f24569743ca0: not generated: cross-origin
+# e_dd4c371ead26: not generated: not labelled page content
+# e_e0e4167d2036: not generated: unsafe method or insufficient safe probability
+# e_e99417c39e1e: not generated: not labelled page content
+# e_ed56fda3d70b: not generated: not labelled page content
+# e_ed986456f4e7: not generated: not labelled page content
+# e_eddd4b929b5d: not generated: not labelled page content
+# e_ee151129b687: not generated: not labelled page content
+# e_eef1a26b11eb: not generated: not labelled page content
+# e_f24569743ca0: not generated: not labelled page content
 # e_f687081b940c: not generated: not labelled page content
-# e_fafc9d5321f7: not generated: cross-origin
-# e_fbbb9f17804e: not generated: cross-origin
-# e_fc8f905cbe7d: not generated: cross-origin
+# e_fafc9d5321f7: not generated: not labelled page content
+# e_fbbb9f17804e: not generated: not labelled page content
+# e_fc8f905cbe7d: not generated: not labelled page content
+# e_fd9a4a767814: not generated: not labelled page content

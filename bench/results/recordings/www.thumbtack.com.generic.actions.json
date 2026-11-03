@@ -1,0 +1,51 @@
+{
+  "task": {
+    "id": "2532fd402d3c741b79894e6ff2269f53",
+    "task_id": "2532fd402d3c741b79894e6ff2269f53",
+    "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+    "website": "https://www.thumbtack.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  "term": "electricians",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.thumbtack.com/",
+        "mark_ms": 44.52
+      },
+      "success": true,
+      "page_url": "https://www.thumbtack.com/"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "electricians",
+        "mark_ms": 11661.45
+      },
+      "success": true,
+      "typed_value": null,
+      "box": {
+        "placeholder": "Describe your project or problem \u2014\u00a0be as detailed as you\u2019d like!",
+        "name": "",
+        "x": 255.5,
+        "y": 77.09375
+      },
+      "page_url": "https://www.thumbtack.com/",
+      "page_text": "Home\nExplore Services\nJoin as a pro\nSign up\nLog in\nFor everything home could be.\n\nFind local pros for repairs, upgrades, and projects big or small \u2014 all in one place.\n\nFind a pro\n\nNo calls or text until you message a pro.\n\n4.9\nfrom 15M+ reviews\n300K+\nlocal pros\n100M+\nhome projects\nPORCH REFRESH\nCovered porch, modern railing, built-in lighting\nNew!\nSkip the search and book instead\n\nShare your job details, see your price up front, and we\u2019ll match you with a top-rated pro.\n\nHow it works\nChoose a service\n\nSee your full, final price before you book.\n\nHouse cleaning\n$197 and up\nTV mounting\n$164 and up\nJunk removal\n$120 and up\nMore jobs on Thumbtack\nWhy customers love Thumbtack.\n\nEvery day, millions of customers like you rely on Thumbtack to care for their homes\u2014and we've got your back if things don't go as planned.\n\nGet to a hire faster.\n\nShare details about your project in your own words, so we can find your best fit.\n\nOnly see local, trusted pros.\n\nWe\u2019ll only show you pros we\u2019re confident can do the job.\n\nA job done right\u2014guaranteed.\n\nIf the job isn\u2019t done as agreed you could get up to $2,500 back. Terms apply.\n\nExplore more projects.\nHome Maintenance\nHome Remodeling\nOutdoor Upkeep\nEssential Home Services\nThese annoying chores used to eat up your entire weekend. Not anymore.\n\nSee all home maintenance projects.\n\nHouse Cleaning\n\nInterior Painting\n\nPowering home projects everywhere.\nResources for your home.\n\nSometimes getting started is the hardest part.\nWe've got expert guidance for your next project.\n\nCost guides\n\nEstimate costs for all your home projects.\n\nMaintenance tips\n\nTips to keep your home in great shape all year long.\n\nProject guides\n\nHow to guides for DIY and hiring pros.\n\nTrusted pros, coast to coast.\n\nDon\u2019t worry about finding a pro \u2014\u00a0we cover every county in the U.S.\n\nAtlanta\nBoston\nDallas\nDenver\nHouston\nMiami\nPhoenix\nSan Francisco\nSeattle\nWashington DC\nFind your town\nThe one app you need to get everything done.\n\nFrom custom guides made just for you to effortless project planning, it\u2019s all here \u2014 in one free app.\n\nThumbtack\nConsider it done.\nCustomers\nPros\nSupport\n\u00a9 2026 Thumbtack, Inc.\nThumbtack Guarantee"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 21731.89
+      },
+      "success": false,
+      "error": "No identifiable search result link"
+    }
+  ]
+}

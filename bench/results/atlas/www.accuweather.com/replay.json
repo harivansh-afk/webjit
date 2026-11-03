@@ -1,23 +1,52 @@
 [
   {
-    "id": "e_017125708f5c",
-    "function": "other_e_017125708f5c",
-    "semantics": "other",
+    "id": "e_6548bb30db89",
+    "function": "list_e_6548bb30db89",
+    "origin": "https://www.accuweather.com",
     "template": "/",
+    "semantics": "list",
+    "response_format": "html-lift",
     "arguments": [],
     "row_count": 1,
     "rows": [
       {
-        "value": "Local, National, & Global Daily Weather Forecast | AccuWeather Go Back For Business | Warnings Data Suite Forensics Advertising Superior Accuracy™ Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right Severe weather to rumble through central US this week. Click for details. Chevron right Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+ Create Your Account Unlock extended daily and hourly forecasts — all with your free account. Let's Go Chevron right Have an account already? Log In settings Help Charlottesville, VA Weather Today WinterCast Local {stormName} Tracker Hourly 10-Day Radar MinuteCast® Monthly Air Quality Health & Activities Around the Globe Hurricane Tracker Severe Weather Radar & Maps News News & Features Astronomy Business Climate Health Recreation Sports Travel For Business Warnings Data Suite Forensics Advertising Superior Accuracy™ Video Winter Center Location Chevron down Location News Videos Use your current location Recent Locations Charlottesville , VA Virginia 72° F RealFeel® 74° United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page United States Weather Conditions See more Austin 74° Brooklyn 65° Charlotte 70° Chicago 71° Columbus 71° Dallas 70° Fort Worth 70° Houston 83° Indianapolis 74° Jacksonville 81° Los Angeles 68° Manhattan 64° New York 64° Philadelphia 67° Phoenix 67° Queens 64° San Antonio 76° San Diego 68° San Jose 61° The Bronx 67° Weather News See More 9 killed in Florid [truncated]"
+        "title": "Local, National, & Global Daily Weather Forecast | AccuWeather",
+        "headings": [
+          "Around the Globe",
+          "Hurricane Tracker",
+          "Severe Weather"
+        ],
+        "links": [
+          {
+            "text": "Go Back",
+            "href": "https://www.accuweather.com/pwa"
+          },
+          {
+            "text": "For Business",
+            "href": "https://afb.accuweather.com"
+          },
+          {
+            "text": "Warnings",
+            "href": "https://afb.accuweather.com/accuweather-skyguard"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "For Business",
+          "|",
+          "Warnings"
+        ]
       }
     ],
     "ok": true
   },
   {
-    "id": "e_12a152b84387",
-    "function": "detail_e_12a152b84387",
-    "semantics": "detail",
+    "id": "e_a87f0d742f08",
+    "function": "detail_e_a87f0d742f08",
+    "origin": "https://www.accuweather.com",
     "template": "/en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}",
+    "semantics": "detail",
+    "response_format": "html-lift",
     "arguments": [
       10021,
       349727,
@@ -26,7 +55,165 @@
     "row_count": 1,
     "rows": [
       {
-        "value": "emperature Hourly Weather Chevron left 1 PM 66° 0% 2 PM 68° 0% 3 PM 69° 0% 4 PM 68° 0% 5 PM 66° 0% 6 PM 64° 0% 7 PM 61° 0% 8 PM 61° 0% 9 PM 60° 0% 10 PM 60° 0% 11 PM 60° 0% 12 AM 59° 0% Chevron right 10-Day Weather Forecast Today 11/3 69° 56° Partly sunny Night: Mainly clear; fog late 0% Wed 11/4 71° 59° Fog in the a.m.; partly sunny Mostly cloudy 5% Thu 11/5 68° 62° A few afternoon showers Cloudy, showers around; warm 60% Fri 11/6 67° 57° Rain Rain tapering off 98% Sat 11/7 65° 49° Partly sunny and less humid Clear 11% Sun 11/8 61° 49° Mostly sunny Clear to partly cloudy 13% Mon 11/9 56° 46° Mostly cloudy, a little rain Partly cloudy 56% Tue 11/10 55° 47° Sunny Mainly clear 1% Wed 11/11 56° 45° Partly sunny Partly cloudy 5% Thu 11/12 54° 43° Clouds and sunshine Clear 1% Sun & Moon 10 hrs 22 mins Rise 6:28 AM Set 4:50 PM Waning Crescent Rise 12:26 AM Set 2:03 PM Air Quality See More Air Quality Poor The air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation. Allergy Outlook See All Tree Pollen Low Data is not supported in this location Ragweed Pollen Low Data is not supported in this location Mold Moderate Data is not supported in this location Grass Pollen Low Data is not supported in this location Dust & Dander High Data is not supported in this location Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 4 hours ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 27 minutes ago Weather [truncated]"
+        "title": "New York, NY Weather Forecast | AccuWeather",
+        "headings": [
+          "New York, NY",
+          "Around the Globe",
+          "Hurricane Tracker"
+        ],
+        "links": [
+          {
+            "text": "Go Back",
+            "href": "https://www.accuweather.com/pwa"
+          },
+          {
+            "text": "For Business",
+            "href": "https://afb.accuweather.com"
+          },
+          {
+            "text": "Warnings",
+            "href": "https://afb.accuweather.com/accuweather-skyguard"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "For Business",
+          "|",
+          "Warnings"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_c07be06713b0",
+    "function": "detail_e_c07be06713b0",
+    "origin": "https://www.accuweather.com",
+    "template": "/web-api/current-conditions?language={language}&locationKeys={locationKeys}&metric={metric}",
+    "semantics": "detail",
+    "response_format": "json",
+    "arguments": [
+      "en-us",
+      331243,
+      false
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "p_331243_extended": null,
+        "p_331243_isDayTime": true,
+        "p_331243_icon": 1,
+        "p_331243_now": "6:06 PM",
+        "p_331243_phrase": "Sunny",
+        "price": "74°",
+        "p_331243_realFeelShade": "70°",
+        "p_331243_temp": "73°"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_c238778f1d7d",
+    "function": "list_e_c238778f1d7d",
+    "origin": "https://www.accuweather.com",
+    "template": "/adops/youtube/accuweather.json",
+    "semantics": "list",
+    "response_format": "json",
+    "arguments": [],
+    "row_count": 10,
+    "rows": [
+      {
+        "kind": "youtube#playlistItem",
+        "id": "RALqvrkAFDI3ChK3aAruzYqo-sE",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmV4OVpVWFdJc1BV",
+        "date": "2026-11-02T23:31:19Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Florida Plane Encounters Thunderstorm Before Terrible Crash",
+        "description": "A plane crashed Sunday in Florida after flying through a quickly-growing thunderstorm. Icing may have been involved. How does a plane accumulate ice in Florida? Anna Azallion explains. #plane #crash #thunderstorm #icing \n\n» Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\n\nDownload the AccuWeather app:\n» iOS: https://apple.co/3gwaSnL\n» Android: https://bit.ly/3xpmwGw\n\n» AccuWeather is the world’s most accurate source of weather. But don’t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\n\n» Check out more weather videos here: https://www.accuweather.com/en/videos\n\nFollow AccuWeather here:\n» Facebook: https://www.facebook.com/AccuWeather\n» Twitter: https://twitter.com/accuweather",
+        "url": "https://i.ytimg.com/vi/ex9ZUXWIsPU/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/ex9ZUXWIsPU/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/ex9ZUXWIsPU/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/ex9ZUXWIsPU/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": null,
+        "count_9": null,
+        "count_10": null,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 0,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "ex9ZUXWIsPU",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "id": "n1GXKER1bRoEoJaVutdA-u53HZY",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmo3eVpLbzVnLWhv",
+        "date": "2026-11-02T23:24:17Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Why is this buck is acting so territorial? It's \"rutting season\"",
+        "description": "t's that time of year! 🦌🍂 A deer at England's Knole Deer Park repeatedly strikes tree branches with its antlers during rutting season, when male deer compete for mates and display their strength. The mating season typically peaks in October and November. #deer #animals #shorts #rutting",
+        "url": "https://i.ytimg.com/vi/j7yZKo5g-ho/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/j7yZKo5g-ho/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/j7yZKo5g-ho/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/j7yZKo5g-ho/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": "https://i.ytimg.com/vi/j7yZKo5g-ho/maxresdefault.jpg",
+        "count_9": 1280,
+        "count_10": 720,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 1,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "j7yZKo5g-ho",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "id": "5o-l56V3xJ_AMbQG7PoetutVc_s",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkZHV1piZWIycUpV",
+        "date": "2026-11-02T23:21:24Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Brazil's Most Dangerous Waterfall Is Full Right Now",
+        "description": "Iguazu Falls was ROARING! Raging, muddy floodwaters thundered over the famous waterfalls Oct. 27, along the Brazil-Argentina border in October, as water flow surged to its highest level since major flooding in 2023. #shorts #iguazu #falls #brazil #argentina #flood #flooding #waterfalls",
+        "url": "https://i.ytimg.com/vi/FGWZbeb2qJU/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/FGWZbeb2qJU/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/FGWZbeb2qJU/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/FGWZbeb2qJU/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": "https://i.ytimg.com/vi/FGWZbeb2qJU/maxresdefault.jpg",
+        "count_9": 1280,
+        "count_10": 720,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 2,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "FGWZbeb2qJU",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
       }
     ],
     "ok": true

@@ -1,0 +1,2 @@
+# Execute with this host SDK loaded and fetch/lift_html/dataclass supplied.
+step_1 = search_e_7ecb486593a2(availability='telehealth', category='provider', code='PS609', distances=10, entityCode='PS609', hgTrace=False, highlight='Optometrist', isFirstRequest=False, isFsr=False, isPsr=False, mm='', pageNum=1, pt='39.961960,-83.002983', requestId='R5177ec6b4b55c76dae', searchType='PracticingSpecialty', sessionId='S96e3', sort_provider='bestmatch', userLocalTime='18:06', what='Optometrist', where='Columbus, OH')

@@ -14,14 +14,20 @@ def request_key(url, method, body):
     return (method, u.scheme, u.netloc, u.path, tuple(sorted(parse_qsl(u.query,keep_blank_values=True))), body)
 
 
+class RecordedHTML(str):
+    """An exact recorded main-content lift when the raw HTML exceeded the cap."""
+    def __new__(cls,lifted):
+        obj=super().__new__(cls,'');obj.lifted=lifted;return obj
+
+
 class FakeRuntime:
     def __init__(self, records):
         self.responses = {}
         self.calls = []
         for r in records:
-            if 200 <= r['response'].get('status',0)<300 and not r['response'].get('body_truncated'):
+            if 200 <= r['response'].get('status',0)<300 and (not r['response'].get('body_truncated') or r['response'].get('body_lifted_format')=='bdu-main-v1'):
                 q = r['request']
-                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = response_value(r)
+                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = RecordedHTML(r['response']['body_lifted']) if r['response'].get('body_lifted_format')=='bdu-main-v1' else r['response']['body'] if 'html' in r['response'].get('mime','') else response_value(r)
 
     def fetch(self, url, method='GET', body=None):
         key = request_key(url,method,body)
@@ -34,7 +40,9 @@ class FakeRuntime:
         module = types.ModuleType('jit_generated_'+str(id(self)))
         sys.modules[module.__name__] = module
         namespace = module.__dict__
-        namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass)
+        from .ssr import lift_html
+        namespace.update(fetch=self.fetch, dataclass=dataclasses.dataclass,
+                         lift_html=lambda body,url:body.lifted if isinstance(body,RecordedHTML) else lift_html(body,url))
         exec(compile(source,'sdk.py','exec'),namespace)
         return namespace
 
@@ -63,7 +71,7 @@ def recorded_args(endpoint, records):
         if f'{u.scheme}://{u.netloc}'!=endpoint['origin'] or req['method']!=endpoint['method']:continue
         match=re.fullmatch(pattern,u.path)
         query=parse_qs(u.query,keep_blank_values=True)
-        if not match or set(query)!=expected_keys or r['response'].get('body_truncated') or not 200<=r['response'].get('status',0)<300:continue
+        if not match or set(query)!=expected_keys or (r['response'].get('body_truncated') and not r['response'].get('body_lifted')) or not 200<=r['response'].get('status',0)<300:continue
         body={}
         if endpoint.get('graphql'):
             try:body=json.loads(req.get('post_data') or '{}')

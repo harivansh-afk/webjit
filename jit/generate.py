@@ -3,6 +3,7 @@ import keyword
 import re
 from pathlib import Path
 from .template import gql_safe
+from .pagination import infer
 
 
 def identifier(raw):
@@ -12,7 +13,7 @@ def identifier(raw):
 
 
 def replay_reason(e):
-    if e['origin'] != e['page_origin']: return 'cross-origin'
+    if e['origin'] not in e.get('observed_origins',[e['page_origin']]): return 'unobserved origin'
     if not e.get('data'): return 'not labelled page content'
     if e.get('semantics') in ('telemetry', 'auth', 'config', 'write'): return 'non-data or write semantics'
     if not e.get('response_samples'): return 'no successful complete response sample'
@@ -90,9 +91,12 @@ def generate(endpoints):
             continue
         name = identifier((e.get('semantics') or 'data')+'_'+e['id'])
         cls = 'Row_'+e['id']
-        row_path, schema = row_shape(e['response_schema'])
-        prefix = row_path+(['*'] if row_path or e['response_schema'].get('type')=='array' else [])
+        row_path, schema = ([],e['response_schema']) if e.get('response_format')=='html-lift' else row_shape(e['response_schema'])
+        container=e['response_schema']
+        for part in row_path:container=container.get('properties',{}).get(part,{})
+        prefix=row_path+(['*'] if container.get('type')=='array' else [])
         labels = {tuple(x['path']):x['semantics'] for x in e.get('field_labels',[])}
+        if e.get('response_format')=='html-lift': labels={}
         e['row_path'], e['row_fields'] = row_path, row_fields(schema,labels,prefix)
         e['function'] = name
         used = set()
@@ -105,20 +109,18 @@ def generate(endpoints):
         e['signature'] = f'{name}({args}) -> list[{cls}]'
         source += ['\n@dataclass\nclass '+cls+':\n']
         for f in e['row_fields']: source.append('    '+f['name']+': '+repr(f['type'])+' = None\n')
+        e['pagination']=infer(e,row_path)
         compact = {k:e[k] for k in ('origin','template','method','params','response_schema','row_path','row_fields','body','graphql')}
+        compact.update(pagination=e['pagination'],response_format=e.get('response_format'),observed_origins=e.get('observed_origins',[e['page_origin']]))
         source.append('\n_'+e['id']+' = '+repr(compact)+'\n')
         doc = e['semantics']+'; '+e['template']+'\n'+ '\n'.join(f"{p['python_name']}: {p['semantics']}; example {p['example']!r}" for p in e['params'])
         source += ['\ndef '+e['signature']+':\n', '    '+repr(doc)+'\n',
                    '    return _invoke(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+cls+')\n']
-        pages = [p for p in e['params'] if p.get('semantics')=='page' and p['type']=='int']
-        if pages:
-            page = pages[0]['python_name']
+        if e['pagination']:
             control = 'max_pages'
             while control in used: control += '_'
-            source += ['\ndef '+name+'_pages('+args+', *, '+control+': int = 10):\n',
-                       '    """Yield observed page-number pagination; bounded, stop on empty/repeated rows."""\n',
-                       '    previous = None\n', '    for _ in range('+control+'):\n',
-                       '        rows = '+name+'('+', '.join(p['python_name'] for p in e['params'])+')\n',
-                       '        if not rows or rows == previous: return\n',
-                       '        yield from rows\n', '        previous = rows\n', '        '+page+' += '+(next((p['python_name'] for p in e['params'] if p.get('semantics')=='size' and p['type']=='int'), 'len(rows)') if pages[0]['name'].lower() in ('offset','start','from') else '1')+'\n']
+            prefix = args+', *, ' if args else '* , '
+            source += ['\ndef '+name+'_pages('+prefix+control+': int = 10):\n',
+                       '    """Yield bounded pages using the observed/labelled continuation contract."""\n',
+                       '    yield from _paginate(_'+e['id']+', ['+', '.join(p['python_name'] for p in e['params'])+'], '+cls+', '+control+')\n']
     return ''.join(source)

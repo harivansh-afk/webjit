@@ -1,0 +1,44 @@
+{
+  "task": {
+    "id": "005be9dd91c95669d6ddde9ae667125c",
+    "task_id": "005be9dd91c95669d6ddde9ae667125c",
+    "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+    "website": "https://www.qatarairways.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  "term": "baggage allowance",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.qatarairways.com/",
+        "mark_ms": 2.28
+      },
+      "success": true,
+      "page_url": "https://www.qatarairways.com/en-us/homepage.html"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "baggage allowance",
+        "mark_ms": 11413.29
+      },
+      "success": false,
+      "error": "No visible search input",
+      "page_text": "Travel alerts\nQatar Airways services to the Kingdom of Saudia Arabia\nTravelling with Power Banks\nFlights QR914 and QR915 to Auckland\nSkip to content\nQatar Airways\none-world\nExplore\n(active)\nBook\nExperience\nPrivilege Club\nHelp\n EN\nLog in\n|\nSign up\nWorld's Best Onboard Wi-Fi\n\nHonored to be the first airline to ever receive this award\n\nDiscover Starlink\nGo where it's happening\n\nExplore our offers\n\nFind great fares\n\nCollect Avios on Turo\n\nFind your rental\n\nWhere will you go next?\n\nExplore destinations\n\nExperience more on a Qatar stopover\n\nFind out more\nPlaces we think you'll love\nFrom\nStart typing to choose a city or airport.\nReturn\nOne way\nClass\nEconomy\nView more fares\n\n*Terms and conditions apply: Fares are roundtrip, per person, and include all applicable taxes, fees and fuel surcharges (which are subject to change due to currency fluctuations). The breakdown will be shown during the online booking process. Fares are correct at time of publication; however, the levels may vary based on fluctuations in the tax amount. Maximum and minimum stays may apply. Advance purchase may be required. Seats are limited, subject to availability, and may not be available on all flights. Additional terms and conditions may apply; please review at time of booking.\u00a0\n\nStarlink Wi-Fi\nQsuite\nQatar Airways\nGroup companies\nBusiness solutions\nBusiness partners\nHelp\nAbout us \nCareers \nPress releases \nSponsorship\nAl Darb Qatarisation\nAnnual reports \nEnvironmental sustainability\nHamad International Airport \nQatar Executive \nQatar Duty Free \nQatar Airways Cargo \nInternal Media Services \nDesign Organisation \nGroup companies\nCorporate travel\nBeyond Business\nGroup travel\nQMICE Meetings and Events\nAffiliate marketing\ne-Procurement and Supplier Registration\nTrade partners\nContact us\nBrowse FAQs\nTravel alerts\n\nLet\u2019s stay connected\n\nWorld's Best Business Class\n\n \n\nWorld\u2019s Best Onboard Wi-Fi\n\n \n\nBest Airline in the Middle East\n\n \n\nWorld's Best Business Class Lounge\n\nCookie policy\nLegal\nPrivacy\nAccessibility\nCombating human trafficking\nCustomer service commitment\nConditions of carriage\nOptional services and fees\nTarmac delay plan\nSitemap\n Cookie Consent\nQatar Airways. All rights reserved"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 13423.53
+      },
+      "success": false,
+      "error": "Search unavailable; no result to click"
+    }
+  ]
+}

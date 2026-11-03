@@ -42,18 +42,28 @@ def gql_safe(body):
         return False
 
 
+def is_ssr(record):
+    return record['request'].get('resource_type') in ('Document','XHR','Fetch') and 'html' in record['response'].get('mime','')
+
+
 def response_value(record):
+    if is_ssr(record) and record['response'].get('body_lifted_format')=='bdu-main-v1':
+        return record['response']['body_lifted']
     body = record['response'].get('body')
     if body is None or record['response'].get('body_truncated'):
         return None
     if 'json' in record['response'].get('mime', ''):
         try: return json.loads(body)
         except (ValueError, TypeError): return None
+    if is_ssr(record):
+        from .ssr import lift_html
+        return lift_html(body,record['request']['url'])
     return body
 
 
 def templates(records):
     buckets = defaultdict(list)
+    observed_origins=sorted({f'{u.scheme}://{u.netloc}' for r in records if (u:=urlsplit(r['request']['url'])).scheme in ('http','https')})
     for record in records:
         req = record['request']
         u = urlsplit(req['url'])
@@ -63,7 +73,7 @@ def templates(records):
         # Keep the static parent path; infer varying sibling segments within a route.
         shape = tuple('{}' if DYNAMIC.fullmatch(s) else s for s in segments)
         key = (u.scheme, u.netloc, req['method'], len(shape), tuple(sorted(parse_qs(u.query, keep_blank_values=True))),
-               graph.get('operationName') if graph else None, bool(graph))
+               graph.get('operationName') if graph else None, bool(graph), is_ssr(record))
         buckets[key].append(record)
     # Split broad shape buckets into routes differing at at most one literal
     # position; numeric/UUID/hex slots were already normalized independently.
@@ -110,6 +120,7 @@ def templates(records):
         template = '/'.join(segments) + ('?'+'&'.join(k+'={'+k+'}' for k in sorted(query)) if query else '')
         origin = f'{u.scheme}://{u.netloc}'
         identity = f"{req['method']} {origin}{template} {graph.get('operationName') if graph else ''}"
+        if is_ssr(first):identity += ' html-lift'
         schema = SchemaBuilder()
         samples = []
         for r in bucket:
@@ -118,11 +129,12 @@ def templates(records):
                 schema.add_object(val)
                 if len(samples) < 2: samples.append(val)
         output.append(dict(id='e_'+hashlib.sha256(identity.encode()).hexdigest()[:12], origin=origin,
-                           page_origin=first['origin'], template=template, method=req['method'], params=params,
+                           page_origin=first['origin'], observed_origins=observed_origins, response_format='html-lift' if is_ssr(first) else 'json', template=template, method=req['method'], params=params,
                            response_schema=schema.to_schema(), semantics='other', data=False, safe=False,
                            triggered_by=list(dict.fromkeys(json.dumps(r.get('action'), sort_keys=True) for r in bucket)),
                            examples=[r['request'] for r in bucket[:2]], response_samples=samples,
-                           graphql=graph, body=req.get('post_data'), observations=len(bucket)))
+                           graphql=graph, body=req.get('post_data'), observations=len(bucket),
+                           pagination_observations=[dict(request=r['request'],response=response_value(r)) for r in bucket if response_value(r) is not None and 200<=r['response'].get('status',0)<300]))
     return sorted(output, key=lambda e:e['id'])
 
 

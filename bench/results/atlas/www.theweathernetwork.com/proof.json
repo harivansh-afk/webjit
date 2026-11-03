@@ -1,0 +1,38 @@
+[
+  {
+    "endpoint": "e_d6035b1cbaff",
+    "request_seq": 313,
+    "url": "https://weatherapi.pelmorex.com/api/v1/observation?locale=en-CA&lat=51.028&long=-114.05&unit=metric",
+    "rows": [
+      {
+        "date": "2026-11-03T11:55",
+        "date_2": "2026-11-03T17:55",
+        "observation_weatherCode_value": "-SCT",
+        "observation_weatherCode_icon": 1,
+        "description": "Clear",
+        "observation_weatherCode_bgimage": "clearday",
+        "observation_weatherCode_overlay": "sunny",
+        "observation_temperature": 9,
+        "observation_dewPoint": -7,
+        "observation_feelsLike": 7,
+        "observation_wind_direction": "E",
+        "observation_wind_speed": 11,
+        "observation_wind_gust": 17,
+        "observation_wind_degree": 90,
+        "observation_relativeHumidity": 32,
+        "observation_pressure_value": 101.9,
+        "observation_pressure_trendKey": 2,
+        "observation_visibility": 48,
+        "observation_ceiling": 9100,
+        "url": "https://icons.twnmm.com/wx_icons/v2/",
+        "display_unit_temperature": "C",
+        "display_unit_dewPoint": "C",
+        "display_unit_wind": "km/h",
+        "display_unit_relativeHumidity": "%",
+        "display_unit_pressure": "kPa",
+        "display_unit_visibility": "km",
+        "display_unit_ceiling": "m"
+      }
+    ]
+  }
+]

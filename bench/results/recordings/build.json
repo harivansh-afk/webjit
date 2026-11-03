@@ -1,0 +1,10 @@
+{
+  "source_commit": "4e2e44ca5f5a596ecb260b4e1a251e74252a64f0",
+  "binary_sha256": "b0ef711f95ff98ffde50d901001a413a232439882b81fa8b77c85190eb333b64",
+  "build_command": "cargo build --release -p bdu",
+  "model": "claude-sonnet-5-5",
+  "environment": {
+    "BDU_CDP": "http://127.0.0.1:19226",
+    "BDU_NO_REGISTRY": "1"
+  }
+}
