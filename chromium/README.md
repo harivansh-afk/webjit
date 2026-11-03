@@ -6,7 +6,8 @@
 Build 3: `waitingForBuild3`; log `/tmp/chromium-agent-build-3.log`.
 Native repeated-session acceptance is pending.
 
-Patch 0002 handler compile: `running`; log `/tmp/chromium-agent-act-syntax.log`.
+Patch 0002 handler compile: `passed`; log `/tmp/chromium-agent-act-syntax.log`.
+Compile exit `0`; object `/nix/store/3sd5sbs4rshgphi219zhs3h333944zwr-chromium-agent-handler-check-149.0.7827.114/agent_handler.o`.
 Build 4: `notStarted: 05:30 UTC native-acceptance cutoff passed while build 3 was compiling`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.
 
 Agent settle now performs native wait, an event-driven navigation fence, then native wait again when navigation was observed. The fence accepts main-frame load, same-document navigation, or DOMContentLoaded plus 300 ms without page/network activity. It caps at 2 s and reports a cap as `stable=false`. It does not inject the old settle script.
