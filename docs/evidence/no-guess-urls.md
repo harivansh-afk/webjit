@@ -64,10 +64,10 @@ graded except the explicit incomplete run below; no judge API failures occurred.
 On the **eight disjoint tasks**, judge A regresses from **4/8 to 3/8**. The overall
 improvement includes the same two tuning wins (UMich and Fox Sports). This is not
 independent evidence of a general accuracy improvement. The additional disjoint loss is
-Trader Joe's: the branch reads the dietary lists instead of applying the requested
-low-fat/vegan filters. Remaining branch failures are Qatar (cap), Albion Basin date,
+Humira dosage on Drugs.com: the branch stops at search results instead of opening
+the dosage information page. Remaining branch failures are Qatar (cap), Albion Basin date,
 Wanderlog route evidence, DMV renewal rejected for the supplied dummy identifiers,
-and Trader Joe's filters.
+and Humira dosage.
 
 Calls rise from 36 to 54 and median wall from 21.25 s to 27.59 s. The requested merge
 gate does not impose a cost threshold. The merge follows that gate, with these accuracy
