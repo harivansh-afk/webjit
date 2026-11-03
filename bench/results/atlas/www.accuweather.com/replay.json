@@ -1,0 +1,221 @@
+[
+  {
+    "id": "e_6548bb30db89",
+    "function": "list_e_6548bb30db89",
+    "origin": "https://www.accuweather.com",
+    "template": "/",
+    "semantics": "list",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "Local, National, & Global Daily Weather Forecast | AccuWeather",
+        "headings": [
+          "Around the Globe",
+          "Hurricane Tracker",
+          "Severe Weather"
+        ],
+        "links": [
+          {
+            "text": "Go Back",
+            "href": "https://www.accuweather.com/pwa"
+          },
+          {
+            "text": "For Business",
+            "href": "https://afb.accuweather.com"
+          },
+          {
+            "text": "Warnings",
+            "href": "https://afb.accuweather.com/accuweather-skyguard"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "For Business",
+          "|",
+          "Warnings"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_a87f0d742f08",
+    "function": "detail_e_a87f0d742f08",
+    "origin": "https://www.accuweather.com",
+    "template": "/en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}",
+    "semantics": "detail",
+    "response_format": "html-lift",
+    "arguments": [
+      10021,
+      349727,
+      "locality"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "New York, NY Weather Forecast | AccuWeather",
+        "headings": [
+          "New York, NY",
+          "Around the Globe",
+          "Hurricane Tracker"
+        ],
+        "links": [
+          {
+            "text": "Go Back",
+            "href": "https://www.accuweather.com/pwa"
+          },
+          {
+            "text": "For Business",
+            "href": "https://afb.accuweather.com"
+          },
+          {
+            "text": "Warnings",
+            "href": "https://afb.accuweather.com/accuweather-skyguard"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "For Business",
+          "|",
+          "Warnings"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_c07be06713b0",
+    "function": "detail_e_c07be06713b0",
+    "origin": "https://www.accuweather.com",
+    "template": "/web-api/current-conditions?language={language}&locationKeys={locationKeys}&metric={metric}",
+    "semantics": "detail",
+    "response_format": "json",
+    "arguments": [
+      "en-us",
+      331243,
+      false
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "p_331243_extended": null,
+        "p_331243_isDayTime": true,
+        "p_331243_icon": 1,
+        "p_331243_now": "6:06 PM",
+        "p_331243_phrase": "Sunny",
+        "price": "74°",
+        "p_331243_realFeelShade": "70°",
+        "p_331243_temp": "73°"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_c238778f1d7d",
+    "function": "list_e_c238778f1d7d",
+    "origin": "https://www.accuweather.com",
+    "template": "/adops/youtube/accuweather.json",
+    "semantics": "list",
+    "response_format": "json",
+    "arguments": [],
+    "row_count": 10,
+    "rows": [
+      {
+        "kind": "youtube#playlistItem",
+        "id": "RALqvrkAFDI3ChK3aAruzYqo-sE",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmV4OVpVWFdJc1BV",
+        "date": "2026-11-02T23:31:19Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Florida Plane Encounters Thunderstorm Before Terrible Crash",
+        "description": "A plane crashed Sunday in Florida after flying through a quickly-growing thunderstorm. Icing may have been involved. How does a plane accumulate ice in Florida? Anna Azallion explains. #plane #crash #thunderstorm #icing \n\n» Subscribe now for more videos from AccuWeather: https://bit.ly/2TQgT0O\n\nDownload the AccuWeather app:\n» iOS: https://apple.co/3gwaSnL\n» Android: https://bit.ly/3xpmwGw\n\n» AccuWeather is the world’s most accurate source of weather. But don’t just take our word for it. Find out how we make a difference in the lives of more than 1.5 billion people by people who care about the weather.\n\n» Check out more weather videos here: https://www.accuweather.com/en/videos\n\nFollow AccuWeather here:\n» Facebook: https://www.facebook.com/AccuWeather\n» Twitter: https://twitter.com/accuweather",
+        "url": "https://i.ytimg.com/vi/ex9ZUXWIsPU/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/ex9ZUXWIsPU/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/ex9ZUXWIsPU/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/ex9ZUXWIsPU/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": null,
+        "count_9": null,
+        "count_10": null,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 0,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "ex9ZUXWIsPU",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "id": "n1GXKER1bRoEoJaVutdA-u53HZY",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLmo3eVpLbzVnLWhv",
+        "date": "2026-11-02T23:24:17Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Why is this buck is acting so territorial? It's \"rutting season\"",
+        "description": "t's that time of year! 🦌🍂 A deer at England's Knole Deer Park repeatedly strikes tree branches with its antlers during rutting season, when male deer compete for mates and display their strength. The mating season typically peaks in October and November. #deer #animals #shorts #rutting",
+        "url": "https://i.ytimg.com/vi/j7yZKo5g-ho/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/j7yZKo5g-ho/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/j7yZKo5g-ho/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/j7yZKo5g-ho/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": "https://i.ytimg.com/vi/j7yZKo5g-ho/maxresdefault.jpg",
+        "count_9": 1280,
+        "count_10": 720,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 1,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "j7yZKo5g-ho",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "id": "5o-l56V3xJ_AMbQG7PoetutVc_s",
+        "id_2": "VVV1WXFpM2hPZno2LTNIZHA2dEVKakFnLkZHV1piZWIycUpV",
+        "date": "2026-11-02T23:21:24Z",
+        "id_3": "UCuYqi3hOfz6-3Hdp6tEJjAg",
+        "title": "Brazil's Most Dangerous Waterfall Is Full Right Now",
+        "description": "Iguazu Falls was ROARING! Raging, muddy floodwaters thundered over the famous waterfalls Oct. 27, along the Brazil-Argentina border in October, as water flow surged to its highest level since major flooding in 2023. #shorts #iguazu #falls #brazil #argentina #flood #flooding #waterfalls",
+        "url": "https://i.ytimg.com/vi/FGWZbeb2qJU/default.jpg",
+        "count": 120,
+        "count_2": 90,
+        "url_2": "https://i.ytimg.com/vi/FGWZbeb2qJU/mqdefault.jpg",
+        "count_3": 320,
+        "count_4": 180,
+        "url_3": "https://i.ytimg.com/vi/FGWZbeb2qJU/hqdefault.jpg",
+        "count_5": 480,
+        "count_6": 360,
+        "url_4": "https://i.ytimg.com/vi/FGWZbeb2qJU/sddefault.jpg",
+        "count_7": 640,
+        "count_8": 480,
+        "url_5": "https://i.ytimg.com/vi/FGWZbeb2qJU/maxresdefault.jpg",
+        "count_9": 1280,
+        "count_10": 720,
+        "title_2": "AccuWeather",
+        "id_4": "UUuYqi3hOfz6-3Hdp6tEJjAg",
+        "snippet_position": 2,
+        "snippet_resourceId_kind": "youtube#video",
+        "id_5": "FGWZbeb2qJU",
+        "title_3": "AccuWeather",
+        "id_6": "UCuYqi3hOfz6-3Hdp6tEJjAg"
+      }
+    ],
+    "ok": true
+  }
+]

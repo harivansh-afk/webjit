@@ -1,0 +1,39 @@
+import argparse
+import asyncio
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Compile recorded site requests into typed SDKs')
+    sub = parser.add_subparsers(dest='command', required=True)
+    c = sub.add_parser('collect')
+    c.add_argument('--tasks', default='../bench/omw-easy.json')
+    c.add_argument('--out', default='../bench/results/recordings')
+    c.add_argument('--host')
+    c = sub.add_parser('collect-tasks')
+    c.add_argument('--tasks', default='../bench/omw-easy.json')
+    c.add_argument('--out', default='../bench/results/recordings')
+    c.add_argument('--binary', default='../target/release/bdu')
+    c.add_argument('--host')
+    c.add_argument('--timeout', type=int, default=300)
+    c.add_argument('--max-calls',type=int,default=12)
+    c = sub.add_parser('compile')
+    c.add_argument('recordings', type=Path)
+    c.add_argument('--out', type=Path, default=Path('../bench/results/atlas'))
+    c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
+    c.add_argument('--host')
+    c = sub.add_parser('report')
+    c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
+    args = parser.parse_args()
+    if args.command == 'collect':
+        from .collect import collect
+        asyncio.run(collect(args.tasks, args.out, args.host))
+    elif args.command == 'collect-tasks':
+        from .task_collect import collect_tasks
+        asyncio.run(collect_tasks(args.tasks,args.out,args.binary,args.host,args.timeout,args.max_calls))
+    elif args.command == 'report':
+        from .reporting_v2 import run_report
+        if run_report(args.root):raise SystemExit(1)
+    else:
+        from .pipeline import compile_all
+        compile_all(args.recordings, args.out, args.atlas, args.host)

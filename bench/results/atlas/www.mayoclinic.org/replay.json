@@ -1,0 +1,127 @@
+[
+  {
+    "id": "e_07abcf9e05fd",
+    "function": "search_e_07abcf9e05fd",
+    "origin": "https://www.mayoclinic.org",
+    "template": "/diseases-conditions/search-results?q={q}",
+    "semantics": "search",
+    "response_format": "html-lift",
+    "arguments": [
+      "fever"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "Search Results - Mayo Clinic",
+        "headings": [
+          "Diseases & Conditions",
+          "Find diseases & conditions by first letter",
+          "From research to reality, faster"
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "https://www.mayoclinic.org/"
+          },
+          {
+            "text": "Diseases & Conditions",
+            "href": "https://www.mayoclinic.org/diseases-conditions"
+          },
+          {
+            "text": "Skip this Section",
+            "href": "https://www.mayoclinic.org/diseases-conditions/search-results?q=fever#cmp-skip-alphabet-facet"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "Home",
+          "Diseases & Conditions",
+          "Easy-to-understand answers about diseases and conditions"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_43133c418a91",
+    "function": "detail_e_43133c418a91",
+    "origin": "https://www.mayoclinic.org",
+    "template": "/diseases-conditions/fever/symptoms-causes/syc-20352759",
+    "semantics": "detail",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "Fever - Symptoms and causes - Mayo Clinic",
+        "headings": [
+          "Fever Symptoms and causes",
+          "Overview",
+          "Symptoms"
+        ],
+        "links": [
+          {
+            "text": "Home",
+            "href": "https://www.mayoclinic.org/"
+          },
+          {
+            "text": "Diseases & Conditions",
+            "href": "https://www.mayoclinic.org/diseases-conditions"
+          },
+          {
+            "text": "Fever",
+            "href": "https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "Home",
+          "Diseases & Conditions",
+          "Fever"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_7c44fa51fd04",
+    "function": "other_e_7c44fa51fd04",
+    "origin": "https://www.mayoclinic.org",
+    "template": "/",
+    "semantics": "other",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "The world's best hospital - Mayo Clinic",
+        "headings": [
+          "Transforming your care",
+          "Find diseases & conditions by first letter",
+          "Healing starts here"
+        ],
+        "links": [
+          {
+            "text": "Learn how we drive innovation",
+            "href": "https://www.mayoclinic.org/change-every-future"
+          },
+          {
+            "text": "Request appointment",
+            "href": "https://www.mayoclinic.org/appointments"
+          },
+          {
+            "text": "Skip this Section",
+            "href": "https://www.mayoclinic.org/#cmp-skip-alphabet-facet"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "A",
+          "B",
+          "C"
+        ]
+      }
+    ],
+    "ok": true
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "www.qatarairways.com": {
+    "answerable": true,
+    "reason": "The planner exhausted its call budget, but the recorded allowance HTML contains the complete Economy fare table. The SDK lift preserves Lite/Classic/Convenience/Comfort checked allowances of 20/25/30/35 kg on weight-concept routes, plus the separate 23 kg piece allowances for Africa/Americas and 7 kg carry-on rule. The table is evidence from the recording, not a current booking-specific quote.",
+    "excerpt_term": "Economy",
+    "sequence": [{"endpoint":"e_e1755a27e3c2","request_seq":566,"contains":["Economy Lite","20kg","25kg","30kg","35kg","23kg"]}]
+  },
+  "cookpad.com": {
+    "answerable": true,
+    "reason": "The actual without-nuts search yields recipe headings, ingredient text and recipe links. The lifted page includes Vegan Gluten free Chocolate Chip Cookie with vegetable margarine, banana compote, brown sugar, gluten-free yeast, rice flour and chocolate chips. This supports browsing the requested recipes; it is not an ingredient cross-contamination assessment.",
+    "excerpt_term": "Vegan Gluten free",
+    "sequence": [{"endpoint":"e_f1d036c9d0a5","request_seq":94,"contains":["Without Nuts","Vegan Gluten free Chocolate Chip Cookie","Rice flour"]}]
+  },
+  "umich.edu": {
+    "answerable": true,
+    "reason": "The newly eligible umdearborn.edu giving endpoint returns Give Now with the UM-Dearborn-specific giving.umich.edu link, plus Ways to Give. No donation is submitted.",
+    "excerpt_term": "Give Now",
+    "sequence": [{"endpoint":"e_d7841b692513","request_seq":211,"contains":["Give Now","https://giving.umich.edu/um/make-a-gift#!um%2Ddearborn","Ways to Give"]}]
+  },
+  "www.google.com": {
+    "answerable": false,
+    "reason": "The planner opens Bitcoin's five-day chart, but its data is delivered through XSSI-prefixed, length-framed batchexecute RPC responses. The compiler's plain JSON parser does not decode this format. The large initial HTML was truncated during this capture and there is no generated SDK carrying the five-day chart series.",
+    "sequence": []
+  },
+  "www.stubhub.com": {
+    "answerable": false,
+    "reason": "The planner selects Absinthe, but the recorded Absinthe HTML is a client-rendered shell: its lifted main landmark has no event rows. The generated endpoints do not supply the Las Vegas theatre inventory and selected-event details together. The planner's answer alone is not counted.",
+    "sequence": []
+  },
+  "www.theweathernetwork.com": {
+    "answerable": true,
+    "reason": "The formerly excluded weatherapi.pelmorex.com observation endpoint returns Calgary coordinates 51.028,-114.05, wind speed 11 km/h, east direction and gust 17 km/h. These values are from the recording. The same-origin HTML shell alone did not contain the wind observation.",
+    "excerpt_term": "wind",
+    "sequence": [{"endpoint":"e_d6035b1cbaff","request_seq":313,"contains":["observation_wind_speed","km/h"],"equals":[{"path":[0,"observation_wind_speed"],"value":11},{"path":[0,"observation_wind_gust"],"value":17}]}]
+  },
+  "www.mayoclinic.org": {
+    "answerable": true,
+    "reason": "The final capture retains a bounded main-content lift of the 1.62 MiB fever page while omitting its oversized raw HTML. The SDK returns the symptoms list and causes section, including chills/shivering, sweating, headache, and viral/bacterial infection. Earlier captures lost or truncated this response and are archived.",
+    "excerpt_term": "Symptoms",
+    "sequence": [{"endpoint":"e_43133c418a91","request_seq":164,"contains":["Sweating","Chills and shivering","A viral infection","A bacterial infection"]}]
+  },
+  "www.recreation.gov": {
+    "answerable": false,
+    "reason": "The review API is captured and supports five-star filtering, but both task attempts fail to select Most Helpful in the native select control (including a 24-call retry). Captured review requests remain sort_key=MOST_RECENT. The recording therefore does not prove the requested most-helpful ordering; replaying a fabricated sort value would not be a valid proof.",
+    "sequence": []
+  },
+  "www.thumbtack.com": {
+    "answerable": true,
+    "reason": "The newly eligible app.thumbtack.com GraphQL ProListResponse query returns the electricians from the actual 10203 search, including Unlimited Electrical Solutions Group inc., Pro Grid Electric and FIXSERVICE LLC. The exact call uses recorded search/session identifiers; it is an SDK-only replay proof for this captured task, not a claim those identifiers remain reusable indefinitely.",
+    "excerpt_term": "Unlimited Electrical",
+    "sequence": [{"endpoint":"e_4ebf4d6090f7","request_seq":219,"contains":["Unlimited Electrical","Pro Grid Electric","FIXSERVICE"]}]
+  },
+  "www.accuweather.com": {
+    "answerable": true,
+    "reason": "The New York result-detail lift includes the 10-Day Weather Forecast, dates, daily conditions and high/low values. A consolidated main-text block preserves values held in div/span elements that paragraph-only extraction would lose.",
+    "excerpt_term": "10-Day Weather Forecast",
+    "sequence": [{"endpoint":"e_a87f0d742f08","request_seq":115,"contains":["New York, NY","10-Day Weather Forecast","11/4","71"]}]
+  },
+  "www.healthgrades.com": {
+    "answerable": true,
+    "reason": "The newly eligible provider-search-api-east-blue.healthgrades.com call uses where=Columbus, OH, what=Optometrist, distances=10 and availability=telehealth. It returns five providers including Dr. Stephanie Pisano and Dr. Danielle Remington. The evidence sample now shows actual provider rows rather than primarily configuration, so mixed content is correctly labelled as readable data.",
+    "excerpt_term": "Pisano",
+    "sequence": [{"endpoint":"e_7ecb486593a2","request_seq":274,"contains":["Stephanie Pisano","Danielle Remington","Columbus","telehealthAvailable"]}]
+  },
+  "www.bestbuy.com": {
+    "answerable": false,
+    "reason": "The planner identifies an open-box Samsung QN900F 8K television, but the captured search HTML lifts to a Loading shell. The generated SDK responses do not retain sufficient product and open-box data to independently establish that result. No success is inferred from the planner text.",
+    "sequence": []
+  }
+}

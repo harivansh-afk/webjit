@@ -1,0 +1,124 @@
+[
+  {
+    "id": "e_29caa3c6b43e",
+    "function": "other_e_29caa3c6b43e",
+    "origin": "https://umdearborn.edu",
+    "template": "/",
+    "semantics": "other",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "University of Michigan-Dearborn",
+        "headings": [
+          "Dreams In Practice",
+          "A Michigan Degree",
+          "College of Arts, Sciences, & Letters"
+        ],
+        "links": [
+          {
+            "text": "Undergraduate Programs",
+            "href": "https://umdearborn.edu/academics/program?key=&degree%5B2334%5D=2334"
+          },
+          {
+            "text": "Graduate Programs",
+            "href": "https://umdearborn.edu/academics/program?key=&degree%5B2335%5D=2335"
+          },
+          {
+            "text": "Certificates",
+            "href": "https://umdearborn.edu/academics/program?key=&program_type%5B2323%5D=2323"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "At the University of Michigan-Dearborn, we open the door to accessible higher education while equipping students with the practice-based experiences that enable them to excel, innovate and make a lasting difference.",
+          "Aspire to cure cancer? Or to chase breaking news, improve local government, reform the criminal justice system, tackle environmental challenges or seek a career in psychology, math or economics? The College of Arts, Sciences, and Letters will prepare you for these exciting pursuits and many more.",
+          "Whatever your dream may be – from starting your own business to working for a multinational firm – our top-ranked programs in the College of Business will help you stand out. You’ll gain the knowledge and skills you need to succeed in finance, digital marketing, supply chain management, information systems management or other business fields. Want more? Build on your solid undergraduate education or advance your career by continuing into our highly ranked MBA program."
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_a424c50645ab",
+    "function": "other_e_a424c50645ab",
+    "origin": "https://umich.edu",
+    "template": "/",
+    "semantics": "other",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "University of Michigan",
+        "headings": [
+          "Featured Stories",
+          "Histotripsy research center",
+          "Under the Quiet, Beyond the Eye"
+        ],
+        "links": [
+          {
+            "text": "Learn more about the research center",
+            "href": "https://news.umich.edu/10m-histotripsy-research-center-launches-to-advance-sound-wave-based-cancer-treatment/"
+          },
+          {
+            "text": "Learn more about the exhibition",
+            "href": "https://stamps.umich.edu/events/cosmo-whyte-under-the-quiet-beyond-the-eye"
+          },
+          {
+            "text": "Learn more about the Nahuatl program",
+            "href": "https://lsa.umich.edu/lsa/news-events/lsa-magazine/spring-2026/more-stories/A-Living-Language.html"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "Histotripsy research center Expanding use of a noninvasive, ultrasound-based cancer treatment is the ultimate goal of the new University of Michigan Histotripsy Center, a first-of-its-kind facility. Invented at University of Michigan Engineering, histotripsy is the first commercially available ultrasound-based approach to treating tumors, allowing them to be destroyed without surgery and with few side effects to patients. Learn more about the research center",
+          "Expanding use of a noninvasive, ultrasound-based cancer treatment is the ultimate goal of the new University of Michigan Histotripsy Center, a first-of-its-kind facility. Invented at University of Michigan Engineering, histotripsy is the first commercially available ultrasound-based approach to treating tumors, allowing them to be destroyed without surgery and with few side effects to patients.",
+          "Learn more about the research center"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_d7841b692513",
+    "function": "detail_e_d7841b692513",
+    "origin": "https://umdearborn.edu",
+    "template": "/giving",
+    "semantics": "detail",
+    "response_format": "html-lift",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "title": "Giving | University of Michigan-Dearborn",
+        "headings": [
+          "Support Dreams in Practice",
+          "Building What's Next",
+          "Look to Michigan Campaign"
+        ],
+        "links": [
+          {
+            "text": "Give Now",
+            "href": "https://giving.umich.edu/um/make-a-gift#!um%2Ddearborn"
+          },
+          {
+            "text": "Ways to Give",
+            "href": "https://umdearborn.edu/giving/ways-give"
+          },
+          {
+            "text": "Find Out More",
+            "href": "https://umdearborn.edu/look-michigan"
+          }
+        ],
+        "tables": [],
+        "text_blocks": [
+          "We conduct university business both in-person and virtually. Our office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m. Feel free to connect directly with a member of our team.",
+          "Support Dreams in Practice Give Now Building What's Next The future is being built today at the University of Michigan-Dearborn. Through the Look to Michigan campaign, your generosity fuels scholarships, hands-on learning, and life-changing opportunities that prepare students to lead and create lasting impact across Michigan and beyond. Ways to Give Look to Michigan Campaign The University of Michigan-Dearborn embarks on its most ambitious campaign to date: Look to Michigan. Find Out More Why Give? Discover the Impact of Giving. Annual Giving Give Every Year. Be a Victor Every Day. Planned Giving Create Your Legacy at University of Michigan-Dearborn. Corporate and Foundation Relations Building partnerships. Creating opportunities. How to Reach Us We conduct university business both in-person and virtually. Our office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m. Feel free to connect directly with a member of our team. 1040 - Daniel Little Building 4901 Evergreen Road Dearborn, MI 48128 View on Map Phone: 313-593-5130 [email protected]"
+        ]
+      }
+    ],
+    "ok": true
+  }
+]

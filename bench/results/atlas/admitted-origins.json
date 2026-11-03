@@ -1,0 +1,28 @@
+{
+  "www.qatarairways.com": [],
+  "cookpad.com": [],
+  "umich.edu": [
+    "https://umdearborn.edu"
+  ],
+  "www.google.com": [],
+  "www.stubhub.com": [],
+  "www.theweathernetwork.com": [
+    "https://cdn.jwplayer.com",
+    "https://contentapi.twnmm.com",
+    "https://trust.bitsighttech.com",
+    "https://weatherapi.pelmorex.com"
+  ],
+  "www.mayoclinic.org": [],
+  "www.recreation.gov": [
+    "https://help.recreation.gov"
+  ],
+  "www.thumbtack.com": [
+    "https://app.thumbtack.com"
+  ],
+  "www.accuweather.com": [],
+  "www.healthgrades.com": [
+    "https://provider-search-api-east-blue.healthgrades.com",
+    "https://zocdoc-api.healthgrades.com"
+  ],
+  "www.bestbuy.com": []
+}

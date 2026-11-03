@@ -1,5 +1,21 @@
 # Overnight plan: past SOTA on Online-Mind2Web Easy
 
+## Evening 2026-11-03: decisions and the JIT line
+
+Decided with Hari: Python becomes the program language and the DSL goes; bdu becomes a
+resident runtime (`bdu serve`) with thin CLI and MCP clients; the Decisions API verifier
+goes in the loop once gated; the JIT API compiler is the line of work (spec:
+`docs/JIT.md`). Findings that drove it: a fresh agent's review
+(`docs/evidence/agent-review-1.md`), transcript evidence that agents bypass bdu for loops,
+page-context fetch and DOM queries, 23 of 24 Easy-split sites loading JSON endpoints on
+the homepage, and both browsers serving a 530 px viewport all night. The desktop-viewport run (branch `viewport`, `BDU_VIEWPORT`, 83 tasks): judge A 37/75 (49%), judge B 42/75 (56%), median wall 33.9 s, browser time 8.2 s, against 58/46% A and 56/59% B at 530 px in two repeats. Neutral on accuracy, 3 s slower from heavier pages. Hygiene, not a lever; branch parked with the flag available, not merged. Workers tonight: `jit-recorder`, `jit-compiler`,
+`jit-experiment`, `jit-verifier`, each on its own browser port, each with a measured
+finish line from the spec's protocol.
+
+**Evening results so far**
+- Compiler (PR #31): 12 sites recorded, 33 SDK functions that replay, Decisions API at about 1 s per batched labelling call and $1.32 for 241 calls. Only 2 of 12 tasks answerable from the JSON-only SDK after a generic search; second pass (PR #32) admits first-party APIs on other origins, records during the real task, and templates server-rendered result pages as endpoints: 8 of 12 tasks answerable from the SDK alone, 63 functions replaying, 24 server-rendered endpoints. Remaining misses: Google Finance (framed RPC), StubHub and Best Buy (HTML shells), Recreation.gov (planner missed a sort). Decisions labelling across both passes: 461 calls, 1.1 s median, $3.23.
+- Verifier (PR #29, `BDU_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on is in flight on port 19229.
+
 ## Morning report
 
 Status at 13:00 UTC. All workers finished; nothing is running.

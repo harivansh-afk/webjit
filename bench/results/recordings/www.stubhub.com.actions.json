@@ -1,0 +1,57 @@
+{
+  "task": {
+    "id": "20a460a8fe1971b84411c5b1e6ac4186",
+    "task_id": "20a460a8fe1971b84411c5b1e6ac4186",
+    "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+    "website": "https://www.stubhub.com/",
+    "level": "easy",
+    "reference_length": 3
+  },
+  "term": "Las Vegas",
+  "actions": [
+    {
+      "action": {
+        "index": 1,
+        "kind": "navigate",
+        "target": "https://www.stubhub.com/",
+        "mark_ms": 31.03
+      },
+      "success": true,
+      "page_url": "https://www.stubhub.com/"
+    },
+    {
+      "action": {
+        "index": 2,
+        "kind": "search",
+        "target": "Las Vegas",
+        "mark_ms": 11300.76
+      },
+      "success": true,
+      "typed_value": "Las Vegas",
+      "box": {
+        "placeholder": "Search events, artists, teams and more",
+        "name": "",
+        "x": 258.5,
+        "y": 131
+      },
+      "page_url": "https://www.stubhub.com/secure/Search?q=Las+Vegas&searchGuid=05758BCC-291F-48FE-8E5E-7A69911C97B6",
+      "page_text": "StubHub is the world's top destination for ticket buyers and resellers. Prices may be higher or lower than face value.\u00a0\nBuy sports, concert and theater tickets on StubHub!\n1 new notification\n\nLas Vegas Raiders\n\n\u00a0\nFootball\n\u00a0\n\u2022 10 events\n\nLas Vegas Strip Circuit\n\n\u00a0\nVenue\n\u00a0\n\u2022 12 events\n\nLas Vegas Bowl\n\n\u00a0\nFootball\n\u00a0\n\u2022 1 events\n\nLas Vegas Motor Speedway\n\n\u00a0\nVenue\n\u00a0\n\u2022 18 events\n\nLas Vegas Aviators\n\n\u00a0\nBaseball\n\u00a0\n\u2022 149 events\n\nLas Vegas F1 GP\n\n\u00a0\nMotorsports\n\u00a0\n\u2022 10 events\n\nAll locations\nAll dates\n1000+ events\nRelevance\nNov\n21\nSat\nLas Vegas F1 GP 2026 - Saturday Only Pass\nTBALas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n8\nSun\nLas Vegas Raiders at San Francisco 49ers\n1:05 PMSanta Clara, CA, US\nLevi's Stadium\nThis weekend\nNov\n19-21\nThu-Sat\nLas Vegas F1 GP 2026 - 3 Day Pass (November 19-21)\nTBALas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n20\nFri\nLas Vegas F1 GP 2026 - Friday Only Pass\nTBALas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n15\nSun\nSeattle Seahawks at Las Vegas Raiders\n1:05 PMLas Vegas, NV, US\nAllegiant Stadium\nNov\n20-21\nFri-Sat\nLas Vegas F1 GP 2026 - 2 Day Pass (November 20-21)\nTBALas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n19\nThu\nLas Vegas F1 GP 2026 - Thursday Only Pass\nTBALas Vegas, NV, US\nLas Vegas Strip Circuit\nDec\n20\nSun\nDenver Broncos at Las Vegas Raiders\n1:25 PMLas Vegas, NV, US\nAllegiant Stadium\nNov\n22\nSun\nLas Vegas Raiders at Denver Broncos\n2:25 PMDenver, CO, US\nEmpower Field at Mile High\nDec\n13\nSun\nLos Angeles Chargers at Las Vegas Raiders\n1:05 PMLas Vegas, NV, US\nAllegiant Stadium\nDec\n27\nSun\nTennessee Titans at Las Vegas Raiders\n1:05 PMLas Vegas, NV, US\nAllegiant Stadium\nChristmas weekend\nNov\n20\n2027\nLas Vegas F1 GP 2027 - Saturday Only Pass\n9:00 AMLas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n18\n2027\nLas Vegas F1 GP 2027 - Thursday Only Pass\n9:00 AMLas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n19\n2027\nLas Vegas F1 GP 2027 - Friday Only Pass\n9:00 AMLas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n18-20\n2027\nLas Vegas F1 GP 2027 - 3 Day Pass (November 18-20)\n8:00 AMLas Vegas, NV, US\nLas Vegas Strip Circuit\nNov\n19-20\n2027\nLas Vegas F1 GP 2027 - 2 Day Pass (November 19-20)\n8:00 AMLas Vegas, NV, US\nLas Vegas Strip Circuit\nJan\n3\nSun\nLas Vegas Raiders at Arizona Cardinals\n2:05 PMGlendale, AZ, US\nState Farm Stadium\nNew Year's weekend\nNov\n3\nTue\nLaugh Factory Las Vegas\n8:30 PMLas Vegas, NV, US\nImagine Showroom at Horseshoe Las Vegas Hotel & Casino - Complex (Formerly Bally's)\nToday\nNov\n5\nThu\nLaugh Factory Las Vegas\n10:30 PMLas Vegas, NV, US\nImagine Showroom at Horseshoe Las Vegas Hotel & Casino - Complex (Formerly Bally's)\nThis week\nNov\n5\nThu\nLaugh Factory Las Vegas\n8:30 PMLas Vegas, NV, US\nImagine Showroom at Horseshoe Las Vegas Hotel & Casino - Complex (Formerly Bally's)\nThis week\nSee more\n\nGet pre-sale, on sale, trending events, and deals in your inbox.\n\nEmail Address\nGet notified\nBy signing up, you acknowledge and accept our privacy policy and consent to receiving emails.\u00a0\n\nDownload the StubHub app\n\nDiscover your favorite events with ease\n\nLive events all over the world\n\nUnited States\nEnglish (US)\nUS$ United States Dollar\n\nBuy and sell with confidence\n\nCustomer service all the way to your seat\n\nEvery order is 100% guaranteed\n\nOur Company\n\nAbout Us\nOpen Distribution\nAffiliate Program\nInvestors\nNewsroom\nCareers\n\nHave Questions?\n\nHelp Center\nGift Cards\n\u00a9 2000-2026 StubHub. All Rights Reserved. Use of this website signifies your agreement to our User Agreement, Privacy Notice and Cookie Notice. You are buying tickets from a third party; StubHub is not the ticket seller. Prices are set by sellers and may be above face value. User Agreement change notifications\nDo Not Share My Personal Information/Your Privacy Choices"
+    },
+    {
+      "action": {
+        "index": 3,
+        "kind": "click",
+        "target": "first search result",
+        "mark_ms": 22383.4
+      },
+      "success": true,
+      "result": {
+        "url": "https://www.stubhub.com/las-vegas-raiders-tickets/performer/139?agqi=da107d8a-f200-476a-9ab0-d9215270ccda&agi=stubhub-v2&agut=c70c297f-b7d5-4480-9a9a-702c96e20772",
+        "text": "Las Vegas Raiders\n\n\u00a0\nFootball\n\u00a0\n\u2022 10 events",
+        "x": 242.5,
+        "y": 218
+      },
+      "page_url": "https://www.stubhub.com/las-vegas-raiders-tickets/performer/139?agqi=da107d8a-f200-476a-9ab0-d9215270ccda&agi=stubhub-v2&agut=c70c297f-b7d5-4480-9a9a-702c96e20772"
+    }
+  ]
+}

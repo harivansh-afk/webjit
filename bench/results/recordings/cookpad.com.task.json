@@ -1,0 +1,168 @@
+{
+  "task": {
+    "id": "0632e496d37badee0350dad358f047c5",
+    "task_id": "0632e496d37badee0350dad358f047c5",
+    "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+    "website": "https://cookpad.com/",
+    "level": "easy",
+    "reference_length": 4
+  },
+  "command": [
+    "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+    "--session",
+    "jit-task-cookpad.com",
+    "--json",
+    "run",
+    "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts."
+  ],
+  "model": "claude-sonnet-5-5",
+  "binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/jit-compiler/target/release/bdu",
+  "elapsed_s": 21.389152536168694,
+  "exit_code": 0,
+  "timed_out": false,
+  "result": {
+    "answer": "Cookpad results for gluten-free chocolate chip cookies without nuts include: Gluten Free & Vegan Chocolate Chip Cookies; Cookie Dough Bars GF; Vegan Gluten free Chocolate Chip Cookie; Gluten-Free Chocolate Chip Cookies.",
+    "blocked": false,
+    "blocked_text": null,
+    "cache_creation_input_tokens": 8828,
+    "cache_read_input_tokens": 5253,
+    "call_usage": [
+      {
+        "cache_creation_input_tokens": 5253,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 1,
+        "output_tokens": 243,
+        "total_ms": 7695.363515,
+        "ttft_ms": 6569.574997
+      },
+      {
+        "cache_creation_input_tokens": 3575,
+        "cache_read_input_tokens": 5253,
+        "input_tokens": 2,
+        "output_tokens": 331,
+        "total_ms": 8977.78419,
+        "ttft_ms": 7990.758998
+      }
+    ],
+    "deopts": [
+      {
+        "call": 1,
+        "reason": "Ungrounded answer: use {read_variable} placeholders with only short connective text.",
+        "step": 7
+      }
+    ],
+    "effects": [
+      {
+        "effect": {
+          "dom_mutated": true,
+          "focus_moved": true,
+          "navigation_started": true,
+          "request_started": true,
+          "url_changed": true,
+          "value_changed": false
+        },
+        "step": 3
+      }
+    ],
+    "env_ms": 1661,
+    "input_tokens": 14084,
+    "languages": [
+      "dsl",
+      "dsl"
+    ],
+    "model_calls": 2,
+    "model_ms": 16672,
+    "models": [
+      "claude-sonnet-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "output_tokens": 574,
+    "overlap_ms": 770,
+    "parallel_segments": 0,
+    "phases": {
+      "brief": 156.470776,
+      "close": 0.0005600000000000001,
+      "connect": 24.155997,
+      "first_navigate": 481.53506699999997,
+      "first_settle": 1141.225058
+    },
+    "programs": [
+      "require search for gluten-free chocolate chip cookies without nuts\nrequire results page showing recipes\nrequire recipe names from results\nclick link \"gluten-free chocolate chip cookies without nuts\"\nexpect url *gluten-free*\nexpect text \"gluten-free chocolate chip cookies without nuts\"\nread recipes = link \"gluten\"\nreturn Recipes found for gluten-free chocolate chip cookies without nuts: {recipes} proved r1=g1, r2=g2, r3=recipes",
+      "require search for gluten-free chocolate chip cookies without nuts\nrequire results page showing recipes\nrequire recipe names from results\nexpect url *gluten-free*\nexpect text \"Gluten-free chocolate chip cookies without nuts\"\nread first = heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\nread second = heading \"Cookie Dough Bars GF\"\nread third = heading \"Vegan Gluten free Chocolate Chip Cookie\"\nread fourth = heading \"Gluten-Free Chocolate Chip Cookies\"\nreturn Cookpad results for gluten-free chocolate chip cookies without nuts include: {first}; {second}; {third}; {fourth}. proved r1=g1, r2=g2, r3=first"
+    ],
+    "prompt_variant": "whole",
+    "registry_path": null,
+    "replayed": false,
+    "screenshot_bytes": 0,
+    "screenshots": 0,
+    "success": true,
+    "trace": [
+      {
+        "call": 1,
+        "kind": "bdu_program",
+        "program": "require search for gluten-free chocolate chip cookies without nuts\nrequire results page showing recipes\nrequire recipe names from results\nclick link \"gluten-free chocolate chip cookies without nuts\"\nexpect url *gluten-free*\nexpect text \"gluten-free chocolate chip cookies without nuts\"\nread recipes = link \"gluten\"\nreturn Recipes found for gluten-free chocolate chip cookies without nuts: {recipes} proved r1=g1, r2=g2, r3=recipes",
+        "program_index": 1,
+        "program_truncated": false,
+        "returned_to_model": true,
+        "tool_result": "DEOPT at step 7 (return): Ungrounded answer: use {read_variable} placeholders with only short connective text.\nRequirements (retain these IDs):\n  r1: search for gluten-free chocolate chip cookies without nuts\n  r2: results page showing recipes\n  r3: recipe names from results\nPassed guards this run:\n  g1: expect url *gluten-free*\n  g2: expect text \"gluten-free chocolate chip cookies without nuts\"\nContinue in the same tab and state. Read values above remain available; proof citations need reads or passing guards in this run.\n\nValues read so far:\n  recipes = Gluten Free & Vegan Chocolate Chip Cookies -> https://cookpad.com/eng/recipes/25497039\n\nBRIEF now:\nurl https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026\ntitle \"Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad\"\nstructure: banner x2, contentinfo, navigation x2 | lists: 33 (2, 2, 31, 0, 2, 2, 2, 2 items) | forms: 32 (button \"\", textbox \"Search by recipe or ingredients\" ; button \"Bookmark\" ; button \"Bookmark\") | headings: 31\n\ne2 document \"Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026 [focused]\n  e2341 navigation\n    e2345 link \"Cookpad Cookpad\" -> https://cookpad.com/us\n      e2346 image \"Cookpad\" -> https://global-web-assets.cpcdn.com/assets/logo_circle-d106f02123de882fffdd2c06593eb2fd33f0ddf20418\u2026\n      e2347 image \"Cookpad\" -> https://global-web-assets.cpcdn.com/assets/logo_text-da02013e64b510c60b109001fc44bcb7195f9e31052878\u2026\n    e213 button\n    e2354 tablist\n      e2356 tab \"Search\"\n      e2363 link \"Premium\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026\n      e2382 tab \"Challenges\"\n      e2399 tab \"Region\"\n    e289 link \"register or login\" -> https://cookpad.com/us/login\n  e2424 banner\n    e2430 form\n      e2433 button\n      e2437 textbox \"Search by recipe or ingredients\" = \"gluten-free chocolate chip cookies without nuts\"\n    e2442 list\n      e2443 listitem\n        e2444 link \"Login\" -> https://cookpad.com/us/login\n      e2446 listitem\n        e2447 link \"Create a recipe\" -> https://cookpad.com/us/recipes/new\n  e2486 list\n    e2487 listitem\n      e2488 link \"New\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts\n    e2489 listitem\n      e2490 link \"Ranking\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popu\u2026\n  e2499 banner\n    e2503 heading \"Gluten-free chocolate chip cookies without nuts\"\n  e2507 list\n    e2508 listitem\n      e2514 heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\n        e2515 link \"Gluten Free & Vegan Chocolate Chip Cookies\" -> https://cookpad.com/eng/recipes/25497039\n      e2533 form\n        e2534 button \"Bookmark\"\n      ... 16 more text\n      e2566 list\n      e2573 image \"Whitney | Sprinkle&Spice\" -> https://img-global.cpcdn.com/users/5922bbadd3363cc1/24x24cq50/avatar.webp\n      e2621 image \"Gluten Free & Vegan Chocolate Chip Cookies\" -> https://img-global.cpcdn.com/recipes/e4515a2697487051/120x160f0.478915_0.453569_1.04403q50/gluten-f\u2026\n    e2622 listitem\n      e2628 heading \"Cookie Dough Bars GF\"\n        e2629 link \"Cookie Dough Bars GF\" -> https://cookpad.com/eng/recipes/25076352\n      e2647 form\n        e2648 button \"Bookmark\"\n      ... 5 more text\n      e2674 list\n        e2675 listitem\n        e2680 listitem\n      e2691 image \"Dan Flynn\" -> https://img-global.cpcdn.com/users/ab4d8de26eb2a849/24x24cq50/avatar.webp\n      e2739 image \"Cookie Dough Bars GF\" -> https://img-global.cpcdn.com/recipes/3a8f4c6600d7b9ca/120x160f0.5_0.5_1.0q50/cookie-dough-bars-gf-r\u2026\n    e2740 listitem\n      e2746 heading \"Blueberry White Chocolate Cookies GF\"\n        e2747 link \"Blueberry White Chocolate Cookies GF\" -> https://cookpad.com/eng/recipes/22579690\n      e2765 form\n        e2766 button \"Bookmark\"\n      ... 5 more",
+        "tool_result_truncated": true
+      },
+      {
+        "call": 2,
+        "kind": "bdu_program",
+        "program": "require search for gluten-free chocolate chip cookies without nuts\nrequire results page showing recipes\nrequire recipe names from results\nexpect url *gluten-free*\nexpect text \"Gluten-free chocolate chip cookies without nuts\"\nread first = heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\nread second = heading \"Cookie Dough Bars GF\"\nread third = heading \"Vegan Gluten free Chocolate Chip Cookie\"\nread fourth = heading \"Gluten-Free Chocolate Chip Cookies\"\nreturn Cookpad results for gluten-free chocolate chip cookies without nuts include: {first}; {second}; {third}; {fourth}. proved r1=g1, r2=g2, r3=first",
+        "program_index": 2,
+        "program_truncated": false,
+        "returned_to_model": false,
+        "tool_result": "Program completed.\nValues read:\n  first = Gluten Free & Vegan Chocolate Chip Cookies\n  fourth = Gluten-Free Chocolate Chip Cookies\n  recipes = Gluten Free & Vegan Chocolate Chip Cookies -> https://cookpad.com/eng/recipes/25497039\n  second = Cookie Dough Bars GF\n  third = Vegan Gluten free Chocolate Chip Cookie\n\nFinal page brief:\nurl https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026\ntitle \"Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad\"\nstructure: banner x2, contentinfo, navigation x2 | lists: 33 (2, 2, 31, 0, 2, 2, 2, 2 items) | forms: 32 (button \"\", textbox \"Search by recipe or ingredients\" ; button \"Bookmark\" ; button \"Bookmark\") | headings: 31\n\ne2 document \"Gluten Free Chocolate Chip Cookies Without Nuts Home Recipes - Cookpad\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026 [focused]\n  e2341 navigation\n    e2345 link \"Cookpad Cookpad\" -> https://cookpad.com/us\n      e2346 image \"Cookpad\" -> https://global-web-assets.cpcdn.com/assets/logo_circle-d106f02123de882fffdd2c06593eb2fd33f0ddf20418\u2026\n      e2347 image \"Cookpad\" -> https://global-web-assets.cpcdn.com/assets/logo_text-da02013e64b510c60b109001fc44bcb7195f9e31052878\u2026\n    e213 button\n    e2354 tablist\n      e2356 tab \"Search\"\n      e2363 link \"Premium\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?event=sear\u2026\n      e2382 tab \"Challenges\"\n      e2399 tab \"Region\"\n    e289 link \"register or login\" -> https://cookpad.com/us/login\n  e2424 banner\n    e2430 form\n      e2433 button\n      e2437 textbox \"Search by recipe or ingredients\" = \"gluten-free chocolate chip cookies without nuts\"\n    e2442 list\n      e2443 listitem\n        e2444 link \"Login\" -> https://cookpad.com/us/login\n      e2446 listitem\n        e2447 link \"Create a recipe\" -> https://cookpad.com/us/recipes/new\n  e2486 list\n    e2487 listitem\n      e2488 link \"New\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts\n    e2489 listitem\n      e2490 link \"Ranking\" -> https://cookpad.com/eng/search/gluten-free%20chocolate%20chip%20cookies%20without%20nuts?order=popu\u2026\n  e2499 banner\n    e2503 heading \"Gluten-free chocolate chip cookies without nuts\"\n  e2507 list\n    e2508 listitem\n      e2514 heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\n        e2515 link \"Gluten Free & Vegan Chocolate Chip Cookies\" -> https://cookpad.com/eng/recipes/25497039\n      e2533 form\n        e2534 button \"Bookmark\"\n      ... 16 more text\n      e2566 list\n      e2573 image \"Whitney | Sprinkle&Spice\" -> https://img-global.cpcdn.com/users/5922bbadd3363cc1/24x24cq50/avatar.webp\n      e2621 image \"Gluten Free & Vegan Chocolate Chip Cookies\" -> https://img-global.cpcdn.com/recipes/e4515a2697487051/120x160f0.478915_0.453569_1.04403q50/gluten-f\u2026\n    e2622 listitem\n      e2628 heading \"Cookie Dough Bars GF\"\n        e2629 link \"Cookie Dough Bars GF\" -> https://cookpad.com/eng/recipes/25076352\n      e2647 form\n        e2648 button \"Bookmark\"\n      ... 5 more text\n      e2674 list\n        e2675 listitem\n        e2680 listitem\n      e2691 image \"Dan Flynn\" -> https://img-global.cpcdn.com/users/ab4d8de26eb2a849/24x24cq50/avatar.webp\n      e2739 image \"Cookie Dough Bars GF\" -> https://img-global.cpcdn.com/recipes/3a8f4c6600d7b9ca/120x160f0.5_0.5_1.0q50/cookie-dough-bars-gf-r\u2026\n    e2740 listitem\n      e2746 heading \"Blueberry White Chocolate Cookies GF\"\n        e2747 link \"Blueberry White Chocolate Cookies GF\" -> https://cookpad.com/eng/recipes/22579690\n      e2765 form\n        e2766 button \"Bookmark\"\n      ... 5 more text\n      e2792 list\n        e2793 listitem\n        e2798 listitem\n      e2809 image \"Dan Flynn\" -> https://img-global.cpcdn.com/users/ab4d8de26eb2a849/24x24cq50/avatar.webp\n      e2857 image \"Blueberry White Chocolate Cookies GF\" -> https://img-global.cpcdn.com/recipes/022559ab973cf4d6/120x160cq50/blueberry-white-chocolate-co",
+        "tool_result_truncated": true
+      }
+    ],
+    "unattributed_ms": 2.592274999999063,
+    "wall_s": 19.368979733
+  },
+  "stderr": "",
+  "actions": [
+    {
+      "index": 1,
+      "kind": "navigate",
+      "target": "https://cookpad.com/",
+      "mark_ms": 30.44,
+      "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+    },
+    {
+      "index": 2,
+      "kind": "navigate",
+      "target": "https://cookpad.com/us",
+      "mark_ms": 110.95,
+      "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+    },
+    {
+      "index": 3,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 1053.19,
+      "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+    },
+    {
+      "kind": "click",
+      "target": "SPAN gluten-free chocolate chip cookies without nuts",
+      "page_url": "https://cookpad.com/us",
+      "index": 4,
+      "mark_ms": 8657.55,
+      "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+    },
+    {
+      "index": 5,
+      "kind": "navigate",
+      "target": "https://www.facebook.com/tr/",
+      "mark_ms": 9295.89,
+      "target_id": "7596A33F290707C692F7B940F4BDE1AA"
+    }
+  ],
+  "target_count": 4,
+  "recorder_errors": [
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}",
+    "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}"
+  ]
+}

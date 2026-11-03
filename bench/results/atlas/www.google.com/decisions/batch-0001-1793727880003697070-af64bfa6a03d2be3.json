@@ -1,0 +1,2463 @@
+{
+  "request": {
+    "model": "gpt-6-luna",
+    "input": "{\"e_c303c9559742\": {\"id\": \"e_c303c9559742\", \"template\": \"/s/googlesanstext/v29/{path_4}\", \"method\": \"GET\", \"origin\": \"https://fonts.gstatic.com\", \"examples\": [{\"url\": \"https://fonts.gstatic.com/s/googlesanstext/v29/5aUp9-KzpRiLCAt4Unrc-xIKmCU5oLlVnmhjtg.woff2\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://fonts.gstatic.com/s/googlesanstext/v29/5aUu9-KzpRiLCAt4Unrc-xIKmCU5qEp2iw.woff2\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_c3aa33409385\": {\"id\": \"e_c3aa33409385\", \"template\": \"/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,LvGhrf,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,RqjULd,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,p3hmRc,pjICDe,pkYo2c,pw70Gc,tw4SJc,uC5ezf,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=cBEcj\", \"method\": \"GET\", \"origin\": \"https://www.gstatic.com\", \"examples\": [{\"url\": \"https://www.gstatic.com/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,LvGhrf,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,RqjULd,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,p3hmRc,pjICDe,pkYo2c,pw70Gc,tw4SJc,uC5ezf,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=cBEcj\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_c878f687b0e8\": {\"id\": \"e_c878f687b0e8\", \"template\": \"/log?authuser={authuser}&format={format}&hasfast={hasfast}\", \"method\": \"POST\", \"origin\": \"https://play.google.com\", \"examples\": [{\"url\": \"https://play.google.com/log?hasfast=true&authuser=0&format=json\", \"method\": \"POST\", \"post_data\": \"[[1,null,null,null,null,null,null,null,null,null,[null,null,null,null,\\\"en-US\\\",null,\\\"53\\\",null,[[[\\\"Chromium\\\",\\\"149\\\"],[\\\"Not)A;Brand\\\",\\\"24\\\"]],0,\\\"Linux\\\",\\\"\\\",\\\"arm\\\",\\\"\\\",\\\"149.0.7827.114\\\"],[3,0]]],1828,[[1793727845737,null,null,null,null,null,null,\\\"[[[\\\\\\\"/client_streamz/bg/ec\\\\\\\",null,[\\\\\\\"en\\\\\\\",\\\\\\\"mk\\\\\\\"],[[[[\\\\\\\"t\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[1]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[20]],[[[\\\\\\\"n\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[1]],[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[1]]]],[\\\\\\\"/client_streamz/bg/el\\\\\\\",null,[\\\\\\\"en\\\\\\\",\\\\\\\"mk\\\\\\\"],[[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,20.2001953125]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,13.699951171875]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,14.199951171875]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,2.5]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,2]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,11.10009765625]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,0.900146484375]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,34.599853515625]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,26.7998046875]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,1.199951171875]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,15.900146484375]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,35.800048828125]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,6.300048828125]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,11.300048828125]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,16.10009765625]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,12]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,20.800048828125]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,24.60009765625]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,12.599853515625]],[[[\\\\\\\"h\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,16.099853515625]],[[[\\\\\\\"t\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,1426]],[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,17.60009765625]]]]]]\\\",null,null,null,null,null,null,0,null,null,null,null,null,1]],1793727845737]\"}, {\"url\": \"https://play.google.com/log?hasfast=true&authuser=0&format=json\", \"method\": \"POST\", \"post_data\": \"[[1,null,null,null,null,null,null,null,null,null,[null,null,null,null,\\\"en-US\\\",null,\\\"53\\\",null,[[[\\\"Chromium\\\",\\\"149\\\"],[\\\"Not)A;Brand\\\",\\\"24\\\"]],0,\\\"Linux\\\",\\\"\\\",\\\"arm\\\",\\\"\\\",\\\"149.0.7827.114\\\"],[3,0]]],1828,[[1793727845828,null,null,null,null,null,null,\\\"[[[\\\\\\\"/client_streamz/bg/frs\\\\\\\",null,[\\\\\\\"mk\\\\\\\"],[[[[\\\\\\\"_\\\\\\\"]],[null,1432]]]],[\\\\\\\"/client_streamz/bg/ec\\\\\\\",null,[\\\\\\\"en\\\\\\\",\\\\\\\"mk\\\\\\\"],[[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[3]]]],[\\\\\\\"/client_streamz/bg/el\\\\\\\",null,[\\\\\\\"en\\\\\\\",\\\\\\\"mk\\\\\\\"],[[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,17.10009765625]],[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,11]],[[[\\\\\\\"u\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,10.60009765625]],[[[\\\\\\\"n\\\\\\\"],[\\\\\\\"_\\\\\\\"]],[null,103.59999990463257]]]]]]\\\",null,null,null,null,null,null,0,null,null,null,null,null,2]],1793727845833]\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_d0e0cbe26773\": {\"id\": \"e_d0e0cbe26773\", \"template\": \"/finance/_/FinHubUi/data/batchexecute?_reqid={_reqid}&bl={bl}&f.sid={f.sid}&hl={hl}&rpcids={rpcids}&rt={rt}&soc-app={soc-app}&soc-device={soc-device}&soc-platform={soc-platform}&source-path={source-path}\", \"method\": \"POST\", \"origin\": \"https://www.google.com\", \"examples\": [{\"url\": \"https://www.google.com/finance/_/FinHubUi/data/batchexecute?rpcids=zKAP2e&source-path=%2Ffinance%2F&f.sid=-8954390051672317450&bl=boq_finhub-uiserver_20261101.02_p0&hl=en-US&soc-app=1&soc-platform=1&soc-device=1&_reqid=63844&rt=c\", \"method\": \"POST\", \"post_data\": \"f.req=%5B%5B%5B%22zKAP2e%22%2C%22%5B%5C%22EGqwah0Z%5C%22%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&\"}, {\"url\": \"https://www.google.com/finance/_/FinHubUi/data/batchexecute?rpcids=XB3kn&source-path=%2Ffinance%2F&f.sid=-8954390051672317450&bl=boq_finhub-uiserver_20261101.02_p0&hl=en-US&soc-app=1&soc-platform=1&soc-device=1&_reqid=163844&rt=c\", \"method\": \"POST\", \"post_data\": \"f.req=%5B%5B%5B%22XB3kn%22%2C%22%5B%5C%22%5C%22%2Cnull%2C1%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_d60205731d9f\": {\"id\": \"e_d60205731d9f\", \"template\": \"/faviconV2?client={client}&fallback_opts={fallback_opts}&size={size}&type={type}&url={url}\", \"method\": \"GET\", \"origin\": \"https://encrypted-tbn2.gstatic.com\", \"examples\": [{\"url\": \"https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.fool.com&client=FINANCE_HUB&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://encrypted-tbn2.gstatic.com/faviconV2?url=https://sg.finance.yahoo.com&client=FINANCE_HUB&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_ed5997cda732\": {\"id\": \"e_ed5997cda732\", \"template\": \"/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,pjICDe,pkYo2c,pw70Gc,tw4SJc,uC5ezf,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=p3hmRc,LvGhrf,RqjULd\", \"method\": \"GET\", \"origin\": \"https://www.gstatic.com\", \"examples\": [{\"url\": \"https://www.gstatic.com/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,pjICDe,pkYo2c,pw70Gc,tw4SJc,uC5ezf,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=p3hmRc,LvGhrf,RqjULd\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_f412ac95a733\": {\"id\": \"e_f412ac95a733\", \"template\": \"/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,LvGhrf,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,RqjULd,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,cBEcj,cl3jf,df57rc,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,p3hmRc,pjICDe,pkYo2c,pw70Gc,q0xTif,sOXFj,tw4SJc,uC5ezf,uPaolb,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=Tv7dAe\", \"method\": \"GET\", \"origin\": \"https://www.gstatic.com\", \"examples\": [{\"url\": \"https://www.gstatic.com/_/mss/boq-finhub/_/js/k=boq-finhub.FinHubUi.en_US.4dmZRWQ_M-M.2018.O/ck=boq-finhub.FinHubUi.ZxQNItPgjpA.L.B1.O/am=BBACAAAAAAAAgAAAIAAAAAAIAAAAAAAAAAAIAkAAABBAKAgARABJEyARAAAAGAAAAOAowAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAicCg/d=1/exm=A7fCU,AXXMkb,B9DV4b,BBI74,BVgquf,Br7nPe,CR0yf,CpEtFb,CwGjRb,EFQ78c,EUYPub,FAa0,FBCYid,HU2IR,IZT63,JNoxi,Jaab7,KUM7Z,LBaJxb,LEikZe,LvGhrf,M3JsWe,MI6k7c,MYm9w,MdUzUe,MpJwZc,NYR6fd,NwH0H,O1Gjze,O626Fe,O6y8ed,OTA3Ae,OvCQqe,PE3ys,PIVayb,PMybH,PrPYRd,QIhFr,QVAk9c,RAsjEe,RE7MXd,RMhBfe,RqjULd,Rr5NOe,RyvaUb,S1avQ,SdcwHb,SpsfSb,UUJqVe,Uas9Hd,Ulmmrd,V3dDOb,VBl5Ff,Vh2Tqc,W8bNCd,WOzuq,Wf0Cmd,Wq6lxf,XVMNvd,Xn5N7c,YYmHzb,Z5uLle,ZDZcre,ZvHseb,ZwDk9d,_b,_tp,aIe7ef,aW3pY,aomhLc,ax9Vtb,bMnEOc,bShTnc,bZ0mod,byfTOb,cBEcj,cl3jf,df57rc,dsBBae,duFQFc,e5qFLc,ebZ3mb,gRCEEc,gW5sDd,gYfsDd,gychg,hKSk3e,hT8HDb,hc6Ubd,hton8c,kjKdXe,lazG7b,lsjVmc,lwddkf,mI3LFb,mdR7q,mpIzMd,n0jUde,n73qwf,nP3J7e,nyZJM,p3hmRc,pjICDe,pkYo2c,pw70Gc,q0xTif,sOXFj,tw4SJc,uC5ezf,uPaolb,uoEu0c,w9C4d,w9hDv,ws9Tlc,xBCn9,xNSwve,xQtZb,xUdipf,xisSze,yjuLLc,zPA3Tc,zbML3c,zr1jrb/excm=_b,_tp,homeview/ed=1/wt=2/ujg=1/rs=ALfA75fQS9DUklt5CCYpdd65-G_JFmZ13A/ee=AfeaP:TkrAjf;BgS6mb:fidj5d;BjwMce:cXX2Wb;CxXAWb:YyRLvc;D0uLQb:UrRsXe;DQEued:Fevhcf;DULqB:RKfG5c;DpcR3d:zL72xf;EABSZ:MXZt9d;EVNhjf:pw70Gc;EmZ2Bf:zr1jrb;EnlcNd:WeHg4;F9mqte:UoRcbe;FSxmUe:fiZR8b;G0KhTb:LIaoZ;GleZL:J1A7Od;HMDDWe:G8QUdb;IsdWVc:qzxzOb;JXJSm:ii1RGf;JXS8fb:Qj0suc;JqSq7d:y9ePhe;JsbNhc:Xd8iUd;K5nYTd:ZDZcre;KDb6nb:fE9n2;KQzWid:ZMKkN;LBgRLc:SdcwHb;MNkAde:KMCd1d;Me32dd:MEeYgc;NJ1rfe:qTnoBf;NPKaK:SdcwHb;NSEoX:lazG7b;NjIwef:YVgi7d;Np8Qkd:Dpx6qc;Nyt6ic:jn2sGd;OgagBe:cNTe0;OiqE2c:TFpEK;Pjplud:EEDORb;QGR0gd:Mlhmy;Qk7yid:BbYS0d;R9Ulx:CR7Ufe;SFghJd:YRZpK;SLtqO:Kh1xYe;SNUn3:ZwDk9d;ScI3Yc:e7Hzgb;SzQQ3e:dNhofb;TroZ1d:vVVzjb;UDrY1c:eps46d;UVmjEd:EesRsb;UYRIEb:HzTAQc;Uvc8o:VDovNc;V2HTTe:RolTY;VGRfx:VFqbr;VN6jIc:ddQyuf;VOcgDe:YquhTb;VhA7bd:vAmQFf;WDGyFe:jcVOxd;Wfmdue:g3MJlb;Y3c5sd:FGbfLe;YIZmRd:A1yn5d;YymWX:gJzDyc;ZMvdv:PHFPjb;ZSH6tc:QAvyLe;a56pNe:JEfCwb;aAJE9c:WHW6Ef;aCJ9tf:qKftvc;aVZq3e:EMeVIb;aZ61od:arTwJ;aci7y:Z5Tr6c;bUIkwb:WMwEHe;bcPXSc:gSZLJb;cEt90b:ws9Tlc;cFTWae:gT8qnd;dIoSBb:SpsfSb;dowIGb:ebZ3mb;dtl0hd:lLQWFe;eBAeSb:zbML3c;eBZ5Nd:audvde;eHDfl:ofjVkb;eJKchc:ATg1be;euOXY:OZjbQ;g8nkx:U4MzKc;gaub4:TN6bMe;gtVSi:ekUOYd;h3MYod:iAmrSd;hjRo6e:F62sG;hlqGX:FWz1ic;hsLsYc:Vl118;iFQyKf:QIhFr;kbAm9d:MkHyGd;lOO0Vd:OTA3Ae;lbfkyf:MqGdUd;mtKMCc:ZG5Tfe;nBZnZe:CvErjb;oGtAuc:sOXFj;oiBhre:OuMkRd;osNlFe:eRJvTc;pKJiXd:VCenhc;pNsl2d:j9Yuyc;pXdRYb:MdUzUe;qQEoOc:KUM7Z;qZx2Fc:j0xrE;qaS3gd:yiLg6e;qafBPd:yDVVkb;qavrXe:I0C9u;qddgKe:xQtZb;ropkZ:hjoqoe;sTsDMc:JksfDf;teSRSb:BMLai;tosKvd:ZCqP3;trZL0b:qY8PFe;uuQkY:u2V3ud;w3bZCb:ZPGaIb;w9w86d:aIe7ef;wFpbG:JbGbBc;wQlYve:aLUfP;wR5FRb:O1Gjze;wV5Pjc:L8KGxe;wtUFaf:SKlaeb;xBbsrc:NEW1Qc;xqZiqf:BBI74;ysNiMc:CpIBjd;yxTchf:KUM7Z;z97YGf:oug9te;zxnPse:duFQFc/dti=1/m=Tv7dAe\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_fd166cbb2296\": {\"id\": \"e_fd166cbb2296\", \"template\": \"/feedback/js/help/prod/service/lazy.min.js\", \"method\": \"GET\", \"origin\": \"https://www.gstatic.com\", \"examples\": [{\"url\": \"https://www.gstatic.com/feedback/js/help/prod/service/lazy.min.js\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}, \"e_fe9745e29b68\": {\"id\": \"e_fe9745e29b68\", \"template\": \"/faviconV2?client={client}&fallback_opts={fallback_opts}&size={size}&type={type}&url={url}\", \"method\": \"GET\", \"origin\": \"https://encrypted-tbn1.gstatic.com\", \"examples\": [{\"url\": \"https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL\", \"method\": \"GET\", \"post_data\": \"\"}, {\"url\": \"https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL\", \"method\": \"GET\", \"post_data\": \"\"}], \"schema\": {\"$schema\": \"http://json-schema.org/schema#\"}, \"response_sample\": \"[]\"}}",
+    "questions": [
+      {
+        "name": "e_c303c9559742_p0",
+        "type": "choice",
+        "instructions": "Classify path parameter 'path_4' in endpoint e_c303c9559742.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_c3aa33409385_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_c3aa33409385 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_c3aa33409385_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_c3aa33409385 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_c3aa33409385_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_c3aa33409385 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_c878f687b0e8_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_c878f687b0e8 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_c878f687b0e8_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_c878f687b0e8 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_c878f687b0e8_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_c878f687b0e8 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_c878f687b0e8_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'authuser' in endpoint e_c878f687b0e8.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_c878f687b0e8_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'format' in endpoint e_c878f687b0e8.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_c878f687b0e8_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'hasfast' in endpoint e_c878f687b0e8.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_d0e0cbe26773 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_d0e0cbe26773 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_d0e0cbe26773_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_d0e0cbe26773 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_d0e0cbe26773_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter '_reqid' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'bl' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'f.sid' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p3",
+        "type": "choice",
+        "instructions": "Classify query parameter 'hl' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p4",
+        "type": "choice",
+        "instructions": "Classify query parameter 'rpcids' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p5",
+        "type": "choice",
+        "instructions": "Classify query parameter 'rt' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p6",
+        "type": "choice",
+        "instructions": "Classify query parameter 'soc-app' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p7",
+        "type": "choice",
+        "instructions": "Classify query parameter 'soc-device' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p8",
+        "type": "choice",
+        "instructions": "Classify query parameter 'soc-platform' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d0e0cbe26773_p9",
+        "type": "choice",
+        "instructions": "Classify query parameter 'source-path' in endpoint e_d0e0cbe26773.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_d60205731d9f by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_d60205731d9f carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_d60205731d9f_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_d60205731d9f is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_d60205731d9f_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'client' in endpoint e_d60205731d9f.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'fallback_opts' in endpoint e_d60205731d9f.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'size' in endpoint e_d60205731d9f.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_p3",
+        "type": "choice",
+        "instructions": "Classify query parameter 'type' in endpoint e_d60205731d9f.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_d60205731d9f_p4",
+        "type": "choice",
+        "instructions": "Classify query parameter 'url' in endpoint e_d60205731d9f.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_ed5997cda732_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_ed5997cda732 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_ed5997cda732_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_ed5997cda732 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_ed5997cda732_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_ed5997cda732 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_f412ac95a733_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_f412ac95a733 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_f412ac95a733_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_f412ac95a733 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_f412ac95a733_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_f412ac95a733 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_fd166cbb2296_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_fd166cbb2296 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fd166cbb2296_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_fd166cbb2296 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_fd166cbb2296_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_fd166cbb2296 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_fe9745e29b68_kind",
+        "type": "choice",
+        "instructions": "Classify endpoint e_fe9745e29b68 by its actual purpose.",
+        "choices": [
+          {
+            "value": "search"
+          },
+          {
+            "value": "detail"
+          },
+          {
+            "value": "list"
+          },
+          {
+            "value": "suggest"
+          },
+          {
+            "value": "config"
+          },
+          {
+            "value": "telemetry"
+          },
+          {
+            "value": "auth"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fe9745e29b68_data",
+        "type": "predicate",
+        "instructions": "Endpoint e_fe9745e29b68 carries page content a user would read, rather than telemetry, configuration, errors or bot challenges."
+      },
+      {
+        "name": "e_fe9745e29b68_safe",
+        "type": "predicate",
+        "instructions": "Endpoint e_fe9745e29b68 is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations."
+      },
+      {
+        "name": "e_fe9745e29b68_p0",
+        "type": "choice",
+        "instructions": "Classify query parameter 'client' in endpoint e_fe9745e29b68.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fe9745e29b68_p1",
+        "type": "choice",
+        "instructions": "Classify query parameter 'fallback_opts' in endpoint e_fe9745e29b68.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fe9745e29b68_p2",
+        "type": "choice",
+        "instructions": "Classify query parameter 'size' in endpoint e_fe9745e29b68.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fe9745e29b68_p3",
+        "type": "choice",
+        "instructions": "Classify query parameter 'type' in endpoint e_fe9745e29b68.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "e_fe9745e29b68_p4",
+        "type": "choice",
+        "instructions": "Classify query parameter 'url' in endpoint e_fe9745e29b68.",
+        "choices": [
+          {
+            "value": "query"
+          },
+          {
+            "value": "filter"
+          },
+          {
+            "value": "sort"
+          },
+          {
+            "value": "page"
+          },
+          {
+            "value": "size"
+          },
+          {
+            "value": "id"
+          },
+          {
+            "value": "token"
+          },
+          {
+            "value": "other"
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "model": "gpt-6-luna",
+    "answers": [
+      {
+        "type": "choice",
+        "name": "e_c303c9559742_p0",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.0
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.01
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_c3aa33409385_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.01
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.01
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.05
+          },
+          {
+            "value": "auth",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.92
+          }
+        ],
+        "confidence": 0.91
+      },
+      {
+        "type": "predicate",
+        "name": "e_c3aa33409385_data",
+        "probability": 0.01
+      },
+      {
+        "type": "predicate",
+        "name": "e_c3aa33409385_safe",
+        "probability": 0.84
+      },
+      {
+        "type": "choice",
+        "name": "e_c878f687b0e8_kind",
+        "choice": "telemetry",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 1.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 1.0
+      },
+      {
+        "type": "predicate",
+        "name": "e_c878f687b0e8_data",
+        "probability": 0.05
+      },
+      {
+        "type": "predicate",
+        "name": "e_c878f687b0e8_safe",
+        "probability": 0.0
+      },
+      {
+        "type": "choice",
+        "name": "e_c878f687b0e8_p0",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.58
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.01
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.39
+          }
+        ],
+        "confidence": 0.52
+      },
+      {
+        "type": "choice",
+        "name": "e_c878f687b0e8_p1",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.9
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.07
+          }
+        ],
+        "confidence": 0.89
+      },
+      {
+        "type": "choice",
+        "name": "e_c878f687b0e8_p2",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.97
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.01
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_kind",
+        "choice": "list",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.06
+          },
+          {
+            "value": "detail",
+            "probability": 0.36
+          },
+          {
+            "value": "list",
+            "probability": 0.51
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.01
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.06
+          }
+        ],
+        "confidence": 0.44
+      },
+      {
+        "type": "predicate",
+        "name": "e_d0e0cbe26773_data",
+        "probability": 0.13
+      },
+      {
+        "type": "predicate",
+        "name": "e_d0e0cbe26773_safe",
+        "probability": 0.03
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p0",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.27
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.01
+          },
+          {
+            "value": "page",
+            "probability": 0.02
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.06
+          },
+          {
+            "value": "token",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.61
+          }
+        ],
+        "confidence": 0.55
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p1",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.27
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.02
+          },
+          {
+            "value": "other",
+            "probability": 0.7
+          }
+        ],
+        "confidence": 0.66
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p2",
+        "choice": "token",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.04
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.01
+          },
+          {
+            "value": "token",
+            "probability": 0.93
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.92
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p3",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.28
+          },
+          {
+            "value": "filter",
+            "probability": 0.11
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.61
+          }
+        ],
+        "confidence": 0.55
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p4",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.74
+          },
+          {
+            "value": "filter",
+            "probability": 0.04
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.19
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.7
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p5",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.51
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.48
+          }
+        ],
+        "confidence": 0.44
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p6",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.67
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.32
+          }
+        ],
+        "confidence": 0.62
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p7",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.81
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.19
+          }
+        ],
+        "confidence": 0.78
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p8",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.82
+          },
+          {
+            "value": "filter",
+            "probability": 0.02
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.16
+          }
+        ],
+        "confidence": 0.79
+      },
+      {
+        "type": "choice",
+        "name": "e_d0e0cbe26773_p9",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.97
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.01
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "predicate",
+        "name": "e_d60205731d9f_data",
+        "probability": 0.01
+      },
+      {
+        "type": "predicate",
+        "name": "e_d60205731d9f_safe",
+        "probability": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_p0",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.94
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.04
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_p1",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.96
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.03
+          }
+        ],
+        "confidence": 0.95
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_p2",
+        "choice": "size",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.02
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.98
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_p3",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.11
+          },
+          {
+            "value": "filter",
+            "probability": 0.03
+          },
+          {
+            "value": "sort",
+            "probability": 0.01
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.04
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.81
+          }
+        ],
+        "confidence": 0.78
+      },
+      {
+        "type": "choice",
+        "name": "e_d60205731d9f_p4",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.5
+          },
+          {
+            "value": "filter",
+            "probability": 0.37
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.12
+          }
+        ],
+        "confidence": 0.43
+      },
+      {
+        "type": "choice",
+        "name": "e_ed5997cda732_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.01
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.1
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.01
+          },
+          {
+            "value": "auth",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.87
+          }
+        ],
+        "confidence": 0.85
+      },
+      {
+        "type": "predicate",
+        "name": "e_ed5997cda732_data",
+        "probability": 0.06
+      },
+      {
+        "type": "predicate",
+        "name": "e_ed5997cda732_safe",
+        "probability": 0.98
+      },
+      {
+        "type": "choice",
+        "name": "e_f412ac95a733_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.01
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.03
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.01
+          },
+          {
+            "value": "auth",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.94
+          }
+        ],
+        "confidence": 0.93
+      },
+      {
+        "type": "predicate",
+        "name": "e_f412ac95a733_data",
+        "probability": 0.05
+      },
+      {
+        "type": "predicate",
+        "name": "e_f412ac95a733_safe",
+        "probability": 0.96
+      },
+      {
+        "type": "choice",
+        "name": "e_fd166cbb2296_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.0
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.01
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.01
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.98
+          }
+        ],
+        "confidence": 0.98
+      },
+      {
+        "type": "predicate",
+        "name": "e_fd166cbb2296_data",
+        "probability": 0.08
+      },
+      {
+        "type": "predicate",
+        "name": "e_fd166cbb2296_safe",
+        "probability": 0.89
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_kind",
+        "choice": "other",
+        "probabilities": [
+          {
+            "value": "search",
+            "probability": 0.0
+          },
+          {
+            "value": "detail",
+            "probability": 0.01
+          },
+          {
+            "value": "list",
+            "probability": 0.0
+          },
+          {
+            "value": "suggest",
+            "probability": 0.0
+          },
+          {
+            "value": "config",
+            "probability": 0.0
+          },
+          {
+            "value": "telemetry",
+            "probability": 0.0
+          },
+          {
+            "value": "auth",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.99
+          }
+        ],
+        "confidence": 0.99
+      },
+      {
+        "type": "predicate",
+        "name": "e_fe9745e29b68_data",
+        "probability": 0.09
+      },
+      {
+        "type": "predicate",
+        "name": "e_fe9745e29b68_safe",
+        "probability": 0.99
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_p0",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.88
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.1
+          }
+        ],
+        "confidence": 0.86
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_p1",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.97
+          },
+          {
+            "value": "filter",
+            "probability": 0.01
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.0
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.02
+          }
+        ],
+        "confidence": 0.97
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_p2",
+        "choice": "size",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.1
+          },
+          {
+            "value": "filter",
+            "probability": 0.0
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.9
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.0
+          }
+        ],
+        "confidence": 0.89
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_p3",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.83
+          },
+          {
+            "value": "filter",
+            "probability": 0.06
+          },
+          {
+            "value": "sort",
+            "probability": 0.0
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.02
+          },
+          {
+            "value": "id",
+            "probability": 0.0
+          },
+          {
+            "value": "token",
+            "probability": 0.0
+          },
+          {
+            "value": "other",
+            "probability": 0.09
+          }
+        ],
+        "confidence": 0.81
+      },
+      {
+        "type": "choice",
+        "name": "e_fe9745e29b68_p4",
+        "choice": "query",
+        "probabilities": [
+          {
+            "value": "query",
+            "probability": 0.75
+          },
+          {
+            "value": "filter",
+            "probability": 0.03
+          },
+          {
+            "value": "sort",
+            "probability": 0.01
+          },
+          {
+            "value": "page",
+            "probability": 0.0
+          },
+          {
+            "value": "size",
+            "probability": 0.01
+          },
+          {
+            "value": "id",
+            "probability": 0.13
+          },
+          {
+            "value": "token",
+            "probability": 0.01
+          },
+          {
+            "value": "other",
+            "probability": 0.06
+          }
+        ],
+        "confidence": 0.71
+      }
+    ],
+    "usage": {
+      "input_tokens": 20957,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 13729,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 13729,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 20957
+    }
+  },
+  "status": 200,
+  "latency_s": 0.4619177079293877
+}
