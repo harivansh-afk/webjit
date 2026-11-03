@@ -71,7 +71,7 @@ async def run(config):
     # The judge is an extra model call that grades the run; it is not part of the task.
     agent = Agent(
         task=config["goal"]
-        + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs. Start on the named website; do not use Google Search.",
+        + "\nUse only the newly opened blank tab and tabs you create. Do not inspect, switch to, or close pre-existing user tabs.",
         llm=llm,
         browser=browser,
         use_judge=False,

@@ -558,6 +558,7 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(killpg.call_args.args[0], 4242)
         self.assertIn("killed after 240 s", metrics["error"])
         self.assertEqual(metrics["model_calls"], 0)
+        self.assertIsNone(metrics["env_ms"])
 
     def test_redaction_hides_credentials(self):
         with patch.dict(

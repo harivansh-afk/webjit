@@ -442,6 +442,7 @@ def competitor_command(arm, config):
 
 def run_competitor(task, arm, model, metrics, cwd):
     """Spawn one arm process per task; it writes a JSON result file."""
+    metrics["env_ms"] = None  # These packages expose no comparable env counter.
     chromium = os.environ.get("BENCH_CHROMIUM") or shutil.which("chromium")
     if not chromium and arm != "browser-use":
         raise ValueError("no chromium binary: set BENCH_CHROMIUM")
