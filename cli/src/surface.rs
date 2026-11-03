@@ -273,6 +273,9 @@ impl Surface for ChromeSurface {
         if std::env::var("BDU_READ_READY").as_deref() == Ok("0") {
             return self.tree().await;
         }
+        // The DOM readiness probe and the typed read must describe the same
+        // content, including mutations inside the normal snapshot cache window.
+        *self.cache.lock().await = None;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
         loop {
             let tree = self.tree().await?;
