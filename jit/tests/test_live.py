@@ -14,7 +14,7 @@ def fixture():
         schema={'type':'object','properties':{'items':{'type':'array','items':{'type':'object','properties':{'title':{'type':'string'},'url':{'type':'string'}}}}}} if name.startswith('search') else {'type':'object','properties':{'title':{'type':'string'},'rating':{'type':'number'}}}
         url='https://example.com'+('/search?q=bread' if name.startswith('search') else '/recipe/1')
         req=dict(method='GET',url=url,post_data=None)
-        endpoints.append(dict(id=name,origin='https://example.com',page_origin='https://example.com',template=path,params=params,body=None,graphql=None,semantics=name.split('_')[0],data=True,generated=True,response_schema=schema,response_samples=[body],examples=[req],field_labels=[]))
+        endpoints.append(dict(id=name,method='GET',origin='https://example.com',page_origin='https://example.com',template=path,params=params,body=None,graphql=None,semantics=name.split('_')[0],data=True,generated=True,response_schema=schema,response_samples=[body],examples=[req],field_labels=[]))
         records.append(dict(request=req,response=dict(status=200,mime='application/json',body=json.dumps(body)),action=None))
     source=generate(endpoints,'monty')
     runtime=FakeRuntime(records);ns=runtime.load(source)
