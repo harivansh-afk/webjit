@@ -63,6 +63,15 @@
    protocol::Agent::Dispatcher::wire(dispatcher, this);
  }
  
+@@ -132,7 +135,7 @@
+ }
+ 
+ content::RenderFrameHost *
+-AgentHandler::FindFrame(const std::optional<std::string> &id) {
++AgentHandler::FindFrame(const std::optional<std::string> &id, bool local_root) {
+   if (!contents_) {
+     return nullptr;
+   }
 @@ -149,7 +152,7 @@
    }
    // ToolExecutor CHECKs local-root routing. Same-process child frames share

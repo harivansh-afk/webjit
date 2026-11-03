@@ -1,12 +1,10 @@
 {
   "stage": "running",
-  "command": "nix build .#chromium-agent-syntax -L --cores 6 --out-link result-agent-act-syntax",
+  "attempt": 2,
+  "command": "nix build .#chromium-agent-syntax -L --cores 6 --keep-failed --out-link result-agent-act-syntax",
   "log": "/tmp/chromium-agent-act-syntax.log",
   "patches": [
     "0001-agent-cdp-domain.patch",
     "0002-agent-act.patch"
-  ],
-  "pid": 3087794,
-  "expected_output": "/nix/store/fqb36lxbp6yx84mapixlal1apscyfkq2-chromium-agent-handler-check-149.0.7827.114",
-  "patch_sha256": "ffb3406746920e8aa826ee9767ed4c4a5c7812f3058709240f100cfe56e7bd44"
+  ]
 }
