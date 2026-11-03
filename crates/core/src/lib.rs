@@ -183,7 +183,7 @@ impl Node {
                     | "menuitemcheckbox"
                     | "menuitemradio"
             );
-            if control {
+            if control || (n.role == "button" && n.has_state("hasPopup=listbox")) {
                 let mut piece = n.role.clone();
                 if !n.name.is_empty() {
                     piece.push_str(&format!(" {}", quote(&n.name)));
@@ -452,6 +452,22 @@ pub trait Surface: Send + Sync {
     async fn tree(&self) -> Result<Tree, SurfaceError>;
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;
+    /// Validate block metadata against typed state, retaining title/heading and node context.
+    async fn verified_brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
+        let brief = self.brief(budget_tokens).await?;
+        let Ok(tree) = self.tree().await else {
+            return Ok(brief);
+        };
+        let body = if brief.starts_with("BLOCKED:") {
+            brief.split_once('\n').map_or("", |(_, body)| body)
+        } else {
+            &brief
+        };
+        Ok(match blocked_tree(&tree) {
+            Some(marker) => format!("BLOCKED: {marker}\n{body}"),
+            None => body.to_string(),
+        })
+    }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;
@@ -478,7 +494,29 @@ pub fn normalize(s: &str) -> String {
 }
 
 /// Match visible block messages, excluding URL metadata and numeric substrings.
+pub fn blocked_tree(tree: &Tree) -> Option<String> {
+    blocked_text(&tree.title)
+        .or_else(|| {
+            tree.root
+                .walk()
+                .filter(|n| n.role == "heading")
+                .find_map(|n| blocked_text(&n.name))
+        })
+        .or_else(|| blocked_text(&tree.render()))
+}
+
+/// Match visible block messages, excluding URL metadata and numeric substrings.
 pub fn blocked_text(text: &str) -> Option<String> {
+    let interactive = text
+        .lines()
+        .filter(|l| {
+            [
+                "button", "link", "textbox", "checkbox", "combobox", "option",
+            ]
+            .iter()
+            .any(|r| l.contains(&format!(" {r} ")))
+        })
+        .count();
     for line in text.lines().filter(|l| !l.starts_with("url ")) {
         let lower = line.to_lowercase();
         for marker in [
@@ -507,6 +545,16 @@ pub fn blocked_text(text: &str) -> Option<String> {
                     }
                 }
                 if marker == "403"
+                    && !(lower.trim_start().starts_with("title ")
+                        || lower.contains("heading ")
+                        || interactive < 40)
+                {
+                    continue;
+                }
+                if marker == "403" && (lower.contains("unit 403") || lower.contains("link ")) {
+                    continue;
+                }
+                if marker == "403"
                     && !lower
                         .replace("403(b)", "403b")
                         .replace("403 (b)", "403b")
@@ -520,6 +568,30 @@ pub fn blocked_text(text: &str) -> Option<String> {
         }
     }
     None
+}
+
+fn typo_distance(a: &str, b: &str) -> usize {
+    if b.is_empty() {
+        return 3;
+    }
+    let a: Vec<_> = a.chars().take(120).collect();
+    let b: Vec<_> = b.chars().take(120).collect();
+    if a.len().abs_diff(b.len()) > 2 {
+        return 3;
+    }
+    let mut row: Vec<_> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let previous = row[j + 1];
+            row[j + 1] = (row[j] + 1)
+                .min(previous + 1)
+                .min(diagonal + usize::from(ca != cb));
+            diagonal = previous;
+        }
+    }
+    row[b.len()].min(3)
 }
 
 fn name_tier(name: &str, want: &str) -> usize {
@@ -562,6 +634,14 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
             })
             .collect()
     });
+    let mut landmarks = std::collections::HashSet::new();
+    for landmark in tree
+        .root
+        .walk()
+        .filter(|n| matches!(n.role.as_str(), "dialog" | "alertdialog" | "main" | "form"))
+    {
+        landmarks.extend(landmark.walk().map(|n| n.r#ref));
+    }
     let hints = || {
         let mut candidates: Vec<_> = nodes
             .iter()
@@ -577,6 +657,8 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
                         .filter(|w| want.contains(w))
                         .count(),
                 ),
+                typo_distance(&normalize(&n.name), &want),
+                !landmarks.contains(&n.r#ref),
             )
         });
         let mut names = Vec::new();
@@ -655,6 +737,118 @@ mod tests {
                 ..Default::default()
             },
         }
+    }
+
+    #[test]
+    fn houston_unit_is_not_a_block() {
+        let page = format!(
+            "title Houston condos\ne42 link \"2601 S Braeswood Blvd Unit 403, Houston, TX\"\n{}",
+            "e43 button \"Details\"\n".repeat(50)
+        );
+        assert_eq!(blocked_text(&page), None);
+        assert_eq!(blocked_text(&(page.clone() + "\ne44 text \"403\"")), None);
+        assert_eq!(
+            blocked_text(&(page + "\ne45 heading \"403 Forbidden\"")),
+            Some("403".into())
+        );
+    }
+
+    #[test]
+    fn cylinder_hint_precedes_navigation_and_landmarks_break_ties() {
+        let mut t = tree();
+        t.root.children = [
+            "Buy menu",
+            "Sell menu",
+            "Research menu",
+            "Finance menu",
+            "Account",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, n)| Node {
+            r#ref: i as u64 + 20,
+            role: "button".into(),
+            name: (*n).into(),
+            ..Default::default()
+        })
+        .collect();
+        t.root.children.push(Node {
+            r#ref: 50,
+            role: "main".into(),
+            children: vec![Node {
+                r#ref: 51,
+                role: "button".into(),
+                name: "Cylinders".into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        let error = resolve(
+            &t,
+            &Target {
+                role: "button".into(),
+                name: "Cylinder".into(),
+                index: 9,
+                ..Default::default()
+            },
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(error.contains("on page: \"Cylinders\""), "{error}");
+        let error = resolve(
+            &t,
+            &Target {
+                role: "button".into(),
+                name: "ZZZ".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(error.contains("on page: \"Cylinders\""), "{error}");
+    }
+
+    #[test]
+    fn typed_blocks_use_interactive_count_and_title() {
+        let mut t = Tree {
+            root: Node {
+                role: "document".into(),
+                name: "403".into(),
+                children: (0..50)
+                    .map(|i| Node {
+                        r#ref: i,
+                        role: "button".into(),
+                        name: "Details".into(),
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(blocked_tree(&t), None);
+        t.title = "403".into();
+        assert_eq!(blocked_tree(&t), Some("403".into()));
+        t.title.clear();
+        t.root.children.clear();
+        assert_eq!(blocked_tree(&t), Some("403".into()));
+    }
+
+    #[test]
+    fn prose_preserves_popup_roles() {
+        let popup = Node {
+            role: "button".into(),
+            name: "minimum square feet".into(),
+            states: vec!["hasPopup=listbox".into()],
+            ..Default::default()
+        };
+        assert!(popup.prose().contains("button \"minimum square feet\""));
+        let combo = Node {
+            role: "combobox".into(),
+            name: "Make".into(),
+            ..Default::default()
+        };
+        assert!(combo.prose().contains("combobox \"Make\""));
     }
 
     #[test]

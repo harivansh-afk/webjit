@@ -132,9 +132,9 @@ pub async fn run(
                 };
                 tabs.close_all().await;
                 let reg = registry.as_ref().unwrap();
-                let replay_brief = surface.brief(1500).await?;
+                let replay_brief = surface.verified_brief(1500).await?;
                 if outcome.status == Status::Done
-                    && !raw_page_dump(&outcome.answer)
+                    && !invalid_answer(goal, &outcome.answer)
                     && block_header(&replay_brief).is_none()
                 {
                     reg.record(&bound.path, true);
@@ -179,9 +179,10 @@ pub async fn run(
     }
     let brief = {
         let _s = span("brief");
-        surface.brief(1500).await?
+        surface.verified_brief(1500).await?
     };
     let (mut exec, tabs) = executor(browser, surface.clone());
+    exec.remember_brief(&brief).await?;
     if verbose {
         exec = exec.with_progress(move |step, stmt| {
             eprintln!("[{} ms] step {step}: {stmt:?}", start.elapsed().as_millis())
@@ -307,15 +308,16 @@ pub async fn run(
         // Also inspect successful programs: a navigate/read/return may hit a block
         // without producing an executor deopt.
         if outcome.brief.is_empty() {
-            outcome.brief = surface.brief(1500).await?;
+            outcome.brief = surface.verified_brief(1500).await?;
         }
+        exec.remember_brief(&outcome.brief).await?;
         let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
         if let Some(text) = block_header(&outcome.brief) {
             r.blocked = true;
             r.blocked_text = Some(text);
         }
         if let Some(answer) = returned_answer(&reply, &outcome) {
-            if !raw_page_dump(&answer) && !newly_blocked {
+            if !invalid_answer(goal, &answer) && !newly_blocked {
                 r.success = true;
                 r.answer = answer;
                 break;
@@ -429,6 +431,20 @@ fn brief_diff(previous: &str, current: &str) -> String {
     }
 }
 
+fn invalid_answer(goal: &str, answer: &str) -> bool {
+    let words = answer.split_whitespace().count();
+    let goal = goal.to_lowercase();
+    raw_page_dump(answer)
+        || words <= 1
+        || (words < 4
+            && !answer.chars().any(|c| c.is_ascii_digit())
+            && [
+                "list", "price", "count", "result", "find", "cheapest", "how many", "show",
+            ]
+            .iter()
+            .any(|w| goal.contains(w)))
+}
+
 fn raw_page_dump(answer: &str) -> bool {
     let lines: Vec<_> = answer
         .lines()
@@ -454,7 +470,11 @@ fn raw_page_dump(answer: &str) -> bool {
                 && (rest.starts_with('"') || rest.starts_with(':'))
         })
         .count();
-    (!lines.is_empty() && roles * 2 > lines.len())
+    let controls: usize = ["checkbox ", "button ", "textbox ", "radio "]
+        .iter()
+        .map(|role| answer.matches(&format!("{role}\"")).count())
+        .sum();
+    (!lines.is_empty() && (roles * 2 > lines.len() || controls >= 3))
         || (answer.chars().count() > 1500 && !answer.contains(['.', '!', '?', '。', '！', '？']))
 }
 
@@ -480,6 +500,27 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejects_labels_and_filter_dumps() {
+        assert!(invalid_answer(
+            "List blue polyester evening bags under $100",
+            "Handbag Style"
+        ));
+        assert!(invalid_answer(
+            "Find the cheapest used 8-cylinder BMW",
+            "BMW"
+        ));
+        assert!(!invalid_answer("Count results", "14 items"));
+        assert!(!invalid_answer(
+            "Find the cheapest BMW",
+            "The cheapest is a 2012 BMW 650i at $27,900."
+        ));
+        assert!(raw_page_dump("Skip to Listings 75 results Clear all filters\nbutton \"New/Used\" checkbox \"Used\" checkbox \"BMW\"\nCarson can help you find your car."));
+        assert!(raw_page_dump(
+            "button \"Price\"\nbutton \"Mileage\"\ncheckbox \"8 cylinders\""
+        ));
+    }
 
     #[test]
     fn acknowledge_every_tool_call_without_replaying_extra_programs() {

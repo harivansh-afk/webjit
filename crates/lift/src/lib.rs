@@ -164,11 +164,30 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
             ..Default::default()
         });
     }
-    let name = n["name"]["value"]
+    let mut name = n["name"]["value"]
         .as_str()
         .unwrap_or_default()
         .trim()
         .to_string();
+    if role == "checkbox"
+        && name.contains('|')
+        && name
+            .split('|')
+            .next()
+            .is_some_and(|v| v.parse::<f64>().is_ok())
+    {
+        if let Some(label) = n["description"]["value"]
+            .as_str()
+            .filter(|s| !s.trim().is_empty())
+        {
+            name = label.trim().to_string();
+        } else if let Some(label) = children
+            .iter()
+            .find(|c| c.role == "text" && !c.name.is_empty())
+        {
+            name = label.name.clone();
+        }
+    }
     let value = n["value"]["value"]
         .as_str()
         .map(|s| s.trim().to_string())
@@ -264,6 +283,17 @@ pub fn structure(tree: &Tree) -> String {
         }
     }
     let mut parts = Vec::new();
+    for dialog in tree
+        .root
+        .walk()
+        .filter(|n| matches!(n.role.as_str(), "dialog" | "alertdialog"))
+    {
+        parts.push(format!(
+            "{} {}",
+            dialog.role,
+            bdu_core::quote(&clip(&dialog.name, 120))
+        ));
+    }
     if !landmarks.is_empty() {
         parts.push(
             landmarks
@@ -349,13 +379,48 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
     }
     let head = format!(
         "url {}\ntitle {}\n{}",
-        tree.url,
-        bdu_core::quote(&tree.title),
-        structure(tree)
+        clip(&tree.url, 100),
+        bdu_core::quote(&clip(&tree.title, 120)),
+        clip(&structure(tree), 600) + "\n"
     );
     for text_cap in [200usize, 80, 40, 0] {
         let mut lines = Vec::new();
-        render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines);
+        let mut emitted = HashSet::new();
+        let mut dialog_used = 0;
+        for role in ["dialog", "alertdialog", "main"] {
+            for node in tree.root.walk().filter(|n| n.role == role) {
+                if emitted.contains(&node.r#ref) {
+                    continue;
+                }
+                let mut section = Vec::new();
+                render(node, 0, text_cap, keep.as_ref(), &mut section, &emitted);
+                let cap = if role == "main" {
+                    usize::MAX
+                } else {
+                    (budget / 2).saturating_sub(dialog_used)
+                };
+                let mut used = 0;
+                let mut omitted = 0;
+                for line in section {
+                    if used + line.len() < cap {
+                        used += line.len() + 1;
+                        lines.push(line);
+                    } else {
+                        omitted += 1;
+                    }
+                }
+                if role != "main" {
+                    dialog_used += used;
+                }
+                if omitted > 0 {
+                    lines.push(format!(
+                        "... {omitted} more {role} lines (use focus or full)"
+                    ));
+                }
+                emitted.extend(node.walk().map(|n| n.r#ref));
+            }
+        }
+        render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines, &emitted);
         let body = lines.join("\n");
         if head.len() + body.len() <= budget || text_cap == 0 {
             if head.len() + body.len() <= budget {
@@ -366,7 +431,7 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
             let mut shown = 0;
             for l in &lines {
                 if used + l.len() + 40 > budget {
-                    break;
+                    continue;
                 }
                 out.push_str(l);
                 out.push('\n');
@@ -383,13 +448,28 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
     head
 }
 
+fn clip(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        s.to_string()
+    } else {
+        s.chars().take(max.saturating_sub(1)).collect::<String>() + "…"
+    }
+}
+
 fn render(
     n: &Node,
     depth: usize,
     text_cap: usize,
     keep: Option<&HashSet<u64>>,
     out: &mut Vec<String>,
+    emitted: &HashSet<u64>,
 ) {
+    if emitted.contains(&n.r#ref) {
+        return;
+    }
+    if n.role == "image" && n.name.is_empty() {
+        return;
+    }
     if let Some(k) = keep {
         if !k.contains(&n.r#ref) {
             return;
@@ -405,7 +485,25 @@ fn render(
             node.name = node.name.chars().take(text_cap).collect::<String>() + "…";
         }
     }
-    out.push(format!("{}{}", "  ".repeat(depth), node.line()));
+    node.name = clip(&node.name, 120);
+    node.href = node
+        .href
+        .filter(|h| !h.starts_with("data:"))
+        .map(|h| clip(&h, 100));
+    out.push(clip(
+        &format!("{}{}", "  ".repeat(depth.min(12)), node.line()),
+        300,
+    ));
+    // Facet groups can contain hundreds of values. Show the form's controls before
+    // spending the remaining budget on expanded groups, so later facets stay discoverable.
+    if text_cap < 200 && n.role == "form" {
+        for group in [false, true] {
+            for child in n.children.iter().filter(|c| (c.role == "group") == group) {
+                render(child, depth + 1, text_cap, keep, out, emitted);
+            }
+        }
+        return;
+    }
     // Fold long runs of same-role siblings: keep the first eight, count the rest.
     let mut i = 0;
     while i < n.children.len() {
@@ -415,9 +513,14 @@ fn render(
             j += 1;
         }
         let run = j - i;
-        let limit = if run > 12 && text_cap < 200 { 8 } else { run };
+        let popup = matches!(n.role.as_str(), "combobox" | "listbox" | "MenuListPopup");
+        let limit = if (popup && role == "option" && run > 8) || (run > 12 && text_cap < 200) {
+            8
+        } else {
+            run
+        };
         for c in &n.children[i..i + limit] {
-            render(c, depth + 1, text_cap, keep, out);
+            render(c, depth + 1, text_cap, keep, out, emitted);
         }
         if limit < run {
             out.push(format!(
