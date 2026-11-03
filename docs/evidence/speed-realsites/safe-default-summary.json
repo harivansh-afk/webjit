@@ -1,0 +1,792 @@
+{
+  "easy": {
+    "file": "omw-easy-speed-safe-default.judged.jsonl",
+    "rows": 10,
+    "repeats": {
+      "1": {
+        "tasks": 10,
+        "judge_a_passes": 6,
+        "judge_a_evaluated": 10,
+        "errors": 0,
+        "median_wall_s": 15.907,
+        "median_env_ms_per_authored_action": 5314.0,
+        "authored_ratio_rows": 10,
+        "median_env_ms_per_observed_attempt": 5314.0,
+        "observed_ratio_rows": 10,
+        "median_browser_ms_per_attempt_including_initial_navigation": 5340.313
+      }
+    },
+    "failures": [
+      {
+        "task": "828c2d98616a9478d5864d847d5a1b28",
+        "repeat": 1,
+        "goal": "Go to https://www.justice.gov/ and Browse the list of Civil Division forms.",
+        "judge_a": {
+          "reasoning": "The task asks for the list of Civil Division forms on justice.gov. The agent tried several URLs (civil/forms-and-publications, civil/forms, a forms search for 'civil division', and the Agency combobox on /forms), but there is no evidence any of these produced a Civil Division-filtered list. The final action read the general /forms table sorted by title, with 50 items per page and no agency filter. The returned answer is a mixed list of forms from many agencies (OJP, COPS, NSD, FBI, DEA, EOIR, U.S. Trustee Program, and others). Only one entry (SF 95, Claim for Damage, Injury or Death) is attributed to the Civil Division. It is also only the first page of an alphabetical listing, so it is not a complete or focused list of Civil Division forms. The answer does not satisfy the task.",
+          "verdict": false,
+          "failure_reason": "The final answer is an unfiltered first page of all DOJ forms across many agencies, not a list of Civil Division forms. The agent never confirmed applying an Agency filter for Civil Division. Only one Civil Division form (SF 95) appears in the output, and the list is truncated at 50 items.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "error": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Civil' absent",
+            "step": 1
+          },
+          {
+            "call": 2,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 3,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 4,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 5,
+            "reason": "LookupError: no element matches button \"Resources\"; button on page: \"Previous\", \"Next\", \"Here's how you know\", \"open menu icon DOJ Menu\", \"Search\"",
+            "step": 1
+          },
+          {
+            "call": 6,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 7,
+            "reason": "RuntimeError: action failed: click intercepted by form \"\"",
+            "step": 1
+          }
+        ],
+        "programs": [
+          "navigate https://www.justice.gov/civil/forms-and-publications\nexpect text \"Civil\"\nread forms = main\nreturn {forms}",
+          "navigate https://www.justice.gov/\nclick button \"Resources\"\nread res = navigation",
+          "navigate https://www.justice.gov/civil\nexpect text \"Civil Division\"\nread lines links = main",
+          "navigate https://www.justice.gov/civil/forms\nread t = main",
+          "navigate https://www.justice.gov/civil\nclick button \"Resources\"\nread lines r = navigation @2",
+          "navigate https://www.justice.gov/forms?search_api_fulltext=civil+division\nread t = main",
+          "navigate https://www.justice.gov/forms\nclick combobox \"Agency\"\nread opts = listbox",
+          "navigate https://www.justice.gov/forms?items_per_page=50&order=title_1&sort=asc\nexpect text \"Results\"\nread t = table\nreturn {t}"
+        ],
+        "answer": "Number Number | Form Title Form Title | Agency Sort descending Agency Sort descending\nOJP 7120/1 | Accounting System and Financial Capability Questionnaire | Office of Justice Programs (OJP)\nSF 3881 | ACH Vendor/Miscellaneous Payment Enrollment Form | Community Oriented Policing Services (COPS)\nNSD 3 | Amendment to Registration Statement Pursuant to the Foreign Agents Registration Act of 1938 | National Security Division (NSD)\nFD 258 | Applicant Fingerprint Form | Federal Bureau of Investigation (FBI)\nApplication for Approval as a Nonprofit Budget and Credit Counseling Agency Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | U.S. Trustee Program\nApplication for Approval as a Provider of a Personal Financial Management Instructional Course Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | U.S. Trustee Program\nI-598 | Application for Asylum and For Withholding of Removal Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | Executive Office for Immigration Review\nEOIR 42B | Application for Cancellation of Removal and Adjustment of Status for Certain Nonpermanent Residents | Executive Office for Immigration Review\nEOIR 42A | Application for Cancellation of Removal for Certain Permanent Residents | Executive Office for Immigration Review\nApplication for Certificate of Pardon for Simple Possession of Marijuana | Office of the Pardon Attorney\nApplication for Certificate of Pardon for Vietnam-era Selective Service Act Violations (August 4, 1964 to March 28, 1973) | Office of the Pardon Attorney\nSF 424 | Application for Federal Assistance | Community Oriented Policing Services (COPS)\nSF 424 | Application for Federal Assistance (for OJP) Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. Alternate version Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | Office of Justice Programs (OJP)\nUSM-3C | Application for Group Special Deputation | U.S. Marshals Service\nDEA 488 | Application for Import Quota for Ephedrine, Pseudoephedrine, Phenylpropanolamine Instructions | Drug Enforcement Administration (DEA)\nDEA 488 A | Application for Import Quota for Ephedrine, Pseudoephedrine, Phenylpropanolamine Worksheet A Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 189 | Application for Individual Manufacturing Quota Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 225 | Application for New Registration Under Controlled Substance Act Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 224 | Application for New Registration Under Controlled Substance Act of 1970 Retail Pharmacy Instructions | Drug Enforcement Administration (DEA)\nDEA 363 | Application for New Registration under Narcotic Addict Treatment Act of 1974 Instructions | Drug Enforcement Administration (DEA)\nDEA 510 | Application for New Registration under the Controlled Substance Act Instructions | Drug Enforcement Administration (DEA)\nDEA 161 | Application for Permit to Export Controlled Substances Pursuant to Section 1003(a), (b), (c) & (d), Title III, PL 91-513 Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 357 | Application for Permit to Import Controlled Substances for Domestic and/or Scientific Purposes Pursuant to Section 1002, Title III, P.L. 91-513 Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 250 | Application for Procurement Quota Alternate version Instructions | Drug Enforcement Administration (DEA)\nDEA 225a | Application for Renewal of Registration Under Controlled Substance Act (online only) | Drug Enforcement Administration (DEA)\nDEA 224a | Application for Renewal of Registration Under the Controlled Substance Act of 1970 Retail Pharmacy, Hospital/Clinic, Practitioner, Teaching Institution, or Mid-Level Practitioner (online only) | Drug Enforcement Administration (DEA)\nDEA 363a | Application for Renewal Registration under Narcotic Addict Treatment Act of 1974 (online only) | Drug Enforcement Administration (DEA)\nDEA 510a | Application for Renewal Registration under Narcotic Addict Treatment Act of 1974 Domestic Chemical (online only) | Drug Enforcement Administration (DEA)\nUSM-3A | Application for Special Deputation | U.S. Marshals Service\nEOIR 40 | Application for Suspension of Deportation | Executive Office for Immigration Review\nARCOS (Automation of Reports and Consolidated Orders System) EDI (Electronic Data Interchange) Request | Drug Enforcement Administration (DEA)\nAssurances | Community Oriented Policing Services (COPS)\nI 783 | Background Check Applicant Information Form Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | Federal Bureau of Investigation (FBI)\nFD 961 | Bioterrorism Preparedness Act: Entity/Individual Information | Federal Bureau of Investigation (FBI)\nEOUST 2 | Cash Receipts and Disbursements Record (Form 2) Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. Example Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | U.S. Trustee Program\nOJP 4587/1 | Categorical / Discretionary Assistance Progress Report Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | Office of Justice Programs (OJP)\nCCIPS Speaker Request Form | Criminal Division\nEOIR-59 | Certification and Release of Records | Executive Office for Immigration Review\nDOJ 361 | Certification of Identity | Office of Information Policy\nCertifications Regarding Lobbying; Debarment, Suspension and Other Responsibility Matters; and Drug-Free Workplace Requirements Coordination with Affected Agencies | Community Oriented Policing Services (COPS)\nEOIR 33 I/C | Change of Address / Immigration Courts | Executive Office for Immigration Review\nEOIR 33 BIA | Alien's Change of Address Form / Board of Immigration Appeals | Executive Office for Immigration Review\nOSC 1 | Charge Form for Unfair Immigration-Related Employment Practices (CRT 126) (replaces CRT 37) | Civil Rights Division\nSF 95 | Claim for Damage, Injury or Death | Civil Division\nComplaint Alleging Failure of Department of Justice Employee to Provide Rights to a Crime Victim Under the Crime Victims' Rights Act of 2004 Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link. | Antitrust Division\nComplaint Alleging Failure of DOJ Employee to Provide Rights to a Crime Victim Under the Crime Victims' Rights Act of 2004 Links to other government and non-government sites will typically appear with the \u201cexternal link\u201d icon to indicate that you are leaving the Department of Justice website when you click the link.\nComplaint Alleging Failure of Department of Justice Employee to Provide Rights to a Crime Victim Under the Crime Victims' Rights Act of 2004 | U.S. Attorneys (USAO)\nCRT 123 | Complaint Form -- Coordination and Review Section Complainant Consent/Release Form | Civil Rights Division\nDOJ-201A | Complaint of Discrimination | Justice Management Division\nContact the Webmaster | Justice Management Division",
+        "baseline_judge_a": {
+          "reasoning": "The task was to browse the list of Civil Division forms on justice.gov. The action history shows the agent navigating the Civil Division section and clicking through to a page expected at civil/documents-and-forms, then reading the main content. The final answer contains detailed, internally consistent page text. It includes a breadcrumb 'Justice.gov > Civil Division > Documents and Forms' and sections for Commercial Litigation, Enforcement & Affirmative Litigation, Office of Immigration Litigation, and Torts Branch documents and forms. It also lists specific forms such as Standard Form 95, the Judgment Fund forms (FMS 194/196/197), and the RECA claim forms. This content matches the expected Civil Division Documents and Forms page and shows the list of forms, which satisfies the browsing request.",
+          "verdict": true,
+          "failure_reason": "",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "baseline_deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Forms' absent",
+            "step": 1
+          },
+          {
+            "call": 2,
+            "reason": "LookupError: no element matches link \"Forms\"",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "task": "99daaed9a83c266341d28aa40067d376",
+        "repeat": 1,
+        "goal": "Go to https://boardgamegeek.com/ and Find the most popular board game on the 'The Hotness' list that has a rating above 7.5 and is suitable for 2 players.",
+        "judge_a": {
+          "reasoning": "The agent navigated to the BoardGameGeek homepage and checked for a 'The Hotness' link, then navigated directly to https://boardgamegeek.com/curated/hotness. The final answer is the text of a 404 error page ('Error 404 ... the page you're looking for is missing or does not exist'), not a board game. Nothing in the history shows the agent viewing The Hotness list, checking any game's rating against the 7.5 threshold, or verifying 2-player suitability. No game was identified, so none of the task requirements are met.",
+          "verdict": false,
+          "failure_reason": "The agent navigated to an invalid URL (/curated/hotness) and returned the contents of a 404 error page instead of a board game. It never viewed The Hotness list, checked ratings above 7.5, or verified 2-player support. No answer to the task was provided.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "error": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Performing security verification' present",
+            "step": 1
+          },
+          {
+            "call": 2,
+            "reason": "AssertionError: expect failed: target link 'The Hotness' absent; no element matches link \"The Hotness\"; link on page: \"Cloudflare, opens in a new tab\", \"Privacy, opens in a new tab\"",
+            "step": 0
+          }
+        ],
+        "programs": [
+          "navigate https://boardgamegeek.com/\nexpect !text \"Performing security verification\"\nread page = main\nreturn {page}",
+          "expect link \"The Hotness\"\nread page = main\nreturn {page}",
+          "navigate https://boardgamegeek.com/curated/hotness\nexpect !text \"Performing security verification\"\nread page = main\nreturn {page}"
+        ],
+        "answer": "Error 404\nIt appears we're missing some bits\u2026\nSorry, the page you're looking for is missing or does not exist.\nTake Me Home",
+        "baseline_judge_a": {
+          "reasoning": "The task asks for one specific game: the most popular game on 'The Hotness' list that has a rating above 7.5 and supports 2 players. The agent only loaded the homepage and the browse page. Its final answer is a raw dump of page text, not a selected game. The Hotness list in the dump gives only titles and publication years, with no ratings or player counts. Some Hotness titles also appear in the ranked table (for example, Harmonies at #52 with an average of 8.04), but player counts appear nowhere. The agent never opened individual game pages to check player counts or ratings. No answer was identified, and the criteria were never checked.",
+          "verdict": false,
+          "failure_reason": "The final answer is a raw page dump rather than an identification of a specific game. The agent never checked ratings or 2-player suitability for the Hotness list games. No game was selected that is shown to meet the criteria.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "baseline_deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Performing security verification' present",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "task": "2532fd402d3c741b79894e6ff2269f53",
+        "repeat": 1,
+        "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+        "judge_a": {
+          "reasoning": "The task was to find electricians near zip 10203 on Thumbtack. The action history contains only attempted command scripts: filling the search and zip fields, clicking 'Find a pro', and reading the main region. It includes no returned page content or observations confirming that any step ran or that results loaded. The first script was apparently followed by a retry that selected an 'Electricians' option, which suggests the first attempt may not have worked, but no outcome is shown for either. The specific pros, ratings, review counts and hire counts appear only in the agent's own final answer, with no independent evidence behind them. One listing, 'Orange County Handyman Inc.' serving New York, NY, is also somewhat questionable. Since actions are not proof and the agent's claim alone is insufficient, completion is not supported.",
+          "verdict": false,
+          "failure_reason": "No observed page content confirms that the search ran or that the listed electricians appeared for zip 10203. The results rest only on the agent's own claim in its final answer. The retried script also suggests the first attempt may have failed, and neither outcome is shown.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "error": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "RuntimeError: action failed: click intercepted by div",
+            "step": 0
+          },
+          {
+            "call": 2,
+            "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.",
+            "step": 6
+          }
+        ],
+        "programs": [
+          "fill combobox \"Describe your project or problem \u2014 be as detailed as you\u2019d like!\" = \"electrician\"\nfill textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn {results}",
+          "click option \"Electricians\"\nexpect textbox \"Zip code\"\nfill textbox \"Zip code\" = \"10203\"\nclick button \"Find a pro\"\nexpect text \"lectrician\"\nread results = main\nreturn {results}",
+          "return Thumbtack's search for electricians near zip 10203 (New York, NY area) lists these top matches:\n1. Voltair Solutions (Top Pro) \u2013 4.8 stars, 87 reviews, 144 hires, serves New York, NY, responds in about 3 hours, flagged as great value.\n2. FIXSERVICE LLC (Top Pro) \u2013 5.0 stars, 113 reviews, 136 hires, serves New York, NY, limited availability, responds within a day.\n3. Danielyan \u2013 5.0 stars, 10 reviews, 17 hires, serves New York, NY, limited availability, responds within a day.\n4. Orange County Handyman Inc. (Top Pro) \u2013 4.7 stars, 63 reviews, 75 hires, serves New York, NY, limited availability, responds within a day.\nI didn't request quotes or sign in. Thumbtack offers a \"Get 4 quotes\" option, but I left it alone because it needs a submission."
+        ],
+        "answer": "Thumbtack's search for electricians near zip 10203 (New York, NY area) lists these top matches:\n1. Voltair Solutions (Top Pro) \u2013 4.8 stars, 87 reviews, 144 hires, serves New York, NY, responds in about 3 hours, flagged as great value.\n2. FIXSERVICE LLC (Top Pro) \u2013 5.0 stars, 113 reviews, 136 hires, serves New York, NY, limited availability, responds within a day.\n3. Danielyan \u2013 5.0 stars, 10 reviews, 17 hires, serves New York, NY, limited availability, responds within a day.\n4. Orange County Handyman Inc. (Top Pro) \u2013 4.7 stars, 63 reviews, 75 hires, serves New York, NY, limited availability, responds within a day.\nI didn't request quotes or sign in. Thumbtack offers a \"Get 4 quotes\" option, but I left it alone because it needs a submission.",
+        "baseline_judge_a": {
+          "reasoning": "The task was to find electricians near zip code 10203 on Thumbtack. The final page content shows the search box set to \"Electricians\" and the zip code textbox set to \"10203\". The page has a \"Matching electricians\" section listing four specific pros: DNBElectric (4.9, 29 reviews), Voltair Solutions (4.8, 87 reviews), Wright's Electric (5.0, 30 reviews) and Pro Grid Electric (4.9, 227 reviews). Each one \"Serves New York, NY\", which fits zip 10203, a Manhattan zip. A category-refinement modal also appears at the end of the dump, but the electrician results were already rendered and captured. The returned page content therefore supports that electricians near 10203 were found.",
+          "verdict": true,
+          "failure_reason": "",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "baseline_deopts": [
+          {
+            "call": 1,
+            "reason": "RuntimeError: action failed: click intercepted by div",
+            "step": 0
+          }
+        ]
+      },
+      {
+        "task": "92160852a6bbbc165cee4e14ab0b1d59",
+        "repeat": 1,
+        "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+        "judge_a": {
+          "reasoning": "The task required finding the flat-rate shipping cost of a common medium-sized box on ups.com and comparing it with other parcel services. The only action was clicking the 'Shipping' button and reading the navigation menu. The final answer is just the menu text (Create a Shipment, Calculate Shipping Cost, etc.). It contains no price for a medium flat-rate box (e.g., UPS Simple Rate) and no comparison with other carriers. No requirement of the task is satisfied.",
+          "verdict": false,
+          "failure_reason": "The agent only opened the Shipping navigation menu and returned its text. It never found a flat-rate shipping cost for a medium-sized box. It also did not compare that cost with any other parcel service.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "error": null,
+        "deopts": [],
+        "programs": [
+          "click button \"Shipping\"\nread menu = navigation\nreturn {menu}"
+        ],
+        "answer": "Shipping\nSHIPPING TOOLS Create a Shipment Create a Shipment Calculate Shipping Cost Calculate Shipping Cost Schedule a Pickup Schedule a Pickup View Shipping History View Shipping History Order Supplies Order Supplies International Shipping Tools International Shipping Tools Shipping Tools Find the Right Tool for Your Needs Shipping Tools Find the Right Tool for Your Needs\nSHIPPING SERVICES Discounted Shipping Rates Sign Up and Save Up to 83% Discounted Shipping Rates Sign Up and Save Up to 83% Batch File Shipping Ship Up to 250 Packages at Once Batch File Shipping Ship Up to 250 Packages at Once Connect & Manage Your Online Store Connect & Manage Your Online Store International Shipping Services International Shipping Services Shipping Services Shipping Services\nSHIPPING GUIDES How To Ship a Package How To Ship a Package How To Return a Package How To Return a Package How To Void a UPS Shipment How To Void a UPS Shipment Tariffs Guide and Updates Tariffs Guide and Updates International Shipping Guides Resources to Help You Ship Globally International Shipping Guides Resources to Help You Ship Globally Shipping Guides and Resources Explore Helpful How-To Guides Shipping Guides and Resources Explore Helpful How-To Guides\nTracking\nProducts & Services\nThe UPS Store",
+        "baseline_judge_a": {
+          "reasoning": "The task asks for the shipping cost of a common medium-sized box under UPS flat-rate shipping, compared with other parcel services. The action history shows only one action: clicking the 'Shipping' button and reading the navigation menu. The final answer is a raw dump of the Shipping dropdown menu (links such as Create a Shipment, Calculate Shipping Cost, and so on). It contains no price for a medium flat-rate box and no comparison with other carriers such as USPS or FedEx. Neither requirement is addressed.",
+          "verdict": false,
+          "failure_reason": "The agent only opened the Shipping navigation menu and returned its contents. It did not find any flat-rate shipping cost for a medium-sized box. It did not compare prices with other parcel services. The final answer has no pricing information at all.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "baseline_deopts": []
+      }
+    ],
+    "coordinate": [],
+    "profile": {
+      "actions": {
+        "count": 34,
+        "median_ms": 263.097,
+        "sum_ms": 47413.8
+      },
+      "click": {
+        "count": 6,
+        "median_ms": 5132.387,
+        "sum_ms": 26129.648
+      },
+      "click.dispatch": {
+        "count": 5,
+        "median_ms": 65.207,
+        "sum_ms": 350.419
+      },
+      "click.effect": {
+        "count": 5,
+        "median_ms": 2.852,
+        "sum_ms": 14.859
+      },
+      "click.front": {
+        "count": 6,
+        "median_ms": 0.896,
+        "sum_ms": 6.508
+      },
+      "click.hit": {
+        "count": 6,
+        "median_ms": 3.353,
+        "sum_ms": 22.346
+      },
+      "click.lift": {
+        "count": 2,
+        "median_ms": 24.16,
+        "sum_ms": 48.319
+      },
+      "click.scroll": {
+        "count": 6,
+        "median_ms": 0.618,
+        "sum_ms": 4.051
+      },
+      "click.settle": {
+        "count": 5,
+        "median_ms": 5011.525,
+        "sum_ms": 25060.597
+      },
+      "click.stable": {
+        "count": 6,
+        "median_ms": 43.754,
+        "sum_ms": 389.575
+      },
+      "fill": {
+        "count": 4,
+        "median_ms": 5117.312,
+        "sum_ms": 15822.851
+      },
+      "fill.dispatch": {
+        "count": 3,
+        "median_ms": 39.14,
+        "sum_ms": 189.37
+      },
+      "fill.effect": {
+        "count": 3,
+        "median_ms": 4.53,
+        "sum_ms": 11.338
+      },
+      "fill.front": {
+        "count": 4,
+        "median_ms": 3.151,
+        "sum_ms": 11.912
+      },
+      "fill.hit": {
+        "count": 4,
+        "median_ms": 6.752,
+        "sum_ms": 50.024
+      },
+      "fill.lift": {
+        "count": 1,
+        "median_ms": 34.715,
+        "sum_ms": 34.715
+      },
+      "fill.scroll": {
+        "count": 4,
+        "median_ms": 1.067,
+        "sum_ms": 4.846
+      },
+      "fill.settle": {
+        "count": 3,
+        "median_ms": 5009.951,
+        "sum_ms": 15039.618
+      },
+      "fill.stable": {
+        "count": 4,
+        "median_ms": 47.584,
+        "sum_ms": 284.633
+      },
+      "settle": {
+        "count": 38,
+        "median_ms": 5016.519,
+        "sum_ms": 183039.845
+      },
+      "settle.document": {
+        "count": 38,
+        "median_ms": 543.105,
+        "sum_ms": 33588.406
+      },
+      "settle.mutation": {
+        "count": 32,
+        "median_ms": 652.825,
+        "sum_ms": 43255.802
+      },
+      "settle.network": {
+        "count": 32,
+        "median_ms": 4100.844,
+        "sum_ms": 106163.84
+      },
+      "settle_active": {
+        "count": 38,
+        "median_ms": 5016.519,
+        "sum_ms": 183039.845
+      },
+      "settle_active.document": {
+        "count": 38,
+        "median_ms": 543.105,
+        "sum_ms": 33588.406
+      },
+      "settle_active.frames": {
+        "count": 38,
+        "median_ms": 0.0,
+        "sum_ms": 0.0
+      },
+      "settle_active.mutation": {
+        "count": 38,
+        "median_ms": 595.35,
+        "sum_ms": 43255.802
+      },
+      "settle_active.network": {
+        "count": 38,
+        "median_ms": 3863.291,
+        "sum_ms": 106163.84
+      }
+    },
+    "coverage": [
+      {
+        "task": "828c2d98616a9478d5864d847d5a1b28",
+        "judge_a": false,
+        "input_effect_records": 1,
+        "nonempty_input_effects": 1,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Civil' absent",
+            "step": 1
+          },
+          {
+            "call": 2,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 3,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 4,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 5,
+            "reason": "LookupError: no element matches button \"Resources\"; button on page: \"Previous\", \"Next\", \"Here's how you know\", \"open menu icon DOJ Menu\", \"Search\"",
+            "step": 1
+          },
+          {
+            "call": 6,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 7,
+            "reason": "RuntimeError: action failed: click intercepted by form \"\"",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "task": "3ec0f6138d37fadcb989347a6088ec45",
+        "judge_a": true,
+        "input_effect_records": 1,
+        "nonempty_input_effects": 1,
+        "blocked": true,
+        "blocked_text": "captcha",
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded.",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "task": "99daaed9a83c266341d28aa40067d376",
+        "judge_a": false,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "AssertionError: expect failed: text 'Performing security verification' present",
+            "step": 1
+          },
+          {
+            "call": 2,
+            "reason": "AssertionError: expect failed: target link 'The Hotness' absent; no element matches link \"The Hotness\"; link on page: \"Cloudflare, opens in a new tab\", \"Privacy, opens in a new tab\"",
+            "step": 0
+          }
+        ]
+      },
+      {
+        "task": "2207bb4f21786690cfed20b37253fb8b",
+        "judge_a": true,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": []
+      },
+      {
+        "task": "2532fd402d3c741b79894e6ff2269f53",
+        "judge_a": false,
+        "input_effect_records": 4,
+        "nonempty_input_effects": 4,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "RuntimeError: action failed: click intercepted by div",
+            "step": 0
+          },
+          {
+            "call": 2,
+            "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.",
+            "step": 6
+          }
+        ]
+      },
+      {
+        "task": "c3307a70bb12ebf56cc9ec926b368f15",
+        "judge_a": true,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": []
+      },
+      {
+        "task": "271b36efd4346721b5542488ff997042",
+        "judge_a": true,
+        "input_effect_records": 1,
+        "nonempty_input_effects": 1,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "task": "92160852a6bbbc165cee4e14ab0b1d59",
+        "judge_a": false,
+        "input_effect_records": 1,
+        "nonempty_input_effects": 1,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": []
+      },
+      {
+        "task": "d71be72aa25c3eab8eea47a0e60382e2",
+        "judge_a": true,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": []
+      },
+      {
+        "task": "23204728192da9f73197a613d9681c18",
+        "judge_a": true,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": []
+      }
+    ]
+  },
+  "diagnosis": {
+    "file": "omw-diagnosis-speed-safe-default.judged.jsonl",
+    "rows": 2,
+    "repeats": {
+      "1": {
+        "tasks": 2,
+        "judge_a_passes": 1,
+        "judge_a_evaluated": 2,
+        "errors": 0,
+        "median_wall_s": 47.991,
+        "median_env_ms_per_authored_action": 4868.688,
+        "authored_ratio_rows": 2,
+        "median_env_ms_per_observed_attempt": 4868.688,
+        "observed_ratio_rows": 2,
+        "median_browser_ms_per_attempt_including_initial_navigation": 5208.031
+      }
+    },
+    "failures": [
+      {
+        "task": "367d843c640637745e8fafa741cca13b",
+        "repeat": 1,
+        "goal": "Go to https://www.apartments.com/ and Find a condo for rent in Houston, TX, with a monthly rent of no more than 30% of an income of $8000. The condo should have a minimum area of 600 square feet, and the move-in date is the 1st of next month.",
+        "judge_a": {
+          "reasoning": "The task requires a condo for rent in Houston, TX with rent at or below $2,400 (30% of $8,000), at least 600 sq ft, and move-in on the 1st of next month (December 1, 2026). The agent opened a URL filtered for Houston condos under $2,400 and then looked at one listing. However, the details in the final answer (2 bed, 1 bath, 909 sq ft, $1,450/month) are hardcoded in the return template, not taken from page reads. The price read was never shown in the output, and square footage and property type were never read from the page. The only extracted value is the availability text, which is just 'Available'. That does not show the unit is available for a December 1 move-in, and no move-in date filter was applied. The square-footage minimum was also never applied as a filter or confirmed on the page.",
+          "verdict": false,
+          "failure_reason": "The move-in date requirement (1st of next month) was never verified; the extracted availability text is only 'Available', with no date. The square footage, price, and condo type in the answer are asserted in a template rather than read from the page. No move-in date or minimum-area filter was applied.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "error": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.",
+            "step": 3
+          }
+        ],
+        "programs": [
+          "navigate https://www.apartments.com/condos/houston-tx/under-2400/\nexpect text \"Houston\"\nread lines items = list\nreturn {items}",
+          "navigate https://www.apartments.com/5001-lamonte-ln-houston-tx/zjle2hz/\nexpect text \"Lamonte\"\nread info = /(Available[^\\n]{0,60}|Date Available[^\\n]{0,60}|Available Now|Available [A-Z][a-z]{2} \\d+)/\nread price = /\\$[\\d,]+/\nreturn Candidate 5001 Lamonte Ln Unit LaMonte 10, Houston, TX 77092: 2 bed, 1 bath, 909 sq ft, $1,450/month (under the $2,400 limit, which is 30% of $8,000). Availability text: {info}. Link: https://www.apartments.com/5001-lamonte-ln-houston-tx/zjle2hz/"
+        ],
+        "answer": "Candidate 5001 Lamonte Ln Unit LaMonte 10, Houston, TX 77092: 2 bed, 1 bath, 909 sq ft, $1,450/month (under the $2,400 limit, which is 30% of $8,000). Availability text: Available. Link: https://www.apartments.com/5001-lamonte-ln-houston-tx/zjle2hz/",
+        "baseline_judge_a": {
+          "reasoning": "The task asks for a condo for rent in Houston, TX with rent no more than 30% of $8000 ($2,400), a minimum area of 600 sq ft, and a move-in date of the 1st of next month (December 1, 2026). The action history shows only three steps: navigating to the Houston condos under $2,400 URL, clicking 'All Filters', and reading the dialog. The dialog text shows that the Houston, Condos and < $2,400 filters were applied. The Square Feet minimum field is empty, so the 600 sq ft filter was never set. The Move-In Date textbox shows no value, so the move-in date was never set. No results were applied and no specific condo was identified. The final answer is just a dump of the filter dialog, not a condo listing.",
+          "verdict": false,
+          "failure_reason": "The agent applied only the location, condo type and $2,400 price filters. It never set the minimum square footage of 600 or the move-in date of December 1. It did not apply the filters, view results, or identify any condo that meets all the requirements. The final answer is a raw dump of the filter dialog rather than a matching listing.",
+          "impossible_task": false,
+          "reached_captcha": false,
+          "status": "graded"
+        },
+        "baseline_deopts": [
+          {
+            "call": 1,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 2,
+            "reason": "program ended without return",
+            "step": 2
+          }
+        ]
+      }
+    ],
+    "coordinate": [
+      {
+        "task": "367d843c640637745e8fafa741cca13b",
+        "repeat": 1,
+        "baseline_coordinate_deopts": [],
+        "coordinate_deopts": [],
+        "effect_records": 0,
+        "error": null,
+        "blocked": false,
+        "blocked_text": null
+      },
+      {
+        "task": "fcf4952d2a1d80ea505c555c3c3b54e7",
+        "repeat": 1,
+        "baseline_coordinate_deopts": [],
+        "coordinate_deopts": [],
+        "effect_records": 2,
+        "error": null,
+        "blocked": false,
+        "blocked_text": null
+      }
+    ],
+    "profile": {
+      "actions": {
+        "count": 12,
+        "median_ms": 454.223,
+        "sum_ms": 15057.266
+      },
+      "click": {
+        "count": 4,
+        "median_ms": 2832.309,
+        "sum_ms": 11455.947
+      },
+      "click.dispatch": {
+        "count": 2,
+        "median_ms": 81.442,
+        "sum_ms": 162.885
+      },
+      "click.effect": {
+        "count": 2,
+        "median_ms": 5.034,
+        "sum_ms": 10.068
+      },
+      "click.front": {
+        "count": 4,
+        "median_ms": 2.188,
+        "sum_ms": 9.225
+      },
+      "click.hit": {
+        "count": 3,
+        "median_ms": 11.72,
+        "sum_ms": 86.112
+      },
+      "click.lift": {
+        "count": 3,
+        "median_ms": 276.937,
+        "sum_ms": 740.55
+      },
+      "click.scroll": {
+        "count": 3,
+        "median_ms": 1.613,
+        "sum_ms": 4.782
+      },
+      "click.settle": {
+        "count": 2,
+        "median_ms": 5012.572,
+        "sum_ms": 10025.144
+      },
+      "click.stable": {
+        "count": 3,
+        "median_ms": 48.585,
+        "sum_ms": 303.383
+      },
+      "settle": {
+        "count": 9,
+        "median_ms": 5019.301,
+        "sum_ms": 48560.856
+      },
+      "settle.document": {
+        "count": 9,
+        "median_ms": 2262.784,
+        "sum_ms": 18166.466
+      },
+      "settle.mutation": {
+        "count": 9,
+        "median_ms": 1517.816,
+        "sum_ms": 13829.204
+      },
+      "settle.network": {
+        "count": 9,
+        "median_ms": 1620.347,
+        "sum_ms": 16559.042
+      },
+      "settle_active": {
+        "count": 9,
+        "median_ms": 5019.301,
+        "sum_ms": 48560.856
+      },
+      "settle_active.document": {
+        "count": 9,
+        "median_ms": 2262.784,
+        "sum_ms": 18166.466
+      },
+      "settle_active.frames": {
+        "count": 9,
+        "median_ms": 0.0,
+        "sum_ms": 0.0
+      },
+      "settle_active.mutation": {
+        "count": 9,
+        "median_ms": 1517.816,
+        "sum_ms": 13829.204
+      },
+      "settle_active.network": {
+        "count": 9,
+        "median_ms": 1620.347,
+        "sum_ms": 16559.042
+      }
+    },
+    "coverage": [
+      {
+        "task": "367d843c640637745e8fafa741cca13b",
+        "judge_a": false,
+        "input_effect_records": 0,
+        "nonempty_input_effects": 0,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use read values but write the answer yourself.",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "task": "fcf4952d2a1d80ea505c555c3c3b54e7",
+        "judge_a": true,
+        "input_effect_records": 2,
+        "nonempty_input_effects": 2,
+        "blocked": false,
+        "blocked_text": null,
+        "deopts": [
+          {
+            "call": 1,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 2,
+            "reason": "RuntimeError: action failed: target did not become stable and visible",
+            "step": 0
+          },
+          {
+            "call": 3,
+            "reason": "program ended without return",
+            "step": 3
+          },
+          {
+            "call": 4,
+            "reason": "RuntimeError: action failed: target did not become stable and visible",
+            "step": 0
+          },
+          {
+            "call": 5,
+            "reason": "program ended without return",
+            "step": 4
+          },
+          {
+            "call": 6,
+            "reason": "program ended without return",
+            "step": 2
+          },
+          {
+            "call": 7,
+            "reason": "program ended without return",
+            "step": 4
+          },
+          {
+            "call": 8,
+            "reason": "LookupError: pattern 'Orion Silver 2012 BMW 650i[\\\\s\\\\S]{0,400}' not found in page text",
+            "step": 0
+          },
+          {
+            "call": 9,
+            "reason": "program ended without return",
+            "step": 1
+          },
+          {
+            "call": 10,
+            "reason": "missing run_program"
+          }
+        ]
+      }
+    ]
+  }
+}
