@@ -227,8 +227,7 @@ done('verified')
     assert_eq!(value["body"]["ok"], true);
     // The page itself requests another URL; runtime recording then allows that origin.
     surface
-        .page
-        .eval(&format!(
+        .js(&format!(
             "fetch({}).then(r=>r.json())",
             json!(format!("{remote_origin}/observed"))
         ))
