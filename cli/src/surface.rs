@@ -108,7 +108,11 @@ impl ChromeSurface {
                 })).and_then(Value::as_array).context("target has no visible content quad")?;
                 let x = (0..4).map(|i| q[2*i].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
                 let y = (0..4).map(|i| q[2*i+1].as_f64().unwrap_or(0.0)).sum::<f64>() / 4.0;
-                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": x.round() as i64, "y": y.round() as i64,
+                // Content quads and Input coordinates are viewport-relative; this Chrome's
+                // DOM hit test uses document CSS coordinates after scrolling.
+                let metrics = self.page.cmd("Page.getLayoutMetrics", json!({})).await?;
+                let (hit_x, hit_y) = document_hit_point(x, y, &metrics)?;
+                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": hit_x, "y": hit_y,
                     "includeUserAgentShadowDOM": true})).await?;
                 let hit = hit["backendNodeId"].as_u64().context("no hit target")?;
                 if hit == r { return Ok((x.round(), y.round(), oid)); }
@@ -433,5 +437,46 @@ impl ChromeTabs {
         for id in self.opened.lock().await.drain(..) {
             let _ = self.browser.close_target(&id).await;
         }
+    }
+}
+
+// Keep document coordinates confined to the DOM hit test; mouse dispatch stays in viewport CSS pixels.
+fn document_hit_point(x: f64, y: f64, metrics: &Value) -> Result<(i64, i64)> {
+    let viewport = &metrics["cssVisualViewport"];
+    let page_x = viewport["pageX"]
+        .as_f64()
+        .context("missing visual viewport pageX")?;
+    let page_y = viewport["pageY"]
+        .as_f64()
+        .context("missing visual viewport pageY")?;
+    Ok(((x + page_x).round() as i64, (y + page_y).round() as i64))
+}
+
+#[cfg(test)]
+mod hit_test_tests {
+    use super::*;
+
+    #[test]
+    fn hit_test_uses_document_css_offsets_without_device_scaling() {
+        let metrics = json!({"cssVisualViewport": {"pageX": 20.25, "pageY": 2000.5, "scale": 2},
+            "visualViewport": {"pageX": 40.5, "pageY": 4001}});
+        assert_eq!(
+            document_hit_point(100.4, 50.25, &metrics).unwrap(),
+            (121, 2051)
+        );
+        assert_eq!(
+            document_hit_point(
+                10.0,
+                20.0,
+                &json!({"cssVisualViewport": {"pageX": 0, "pageY": 0}})
+            )
+            .unwrap(),
+            (10, 20)
+        );
+    }
+
+    #[test]
+    fn missing_offsets_fail_instead_of_testing_the_wrong_point() {
+        assert!(document_hit_point(10.0, 20.0, &json!({})).is_err());
     }
 }

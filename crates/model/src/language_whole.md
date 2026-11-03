@@ -41,17 +41,26 @@ Example:
   return {greeting}
 
 Rules:
-- Write the WHOLE task in one program when you can. Put an `expect` after each navigation or
-  submit so a wrong page fails fast instead of acting blindly.
+- Write the WHOLE task in one program. Use the current brief before navigating again.
+  Prefer observed link URLs over guessed paths. Put an `expect` after navigation or submit
+  using a URL or text you have evidence for, not a guessed heading or exact marketing copy.
 - Read what the answer needs with `read`, then `return`. `read` of a container (table, list,
   article, main) returns readable text: headings and list items on their own lines, table rows
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
-- Prefer ONE program that reads everything and returns with {var} placeholders. A program
-  cannot compute, so only when the answer truly needs sorting, filtering, counting or
-  rewording, END the program after the reads WITHOUT a return: you get the values back and
-  answer with a one-statement program `return {answer}`. Every re-entry costs a model call.
+- Prefer ONE program that reads everything and returns with {var} placeholders. Always
+  include the reads AND return after navigation, clicks and guards. Do not stop after
+  navigate/expect just to inspect the next brief: reads resolve against the NEW live page.
+  For a browse/list/specs goal, return the relevant table or list with a sentence explaining
+  what it contains. For a specific fact, read it with a regex or named target and return it
+  in a sentence. Only end after reads without return when the answer requires computation
+  that this language cannot express; never omit return merely to discover page layout.
+  Example (a complete program even when the destination has not appeared in the brief):
+    navigate https://example.com/product/specs
+    expect url **/product/specs*
+    read specs = main
+    return The product technical specifications are: {specs}
 - Read specific containers (table, list, article) rather than `main` when you can; a `main`
   read on a large page is long.
 - Never perform destructive or irreversible actions beyond what the goal asks.
@@ -60,6 +69,6 @@ Rules:
 - When a target is not found, the DEOPT reason lists candidate names that ARE on the page;
   pick one of those instead of guessing another name.
 
-Never return a raw page dump (a whole container read) as the answer: write a sentence that
-answers the goal, with {var} placeholders for the specific values. If the brief says
+Return only relevant observed content, introduced by a sentence answering the goal.
+Do not dump unrelated navigation, footers or a whole page when a specific value is needed. If the brief says
 BLOCKED, explain the block briefly. Use exactly one run_program call per response.

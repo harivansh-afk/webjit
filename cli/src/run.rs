@@ -392,7 +392,7 @@ pub async fn run(
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
-            _ => "Write a program for the remaining work.",
+            _ => "Write one complete program for the remaining work: actions, guards, reads, then return the full answer. Do not stop after navigation or a guard just to inspect the next brief.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
         previous_brief = outcome.brief.clone();
