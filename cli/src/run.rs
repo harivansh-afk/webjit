@@ -112,9 +112,7 @@ pub async fn execute(
     let start = Instant::now();
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec = exec
-        .with_evidence_required(language == "dsl" && bdu_model::variant() == "whole")
-        .with_capture(crate::screenshot::callback(surface, pending.clone()));
+    let mut exec = exec.with_capture(crate::screenshot::callback(surface, pending.clone()));
     let outcome = if language == "py" {
         exec.run_python(src).await
     } else {
@@ -490,7 +488,8 @@ pub async fn run(
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
-            _ => "Write a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state.",
+            ("whole", "dsl") => "Write a program for the remaining work. Keep requirement IDs; prove every requirement with a non-empty read or a passing gN guard in this run. Continue in the same tab and state.",
+            _ => "Write a program for the remaining work.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
         previous_brief = outcome.brief.clone();
@@ -672,7 +671,6 @@ fn truncate(s: &str, n: usize) -> String {
     }
 }
 
-// Only a completed program can supply an executed answer.
 fn evidence_reason(reason: &str, evidence: &str) -> String {
     if evidence.is_empty() {
         reason.to_string()
@@ -681,6 +679,7 @@ fn evidence_reason(reason: &str, evidence: &str) -> String {
     }
 }
 
+// Only a completed program can supply an executed answer.
 fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
 }
