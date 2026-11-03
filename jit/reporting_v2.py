@@ -40,12 +40,19 @@ def run_report(root):
         for i,step in enumerate(assessment.get('sequence',[]),1):
             e=next(e for e in eps if e['id']==step['endpoint'] and e['generated'])
             record=next(r for r in records if r['seq']==step['request_seq'])
-            args=recorded_args(e,[record]);rows=ns[e['function']](*args)
+            args=recorded_args(e,[record])
+            # Pin duplicate URLs to the exact response cited in this proof.
+            pinned=FakeRuntime([record]);runtime.responses.update(pinned.responses)
+            rows=ns[e['function']](*args)
             request=record['request']
             if runtime.calls[-1]!=request_key(request['url'],request['method'],request.get('post_data')):
                 raise ValueError(f'{host}: proof call does not match selected recorded request')
             values=[dataclasses.asdict(r) for r in rows]
             raw=json.dumps(values,ensure_ascii=False)
+            for check in step.get('equals',[]):
+                value=values
+                for part in check['path']:value=value[part]
+                if value!=check['value']:raise ValueError(f'{host}: proof field differs: {check}')
             for needle in step.get('contains',[]):
                 if needle.lower() not in raw.lower():raise ValueError(f'{host}: proof lacks {needle}')
             code.append(f"step_{i} = {e['function']}("+', '.join(f"{p['python_name']}={v!r}" for p,v in zip(e['params'],args))+')')
