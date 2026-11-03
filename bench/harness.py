@@ -389,7 +389,11 @@ def competitor_command(arm, config):
         script = ARMS_DIR / "browseruse_arm.py"
         return ["uv", "run", "--quiet", "--script", str(script), payload]
     # Stagehand hangs in its CDP setup under bun; node 22+ strips the types itself.
-    return [os.environ.get("BENCH_NODE", "node"), str(ARMS_DIR / "stagehand_arm.ts"), payload]
+    return [
+        os.environ.get("BENCH_NODE", "node"),
+        str(ARMS_DIR / "stagehand_arm.ts"),
+        payload,
+    ]
 
 
 def run_competitor(task, arm, model, metrics, cwd):
