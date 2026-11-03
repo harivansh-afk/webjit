@@ -120,16 +120,22 @@ async def collect_site(cdp, task, term, out):
     try:
         await cdp.call('Network.enable', maxTotalBufferSize=100*LIMIT, maxResourceBufferSize=2*LIMIT, maxPostDataSize=LIMIT)
         await cdp.call('Page.enable')
+        await cdp.call('Emulation.setFocusEmulationEnabled', enabled=True)
+        await cdp.call('Page.bringToFront')
         await mark(1, 'navigate', task['website'])
         await cdp.call('Page.navigate', url=task['website'])
         await asyncio.sleep(10)
         actions[-1].update(success=True, page_url=await cdp.js('location.href'))
+        # Dismiss cookie overlays before locating the actual search input.
+        await cdp.js("""(() => {const els=[...document.querySelectorAll('button,[role=button]')];
+        const e=els.find(e=>/^(reject all|decline all|accept all cookies|accept all|accept|i agree|agree and continue)$/i.test(e.innerText.trim())&&e.getBoundingClientRect().width);if(e)e.click();})()""")
+        await asyncio.sleep(1)
         await mark(2, 'search', term)
         # Only actual rendered controls; typing and submission use trusted CDP Input.
         find = """(() => {const visible=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.disabled};
         let e=[...document.querySelectorAll('input')].find(e=>visible(e)&&
           (e.type==='search'||/search|query|keyword/i.test([e.name,e.id,e.placeholder,e.getAttribute('aria-label')].join(' '))));
-        if(!e)return null;e.focus();return {placeholder:e.placeholder,name:e.name};})()"""
+        if(!e)return null;e.scrollIntoView({block:'center'});e.focus();const r=e.getBoundingClientRect();return {placeholder:e.placeholder,name:e.name,x:r.x+r.width/2,y:r.y+r.height/2};})()"""
         box = await cdp.js(find)
         if not box:
             # Reveal a search control if the site hides its input behind a search button.
@@ -138,21 +144,27 @@ async def collect_site(cdp, task, term, out):
             await asyncio.sleep(2)
             box = await cdp.js(find)
         if box:
+            for typ in ('mousePressed','mouseReleased'):
+                await cdp.call('Input.dispatchMouseEvent',type=typ,x=box['x'],y=box['y'],button='left',clickCount=1)
             await cdp.call('Input.dispatchKeyEvent', type='keyDown', key='a', code='KeyA', modifiers=2, windowsVirtualKeyCode=65)
-            await cdp.call('Input.dispatchKeyEvent', type='keyUp', key='a', code='KeyA', modifiers=2, windowsVirtualKeyCode=65)
+            await cdp.call('Input.dispatchKeyEvent', type='keyUp', key='a', code='KeyA', modifiers=0, windowsVirtualKeyCode=65)
             await cdp.call('Input.insertText', text=term)
+            actions[-1]['typed_value'] = await cdp.js('document.activeElement.value')
+            await asyncio.sleep(2)
             await cdp.call('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13)
             await cdp.call('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
             await asyncio.sleep(8)
             actions[-1].update(success=True, box=box, page_url=await cdp.js('location.href'))
         else:
             actions[-1]['error'] = 'No visible search input'
+        actions[-1]['page_text'] = (await cdp.js('document.body.innerText') or '')[:10000]
         await mark(3, 'click', 'first search result')
         if box:
-            result = await cdp.js("""(() => {const scope=document.querySelector('main,[role=main]')||document.body;
+            result = await cdp.js("const term="+json.dumps(term)+";"+"""(() => {const scope=document.body;
             const links=[...scope.querySelectorAll('a[href]')].filter(e=>e.getBoundingClientRect().width&&e.innerText.trim().length>5&&
             !e.closest('header,nav,footer')&&/^https?:/.test(e.href)&&e.href!==location.href);
-            const e=links.find(e=>/result|search|product|recipe/i.test(e.parentElement.className))||links.find(e=>e.querySelector('h2,h3'));
+            const words=term.toLowerCase().split(/\s+/);
+            const e=links.find(e=>words.some(w=>w.length>3&&e.innerText.toLowerCase().includes(w)))||links.find(e=>/result|search-result/i.test(e.parentElement.className));
             if(!e)return null;const r=e.getBoundingClientRect();e.scrollIntoView({block:'center'});
             const b=e.getBoundingClientRect();return {url:e.href,text:e.innerText.slice(0,200),x:b.x+b.width/2,y:b.y+b.height/2};})()""")
             if result:
