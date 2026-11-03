@@ -3,13 +3,15 @@
 <!-- overnight:start -->
 ## Overnight native-path work (2026-11-03)
 
-Build 3: `running`; log `/tmp/chromium-agent-build-3.log`.
+Build 3: `waitingForBuild3`; log `/tmp/chromium-agent-build-3.log`.
 Native repeated-session acceptance is pending.
 
 Patch 0002 handler compile: `running`; log `/tmp/chromium-agent-act-syntax.log`.
 Build 4: `not started; waiting for build 3 native acceptance`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.
 
 Agent settle now performs native wait, an event-driven navigation fence, then native wait again when navigation was observed. The fence accepts main-frame load, same-document navigation, or DOMContentLoaded plus 300 ms without page/network activity. It caps at 2 s and reports a cap as `stable=false`. It does not inject the old settle script.
+
+Controlled navigation regression passed: fast navigation returned complete; a 3.5 s streaming document hit the 2 s barrier cap at 2001.6 ms and returned `quiet=false` while still loading. This is the deliberate bounded-timeout behavior, not a false stability claim.
 
 **Build 2: compatibility baseline**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. Measurements ran while the background Chromium work used CPU, so they are mechanism checks, not OMW accuracy or controlled speed claims.
 
