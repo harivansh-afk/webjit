@@ -296,7 +296,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn requests(&self, filter: Option<&str>) -> Result<Value, SurfaceError> {
-        self.page.conn.flush_recording().await.map_err(err)?;
+        self.page.conn.flush_recording().await;
         Ok(self
             .page
             .conn

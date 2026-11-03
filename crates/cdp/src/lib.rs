@@ -142,10 +142,11 @@ impl Connection {
                             let id = v["params"]["requestId"].clone();
                             tokio::spawn(async move {
                                 let body = if let Some(conn) = weak.upgrade() {
-                                    conn.send(
+                                    conn.send_with_timeout(
                                         "Network.getResponseBody",
                                         json!({"requestId": id}),
                                         Some(&session),
+                                        Duration::from_secs(3),
                                     )
                                     .await
                                     .ok()
@@ -186,6 +187,17 @@ impl Connection {
     }
 
     pub async fn send(&self, method: &str, params: Value, session: Option<&str>) -> Result<Value> {
+        self.send_with_timeout(method, params, session, self.timeout)
+            .await
+    }
+
+    async fn send_with_timeout(
+        &self,
+        method: &str,
+        params: Value,
+        session: Option<&str>,
+        timeout: Duration,
+    ) -> Result<Value> {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         self.pending.lock().unwrap().insert(id, tx);
@@ -197,25 +209,25 @@ impl Connection {
             .send(msg.to_string())
             .await
             .map_err(|_| anyhow!("connection closed"))?;
-        match tokio::time::timeout(self.timeout, rx).await {
+        match tokio::time::timeout(timeout, rx).await {
             Ok(Ok(r)) => r.with_context(|| method.to_string()),
             Ok(Err(_)) => bail!("connection closed during {method}"),
             Err(_) => {
                 self.pending.lock().unwrap().remove(&id);
-                bail!("CDP {method} did not answer within {:?}", self.timeout)
+                bail!("CDP {method} did not answer within {:?}", timeout)
             }
         }
     }
 
-    /// Wait for body jobs already issued by the receive loop.
-    pub async fn flush_recording(&self) -> Result<()> {
-        tokio::time::timeout(Duration::from_secs(35), async {
+    /// Give already-finished responses time to deliver bodies. Continuous background
+    /// traffic cannot indefinitely delay a run; late bodies retain body_truncated=true.
+    pub async fn flush_recording(&self) {
+        let _ = tokio::time::timeout(Duration::from_secs(4), async {
             while self.recording.lock().unwrap().bodies_pending != 0 {
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
         })
-        .await
-        .context("recording body jobs did not finish")
+        .await;
     }
 
     pub fn document_status(&self, session: &str, frame: &str, loader: &str) -> Option<u16> {
@@ -516,6 +528,61 @@ mod tests {
             session: "actor-test".into(),
             target: "target-test".into(),
         }
+    }
+
+    #[tokio::test]
+    async fn unavailable_body_does_not_delay_a_run_for_the_command_timeout() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            for (method, params) in [
+                (
+                    "Network.requestWillBeSent",
+                    json!({"requestId":"r", "documentURL":"https://example.com/", "type":"XHR", "request":{"url":"https://example.com/api","method":"GET"}}),
+                ),
+                (
+                    "Network.responseReceived",
+                    json!({"requestId":"r","response":{"status":200,"mimeType":"application/json"}}),
+                ),
+                (
+                    "Network.loadingFinished",
+                    json!({"requestId":"r","encodedDataLength":100}),
+                ),
+            ] {
+                ws.send(Message::Text(
+                    json!({"method":method,"params":params,"sessionId":"s"}).to_string(),
+                ))
+                .await
+                .unwrap();
+            }
+            let request = ws.next().await.unwrap().unwrap();
+            let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
+            assert_eq!(request["method"], "Network.getResponseBody");
+            // Keep the socket open but never answer the body request.
+            tokio::time::sleep(Duration::from_secs(5)).await;
+        });
+        let conn = Connection::connect_ws(&format!("ws://{address}"))
+            .await
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(1), async {
+            while conn.recording.lock().unwrap().bodies_pending == 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        let start = std::time::Instant::now();
+        conn.flush_recording().await;
+        assert!(start.elapsed() < Duration::from_secs(4));
+        assert_eq!(conn.recording.lock().unwrap().bodies_pending, 0);
+        assert_eq!(
+            conn.recording.lock().unwrap().rows[0]["response"]["body_truncated"],
+            true
+        );
+        assert!(conn.pending.lock().unwrap().is_empty());
+        server.abort();
     }
 
     #[tokio::test]

@@ -220,7 +220,10 @@ kind, target). Initial load has a null action. Redirect hops have separate rows.
 Cookie and authorization header values are `<redacted>` in both directions.
 JSON and HTML bodies are retained only below 1 MiB; unavailable, oversized and
 other bodies are null with `body_truncated: true`. `size` is CDP's encoded
-transfer size; the decoded body also has a strict 1 MiB limit.
+transfer size; the decoded body also has a strict 1 MiB limit. Body retrieval
+has a three-second deadline, and final flushing is bounded to four seconds;
+unavailable or late bodies remain marked truncated. The `recording` profile
+span reports persistence time. Unicode line separators are escaped in JSONL.
 
 | Function | Result |
 |---|---|

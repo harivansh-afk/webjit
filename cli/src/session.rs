@@ -49,7 +49,8 @@ pub fn requests_path(name: &str) -> Result<std::path::PathBuf> {
 
 pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<String> {
     use std::io::Write;
-    conn.flush_recording().await?;
+    let _span = crate::profile::span("recording");
+    conn.flush_recording().await;
     let root = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
