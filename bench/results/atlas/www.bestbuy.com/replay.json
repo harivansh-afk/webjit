@@ -1,0 +1,298 @@
+[
+  {
+    "id": "e_5b6914272d6e",
+    "function": "other_e_5b6914272d6e",
+    "semantics": "other",
+    "template": "/",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Best Buy | Official Online Store | Shop Now & Save $(csi.user.businessName) Main Content . Deals for every list It’s officially saving season Limited quantities. No rainchecks. Exclusions apply. See below for full details. Shop now . . Shop deals by category Apple Exclusive Member Deals TV & Home Theater Computers & Tablets All Video Games Appliances Headphones Cameras, Camcorders & Drones Wearable Technology Cell Phones Toys, Games & Crafts Collectibles & Memorabilia Home, Furniture & Office Small Kitchen Appliances Smart Home, Security & Wi-Fi Home Audio & Speakers Outdoor Living Car Electronics Fitness, Sports & Outdoor Electric Transportation Health, Wellness & Personal Care Music, Movies & TV Shows Outlet Deals Gift Cards & Subscriptions Shop All . . Sign in for free shipping*, recommendations, easy order tracking and more. *Exclusions apply. Learn more. Sign in Create an account . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . Deals for every list. It’s officially saving season. Shop now Skip to content Go to Product Search Go to Footer Gifts to fit your budget Shop all Gift Ideas Gifts under $25 Gifts $25–$50 Gifts $50–$100 Gifts $100–$250 Gifts $250+ Shop all Shop all Gift Ideas . Visit our Support Center Check your Order Status Shipping, Delivery & Store Pickup Returns & Exchanges Price Match Guarantee Order & Purchases Check Order Status Shipping, Delivery & Pickup Returns & Exchanges Price Match Guarantee Product Recalls Trade-In Program Gift Cards Payment Options My Best Buy® Credit Card Pay Your Bill at Citibank Lease to Own Buy Now, Pay Later Be [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_60d874683c6b",
+    "function": "other_e_60d874683c6b",
+    "semantics": "other",
+    "template": "/site/canopy/component/pricing/price-change-notification/v1?deviceClass={deviceClass}&locale={locale}",
+    "arguments": [
+      "l",
+      "en-US"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "\n                            \n                         <div id=\"pricing-price-change-notification-66989266\" class=\"_none\" data-version=\"1.2643.2\"><div class=\"pricing-price-change-notification\"><div class=\"appContainer\" data-testid=\"appContainer\" style=\"position:relative\"></div></div><script type=\"module\" src=\"https://assets.bbystatic.com/pricing/price-change-notification/dist/client/client-e7286a0788cd793e1e302c3df3a8586d.mjs\"></script><script nomodule defer src=\"https://assets.bbystatic.com/pricing/price-change-notification/dist/client/client-687962a9a85bf1159332e8bda896d2d3.js\"></script><script>getInitializer().then(initializer => initializer.initializeComponent({\"creatorNamespace\":\"pricing\",\"componentId\":\"price-change-notification\",\"contractVersion\":\"v1\",\"componentVersion\":\"1.2643.2\"}, \"pricing-price-change-notification-66989266\", \"{\\\"app\\\":{\\\"instanceId\\\":\\\"pricing-price-change-notification-66989266\\\",\\\"abTests\\\":{},\\\"config\\\":{\\\"interruptionDuration\\\":7000,\\\"ignoreClickAway\\\":false,\\\"fetchPacman\\\":true,\\\"pacmanTtlms\\\":10800000,\\\"fetched\\\":true,\\\"fbiState\\\":\\\"on\\\",\\\"fbiSvThrottle\\\":false,\\\"browseOffsetSelector\\\":\\\"button[data-lid*=hdr_shistory]\\\",\\\"browseOffsetX\\\":16,\\\"browseOffsetY\\\":10,\\\"disableExpirationTimer\\\":true,\\\"expirationDateThreshold\\\":336,\\\"disableBFF\\\":true},\\\"isModalOpen\\\":false},\\\"metaLayer\\\":{\\\"env_assets\\\":\\\"https:\\\\u002F\\\\u002Fassets.bbystatic.com\\\",\\\"env_piscesUrl\\\":\\\"https:\\\\u002F\\\\u002Fpisces.bbystatic.com\\\",\\\"env_appServer\\\":\\\"https:\\\\u002F\\\\u002Fwww.bestbuy.com\\\"}}\", \"en-US\"));</script></div>"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_75fc9f5c5d51",
+    "function": "other_e_75fc9f5c5d51",
+    "semantics": "other",
+    "template": "/site/canopy/component/evoc/talk-to-us/v1?deviceClass={deviceClass}&isBot={isBot}&surveyId={surveyId}",
+    "arguments": [
+      "l",
+      false,
+      "assistive_footer_survey"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "\n                            \n                         <div id=\"evoc-talk-to-us-33601034\" class=\"_none\" data-version=\"0.25.75\"><link rel=\"stylesheet\" href=\"/~assets/bby/_com/evoc/talk-to-us/dist/client/3818-f8a2f130f510dc5af61fc0131006bece.css\" /><div class=\"evoc-talk-to-us\"></div><script defer src=\"/~assets/bby/_com/evoc/talk-to-us/dist/client/evoc-talk_to_us-v1-0_25_75_remote_entry.js\"></script><script>getInitializer().then(initializer => initializer.initializeComponent({\"creatorNamespace\":\"evoc\",\"componentId\":\"talk-to-us\",\"contractVersion\":\"v1\",\"componentVersion\":\"0.25.75\"}, \"evoc-talk-to-us-33601034\", \"{\\\"app\\\":{\\\"enableCustomerFeedbackTool\\\":true,\\\"instanceId\\\":\\\"evoc-talk-to-us-33601034\\\",\\\"feedbackContent\\\":{\\\"views\\\":{\\\"launch\\\":{\\\"name\\\":\\\"assistive-footer-survey\\\",\\\"type\\\":\\\"button\\\",\\\"className\\\":[\\\"c-button-link\\\",\\\"link\\\",\\\"utility\\\",\\\"sr-only\\\",\\\"sr-only-focusable\\\"],\\\"buttonStyle\\\":\\\"link\\\",\\\"testId\\\":\\\"survey-button\\\",\\\"onClick\\\":{\\\"interaction\\\":\\\"open-survey\\\"},\\\"children\\\":[{\\\"type\\\":\\\"string\\\",\\\"value\\\":\\\"Accessibility Survey\\\"}],\\\"autofocus\\\":true,\\\"deviceClass\\\":[\\\"SV\\\",\\\"LV\\\"]},\\\"survey\\\":{\\\"name\\\":\\\"survey-container\\\",\\\"type\\\":\\\"div\\\",\\\"className\\\":[\\\"appContainer\\\"],\\\"children\\\":[{\\\"type\\\":\\\"div\\\",\\\"className\\\":[\\\"header\\\"],\\\"deviceClass\\\":[\\\"LV\\\",\\\"SV\\\"],\\\"children\\\":[{\\\"type\\\":\\\"div\\\",\\\"testId\\\":\\\"description\\\",\\\"className\\\":[\\\"description\\\"],\\\"ariaLabel\\\":\\\"header\\\",\\\"children\\\":[{\\\"type\\\":\\\"div\\\",\\\"deviceClass\\\":[\\\"LV\\\"],\\\"className\\\":[\\\"logo-container-l\\\"],\\\"children\\\":[{\\\"type\\\":\\\"BestBuyLogo\\\"}]},{\\\"type\\\":\\\"div\\\",\\\"deviceClass\\\":[\\\"SV\\\"],\\\"c [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_9d79e53aae89",
+    "function": "suggest_e_9d79e53aae89",
+    "semantics": "suggest",
+    "template": "/suggest/v1/fragment/products/www?skuids={skuids}",
+    "arguments": [
+      "6671590,6671593,6670835,6671584,6670833,6670829,6671587,6670834,6671516"
+    ],
+    "row_count": 9,
+    "rows": [
+      {
+        "url": "/product/samsung-55-class-m70h-series-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QGP2",
+        "imageUrl": "BestBuy_US/images/products/cf9e50d1-7768-4d4b-adbc-ec64e27ed431.jpg",
+        "description": "Samsung - 55\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026) - Front_Zoom",
+        "title": "Samsung - 55\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026)",
+        "id": "6671590",
+        "rating": "4.7",
+        "rating_2": "185"
+      },
+      {
+        "url": "/product/samsung-75-class-m70h-series-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QGSY",
+        "imageUrl": "BestBuy_US/images/products/1c848cfe-e6bb-4a9d-8728-293b63594f7e.jpg",
+        "description": "Samsung - 75\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026) - Front_Zoom",
+        "title": "Samsung - 75\" Class M70H Series Mini LED 4K UHD SamsungVision AI Smart Tizen TV (2026)",
+        "id": "6671593",
+        "rating": "4.8",
+        "rating_2": "91"
+      },
+      {
+        "url": "/product/samsung-65-class-u8000h-series-crystal-uhd-4k-smart-tizen-tv-2026/JJGRF3QTGR",
+        "imageUrl": "BestBuy_US/images/products/aa8a5020-a545-4d94-8c6a-603453def643.jpg",
+        "description": "Samsung - 65” Class U8000H Series Crystal UHD 4K Smart Tizen TV (2026) - Front_Zoom",
+        "title": "Samsung - 65” Class U8000H Series Crystal UHD 4K Smart Tizen TV (2026)",
+        "id": "6670835",
+        "rating": "4.8",
+        "rating_2": "126"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_b911b20c568c",
+    "function": "list_e_b911b20c568c",
+    "semantics": "list",
+    "template": "/gateway/graphql",
+    "arguments": [
+      "6688292",
+      1,
+      20
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "reviewImages_totalResults": 10,
+        "reviewImages_images": [
+          {
+            "id": "0c5f6fbb-5d4a-3797-ba62-a328165a9681",
+            "reviewId": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+            "url": "https://pisces.bbystatic.com/image2/BestBuy_US/ugc/photos/thumbnail/d0ac99fe0e9e352c7f0999e2c3fc8455.jpg",
+            "fallbackUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/96806551-d7a7-59af-93f0-f2923b6e046e",
+            "thumbnailUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/2aaf962d-86ce-549b-a79e-6a61bfbd9e17",
+            "review": {
+              "title": "The best tablet for business and personal.",
+              "id": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+              "rating": 5,
+              "submissionTime": "2026-11-01T20:26:04.000-06:00",
+              "text": "An absolute productivity powerhouse of a tablet. Samsung really set the bar for a tablet here. The 14.6 inch AMOLED display is like a portable TV in your hand. Stunning visuals, clear, crispy and vivid. Consume all the content you want right in your hands and lap.\n\nI messed around with Goodnotes to test out building a concept map to see how I can start utilizing this along with the S-Pen for work purposes and I am definitely looking to be more effective and efficient with work to assist me with future projects I will be on.\n\nThe S12 Ultra is a multitasking, multipurpose device. Whether its for work personal, it checks off all boxes. Hook up a wireless controller and you have yourself a portable gaming device. One thing I am looking forward to getting to enhance my experience is the mechanical genuine keyboard Samsung makes for this. It turns this into a full fledge laptop. With the enhanced Galaxy AI and productivity tools provided, this is a all in one type of device to fit all needs.\n\nIf you are consuming video content, music or making video conference calls, you have fantastic speakers to make this experience better and enhance both personal and business uses.\n\nBattery is awesome, overall hardware is exceptional. Slim and sleek, lightweight design makes this more comfortable to hold than you would think for a tablet so big. It's actually impressive how light this feels.\n\nIf you're in the market for a tablet, that can be used in every aspect of your life, this is the one. If you want not only a tablet but a full fledge laptop like experience, this is also the one. I looke [truncated]",
+              "isRecommended": true,
+              "badges": [
+                {
+                  "code": "IncentivizedReview",
+                  "description": "Reviewers in this invitation-only program are provided products for the purpose of writing honest, unbiased reviews. Other than receiving products to test and review, reviewers are not compensated.",
+                  "__typename": "ProductReviewBadge"
+                }
+              ],
+              "userNickname": "Anthony116288",
+              "__typename": "ProductReview"
+            },
+            "__typename": "ProductReviewImageInfo"
+          },
+          {
+            "id": "b04ecc65-c9b5-3f3a-91a4-0863e636d5b2",
+            "reviewId": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+            "url": "https://pisces.bbystatic.com/image2/BestBuy_US/ugc/photos/thumbnail/889332dbc25b23eebfeb21424f6be024.jpg",
+            "fallbackUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/da9cec7a-a5cc-5339-9d9f-c09a0e40a827",
+            "thumbnailUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/f74f26da-1360-5608-882b-1b8e007f9086",
+            "review": {
+              "title": "The best tablet for business and personal.",
+              "id": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+              "rating": 5,
+              "submissionTime": "2026-11-01T20:26:04.000-06:00",
+              "text": "An absolute productivity powerhouse of a tablet. Samsung really set the bar for a tablet here. The 14.6 inch AMOLED display is like a portable TV in your hand. Stunning visuals, clear, crispy and vivid. Consume all the content you want right in your hands and lap.\n\nI messed around with Goodnotes to test out building a concept map to see how I can start utilizing this along with the S-Pen for work purposes and I am definitely looking to be more effective and efficient with work to assist me with future projects I will be on.\n\nThe S12 Ultra is a multitasking, multipurpose device. Whether its for work personal, it checks off all boxes. Hook up a wireless controller and you have yourself a portable gaming device. One thing I am looking forward to getting to enhance my experience is the mechanical genuine keyboard Samsung makes for this. It turns this into a full fledge laptop. With the enhanced Galaxy AI and productivity tools provided, this is a all in one type of device to fit all needs.\n\nIf you are consuming video content, music or making video conference calls, you have fantastic speakers to make this experience better and enhance both personal and business uses.\n\nBattery is awesome, overall hardware is exceptional. Slim and sleek, lightweight design makes this more comfortable to hold than you would think for a tablet so big. It's actually impressive how light this feels.\n\nIf you're in the market for a tablet, that can be used in every aspect of your life, this is the one. If you want not only a tablet but a full fledge laptop like experience, this is also the one. I looke [truncated]",
+              "isRecommended": true,
+              "badges": [
+                {
+                  "code": "IncentivizedReview",
+                  "description": "Reviewers in this invitation-only program are provided products for the purpose of writing honest, unbiased reviews. Other than receiving products to test and review, reviewers are not compensated.",
+                  "__typename": "ProductReviewBadge"
+                }
+              ],
+              "userNickname": "Anthony116288",
+              "__typename": "ProductReview"
+            },
+            "__typename": "ProductReviewImageInfo"
+          },
+          {
+            "id": "c487700a-770b-3b53-8b17-88de0204c03a",
+            "reviewId": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+            "url": "https://pisces.bbystatic.com/image2/BestBuy_US/ugc/photos/thumbnail/a41162ad5ba512c0bc139256f21234fd.jpg",
+            "fallbackUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/ae81e8f8-a701-5b8e-b234-04d086fcff1c",
+            "thumbnailUrl": "https://photos-us.bazaarvoice.com/photo/2/cGhvdG86YmVzdGJ1eQ/da998863-af5e-5f38-bd69-0abd431a3e6a",
+            "review": {
+              "title": "The best tablet for business and personal.",
+              "id": "c63f7850-73fe-324e-a84e-e6cb0dd39100",
+              "rating": 5,
+              "submissionTime": "2026-11-01T20:26:04.000-06:00",
+              "text": "An absolute productivity powerhouse of a tablet. Samsung really set the bar for a tablet here. The 14.6 inch AMOLED display is like a portable TV in your hand. Stunning visuals, clear, crispy and vivid. Consume all the content you want right in your hands and lap.\n\nI messed around with Goodnotes to test out building a concept map to see how I can start utilizing this along with the S-Pen for work purposes and I am definitely looking to be more effective and efficient with work to assist me with future projects I will be on.\n\nThe S12 Ultra is a multitasking, multipurpose device. Whether its for work personal, it checks off all boxes. Hook up a wireless controller and you have yourself a portable gaming device. One thing I am looking forward to getting to enhance my experience is the mechanical genuine keyboard Samsung makes for this. It turns this into a full fledge laptop. With the enhanced Galaxy AI and productivity tools provided, this is a all in one type of device to fit all needs.\n\nIf you are consuming video content, music or making video conference calls, you have fantastic speakers to make this experience better and enhance both personal and business uses.\n\nBattery is awesome, overall hardware is exceptional. Slim and sleek, lightweight design makes this more comfortable to hold than you would think for a tablet so big. It's actually impressive how light this feels.\n\nIf you're in the market for a tablet, that can be used in every aspect of your life, this is the one. If you want not only a tablet but a full fledge laptop like experience, this is also the one. I looke [truncated]",
+              "isRecommended": true,
+              "badges": [
+                {
+                  "code": "IncentivizedReview",
+                  "description": "Reviewers in this invitation-only program are provided products for the purpose of writing honest, unbiased reviews. Other than receiving products to test and review, reviewers are not compensated.",
+                  "__typename": "ProductReviewBadge"
+                }
+              ],
+              "userNickname": "Anthony116288",
+              "__typename": "ProductReview"
+            },
+            "__typename": "ProductReviewImageInfo"
+          }
+        ],
+        "reviewImages___typename": "ProductReviewImagesConnection",
+        "field__typename": "Product",
+        "skuId": "6688292",
+        "openBoxCondition": null
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_d2001fb2df9a",
+    "function": "detail_e_d2001fb2df9a",
+    "semantics": "detail",
+    "template": "/gateway/graphql",
+    "arguments": [
+      [
+        "6548823",
+        "6453902"
+      ]
+    ],
+    "row_count": 2,
+    "rows": [
+      {
+        "id": "6548823",
+        "brand": "Norton",
+        "whatItIs": [
+          "Antivirus and Internet Security Software",
+          "Free Trial",
+          "Norton Antivirus"
+        ],
+        "title": "Norton - 360 (3 Device) with LifeLock Identity Advisor (1 Adult) Internet Security + Scam Protection + VPN (6 Month Subscription) - Android, Apple iOS, Mac OS, Windows [Digital]",
+        "name___typename": "ProductName",
+        "description": "Norton 360 Deluxe for 3 devices is the all-in-one choice to help keep yourself and your loved ones safe from hidden scams, phishing, malware, and viruses, plus a VPN to help keep internet browsing private, as well as cloud backup for Windows PCs to keep your files safer, and parental controls. With our Advanced AI scam protection you can stop wondering if a message or email is suspicious. Help protect your private and financial information when you post, bank, and shop online. LifeLock Identity Advisor offers US-based Identity Restoration Specialists to help you each step of the way, should you discover you’re a victim of identity theft.",
+        "description___typename": "ProductDescription",
+        "primaryImage": {
+          "piscesHref": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/4f54d917-5f18-4f3c-8f83-129210582029.png",
+          "__typename": "ProductImage"
+        },
+        "field__typename": "Product",
+        "openBoxCondition": null
+      },
+      {
+        "id": "6453902",
+        "brand": "YouTube",
+        "whatItIs": [
+          "Specialty Service",
+          "Youtube Premium",
+          "Youtube Video"
+        ],
+        "title": "Free YouTube Premium for 3 months (new subscribers only)",
+        "name___typename": "ProductName",
+        "description": "Auto-renews at $15.99/mo. YouTube Premium is everything you love about YouTube – ad-free and uninterrupted. Watch YouTube without ads, then download your favorites to view them on-the-go. Multi-tasking? Don’t worry, mobile videos and music play seamlessly when your screen is off. Oh, and you also get premium access to our music streaming app – YouTube Music.",
+        "description___typename": "ProductDescription",
+        "primaryImage": null,
+        "field__typename": "Product",
+        "openBoxCondition": null
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_f7b25f3fa8c7",
+    "function": "detail_e_f7b25f3fa8c7",
+    "semantics": "detail",
+    "template": "/site/canopy/component/shop/package-deals-carousel/v1?abtest353ScalingStrategy={abtest353ScalingStrategy}&abtest353Variant={abtest353Variant}&deviceClass={deviceClass}&displayLocation={displayLocation}&pageName={pageName}&skuId={skuId}",
+    "arguments": [
+      "undefined",
+      "undefined",
+      "l",
+      "Product Detail Page",
+      "Product Detail Page",
+      6688292
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "\n                            \n                         <div style=\"display: none;\" data-shop-package-deals-carousel-v1=\"no-content\" >No content</div>"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_fe641c591668",
+    "function": "detail_e_fe641c591668",
+    "semantics": "detail",
+    "template": "/gateway/graphql",
+    "arguments": [
+      "6688292",
+      false,
+      false
+    ],
+    "row_count": 28,
+    "rows": [
+      {
+        "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+        "rel": "Front_Zoom",
+        "supportsOverlayDimensions": null,
+        "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+        "field__typename": "ProductImage"
+      },
+      {
+        "url": "https://pisces.bbystatic.com/prescaled/500/500/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+        "rel": "Front_Standard",
+        "supportsOverlayDimensions": null,
+        "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+        "field__typename": "ProductImage"
+      },
+      {
+        "url": "https://pisces.bbystatic.com/prescaled/105/210/image2/BestBuy_US/images/products/94ca4cc6-aded-43b0-b939-561d966388c5.jpg",
+        "rel": "Front_Detail",
+        "supportsOverlayDimensions": null,
+        "description": "Front. Samsung - Galaxy Tab S12 Ultra - 14.6\" 256GB - Wi-Fi 7 - with S-Pen - Gray.",
+        "field__typename": "ProductImage"
+      }
+    ],
+    "ok": true
+  }
+]

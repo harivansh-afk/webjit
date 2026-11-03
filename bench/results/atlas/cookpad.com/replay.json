@@ -1,0 +1,106 @@
+[
+  {
+    "id": "e_3db49cab7f7d",
+    "function": "list_e_3db49cab7f7d",
+    "semantics": "list",
+    "template": "/us/recipes/{path_3}/{path_4}",
+    "arguments": [
+      25529575,
+      "similar_recipes"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Oatmeal peanut butter chocolate chip cookies Oatmeal peanut butter chocolate chip cookies milk chocolate chips,\n      salted butter,\n      large flake oats,\n      white sugar,\n      baking soda,\n      brown sugar,\n      all-purpose flour,\n      vanilla extract,\n      egg,\n      crunchy peanut butter easy shawntae peanut butter cocolate chip oatmeal cookies. peanut butter cocolate chip oatmeal cookies. instant oats,\n      cup whole wheat flour,\n      baking powder,\n      salt,\n      large egg white, room temperature,\n      vanilla extract,\n      cup home-made peanut butter,\n      honey,\n      dark chocolate chips,\n      tbsp. mini chocolate chips chocolate 3ash_ Chocolate chip oatmeal cookies Chocolate chip oatmeal cookies egg,\n      butter,\n      light brown sugar,\n      granulated sugar,\n      vanilla extract,\n      old fashioned oats,\n      all-purpose flour,\n      ground cinnamon,\n      baking soda,\n      salt,\n      chocolate chips chocolate fruit Joy Oatmeal Chocolate Chip Cookies Oatmeal Chocolate Chip Cookies all-purpose flour,\n      baking soda,\n      ground cinnamon,\n      sea salt,\n      butter ( room temperature),\n      light brown sugar,\n      granulated sugar,\n      large eggs ( room temperature),\n      vanilla extract,\n      rolled oats - not quick oats,\n      chocolate chips roast Pam (Pammie) ~ Livetoride ~♥ Cranberry-Chocolate Chip Oatmeal Cookies Cranberry-Chocolate Chip Oatmeal Cookies coconut oil *unrefined,\n      brown sugar,\n      egg,\n      vanilla extract,\n      flour,\n      cinnamon,\n      baking powder,\n      baking soda,\n      salt,\n      old fash [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_4acecb4a0f3d",
+    "function": "detail_e_4acecb4a0f3d",
+    "semantics": "detail",
+    "template": "/us/recipes/{path_3}/reactions?readonly={readonly}",
+    "arguments": [
+      25529575,
+      false
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "\n\n<turbo-frame id=\"recipe_25529575_reactions_and_cooksnaps_top\">\n  <div id=\"reactions_section\">\n      <div class=\"normal-case text-cookpad-body-small text-cookpad-text-secondary mb-xs\">\n    <a data-turbo=\"true\" data-turbo-frame=\"modal_v2\" href=\"/us/recipes/25529575/reacters\">Jon Michelena and others reacted</a>\n  </div>\n\n    \n<ul class=\"flex flex-wrap items-center gap-xs nojs:hidden\"\ndata-controller=\"reactions\"\ndata-reactions-maximum-user-reactions-count-value=\"3\"\ndata-source-tracking-context=\"reactions\">\n  \n  <li class=\"reaction\"\n      data-action=\"turbo:before-fetch-response->reactions#handleReaction\"\n      data-reactions-target=\"reaction\"\n      data-emoji=\"😋\"\n      data-status=\"\">\n    <form data-turbo=\"true\" class=\"button_to\" method=\"post\" action=\"/us/recipes/25529575/reactions?for=recipe_reaction&amp;reaction%5Bemoji%5D=%F0%9F%98%8B&amp;size=sm&amp;user_id=32814759\"><button data-action=\"source-tracking#appendParams\" class=\"flex items-center h-md btn rounded-full py-0 px-sm text-cookpad-body-small text-cookpad-text-secondary border-transparent bg-cookpad-gray4 hover:bg-cookpad-gray5 focus:outline-none\" type=\"submit\">\n      <span class=\"btn__icon\">😋</span>\n      <span data-reactions-target=\"count\">6</span>\n</button><input type=\"hidden\" name=\"authenticity_token\" value=\"nodQErI_ycTBYtXreXq83vx2uUqhUIPLCpK-M0ypDn3dPn8uA6lCATHeQ3-v_rXr2i1chwWI3LY7NC22kVdz0g\" autocomplete=\"off\" /></form>  </li>\n\n  <li class=\"reaction\"\n      data-action=\"turbo:before-fetch-response->reactions#handleReaction\"\n      data-reactions-target=\"reaction\"\n      data-emoji=\"❤️\"\n      data-status=\"\">\n     [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_5454a625f10b",
+    "function": "detail_e_5454a625f10b",
+    "semantics": "detail",
+    "template": "/eng/recipes/{path_3}?ref={ref}&search_term={search_term}",
+    "arguments": [
+      25529575,
+      "search",
+      "gluten-free chocolate chip cookies"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Gluten Free Chocolate Chip Peanut Butter Oatmeal Cookies Recipe By Sonya Bankester Register or Log In Save and create recipes, send cooksnaps and more Search Premium Top Cooksnapped Recipes Top Viewed Recipes Premium Challenges FAQ Send Feedback Region Your Collection Your Collection To start creating your recipe library, please register or login . Gluten Free chocolate chip peanut butter oatmeal cookies Save this recipe to come back to it later. Add Cooksnap Unfollow Follow Add to folders Print Copy as text Share Copy URL Copied! Email Facebook Pin it Twitter more Report Recipe See report Edit recipe Delete Login Create a recipe Get the App Gluten Free chocolate chip peanut butter oatmeal cookies Sonya Bankester @LowerAlabama Stapleton, Alabama, United States These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more Gluten Free chocolate chip peanut butter oatmeal cookies Sonya Bankester @LowerAlabama Stapleton, Alabama, United States These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more These are really tasty.  As you can tell, I couldn’t wait to taste’m.  Gotta wait until they’re completely cool! march#2027 Read more Saved Saved Save Recipe Save this recipe to come back to it later. Save Recipe Edit recipe See report Add to folders Add Cooksnap Add Cooksnap Share Share Copy URL Copied!  [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_600561753bab",
+    "function": "suggest_e_600561753bab",
+    "semantics": "suggest",
+    "template": "/us/suggestions.json?q={q}",
+    "arguments": [
+      ""
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "",
+        "url": "/us/users/search?event=search.suggestion",
+        "description": "<div class=\"font-semibold flex autocomplete-suggestion-item p-sm \">\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"mr-xs font-normal mise-icon mise-icon-user\"><circle cx=\"12\" cy=\"7\" r=\"4\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"></circle><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M15 14H9a4 4 0 0 0-4 4 2 2 0 0 0 2 2h10a2 2 0 0 0 2-2 4 4 0 0 0-4-4\"></path></svg>\n\n  <div>\n      Find friends: <span class=\"font-normal\"></span>...\n\n  </div>\n\n</div>\n",
+        "url_2": null,
+        "data_clickLog_params_event": null,
+        "data_clickLog_params_keyword": null,
+        "data_clickLog_params_search_bar_input": null,
+        "data_clickLog_params_suggestion_type": null,
+        "id": null
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_96c67499cd8b",
+    "function": "list_e_96c67499cd8b",
+    "semantics": "list",
+    "template": "/us",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Save, Publish & Share Recipes with Home Cooks Worldwide - Cookpad Register or Log In Save and create recipes, send cooksnaps and more Search Premium Top Cooksnapped Recipes Top Viewed Recipes Premium Challenges FAQ Send Feedback Region Your Collection Your Collection To start creating your recipe library, please register or login . Login Create a recipe Get the App Quick & Easy DINNERS Stew Slow Cooker Main Dishes Popular Ingredients Updated February 18, 2026 10:18 Filet Mignon Scallops Lobster Tails Salmon Quinoa Lentils Brown Rice Asparagus Popular Dishes Updated February 18, 2026 10:33 Chicken Soup Meatloaf Lasagna Chili Banana Bread Chocolate Chip Cookies Cheesecake Pancakes Trending Keywords Updated November 02, 2026 20:12 eggplant mushrooms gluten-free chocolate chip cookies without nuts gluten-free chocolate chip cookies no nuts breakfast lasagna quick & easy chicken lunch Premium Top Cooksnapped Recipes Recipes that have more than 5 Cooksnaps Top Viewed Recipes The most viewed recipes, updated every day About Us Our mission at Cookpad is to make everyday cooking fun , because we believe that cooking is key to a happier and healthier life for people, communities and the planet. We empower home cooks all over the world to help each other by sharing their recipes and cooking experiences. Subscribe to Premium for exclusive features & benefits! Cookpad Communities 🇺🇸 United States 🇬🇧 United Kingdom 🇪🇸 España 🇦🇷 Argentina 🇺🇾 Uruguay 🇲🇽 México 🇨🇱 Chile 🇻🇳 Việt Nam 🇹🇭 ไทย 🇮🇩 Indonesia 🇫🇷 France 🇸🇦 السعودية 🇹🇼 臺灣 🇮🇹 Italia 🇮🇷 ایران 🇮🇳 India 🇭🇺 Magyarország 🇳🇬 Nigeria 🇬🇷 Ελλά [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_c259267dbbf6",
+    "function": "search_e_c259267dbbf6",
+    "semantics": "search",
+    "template": "/eng/search/gluten-free%20chocolate%20chip%20cookies",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "• swerve brown sugar • lakanto monk fruit sugar • vanilla • baking powder • baking soda • salt • vegan chocolate chips 25 mins 18 servings kelsey schoendorf Save this recipe to come back to it later. Vegan Gluten free Chocolate Chip Cookie Save this recipe to come back to it later. Vegetable margarine • compote of banana • Brown sugar • yeast gluten-free • Rice flour • chocolate chips 15 minutes 15-18 servings Shikha Yashu Jethi Save this recipe to come back to it later. Ali’s Gluten-Free, Dairy-Free Chocolate Chip Coconut Rum Cookies Save this recipe to come back to it later. shortening • large eggs • butter flavoring • vanilla flavoring • coconut Rum (Malibu or Parrot Bay) • granulated sugar • light brown sugar (packed) • coarse Kosher salt • baking powder • gluten-free all-purpose flour • semi-sweet chocolate chips (more or less as desired) • sweetened coconut flakes Prep: 30-60 min. Bake: 10-11 min. About 36 cookies RJ Penn Save this recipe to come back to it later. Chocolate Cookies Save this recipe to come back to it later. Gluten free flour • chocolate chips 90% dark • Chocolate Peanut butter • Large egg • water 50 min 24 servings Sara Ekmen Save this recipe to come back to it later. SF, Gluten Free, Vegatarian, Cashew flour Choc. Chip cookies Save this recipe to come back to it later. large eggs • MCT oil or Olive Oil • Stevia for Baking • vanilla • cashew flour • baking powder • xanthan gum • salt • Believe sugar free Semi-sweet chocolate chips 7 mins 24 servings Bayou Creek Farmstead Save this recipe to come back to it later. Gluten-Free Chocolate Chip Cookies Sav [truncated]"
+      }
+    ],
+    "ok": true
+  }
+]

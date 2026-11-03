@@ -1,0 +1,115 @@
+# Traffic → typed SDK compiler
+
+Python 3.12 uv project. From `jit/`, run `uv run jit collect`,
+`uv run jit compile ../bench/results/recordings`, and `uv run jit report`.
+From the worktree root, use `uv run --project jit jit ...` and explicit recording/output paths.
+
+The collector connects **only** to loopback CDP port **19226**. Start build 3 with
+`/tmp/bdu-agent-b3/launch.sh`'s flags, replacing its profile with
+`/tmp/bdu-jit-compiler/profile` and port with 19226; use
+`WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`. It enforces a desktop
+1280×900 viewport. The fresh scratch profile contains no user's logged-in sessions.
+`--host HOST` retries one of the first 12 distinct Easy hosts. Each recording has
+three synthetic action markers, including the initial navigation (the requested
+collector extension to the recorder's null initial-action convention). The adjacent
+`.actions.json` records typed values, resulting URLs and failures; a successful
+Input dispatch is not a claim that the Easy task was completed.
+
+Requests include redirects and loading failures. JSON/HTML response bodies below
+1 MiB are retained, other bodies explicitly marked truncated. Cookie,
+authorization, token and secret header values are redacted. CDP body retrieval
+errors are retained. The temporary collector does not capture new-tab traffic or
+service-worker internal requests; it targets the three actions in its owned tab.
+
+## Compiler
+
+`template.py` normalizes IDs, UUIDs and hex segments, varying literal route slots,
+query-key sets and GraphQL operation names. Varying literal inference requires a
+shared static anchor and at most one differing literal column; it avoids merging
+unrelated routes differing in multiple columns. Repeated query values remain lists.
+Genson merges successful response schemas, including optional and nullable fields.
+
+`label.py` batches at most 200 questions (API limit 400), classifies every endpoint,
+response field path and parameter, and stores probabilities plus raw answers.
+Each endpoint's evidence includes its template, up to two observed request examples,
+schema and truncated response sample. Single observations are not duplicated to
+invent a second example. Large request bodies are capped at 6000 characters in the
+model evidence; recordings retain the original request body.
+
+`generate.py` emits typed functions, dataclasses and labelled raw-field paths.
+The SDK imports **nothing**. Its embedding host must supply `fetch(url, method,
+body)` and Python's `dataclasses.dataclass` in its execution namespace. Fetch must
+return decoded JSON or an HTML string and enforce page-context same-origin execution,
+including redirects. Body is a JSON string or the recorded POST string. Standard
+Python replay is supplied by `fake_runtime.py`; adapting the restricted Rust program
+interpreter to dataclasses is an integration task, not implemented by this compiler.
+
+The SDK validates every response against its inferred schema and raises `Deopt`
+on mismatches or GraphQL error payloads. It URL-encodes parameter values, rejects dot-path traversal, rejects
+cross-origin endpoints and GraphQL mutations/ambiguous persisted operations, and
+requires a safe probability **above** 0.9 for ordinary POST. GET/HEAD and parsed
+GraphQL queries follow the spec's method allowlist. Auth, telemetry, config and
+write classifications are never emitted. Endpoints include `generated` and
+`not_generated_reason` for review. Token/cursor expiration can still cause deopts.
+
+For JSON, the content object arrays take precedence over filter/facet arrays for the inferred row set; nested objects flatten
+into typed fields. Semantic-name collisions get suffixes. HTML remains a string
+row: no claim of structured HTML extraction. Integer page parameters get bounded
+pagination helpers. Cursor pagination and size-only pagination cannot be inferred
+from one observation and are not fabricated.
+
+`fake_runtime.py` matches the exact method, normalized URL/query and JSON body.
+It never falls back to unrelated responses or live networking. `reporting.py`
+executes **every** generated function using recorded example arguments, emits
+`replay.json`, and combines those results with explicit hand assessments.
+
+Atlas files are written to `~/.local/share/bdu/atlas/<host>/` and copied under
+`bench/results/atlas/`. The latter also contains exact Decisions audits and replay
+rows; it is the review copy for these public, anonymous scratch recordings.
+
+## Decisions wire format and audit
+
+The actual endpoint is `POST https://api.openai.com/v1/decisions`, model
+`gpt-6-luna`. Load `OPENAI_API_KEY` from the user-provided key file in the shell;
+no key is written to any artifact. Only the Authorization header contains the key.
+
+Unlike an underspecified question sketch, the wire request uses `instructions`,
+not `question`, and `choices` contains objects with `value`, not bare strings.
+Predicates return `probability`, not a boolean. Choices return `choice`, an array
+of per-value `probabilities`, and separate `confidence`; labels.json preserves
+all three and uses the probability of the chosen value. Refusals fail closed.
+
+Every **exact request and response JSON body used** is stored together, without
+HTTP authorization headers, in
+[`bench/results/atlas/<host>/decisions/batch-*.json`](../bench/results/atlas/).
+These files also record HTTP status and monotonic round-trip latency. `labels.json`
+contains each question, its endpoint-local evidence hash, typed answer,
+probability and raw answer. Audit names include time and request hash so reruns
+preserve prior costs, including failed requests. The report lists every batch.
+
+Sources checked November 3, 2026:
+[Decisions guide](https://developers.openai.com/api/docs/guides/decisions),
+[API reference](https://developers.openai.com/api/reference/resources/decisions/methods/create),
+[Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna).
+Estimates use input usage, cache reads and writes; output is free on Decisions.
+They do not establish billed cost or regional processing premiums.
+
+## Verification
+
+Commit and push changes before tests, per the task's repository rules:
+
+```sh
+uv run --project jit python -m unittest discover -s jit/tests -v
+uv run --project jit jit report
+git diff --check
+```
+
+See [report.md](report.md) for per-site failures, exact signatures, replayed rows,
+hand assessments and all API latencies. No agent benchmark or UI/jit speedup claim
+is made. Stop only the owned scratch browser when finished:
+
+```sh
+pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-jit-compiler/profile'
+```
+
+Concrete successful wire exchange: [batch-0000-1793728153144627826-afda832f31d10d09.json](../bench/results/atlas/cookpad.com/decisions/batch-0000-1793728153144627826-afda832f31d10d09.json). Both full request and full response bodies are in this file.

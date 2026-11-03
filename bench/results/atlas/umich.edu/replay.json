@@ -1,0 +1,32 @@
+[
+  {
+    "id": "e_7efb71950e0e",
+    "function": "search_e_7efb71950e0e",
+    "semantics": "search",
+    "template": "/search/?keywords={keywords}",
+    "arguments": [
+      "UM-Dearborn"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "University of Michigan Skip global navigation University of Michigan Report Sexual Misconduct, Discrimination and Harassment Search for: Search Quick Links Academic Calendar Canvas Directory Email Email — UMHS Library Catalog Maps & Directions Schools & Colleges Wolverine Access For: Prospective Students Current Students Faculty & Staff Parents Alumni Main Menu Home About Academics Life at Michigan Athletics Research Health & Medicine Initiatives Giving Search Keywords Search Results Our integrated web and directory search rquires JavaScript to display web search results.  Please enable javascript or use our google hosted search . University of Michigan Ann Arbor Dearborn Flint © 2026 The Regents of the University of Michigan 1109 Geddes Ave., Ann Arbor, MI 48109-1079 Privacy Notice Phone +1 (734) 764-1817 Contact us Careers Facebook X (twitter) Bluesky YouTube Instagram TikTok LinkedIn"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_f25a8bf96688",
+    "function": "other_e_f25a8bf96688",
+    "semantics": "other",
+    "template": "/",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "University of Michigan Skip global navigation University of Michigan Report Sexual Misconduct, Discrimination and Harassment Search for: Search Quick Links Academic Calendar Canvas Directory Email Email — UMHS Library Catalog Maps & Directions Schools & Colleges Wolverine Access For: Prospective Students Current Students Faculty & Staff Parents Alumni Main Menu Home About Academics Life at Michigan Athletics Research Health & Medicine Initiatives Giving Featured Stories Histotripsy research center Expanding use of a noninvasive, ultrasound-based cancer treatment is the ultimate goal of the new University of Michigan Histotripsy Center, a first-of-its-kind facility. Invented at University of Michigan Engineering, histotripsy is the first commercially available ultrasound-based approach to treating tumors, allowing them to be destroyed without surgery and with few side effects to patients. Learn more about the research center Under the Quiet, Beyond the Eye Stamps Gallery kicks off the fall 2026 semester with an ambitious mid-career survey of interdisciplinary artist Cosmo Whyte. Born and raised in Jamaica, Whyte completed a BFA from Bennington College and earned an MFA from the University of Michigan. Learn more about the exhibition A Living Language The language of the Aztecs lives on in words you use every day, among more than a million speakers, and in a class at LSA that teaches far more than just grammar. Learn more about the Nahuatl program Fighting stage fright with VR The University of Michigan’s Piano Lab Pro uses virtual reality to help students decrease music perf [truncated]"
+      }
+    ],
+    "ok": true
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "e_2075a9a768ac",
+    "function": "other_e_2075a9a768ac",
+    "semantics": "other",
+    "template": "/en",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Saskatchewan Manitoba Ontario Quebec New Brunswick Nova Scotia Prince Edward Island Newfoundland and Labrador Yukon Northwest Territories Nunavut Vancouver Surrey Victoria Burnaby Richmond Abbotsford Calgary Edmonton Red Deer Lethbridge St. Albert Fort McMurray Saskatoon Regina Prince Albert Moose Jaw Swift Current Yorkton Winnipeg Brandon Steinbach Thompson Portage la Prairie Winkler Toronto Ottawa Mississauga Brampton Hamilton London Montréal Québec Laval Gatineau Longueuil Sherbrooke Moncton Saint John Fredericton Dieppe Miramichi Edmundston Halifax Dartmouth Sydney Glace Bay Truro New Glasgow Charlottetown Summerside Stratford Cornwall Montague Georgetown St. John's Mount Pearl Corner Brook Paradise Grand Falls-Windsor Gander Whitehorse Dawson Watson Lake Haines Junction Carmacks Faro Yellowknife Hay River Inuvik Fort Smith Behchokò Tuktoyaktuk Iqaluit Rankin Inlet Arviat Baker Lake Kugluktuk Pangnirtung Support Help Centre Privacy Policy Terms Of Use AI Code of Ethics Accessibility and Accommodation Manage My Consent Careers Advertise with Us About Us Political Advertising Registry Weather Tools The Weather Network for Business About Our Mobile Apps Android App IOS App TV Apps FAST Channels MétéoMédia Pelmorex Corp ElTiempo Otempo Clima Alert Ready Follow Us Canada's #1 most trusted weather brand and news source* *2026 BrandSpark® Canadian Trust Study & 2026 Pollara Trust in Media Study © 2026 Pelmorex Corp News Read more news Two historic events paint a question mark over Canada’s November 1:17 Authorities scream to stop driver approaching washed out bridge Plane cras [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_214c5251f359",
+    "function": "detail_e_214c5251f359",
+    "semantics": "detail",
+    "template": "/en/city/ca/alberta/calgary/current",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Calgary, AB Current Weather - The Weather Network The Weather Network Weather Maps News Video | Welcome Current ⋮ Current Hourly 7 Days 14 Days Weekend Monthly Precipitation Temperature Wind Temperature Unit Selection ° Celsius ° Fahrenheit Calgary, AB Current Weather Calgary, AB Updated 9 minutes ago 9 ° C Clear Feels 7 H: 12 ° L: -1 ° Hourly Full 72 hours 12pm 7 ° Feels 5 20% 1pm 9 ° Feels 7 20% 2pm 11 ° Feels 10 20% 3pm 12 ° Feels 11 20% 4pm 11 ° Feels 10 20% Partly sunny in the afternoon remaining partly cloudy in the evening. Today’s Conditions -- Sunrise -- Sunset -- No Data Available Wind -- Gust: -- No Data Available Pressure -- No Data Available Humidity -- No Data Available Visibility -- No Data Available Ceiling -- No Data Available Yesterday -- No Data Available 7 Days All 7 days 14 Days All 14 days Watch videos Content continues below Radar Map See all maps Content continues below Severe weather may have been a factor in Sunday's tragic Florida plane crash Read more Content continues below Content continues below Weather for more locations Vacation Schools Ski Airports Cottage Attractions Parks Golf Camping Beaches Marine Content continues below Support Help Centre Privacy Policy Terms Of Use AI Code of Ethics Accessibility and Accommodation Manage My Consent Careers Advertise with Us About Us Political Advertising Registry Weather Tools The Weather Network for Business About Our Mobile Apps Android App IOS App TV Apps FAST Channels MétéoMédia Pelmorex Corp ElTiempo Otempo Clima Alert Ready Follow Us Canada's #1 most trusted weather brand and news source* *2026 [truncated]"
+      }
+    ],
+    "ok": true
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "e_017125708f5c",
+    "function": "other_e_017125708f5c",
+    "semantics": "other",
+    "template": "/",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Local, National, & Global Daily Weather Forecast | AccuWeather Go Back For Business | Warnings Data Suite Forensics Advertising Superior Accuracy™ Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right Severe weather to rumble through central US this week. Click for details. Chevron right Unlock 90-day forecasts, AccuWeather Alerts™ and much more Get Premium+ Create Your Account Unlock extended daily and hourly forecasts — all with your free account. Let's Go Chevron right Have an account already? Log In settings Help Charlottesville, VA Weather Today WinterCast Local {stormName} Tracker Hourly 10-Day Radar MinuteCast® Monthly Air Quality Health & Activities Around the Globe Hurricane Tracker Severe Weather Radar & Maps News News & Features Astronomy Business Climate Health Recreation Sports Travel For Business Warnings Data Suite Forensics Advertising Superior Accuracy™ Video Winter Center Location Chevron down Location News Videos Use your current location Recent Locations Charlottesville , VA Virginia 72° F RealFeel® 74° United States Weather Radar See more Static Radar Temporarily Unavailable Thank you for your patience as we work to get everything up and running again. Refresh Page United States Weather Conditions See more Austin 74° Brooklyn 65° Charlotte 70° Chicago 71° Columbus 71° Dallas 70° Fort Worth 70° Houston 83° Indianapolis 74° Jacksonville 81° Los Angeles 68° Manhattan 64° New York 64° Philadelphia 67° Phoenix 67° Queens 64° San Antonio 76° San Diego 68° San Jose 61° The Bronx 67° Weather News See More 9 killed in Florid [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_12a152b84387",
+    "function": "detail_e_12a152b84387",
+    "semantics": "detail",
+    "template": "/en/us/new-york/{path_4}/weather-forecast/{path_6}?type={type}",
+    "arguments": [
+      10021,
+      349727,
+      "locality"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "emperature Hourly Weather Chevron left 1 PM 66° 0% 2 PM 68° 0% 3 PM 69° 0% 4 PM 68° 0% 5 PM 66° 0% 6 PM 64° 0% 7 PM 61° 0% 8 PM 61° 0% 9 PM 60° 0% 10 PM 60° 0% 11 PM 60° 0% 12 AM 59° 0% Chevron right 10-Day Weather Forecast Today 11/3 69° 56° Partly sunny Night: Mainly clear; fog late 0% Wed 11/4 71° 59° Fog in the a.m.; partly sunny Mostly cloudy 5% Thu 11/5 68° 62° A few afternoon showers Cloudy, showers around; warm 60% Fri 11/6 67° 57° Rain Rain tapering off 98% Sat 11/7 65° 49° Partly sunny and less humid Clear 11% Sun 11/8 61° 49° Mostly sunny Clear to partly cloudy 13% Mon 11/9 56° 46° Mostly cloudy, a little rain Partly cloudy 56% Tue 11/10 55° 47° Sunny Mainly clear 1% Wed 11/11 56° 45° Partly sunny Partly cloudy 5% Thu 11/12 54° 43° Clouds and sunshine Clear 1% Sun & Moon 10 hrs 22 mins Rise 6:28 AM Set 4:50 PM Waning Crescent Rise 12:26 AM Set 2:03 PM Air Quality See More Air Quality Poor The air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation. Allergy Outlook See All Tree Pollen Low Data is not supported in this location Ragweed Pollen Low Data is not supported in this location Mold Moderate Data is not supported in this location Grass Pollen Low Data is not supported in this location Dust & Dander High Data is not supported in this location Top Stories Severe Weather Severe storms threaten Plains, Election Day plans 4 hours ago Weather News Flooding forces Election Day voting changes in Florida and Southwest 27 minutes ago Weather [truncated]"
+      }
+    ],
+    "ok": true
+  }
+]

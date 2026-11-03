@@ -1,0 +1,52 @@
+[
+  {
+    "id": "e_0e809f9cc9a8",
+    "function": "other_e_0e809f9cc9a8",
+    "semantics": "other",
+    "template": "/",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Buy sports, concert and theater tickets on StubHub!"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_1a14603234af",
+    "function": "list_e_1a14603234af",
+    "semantics": "list",
+    "template": "/las-vegas-raiders-tickets/performer/{path_3}?agi={agi}&agqi={agqi}&agut={agut}",
+    "arguments": [
+      139,
+      "stubhub-v2",
+      "da107d8a-f200-476a-9ab0-d9215270ccda",
+      "c70c297f-b7d5-4480-9a9a-702c96e20772"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Las Vegas Raiders Tickets | NFL 2026 Tickets & Schedule | StubHub"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_33bf82b2591c",
+    "function": "search_e_33bf82b2591c",
+    "semantics": "search",
+    "template": "/secure/Search?q={q}&searchGuid={searchGuid}",
+    "arguments": [
+      "Las Vegas",
+      "05758BCC-291F-48FE-8E5E-7A69911C97B6"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Buy sports, concert and theater tickets on StubHub!"
+      }
+    ],
+    "ok": true
+  }
+]

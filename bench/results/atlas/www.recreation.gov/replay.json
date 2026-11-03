@@ -1,0 +1,630 @@
+[
+  {
+    "id": "e_2e844f7f64aa",
+    "function": "search_e_2e844f7f64aa",
+    "semantics": "search",
+    "template": "/search?q={q}",
+    "arguments": [
+      "Alpine Ridge"
+    ],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "700+ Search Results for \"Alpine Ridge\" - Book Online Search Results near ALPINE RIDGE, Amity, Arkansas Alpine Ridge Degray Lake Near Amity, Arkansas Ouachita National Forest USDA Forest Service Near Hot Springs, Arkansas Hot Springs National Park National Park Service Near Hot Springs, Arkansas Arlie Moore Degray Lake Near Amity, Arkansas Arlie Moore Day Use Degray Lake Near Bismarck, Arkansas Caddo Drive Degray Lake Near Bismarck, Arkansas Caddo Drive Day Use Degray Lake Near Caddo Valley, Arkansas Edgewood Degray Lake Near Bismarck, Arkansas Oak Bower Group Use Area Degray Lake Near Bismarck, Arkansas Shouse Ford Degray Lake Near Amity, Arkansas Iron Mountain Degray Lake Near Arkadelphia, Arkansas Highway 7 Recreation Area Degray Lake Near Caddo Valley, Arkansas Degray Lake US Army Corps of Engineers Near Arkadelphia, Arkansas Lower Lake Recreation Area Degray Lake Near Caddo Valley, Arkansas Charlton Recreation Area Ouachita National Forest Near Hot Springs, Arkansas Crystal Springs (AR) Day-Use Lake Ouachita Near Royal, Arkansas Crystal Springs (AR) Lake Ouachita Near Royal, Arkansas Gulpha Gorge Campground Hot Springs National Park Near Hot Springs, Arkansas Avery Lake Ouachita Near Hot Springs National Park, Arkansas Spillway (Lake Ouachita) Lake Ouachita Near Royal, Arkansas Stephens Park Lake Ouachita Near Mountain Pine, Arkansas Stephens Park Day-Use Lake Ouachita Near Mountain Pine, Arkansas Lake Ouachita US Army Corps of Engineers Near Mountain Pine, Arkansas Brady Mountain Day-Use Lake Ouachita Near Royal, Arkansas Brady Mountain Lake Ouachita Near Royal, Arkans [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_50808b404233",
+    "function": "suggest_e_50808b404233",
+    "semantics": "suggest",
+    "template": "/api/search/suggest?geocoder={geocoder}&q={q}",
+    "arguments": [
+      true,
+      "Alpine Ridge"
+    ],
+    "row_count": 5,
+    "rows": [
+      {
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight"
+        ],
+        "city": "Amity",
+        "country_code": "United States",
+        "id": "233415",
+        "entity_type": "campground",
+        "is_inventory": true,
+        "lat": "34.25861110000000",
+        "lng": "-93.22833330000000",
+        "name": "ALPINE RIDGE",
+        "id_2": "130",
+        "org_name": "US Army Corps of Engineers",
+        "id_3": "149",
+        "parent_entity_type": "recarea",
+        "parent_name": "Degray Lake",
+        "url": "https://cdn.recreation.gov/public/2020/10/22/12/31/233415_73e8dcfa-d56b-4e75-b2f0-b6b383b6373a_700.webp",
+        "reservable": true,
+        "state_code": "Arkansas",
+        "title": "ALPINE RIDGE",
+        "type": "STANDARD"
+      },
+      {
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight",
+          "Day"
+        ],
+        "city": "De Queen",
+        "country_code": "United States",
+        "id": "232671",
+        "entity_type": "campground",
+        "is_inventory": true,
+        "lat": "34.09772200000000",
+        "lng": "-94.41515099999999",
+        "name": "PINE RIDGE",
+        "id_2": "130",
+        "org_name": "US Army Corps of Engineers",
+        "id_3": "534",
+        "parent_entity_type": "recarea",
+        "parent_name": "Dequeen Lake",
+        "url": "https://cdn.recreation.gov/public/2018/09/07/19/45/232671_ad2dc604-cbc1-4857-80b8-4f3b132df3b9_700.webp",
+        "reservable": true,
+        "state_code": "Arkansas",
+        "title": "PINE RIDGE",
+        "type": "STANDARD"
+      },
+      {
+        "campsite_reserve_type": null,
+        "campsite_type_of_use": [
+          "na"
+        ],
+        "city": "De Queen",
+        "country_code": "United States",
+        "id": "AP26788",
+        "entity_type": "activitypass",
+        "is_inventory": true,
+        "lat": "34.10451000000000",
+        "lng": "-94.39322000000000",
+        "name": "Pine Ridge Day Use Pass",
+        "id_2": "130",
+        "org_name": "US Army Corps of Engineers",
+        "id_3": "534",
+        "parent_entity_type": "recarea",
+        "parent_name": "Dequeen Lake",
+        "url": null,
+        "reservable": true,
+        "state_code": "Arkansas",
+        "title": "Pine Ridge Day Use Pass",
+        "type": "Activity Pass"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_7ddf41a294c9",
+    "function": "search_e_7ddf41a294c9",
+    "semantics": "search",
+    "template": "/api/search/geo?exact={exact}&fq={fq}&q={q}&radius={radius}&size={size}&sort={sort}&start={start}",
+    "arguments": [
+      false,
+      "-entity_type:(tour OR timedentry_tour)",
+      "Alpine Ridge",
+      165,
+      200,
+      "score",
+      0
+    ],
+    "row_count": 158,
+    "rows": [
+      {
+        "count": 1,
+        "aggregate_cell_coverage": 2.479768790261594,
+        "rating": 4.4362745,
+        "count_2": 1,
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight"
+        ],
+        "count_3": "48",
+        "city": "Amity",
+        "country_code": "United States",
+        "description": "Alpine Ridge Campground sits on the banks of DeGray Lake in the foothills of the Quachita Mountains. The lake attracts visitors far and wide for fishing tournaments, triathlons, water sports and more.\nThe DeGray Lake Resort State Park offers golf cou",
+        "distance": "0.00",
+        "id": "233415",
+        "entity_type": "campground",
+        "date": "2018-09-30T00:00:00Z",
+        "has_lottery": false,
+        "id_2": "233415_asset",
+        "latitude": "34.25861110000000",
+        "longitude": "-93.22833330000000",
+        "name": "ALPINE RIDGE",
+        "rating_2": 204,
+        "id_3": "130",
+        "org_name": "US Army Corps of Engineers",
+        "id_4": "149",
+        "parent_name": "Degray Lake",
+        "url": "https://cdn.recreation.gov/public/2020/10/22/12/31/233415_73e8dcfa-d56b-4e75-b2f0-b6b383b6373a_700.webp",
+        "price": 24,
+        "price_2": 24,
+        "price_3": "night",
+        "reservable": true,
+        "state_code": "Arkansas",
+        "type": "STANDARD",
+        "count_4": null,
+        "count_5": null,
+        "count_6": null,
+        "id_5": null
+      },
+      {
+        "count": null,
+        "aggregate_cell_coverage": null,
+        "rating": null,
+        "count_2": null,
+        "campsite_reserve_type": null,
+        "campsite_type_of_use": [
+          "na"
+        ],
+        "count_3": null,
+        "city": "Hot Springs",
+        "country_code": "United States",
+        "description": null,
+        "distance": "32.37",
+        "id": "1037",
+        "entity_type": "recarea",
+        "date": "2018-09-30T00:00:00Z",
+        "has_lottery": false,
+        "id_2": "1037_asset",
+        "latitude": "34.51130000000000",
+        "longitude": "-93.05320000000000",
+        "name": "Ouachita National Forest",
+        "rating_2": null,
+        "id_3": "131",
+        "org_name": "USDA Forest Service",
+        "id_4": null,
+        "parent_name": null,
+        "url": "https://cdn.recreation.gov/public/2018/08/28/18/22/1037_2920123d-8b4b-43ab-bfa1-d48775287708_700.webp",
+        "price": null,
+        "price_2": null,
+        "price_3": null,
+        "reservable": true,
+        "state_code": "Arkansas",
+        "type": "Rec Area",
+        "count_4": "5",
+        "count_5": null,
+        "count_6": null,
+        "id_5": null
+      },
+      {
+        "count": null,
+        "aggregate_cell_coverage": null,
+        "rating": null,
+        "count_2": null,
+        "campsite_reserve_type": null,
+        "campsite_type_of_use": [
+          "na"
+        ],
+        "count_3": null,
+        "city": "Hot Springs",
+        "country_code": "United States",
+        "description": "Hot Springs National Park has a rich cultural past. The grand architecture of our historic bathhouses is equally matched by the natural curiosities that have been drawing people here for hundreds of years. Ancient thermal springs, mountain views, inc",
+        "distance": "33.18",
+        "id": "2760",
+        "entity_type": "recarea",
+        "date": "2018-09-30T00:00:00Z",
+        "has_lottery": false,
+        "id_2": "2760_asset",
+        "latitude": "34.52414400000000",
+        "longitude": "-93.06332900000000",
+        "name": "Hot Springs National Park",
+        "rating_2": null,
+        "id_3": "128",
+        "org_name": "National Park Service",
+        "id_4": null,
+        "parent_name": null,
+        "url": "https://cdn.recreation.gov/public/2020/10/05/17/17/2760_79566141-1b2c-4f31-aff5-8aea4ec297f2_1440.webp",
+        "price": null,
+        "price_2": null,
+        "price_3": null,
+        "reservable": true,
+        "state_code": "Arkansas",
+        "type": "Rec Area",
+        "count_4": "1",
+        "count_5": null,
+        "count_6": null,
+        "id_5": null
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_8ed443d43ec2",
+    "function": "other_e_8ed443d43ec2",
+    "semantics": "other",
+    "template": "/",
+    "arguments": [],
+    "row_count": 1,
+    "rows": [
+      {
+        "value": "Recreation.gov - Camping, Cabins, RVs, Permits, Passes & More Recreation.gov Find Your Next Adventure We're here to help you dream up your next trip, figure out the details, and reserve experiences at over 3,600 facilities and 103,000 individual sites across the country. There's something for everyone on Recreation.gov, so get out there, experience the USA, and bring home a story! Explore Destinations & Activities Discover new experiences, historic landmarks, and outdoor escapes right down the road or across the country. From camping, hiking, and horseback riding to wildlife viewing, monument tours, and ranger-led activities – you can find it on Recreation.gov! Explore By State Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada New Hampshire New Jersey New Mexico New York North Carolina North Dakota Ohio Oklahoma Oregon Pennsylvania Rhode Island South Carolina South Dakota Tennessee Texas Utah Vermont Virginia Washington West Virginia Wisconsin Wyoming Explore Most Popular Locations Acadia National Park Alabama River Lakes Allatoona Lake Allegheny National Forest Apache-Sitgreaves National Forest Arapaho & Roosevelt National Forests Pawnee National Grasslands Arches National Park Arkansas River - Murray Lock and Dam Ashley National Forest Assateague Island National Seashore Barren River Lake Beaver Lake Belton Lake Big Bend National Park Bighorn National Forest Bitterroot National Fore [truncated]"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "id": "e_eb4ee10aa70b",
+    "function": "search_e_eb4ee10aa70b",
+    "semantics": "search",
+    "template": "/api/search?end_date={end_date}&fq={fq}&include_notreservable={include_notreservable}&include_partially_available={include_partially_available}&include_unavailable={include_unavailable}&lat={lat}&lng={lng}&location={location}&radius={radius}&size={size}&sort={sort}&start={start}&start_date={start_date}",
+    "arguments": [
+      "2026-11-08T00:00:00.000Z",
+      [
+        "campsite_type_of_use:Overnight",
+        "campsite_type_of_use:na",
+        "entity_type:campground"
+      ],
+      false,
+      false,
+      false,
+      38.0321,
+      -78.489,
+      "Charlottesville, Virginia",
+      2000,
+      10,
+      "available",
+      0,
+      "2026-11-06T00:00:00.000Z"
+    ],
+    "row_count": 10,
+    "rows": [
+      {
+        "activities": [
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Fishing"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Photography"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Wilderness"
+          }
+        ],
+        "addresses": [
+          {
+            "address_type": "Mailing",
+            "city": "Triangle",
+            "country_code": "",
+            "postal_code": "22172",
+            "state_code": "VA",
+            "street_address1": "18100 Park Headquarters Rd.",
+            "street_address2": "",
+            "street_address3": ""
+          },
+          {
+            "address_type": "Physical",
+            "city": "",
+            "country_code": "",
+            "postal_code": "",
+            "state_code": "",
+            "street_address1": "Directions: From the park entrance, follow Rt. 619 or Joplin Road for just under 3 miles north past the American Legion sign. At mile marker 22, the entrance to the backcountry area is the first left at the top of a slight hill. A small brown sign points left to the entrance of the backcountry area. It is a gated small gravel parking area with a pit toilet. The gate is not locked; please shut it behind you. Do not follow GPS applications to Chopawamsic Backcountry Area as they will sometimes take you onto military roads that are not public access.",
+            "street_address2": "",
+            "street_address3": ""
+          }
+        ],
+        "aggregate_cell_coverage": 2.555555635028415,
+        "availability": "available",
+        "count": 8,
+        "date": [
+          {
+            "end_date": "2026-11-08T00:00:00Z",
+            "start_date": "2026-11-06T00:00:00Z"
+          }
+        ],
+        "rating": 4.368421,
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight"
+        ],
+        "count_2": "8",
+        "city": "Triangle",
+        "country_code": "United States",
+        "description": "Looking for some peace and quiet? Want to get back to nature, listen to the sounds of the nocturnal world, or simplify your life? Then come experience primitive camping at Prince William Forest Park’s Chopawamsic Backcountry Area.  Chopawamsic (chop-uh-WAHM-zik), Algonquian for “small, divided river flats”, consists of about 400 acres (162 ha) of backcountry with a wilderness-like feel in a remote area of Prince William Forest Park. Within this tract of land, there are eight designated hike in campsites. Campsites are accessible from a two-mile (3.2 km) loop trail.  Chopawamsic Backcountry Area limits camping to six people or one family unit per site. Chopawamsic is not designed for group camping, which is available at  Turkey Run Ridge Group Campground .  The northern side of Breckenridge Reservoir is accessible by trail from the Chopawamsic Backcountry Area for  fishing.  Chopawamsic Backcountry Area is located in Prince William Forest Park, which preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.  Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.    The park is home to many  animals  including 46 species of mammals, 2 [truncated]",
+        "description_2": "<p><strong>To get to the backcountry area:</strong>  </p><p>From the park entrance, follow Rt. 619 or Joplin Road for around 2 miles north past the American Legion sign. Almost immediately after you pass mile marker 22, the entrance to the backcountry area is the first left at the top of a slight hill. It is a gated small gravel parking area with a pit toilet. The gate is not locked; please shut it behind you. <strong>Do not follow GPS applications to Chopawamsic Backcountry Area as they will sometimes take you onto military roads that are not public access.</strong></p><p></p><p><strong>To get to the main park entrance:</strong></p><p>From Washington, D.C., and points north, take I-95 south to exit 150-B toward VA Route 619/Joplin Road. The park entrance is the second right, continue up the road 2 miles to the gravel parking area for the Chopawamsic Backcountry Area on the left near mile marker 22.</p><p>From Fredericksburg, Virginia, and points south, take I-95 north to exit 150 toward VA Route 619/Joplin Road. Turn left at the bottom of the exit ramp and continue on VA Route 619 West approximately 1/4 mile to the park entrance. </p><p>Washington Dulles International Airport and Ronald Reagan Washington National Airport are approximately 45 minutes drive-time from Prince William Forest Park. Baltimore/Washington International Airport and Richmond International Airport are 90 minutes away. </p><p>There is no bus service near the park. Local commuter buses may be available near the park via the PRTC system. Amtrak and Virginia Railway Express services are available in nearb [truncated]",
+        "price": "111.12",
+        "id": "259170",
+        "entity_type": "campground",
+        "date_2": "2018-09-30T00:00:00Z",
+        "has_lottery": false,
+        "description_3": "Looking for some peace and quiet? Want to get back to nature, listen to the sounds of the nocturnal world, or simplify your life? Then come experience primitive camping at Prince William Forest Park’s Chopawamsic Backcountry Area.  Chopawamsic (chop-uh-WAHM-zik), Algonquian for “small, divided river flats”, consists of about 400 acres (162 ha) of backcountry with a wilderness-like feel in a remote area of Prince William Forest Park. Within this tract of land, there are eight designated hike in campsites. Campsites are accessible from a two-mile (3.2 km) loop trail.  Chopawamsic Backcountry Area limits camping to six people or one family unit per site. Chopawamsic is not designed for group camping, which is available at  Turkey Run Ridge Group Campground .  The northern side of Breckenridge Reservoir is accessible by trail from the Chopawamsic Backcountry Area for  fishing.  Chopawamsic Backcountry Area is located in Prince William Forest Park, which preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.  Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.    The park is home to many  animals  including 46 species of mammals, 2 [truncated]",
+        "id_2": "259170_asset",
+        "latitude": "38.55876100000000",
+        "url": [
+          {
+            "description": "Chopawamsic Backcountry Area Information",
+            "link_type": "",
+            "title": "Chopawamsic Backcountry Area Information",
+            "url": "https://www.nps.gov/prwi/planyourvisit/backcountrycamping.htm"
+          }
+        ],
+        "longitude": "-77.40691000000000",
+        "name": "Chopawamsic Backcountry Camping Permits",
+        "description_4": [
+          {
+            "text": "<p><strong>Open fires such as campfires are strictly prohibited. </strong>All cooking must be done on camp stoves.</p>\n",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Pets are prohibited</strong> in the Chopawamsic Backcountry Area to preserve a wilder experience, without the impact of domesticated animals on wildlife viewing and the natural soundscape.</p>\n",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Directions</strong>: From the park entrance, follow Rt. 619 or Joplin Road for just under 3 miles north past the American Legion sign. At mile marker 22, the entrance to the backcountry area is the first left at the top of a slight hill. A small brown sign points left to the entrance of the backcountry area. It is a gated small gravel parking area with a pit toilet. The gate is not locked; please shut it behind you. <strong>Do not follow GPS applications to Chopawamsic Backcountry Area as they will sometimes take you onto military roads that are not public access.</strong></p>",
+            "type": "warning"
+          }
+        ],
+        "rating_2": 19,
+        "url_2": "https://www.nps.gov/prwi/planyourvisit/backcountrycamping.htm",
+        "id_3": "128",
+        "org_name": "National Park Service",
+        "id_4": "2896",
+        "parent_name": "Prince William Forest Park",
+        "parent_type": "recarea",
+        "url_3": "https://cdn.recreation.gov/public/2022/09/21/16/36/259170_f68d791f-0577-46e0-a6b6-4b6627455319_700.webp",
+        "reservable": true,
+        "state_code": "Virginia",
+        "time_zone": "America/New_York",
+        "type": "ITINERARY_SINGLE",
+        "count_3": null,
+        "count_4": null,
+        "campsite_equipment_name": null,
+        "campsite_max_vehicle_length": null,
+        "price_2": null,
+        "price_3": null,
+        "price_4": null
+      },
+      {
+        "activities": [
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Day Use Area"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Hiking"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Fishing"
+          }
+        ],
+        "addresses": [
+          {
+            "address_type": "Default",
+            "city": "Triangle",
+            "country_code": "USA",
+            "postal_code": "22172",
+            "state_code": "VA",
+            "street_address1": "VISITOR CENTER",
+            "street_address2": "18170 PARK ENTRANCE ROAD",
+            "street_address3": ""
+          }
+        ],
+        "aggregate_cell_coverage": 2.012048206176145,
+        "availability": "available",
+        "count": 21,
+        "date": [
+          {
+            "end_date": "2026-11-08T00:00:00Z",
+            "start_date": "2026-11-06T00:00:00Z"
+          }
+        ],
+        "rating": 4.5592656,
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight"
+        ],
+        "count_2": "99",
+        "city": "Triangle",
+        "country_code": "United States",
+        "description": "Oak Ridge Campground is a 100-site, wooded campground located in Prince William Forest Park, 35 miles (56 km) southwest of Washington, DC. The park's land was set aside during the Great Depression, and in 1935 the Civilian Conservation Corps (CCC) began restoring the previously over-farmed acreage, converting it to recreational lands for public use. The CCC built trails, dams and cabins, making the park a wonderful place for recreation and relaxation. Large group camping is not permitted at Oak Ridge Campground. Please read the need to know section for additional information.Oak Ridge Campground is located in Prince William Forest Park, which preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.  Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.   The park is home to many  animals  including 46 species of mammals, 22 species of amphibians, 25 species of reptiles, more than 129 species of birds, 26 species of fish and an unknown number of invertebrates.  More than 900  plant  species exist in Prince William Forest Park, from the smallest wildflower to the tallest tree. From tree bark in winter, wildflowers in spring, canopy  [truncated]",
+        "description_2": "<p><strong>GPS devices will sometimes try to take you on closed gravel service roads to the campground. The only vehicle entrance to the campground is through the main park entrance on VA 619/Joplin Road. Try using 18511 Joplin Road, Triangle, VA 22172 to get to the main park entrance and following signs in the park to the campground.</strong></p>\n\n<p>From Washington, D.C., and points north, take I-95 south to exit 150-B toward VA Route 619/Joplin Road. The park entrance is the second right. It is an additional 15-20 minute drive from the park entrance to Oak Ridge Campground. <br><br>From Fredericksburg, Virginia, and points south, take I-95 north to exit 150 toward VA Route 619/Joplin Road. Turn left at the bottom of the exit ramp and continue on VA Route 619 West approximately 1/4 mile to the park entrance. <br><br>Washington Dulles International Airport and Ronald Reagan Washington National Airport are approximately 45 minutes drive-time from Prince William Forest Park. Baltimore/Washington International Airport and Richmond International Airport are 90 minutes away. <br><br>There is no bus service near the park. Local commuter buses may be available near the park via the PRTC system. Amtrak and Virginia Railway Express services are available in nearby Quantico, Virginia, approximately 5 miles from the park entrance. There is no public transportation directly to the park.</p>\n",
+        "price": "113.15",
+        "id": "233379",
+        "entity_type": "campground",
+        "date_2": "2018-09-30T00:00:00Z",
+        "has_lottery": false,
+        "description_3": "Oak Ridge Campground is a 100-site, wooded campground located in Prince William Forest Park, 35 miles (56 km) southwest of Washington, DC. The park's land was set aside during the Great Depression, and in 1935 the Civilian Conservation Corps (CCC) began restoring the previously over-farmed acreage, converting it to recreational lands for public use. The CCC built trails, dams and cabins, making the park a wonderful place for recreation and relaxation. Large group camping is not permitted at Oak Ridge Campground. Please read the need to know section for additional information.Oak Ridge Campground is located in Prince William Forest Park, which preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.  Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.   The park is home to many  animals  including 46 species of mammals, 22 species of amphibians, 25 species of reptiles, more than 129 species of birds, 26 species of fish and an unknown number of invertebrates.  More than 900  plant  species exist in Prince William Forest Park, from the smallest wildflower to the tallest tree. From tree bark in winter, wildflowers in spring, canopy  [truncated]",
+        "id_2": "233379_asset",
+        "latitude": "38.60179900000000",
+        "url": [
+          {
+            "description": "Virginia State Tourism",
+            "link_type": "Other",
+            "title": "Virginia State Tourism",
+            "url": "http://www.virginia.org/"
+          },
+          {
+            "description": "Virginia State Road Conditions",
+            "link_type": "Other",
+            "title": "Virginia State Road Conditions",
+            "url": "http://www.virginiadot.org"
+          }
+        ],
+        "longitude": "-77.41429900000000",
+        "name": "OAK RIDGE CAMPGROUND",
+        "description_4": [
+          {
+            "text": "<p><strong>You are responsible for complying with all laws, regulations and policies.</strong> In addition to the rules listed here, <a href=\"https://www.ecfr.gov/current/title-36\" rel=\"nofollow\">Title 36 of the Code of Federal Regulations</a> and the <a href=\"https://www.nps.gov/prwi/learn/management/park-superintendent-compendium-revised.htm\" rel=\"nofollow\">Superintendent's Compendium</a> apply. For further information or to ask questions, please contact the park's visitor center at 703-221-7181.</p>",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Entrance Fee. </strong>Prince William Forest Park charges an entrance fee separate from camping fees. You may pay the fee upon arrival at the entrance station or <a href=\"https://www.recreation.gov/sitepass/72420\" rel=\"nofollow\"><strong>purchase in advance.</strong></a> The park also honors valid <a href=\"https://www.nps.gov/planyourvisit/passes.htm#america-the-beautiful-passes\" rel=\"nofollow\"><strong>America the Beautiful-the National Parks and Federal Recreational Lands</strong></a> passes (also known as an interagency passes, e.g., Senior, 4th Grade, Military, etc.). Visit the park's <a href=\"https://www.nps.gov/prwi/planyourvisit/fees.htm\" rel=\"nofollow\">Fees & Passes</a> web page for more information. </p>",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Reservation Maximum. </strong>Campers may stay a maximum of 15 consecutive nights or 30 nights camping during a calendar year (January to December). Visitors can apply for a waiver for additional nights camping at the visitor center.</p>",
+            "type": "warning"
+          }
+        ],
+        "rating_2": 599,
+        "url_2": null,
+        "id_3": "128",
+        "org_name": "National Park Service",
+        "id_4": "2896",
+        "parent_name": "Prince William Forest Park",
+        "parent_type": "recarea",
+        "url_3": "https://cdn.recreation.gov/public/2023/07/24/19/57/233379_e49808b1-3bc8-47e5-b882-3b171e114b40_700.webp",
+        "reservable": true,
+        "state_code": "Virginia",
+        "time_zone": "America/New_York",
+        "type": "STANDARD",
+        "count_3": 6,
+        "count_4": 1,
+        "campsite_equipment_name": [
+          "Tent",
+          "RV",
+          "Trailer"
+        ],
+        "campsite_max_vehicle_length": 32,
+        "price_2": 26,
+        "price_3": 26,
+        "price_4": "night"
+      },
+      {
+        "activities": [
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Biking"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Birding"
+          },
+          {
+            "activity_description": "",
+            "activity_fee_description": "",
+            "activity_id": 0,
+            "activity_name": "Backpacking"
+          }
+        ],
+        "addresses": [
+          {
+            "address_type": "",
+            "city": "TRIANGLE",
+            "country_code": "",
+            "postal_code": "22172",
+            "state_code": "VA",
+            "street_address1": "",
+            "street_address2": "ATTN: CABIN CAMPS",
+            "street_address3": "18100 PARK HEADQUARTERS RD"
+          }
+        ],
+        "aggregate_cell_coverage": 2.7560975609756095,
+        "availability": "available",
+        "count": 4,
+        "date": [
+          {
+            "end_date": "2026-11-08T00:00:00Z",
+            "start_date": "2026-11-06T00:00:00Z"
+          }
+        ],
+        "rating": 3.6862745,
+        "campsite_reserve_type": [
+          "Site-Specific"
+        ],
+        "campsite_type_of_use": [
+          "Overnight"
+        ],
+        "count_2": "13",
+        "city": "Triangle",
+        "country_code": "United States",
+        "description": "Cabin Camp 3 is located in Prince William Forest Park and is one of five large cabin camp facilities located in the park. Camp 3 is the only camp where visitors can rent a single cabin. There are thirteen cabins available for rent. The cabins are very rustic and provide a unique camping experience in Northern Virginia. The cabins offer easy access to 37 miles (60 km) of hiking and 21 miles (34 km) of biking trails in the park.  The park's land was set aside during the Great Depression, and in 1935 the Civilian Conservation Corps (CCC) began restoring the previously over-farmed acreage, converting it to recreational lands for public use. The CCC built trails, dams and cabins, making the park a wonderful place for recreation and relaxation.  Prince William Forest Park preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.   Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.    The park is home to many  animals  including 46 species of mammals, 22 species of amphibians, 25 species of reptiles, more than 129 species of birds, 26 species of fish and an unknown number of invertebrates.  More than 900  plant  species exist in Prince [truncated]",
+        "description_2": "<p>From Washington, D.C., and points north, take I-95 south to exit 150-B toward VA Route 619/Joplin Road. The park entrance is the second right. Cabin Camp 3 is 2 miles from the park entrance along Scenic Drive. </p>\n<p>From Fredericksburg, Virginia, and points south, take I-95 north to exit 150 toward VA Route 619/Joplin Road. Turn left at the bottom of the exit ramp and continue on VA Route 619 West approximately 1/4 mile to the park entrance.  </p>\n<p>Washington Dulles International Airport and Ronald Reagan Washington National Airport are approximately 45 minutes drive-time from Prince William Forest Park. Baltimore/Washington International Airport and Richmond International Airport are 90 minutes away.  </p>\n<p>There is no bus service near the park. Local commuter buses may be available near the park via the PRTC system. Amtrak and Virginia Railway Express services are available in nearby Quantico, Virginia, approximately 5 miles from the park entrance. There is no public transportation directly to the park.</p>\n",
+        "price": "114.88",
+        "id": "10007130",
+        "entity_type": "campground",
+        "date_2": "2019-09-03T20:01:52.932Z",
+        "has_lottery": false,
+        "description_3": "Cabin Camp 3 is located in Prince William Forest Park and is one of five large cabin camp facilities located in the park. Camp 3 is the only camp where visitors can rent a single cabin. There are thirteen cabins available for rent. The cabins are very rustic and provide a unique camping experience in Northern Virginia. The cabins offer easy access to 37 miles (60 km) of hiking and 21 miles (34 km) of biking trails in the park.  The park's land was set aside during the Great Depression, and in 1935 the Civilian Conservation Corps (CCC) began restoring the previously over-farmed acreage, converting it to recreational lands for public use. The CCC built trails, dams and cabins, making the park a wonderful place for recreation and relaxation.  Prince William Forest Park preserves approximately 15,000 acres (6070 ha) including a major portion of the Quantico Creek watershed. The area is the largest example of a piedmont forest ecosystem, the piedmont being the geographic plateau between the Appalachian Mountains and the Atlantic coast. The park represents one of the largest parcels of undeveloped land in the area and is the National Park Service's third largest unit in Virginia.   Various geological outcroppings, winding creeks, gently rolling slopes and man-made lakes make wonderful destinations for any adventurous visitor.    The park is home to many  animals  including 46 species of mammals, 22 species of amphibians, 25 species of reptiles, more than 129 species of birds, 26 species of fish and an unknown number of invertebrates.  More than 900  plant  species exist in Prince [truncated]",
+        "id_2": "10007130_asset",
+        "latitude": "38.56355907351039",
+        "url": [
+          {
+            "description": "Camp 3 map",
+            "link_type": "",
+            "title": "Camp 3 map",
+            "url": "https://www.nps.gov/prwi/planyourvisit/cabin-camp-3-group-map.htm"
+          }
+        ],
+        "longitude": "-77.36013815579147",
+        "name": "Cabin Camp 3",
+        "description_4": [
+          {
+            "text": "<p><strong>A maximum of 2 vehicles per reservation. THESE ARE WALK IN CABINS </strong>Parking is limited in the main parking lot area. Vehicles are parked in a central parking lot. Campers must walk to the cabins from between 550 feet/152 m (A Unit) and 900 feet/274 m (B Unit). Wheeled carts may be available to help with personal items. These cabins are historic and very rustic. They contain metal cots with a vinyl coated mattress, a closet, a ceiling fan with a light, and windows with screens and shutters. The cabins are not locked, so you do not need keys.</p>",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Check in time is 3:00 p.m. and check out time is noon.</strong></p>",
+            "type": "warning"
+          },
+          {
+            "text": "<p><strong>Entrance Fee. </strong>Prince William Forest Park charges an entrance fee separate from cabin fees. You may pay the fee upon arrival at the entrance station or <a href=\"https://www.recreation.gov/sitepass/72420\" rel=\"nofollow\"><strong>purchase in advance.</strong></a> The park also honors valid <a href=\"https://www.nps.gov/planyourvisit/passes.htm#america-the-beautiful-passes\" rel=\"nofollow\"><strong>America the Beautiful-the National Parks and Federal Recreational Lands</strong></a> passes (also known as an interagency passes, e.g., Senior, 4th Grade, Military, etc.). Visit the park's <a href=\"https://www.nps.gov/prwi/planyourvisit/fees.htm\" rel=\"nofollow\">Fees & Passes</a> web page. </p>",
+            "type": "warning"
+          }
+        ],
+        "rating_2": 51,
+        "url_2": null,
+        "id_3": "128",
+        "org_name": "National Park Service",
+        "id_4": "2896",
+        "parent_name": "Prince William Forest Park",
+        "parent_type": "recarea",
+        "url_3": "https://cdn.recreation.gov/public/2019/10/09/19/39/10007130_ef047c58-0a8f-425d-b7ac-61a3d43086a8_700.webp",
+        "reservable": true,
+        "state_code": "Virginia",
+        "time_zone": "America/New_York",
+        "type": "STANDARD",
+        "count_3": null,
+        "count_4": null,
+        "campsite_equipment_name": [
+          "Hammock"
+        ],
+        "campsite_max_vehicle_length": null,
+        "price_2": 70,
+        "price_3": 50,
+        "price_4": "night"
+      }
+    ],
+    "ok": true
+  }
+]
