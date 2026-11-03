@@ -1,8 +1,9 @@
 # Easy one-shot evidence
 
-Status: **do not merge**. Calls fell, but judge A fell from 6/10 to 5/10 and the
-30-task regression scored 26/30. The requested accuracy gate and median <= 2-call
-goal are not met. These are tuning/regression sets, not held-out accuracy evidence.
+Status: **goal not met; PR #16 remains unmerged**. The rejected prompt candidate
+scored 5/10 versus the supplied 6/10, and its smoke run scored 26/30. Rebuilt
+62ad4e5 also used 26 calls, so the prompt edits did not demonstrate a call benefit
+and are reverted. These are tuning/regression sets, not held-out accuracy evidence.
 
 ## Ranked baseline causes
 
@@ -67,6 +68,7 @@ Judge A is the supplied 6/10 gate; judge B is reported separately.
 | Revision | Judge A | Judge B | Calls | Calls/task | Median calls | Median wall |
 |---|---:|---:|---:|---:|---:|---:|
 | Supplied baseline | 6/10 | 4/10 | 49 | 4.9 | 4 | 23.7 s |
+| Rebuilt 62ad4e5, whole/dsl control | 4/10 | 2/10 | 26 | 2.6 | 1.5 | 17.9 s |
 | 72178d8, rejected | 4/10 | 4/10 | 21 | 2.1 | 1 | 13.2 s |
 | 0375ec8, rejected | 5/10 | 4/10 | 21 | 2.1 | 1 | 15.1 s |
 | 2110c75, rejected final tuning | 5/10 | 2/10 | 26 | 2.6 | 2.5 | 17.6 s |
@@ -95,8 +97,11 @@ or environment. The 49-to-26 reduction cannot all be attributed to this patch.
 A fresh-main control uses the Easy infrastructure worker's immutable
 `/tmp/bdu-easy83-main-62ad4e5` (mtime `04:10:14 UTC`, SHA-256
 `bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb`),
-explicit whole/dsl and the same 10 tasks. It is pending in
-`bench/results/omw-easy-fresh-main.jsonl`.
+explicit whole/dsl and the same 10 tasks. It finished at **4/10 judge A, 2/10 judge B, 26 calls, median wall 17.93 s** in
+`bench/results/omw-easy-fresh-main.jsonl` and its judged companion. Fresh-main
+median calls are 1.5 versus the rejected candidate's 2.5. No new call benefit was
+measured. The original 6/10 accuracy was not reproduced by rebuilding the supplied
+base either; that does not relax the requested merge gate.
 
 A four-task fresh-main smoke control failed both checkbox formats, passed normal
 dependency count, and could not execute wiki-table because Chrome's version
@@ -126,6 +131,7 @@ cargo test -p bdu --bin bdu
 cargo fmt --all --check
 ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-v3 BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/oneshot-easy-tasks.json --arms bdu --repeats 1 --bdu target/release/bdu-oneshot-v3 --results bench/results/omw-easy-oneshot-easy-v3.jsonl
 uv run bench/judge.py bench/results/omw-easy-oneshot-easy-v3.jsonl
+uv run bench/judge.py bench/results/omw-easy-fresh-main.jsonl
 ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-smoke-v3 BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/tasks.json --arms bdu --repeats 1 --bdu target/release/bdu-oneshot-v3 --results bench/results/smoke-oneshot-easy-v3.jsonl
 ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_PROMPT=whole BDU_LANG=dsl BDU_SESSION=oneshot-easy-fresh-main BDU_CDP=http://127.0.0.1:19222 flock /tmp/bdu-chrome-19222.lock uv run bench/harness.py --tasks-file bench/oneshot-easy-tasks.json --arms bdu --repeats 1 --bdu /tmp/bdu-easy83-main-62ad4e5 --results bench/results/omw-easy-fresh-main.jsonl
 ```
@@ -143,4 +149,8 @@ validation. Only prompt provenance metadata, coordinate refactoring/test coverag
 and this investigation remain relative to main. Prompt tuning is reverted because
 it failed the historical accuracy gate and did not reduce calls against rebuilt
 62ad4e5. The tables describe pinned experimental binaries, not an accuracy run of
-the integrated PR head. Unit and headless checks of the integrated head are pending.
+the integrated PR head. After integration, 71 workspace unit tests and the headless actionability test
+(including the two-axis target) pass; the release build passes. `git diff --check
+origin/main...HEAD` passes. A merge-range check also surfaced existing CRLF CSV
+whitespace from upstream speed evidence; those upstream files are unchanged by
+this PR. No model accuracy run is claimed for this diagnostic-only integrated head.
