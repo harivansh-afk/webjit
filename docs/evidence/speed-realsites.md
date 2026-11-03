@@ -892,3 +892,9 @@ fallback was verified by workspace tests and its dedicated coordinate regression
 it was not given a third model/accuracy run, so neither candidate's timing or
 accuracy is attributed to the final merged runtime. Held-out/full-Easy and
 owned-browser acceptance remain separate overnight work.
+
+Final fallback verification: `cargo build --release`; `cargo test --workspace`
+(**216 passed**, 0 failed, 7 opt-in ignored); `uv run bench/headless_speed.py`
+(**1 coordinate regression passed**); `cargo fmt --all -- --check`;
+`git diff --check`. Rebasing onto main's newer overnight-plan additions changed
+only documentation and retained the verified runtime.
