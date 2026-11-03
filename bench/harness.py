@@ -487,6 +487,7 @@ def run_bdu(task, model, metrics, binary):
     metrics["blocked_text"] = raw.get("blocked_text")
     if "verifier" in raw:
         metrics["verifier"] = raw["verifier"]
+    metrics["verified"] = raw.get("verified")
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
     metrics["trace"] = bdu_trace(raw)
