@@ -1,5 +1,70 @@
 # chromium-agent
 
+## Fused Agent.act runtime acceptance (2026-11-03)
+
+Patch 0002 applied cleanly over 0001 in `/home/rathi/chromium-build/src`.
+The incremental build passed in **104.54 s wall time** (233.29 s user,
+26.11 s system), **37 Ninja steps**, using the sibling's unchanged captured
+Nix dev environment and `./chromium/dev-build.sh`. PDL/config edits regenerate
+protocol headers, rebuilding DevTools consumers, session/browser integration and
+debugger API in addition to the handler; archives and the ThinLTO Chrome relink
+follow. It did not rebuild the full 56,436-step tree. Exact output is in
+`results/incremental-act-build.log`; command and patch hash are in
+`results/incremental-act.json`.
+
+The dev binary `/home/rathi/chromium-build/src/out/Release/chrome` passed native
+and fused acceptance on a fresh headless profile at **19231**. Nine consecutive
+`Agent.act` calls on one hidden fixture session covered five trusted clicks,
+repeated typing, selection, and navigation. Every single reply contained
+`result=kOk`, message, effect, final URL, nonempty full APC, native stability and
+navigation outcomes. Independent DOM readbacks verified `isTrusted=true`, hidden
+delivery and action effects; APC contained post-click and destination text.
+Two subsequent waits on the same session also passed.
+
+Five samples per method/page; medians measure the CDP call(s), including reply
+transfer. Both methods use the same target, action and persistent session on each
+page; order alternates. Preparation (node lookup and native wait) and independent
+DOM checks are outside timing. The fixture button changes text; the live
+example.com paragraph receives a trusted click without navigating. These are
+local process measurements, not model or accuracy benchmarks. The three-message
+path does not include the fused navigation fence.
+
+| Page (hidden) | Agent.act median ms | invoke + waitStable + APC median ms | Trusted / nonempty APC |
+| --- | ---: | ---: | --- |
+| Owned fixture button | 13.463 | 14.727 | 5/5 each method |
+| https://example.com/ paragraph | 13.938 | 14.626 | 5/5 each method |
+
+All 20 timed actions were trusted and hidden with nonempty APC; every fused reply
+matched the independently read final URL. Fixture APC was 1081 bytes and live APC
+3060 bytes. Complete timed replies (including APC) and raw samples are in
+`results/incremental-act-acceptance.json`. The owned browser was stopped, its
+profile removed, and 19231 is available. Ports 19222 and 19223 were not accessed.
+
+Two setup/test failures were resolved without changing the Chromium patches:
+the raw Nix ELF initially trapped in `SetuidSandboxHost::GetSandboxBinaryPath`
+because it lacked `CHROME_DEVEL_SANDBOX`; the launcher now supplies the packaged
+wrapper's value with sandboxing retained. The live-page check initially assumed
+an h1, which example.com no longer has; it now clicks the actual paragraph.
+Partial failure evidence is retained in `results/incremental-act-first-*.json`.
+
+Rebased onto main `70192c3`, retaining its build-3 default, native engine selection
+and capped-settle handling. Validation commands:
+
+```sh
+uv run chromium/incremental-act.py --accept-only
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+git diff --check
+```
+
+Workspace tests: 239 passed, 9 explicitly ignored; native/fused browser
+acceptance ran separately. The store/default browser remains build 3 (0001 only);
+this verifies 0002 in the dev tree, not a new Nix release or promotion. PR #4
+remains open. See [incremental.md](incremental.md) for the exact handler edit,
+rebuild and acceptance loop; the sibling's unchanged dev script is retained here.
+
+
 <!-- overnight:start -->
 ## Overnight native-path work (2026-11-03)
 
@@ -34,7 +99,7 @@ The fixed native path is slower after clicks than the build-2 compatibility base
 
 Patch 0002 adds `Agent.act` with the same target/action fields as invoke. One CDP reply includes the actor result/message/effect, final acted-frame URL, actionable APC bytes, stability reason and navigation-barrier outcome. Browser WebContents navigation/load/resource signals fence navigation, with a 300 ms DCL quiet fallback and 2 s cap; native stability runs again afterwards. APC is collected through the same delegate API as Page.getAnnotatedPageContent. A navigation racing APC invalidates that snapshot and re-arms the fence.
 
-The payload is a **full page APC protobuf**, including the acted frame; it is not a subtree delta. Incremental APC, animation/raster exemption and prerender remain later ranked work. The fused command is isolated in the `chromium-agent-act` Nix output (0001 + 0002); `chromium-agent` remains build 3 (0001 only). No fused runtime success is claimed without a build-4 acceptance artifact.
+The payload is a **full page APC protobuf**, including the acted frame; it is not a subtree delta. Incremental APC, animation/raster exemption and prerender remain later ranked work. The fused command is isolated in the `chromium-agent-act` Nix output (0001 + 0002); `chromium-agent` remains build 3 (0001 only). Fused runtime now passes in the persistent dev tree; see the acceptance section above. A full Nix build-4 release remains unbuilt.
 
 Morning command: `./chromium/run-patched.sh`, after closing normal Chrome yourself. Rollback: close it normally and run `./chromium/run-patched.sh --stock`. The script was staged, not run. Normal profile is `/home/rathi/.config/chromium`, profile `Default`; discovery used the running IPv4 Chrome arguments/open descriptors and a lock-protected read of `/json/version`. No profile was copied or modified, and 19222 was not driven or stopped.
 

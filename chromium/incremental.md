@@ -104,3 +104,7 @@ navigation with destination APC, plus five samples per method on the fixture and
 https://example.com/. Raw results live under `chromium/results/incremental-*`;
 logs live at `/tmp/chromium-agent-act-incremental-{browser,native,acceptance}.log`.
 
+
+Fused acceptance passed on 2026-11-03; both hidden pages delivered trusted
+clicks and nonempty APC on all five samples per method. See README.md for the
+comparison table and retained raw results. The owned browser is stopped.
