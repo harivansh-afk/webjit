@@ -18,6 +18,7 @@ pub struct ChromeSurface {
     pub page: Page,
     settler: Settler,
     navigation: Option<NavigationBarrier>,
+    native_settled: Mutex<Option<bool>>,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
@@ -45,6 +46,7 @@ impl ChromeSurface {
             page,
             settler,
             navigation,
+            native_settled: Mutex::new(None),
             cache: Mutex::new(None),
             foreground,
         })
@@ -52,6 +54,7 @@ impl ChromeSurface {
 
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
+        *self.native_settled.lock().await = None;
     }
 
     async fn object(&self, r: Ref) -> Result<String> {
@@ -179,7 +182,10 @@ impl ChromeSurface {
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
         self.settler.restart_quiet_window();
-        self.wait().await.map_err(err)?;
+        let quiet = self.wait().await.map_err(err)?;
+        if self.navigation.is_some() {
+            *self.native_settled.lock().await = Some(quiet);
+        }
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
             .page
@@ -469,6 +475,11 @@ impl Surface for ChromeSurface {
 
     async fn settle(&self) -> Result<bool, SurfaceError> {
         let _s = span("settle");
+        // Writes have already settled for their effect report. Preserve that
+        // outcome, including a navigation cap, for the one-shot caller.
+        if let Some(quiet) = self.native_settled.lock().await.take() {
+            return Ok(quiet);
+        }
         self.invalidate().await;
         self.wait().await.map_err(err)
     }
