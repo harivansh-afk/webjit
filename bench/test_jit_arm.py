@@ -1,0 +1,75 @@
+import signal
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock
+sys.path.insert(0, str(Path(__file__).parent))
+from arms.jit_arm import Runtime, Finished, allow_fetch, compile_program, sdk_signatures
+from judge import read_evidence
+
+
+class HostTests(unittest.TestCase):
+    def test_replay_origin_and_method(self):
+        self.assertEqual(allow_fetch('/api', 'GET', None, 'https://example.org/a', []), 'https://example.org/api')
+        for url, method in [('https://evil.org/api', 'GET'), ('//evil.org', 'GET'), ('/api', 'POST'), ('/api', 'DELETE')]:
+            with self.assertRaises(ValueError):
+                allow_fetch(url, method, None, 'https://example.org', [])
+
+    def test_source_guard(self):
+        for source in ['import os', 'x.__class__', '__import__("os")']:
+            with self.assertRaises(ValueError):
+                compile_program(source)
+        compile_program('import json\ndone(json.dumps([1, 2]))')
+
+    def runtime(self):
+        r = Runtime.__new__(Runtime)
+        r.metrics = {'env_ms': 0, 'commands': 0, 'navigations_after_first': 0}
+        r.observations = []
+        r.command = Mock(return_value='text')
+        r.frame_id = 'top'
+        r.initial = True
+        return r
+
+    def test_ui_dispatch(self):
+        r = self.runtime()
+        hosts = r.hosts()
+        hosts['fill']('textbox "Search"', 'abc', submit=True)
+        r.command.assert_called_with('fill', '--submit', 'textbox "Search"', 'abc')
+        hosts['click']('e12')
+        r.command.assert_called_with('click', 'e12')
+        self.assertEqual(hosts['read'](), 'text')
+        self.assertEqual(len(r.observations), 3)
+
+    def test_done_and_navigation(self):
+        r = self.runtime()
+        with self.assertRaises(Finished):
+            r.done('answer')
+        self.assertTrue(r.metrics['completed'])
+        r.frame_navigated({'frame': {'id': 'top'}})
+        r.initial = False
+        r.frame_navigated({'frame': {'id': 'child'}})
+        r.frame_navigated({'frame': {'id': 'top'}})
+        r.frame_navigated({'frameId': 'top'})
+        self.assertEqual(r.metrics['navigations_after_first'], 2)
+
+    def test_fetch_decodes_in_browser_and_forbids_redirect(self):
+        r = self.runtime()
+        r.page = Mock(url='https://example.org/')
+        r.endpoints = []
+        r.js = Mock(return_value={'rows': [1]})
+        self.assertEqual(r.fetch('/api'), {'rows': [1]})
+        self.assertIn('"redirect": "error"', r.js.call_args.args[0])
+        self.assertIn('"credentials": "include"', r.js.call_args.args[0])
+
+    def test_sdk_signatures_hide_implementation(self):
+        signature = sdk_signatures('def search(q: str):\n "Search rows"\n return fetch("/api?q=" + q)')
+        self.assertIn('search(q: str)', signature)
+        self.assertNotIn('fetch(', signature)
+
+    def test_judge_accepts_jit_host_observations(self):
+        entry = {'kind': 'bdu_program', 'program_index': 1, 'program': 'done("x")', 'tool_result': 'Values read\nx'}
+        self.assertEqual(len(read_evidence({'arm': 'jit-cold', 'trace': [entry]})), 1)
+        self.assertEqual(read_evidence({'arm': 'unknown', 'trace': [entry]}), [])
+
+if __name__ == '__main__':
+    unittest.main()
