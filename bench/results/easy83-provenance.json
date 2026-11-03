@@ -1,0 +1,21 @@
+{
+  "dataset": "bench/omw-easy.json",
+  "selection": "all official level Easy rows; sorted task_id",
+  "task_count": 83,
+  "environment": "user Chrome, http://127.0.0.1:19222",
+  "chrome_lock": "/tmp/bdu-chrome-19222.lock",
+  "agent_model": "claude-sonnet-5-5",
+  "judge_model": "claude-opus-5-5",
+  "judge_protocol": "existing text-only a and three-stage b; no screenshot judging",
+  "bdu_max_calls": 12,
+  "timeout_s": 180,
+  "registry": false,
+  "baseline": {
+    "runtime_revision": "62ad4e5ef7038a413bf1c8aaebbfc8a268bc9c9c",
+    "harness_revision": "a0541466ed2c8a96af2727ad4bfc0e713618dbf4",
+    "binary_sha256": "bf93137bf29112a82c35f6230a7b0a7d42c2779ed8d54e622b33e8a741827fbb",
+    "results": "bench/results/easy83-main-r1.jsonl",
+    "repeats": 1
+  },
+  "final": null
+}
