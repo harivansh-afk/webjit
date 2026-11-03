@@ -33,6 +33,15 @@ class SecondPass(unittest.TestCase):
         r['response'].update(mime='text/html',body=None,body_truncated=True,body_lifted=lifted,body_lifted_format='bdu-main-v1')
         es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
         self.assertIn('Chills',ns[es[0]['function']](*example_args(es[0]))[0].text_blocks)
+    def test_label_evidence_prioritizes_actual_rows(self):
+        from jit.label import plan
+        e=templates([record(value={'search':{'searchDefinition':{'config':'x'*9000},'searchResults':{'provider':{'results':[{'name':'Dr Example'}]}}}})])[0]
+        self.assertIn('Dr Example',plan(e)[2]['response_sample'])
+    def test_single_entity_field_labels_use_raw_paths(self):
+        r=record('/graphql',value={'data':{'product':{'name':'Book'}}},method='POST',body='{"query":"query { product { name } }"}')
+        es=labelled([r]);es[0]['field_labels']=[{'path':['data','product','name'],'semantics':'title'}]
+        ns=FakeRuntime([r]).load(generate(es))
+        self.assertEqual(ns[es[0]['function']](*example_args(es[0]))[0].title,'Book')
     def test_cursor_uses_response_token(self):
         a=record('/api?cursor=&size=1',{'results':[{'name':'A'}],'nextCursor':'b'})
         b=record('/api?cursor=b&size=1',{'results':[{'name':'B'}],'nextCursor':None})

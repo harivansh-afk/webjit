@@ -92,7 +92,9 @@ def generate(endpoints):
         name = identifier((e.get('semantics') or 'data')+'_'+e['id'])
         cls = 'Row_'+e['id']
         row_path, schema = ([],e['response_schema']) if e.get('response_format')=='html-lift' else row_shape(e['response_schema'])
-        prefix = row_path+(['*'] if row_path or e['response_schema'].get('type')=='array' else [])
+        container=e['response_schema']
+        for part in row_path:container=container.get('properties',{}).get(part,{})
+        prefix=row_path+(['*'] if container.get('type')=='array' else [])
         labels = {tuple(x['path']):x['semantics'] for x in e.get('field_labels',[])}
         if e.get('response_format')=='html-lift': labels={}
         e['row_path'], e['row_fields'] = row_path, row_fields(schema,labels,prefix)
