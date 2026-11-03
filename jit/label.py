@@ -21,7 +21,7 @@ def sample(value):
     if isinstance(value,dict):
         def priority(key):
             key=key.lower()
-            if any(x in key for x in ('tracking','filter','flag','config','session','logger','omniture','adtarget')):return 2
+            if any(x in key for x in ('tracking','filter','flag','config','session','logger','omniture','adtarget','definition')):return 2
             if any(x in key for x in ('result','provider','product','rating','content','title','name','heading','table','text_block','description','search','data')):return 0
             return 1
         return {k:sample(value[k]) for k in sorted(value,key=priority)}
@@ -42,9 +42,13 @@ def plan(endpoint):
     for i, p in enumerate(endpoint['params']):
         qs.append(question(f'{eid}_p{i}', f'Classify {p["location"]} parameter {p["name"]!r} in endpoint {eid}.', PARAM))
         mapping.append(('param', i))
+    from .generate import row_shape
+    from .pagination import at
+    row_path,_=row_shape(endpoint['response_schema']) if endpoint.get('response_format')!='html-lift' else ([],{})
+    content=at(endpoint['response_samples'][0],row_path) if endpoint['response_samples'] else None
     evidence = dict(id=eid, template=endpoint['template'], method=endpoint['method'], origin=endpoint['origin'],
                     examples=[dict(url=r['url'],method=r['method'],post_data=(r.get('post_data') or '')[:6000]) for r in endpoint['examples']], schema=endpoint['response_schema'],
-                    response_sample=json.dumps(sample(endpoint['response_samples'][:1]), ensure_ascii=False)[:6000])
+                    response_sample=json.dumps(dict(row_path=row_path,rows=sample(content)),ensure_ascii=False)[:6000])
     return qs, mapping, evidence
 
 
