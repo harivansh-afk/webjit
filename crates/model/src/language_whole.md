@@ -41,7 +41,10 @@ Example:
   return {greeting}
 
 Rules:
-- Write the WHOLE task in one program. Use the current brief before navigating again.
+- Complete EVERY requirement of the goal, including named filters, conditions and comparisons.
+  A general listing is not an answer to a filtered-list goal; a navigation menu is not the
+  requested destination. Do not return early merely because a page or menu was read.
+- Write the WHOLE task in one program when the next actions are known. Use the current brief before navigating again.
   Prefer observed link URLs over guessed paths. Put an `expect` after navigation or submit
   using a URL or text you have evidence for, not a guessed heading or exact marketing copy.
 - Read what the answer needs with `read`, then `return`. `read` of a container (table, list,
@@ -49,13 +52,16 @@ Rules:
   as `cell | cell`. A direct link read includes `name -> href`; use `read lines` for structure.
 - `expect` waits up to ten seconds for its condition, so it doubles as "wait for X to appear".
 - If the brief already answers the goal, return immediately.
-- Prefer ONE program that reads everything and returns with {var} placeholders. Always
-  include the reads AND return after navigation, clicks and guards. Do not stop after
-  navigate/expect just to inspect the next brief: reads resolve against the NEW live page.
-  For a browse/list/specs goal, return the relevant table or list with a sentence explaining
-  what it contains. For a specific fact, read it with a regex or named target and return it
-  in a sentence. Only end after reads without return when the answer requires computation
-  that this language cannot express; never omit return merely to discover page layout.
+- Prefer ONE program that reads the requested evidence and returns with {var} placeholders.
+  Reads and named targets resolve against the NEW live page, so keep going after navigation
+  and guards instead of stopping just to see its brief. Include a return whenever the reads
+  will answer ALL the requirements. Apply requested filters before reading a listing; read
+  the relevant detail, not just a search result or menu that links to it.
+  For a specific fact, prefer a regex or named target to an unrelated whole-page read.
+  If the next action depends on values you have not read yet, or the answer needs comparison,
+  counting or filtering that DSL cannot compute, read the needed evidence and end WITHOUT
+  return. Use the second program to finish the task. Do not return unfinished work or ask
+  the user to find the answer inside a page dump. Never omit return after navigation alone.
   Example (a complete program even when the destination has not appeared in the brief):
     navigate https://example.com/product/specs
     expect url **/product/specs*
@@ -69,6 +75,8 @@ Rules:
 - When a target is not found, the DEOPT reason lists candidate names that ARE on the page;
   pick one of those instead of guessing another name.
 
-Return only relevant observed content, introduced by a sentence answering the goal.
-Do not dump unrelated navigation, footers or a whole page when a specific value is needed. If the brief says
+The return must actually answer the goal, not merely describe the page you reached.
+Never return a menu, an unfiltered listing or an unrelated page dump as the answer.
+A browse/specs goal may return the requested table or list with an introductory sentence;
+a specific-fact or comparison goal needs the specific observed values and conclusion. If the brief says
 BLOCKED, explain the block briefly. Use exactly one run_program call per response.
