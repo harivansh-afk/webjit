@@ -1,0 +1,106 @@
+# JIT API compiler: spec and experiment protocol
+
+Written 2026-11-03 evening. Every worker on this builds against this file. Change the
+file, not the plan in your head.
+
+## Idea
+
+The browser we own sees every request a page makes. Most sites load their content
+through JSON endpoints (23 of 24 Easy-split homepages did). The executor marks every
+action, so we know which click caused which request. From that we compile, per site,
+a typed Python SDK whose functions are those endpoints, callable from a program with
+the page's own cookies and headers. A task on a seen site then becomes one program that
+calls the SDK and returns, with no navigation and no loading shells. The decision model
+labels endpoints and fields at compile time and checks results at run time.
+
+## Pieces and owners
+
+| piece | lives in | owner job | depends on |
+|---|---|---|---|
+| Recorder: capture requests per session, attribute to actions, `bdu requests`, `requests()` and `fetch()` and `js()` host functions | crates/cdp, crates/settle, crates/program, cli | `jit-recorder` | nothing |
+| Compiler: recordings → templates → schemas → typed SDK, labelled by the Decisions API, stored in the atlas | new `jit/` Python package (uv project) | `jit-compiler` | recording format below (collects its own recordings with a CDP script until the recorder lands) |
+| Experiment harness: `jit` arm that gives the planner the SDK and runs its Python program | bench/ | `jit-experiment` | compiler output format below |
+| Verifier: Decisions API checks for readiness and requirement proofs at return | cli/src/run.rs, new crates/verify | `jit-verifier` | nothing |
+
+Ports: each job uses its own browser. 19223 is the owned browser (recorder). Scratch
+browsers: compiler 19226, experiment 19227, verifier 19228, each launched with the
+build-3 binary, a fresh persistent profile under /tmp/bdu-<job>/profile, Wayland, hidden
+window, `--enable-agent-protocol`; see /tmp/bdu-agent-b3/launch.sh for the exact command.
+Never touch 19222.
+
+OpenAI key: `export OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)`.
+Never print it, never commit it. Decisions API: `POST https://api.openai.com/v1/decisions`,
+model `gpt-6-luna`, body `{model, input, questions:[{name,type:predicate|choice|score,...}]}`,
+up to 400 questions per request, answers under `answers[]` keyed by question name.
+
+## Recording format (JSONL, one object per request)
+
+```json
+{"session":"...", "origin":"https://www.bestbuy.com", "page_url":"...", "seq": 12,
+ "action": {"index": 3, "kind": "click", "target": "button \"Open-Box\"", "mark_ms": 4210} ,
+ "request": {"url":"...", "method":"GET", "headers":{...}, "post_data": null, "resource_type":"XHR",
+             "initiator":"script|parser|other"},
+ "response": {"status":200, "mime":"application/json", "headers":{...}, "body": "...", "body_truncated": false, "size": 18233},
+ "timing": {"started_ms": 4290, "finished_ms": 4610}}
+```
+
+`action` is null for requests during the initial load. Bodies are kept for JSON and HTML
+under 1 MiB, dropped otherwise with `body_truncated: true` and `size`. Headers drop
+cookies and authorization values (replace with `"<redacted>"`); replay happens inside
+the page so they are never needed outside it.
+
+## Compiler output format
+
+Per origin, `~/.local/share/bdu/atlas/<host>/`:
+
+- `endpoints.json`: list of `{id, template:"/api/search?q={q}&condition={condition}",
+  method, params:[{name,type,example,required,semantics}], response_schema (JSON schema
+  inferred), semantics: "search|detail|list|suggest|config|telemetry|auth|other",
+  data: true|false, safe: true|false, triggered_by:[action descriptions], examples:[...]}`
+- `sdk.py`: generated typed Python with one function per data endpoint, a dataclass per
+  response row type, docstrings with sample values, pagination helpers where learned.
+  Function bodies call `fetch(url, method, body)` which the runtime executes inside the
+  page. Nothing else is imported.
+- `labels.json`: the Decisions API answers used (question, evidence hash, answer,
+  probability) so labelling is reproducible and auditable.
+
+Template rules: path segments that are all digits, UUIDs, 8+ hex chars, or vary across
+two observations of the same shape become `{param}`; query keys are params; GraphQL
+bodies template on `operationName` with `variables` as params. Two requests share a
+template when path shape and query keys match.
+
+## Experiment protocol (the only way results count)
+
+Tasks: the 83 Easy-split tasks, plus the 30 medium+hard, same files as before. Browser:
+build 3, agent protocol on, desktop viewport (BDU_VIEWPORT default). Model: Sonnet 5.5.
+Judge: bench/judge.py with observations. Repeats: 2 minimum for any number that is
+reported; 3 for a merge decision.
+
+Arms:
+1. `ui`: current main, Python or DSL as merged.
+2. `jit-cold`: no atlas; the program may use `requests()` and `fetch()` after its first
+   action; SDK compiled during the run is not available to it.
+3. `jit-warm`: atlas compiled from one prior `ui` run on the site; SDK signatures in the
+   brief; program may call the SDK.
+
+Report per arm: judge A, judge B, median wall, browser time, calls, tokens, and the share
+of tasks answered without any navigation after the first load. Gate for merging the
+SDK into the default brief: `jit-warm` judge B not below `ui`, median wall at least 30%
+lower, on three repeats.
+
+## Safety rules that the compiler and runtime enforce
+
+- Replay only GET, HEAD, and GraphQL queries (not mutations) and POSTs labelled `safe`
+  by the decision model with probability above 0.9 and no `write` semantics. Everything
+  else goes through the UI.
+- Fetch runs inside the page's context, same origin, with the site's own headers; no
+  cross-origin calls from the SDK.
+- Schema validated on every call; mismatch is a deopt with the reason, never a silent
+  empty result.
+- The atlas is per user data directory; nothing is shared between users.
+
+## What compounds
+
+Every UI run records; every recording improves the atlas; every atlas makes the next
+run on that site one call. The verifier keeps that honest. The policy model later learns
+from programs that call SDKs, which are shorter and more regular than click scripts.
