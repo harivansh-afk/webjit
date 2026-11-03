@@ -170,10 +170,30 @@ def competitor_pages():
 
 
 def close_competitor_pages(before):
+    """Close every new page, tolerating targets that disappear during teardown."""
     from urllib.request import urlopen
-    for target in competitor_pages() - before:
-        with urlopen(BDU_CDP + "/json/close/" + target, timeout=5) as response:
-            response.read()
+
+    deadline = time.monotonic() + 5
+    last_error = None
+    while True:
+        try:
+            remaining = competitor_pages() - before
+        except OSError as exc:
+            last_error = exc
+            remaining = None
+        if remaining == set():
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError("could not verify competitor page cleanup") from last_error
+        for target in remaining or ():
+            try:
+                with urlopen(BDU_CDP + "/json/close/" + target, timeout=1) as response:
+                    response.read()
+            except OSError as exc:
+                # Another close can remove a target after the snapshot. Keep closing
+                # the other targets and use the next snapshot as the source of truth.
+                last_error = exc
+        time.sleep(0.05)
 
 
 def command_args(line):

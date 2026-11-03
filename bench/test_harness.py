@@ -25,6 +25,26 @@ from harness import (
 from report import load_rows, stats
 
 
+class CompetitorCleanupTests(unittest.TestCase):
+    def test_disappearing_target_does_not_abort_remaining_cleanup(self):
+        from urllib.error import URLError
+
+        def close(url, **kwargs):
+            if url.endswith("/gone"):
+                raise URLError("target already disappeared")
+            return nullcontext(SimpleNamespace(read=lambda: b"closed"))
+
+        with (
+            patch.object(harness, "competitor_pages", side_effect=[
+                {"existing", "gone", "new"}, {"existing"}]),
+            patch("urllib.request.urlopen", side_effect=close) as urlopen,
+            patch.object(harness.time, "sleep"),
+        ):
+            harness.close_competitor_pages({"existing"})
+        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in urlopen.call_args_list},
+                         {"gone", "new"})
+
+
 class Block:
     type = "tool_use"
     id = "tool-1"
