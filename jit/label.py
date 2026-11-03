@@ -30,7 +30,7 @@ def plan(endpoint):
         qs.append(question(f'{eid}_p{i}', f'Classify {p["location"]} parameter {p["name"]!r} in endpoint {eid}.', PARAM))
         mapping.append(('param', i))
     evidence = dict(id=eid, template=endpoint['template'], method=endpoint['method'], origin=endpoint['origin'],
-                    examples=endpoint['examples'], schema=endpoint['response_schema'],
+                    examples=[dict(url=r['url'],method=r['method'],post_data=(r.get('post_data') or '')[:6000]) for r in endpoint['examples']], schema=endpoint['response_schema'],
                     response_sample=json.dumps(endpoint['response_samples'][:1], ensure_ascii=False)[:6000])
     return qs, mapping, evidence
 
@@ -48,12 +48,13 @@ def label(endpoints, audit_dir):
             chunk = pending[offset:offset+200]
             ev = {eid:evidence[eid] for eid, _, _ in chunk}
             request = dict(model='gpt-6-luna', input=json.dumps(ev), questions=[q for _,q,_ in chunk])
+            digest = hashlib.sha256(json.dumps(request,sort_keys=True).encode()).hexdigest()[:16]
             begin = time.monotonic()
             response = client.post('https://api.openai.com/v1/decisions', headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']}, json=request)
             latency = time.monotonic()-begin
             payload = response.json()
             audit = dict(request=request, response=payload, status=response.status_code, latency_s=latency)
-            (audit_dir/f'batch-{offset//200:04d}.json').write_text(json.dumps(audit, indent=2))
+            (audit_dir/f'batch-{offset//200:04d}-{time.time_ns()}-{digest}.json').write_text(json.dumps(audit, indent=2))
             response.raise_for_status()
             answers = {a['name']:a for a in payload['answers']}
             if set(answers) != {q['name'] for _,q,_ in chunk}:

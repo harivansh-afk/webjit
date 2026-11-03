@@ -49,6 +49,12 @@ class TemplateTests(unittest.TestCase):
         self.assertTrue(gql_safe({'query':'query { items { id } }'}))
         self.assertFalse(gql_safe({'query':'mutation { deleteItem(id:1) }'}))
         self.assertFalse(gql_safe({'operationName':'Search','extensions':{}}))
+    def test_mime_variants_do_not_duplicate_ids(self):
+        a,b=record(),record()
+        b['response'].update(mime='text/html',body='unavailable',status=503)
+        es=templates([a,b])
+        self.assertEqual(len(es),1)
+        self.assertEqual(es[0]['observations'],2)
     def test_no_body_not_schema(self):
         r=record();r['response']['body_truncated']=True
         self.assertEqual(templates([r])[0]['response_samples'],[])

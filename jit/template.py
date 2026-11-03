@@ -63,7 +63,7 @@ def templates(records):
         # Keep the static parent path; infer varying sibling segments within a route.
         shape = tuple('{}' if DYNAMIC.fullmatch(s) else s for s in segments)
         key = (u.scheme, u.netloc, req['method'], len(shape), tuple(sorted(parse_qs(u.query, keep_blank_values=True))),
-               graph.get('operationName') if graph else None, bool(graph), record['response'].get('mime', ''))
+               graph.get('operationName') if graph else None, bool(graph))
         buckets[key].append(record)
     # Split broad shape buckets into routes differing at at most one literal
     # position; numeric/UUID/hex slots were already normalized independently.
