@@ -1,5 +1,33 @@
 # chromium-agent
 
+<!-- overnight:start -->
+## Overnight native-path work (2026-11-03)
+
+Build 3: `running`; log `/tmp/chromium-agent-build-3.log`.
+Native repeated-session acceptance is pending.
+
+Patch 0002 handler compile: `running`; log `/tmp/chromium-agent-act-syntax.log`.
+Build 4: `not started; waiting for build 3 native acceptance`. The gate is build-3 native acceptance before **05:30 UTC (Spark time)**, plus a passing 0002 compile check.
+
+Agent settle now performs native wait, an event-driven navigation fence, then native wait again when navigation was observed. The fence accepts main-frame load, same-document navigation, or DOMContentLoaded plus 300 ms without page/network activity. It caps at 2 s and reports a cap as `stable=false`. It does not inject the old settle script.
+
+**Build 2: compatibility baseline**, 5 samples/site; medians in milliseconds. Both sites use real buttons/links, no model. Measurements ran while the background Chromium work used CPU, so they are mechanism checks, not OMW accuracy or controlled speed claims.
+
+| Site | Combined settle ms | Invoke ms | Invoke + settle ms | readyState complete | Barrier caps | Fresh-session workarounds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hn-top | 135.323 | not sampled | not sampled | 5/5 | 0 | 5 |
+| justice.gov | 26.573 | not sampled | not sampled | 5/5 | 0 | 5 |
+
+Patch 0002 adds `Agent.act` with the same target/action fields as invoke. One CDP reply includes the actor result/message/effect, final acted-frame URL, actionable APC bytes, stability reason and navigation-barrier outcome. Browser WebContents navigation/load/resource signals fence navigation, with a 300 ms DCL quiet fallback and 2 s cap; native stability runs again afterwards. APC is collected through the same delegate API as Page.getAnnotatedPageContent. A navigation racing APC invalidates that snapshot and re-arms the fence.
+
+The payload is a **full page APC protobuf**, including the acted frame; it is not a subtree delta. Incremental APC, animation/raster exemption and prerender remain later ranked work. The fused command is isolated in the `chromium-agent-act` Nix output (0001 + 0002); `chromium-agent` remains build 3 (0001 only). No fused runtime success is claimed without a build-4 acceptance artifact.
+
+Morning command: `./chromium/run-patched.sh`, after closing normal Chrome yourself. Rollback: close it normally and run `./chromium/run-patched.sh --stock`. The script was staged, not run. Normal profile is `/home/rathi/.config/chromium`, profile `Default`; discovery used the running IPv4 Chrome arguments/open descriptors and a lock-protected read of `/json/version`. No profile was copied or modified, and 19222 was not driven or stopped.
+
+Commands: `nix build .#chromium-agent -L --keep-going`; `nix build .#chromium-agent-syntax -L --cores 6 --out-link result-agent-act-syntax`; native acceptance `uv run chromium/verify.py --samples 5`; combined timing `BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_AGENT_NAVIGATION_BARRIER=1 target/release/examples/latency <url> <selector> 5`. Fused build, only after the gate: `nix build .#chromium-agent-act -L --keep-going --out-link result-act`.
+
+<!-- overnight:end -->
+
 Overnight build 3 started 2026-11-03 04:03 UTC with the callback ownership fix,
 PID `2842262`, log `/tmp/chromium-agent-build-3.log`. Spark time in this environment
 is UTC; the build-3 native-acceptance cutoff for starting build 4 is 2026-11-03 05:30 UTC.

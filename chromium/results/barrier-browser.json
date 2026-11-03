@@ -2,5 +2,7 @@
   "binary": "/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium",
   "pid": 2995051,
   "profile": "/tmp/chromium-agent-barrier-vwqf_dcd",
-  "port": 19231
+  "port": 19231,
+  "status": "stopped",
+  "profile_removed": true
 }
