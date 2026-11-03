@@ -141,7 +141,7 @@
 +      string reason
 --- /dev/null
 +++ b/chrome/browser/devtools/protocol/agent_handler.cc
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,316 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -396,9 +396,9 @@
 +    effect->Set("executionEndTime",
 +                result->execution_end_time->since_origin().InSecondsF());
 +  }
-+  std::move(invoke_callback_)
-+      ->sendSuccess(base::ToString(result->code),
-+                    result->message, std::move(effect));
++  auto callback = std::move(invoke_callback_);
++  callback->sendSuccess(base::ToString(result->code), result->message,
++                        std::move(effect));
 +  actor_.reset();
 +}
 +
@@ -412,8 +412,8 @@
 +  }
 +  actor_.reset();
 +  monitor_.reset();
-+  std::move(invoke_callback_)
-+      ->sendFailure(protocol::Response::ServerError(message));
++  auto callback = std::move(invoke_callback_);
++  callback->sendFailure(protocol::Response::ServerError(message));
 +}
 +
 +void AgentHandler::WaitStable(int timeout_ms,
@@ -455,7 +455,8 @@
 +  }
 +  stable_timer_.Stop();
 +  monitor_.reset();
-+  std::move(stable_callback_)->sendSuccess(reason);
++  auto callback = std::move(stable_callback_);
++  callback->sendSuccess(reason);
 +}
 --- /dev/null
 +++ b/chrome/browser/devtools/protocol/agent_handler.h

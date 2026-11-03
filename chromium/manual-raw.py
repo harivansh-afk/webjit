@@ -30,9 +30,10 @@ def main():
         return cdp.call("Target.attachToTarget", dict(targetId=target, flatten=True))["sessionId"]
 
     try:
-        target, session = cdp.tab("https://example.com")
+        target, session = cdp.tab("about:blank")
+        cdp.call("Page.navigate",dict(url="https://example.com"),session)
         for _ in range(100):
-            if cdp.eval(session, "document.readyState") == "complete":
+            if cdp.eval(session, "location.href === 'https://example.com/' && document.readyState === 'complete'"):
                 break
             time.sleep(0.1)
         rows.append(dict(page="example", url=cdp.eval(session, "location.href"), title=cdp.eval(session, "document.title")))
