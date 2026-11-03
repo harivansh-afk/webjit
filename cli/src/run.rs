@@ -7,7 +7,7 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use bdu_cdp::Browser;
 use bdu_core::Surface;
-use bdu_model::{Client, StreamEvent};
+use bdu_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
 use bdu_program::{parse, Executor, Status};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -189,8 +189,7 @@ pub async fn run(
     }
     let mut previous_env_ms = 0;
     let mut previous_segments = 0;
-    let mut messages: Vec<Value> =
-        vec![json!({"role": "user", "content": format!("GOAL: {goal}\n\nBRIEF:\n{brief}")})];
+    let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut r = RunResult {
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
@@ -295,11 +294,11 @@ pub async fn run(
             + reply.usage.cache_read_input_tokens
             + reply.usage.cache_creation_input_tokens;
         r.output_tokens += reply.usage.output_tokens;
-        messages.push(json!({"role": "assistant", "content": reply.content}));
+        messages.push(assistant_reply(&reply));
         let Some((tool_id, src)) = reply.program.clone() else {
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
-            messages.push(tool_feedback(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            messages.extend(tool_result(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
             continue;
         };
         r.programs.push(src.clone());
@@ -354,7 +353,7 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.push(tool_feedback(
+        messages.extend(tool_result(
             &reply.content,
             Some(&tool_id),
             &format!(
@@ -459,25 +458,10 @@ fn raw_page_dump(answer: &str) -> bool {
         || (answer.chars().count() > 1500 && !answer.contains(['.', '!', '?', '。', '！', '？']))
 }
 
-/// Anthropic requires a result for every tool_use, even when only the first
-/// program is streamed/executed. Explicitly reject additional programs.
+// Preserve the existing regression tests for Anthropic feedback semantics.
+#[cfg(test)]
 fn tool_feedback(content: &Value, executed: Option<&str>, feedback: &str) -> Value {
-    let results: Vec<_> = content.as_array().into_iter().flatten()
-        .filter(|block| block["type"] == "tool_use")
-        .map(|block| {
-            let id = block["id"].as_str().unwrap_or_default();
-            let message = if executed.is_none() || executed == Some(id) {
-                feedback
-            } else {
-                "This additional tool call was NOT executed. Send exactly one short run_program call per response."
-            };
-            json!({"type": "tool_result", "tool_use_id": id, "content": message})
-        }).collect();
-    if results.is_empty() {
-        json!({"role": "user", "content": feedback})
-    } else {
-        json!({"role": "user", "content": results})
-    }
+    bdu_model::tool_result(content, executed, feedback).remove(0)
 }
 
 fn truncate(s: &str, n: usize) -> String {
