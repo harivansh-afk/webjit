@@ -250,6 +250,22 @@ impl Browser {
                 .await
                 .with_context(|| d.to_string())?;
         }
+        // Desktop viewport regardless of the window: hidden and tiled windows gave pages a
+        // 530 px viewport, so sites served mobile layouts (hamburger menus, hidden tables).
+        // BDU_VIEWPORT=WxH overrides; BDU_VIEWPORT=0 disables.
+        let viewport = std::env::var("BDU_VIEWPORT").unwrap_or_else(|_| "1280x900".to_string());
+        if viewport != "0" {
+            let (w, h) = viewport
+                .split_once('x')
+                .and_then(|(w, h)| Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?)))
+                .unwrap_or((1280, 900));
+            page.cmd(
+                "Emulation.setDeviceMetricsOverride",
+                json!({"width": w, "height": h, "deviceScaleFactor": 1, "mobile": false}),
+            )
+            .await
+            .context("Emulation.setDeviceMetricsOverride")?;
+        }
         Ok(page)
     }
 
