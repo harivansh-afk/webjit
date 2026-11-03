@@ -14,6 +14,11 @@ Status at 05:00 UTC. Final Easy-split numbers are not in yet.
 - Prompt tuning for one-shot: no gain over main on the easy slice; the dominant deopt is programs ending without a return, often because the DSL cannot filter or compute over what it read. That points at Python, which the `python-default` worker is deciding.
 - Tracker blocking (`BDU_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.
 
+**Decided tonight**
+- Program language stays the DSL. Python on real Chrome: 28/30 at 37 calls vs 26/30 at 42 on the smoke set, but 0/18 vs 1/18 on medium+hard and 2/10 vs 5/10 on held-out easy (seed 31). Cheaper and faster, not more accurate. PR #20 holds the evidence; no trim PR.
+- Prompt default stays `whole`: on held-out easy (seed 31) explore and whole both 5/10, whole at 22 calls and 15.5 s vs 52+ calls and 38 s.
+- The gap is accuracy on medium and hard, not speed: both languages score about 1/18 there. A competitor run (Browser Use, Stagehand, same 30 tasks, same model, same judge, same owned browser) is in flight to tell whether that is bdu, the model, or the judge.
+
 **Findings that change the picture**
 - The 6/10 baseline was built before the default prompt flipped to `whole`; rebuilt main scores 4/10 at 26 calls on the same slice. A three-variant held-out run (explore, whole, whole-py; seed 31) is in flight to settle it.
 - Owned browser with a fresh profile: same bot walls as the user's Chrome (BBB captcha, BoardGameGeek Cloudflare), none extra; accuracy at parity with rebuilt main. Routine benchmarks move to 19223.
