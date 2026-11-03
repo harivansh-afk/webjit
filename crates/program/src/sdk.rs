@@ -9,8 +9,15 @@ pub struct Sdk {
 }
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
-        let url = url::Url::parse(url).map_err(|e| e.to_string())?;
-        let host = url.host_str().ok_or("SDK URL has no host")?;
+        let Ok(url) = url::Url::parse(url) else {
+            return Ok(None);
+        };
+        if !matches!(url.scheme(), "http" | "https") {
+            return Ok(None);
+        }
+        let Some(host) = url.host_str() else {
+            return Ok(None);
+        };
         let dir = root.join(host);
         if !dir.join("sdk.py").is_file() {
             return Ok(None);
@@ -250,6 +257,14 @@ mod tests {
             include_str!("../tests/fixtures/endpoints.json"),
         )
         .unwrap();
+        for url in [
+            "about:blank",
+            "chrome://newtab",
+            "data:text/html,x",
+            "not a URL",
+        ] {
+            assert!(Sdk::load(&root, url).unwrap().is_none());
+        }
         let sdk = Sdk::load(&root, "https://example.com/path")
             .unwrap()
             .unwrap();
