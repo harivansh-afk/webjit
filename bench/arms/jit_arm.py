@@ -27,7 +27,7 @@ from .jit_evidence import Evidence, serial
 from .jit_decisions import Decisions, sdk_catalog, route_request, verifier_request, rejection
 
 CDP = 'http://127.0.0.1:19227'
-ATLAS = Path.home() / '.local/share/bdu/atlas'
+ATLAS = Path(os.environ.get('JIT_ATLAS', str(Path.home() / '.local/share/bdu/atlas')))
 SIGNATURES = '''navigate(url), click(target), fill(target, text, submit=False), select(target, value),
 key(name), scroll(dy), read(target='document') -> str, read_all(target) -> list[str],
 exists(target) -> bool, expect_text(s, present=True), expect_url(glob),
@@ -336,6 +336,7 @@ def run_jit(task, arm, model, metrics, binary):
     metrics.update(atlas=False, sdk_calls=0, navigations_after_first=0, planner_calls=0,
         decision_calls=0, routing_hit=False, experiment_pass=2,
         binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+        atlas_root=str(ATLAS.resolve()),
         jit_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
     decisions = Decisions(metrics)
     setup_start = time.perf_counter()
