@@ -541,6 +541,12 @@ impl Page {
                     chain.insert(id.to_owned());
                     if !network_id.is_empty() {
                         network.insert(network_id.to_owned());
+                        page.conn
+                            .recording
+                            .lock()
+                            .unwrap()
+                            .replay_requests
+                            .insert((session.clone(), network_id.to_owned()));
                     }
                 }
                 let (method, args) = if tracked && !fetch_allowed(url, &origins) {
