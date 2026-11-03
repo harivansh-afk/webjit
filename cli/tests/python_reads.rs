@@ -23,7 +23,7 @@ fn live_python_control_reads() {
     let html = r#"<main><form>
 <input type=radio name=choice aria-label=Alpha required><input type=radio name=choice aria-label=Beta checked>
 <input type=checkbox aria-label=Disabled disabled checked>
-<input type=number aria-label=Count value=7>
+<input type=number aria-label=Count value=7 required>
 <select aria-label=Choice><option>A</option><option>B</option></select>
 <button type=button aria-expanded=true>Details</button>
 </form></main>"#;
@@ -53,13 +53,13 @@ assert not exists('button Missing')
 assert 'checked' in state('radio Beta')['states']
 click('radio Alpha')
 assert 'checked' in state('radio Alpha')['states']
-assert 'required' in state('radio Alpha')['states']
 assert 'checked' not in state('radio Beta')['states']
 assert 'disabled' in state('checkbox Disabled')['states']
 assert 'expanded' in state('button Details')['states']
 fill('spinbutton Count', '42')
 assert state('spinbutton Count')['value'] == '42'
 assert 'focused' in state('spinbutton Count')['states']
+assert 'required' in state('spinbutton Count')['states']
 fill('spinbutton Count', '-3.5')
 assert state('spinbutton Count')['value'] == '-3.5'
 select('combobox Choice', 'B')
