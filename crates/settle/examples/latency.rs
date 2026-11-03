@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
 use bdu_cdp::{Browser, Page};
-use bdu_settle::Settler;
+use bdu_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 
 async fn load(page: &Page, url: &str, selector: &str) -> Result<()> {
@@ -49,6 +49,7 @@ async fn main() -> Result<()> {
     let samples: usize = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(20);
     ensure!(samples > 0, "samples must be positive");
     let agent = std::env::var("BDU_ENGINE").as_deref() == Ok("agent");
+    let combined = agent && std::env::var("BDU_AGENT_NAVIGATION_BARRIER").as_deref() == Ok("1");
     let endpoint = std::env::var("BDU_CDP").unwrap_or_else(|_| "http://127.0.0.1:19232".into());
     let browser = Browser::connect(&endpoint).await?;
     let target = browser.new_target("about:blank", false).await?;
@@ -56,6 +57,7 @@ async fn main() -> Result<()> {
         let page = browser.attach(&target).await?;
         page.bring_to_front().await?;
         let settler = if agent { None } else { Some(Settler::attach(page.clone()).await?) };
+        let navigation = if combined { Some(NavigationBarrier::attach(page.clone()).await?) } else { None };
         let mut quiet = Vec::new();
         let mut after_click = Vec::new();
         let mut quiet_wire = Vec::new();
@@ -63,9 +65,12 @@ async fn main() -> Result<()> {
         let mut observations = Vec::<Value>::new();
         for sample in 0..samples {
             for click in [false, true] {
+                if let Some(navigation) = &navigation { navigation.mark_action().await; }
                 load(&page, url, selector).await?;
                 if let Some(settler) = &settler { ensure!(settler.settle().await?, "initial settle timed out"); }
+                else if let Some(navigation) = &navigation { let _ = navigation.settle(10000).await?; }
                 else { ensure!(page.agent_wait_stable(10000).await? == "monitorCompleted"); }
+                if let Some(navigation) = &navigation { navigation.mark_action().await; }
                 if click {
                     let root = page.cmd("DOM.getDocument", json!({})).await?;
                     let node = page.cmd("DOM.querySelector", json!({"nodeId": root["root"]["nodeId"], "selector": selector})).await?;
@@ -85,7 +90,12 @@ async fn main() -> Result<()> {
                     }
                 }
                 let total_start = Instant::now();
-                let (reason, wire_ms) = if agent {
+                let mut barrier_report = Value::Null;
+                let (reason, wire_ms) = if let Some(navigation) = &navigation {
+                    let result = navigation.settle(10000).await?;
+                    barrier_report = result.report;
+                    (if result.stable { "monitorCompleted" } else { "barrierCap" }.into(), total_start.elapsed().as_secs_f64() * 1000.0)
+                } else if agent {
                     // Build 2 needs a fresh handler. Record both the one-command wire
                     // latency and the real attach + wait + detach compatibility cost.
                     let attached = page.conn.send("Target.attachToTarget", json!({"targetId": target, "flatten": true}), None).await?;
@@ -104,14 +114,14 @@ async fn main() -> Result<()> {
                 };
                 let elapsed_ms = total_start.elapsed().as_secs_f64() * 1000.0;
                 let observed = page.eval("({url:location.href,ready:document.readyState,bannerExpanded:document.querySelector('[aria-controls=\"gov-banner\"]')?.getAttribute('aria-expanded')})").await?;
-                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed}));
-                ensure!(reason == "monitorCompleted" || reason == "stable", "settle {reason}");
+                observations.push(json!({"sample":sample,"after_click":click,"reason":reason,"observed":observed,"barrier":barrier_report,"sessionWorkaround":page.agent_uses_fresh_sessions()}));
+                ensure!(reason == "monitorCompleted" || reason == "stable" || reason == "barrierCap", "settle {reason}");
                 if click { after_click.push(elapsed_ms); after_click_wire.push(wire_ms); }
                 else { quiet.push(elapsed_ms); quiet_wire.push(wire_ms); }
             }
         }
         println!("{}", json!({"engine":if agent {"agent"} else {"stock"},"endpoint":endpoint,
-            "url":url,"selector":selector,"samples":samples,"quiet_ms":quiet,"after_click_ms":after_click,
+            "url":url,"selector":selector,"samples":samples,"combinedNavigationBarrier":combined,"quiet_ms":quiet,"after_click_ms":after_click,
             "quiet_wire_ms":quiet_wire,"after_click_wire_ms":after_click_wire,
             "quiet_median_ms":median(&quiet),"after_click_median_ms":median(&after_click),
             "quiet_wire_median_ms":median(&quiet_wire),"after_click_wire_median_ms":median(&after_click_wire),
