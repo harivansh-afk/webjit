@@ -1,6 +1,6 @@
 """Lift server-rendered main-landmark content without scripts or browser execution."""
 from urllib.parse import urljoin, urlsplit
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 
 def lift_html(html, url):

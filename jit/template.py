@@ -131,7 +131,7 @@ def templates(records):
                            triggered_by=list(dict.fromkeys(json.dumps(r.get('action'), sort_keys=True) for r in bucket)),
                            examples=[r['request'] for r in bucket[:2]], response_samples=samples,
                            graphql=graph, body=req.get('post_data'), observations=len(bucket),
-                           pagination_observations=[dict(request=r['request'],response=response_value(r)) for r in bucket if response_value(r) is not None and 200<=r['response'].get('status',0)<300])))
+                           pagination_observations=[dict(request=r['request'],response=response_value(r)) for r in bucket if response_value(r) is not None and 200<=r['response'].get('status',0)<300]))
     return sorted(output, key=lambda e:e['id'])
 
 
