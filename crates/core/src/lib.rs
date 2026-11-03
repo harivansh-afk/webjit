@@ -568,8 +568,25 @@ pub fn blocked_text(text: &str) -> Option<String> {
     None
 }
 
-fn common_prefix(a: &str, b: &str) -> usize {
-    a.chars().zip(b.chars()).take_while(|(a, b)| a == b).count()
+fn typo_distance(a: &str, b: &str) -> usize {
+    let a: Vec<_> = a.chars().take(120).collect();
+    let b: Vec<_> = b.chars().take(120).collect();
+    if a.len().abs_diff(b.len()) > 2 {
+        return 3;
+    }
+    let mut row: Vec<_> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let previous = row[j + 1];
+            row[j + 1] = (row[j] + 1)
+                .min(previous + 1)
+                .min(diagonal + usize::from(ca != cb));
+            diagonal = previous;
+        }
+    }
+    row[b.len()].min(3)
 }
 
 fn name_tier(name: &str, want: &str) -> usize {
@@ -635,7 +652,7 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
                         .filter(|w| want.contains(w))
                         .count(),
                 ),
-                std::cmp::Reverse(common_prefix(&normalize(&n.name), &want)),
+                typo_distance(&normalize(&n.name), &want),
                 !landmarks.contains(&n.r#ref),
             )
         });
@@ -784,6 +801,32 @@ mod tests {
         .unwrap_err()
         .to_string();
         assert!(error.contains("on page: \"Cylinders\""), "{error}");
+    }
+
+    #[test]
+    fn typed_blocks_use_interactive_count_and_title() {
+        let mut t = Tree {
+            root: Node {
+                role: "document".into(),
+                name: "403".into(),
+                children: (0..50)
+                    .map(|i| Node {
+                        r#ref: i,
+                        role: "button".into(),
+                        name: "Details".into(),
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(blocked_tree(&t), None);
+        t.title = "403".into();
+        assert_eq!(blocked_tree(&t), Some("403".into()));
+        t.title.clear();
+        t.root.children.clear();
+        assert_eq!(blocked_tree(&t), Some("403".into()));
     }
 
     #[test]
