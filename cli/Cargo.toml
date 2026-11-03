@@ -29,3 +29,6 @@ async-trait.workspace = true
 rmcp = { version = "3.8.0", features = ["server", "transport-io"] }
 
 base64 = "0.22"
+
+reqwest.workspace = true
+libc = "0.2"

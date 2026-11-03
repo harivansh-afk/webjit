@@ -33,8 +33,29 @@ goal ─► brief (1.5k tokens) ─► one model call ─► program ─► exec
 
 ## Use
 
-Chrome must be running with `--remote-debugging-port=19222` (or set `BDU_CDP`). Every command
-is a one-shot process: refs are Chrome's node ids, so there is no daemon to keep alive.
+Start bdu's own headful Chromium on your Wayland session:
+
+```sh
+bdu browser start
+bdu browser status    # version, port, persistent profile, tab count
+bdu browser stop      # SIGTERM and wait; preserves profile
+```
+
+The browser runs detached, with a 1280×900 window positioned at -5000,-5000
+(the compositor may override placement). It inherits `WAYLAND_DISPLAY` and
+`XDG_RUNTIME_DIR`. The persistent profile is `$XDG_DATA_HOME/bdu/profile`
+(default `~/.local/share/bdu/profile`); PID and port are recorded in
+`$XDG_STATE_HOME/bdu/browser.json` (default `~/.local/state/bdu/browser.json`).
+Logs go to `browser.log` beside that state file. `BDU_PORT` changes the default
+19223; port 19222 is reserved for the user's browser. `BDU_CHROMIUM` selects a
+binary; otherwise bdu uses the patched Chromium at
+`/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`,
+falling back to `chromium` on PATH with a warning. Native actions require the
+patched binary and `BDU_ENGINE=agent`.
+
+Commands prefer the live owned browser recorded in state, otherwise port 19222.
+Explicit `--cdp` or `BDU_CDP` always wins. Every command is a one-shot process:
+refs are Chrome's node ids, so there is no bdu daemon to keep alive.
 
 ```sh
 bdu open https://the-internet.herokuapp.com/login
@@ -73,8 +94,7 @@ crates/model     Anthropic client with the single run_program tool
 ## MCP
 
 `bdu mcp` serves typed browser tools over stdio until stdin closes. It uses the same
-one-shot sessions and JSON results as the CLI. Chrome must already be running on
-port 19222; set `BDU_CDP` to override it. Pass a `session` to keep tasks in separate tabs.
+one-shot sessions and JSON results as the CLI. Run `bdu browser start` first; set `BDU_CDP` to attach to another browser. Pass a `session` to keep tasks in separate tabs.
 
 Claude Code:
 
