@@ -24,10 +24,11 @@ uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 3 --tasks
 ```
 
 `--tasks` accepts `all` or comma-separated IDs. `--arms` accepts any subset of
-`bdu,ab-step,ab-batch`. The default repeat count is 3. `--dry-run` prints every
+`bdu,ab-step,ab-batch,browser-use,stagehand`. The default repeat count is 3. `--dry-run` prints every
 planned triple, including those marked `skip`, without browser or model calls.
 Results default to `bench/results/<UTC-date>.jsonl`; use `--results PATH` to choose
-another file, and `uv run --script bench/report.py PATH` to report it.
+another file, and `uv run --script bench/report.py PATH [PATH ...]` to report it.
+Several files merge into one table when they share the model and task definitions.
 `--bdu PATH` can select another already-built release binary.
 
 The three arms run serially in task/repeat/arm order:
@@ -50,6 +51,38 @@ The three arms run serially in task/repeat/arm order:
   across both scripts. Batch commands cannot adapt to intermediate stdout;
   CSS selectors work without refs from a previous observation.
 
+Two open-source agents run as separate processes under `bench/arms/`, one process
+per task, each launching its own headless Chromium (never the user's Chrome):
+
+- **browser-use**: `bench/arms/browseruse_arm.py` (uv inline metadata, pinned
+  `browser-use==0.13.14`). `Agent(task, llm=ChatAnthropic(model, base_url,
+  auth_token or api_key, max_retries=0), browser=Browser(executable_path, headless))`,
+  `use_judge=False` (the judge is an extra grading call), `run(max_steps=25)` under a
+  180 s `asyncio.wait_for`. The bench gateway rejects forced `tool_choice`, so the
+  arm subclasses `ChatAnthropic` to take browser-use's existing `tool_choice: auto`
+  path. `model_calls` counts every `ainvoke` attempt; `steps` is `number_of_steps()`.
+- **stagehand**: `bench/arms/stagehand_arm.ts` (`@browserbasehq/stagehand` 3.7.3 via
+  `bench/arms/package.json`; run `bun install` there once; the harness runs the script
+  with `node`, since Stagehand's CDP setup hangs under bun). `new Stagehand({env:
+  "LOCAL", localBrowserLaunchOptions: {headless, executablePath}, model: {modelName:
+  "anthropic/<model>", apiKey, baseURL}})`, then `agent({model}).execute({instruction,
+  maxSteps: 25})` under a 180 s race. Model calls and tokens are counted on the wire
+  by wrapping `fetch`, including cache creation that Stagehand's summary omits.
+  Stagehand 4.x is a client for the hosted Stagehand API and cannot run locally.
+
+The harness passes `{goal, model, max_steps: 25, timeout_s: 180, chromium,
+chromium_args, out}` as JSON, kills the process group after 240 s, and copies the
+arm's own result object under `browser_use` / `stagehand`. `BENCH_CHROMIUM`
+overrides the Chromium binary (default: `chromium` on PATH), `BENCH_NODE` the node
+binary. Both arms get `--ozone-platform=headless --password-store=basic`.
+
+Both agent-browser arms always use `--namespace bench --session <task-id>` and
+`--headed false`. Each run creates a temporary working directory containing an
+empty `agent-browser.config.json`, passes it explicitly with `--config`, and
+removes inherited `AGENT_BROWSER_*` overrides. This bypasses local auto-connect
+settings and launches a separate headless Chromium rather than attaching to the
+user's Chrome. `close` runs in `finally`, including on interruption; cleanup
+errors are recorded. Session cleanup is outside the measured time.
 Both agent-browser arms attach to the same Chrome as bdu with
 `--cdp http://127.0.0.1:19222 --pin-tab --namespace eval-omw --session <task-id>`.
 Each run creates a temporary working directory containing an empty

@@ -3,7 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Print per-task medians and sums of those medians (all trials, including failures)."""
+"""Print per-task medians and sums of those medians (all trials, including failures).
+
+Several results files may be given; their rows are merged, so arms benchmarked in
+separate runs on the same model and task definitions share one table."""
 
 import argparse
 from collections import defaultdict
@@ -22,10 +25,27 @@ def stats(rows):
 def cell(values, passed, count):
     wall, calls, tokens_in, tokens_out = values
     return (
-        f"{wall:.2f}s / {passed}/{count} / {calls:g} / {tokens_in:g} / {tokens_out:g}"
+        f"{wall:.2f}s / {passed}/{count} / {calls:g} / {tokens_in:.0f} / {tokens_out:.0f}"
     )
 
 
+def load_rows(paths, fail):
+    rows = [row for path in paths for row in read_results(path)]
+    if not rows:
+        fail(f"no completed run records in {', '.join(map(str, paths))}")
+    seen = set()
+    for row in rows:
+        key = (row["task"], row["arm"], row["repeat"])
+        if key in seen:
+            fail(f"duplicate run: {key}")
+        seen.add(key)
+    if len({row["model"] for row in rows}) != 1:
+        fail("cannot compare mixed models")
+    if len({(row["task"], row["task_sha256"]) for row in rows}) != len(
+        {row["task"] for row in rows}
+    ):
+        fail("cannot compare different task definitions")
+    return rows
 def judged_report(rows):
     print(
         "| Level | Arm | Judge a pass | Judge b pass | Skipped | Median wall | Median calls | Median tokens (in + out) |"
@@ -69,7 +89,10 @@ def judged_report(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "results", nargs="?", type=Path, default=ROOT / f"bench/results/{today()}.jsonl"
+        "results",
+        nargs="*",
+        type=Path,
+        default=[ROOT / f"bench/results/{today()}.jsonl"],
     )
     parser.add_argument(
         "--judged",
@@ -77,24 +100,21 @@ def main():
         help="read sibling judged JSONL and print external benchmark table",
     )
     args = parser.parse_args()
-    if args.judged and not args.results.name.endswith(".judged.jsonl"):
-        args.results = args.results.with_suffix(".judged.jsonl")
-    rows = read_results(args.results)
-    if not rows:
-        parser.error(f"no completed run records in {args.results}")
     if args.judged:
+        if len(args.results) != 1:
+            parser.error("--judged takes exactly one results file")
+        path = args.results[0]
+        if not path.name.endswith(".judged.jsonl"):
+            path = path.with_suffix(".judged.jsonl")
+        rows = read_results(path)
+        if not rows:
+            parser.error(f"no completed run records in {path}")
         judged_report(rows)
         return
+    rows = load_rows(args.results, parser.error)
     groups = defaultdict(list)
-    seen = set()
     for row in rows:
-        key = (row["task"], row["arm"], row["repeat"])
-        if key in seen:
-            parser.error(f"duplicate run: {key}")
-        seen.add(key)
         groups[row["task"], row["arm"]].append(row)
-    if len({row["model"] for row in rows}) != 1:
-        parser.error("cannot compare mixed models")
     print(
         f"Model: {rows[0]['model']}. Each cell: median wall / success / median calls / "
         "median input tokens / median output tokens. Failures included."

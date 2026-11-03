@@ -9,17 +9,20 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import harness
 from harness import (
     AgentBrowser,
     command_args,
     load_tasks,
     read_results,
+    redact,
     run_ab,
     run_bdu,
+    run_competitor,
     run_one,
     skip_reason,
 )
-from report import stats
+from report import load_rows, stats
 
 
 class Block:
@@ -307,6 +310,146 @@ class HarnessTests(unittest.TestCase):
             for v in (1, 9, 5)
         ]
         self.assertEqual(stats(rows), [5, 5, 5, 5])
+
+    def fake_popen(self, result=None, hang=False):
+        """Stand in for the arm process: write the result file the harness expects."""
+        calls = []
+
+        class Popen:
+            pid = 4242
+            returncode = 0
+
+            def poll(self):
+                return self.returncode
+
+            def __init__(self, args, **kwargs):
+                calls.append((args, kwargs))
+                self.config = json.loads(args[-1])
+
+            def communicate(self, timeout=None):
+                if hang and not calls[-1][1].get("killed"):
+                    calls[-1][1]["killed"] = True
+                    raise harness.subprocess.TimeoutExpired(cmd="arm", timeout=timeout)
+                if result is not None:
+                    Path(self.config["out"]).write_text(json.dumps(result) + "\n")
+                return ("arm log", None)
+
+        return Popen, calls
+
+    def run_arm(self, arm, popen, chromium="/usr/bin/chromium"):
+        metrics = {
+            "answer": "",
+            "completed": False,
+            "model_calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "model_ms": 0,
+            "commands": 0,
+        }
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(harness.subprocess, "Popen", popen),
+            patch.object(harness.shutil, "which", Mock(return_value=chromium)),
+            patch.object(harness.os, "killpg") as killpg,
+        ):
+            run_competitor({"goal": "test goal"}, arm, "same-model", metrics, Path(tmp))
+        return metrics, killpg
+
+    def test_competitor_arms_get_the_same_budget_and_schema(self):
+        raw = {
+            "completed": True,
+            "answer": "Option 2 is selected",
+            "model_calls": 3,
+            "input_tokens": 1200,
+            "output_tokens": 80,
+            "model_ms": 2500.5,
+            "steps": 4,
+            "wall_s": 9.5,
+        }
+        for arm, script, key in [
+            ("browser-use", "browseruse_arm.py", "browser_use"),
+            ("stagehand", "stagehand_arm.ts", "stagehand"),
+        ]:
+            with self.subTest(arm=arm):
+                popen, calls = self.fake_popen(raw)
+                metrics, killpg = self.run_arm(arm, popen)
+                args, kwargs = calls[0]
+                self.assertTrue(any(script in a for a in args))
+                config = json.loads(args[-1])
+                self.assertEqual(config["max_steps"], 25)
+                self.assertEqual(config["timeout_s"], 180)
+                self.assertEqual(config["timeout_ms"], 180_000)
+                self.assertEqual(config["goal"], "test goal")
+                self.assertEqual(config["model"], "same-model")
+                self.assertEqual(config["chromium"], "/usr/bin/chromium")
+                self.assertTrue(kwargs["start_new_session"])
+                self.assertEqual(kwargs["env"]["ANTHROPIC_MODEL"], "same-model")
+                self.assertEqual(kwargs["env"]["ANONYMIZED_TELEMETRY"], "false")
+                self.assertEqual(metrics["answer"], "Option 2 is selected")
+                self.assertTrue(metrics["completed"])
+                self.assertEqual(metrics["model_calls"], 3)
+                self.assertEqual(metrics["input_tokens"], 1200)
+                self.assertEqual(metrics["output_tokens"], 80)
+                self.assertEqual(metrics["model_ms"], 2500.5)
+                self.assertEqual(metrics["commands"], 4)
+                self.assertEqual(metrics["arm_wall_s"], 9.5)
+                self.assertEqual(metrics[key], raw)
+                self.assertEqual(metrics["log_tail"], "arm log")
+                self.assertNotIn("error", metrics)
+                killpg.assert_not_called()
+
+    def test_competitor_error_and_missing_result(self):
+        popen, _ = self.fake_popen({"completed": False, "answer": "", "error": "boom"})
+        metrics, _ = self.run_arm("stagehand", popen)
+        self.assertEqual(metrics["error"], "boom")
+        self.assertFalse(metrics["completed"])
+        popen, _ = self.fake_popen(None)
+        with self.assertRaises(ValueError):
+            self.run_arm("browser-use", popen)
+        with self.assertRaises(ValueError):
+            self.run_arm("browser-use", popen, chromium=None)
+
+    def test_hung_competitor_is_killed_as_a_group(self):
+        popen, _ = self.fake_popen(None, hang=True)
+        metrics, killpg = self.run_arm("browser-use", popen)
+        killpg.assert_called_once()
+        self.assertEqual(killpg.call_args.args[0], 4242)
+        self.assertIn("killed after 240 s", metrics["error"])
+        self.assertEqual(metrics["model_calls"], 0)
+
+    def test_redaction_hides_credentials(self):
+        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret"}):
+            self.assertEqual(redact("auth sk-secret failed"), "auth [redacted] failed")
+
+    def test_report_merges_several_results_files(self):
+        def row(task, arm, sha="abc"):
+            return {
+                "task": task,
+                "arm": arm,
+                "repeat": 1,
+                "model": "m",
+                "task_sha256": sha,
+                "wall_s": 1,
+                "model_calls": 1,
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "success": True,
+            }
+
+        fail = Mock(side_effect=SystemExit)
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "a.jsonl"
+            second = Path(tmp) / "b.jsonl"
+            first.write_text(json.dumps(row("t", "bdu")) + "\n")
+            second.write_text(json.dumps(row("t", "stagehand")) + "\n")
+            rows = load_rows([first, second], fail)
+            self.assertEqual([r["arm"] for r in rows], ["bdu", "stagehand"])
+            second.write_text(json.dumps(row("t", "bdu")) + "\n")
+            with self.assertRaises(SystemExit):
+                load_rows([first, second], fail)
+            second.write_text(json.dumps(row("t", "stagehand", sha="other")) + "\n")
+            with self.assertRaises(SystemExit):
+                load_rows([first, second], fail)
 
 
 if __name__ == "__main__":
