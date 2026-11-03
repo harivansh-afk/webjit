@@ -2,5 +2,7 @@
   "stage": "waitingForBuild3",
   "started": "2026-11-03T04:27:42.726484+00:00",
   "build4_acceptance_cutoff": "2026-11-03T05:30:00+00:00",
-  "models_called": 0
+  "models_called": 0,
+  "build4": "notStarted: 05:30 UTC native-acceptance cutoff passed while build 3 was compiling",
+  "spark_timezone_verified": "UTC"
 }
