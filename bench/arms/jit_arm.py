@@ -274,7 +274,7 @@ def run_jit(task, arm, model, metrics, binary):
                 reply = client.messages.create(model=model, max_tokens=6000, system=SYSTEM + SIGNATURES, messages=messages,
                     tools=[{'name': 'run_program', 'description': 'Execute the whole task as one Python program',
                             'input_schema': {'type': 'object', 'properties': {'program': {'type': 'string'}}, 'required': ['program']}}],
-                    tool_choice={'type': 'tool', 'name': 'run_program', 'disable_parallel_tool_use': True})
+                    tool_choice={'type': 'auto', 'disable_parallel_tool_use': True})
                 metrics['model_ms'] += (time.perf_counter() - start) * 1000
                 u = reply.usage
                 metrics['input_tokens'] += u.input_tokens + (getattr(u, 'cache_read_input_tokens', 0) or 0) + (getattr(u, 'cache_creation_input_tokens', 0) or 0)
