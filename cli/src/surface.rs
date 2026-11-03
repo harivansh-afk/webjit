@@ -264,7 +264,12 @@ impl Surface for ChromeSurface {
         Ok(t)
     }
 
-    async fn read_tree(&self, target: Option<&Target>, all: bool) -> Result<Tree, SurfaceError> {
+    async fn read_tree(
+        &self,
+        target: Option<&Target>,
+        all: bool,
+        _observed: Option<&Tree>,
+    ) -> Result<Tree, SurfaceError> {
         if std::env::var("BDU_READ_READY").as_deref() == Ok("0") {
             return self.tree().await;
         }

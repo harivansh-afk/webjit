@@ -103,7 +103,10 @@ async fn delayed_document_xhr_read_and_spinner_cap() -> Result<()> {
             r#ref: None,
             variable: None,
         };
-        let error = surface.read_tree(Some(&target), false).await.unwrap_err();
+        let error = surface
+            .read_tree(Some(&target), false, None)
+            .await
+            .unwrap_err();
         assert!(
             error.to_string().starts_with("no element matches main"),
             "{error}"

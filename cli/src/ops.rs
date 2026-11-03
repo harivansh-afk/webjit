@@ -162,7 +162,7 @@ impl Ops {
                 } else {
                     Some(parse_target(target)?)
                 };
-                let t = s.read_tree(parsed.as_ref(), false).await?;
+                let t = s.read_tree(parsed.as_ref(), false, None).await?;
                 let node = if target.is_empty() {
                     &t.root
                 } else {

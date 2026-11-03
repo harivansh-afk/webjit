@@ -851,7 +851,11 @@ impl Executor {
             _ => return Ok(()),
         };
         let s = self.surface.clone();
-        self.tree = Some(self.env(s.read_tree(target, all)).await?);
+        let observed = self.tree.clone();
+        self.tree = Some(
+            self.env(s.read_tree(target, all, observed.as_ref()))
+                .await?,
+        );
         Ok(())
     }
 
