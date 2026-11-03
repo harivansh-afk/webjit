@@ -614,10 +614,7 @@ fn raw_page_dump(answer: &str) -> bool {
         .iter()
         .map(|role| answer.matches(&format!("{role}\"")).count())
         .sum();
-    lines
-        .first()
-        .is_some_and(|line| line.eq_ignore_ascii_case("breadcrumb"))
-        || (!lines.is_empty() && (roles * 2 > lines.len() || controls >= 3))
+    (!lines.is_empty() && (roles * 2 > lines.len() || controls >= 3))
         || (answer.chars().count() > 1500 && !answer.contains(['.', '!', '?', '。', '！', '？']))
 }
 
@@ -702,7 +699,6 @@ mod tests {
                 example["task"]
             );
         }
-        assert!(raw_page_dump("Breadcrumb\nExample.com\nDepartment\nAbout the department. This is homepage prose, not an answer."));
         assert!(raw_page_dump("e12 button \"Submit\"\ne13 link \"Docs\""));
         assert!(raw_page_dump(&"unpunctuated page text ".repeat(100)));
         assert!(!raw_page_dump(

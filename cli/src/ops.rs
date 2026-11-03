@@ -50,7 +50,6 @@ impl Ops {
         if s.url().await? != url {
             s.navigate(url).await?;
         }
-        s.document_handoff();
         let quiet = s.settle().await?;
         let t = s.tree().await?;
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
