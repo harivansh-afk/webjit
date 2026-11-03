@@ -99,9 +99,12 @@ async fn recorder_headless_chrome() -> Result<()> {
                 } else {
                     response
                 };
-                let sent = socket.write_all(response.as_bytes()).await;
-                if path == "/large" {
-                    eprintln!("large fixture write: {sent:?}, bytes {}", response.len());
+                let _ = socket.set_nodelay(true);
+                for chunk in response.as_bytes().chunks(8192) {
+                    if socket.write_all(chunk).await.is_err() {
+                        return;
+                    }
+                    tokio::time::sleep(Duration::from_millis(1)).await;
                 }
                 let _ = socket.shutdown().await;
             });
@@ -187,7 +190,11 @@ done('verified')
     assert_eq!(result.answer, "\"Recorder\"");
     eprintln!("fixture DSL passed");
     assert_eq!(
-        reqwest::get(format!("{root}/large"))
+        reqwest::Client::builder()
+            .timeout(Duration::from_secs(10))
+            .build()?
+            .get(format!("{root}/large"))
+            .send()
             .await?
             .bytes()
             .await?
