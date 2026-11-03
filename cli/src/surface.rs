@@ -269,9 +269,9 @@ impl Surface for ChromeSurface {
         Ok(t)
     }
 
-    async fn read_ready(&self, target: Option<&Target>) -> Result<(), SurfaceError> {
+    async fn read_ready(&self, target: Option<&Target>) -> Result<bool, SurfaceError> {
         if std::env::var("BDU_READ_SETTLE").as_deref() == Ok("0") {
-            return Ok(());
+            return Ok(false);
         }
         let _s = span("read settle");
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -317,7 +317,7 @@ impl Surface for ChromeSurface {
                     }
                     if reason.is_empty() {
                         self.invalidate().await;
-                        return Ok(());
+                        return Ok(true);
                     }
                 }
                 Ok(Err(e)) => {

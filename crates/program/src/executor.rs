@@ -563,8 +563,9 @@ impl Executor {
             _ => None,
         };
         let s = self.surface.clone();
-        self.env(s.read_ready(target)).await?;
-        self.tree = None;
+        if self.env(s.read_ready(target)).await? {
+            self.tree = None;
+        }
         self.observe().await
     }
 

@@ -481,9 +481,9 @@ pub trait Surface: Send + Sync {
         })
     }
     /// Wait for answer-bearing content before a read or content guard.
-    /// None selects the main/largest landmark. Implementations without async DOMs need no wait.
-    async fn read_ready(&self, _target: Option<&Target>) -> Result<(), SurfaceError> {
-        Ok(())
+    /// None selects the main/largest landmark. Returns whether cached observations need refresh.
+    async fn read_ready(&self, _target: Option<&Target>) -> Result<bool, SurfaceError> {
+        Ok(false)
     }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
