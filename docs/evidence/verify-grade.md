@@ -95,7 +95,7 @@ the numerical gate is still applied without adjustment or selective retries.
 **Accuracy and precision pass; timing fails. Leave the PR unmerged. Grade should
 not become the default; default remains off.** Eligible judge B is 41/72 (56.9%),
 and B among verified=true is 29/40 (72.5%). Eligible median wall is 35.97 s,
-33.46% above off repeat 1 and 19.67% above repeat 2; it exceeds even the more
+33.47% above off repeat 1 and 19.67% above repeat 2; it exceeds even the more
 permissive repeat-2 ceiling (34.57 s), as well as the strict 31.00 s ceiling.
 
 | Mode | Eligible | Judge A | Judge B | B verified=true | B verified=false | B unassessed | Median wall | Median calls | Capped |
@@ -139,3 +139,5 @@ Regenerate the comparison with:
 ```sh
 uv run --no-project python bench/verify_grade_report.py > bench/results/verify-grade/report.md
 ```
+
+PR: https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/38 (open, unmerged; timing gate failed).
