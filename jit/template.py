@@ -47,6 +47,8 @@ def is_ssr(record):
 
 
 def response_value(record):
+    if is_ssr(record) and record['response'].get('body_lifted_format')=='bdu-main-v1':
+        return record['response']['body_lifted']
     body = record['response'].get('body')
     if body is None or record['response'].get('body_truncated'):
         return None

@@ -27,6 +27,12 @@ class SecondPass(unittest.TestCase):
     def test_table_spans_preserve_column_meaning(self):
         page=lift_html('<main><table><tr><th>A</th><th>B</th></tr><tr><td colspan="2">23kg</td></tr></table></main>','https://example.com/')
         self.assertEqual(page['tables'][0],[['A','B'],['23kg','23kg']])
+    def test_oversized_html_replays_recorded_lift(self):
+        r=record('/detail/123');r['request']['resource_type']='Document'
+        lifted=lift_html('<main><h1>Fever</h1><p>Chills</p></main>','https://example.com/detail/123')
+        r['response'].update(mime='text/html',body=None,body_truncated=True,body_lifted=lifted,body_lifted_format='bdu-main-v1')
+        es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))
+        self.assertIn('Chills',ns[es[0]['function']](*example_args(es[0]))[0].text_blocks)
     def test_cursor_uses_response_token(self):
         a=record('/api?cursor=&size=1',{'results':[{'name':'A'}],'nextCursor':'b'})
         b=record('/api?cursor=b&size=1',{'results':[{'name':'B'}],'nextCursor':None})

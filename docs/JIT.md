@@ -118,3 +118,9 @@ to produce `{title, headings, links:[{text,href}], tables:[rows], text_blocks}` 
 the main landmark. Its schema and fields receive the same Decisions labels as JSON.
 Pagination metadata records observed cursor transitions, offsets or growing size
 limits; the compiler does not invent continuation semantics without evidence.
+
+Oversized HTML keeps `body: null` and `body_truncated: true`. The temporary collector
+may additionally retain `body_lifted_format: "bdu-main-v1"` and `body_lifted` (under
+1 MiB), computed directly from the response before dropping the raw bytes. This
+preserves SSR content without relaxing the raw-body recording cap. Offline replay
+uses that exact lift; a live host still fetches and lifts the actual HTML.

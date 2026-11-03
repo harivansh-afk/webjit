@@ -62,7 +62,7 @@ class Recorder:
 
     async def attach(self,sid,info):
         self.targets[sid]=info
-        await self.call('Network.enable',sid,maxTotalBufferSize=100*LIMIT,maxResourceBufferSize=2*LIMIT,maxPostDataSize=LIMIT,enableDurableMessages=True)
+        await self.call('Network.enable',sid,maxTotalBufferSize=100*LIMIT,maxResourceBufferSize=8*LIMIT,maxPostDataSize=LIMIT,enableDurableMessages=True)
         await self.call('Runtime.enable',sid)
         await self.call('Runtime.addBinding',sid,name='__jit_action')
         await self.call('Page.enable',sid)
@@ -79,12 +79,18 @@ class Recorder:
 
     async def body(self,sid,rid,r):
         resp=r['response']
-        if resp['size'] >= LIMIT or not any(x in resp['mime'] for x in ('json','html')):return
+        if not any(x in resp['mime'] for x in ('json','html')):return
+        if resp['size']>=LIMIT and 'html' not in resp['mime']:return
         try:
             raw=await self.call('Network.getResponseBody',sid,requestId=rid)
             data=base64.b64decode(raw['body']) if raw.get('base64Encoded') else raw['body'].encode()
             resp['size']=len(data)
             if len(data)<LIMIT:resp.update(body=data.decode(errors='replace'),body_truncated=False)
+            elif 'html' in resp['mime']:
+                from .ssr import lift_html
+                lifted=lift_html(data.decode(errors='replace'),r['request']['url'])
+                if len(json.dumps(lifted).encode())<LIMIT:
+                    resp.update(body_lifted=lifted,body_lifted_format='bdu-main-v1')
         except Exception as ex:resp['body_error']=str(ex)
 
     async def post_data(self,sid,rid,r):
