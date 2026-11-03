@@ -116,3 +116,132 @@ pub fn deopt(verdicts: &[Verdict]) -> Option<String> {
     verdicts.iter().find(|v| v.requirement_id != "loading" && v.probability < 0.5)
         .map(|v| format!("verifier: {} not demonstrated by observations (p={:.2}); read the value that proves it", v.requirement_id, v.probability))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    async fn mock(responses: Vec<(u16, Value)>) -> (Client, tokio::task::JoinHandle<Vec<Value>>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let endpoint = format!("http://{}/v1/decisions", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move {
+            let mut requests = vec![];
+            for (status, body) in responses {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut buf = vec![];
+                let mut chunk = [0; 4096];
+                loop {
+                    let n = socket.read(&mut chunk).await.unwrap();
+                    assert!(n > 0);
+                    buf.extend_from_slice(&chunk[..n]);
+                    if let Some(end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let headers = String::from_utf8_lossy(&buf[..end]);
+                        let len: usize = headers
+                            .lines()
+                            .find_map(|l| {
+                                l.to_lowercase()
+                                    .strip_prefix("content-length: ")
+                                    .map(|s| s.parse().unwrap())
+                            })
+                            .unwrap();
+                        if buf.len() >= end + 4 + len {
+                            requests.push(
+                                serde_json::from_slice(&buf[end + 4..end + 4 + len]).unwrap(),
+                            );
+                            break;
+                        }
+                    }
+                }
+                let body = body.to_string();
+                let response = format!("HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                socket.write_all(response.as_bytes()).await.unwrap();
+            }
+            requests
+        });
+        (
+            Client {
+                http: reqwest::Client::builder()
+                    .timeout(Duration::from_secs(10))
+                    .build()
+                    .unwrap(),
+                endpoint,
+                key: "test-only".into(),
+            },
+            task,
+        )
+    }
+
+    fn answers() -> Value {
+        json!({"answers":[{"name":"loading","probability":0.1},{"name":"r1","probability":0.31},{"name":"answer_support","probability":0.9}]})
+    }
+
+    #[tokio::test]
+    async fn one_batched_request_bounds_unicode_reads_and_matches_names() {
+        let (client, server) = mock(vec![(200, answers())]).await;
+        let v = client
+            .verify_return(
+                "goal",
+                &["title".into()],
+                &[("title".into(), "猫".repeat(5000))],
+                &["expect title".into()],
+                "answer",
+            )
+            .await
+            .unwrap();
+        assert_eq!(v[0].requirement_id, "r1");
+        assert_eq!(v[0].probability, 0.31);
+        assert_eq!(
+            deopt(&v).unwrap(),
+            "verifier: r1 not demonstrated by observations (p=0.31); read the value that proves it"
+        );
+        let requests = server.await.unwrap();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0]["questions"].as_array().unwrap().len(), 3);
+        let input: Value = serde_json::from_str(requests[0]["input"].as_str().unwrap()).unwrap();
+        assert_eq!(input["reads"][0][1].as_str().unwrap().chars().count(), 4000);
+    }
+
+    #[tokio::test]
+    async fn retries_once_then_recovers() {
+        let (client, server) = mock(vec![(503, json!({})), (200, answers())]).await;
+        assert!(client
+            .verify_return("g", &["r".into()], &[], &[], "a")
+            .await
+            .is_ok());
+        assert_eq!(server.await.unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn malformed_or_missing_answers_abstain_after_one_retry() {
+        let (client, server) = mock(vec![
+            (200, json!({"answers":[]})),
+            (200, json!({"answers":[]})),
+        ])
+        .await;
+        assert!(client
+            .verify_return("g", &["r".into()], &[], &[], "a")
+            .await
+            .is_err());
+        assert_eq!(server.await.unwrap().len(), 2);
+    }
+
+    #[test]
+    fn validates_complete_unique_probabilities_and_support_threshold() {
+        let body = request("g", &["r".into()], &[], &[], "a");
+        for p in [json!(-0.1), json!(1.1), json!(null), json!("0.9")] {
+            let mut a = answers();
+            a["answers"][1]["probability"] = p;
+            assert!(parse(&a, &body).is_err());
+        }
+        let mut a = answers();
+        a["answers"][0]["name"] = json!("r1");
+        assert!(parse(&a, &body).is_err());
+        let mut v = parse(&answers(), &body).unwrap();
+        v[0].probability = 0.5;
+        v[2].probability = 1.0;
+        assert!(deopt(&v).is_none());
+        v[1].probability = 0.49;
+        assert!(deopt(&v).unwrap().contains("answer_support"));
+    }
+}

@@ -162,7 +162,12 @@ pub async fn run(
         ))
     };
     // Replay first: a goal seen before runs its compiled program with no model call.
-    if let Some(bound) = registry.as_ref().and_then(|r| r.find(goal)) {
+    // Verification needs the live return/re-entry loop; do not bypass it via replay.
+    if let Some(bound) = registry
+        .as_ref()
+        .filter(|_| !verify_enabled())
+        .and_then(|r| r.find(goal))
+    {
         let _s = span("replay");
         if let Some(url) = find_url(goal) {
             let t = Instant::now();
@@ -972,5 +977,31 @@ fn verification_result(
             (json!({"latency_ms":latency_ms,"verdicts":verdicts}), reason)
         }
         Err(_) => (json!("unavailable"), None),
+    }
+}
+
+#[cfg(test)]
+mod verifier_tests {
+    use super::*;
+    #[test]
+    fn rejects_unsupported_return_and_keeps_reentry_evidence() {
+        let (row, reason) = verification_result(
+            Ok(vec![bdu_verify::Verdict {
+                requirement_id: "r2".into(),
+                probability: 0.31,
+            }]),
+            123.0,
+        );
+        assert_eq!(row["latency_ms"], 123.0);
+        let feedback = evidence_reason(&reason.unwrap(), "r2: selected filter");
+        assert!(feedback.contains("verifier: r2 not demonstrated"));
+        assert!(feedback.contains("Continue in the same tab"));
+        assert!(feedback.contains("r2: selected filter"));
+    }
+    #[test]
+    fn unavailable_abstains_without_deopt() {
+        let (row, reason) = verification_result(Err(anyhow::anyhow!("timeout")), 20000.0);
+        assert_eq!(row, "unavailable");
+        assert!(reason.is_none());
     }
 }
