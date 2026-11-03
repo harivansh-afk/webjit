@@ -188,10 +188,12 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
             name = label.name.clone();
         }
     }
-    let value = n["value"]["value"]
-        .as_str()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
+    // AX exposes number/range values as JSON numbers, text/select values as strings.
+    let value = match &n["value"]["value"] {
+        Value::String(s) => Some(s.trim().to_string()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    };
     let mut href = None;
     let mut states = Vec::new();
     for p in n["properties"].as_array().into_iter().flatten() {

@@ -1272,3 +1272,65 @@ async fn screenshot_captures_in_place_in_both_languages_and_streaming() {
         );
     }
 }
+
+#[tokio::test]
+async fn python_control_reads_preserve_states_and_unnamed_controls() {
+    let mut tree = fixture();
+    for (i, role) in ["checkbox", "radio", "combobox", "spinbutton"]
+        .iter()
+        .enumerate()
+    {
+        let mut n = node(20 + i as u64, role, "");
+        n.states = [
+            "checked", "disabled", "focused", "expanded", "selected", "required",
+        ]
+        .map(str::to_string)
+        .to_vec();
+        n.value = Some("42".into());
+        tree.root.children.push(n);
+    }
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree])));
+    let o = exec
+        .run_python(
+            r#"
+for role in ['checkbox', 'radio', 'combobox', 'spinbutton']:
+    s = state(role)
+    assert s['role'] == role and s['name'] == '' and s['value'] == '42' and s['href'] is None
+    assert s['states'] == ['checked', 'disabled', 'focused', 'expanded', 'selected', 'required']
+    assert state(role) == [r for r in read_lines('main') if r['role'] == role][0]
+    assert '[checked, disabled, focused, expanded, selected, required]' in read(role)
+assert state('link Save')['href'] == 'https://example.com/save'
+done('ok')
+"#,
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn python_exists_is_one_observation_without_retry_or_deopt() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let o = exec
+        .run_python(
+            "assert not exists('button missing')\nassert exists('textbox Email')\ndone('ok')",
+        )
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(surface.count("tree"), 2);
+    assert_eq!(surface.count("brief"), 0);
+}
+
+#[tokio::test]
+async fn python_reads_refresh_after_fill_and_between_reads() {
+    let mut before = fixture();
+    before.root.children.push(node(20, "spinbutton", "Count"));
+    let mut after = before.clone();
+    after.root.children.last_mut().unwrap().value = Some("42".into());
+    let surface = Arc::new(MockSurface::new(vec![before, after]));
+    let mut exec = Executor::new(surface.clone());
+    let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(surface.count("fill"), 1);
+    assert_eq!(surface.count("tree"), 4);
+}

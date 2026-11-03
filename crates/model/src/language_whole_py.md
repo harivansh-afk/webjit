@@ -19,9 +19,11 @@ scroll(dy)                      # signed pixels
 expect_url(glob)                # * and ** supported
 expect_text(s, present=True)
 expect(target, present=True)    # expects wait up to 10 seconds, then raise
+exists(target) -> bool          # live presence check; missing targets return False without waiting
+state(target) -> dict           # live role, name, value, states, href for one node
 read(target) -> str             # readable subtree text, table rows separated by newlines
 read_all(target) -> list[str]   # text of each matching node
-read_lines(target) -> list[dict] # subtree nodes: role, name, value, href; missing value/href=None
+read_lines(target) -> list[dict] # subtree nodes: role, name, value, states, href; missing value/href=None
 read_re(pattern) -> str         # page prose, first capture (or whole match), case insensitive
 brief() -> str                  # current page summary
 done(answer: str)               # ends execution immediately; answer is shown to the user
@@ -49,8 +51,8 @@ for row in rows:
 done('\n'.join(f'{i+1}. {s}' for i, s in enumerate(titles)))
 
 Write the WHOLE task in one program: navigate, guard with expects, read, compute, done().
-Dialogs and page variants are conditional, not separate programs: read_all(target) is []
-when nothing matches, so guard with `if read_all('button "Accept all"'): click(...)`.
+Dialogs and page variants are conditional, not separate programs: guard with
+`if exists('button "Accept all"'): click(...)`.
 Sort, filter, count, compare and reword IN the program; do not end a program just to see
 values, and do not call done() with raw page text. When a target is not found, the error
 lists candidate names that ARE on the page; use one of those.

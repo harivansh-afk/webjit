@@ -24,6 +24,8 @@ const FUNCTIONS: &[&str] = &[
     "expect_url",
     "expect_text",
     "expect",
+    "exists",
+    "state",
     "read",
     "read_all",
     "read_lines",
@@ -141,6 +143,23 @@ fn exception(message: String) -> MontyException {
     MontyException::new(ty, Some(text.into()))
 }
 
+fn node_dict(n: &bdu_core::Node) -> Obj {
+    let mut fields: Vec<_> = [
+        ("role", Some(n.role.as_str())),
+        ("name", Some(n.name.as_str())),
+        ("value", n.value.as_deref()),
+        ("href", n.href.as_deref()),
+    ]
+    .into_iter()
+    .map(|(k, v)| (Obj::string(k), v.map(Obj::string).unwrap_or_else(Obj::none)))
+    .collect();
+    fields.push((
+        Obj::string("states"),
+        Obj::list(n.states.iter().map(|s| Obj::string(s.as_str()))),
+    ));
+    Obj::dict(fields)
+}
+
 impl Executor {
     async fn python_host(
         &mut self,
@@ -150,7 +169,7 @@ impl Executor {
     ) -> Result<Obj, String> {
         let names: &[&str] = match name {
             "navigate" => &["url"],
-            "click" | "read" | "read_all" | "read_lines" => &["target"],
+            "click" | "read" | "read_all" | "read_lines" | "exists" | "state" => &["target"],
             "fill" => &["target", "text", "submit"],
             "select" => &["target", "value"],
             "key" => &["name"],
@@ -179,6 +198,23 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        // Reads are snapshots of live state, including changes made by page scripts.
+        if matches!(
+            name,
+            "exists" | "state" | "read" | "read_all" | "read_lines" | "read_re"
+        ) {
+            self.tree = None;
+        }
+        if matches!(name, "exists" | "state") {
+            let t = target()?;
+            self.observe().await?;
+            let resolved = resolve(self.tree.as_ref().unwrap(), &t);
+            return if name == "exists" {
+                Ok(Obj::bool(resolved.is_ok()))
+            } else {
+                resolved.map(node_dict).map_err(surface_error)
+            };
+        }
         let mut read = false;
         let stmt = match name {
             "screenshot" => Stmt::Screenshot,
@@ -286,20 +322,14 @@ impl Executor {
                 .map_err(surface_error)?;
             return Ok(Obj::list(
                 node.walk()
-                    .filter(|n| !n.name.is_empty() || n.value.is_some() || n.href.is_some())
-                    .map(|n| {
-                        Obj::dict(
-                            [
-                                ("role", Some(n.role.as_str())),
-                                ("name", Some(n.name.as_str())),
-                                ("value", n.value.as_deref()),
-                                ("href", n.href.as_deref()),
-                            ]
-                            .map(|(k, v)| {
-                                (Obj::string(k), v.map(Obj::string).unwrap_or_else(Obj::none))
-                            }),
-                        )
-                    }),
+                    .filter(|n| {
+                        !n.name.is_empty()
+                            || n.value.is_some()
+                            || n.href.is_some()
+                            || n.is_control()
+                            || !n.states.is_empty()
+                    })
+                    .map(node_dict),
             ));
         }
         Ok(Obj::string(value))
