@@ -343,10 +343,11 @@ pub async fn run(
             .and_then(|p| p.steps.get(outcome.step).map(|s| s.op()))
             .unwrap_or("end");
         // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
-        let ask = if language == "py" {
-            "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained."
-        } else {
-            "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal."
+        let ask = match (bdu_model::variant(), language) {
+            ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
+            ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
+            (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
+            _ => "Write a program for the remaining work.",
         };
         let next_brief = brief_diff(&previous_brief, &outcome.brief);
         previous_brief = outcome.brief.clone();

@@ -10,18 +10,35 @@ use serde_json::{json, Value};
 
 pub const LANGUAGE: &str = include_str!("language.md");
 pub const LANGUAGE_PY: &str = include_str!("language_py.md");
+pub const LANGUAGE_WHOLE: &str = include_str!("language_whole.md");
+pub const LANGUAGE_WHOLE_PY: &str = include_str!("language_whole_py.md");
+
+/// Prompt variant from `BDU_PROMPT`: `explore` (short programs that end without a
+/// return on unfamiliar sites), `whole` (one whole-task program with guards) or
+/// `whole-py` (the same guidance in Python mode). Unknown values fall back to `explore`.
+pub fn variant() -> &'static str {
+    match std::env::var("BDU_PROMPT").as_deref() {
+        Ok("whole") => "whole",
+        Ok("whole-py") => "whole-py",
+        _ => "explore",
+    }
+}
 pub fn language() -> &'static str {
-    if std::env::var("BDU_LANG").as_deref() == Ok("py") {
+    if std::env::var("BDU_LANG").as_deref() == Ok("py") || variant() == "whole-py" {
         "py"
     } else {
         "dsl"
     }
 }
 fn prompt() -> &'static str {
-    if language() == "py" {
-        LANGUAGE_PY
-    } else {
-        LANGUAGE
+    select_prompt(variant(), language())
+}
+fn select_prompt(variant: &str, language: &str) -> &'static str {
+    match (variant, language) {
+        ("explore", "py") => LANGUAGE_PY,
+        ("explore", _) => LANGUAGE,
+        (_, "py") => LANGUAGE_WHOLE_PY,
+        _ => LANGUAGE_WHOLE,
     }
 }
 
@@ -560,6 +577,19 @@ impl StreamParser {
 #[cfg(test)]
 mod stream_tests {
     use super::*;
+
+    #[test]
+    fn prompt_variants_select_whole_program_text() {
+        assert_eq!(select_prompt("explore", "dsl"), LANGUAGE);
+        assert_eq!(select_prompt("explore", "py"), LANGUAGE_PY);
+        assert_eq!(select_prompt("whole", "dsl"), LANGUAGE_WHOLE);
+        assert_eq!(select_prompt("whole", "py"), LANGUAGE_WHOLE_PY);
+        assert_eq!(select_prompt("whole-py", "py"), LANGUAGE_WHOLE_PY);
+        assert!(LANGUAGE.contains("ENDS WITHOUT return"));
+        assert!(!LANGUAGE_WHOLE.contains("ENDS WITHOUT return"));
+        assert!(LANGUAGE_WHOLE.contains("Prefer ONE program"));
+        assert!(LANGUAGE_WHOLE_PY.contains("read_all"));
+    }
 
     #[test]
     fn string_lines_split_three_ways_and_escapes() {
