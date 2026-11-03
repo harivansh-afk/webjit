@@ -40,7 +40,8 @@ $EDITOR /home/rathi/chromium-build/src/chrome/browser/devtools/protocol/agent_ha
 ```
 
 The build runs `nice -n 15` and `ninja -C out/Release -j 14 chrome` in the frozen
-Nix environment. `CHROMIUM_BUILD_JOBS` can lower the parallelism (maximum 14).
+Nix environment. CPU affinity also limits linker worker pools to those 14 cores.
+`CHROMIUM_BUILD_JOBS` can lower the parallelism (maximum 14).
 `CHROMIUM_BUILD_ROOT` overrides the persistent root; `CHROMIUM_AGENT_WORKTREE`
 overrides the sibling derivation location during setup. `CHROMIUM_AGENT_REV`
 selects a specific committed revision (otherwise setup freezes its current HEAD).

@@ -58,7 +58,19 @@ case ${1:-build} in
     cd "$root/src"
     export SOURCE_DATE_EPOCH
     SOURCE_DATE_EPOCH=$(cat "$root/source-date-epoch")
-    exec ninja -C out/Release -j "$jobs" chrome
+    # Linkers spawn their own worker pools. Affinity caps those as well as Ninja.
+    allowed=$(sed -n 's/^Cpus_allowed_list:[[:space:]]*//p' /proc/self/status)
+    IFS=, read -ra ranges <<< "$allowed"
+    cpus=()
+    for range in "${ranges[@]}"; do
+      first=${range%-*}
+      last=${range#*-}
+      for ((cpu=first; cpu<=last && ${#cpus[@]}<jobs; cpu++)); do
+        cpus+=("$cpu")
+      done
+    done
+    cpu_list=$(IFS=,; echo "${cpus[*]}")
+    exec taskset -c "$cpu_list" ninja -C out/Release -j "$jobs" chrome
     ;;
   shell)
     exec nix develop "$root/environment"
