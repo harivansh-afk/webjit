@@ -33,7 +33,7 @@ def sample(value):
 def plan(endpoint):
     eid = endpoint['id']
     qs = [question(eid+'_kind', f'Classify endpoint {eid} by its actual purpose.', ENDPOINT),
-          question(eid+'_data', f'Endpoint {eid} carries page content a user would read, rather than telemetry, configuration, errors or bot challenges.'),
+          question(eid+'_data', f'Does endpoint {eid} carry ANY page content a user would read, such as provider/product/search rows, article text, reviews, or weather values? Answer true even when the response ALSO contains filters, configuration, tracking or other metadata. Answer false only when readable page content is absent (for example telemetry-only, config-only, errors or bot challenges).'),
           question(eid+'_safe', f'Endpoint {eid} is safe to replay with no side effects. Reject authentication, writes, purchases, telemetry, and ambiguous operations.')]
     mapping = [('semantics', None), ('data', None), ('safe', None)]
     for i, (path, _) in enumerate(fields(endpoint['response_schema'])):
