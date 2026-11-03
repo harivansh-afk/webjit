@@ -628,3 +628,19 @@ Two judge-A passes over identical evidence-return rows differed by 8 tasks (45 v
 one judge pass carries about plus or minus 10 points; the pre-change rows judged 40% both
 times. Judge B on the pre-change row saw no observations (older binary) and is a floor.
 The matched competitor run on 30 tasks is in `docs/evidence/competitors-omw.md`.
+
+### Current main, native engine on build 3, two repeats (2026-11-03 10:30-13:00 UTC)
+
+`bdu browser` restarted on build 3, main 142a0f6 (evidence contract, URL checks, registry
+contract, native engine), Sonnet 5.5, 12-call cap, registry disabled, Opus 5.5 judges with
+observations. File: `bench/results/easy83-owned-main-native-r2.judged.jsonl`.
+
+| repeat | eligible | judge A | judge B | median wall | browser time | calls | tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 72 | 42 (58%) | 40 (56%) | 26.9 s | 5.2 s | 5 | 60k |
+| 2 | 71 | 33 (46%) | 42 (59%) | 30.0 s | 5.7 s | 6 | 71k |
+| pooled | 143 | 52% | 57% | 28.3 s | 5.5 s | | |
+
+Repeat agreement over 70 paired tasks: judge A 46, judge B 47. Judge-B pass in both repeats
+29 (41%); in at least one 52 (74%). The gap between 41% and 74% is run-to-run variance on
+live sites plus judge noise, and it is larger than any single change measured tonight.

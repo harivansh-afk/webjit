@@ -2,7 +2,7 @@
 
 ## Morning report
 
-Status at 10:25 UTC. Easy-split numbers are final for tonight; one Chromium thread still runs.
+Status at 13:00 UTC. All workers finished; nothing is running.
 
 **Gates on the Easy split (83 official tasks, owned browser, Sonnet agent, Opus judge)**
 
@@ -15,7 +15,16 @@ Status at 10:25 UTC. Easy-split numbers are final for tonight; one Chromium thre
 
 Accuracy moved a lot (judge B tripled), speed went backwards because accuracy costs calls, and the native engine's browser-time saving (9.6 s to 6.1 s) is real but hidden behind model calls. The honest comparison row is the matched competitor run: on the same tasks, model, judge and browser, bdu passes more easy tasks than Browser Use and Stagehand at a quarter of the tokens, and all three fail medium and hard.
 
-**Still running at 10:40 UTC**
+**Final: current main, native engine, two repeats (13:00 UTC)**
+
+| repeat | judge A | judge B | wall | browser time | calls |
+|---|---:|---:|---:|---:|---:|
+| 1 | 58% | 56% | 26.9 s | 5.2 s | 5 |
+| 2 | 46% | 59% | 30.0 s | 5.7 s | 6 |
+
+Judge-B pass in both repeats 41%, in at least one 74%, agreement 47 of 70 paired tasks. The consistency gap (41 to 74) is the biggest number on the board: the system can do three quarters of the Easy split, it just does not do the same three quarters twice. That is where the next day goes: deterministic programs for sites already seen (registry with proofs, now merged), and the one-shot gap below.
+
+**Still running at 10:40 UTC (all finished by 13:00)**
 - A two-repeat Easy-split run of current main (142a0f6, native engine on build 3, owned browser restarted on build 3) with judging chained; results land in `/tmp/easy83-main-bench/results/` and give repeat agreement for the first time.
 - The persistent Chromium build tree (/home/rathi/chromium-build) finished priming at 11:24 UTC. A handler change plus patch 0002 then rebuilt in 104 s (37 ninja steps). Iteration commands are in chromium/incremental.md.
 - Fused `Agent.act` (patch 0002) verified at runtime: trusted click on a hidden tab, effect, final URL and annotated content in one reply, repeated calls on one session. Median round trip 13.5 ms versus 14.7 ms for the three-message sequence on a quiet local page, so the fused call is about protocol tidiness, not speed; the speed lives in the native stability wait. A full Nix release build with 0002 is not built. PR #4 (patch set, scripts, evidence) merged.
