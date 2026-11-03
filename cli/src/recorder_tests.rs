@@ -102,12 +102,13 @@ async fn recorder_headless_chrome() -> Result<()> {
         assert!(log.rows[0]["action"].is_null());
         assert!(xhr["timing"]["started_ms"].as_u64() >= xhr["action"]["mark_ms"].as_u64());
     }
-    let brief = surface.brief(1500).await?;
+    let brief = surface.brief(1500).await.context("fixture brief")?;
     assert!(brief.contains("data:"), "{brief}");
     let lines: Vec<_> = brief.lines().collect();
     if let Some(i) = lines.iter().position(|l| l.starts_with("structure:")) {
         assert!(lines[i + 1].starts_with("data:"));
     }
+    eprintln!("fixture click and brief passed");
     let mut exec = bdu_program::Executor::new(surface.clone());
     let result = exec.run_python(r#"
 rows = requests('/api/search')
@@ -143,6 +144,7 @@ done('verified')
         result.reason
     );
     assert_eq!(result.answer, "verified");
+    eprintln!("fixture Python passed");
     let result = exec.run(&bdu_program::parse("requests rows = /api/search\nfetch data = /api/search\njs title = document.title\nreturn {title}")?, Default::default()).await;
     assert_eq!(
         result.status,
@@ -151,9 +153,11 @@ done('verified')
         result.reason
     );
     assert_eq!(result.answer, "\"Recorder\"");
+    eprintln!("fixture DSL passed");
     surface
         .fetch("/large", "GET", Value::Null, Value::Null, false)
-        .await?;
+        .await
+        .context("fixture large fetch")?;
     surface.settle().await.context("fixture settle")?;
     let session = format!("recorder-test-{stamp}");
     let path = crate::session::persist_requests(&session, &browser.conn).await?;
