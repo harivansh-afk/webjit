@@ -432,3 +432,13 @@ leave text recovery available; `screenshots` counts successful attachments only.
 briefs (including URL) send a different-approach hint; `stalls` counts these interventions.
 The language prompts also remind the executor to establish every named filter and condition.
 
+The first attempted run stopped after REI exposed an API compatibility error:
+Sonnet 5.5 rejects forced `tool_choice` (`tool`/`any`). The final client keeps
+`strict: true` on the check tool, requests that tool in the system prompt, and allows
+automatic selection. It validates exactly one typed result; malformed or missing
+results fail closed and still count their usage. The aborted one-row result is
+`bench/results/omw-self-check.aborted.jsonl`, excluded from the full rerun.
+The second partial run is `omw-self-check.short-review.jsonl`, excluded from the final table.
+Its Ohio City reviews each used the entire 512-token output budget and failed validation;
+the final client allows 2048 output tokens for reviews.
+

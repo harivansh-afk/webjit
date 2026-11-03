@@ -123,7 +123,7 @@ impl Client {
         answer: &str,
     ) -> Result<(Check, Usage)> {
         let body = json!({
-            "model": self.model, "max_tokens": 512,
+            "model": self.model, "max_tokens": 2048,
             "system": include_str!("check.md"),
             "tools": [{"name": "check", "description": "Check whether the goal is established by the evidence.",
                 "strict": true,
