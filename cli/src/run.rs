@@ -38,6 +38,9 @@ pub struct RunResult {
     pub models: Vec<String>,
     pub programs: Vec<String>,
     pub languages: Vec<String>,
+    /// Resolved compiled default or explicit BDU_PROMPT, so a stale binary's prompt is visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_variant: Option<String>,
     pub deopts: Vec<Value>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
@@ -205,6 +208,7 @@ pub async fn run(
     let mut previous_segments = 0;
     let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut r = RunResult {
+        prompt_variant: Some(bdu_model::variant().to_string()),
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
         ..Default::default()
