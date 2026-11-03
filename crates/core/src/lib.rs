@@ -1123,3 +1123,25 @@ pub fn data_brief(brief: &str, endpoints: &[String]) -> String {
     lines.insert(at, hint);
     lines.join("\n")
 }
+
+#[cfg(test)]
+mod data_brief_tests {
+    use super::*;
+    #[test]
+    fn data_hint_is_optional_bounded_and_follows_structure() {
+        let brief = "title
+structure: main
+e1 button Search";
+        assert_eq!(data_brief(brief, &[]), brief);
+        let result = data_brief(
+            brief,
+            &["/api/search".into(), "/graphql operation Search".into()],
+        );
+        assert_eq!(
+            result.lines().nth(2),
+            Some("data: 2 json endpoints (e.g. /api/search, /graphql operation Search)")
+        );
+        let result = data_brief(brief, &["é".repeat(200)]);
+        assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
+    }
+}

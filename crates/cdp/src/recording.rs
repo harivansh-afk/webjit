@@ -176,9 +176,20 @@ mod tests {
         let line = serde_json::to_string(row).unwrap();
         assert!(!line.contains("secret"));
         assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), *row);
-        log.bodies_pending = 1;
+        let mut next = request.clone();
+        next["requestId"] = json!("2");
+        log.event("s", "Network.requestWillBeSent", &next);
+        log.event("s", "Network.responseReceived", &json!({"requestId":"2","response":{"status":200,"mimeType":"application/json","headers":{}}}));
+        let i = log
+            .event(
+                "s",
+                "Network.loadingFinished",
+                &json!({"requestId":"2","encodedDataLength":42}),
+            )
+            .unwrap();
         log.body(i, Some("x".repeat(BODY_LIMIT as usize)));
-        // Fresh oversize rows never receive a body.
-        assert_eq!(log.rows[i]["response"]["body"], "{\"ok\":true}");
+        assert!(log.rows[i]["response"]["body"].is_null());
+        assert_eq!(log.rows[i]["response"]["body_truncated"], true);
+        assert_eq!(log.bodies_pending, 0);
     }
 }
