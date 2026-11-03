@@ -386,6 +386,42 @@ def run_ab(task, arm, model, metrics, browser):
     metrics["error"] = "model call limit reached without done"
 
 
+def bdu_trace(raw):
+    """Only executed programs and host feedback; never assistant reasoning.
+
+    Legacy binaries have programs but no exported tool results. Mark that absence
+    explicitly instead of reconstructing observations from model-authored answers.
+    """
+    if "trace" not in raw:
+        return [
+            {"kind": "bdu_program", "program_index": i,
+             "program": redact(program)[:4000], "tool_result": None,
+             "returned_to_model": None, "trace_available": False}
+            for i, program in enumerate(raw.get("programs", []), 1)
+        ]
+    result = []
+    for entry in raw["trace"]:
+        if not isinstance(entry, dict) or entry.get("kind") != "bdu_program":
+            continue
+        item = {key: entry[key] for key in (
+            "kind", "call", "program_index", "returned_to_model",
+            "program_truncated", "tool_result_truncated") if key in entry}
+        for key in ("program", "tool_result"):
+            value = entry.get(key)
+            item[key] = redact(value)[:4000] if isinstance(value, str) else None
+            if isinstance(value, str) and len(value) > 4000:
+                item[key + "_truncated"] = True
+        result.append(item)
+    return result
+
+
+def read_loadavg():
+    try:
+        return Path("/proc/loadavg").read_text().strip()
+    except OSError:
+        return None
+
+
 def run_bdu(task, model, metrics, binary):
     env = dict(
         os.environ,
@@ -394,6 +430,9 @@ def run_bdu(task, model, metrics, binary):
         ANTHROPIC_MODEL=model,
         BDU_MODEL_FAST=model,
     )
+    # Capture invocation provenance before a timeout can discard the CLI's JSON.
+    metrics["prompt_variant"] = env.get("BDU_PROMPT")
+    metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     proc = subprocess.run(
         [str(binary), "--profile", "--json", "run", task["goal"]],
         env=env,
@@ -412,6 +451,8 @@ def run_bdu(task, model, metrics, binary):
     metrics["blocked_text"] = raw.get("blocked_text")
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
+    metrics["trace"] = bdu_trace(raw)
+    metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
     for key in (
         "answer",
         "model_calls",
@@ -505,7 +546,7 @@ def run_competitor(task, arm, model, metrics, cwd):
 
 def redact(text):
     """Never persist credentials, even when an SDK echoes them in an error."""
-    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL"):
         secret = os.environ.get(key)
         if secret:
             text = text.replace(secret, "[redacted]")
@@ -520,7 +561,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         "model": model,
         "task_sha256": fingerprint(task),
         "started_at": datetime.now(UTC).isoformat(),
-        "loadavg_start": Path("/proc/loadavg").read_text().strip(),
+        "loadavg_start": read_loadavg(),
         "answer": "",
         "completed": False,
         "model_calls": 0,
@@ -545,6 +586,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             wall_s=0,
             agent_final_answer="",
         )
+        metrics["loadavg_end"] = read_loadavg()
         return metrics
     if skip_write:
         task = dict(
@@ -625,6 +667,7 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
                 metrics["cleanup_error"] = type(exc).__name__
             metrics["pages_after"] = page_count()
+            metrics["loadavg_end"] = read_loadavg()
     if "log_tail" in metrics:
         metrics["log_tail"] = redact(metrics["log_tail"])
     folded = metrics["answer"].casefold()
@@ -641,7 +684,6 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             and not metrics.get("error")
         )
     )
-    metrics["loadavg_end"] = Path("/proc/loadavg").read_text().strip()
     return metrics
 
 

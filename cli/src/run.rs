@@ -60,9 +60,28 @@ pub struct RunResult {
     pub models: Vec<String>,
     pub programs: Vec<String>,
     pub languages: Vec<String>,
+    /// Resolved compiled default or explicit BDU_PROMPT, so a stale binary's prompt is visible.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_variant: Option<String>,
+    pub trace: Vec<Value>,
     pub deopts: Vec<Value>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
+}
+
+// Trace is diagnostic only: do not truncate or otherwise change the actual model feedback.
+fn record_trace(result: &mut RunResult, program: Option<&str>, feedback: &str, returned: bool) {
+    const LIMIT: usize = 4000;
+    result.trace.push(json!({
+        "kind": "bdu_program",
+        "call": result.model_calls,
+        "program_index": program.map(|_| result.programs.len()),
+        "program": program.map(|s| s.chars().take(LIMIT).collect::<String>()),
+        "program_truncated": program.is_some_and(|s| s.chars().count() > LIMIT),
+        "tool_result": feedback.chars().take(LIMIT).collect::<String>(),
+        "tool_result_truncated": feedback.chars().count() > LIMIT,
+        "returned_to_model": returned,
+    }));
 }
 
 fn find_url(goal: &str) -> Option<String> {
@@ -250,6 +269,7 @@ pub async fn run(
     let mut previous_segments = 0;
     let mut messages: Vec<Value> = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut r = RunResult {
+        prompt_variant: Some(bdu_model::variant().to_string()),
         phases,
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
@@ -366,7 +386,10 @@ pub async fn run(
         let Some((tool_id, src)) = reply.program.clone() else {
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
-            messages.extend(tool_result(&reply.content, None, "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read."));
+            let feedback = "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.";
+            let reentry = (r.model_calls as usize) < max_calls;
+            record_trace(&mut r, None, feedback, reentry);
+            messages.extend(tool_result(&reply.content, None, feedback));
             failures.observe(0, "missing run_program");
             if crate::screenshot::always() && !crate::screenshot::disabled() {
                 match crate::screenshot::capture(&surface).await {
@@ -406,6 +429,20 @@ pub async fn run(
         let explicit_shots = !pending.lock().await.is_empty();
         if let Some(answer) = returned_answer(&reply, &outcome).filter(|_| !explicit_shots) {
             if !invalid_answer(goal, &answer) && !newly_blocked {
+                // Terminal execution has no next model turn. Preserve its observations
+                // separately from the model-authored answer and label that distinction.
+                let mut values: Vec<_> = vars.iter().collect();
+                values.sort_by_key(|(key, _)| *key);
+                let observed = values
+                    .iter()
+                    .map(|(key, value)| format!("  {key} = {value}"))
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                let feedback = format!(
+                    "Program completed.\nValues read:\n{observed}\n\nFinal page brief:\n{}",
+                    outcome.brief
+                );
+                record_trace(&mut r, Some(&src), &feedback, false);
                 r.success = true;
                 r.answer = answer;
                 break;
@@ -458,15 +495,14 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        messages.extend(tool_result(
-            &reply.content,
-            Some(&tool_id),
-            &format!(
+        let feedback = format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, outcome.reason, next_brief
-            ),
-        ));
+            );
+        let reentry = (r.model_calls as usize) < max_calls;
+        record_trace(&mut r, Some(&src), &feedback, reentry);
+        messages.extend(tool_result(&reply.content, Some(&tool_id), &feedback));
         attach_pending(
             &pending,
             &mut messages,
@@ -640,6 +676,29 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trace_bounds_unicode_and_distinguishes_terminal_observations() {
+        let mut result = RunResult {
+            model_calls: 2,
+            programs: vec!["read x = main".into()],
+            ..Default::default()
+        };
+        let long = "é".repeat(4001);
+        record_trace(&mut result, Some(&long), &long, false);
+        let entry = &result.trace[0];
+        assert_eq!(entry["program"].as_str().unwrap().chars().count(), 4000);
+        assert_eq!(entry["tool_result"].as_str().unwrap().chars().count(), 4000);
+        assert_eq!(entry["program_index"], 1);
+        assert_eq!(entry["call"], 2);
+        assert_eq!(entry["returned_to_model"], false);
+        assert_eq!(entry["tool_result_truncated"], true);
+        result.model_calls = 3;
+        record_trace(&mut result, None, "missing tool feedback", true);
+        assert!(result.trace[1]["program"].is_null());
+        assert!(result.trace[1]["program_index"].is_null());
+        assert_eq!(result.trace[1]["tool_result"], "missing tool feedback");
+    }
 
     #[test]
     fn rejects_labels_and_filter_dumps() {

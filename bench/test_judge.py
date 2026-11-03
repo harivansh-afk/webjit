@@ -63,6 +63,24 @@ class JudgeTests(unittest.TestCase):
         for call in create.call_args_list:
             self.assertNotIn("PRIVATE", json.dumps(call.kwargs))
 
+    def test_only_judge_b_gets_whitelisted_bounded_host_observations(self):
+        create = Mock(side_effect=[response(verdict()), response({"key_points": ["Read title"]}),
+            response({"steps": [{"step": 1, "evidence": "Observed title"}], "limitations": "Truncated"}), response(verdict())])
+        row = {**self.row(), "arm": "bdu", "trace": [
+            {"kind": "bdu_program", "program_index": 1, "program": "read title",
+             "tool_result": "Observed title " + "界" * 4000, "returned_to_model": False,
+             "response": "PRIVATE REASONING"}, {"response": "PRIVATE"}]}
+        result = judge_row(row, SimpleNamespace(messages=SimpleNamespace(create=create)))
+        payloads = [json.loads(c.kwargs["messages"][0]["content"]) for c in create.call_args_list]
+        self.assertNotIn("tool_results", payloads[0])
+        self.assertNotIn("tool_results", payloads[1])
+        for payload in payloads[2:]:
+            observation = payload["tool_results"][0]
+            self.assertEqual(len(observation["tool_result"]), 4000)
+            self.assertFalse(observation["returned_to_model"])
+            self.assertNotIn("PRIVATE", json.dumps(payload))
+        self.assertEqual(result["judge_b_tool_result_count"], 1)
+
     def test_malformed_boolean_fails_closed(self):
         create = Mock(
             side_effect=[response(verdict("true")), response({"key_points": []})]

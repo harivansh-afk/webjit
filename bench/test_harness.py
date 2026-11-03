@@ -67,6 +67,58 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["blocked_text"], "access denied")
         self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
 
+    def test_bdu_trace_records_calls_and_bounds_unicode_feedback(self):
+        program = "é" * 4003
+        feedback = "Observed heading: Example\n" + "界" * 4003
+        raw = dict(success=True, answer="Example", model_calls=2, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
+                   programs=[program], trace=[
+                       {"kind": "bdu_program", "call": 1, "program_index": 1,
+                        "program": program, "tool_result": feedback,
+                        "returned_to_model": False, "reasoning": "PRIVATE"},
+                       {"kind": "bdu_program", "call": 2, "program_index": None,
+                        "program": None, "tool_result": "Use run_program", "returned_to_model": True},
+                       {"response": "PRIVATE"}])
+        metrics = {}
+        with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
+            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertEqual(len(metrics["trace"]), 2)
+        first, missing = metrics["trace"]
+        self.assertEqual(first["program"], program[:4000])
+        self.assertEqual(first["tool_result"], feedback[:4000])
+        self.assertTrue(first["tool_result_truncated"])
+        self.assertFalse(first["returned_to_model"])
+        self.assertNotIn("reasoning", first)
+        self.assertIsNone(missing["program"])
+        self.assertEqual(missing["call"], 2)
+        self.assertEqual(missing["tool_result"], "Use run_program")
+        legacy = harness.bdu_trace({"programs": ["read x = main"]})[0]
+        self.assertIsNone(legacy["tool_result"])
+        self.assertFalse(legacy["trace_available"])
+
+    def test_bdu_invocation_provenance_survives_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "bdu"
+            binary.write_bytes(b"frozen control")
+            metrics = {}
+            with (patch.dict("os.environ", {"BDU_PROMPT": "whole"}),
+                  patch("harness.subprocess.run", side_effect=TimeoutError("deadline")),
+                  self.assertRaises(TimeoutError)):
+                run_bdu({"goal": "Read"}, "model", metrics, binary)
+            self.assertEqual(metrics["prompt_variant"], "whole")
+            self.assertEqual(metrics["binary_sha256"], harness.hashlib.sha256(b"frozen control").hexdigest())
+
+    def test_loadavg_is_recorded_at_both_task_boundaries(self):
+        def complete(task, model, metrics, binary):
+            metrics.update(answer="Title", completed=True, action_history=["read title"])
+        with (patch("harness.read_loadavg", side_effect=["1 2 3 4/5 6", "7 8 9 1/2 3"]),
+              patch("harness.page_count", return_value=None),
+              patch("harness.run_bdu", side_effect=complete),
+              patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0))):
+            row = run_one({"id": "read", "goal": "Read title"}, "bdu", 1, "model", Path("bdu"))
+        self.assertEqual(row["loadavg_start"], "1 2 3 4/5 6")
+        self.assertEqual(row["loadavg_end"], "7 8 9 1/2 3")
+
     def test_bdu_execution_and_cleanup_respect_dedicated_cdp(self):
         raw = dict(success=True, answer="Read title", blocked=False,
                    blocked_text=None, model_calls=1, input_tokens=3,
@@ -433,8 +485,8 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["model_calls"], 0)
 
     def test_redaction_hides_credentials(self):
-        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret"}):
-            self.assertEqual(redact("auth sk-secret failed"), "auth [redacted] failed")
+        with patch.dict(harness.os.environ, {"ANTHROPIC_AUTH_TOKEN": "sk-secret", "ANTHROPIC_BASE_URL": "https://private-gateway.example"}):
+            self.assertEqual(redact("auth sk-secret failed at https://private-gateway.example"), "auth [redacted] failed at [redacted]")
 
     def test_report_merges_several_results_files(self):
         def row(task, arm, sha="abc"):

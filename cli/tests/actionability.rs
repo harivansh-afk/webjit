@@ -136,6 +136,10 @@ async fn actionability_and_effects() {
     let navigation = ok(&["click", "link \"Navigate\""]);
     assert_eq!(navigation["effect"]["navigation_started"], true);
     assert_eq!(navigation["effect"]["url_changed"], true);
+    // Both hit testing and input dispatch must stay correct after horizontal and vertical scroll.
+    ok(&["open", "data:text/html,<style>body{width:3000px;height:5000px}button{position:absolute;left:2200px;top:4000px}</style><button onclick=\"this.textContent='Scrolled click worked'\">Far away</button>"]);
+    let scrolled = ok(&["click", "button \"Far away\""]);
+    assert_eq!(scrolled["effect"]["dom_mutated"], true);
     ok(&["close"]);
     ok(&[
         "--background",
