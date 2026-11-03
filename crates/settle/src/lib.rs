@@ -1,7 +1,7 @@
 //! Quiescence for real pages, with bounded waits independent of foreground frame delivery.
-//! Default: complete document, no non-ignored requests, and 200 ms global quiet,
-//! with a 5 s in-page cap. `BDU_SETTLE_FAST=1` experimentally permits stable main
-//! content to return despite network activity, with a 1.5 s cap. New documents
+//! Default: stable main content for 300 ms with a 1.5 s action cap. Readiness
+//! is checked separately at reads. `BDU_SETTLE_FAST=0` restores conservative
+//! global/network quiet with a 5 s in-page cap. New documents
 //! use commit + DOMContentLoaded and 300 ms content stability, capped at 2 s.
 //! Strict mode retains the load-event barrier (`BDU_NAVIGATE_MAX_MS`, 30 s).
 

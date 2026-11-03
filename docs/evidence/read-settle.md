@@ -47,6 +47,9 @@ No claim is made about the full Easy split or the overnight 80% headline gate.
 
 The harness records literal `/proc/loadavg` at the start and end of every row
 (`loadavg_start`, `loadavg_end`). Chromium compilation shares this host.
+Candidate `bdu.tool_results` records each executor outcome (read variables,
+reason and brief) for diagnosis, without changing the judge's evidence whitelist.
+The exact-main binary predates this diagnostic and only exposes phases/deopts.
 Executor `env_ms` excludes first navigation/settle and initial brief; these are
 separately recorded in `bdu.phases`, and wall time includes them.
 

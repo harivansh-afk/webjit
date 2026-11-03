@@ -61,6 +61,8 @@ pub struct RunResult {
     pub programs: Vec<String>,
     pub languages: Vec<String>,
     pub deopts: Vec<Value>,
+    /// Executor observations for phase/readiness diagnosis; excluded from text judging.
+    pub tool_results: Vec<Value>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
 }
@@ -402,6 +404,8 @@ pub async fn run(
             r.blocked = true;
             r.blocked_text = Some(text);
         }
+        r.tool_results
+            .push(json!({"call": r.model_calls, "outcome": &outcome}));
         let repeated = failures.observe(outcome.step, &outcome.reason);
         let explicit_shots = !pending.lock().await.is_empty();
         if let Some(answer) = returned_answer(&reply, &outcome).filter(|_| !explicit_shots) {
