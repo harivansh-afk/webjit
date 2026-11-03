@@ -279,7 +279,7 @@ pub fn argument_help(e: &Value) -> String {
             .join(", ")
     )
 }
-fn prelude(endpoints: &[Value]) -> Result<String, String> {
+pub fn prelude(endpoints: &[Value]) -> Result<String, String> {
     let mut source = include_str!("sdk_prelude.py").to_owned();
     source.push_str("\nclass Site:\n");
     let mut count = 0;
@@ -298,7 +298,7 @@ fn prelude(endpoints: &[Value]) -> Result<String, String> {
         }
         let defaults = names
             .iter()
-            .map(|n| format!(", {n}="__BDU_MISSING__""))
+            .map(|n| format!(r#", {n}="__BDU_MISSING__""#))
             .collect::<String>();
         let id = e["id"].to_string();
         source.push_str(&format!("    def {name}(self{defaults}):\n        {}\n        values = [{}]\n        _sdk_start({id}, values)\n        return _invoke(json.loads({}), values, None)\n", serde_json::to_string(e["docstring"].as_str().unwrap_or("")).unwrap(), names.join(", "), serde_json::to_string(&Value::Object(e.as_object().unwrap().iter().filter(|(k,_)| ["id","origin","template","method","params","body","graphql","response_format","observed_origins"].contains(&k.as_str())).map(|(k,v)| (k.clone(),v.clone())).collect()).to_string()).unwrap()));
