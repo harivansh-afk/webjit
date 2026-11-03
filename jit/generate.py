@@ -94,9 +94,10 @@ def generate(endpoints, target="python"):
             source.append('# '+e['id']+': not generated: '+reason+'\n')
             continue
         e['noun'] = noun(e)
-        if e['noun']=='content' and e.get('semantics') in ('search','suggest'):
-            resources=[noun(x) for x in endpoints if x.get('semantics')=='detail' and noun(x)!='content']
-            if resources: e['noun']=resources[0]+'s'
+        if e.get('semantics') in ('search','suggest') and (e['noun']=='content' or e['template'].split('?')[0].strip('/') in ('search','find')):
+            resources=[noun(x) for x in endpoints if x.get('semantics')=='detail' and replay_reason(x) is None and '{' in x['template'].split('?')[0] and noun(x)!='content']
+            if resources: e['noun']=resources[0].removesuffix('s')+'s'
+            elif any(x.get('semantics')=='title' for x in e.get('field_labels',[])):e['noun']='titles'
         if e.get('semantics')=='suggest' and e['noun']=='content':
             e['noun']='titles' if any(x.get('semantics')=='title' for x in e.get('field_labels',[])) else 'suggestions'
         semantic = 'search' if e.get('semantics')=='suggest' else e.get('semantics') or 'data'
