@@ -10,7 +10,9 @@ MARKER = '\n## Pass two: SDK plus independent verification\n'
 
 
 def load(name):
-    return [json.loads(l) for l in (RESULTS/name).read_text().splitlines()]
+    # Page text may contain Unicode line separators inside JSON strings.
+    with (RESULTS/name).open() as stream:
+        return [json.loads(line) for line in stream if line.strip()]
 
 
 def table(groups):
