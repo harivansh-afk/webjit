@@ -252,3 +252,41 @@ custom fetch methods, headers or bodies.
 The brief’s `data:` hint is opt-in with `BDU_BRIEF_DATA=1` (default off).
 Recording and `requests()`/`fetch()`/`js()` remain available without the flag.
 The default planner prompt is unchanged.
+
+## Compiled site SDK runtime
+
+Python goal runs load the session host's local `sdk.monty.py` when a sibling
+`sdk.py` exists in `~/.local/share/bdu/atlas/<host>/`. Regenerate without model calls:
+
+```sh
+uv run --project jit python -m jit.generate --target monty
+```
+
+The CPython `sdk.py` is preserved. Monty 1.4 supports dataclasses and annotations,
+but rejects exception inheritance; large literal schemas also exceed its parser
+nesting limit. The Monty target uses ordinary methods on `site`, lists of dicts,
+`ValueError` deopts and JSON-decoded metadata. Pagination generators are not exposed
+by this target. Every call validates the full response schema before returning rows;
+the host independently checks the returned rows against the live fetched response.
+HTML endpoints use an inert browser DOMParser lift with main landmarks, headings,
+links, span-expanded tables and text blocks. External observed origins remain subject
+to browser CORS. Replay restricts origin, endpoint path, method and request body;
+GraphQL operations remain fixed to the compiled query while variables may change.
+
+`BDU_BRIEF_SDK=1` adds up to 600 characters of SDK signatures/documentation after
+`structure:`. Before planning, one Decisions choice question selects a function or
+`none`; a function with p > 0.6 is placed first and recommended for data, with UI
+reserved for the rest. Run JSON includes `routing: {function, p}` when selected and
+`sdk_invoked` (attempted SDK fetches). Routing failures abstain. `BDU_SDK=0` disables
+loading for controlled comparisons. The existing default DSL prompt is unchanged;
+brief SDK hints, data hints and verification remain off by default.
+
+Python programs declare `require("constraint")` and finish with
+`done(answer, proved={"r1": "read1", "r2": "sdk1", "r3": "g1"})`.
+IDs refer to host-recorded reads, successful SDK results and passed expect guards,
+numbered independently in call order. A proof is required for every declared
+requirement; empty results and evidence from earlier programs cannot prove it.
+`BDU_VERIFY=1` also requires declarations and sends Python returns through the same
+Decisions verifier/re-entry path as DSL. Programmatically computed answers remain
+allowed. Python navigation in goal runs uses the DSL guessed-URL rule, including
+URLs actually returned in structured reads and validated SDK results.
