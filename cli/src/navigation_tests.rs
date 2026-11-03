@@ -45,9 +45,9 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
         exec.remember_brief(&format!("url {root}\ne1 link Known -> /known"))
             .await?;
         for url in [
-            format!("{root}guessed"),
-            "https://other.invalid/".into(),
             format!("{root}read-only"),
+            "https://other.invalid/".into(),
+            format!("{root}guessed"),
         ] {
             let o = exec
                 .run(
