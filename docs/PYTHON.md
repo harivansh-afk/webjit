@@ -262,7 +262,7 @@ Python goal runs load the session host's local `sdk.monty.py` when a sibling
 uv run --project jit python -m jit.generate --target monty
 ```
 
-The CPython `sdk.py` is preserved. Monty 1.4 supports dataclasses and annotations,
+Normal atlas compilation now emits both targets. The CPython `sdk.py` is preserved. Monty 1.4 supports dataclasses and annotations,
 but rejects exception inheritance; large literal schemas also exceed its parser
 nesting limit. The Monty target uses ordinary methods on `site`, lists of dicts,
 `ValueError` deopts and JSON-decoded metadata. Pagination generators are not exposed
