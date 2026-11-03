@@ -608,3 +608,23 @@ bdu default, judge B: **3/20**, above browser-use (0/20) and above stagehand (2/
 | hard | stagehand | 1/10 | 0/10 | 48.96s | 13.5 / 18.5 | 159,323.5 | 1,761,820 / 24,380 |
 
 Same owned headful browser on 19223, Sonnet 5.5, unchanged Opus 5.5 judges, one scored trial per task/arm/variant, all 30 tasks including the two earlier skipped cart tasks. Competitors capped at 12 steps, bdu at default 12 calls. The literal default bdu includes registry replays; the extra no-replay control replaces cache-affected rows only. Judge B has additional page observations only for bdu, so the evidence is asymmetric. Calls and steps differ; Stagehand steps here are action counts. ≥ marks resource undercounts after missing bdu JSON. Full protocol, source/artifact provenance, commands, failures, default/cold distinction and task matrix: [evidence/competitors-omw.md](evidence/competitors-omw.md).
+
+
+### Tonight's runs on the owned browser (2026-11-03, one repeat each)
+
+Same 83 tasks, `bdu browser` (patched Chromium 149, fresh persistent profile), Sonnet 5.5,
+12-call cap, registry disabled, Opus 5.5 judges with bdu's exported observations attached
+(`judge_b_evidence_version` in the rows). Host load averaged 15-45 all night; a Chromium
+build shared the box, so wall is inflated. Files: `bench/results/easy83-owned-*.judged.jsonl`.
+
+| main at | engine | eligible | judge A | judge B | median wall | browser time | calls | tokens |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| pre-change (62ad4e5) | stock | 70 | 28 (40%) | 14 (20%) | 18.4 s | 5.6 s | 3 | 21k |
+| evidence-return (70fda1b) | stock | 72 | 37 (51%) | 47 (65%) | 25.4 s | 9.6 s | 3.5 | 31k |
+| + URL rule (b8ec6cc) | stock | 72 | 39 (54%) | 44 (61%) | 35.1 s | 9.7 s | 6 | 54k |
+| + URL rule, build 3 (0eee380) | native | 74 | 38 (51%) | 36 (49%) | 25.6 s | 6.1 s | 5 | 54k |
+
+Two judge-A passes over identical evidence-return rows differed by 8 tasks (45 vs 37), so
+one judge pass carries about plus or minus 10 points; the pre-change rows judged 40% both
+times. Judge B on the pre-change row saw no observations (older binary) and is a floor.
+The matched competitor run on 30 tasks is in `docs/evidence/competitors-omw.md`.
