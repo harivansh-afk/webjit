@@ -3,10 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = ["browser-use==0.13.14"]
 # ///
-"""Browser Use arm: one task per process, local headless Chromium, ChatAnthropic.
+"""Browser Use arm: one task per process, attached user Chrome, ChatAnthropic.
 
 Usage: uv run --script browseruse_arm.py '<json config>'
-Config: {goal, model, max_steps, timeout_s, chromium, chromium_args, out}. Secrets come from the
+Config: {goal, model, max_steps, timeout_s, cdp_url, out}. Secrets come from the
 environment only (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY).
 Writes one JSON object to `out`; library logging goes to stderr.
 """

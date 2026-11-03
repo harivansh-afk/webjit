@@ -36,7 +36,7 @@ The three arms run serially in task/repeat/arm order:
 - **bdu**: `BDU_SESSION=bench BDU_CDP=http://127.0.0.1:19222 bdu --json run "<goal>"`.
   Parses success, answer, calls, wall, tokens, env/model time and preserves the
   original JSON under `bdu`. `BDU_MODEL_FAST` is forced to `ANTHROPIC_MODEL` so
-  formatting also uses the same model. bdu retains its own four-call default.
+  formatting also uses the same model. bdu is explicitly capped at 12 model calls.
   Its dedicated bench tab is closed at the end; it may bring that tab forward.
 - **ab-step**: harness-written Anthropic loop with `shell(command)` and
   `done(answer)`. Exactly one command per turn, at most 25 commands and 26
@@ -52,11 +52,12 @@ The three arms run serially in task/repeat/arm order:
   CSS selectors work without refs from a previous observation.
 
 Two open-source agents run as separate processes under `bench/arms/`, one process
-per task, each launching its own headless Chromium (never the user's Chrome):
+per task. Browser Use attaches to the user's Chrome; Stagehand launches headless
+Chromium and is not a valid real-site headline arm:
 
 - **browser-use**: `bench/arms/browseruse_arm.py` (uv inline metadata, pinned
   `browser-use==0.13.14`). `Agent(task, llm=ChatAnthropic(model, base_url,
-  auth_token or api_key, max_retries=0), browser=Browser(executable_path, headless))`,
+  auth_token or api_key, max_retries=0), browser=Browser(cdp_url=BDU_CDP, keep_alive=True))`,
   `use_judge=False` (the judge is an extra grading call), `run(max_steps=25)` under a
   180 s `asyncio.wait_for`. The bench gateway rejects forced `tool_choice`, so the
   arm subclasses `ChatAnthropic` to take browser-use's existing `tool_choice: auto`
@@ -76,13 +77,6 @@ arm's own result object under `browser_use` / `stagehand`. `BENCH_CHROMIUM`
 overrides the Chromium binary (default: `chromium` on PATH), `BENCH_NODE` the node
 binary. Both arms get `--ozone-platform=headless --password-store=basic`.
 
-Both agent-browser arms always use `--namespace bench --session <task-id>` and
-`--headed false`. Each run creates a temporary working directory containing an
-empty `agent-browser.config.json`, passes it explicitly with `--config`, and
-removes inherited `AGENT_BROWSER_*` overrides. This bypasses local auto-connect
-settings and launches a separate headless Chromium rather than attaching to the
-user's Chrome. `close` runs in `finally`, including on interruption; cleanup
-errors are recorded. Session cleanup is outside the measured time.
 Both agent-browser arms attach to the same Chrome as bdu with
 `--cdp http://127.0.0.1:19222 --pin-tab --namespace eval-omw --session <task-id>`.
 Each run creates a temporary working directory containing an empty
@@ -115,8 +109,9 @@ example `points` or `open pull requests`) instead of volatile counts. These
 checks can accept an incorrect live value or partial answer; static facts can
 also become stale. Check raw answers before drawing conclusions. The release
 version in the original PyPI task is a dated expectation and needs maintenance.
-Dialogs, authenticated sites and bot-wall workarounds are out of scope; a bot
-wall or unavailable public site counts as a failure.
+Dialogs, authenticated sites and bot-wall workarounds are out of scope.
+Unavailable public sites remain failures; the headline challenge policy below
+excludes captcha/bot-wall tasks from pass denominators.
 
 `wall_s` starts immediately before invoking the arm (before the first command
 or model call) and ends at the final answer/failure, including model time and
