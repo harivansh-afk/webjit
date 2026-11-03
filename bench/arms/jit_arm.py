@@ -289,7 +289,7 @@ def run_jit(task, arm, model, metrics, binary):
                     pass
                 except Exception:
                     error = traceback.format_exc()
-                observations = 'BRIEF\n' + brief + '\nValues read\n' + json.dumps(runtime.observations, ensure_ascii=False)
+                observations = 'BRIEF\n' + brief[:1200] + '\nValues read\n' + json.dumps(runtime.observations, ensure_ascii=False)[:2700]
                 metrics['trace'].append({'kind': 'bdu_program', 'program_index': attempt + 1,
                     'program': source, 'tool_result': observations, 'returned_to_model': bool(error),
                     'error': error})
