@@ -89,3 +89,53 @@ Early resumable judge batches overlapped browser execution; another SDK worker
 also ran on this host. Per-row host load and binary hashes are retained.
 Historical controls and concurrent host/provider load limit causal attribution;
 the numerical gate is still applied without adjustment or selective retries.
+
+## Final gate: do not merge
+
+**Accuracy and precision pass; timing fails. Leave the PR unmerged. Grade should
+not become the default; default remains off.** Eligible judge B is 41/72 (56.9%),
+and B among verified=true is 29/40 (72.5%). Eligible median wall is 35.97 s,
+33.46% above off repeat 1 and 19.67% above repeat 2; it exceeds even the more
+permissive repeat-2 ceiling (34.57 s), as well as the strict 31.00 s ceiling.
+
+| Mode | Eligible | Judge A | Judge B | B verified=true | B verified=false | B unassessed | Median wall | Median calls | Capped |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| off r1 | 72 | 42/72 (58.3%) | 40/72 (55.6%) | — | — | 40/72 (55.6%) | 26.95s | 5 | 11 |
+| off r2 | 71 | 33/71 (46.5%) | 42/71 (59.2%) | — | — | 42/71 (59.2%) | 30.06s | 6 | 8 |
+| gate r1 | 72 | 33/72 (45.8%) | 36/72 (50.0%) | 36/46 (78.3%) | — | 0/26 (0.0%) | 40.13s | 8 | 27 |
+| grade r1 | 72 | 34/72 (47.2%) | 41/72 (56.9%) | 29/40 (72.5%) | 12/23 (52.2%) | 0/9 (0.0%) | 35.97s | 7 | 12 |
+
+Pass, trust splits, timing and capped counts above use each repeat's eligible tasks. All 83 tasks were attempted per repeat; errors remain failures. Off/gate files are historical, not concurrent controls. Legacy gate true is inferred only for completed returns with accepting final verdicts; uncompleted rejected candidates are unassessed.
+
+| Mode | All-task median wall | Median calls | Capped | Run errors | Judge errors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| off r1 | 26.36s | 5 | 13 | 1 | 2 |
+| off r2 | 30.06s | 6 | 9 | 1 | 4 |
+| gate r1 | 48.66s | 9 | 35 | 1 | 0 |
+| grade r1 | 38.88s | 8 | 18 | 1 | 2 |
+
+Wall ceiling: 30.996s. Gate: FAIL.
+- judge_b_at_least_56_percent: PASS
+- wall_within_15_percent_of_both_off_repeats: FAIL
+- verified_precision_at_least_70_percent: PASS
+
+The two grade-arm judge errors were retained as failures; there were no selective
+retries. Eleven tasks were ineligible. Nine eligible runs had no terminal verifier
+label and none passed judge B. The false label is useful uncertainty, not a failure
+verdict: 12/23 eligible unverified answers still passed B.
+
+The legacy gate file has no explicit trust label. Its reconstructed accepted
+terminal subset is 36/46 eligible (78.3%), rather than the older note's 34/45;
+the table uses the supplied artifact and the runtime threshold (all non-loading
+predicates >= 0.5), and requires a completed return. It never treats a stale last
+verifier record on an unfinished run as a terminal label.
+
+Artifacts: [raw](../../bench/results/verify-grade/grade.jsonl),
+[judged](../../bench/results/verify-grade/grade.judged.jsonl),
+[comparison](../../bench/results/verify-grade/report.md),
+[provenance](../../bench/results/verify-grade/metadata.json).
+Regenerate the comparison with:
+
+```sh
+uv run --no-project python bench/verify_grade_report.py > bench/results/verify-grade/report.md
+```
