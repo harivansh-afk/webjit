@@ -71,6 +71,25 @@ impl Node {
         out
     }
 
+    /// Controls retain their role and state even when they have no accessible name.
+    pub fn is_control(&self) -> bool {
+        matches!(
+            self.role.as_str(),
+            "checkbox"
+                | "radio"
+                | "switch"
+                | "combobox"
+                | "textbox"
+                | "searchbox"
+                | "slider"
+                | "spinbutton"
+                | "option"
+                | "tab"
+                | "menuitemcheckbox"
+                | "menuitemradio"
+        ) || (self.role == "button" && self.has_state("hasPopup=listbox"))
+    }
+
     pub fn walk(&self) -> Walk<'_> {
         Walk { stack: vec![self] }
     }
@@ -99,7 +118,12 @@ impl Node {
     pub fn lines(&self) -> String {
         let mut out = Vec::new();
         for n in self.walk() {
-            if n.name.is_empty() && n.value.is_none() && n.href.is_none() {
+            if n.name.is_empty()
+                && n.value.is_none()
+                && n.href.is_none()
+                && !n.is_control()
+                && n.states.is_empty()
+            {
                 continue;
             }
             let mut line = n.role.clone();
@@ -111,6 +135,9 @@ impl Node {
             }
             if let Some(h) = &n.href {
                 line.push_str(&format!(" -> {h}"));
+            }
+            if !n.states.is_empty() {
+                line.push_str(&format!(" [{}]", n.states.join(", ")));
             }
             out.push(line);
         }
@@ -168,22 +195,7 @@ impl Node {
                 }
                 return;
             }
-            let control = matches!(
-                n.role.as_str(),
-                "checkbox"
-                    | "radio"
-                    | "switch"
-                    | "combobox"
-                    | "textbox"
-                    | "searchbox"
-                    | "slider"
-                    | "spinbutton"
-                    | "option"
-                    | "tab"
-                    | "menuitemcheckbox"
-                    | "menuitemradio"
-            );
-            if control || (n.role == "button" && n.has_state("hasPopup=listbox")) {
+            if n.is_control() {
                 let mut piece = n.role.clone();
                 if !n.name.is_empty() {
                     piece.push_str(&format!(" {}", quote(&n.name)));
@@ -195,9 +207,7 @@ impl Node {
                     .states
                     .iter()
                     .map(String::as_str)
-                    .filter(|s| {
-                        !matches!(*s, "focused" | "focusable") && !s.starts_with("hasPopup")
-                    })
+                    .filter(|s| *s != "focusable" && !s.starts_with("hasPopup"))
                     .collect();
                 if !flags.is_empty() {
                     piece.push_str(&format!(" [{}]", flags.join(", ")));

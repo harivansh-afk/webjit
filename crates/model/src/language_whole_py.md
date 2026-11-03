@@ -19,9 +19,11 @@ scroll(dy)                      # signed pixels
 expect_url(glob)                # * and ** supported
 expect_text(s, present=True)
 expect(target, present=True)    # expects wait up to 10 seconds, then raise
+exists(target) -> bool          # live presence check; missing targets return False without waiting
+state(target) -> dict           # live role, name, value, states, href for one node
 read(target) -> str             # readable subtree text, table rows separated by newlines
 read_all(target) -> list[str]   # text of each matching node
-read_lines(target) -> list[dict] # subtree nodes: role, name, value, href; missing value/href=None
+read_lines(target) -> list[dict] # subtree nodes: role, name, value, states, href; missing value/href=None
 read_re(pattern) -> str         # page prose, first capture (or whole match), case insensitive
 brief() -> str                  # current page summary
 done(answer: str)               # ends execution immediately; answer is shown to the user
@@ -29,8 +31,13 @@ done(answer: str)               # ends execution immediately; answer is shown to
 Targets use the browser target syntax inside a Python string:
 'link "Next"', 'button "Add" @2' (one-based), 'e42' (only refs already seen),
 'heading', 'table', 'main', 'article', 'document'. Never guess refs.
+Targets are roles and accessible names, not CSS selectors: 'main p' means a main
+named p, not paragraphs inside main. Read 'paragraph' or process read('main') instead.
+Use a specific heading name when several headings exist.
 Role+exact name is preferred; substring fallback exists. read('main') falls back to
 whole page if no main landmark. read_lines preserves link hrefs and node boundaries.
+Control states are strings: 'checked' in state(target)['states'] tests checkedness.
+Values are current strings (or None when the node has no value), not checkedness.
 After navigation/click, use an expect guard before reading. Navigate directly to URLs
 from read_lines when useful. Read the live page; do not invent content.
 
@@ -49,10 +56,11 @@ for row in rows:
 done('\n'.join(f'{i+1}. {s}' for i, s in enumerate(titles)))
 
 Write the WHOLE task in one program: navigate, guard with expects, read, compute, done().
-Dialogs and page variants are conditional, not separate programs: read_all(target) is []
-when nothing matches, so guard with `if read_all('button "Accept all"'): click(...)`.
+Dialogs and page variants are conditional, not separate programs: guard with
+`if exists('button "Accept all"'): click(...)`.
 Sort, filter, count, compare and reword IN the program; do not end a program just to see
-values, and do not call done() with raw page text. When a target is not found, the error
+values, and do not call done() with raw page text or raw state dictionaries.
+Use state/reads to compute the answer, then honor the requested output format. When a target is not found, the error
 lists candidate names that ARE on the page; use one of those.
 If the brief says BLOCKED, explain the block briefly. Use exactly one run_program call per
 response.

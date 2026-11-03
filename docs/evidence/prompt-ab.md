@@ -150,3 +150,81 @@ done
 
 Results: bench/results/prompt-explore.jsonl, prompt-whole.jsonl, prompt-whole-py.jsonl. Baseline row:
 bench/results/matrix-claude-sonnet-5-5.jsonl (arm bdu).
+
+## Python control reads follow-up (2026-11-03)
+
+Source: branch `py-reads`, implementation `3409ce7`, final prompt `4a445ed`, live-test
+fixture `d9c1a6f`. Same model and substring judge as above, one repeat, registry disabled.
+The eight IDs below are exactly the failed rows in `prompt-whole-py.jsonl`.
+
+Python structured reads now retain unnamed controls and include the complete `Node.states`
+list. `state(target)` returns role/name/value/states/href; `exists(target)` takes one live
+observation without expect waits, retries or a missing-target deopt. Python reads invalidate
+cached trees before observing, including between reads without browser actions. Control prose
+retains focused state; DSL `read lines` also retains unnamed controls and state flags.
+
+The spinbutton bug was AX numeric values being discarded by a string-only decoder. `fill`
+already writes and verifies the DOM value; it needed no mutation change. Number and empty-string
+values now survive lifting. Live checks verified 123 on the public inputs page, 7 -> 42 -> -3.5
+on a local data page, public checkbox toggles, dropdown selection, local radio mutual exclusion,
+and checked/disabled/focused/expanded/selected/required state flags. Chromium does not expose
+native radio `required` in this fixture's AX properties; required is tested on the number input.
+
+The private browser was launched with `--window-size=1280,900` on port 19239. Both final arms
+used the same browser/profile/viewport serially. **Historical before rows used the old 780x493
+viewport**, so before/after improvements cannot all be attributed to read semantics. Python
+prompt guidance also now explains role targets versus CSS selectors, checked-state membership,
+and formatting answers rather than returning dictionaries. The first implementation-only run
+(`py-reads-whole-py.jsonl`) scored 4/8 in 10 calls; `checkboxes-both` had correctly checked both
+controls but returned raw state dictionaries, and wiki-search used `main p` as though it were CSS.
+The final full eight-task rerun below includes the prompt clarification; no individual retries
+were substituted into the final table.
+
+Each cell is **pass / model calls / wall seconds**. Before columns are historical; after columns
+are the paired final reruns.
+
+| Task | Before whole-py | Before whole | After whole-py | Paired whole |
+|---|---:|---:|---:|---:|
+| wiki-search | FAIL / 4 / 13.81 | PASS / 6 / 17.80 | PASS / 2 / 11.74 | PASS / 1 / 4.66 |
+| ddg-search | FAIL / 1 / 3.46 | PASS / 5 / 25.05 | FAIL / 1 / 4.23 | FAIL / 4 / 11.46 |
+| checkboxes | FAIL / 1 / 2.46 | PASS / 2 / 5.17 | PASS / 1 / 3.14 | FAIL / 2 / 6.35 |
+| inputs | FAIL / 1 / 2.76 | PASS / 1 / 3.78 | PASS / 1 / 2.81 | PASS / 1 / 2.90 |
+| checkboxes-both | FAIL / 2 / 5.83 | FAIL / 1 / 4.50 | PASS / 1 / 3.05 | FAIL / 1 / 3.16 |
+| books-stock | FAIL / 1 / 2.66 | PASS / 1 / 4.35 | PASS / 2 / 3.96 | PASS / 1 / 2.28 |
+| wiki-contents | FAIL / 1 / 3.54 | FAIL / 1 / 4.55 | PASS / 2 / 5.04 | PASS / 2 / 5.58 |
+| wiki-table | FAIL / 1 / 3.58 | FAIL / 1 / 4.32 | FAIL / 2 / 6.34 | FAIL / 1 / 4.01 |
+
+Final whole-py: 6/8 pass, 12 calls, 40.31 s total wall. Paired whole: 4/8 pass, 13 calls, 40.40 s total wall.
+
+Remaining failures: final whole-py returns DuckDuckGo marketing headings instead of search
+results (a duck-image bot challenge was explicitly observed in the initial run), and returns
+the Python general-comparison row without the required 1991 year. Paired whole also fails both
+checkbox tasks on answer formatting: live state is correct, but the required `checkbox 1: ...`
+strings are absent. These remain harness failures. One repeat is insufficient to establish a
+reliable model ranking; the deterministic control assertions provide the read-surface evidence.
+
+Verification (all passed):
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --release
+BDU_CDP=http://127.0.0.1:19239 cargo test --release -p bdu --test python_reads -- --ignored --nocapture
+```
+
+Reproduction commands (after `cargo build --release`; browser was killed after verification):
+
+```sh
+chromium --headless=new --remote-debugging-port=19239 --user-data-dir=/tmp/bdu-pyreads \
+  --ozone-platform=headless --password-store=basic --window-size=1280,900 about:blank &
+export ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 BDU_SESSION=pyreads-bench
+export BDU_CDP=http://127.0.0.1:19239
+for variant in whole-py whole; do
+  BDU_PROMPT=$variant uv run --script bench/harness.py --arms bdu --repeats 1 \
+    --tasks wiki-search,ddg-search,checkboxes,inputs,checkboxes-both,books-stock,wiki-contents,wiki-table \
+    --bdu target/release/bdu --results bench/results/py-reads-final-$variant.jsonl
+done
+```
+
+Artifacts: `bench/results/py-reads-whole-py.jsonl` (initial implementation),
+`bench/results/py-reads-final-whole-py.jsonl`, `bench/results/py-reads-final-whole.jsonl`.

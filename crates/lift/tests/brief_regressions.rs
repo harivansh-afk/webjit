@@ -117,3 +117,19 @@ fn expanded_filter_values_do_not_hide_later_facets() {
     assert!(brief.contains("button \"Cylinders\""));
     assert!(brief.find("button \"Cylinders\"").unwrap() < brief.find("group \"Make\"").unwrap());
 }
+
+#[test]
+fn numeric_and_empty_control_values_survive_ax_lifting() {
+    for (raw, expected) in [
+        (serde_json::json!(42), "42"),
+        (serde_json::json!(-3.5), "-3.5"),
+        (serde_json::json!(""), ""),
+    ] {
+        let tree = bdu_lift::tree_from_raw(&serde_json::json!({
+            "ax": {"nodes": [{"nodeId":"1", "backendDOMNodeId": 1,
+                "role":{"value":"spinbutton"}, "value":{"value":raw}}]}
+        }))
+        .unwrap();
+        assert_eq!(tree.root.value.as_deref(), Some(expected));
+    }
+}
