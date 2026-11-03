@@ -1,5 +1,30 @@
 # Overnight plan: past SOTA on Online-Mind2Web Easy
 
+## Morning report (in progress, updated as workers finish)
+
+Status at 05:00 UTC. Final Easy-split numbers are not in yet.
+
+**Merged to main tonight**
+- Hit-test coordinate fix and per-phase timing diagnostics (from the speed branch).
+- Prompt caching confirmed through the gateway: every second call reads cached tokens; median time-to-first-token 2.3 s, total 2.9 s per call.
+- `bdu browser start|status|stop`: bdu owns a persistent headful patched Chromium on 19223; commands prefer it when running.
+
+**Measured and withheld**
+- Fast settle (DOMContentLoaded + 300 ms, 2 s cap): wall 23.7 s to 7.9 s but passes 6 to 4 of 10, because programs read loading shells. Follow-up `read-settle` waits where the program reads instead.
+- Prompt tuning for one-shot: no gain over main on the easy slice; the dominant deopt is programs ending without a return, often because the DSL cannot filter or compute over what it read. That points at Python, which the `python-default` worker is deciding.
+- Tracker blocking (`BDU_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.
+
+**Findings that change the picture**
+- The 6/10 baseline was built before the default prompt flipped to `whole`; rebuilt main scores 4/10 at 26 calls on the same slice. A three-variant held-out run (explore, whole, whole-py; seed 31) is in flight to settle it.
+- Owned browser with a fresh profile: same bot walls as the user's Chrome (BBB captcha, BoardGameGeek Cloudflare), none extra; accuracy at parity with rebuilt main. Routine benchmarks move to 19223.
+- The patched browser's native wait: 19 ms per action on justice.gov vs 2.4 s, but returned early on Hacker News; combined with a navigation barrier in the Chromium thread.
+- Host load averaged 45 on 20 cores all night (Chromium build 3 plus benchmarks); every wall-time number tonight is inflated and rows carry load averages.
+
+**Decisions for Hari**
+- Switch the daily Chrome to the patched binary (approved; done once build 3 passes acceptance).
+- Whether the Easy-split headline runs on the owned browser (recommended) or your Chrome.
+
+
 Written 2026-11-03 04:00. Workers run until the gates below hold or the morning.
 
 ## Where we stand (measured today, main, user's Chrome on 19222)
