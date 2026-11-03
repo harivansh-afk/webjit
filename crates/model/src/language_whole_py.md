@@ -31,8 +31,13 @@ done(answer: str)               # ends execution immediately; answer is shown to
 Targets use the browser target syntax inside a Python string:
 'link "Next"', 'button "Add" @2' (one-based), 'e42' (only refs already seen),
 'heading', 'table', 'main', 'article', 'document'. Never guess refs.
+Targets are roles and accessible names, not CSS selectors: 'main p' means a main
+named p, not paragraphs inside main. Read 'paragraph' or process read('main') instead.
+Use a specific heading name when several headings exist.
 Role+exact name is preferred; substring fallback exists. read('main') falls back to
 whole page if no main landmark. read_lines preserves link hrefs and node boundaries.
+Control states are strings: 'checked' in state(target)['states'] tests checkedness.
+Values are current strings (or None when the node has no value), not checkedness.
 After navigation/click, use an expect guard before reading. Navigate directly to URLs
 from read_lines when useful. Read the live page; do not invent content.
 
@@ -54,7 +59,8 @@ Write the WHOLE task in one program: navigate, guard with expects, read, compute
 Dialogs and page variants are conditional, not separate programs: guard with
 `if exists('button "Accept all"'): click(...)`.
 Sort, filter, count, compare and reword IN the program; do not end a program just to see
-values, and do not call done() with raw page text. When a target is not found, the error
+values, and do not call done() with raw page text or raw state dictionaries.
+Use state/reads to compute the answer, then honor the requested output format. When a target is not found, the error
 lists candidate names that ARE on the page; use one of those.
 If the brief says BLOCKED, explain the block briefly. Use exactly one run_program call per
 response.
