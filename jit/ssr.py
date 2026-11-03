@@ -26,5 +26,8 @@ def lift_html(html, url):
         text=clean(n)
         if text and text not in seen:blocks.append(text);seen.add(text)
     # Many modern SSR pages put all readable content in div/span trees.
-    if not blocks:blocks=[clean(root)] if clean(root) else []
+    # Preserve div/span-only values (prices, temperatures, scores), even when
+    # the page also has paragraphs elsewhere in the same landmark.
+    full=clean(root)
+    if full and full not in seen:blocks.append(full)
     return dict(title=title,headings=headings,links=links,tables=tables,text_blocks=blocks)
