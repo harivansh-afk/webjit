@@ -1,0 +1,31 @@
+[
+  {
+    "port": 19231,
+    "binary": "/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium",
+    "pid": 2723772,
+    "profile": "/tmp/chromium-agent-manual-19231-6mvindwc",
+    "flags": [
+      "--headless",
+      "--remote-debugging-port=19231",
+      "--user-data-dir=/tmp/chromium-agent-manual-19231-6mvindwc",
+      "--ozone-platform=headless",
+      "--password-store=basic",
+      "--enable-agent-protocol",
+      "about:blank"
+    ]
+  },
+  {
+    "port": 19232,
+    "binary": "/run/current-system/sw/bin/chromium",
+    "pid": 2723773,
+    "profile": "/tmp/chromium-agent-manual-19232-52iqigsj",
+    "flags": [
+      "--headless",
+      "--remote-debugging-port=19232",
+      "--user-data-dir=/tmp/chromium-agent-manual-19232-52iqigsj",
+      "--ozone-platform=headless",
+      "--password-store=basic",
+      "about:blank"
+    ]
+  }
+]
