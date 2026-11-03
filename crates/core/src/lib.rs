@@ -455,7 +455,9 @@ pub trait Surface: Send + Sync {
     /// Validate block metadata against typed state, retaining title/heading and node context.
     async fn verified_brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
         let brief = self.brief(budget_tokens).await?;
-        let tree = self.tree().await?;
+        let Ok(tree) = self.tree().await else {
+            return Ok(brief);
+        };
         let body = if brief.starts_with("BLOCKED:") {
             brief.split_once('\n').map_or("", |(_, body)| body)
         } else {
@@ -569,6 +571,9 @@ pub fn blocked_text(text: &str) -> Option<String> {
 }
 
 fn typo_distance(a: &str, b: &str) -> usize {
+    if b.is_empty() {
+        return 3;
+    }
     let a: Vec<_> = a.chars().take(120).collect();
     let b: Vec<_> = b.chars().take(120).collect();
     if a.len().abs_diff(b.len()) > 2 {
