@@ -98,6 +98,16 @@ class DecisionsTests(unittest.TestCase):
         parsed = parse_answers({'answers': [{'name': 'sdk_route', 'choice': 'price', 'probabilities': [{'value': 'price', 'probability': .8}, {'value': 'none', 'probability': .2}]}]}, req)
         self.assertEqual(parsed['sdk_route']['probability'], .8)
 
+    def test_empty_sdk_catalog_routes_to_none_without_a_model_call(self):
+        metrics = dict(model_calls=0, model_ms=0, input_tokens=0, output_tokens=0)
+        client = Decisions(metrics)
+        with patch.object(client, 'ask') as ask:
+            answer = client.route('Read the news', 'example.org', {})
+        ask.assert_not_called()
+        self.assertEqual(answer['choice'], 'none')
+        self.assertTrue(answer['deterministic'])
+        self.assertEqual(metrics['model_calls'], 0)
+
     def test_transport_retries_and_counts_all_model_usage(self):
         metrics = dict(model_calls=0, model_ms=0, input_tokens=0, output_tokens=0)
         req = self.request()

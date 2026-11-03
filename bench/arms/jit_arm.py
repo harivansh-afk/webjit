@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 from .jit_evidence import Evidence, serial
-from .jit_decisions import Decisions, sdk_catalog, route_request, verifier_request, rejection
+from .jit_decisions import Decisions, sdk_catalog, verifier_request, rejection
 
 CDP = 'http://127.0.0.1:19227'
 ATLAS = Path(os.environ.get('JIT_ATLAS', str(Path.home() / '.local/share/bdu/atlas')))
@@ -367,7 +367,7 @@ def run_jit(task, arm, model, metrics, binary):
         metrics['routing'] = {'selected': None, 'host': urlsplit(page.url).hostname}
         if sdk:
             try:
-                answer = decisions.ask(route_request(task['goal'], urlsplit(page.url).hostname, catalog), 'routing')['sdk_route']
+                answer = decisions.route(task['goal'], urlsplit(page.url).hostname, catalog)
                 chosen = answer['choice'] if answer['choice'] != 'none' and answer['probability'] > .6 else None
                 metrics['routing'].update(answer=answer, selected=chosen)
             except Exception as exc:

@@ -78,6 +78,13 @@ class Decisions:
     def __init__(self, metrics):
         self.metrics = metrics
 
+    def route(self, goal, host, catalog):
+        # Choices require at least two values; no callable SDK means no routing question.
+        if not catalog:
+            return {'choice': 'none', 'probability': 1.0, 'deterministic': True,
+                    'reason': 'atlas has no public SDK functions'}
+        return self.ask(route_request(goal, host, catalog), 'routing')['sdk_route']
+
     def ask(self, request, phase):
         audit = {'phase': phase, 'request': request, 'attempts': []}
         self.metrics.setdefault('decisions', []).append(audit)
