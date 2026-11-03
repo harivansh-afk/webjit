@@ -158,10 +158,14 @@ done('verified')
     );
     assert_eq!(result.answer, "\"Recorder\"");
     eprintln!("fixture DSL passed");
-    surface
-        .fetch("/large", "GET", Value::Null, Value::Null, false)
-        .await
-        .context("fixture large fetch")?;
+    assert_eq!(
+        surface
+            .page
+            .eval("fetch('/large').then(r=>r.text()).then(t=>t.length)")
+            .await
+            .context("fixture large fetch")?,
+        1024 * 1024 + 2
+    );
     surface.settle().await.context("fixture settle")?;
     let session = format!("recorder-test-{stamp}");
     let path = crate::session::persist_requests(&session, &browser.conn).await?;

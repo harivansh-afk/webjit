@@ -448,9 +448,12 @@ impl Page {
                 if (typeof value !== 'object') return String(value);
                 if (seen.has(value)) return String(value);
                 seen.add(value);
-                if (Array.isArray(value)) return value.map(safe);
-                if (Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k,v]) => [k,safe(v)]));
-                return String(value);
+                let result;
+                if (Array.isArray(value)) result = value.map(safe);
+                else if (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) result = Object.fromEntries(Object.entries(value).map(([k,v]) => [k,safe(v)]));
+                else result = String(value);
+                seen.delete(value);
+                return result;
             }};
             return safe(value);
         }})()"#)).await
