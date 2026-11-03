@@ -519,6 +519,17 @@ def redact(text):
 CHROME_LOCK = Path("/tmp/bdu-chrome-19222.lock")
 
 
+def challenge_text(text):
+    """Remove explicit negative findings before looking for challenge evidence."""
+    return re.sub(
+        r"(?:no evidence (?:of|that)|(?:did|does|do) not (?:encounter|show|reach|display)|no|without(?: any)?|not a)"
+        r"[^.!?;,]{0,45}?(?:captcha|bot wall|bot challenge|security challenge|challenge page)",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
 def ineligible_reasons(row):
     reasons = []
     if row.get("blocked"):
@@ -526,19 +537,17 @@ def ineligible_reasons(row):
     # Only agent reports and judge findings, never the task or attempted programs.
     text = " ".join(str(row.get(k) or "") for k in ("blocked_text", "answer"))
     challenge = re.compile(
-        r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection)|checking your browser|security challenge|just a moment",
+        r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection|protection)|anti[- ]bot|checking your browser|security challenge|just a moment|(?:cloudflare|akamai|perimeterx)[^.!?]{0,60}(?:block|challenge|denied|verification)",
         re.IGNORECASE,
     )
-    if challenge.search(text) and not re.search(
-        r"no captcha|without (?:a )?captcha", text, re.IGNORECASE
-    ):
+    if challenge.search(challenge_text(text)):
         reasons.append("agent report: " + text[:500])
     b = row.get("judge_b", {})
     findings = " ".join(str(b.get(k) or "") for k in ("failure_reason", "reasoning"))
     transcript = json.dumps(row.get("judge_stages", {}))
     observed_challenge = re.search(
         r"(?:encountered|reached|shows?|displayed|blocked by|stopped at|presented with)[^.!?]{0,80}(?:captcha|challenge page|bot wall)|(?:captcha|challenge page|bot wall)[^.!?]{0,60}(?:blocked|prevented|encountered|displayed)",
-        findings + " " + transcript,
+        challenge_text(findings + " " + transcript),
         re.IGNORECASE,
     )
     if b.get("reached_captcha") is True or observed_challenge:

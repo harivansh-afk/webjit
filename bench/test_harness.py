@@ -353,6 +353,8 @@ class HarnessTests(unittest.TestCase):
         for row in [
             {"blocked": True},
             {"answer": "Access denied"},
+            {"answer": "Cloudflare verification blocked the task"},
+            {"answer": "The site uses anti-bot protection"},
             {"judge_b": {"reached_captcha": True, "verdict": True}},
             {"judge_stages": {"evidence": "Page displayed a captcha challenge"}},
         ]:
@@ -363,6 +365,20 @@ class HarnessTests(unittest.TestCase):
         self.assertFalse(harness.tag_ineligible({"error": "timeout"})["ineligible"])
         self.assertFalse(
             harness.tag_ineligible({"answer": "No captcha appeared"})["ineligible"]
+        )
+
+    def test_negative_judge_challenge_findings_stay_eligible(self):
+        for text in (
+            "No CAPTCHA was encountered",
+            "The actions did not show a captcha",
+            "There is no evidence that the agent encountered a captcha",
+        ):
+            row = {"judge_b": {"reached_captcha": False, "reasoning": text}}
+            self.assertFalse(harness.tag_ineligible(row)["ineligible"], text)
+        self.assertTrue(
+            harness.tag_ineligible(
+                {"answer": "No captcha, but access denied by the bot wall"}
+            )["ineligible"]
         )
 
     def test_task_lock_wraps_cleanup_and_releases(self):
