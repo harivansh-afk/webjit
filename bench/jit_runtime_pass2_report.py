@@ -66,7 +66,14 @@ print('|---|---|---|')
 def calls(row):
     if not row: return 'pending'
     events=row.get('bdu',{}).get('sdk_events',[])
-    if not events:return 'unknown (timeout)' if 'bdu' not in row else 'none (planner did not invoke SDK)'
+    if not events:
+        error=row.get('error','')
+        if 'ERR_TOO_MANY_REDIRECTS' in error:return 'none (navigation: redirect loop)'
+        if 'Timeout' in error:return 'unknown (harness timeout)'
+        if error:return 'none / unavailable ('+error.split(':')[0]+')'
+        names=list(dict.fromkeys(re.findall(r'\bsite\.(\w+)\s*\(', '\n'.join(row.get('action_history',[])))))
+        if names:return ', '.join(names)+': referenced but did not reach SDK host dispatch'
+        return 'none (planner did not invoke SDK)' 
     descriptions=[]
     for e in events:
         outcome=('returned '+str(e.get('rows','?'))+' rows'+(' with schema warning' if e.get('schema_warning') else '')) if e.get('success') else 'failed: '+e.get('failure_class','sdk_runtime')
