@@ -731,7 +731,7 @@ def write_omw(row):
     }
     folder = ROOT / "bench/results/omw" / task["id"]
     folder.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    content = redact(json.dumps(result, indent=2, ensure_ascii=False)) + "\n"
     (folder / "result.json").write_text(content)
     trial = folder / row["arm"] / str(row["repeat"])
     trial.mkdir(parents=True, exist_ok=True)
@@ -830,7 +830,7 @@ def main():
             if "reference_length" in task:
                 write_omw(row)
             with args.results.open("a") as stream:
-                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+                stream.write(redact(json.dumps(row, ensure_ascii=False)) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             print(
