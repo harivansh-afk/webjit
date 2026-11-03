@@ -442,3 +442,24 @@ The second partial run is `omw-self-check.short-review.jsonl`, excluded from the
 Its Ohio City reviews each used the entire 512-token output budget and failed validation;
 the final client allows 2048 output tokens for reviews.
 
+
+Commands (from `.worktrees/self-check`; credentials already in the environment):
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --release
+cargo build --release
+uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
+export ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1
+export BDU_SESSION=self-check BDU_CDP=http://127.0.0.1:19222
+uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
+  --arms bdu --repeats 1 --skip-write --results bench/results/omw-self-check.jsonl
+uv run bench/judge.py bench/results/omw-self-check.jsonl
+BDU_SESSION=self-check BDU_CDP=http://127.0.0.1:19222 target/release/bdu close
+```
+
+All required checks passed at `b3d3862`: 189 Rust tests (four live-browser/report
+checks ignored by default) and 17 Python tests. The full slice uses that executor
+revision, Sonnet 5.5, no registry, and the existing 180-second per-task timeout.
+
