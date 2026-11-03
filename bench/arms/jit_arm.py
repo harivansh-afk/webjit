@@ -238,6 +238,7 @@ def run_jit(task, arm, model, metrics, binary):
     metrics.update(atlas=False, sdk_calls=0, navigations_after_first=0,
         binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
         jit_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
+    setup_start = time.perf_counter()
     env = dict(os.environ, BDU_CDP=CDP, BDU_SESSION='jit-experiment')
     subprocess.run([str(binary), 'open', 'about:blank'], env=env, capture_output=True, check=True, timeout=30)
     with sync_playwright() as pw:
@@ -251,6 +252,7 @@ def run_jit(task, arm, model, metrics, binary):
         runtime.command('settle')
         runtime.initial = False
         brief = runtime.command('snapshot', '-i')
+        metrics['env_ms'] += (time.perf_counter() - setup_start) * 1000
         sdk_path = ATLAS / urlsplit(page.url).hostname / 'sdk.py'
         sdk = sdk_path.read_text() if arm == 'jit-warm' and sdk_path.is_file() else ''
         metrics['atlas'] = bool(sdk)
@@ -318,7 +320,7 @@ def run_jit(task, arm, model, metrics, binary):
                     'error': error, 'host_results': runtime.observations})
                 if metrics['completed']:
                     return
-                brief = runtime.command('snapshot', '-i')
+                brief = runtime.observed('brief', lambda: runtime.command('snapshot', '-i'))()
                 messages.extend([{'role': 'assistant', 'content': source}, {'role': 'user',
                     'content': str(error) + '\nValues read\n' + json.dumps(runtime.observations)[:16000] + '\nBRIEF\n' + brief}])
         metrics['error'] = error or 're-entry limit reached'
