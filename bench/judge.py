@@ -11,7 +11,7 @@ import os
 import time
 from pathlib import Path
 
-from harness import read_results
+from harness import read_results, tag_ineligible
 
 MODEL = "claude-opus-5-5"
 # Browser Use prompt/field source: https://browser-use.com/posts/our-browser-agent-evaluation-system
@@ -128,7 +128,7 @@ def judge_row(row, client):
             row.get("skip_reason")
             or "Incomplete run, execution error, empty final answer, or no browser actions"
         )
-        a = failure(reason, "skipped" if row.get("skipped") else "ineligible")
+        a = failure(reason, "skipped" if row.get("skipped") else "incomplete")
         b = dict(a)
     else:
         try:
@@ -178,17 +178,19 @@ def judge_row(row, client):
             b["status"] = "graded"
         except Exception as exc:  # noqa: BLE001 - judge errors must fail closed
             b = failure(f"judge error: {type(exc).__name__}")
-    return {
-        **row,
-        "judge_a": a,
-        "judge_b": b,
-        "judge_b_tool_result_count": len(observed),
-        "judge_b_evidence_version": 1,
-        "judge_stages": stages,
-        "judge_model": MODEL,
-        "judge_usage": usage,
-        "judge_wall_s": time.perf_counter() - start,
-    }
+    return tag_ineligible(
+        {
+            **row,
+            "judge_a": a,
+            "judge_b": b,
+            "judge_b_tool_result_count": len(observed),
+            "judge_b_evidence_version": 1,
+            "judge_stages": stages,
+            "judge_model": MODEL,
+            "judge_usage": usage,
+            "judge_wall_s": time.perf_counter() - start,
+        }
+    )
 
 
 def main():

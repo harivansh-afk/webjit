@@ -20,6 +20,7 @@ import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 AB_ARMS = ("ab-step", "ab-batch")
@@ -428,13 +429,14 @@ def run_bdu(task, model, metrics, binary):
         BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
         BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
         ANTHROPIC_MODEL=model,
+        BDU_MODEL=model,
         BDU_MODEL_FAST=model,
     )
     # Capture invocation provenance before a timeout can discard the CLI's JSON.
     metrics["prompt_variant"] = env.get("BDU_PROMPT")
     metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     proc = subprocess.run(
-        [str(binary), "--profile", "--json", "run", task["goal"]],
+        [str(binary), "--profile", "--json", "run", task["goal"], "--max-calls", "12"],
         env=env,
         check=False,
         capture_output=True,
@@ -483,8 +485,9 @@ def competitor_command(arm, config):
 
 def run_competitor(task, arm, model, metrics, cwd):
     """Spawn one arm process per task; it writes a JSON result file."""
+    metrics["env_ms"] = None  # These packages expose no comparable env counter.
     chromium = os.environ.get("BENCH_CHROMIUM") or shutil.which("chromium")
-    if not chromium:
+    if not chromium and arm != "browser-use":
         raise ValueError("no chromium binary: set BENCH_CHROMIUM")
     timeout_s = metrics.get("timeout_s", TASK_TIMEOUT_S)
     out = cwd / "result.json"
@@ -495,6 +498,7 @@ def run_competitor(task, arm, model, metrics, cwd):
         "timeout_s": timeout_s,
         "timeout_ms": timeout_s * 1000,
         "chromium": chromium,
+        "cdp_url": BDU_CDP,
         "chromium_args": CHROMIUM_ARGS,
         "out": str(out),
     }
@@ -538,8 +542,11 @@ def run_competitor(task, arm, model, metrics, cwd):
     metrics["completed"] = bool(raw.get("completed"))
     for key in ("model_calls", "input_tokens", "output_tokens", "model_ms"):
         metrics[key] = raw.get(key) or 0
+    metrics["action_history"] = raw.get("action_history", [])
+    metrics["env_ms"] = raw.get("env_ms")
     metrics["commands"] = raw.get("steps") or 0
     metrics["arm_wall_s"] = raw.get("wall_s")
+    metrics["arm_cleanup_s"] = raw.get("cleanup_s", 0)
     if raw.get("error"):
         metrics["error"] = raw["error"]
 
@@ -553,7 +560,84 @@ def redact(text):
     return text
 
 
-def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
+def chrome_lock_path(cdp):
+    endpoint = urlsplit(cdp)
+    port = endpoint.port
+    if port is None:
+        port = {"http": 80, "ws": 80, "https": 443, "wss": 443}[endpoint.scheme]
+    return Path(f"/tmp/bdu-chrome-{port}.lock")
+
+
+def harness_lock_path(results):
+    override = os.environ.get("HARNESS_LOCK")
+    return Path(override) if override else results.resolve().with_name(
+        f".{results.name}.harness.lock"
+    )
+
+
+CHROME_LOCK = chrome_lock_path(BDU_CDP)
+
+
+def challenge_text(text):
+    """Remove explicit negative findings before looking for challenge evidence."""
+    return re.sub(
+        r"\b(?:no|without(?: (?:a|any))?|not a) (?:captcha|bot wall|bot challenge|security challenge|challenge page)"
+        r"|(?:no evidence (?:of|that)|(?:did|does|do) not (?:encounter|show|reach|display))"
+        r"[^.!?;,]{0,60}?(?:captcha|bot wall|bot challenge|security challenge|challenge page)",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
+def ineligible_reasons(row):
+    reasons = []
+    if row.get("blocked"):
+        reasons.append(row.get("blocked_text") or "agent reported blocked")
+    # Only agent reports and judge findings, never the task or attempted programs.
+    text = " ".join(str(row.get(k) or "") for k in ("blocked_text", "answer"))
+    challenge = re.compile(
+        r"captcha|verify (?:that )?you(?: are|'re) (?:a )?human|access denied|bot (?:wall|challenge|detection|protection)|anti[- ]bot|checking your browser|security challenge|just a moment|(?:cloudflare|akamai|perimeterx)[^.!?]{0,60}(?:block|challenge|denied|verification)",
+        re.IGNORECASE,
+    )
+    if challenge.search(challenge_text(text)):
+        reasons.append("agent report: " + text[:500])
+    b = row.get("judge_b", {})
+    findings = " ".join(str(b.get(k) or "") for k in ("failure_reason", "reasoning"))
+    transcript = json.dumps(row.get("judge_stages", {}))
+    observed_challenge = re.search(
+        r"(?:encountered|reached|shows?|displayed|blocked by|stopped at|presented with)[^.!?]{0,80}(?:captcha|challenge page|bot wall)|(?:captcha|challenge page|bot wall)[^.!?]{0,60}(?:blocked|prevented|encountered|displayed)",
+        challenge_text(findings + " " + transcript),
+        re.IGNORECASE,
+    )
+    if b.get("reached_captcha") is True or observed_challenge:
+        reasons.append(
+            "judge b: "
+            + (b.get("failure_reason") or b.get("reasoning") or "captcha/challenge")
+        )
+    return list(dict.fromkeys(reasons))
+
+
+def tag_ineligible(row):
+    row["ineligible_reasons"] = ineligible_reasons(row)
+    row["ineligible"] = bool(row["ineligible_reasons"])
+    if row["ineligible"]:
+        row["success"] = False
+        for key in ("judge_a", "judge_b"):
+            if key in row:
+                row[key]["verdict"] = False
+    return row
+
+
+def run_one(*args, **kwargs):
+    # Hold the shared advisory flock across setup, execution AND cleanup. Waiting
+    # for another worker is outside the task deadline and wall measurement.
+    with CHROME_LOCK.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return tag_ineligible(_run_one(*args, **kwargs))
+
+
+def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
     metrics = {
         "task": task["id"],
         "arm": arm,
@@ -632,7 +716,9 @@ def run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
             signal.signal(signal.SIGALRM, previous_handler)
-            metrics["wall_s"] = time.perf_counter() - start
+            metrics["wall_s"] = max(
+                0, time.perf_counter() - start - metrics.get("arm_cleanup_s", 0)
+            )
             # Cleanup is outside measured wall and environment time, including on Ctrl-C.
             try:
                 if browser and not browser_created:
@@ -707,7 +793,7 @@ def write_omw(row):
     }
     folder = ROOT / "bench/results/omw" / task["id"]
     folder.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    content = redact(json.dumps(result, indent=2, ensure_ascii=False)) + "\n"
     (folder / "result.json").write_text(content)
     trial = folder / row["arm"] / str(row["repeat"])
     trial.mkdir(parents=True, exist_ok=True)
@@ -716,6 +802,7 @@ def write_omw(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--competitor", choices=tuple(COMPETITORS))
     parser.add_argument("--arms", default=",".join(ARMS))
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
@@ -737,7 +824,7 @@ def main():
         if set(levels) - {"easy", "medium", "hard"}:
             parser.error("--levels must be easy,medium,hard")
         tasks = [task for task in tasks if task.get("level") in levels]
-    arms = args.arms.split(",")
+    arms = [args.competitor] if args.competitor else args.arms.split(",")
     if not arms or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
         parser.error("--arms must be unique names from " + ",".join(ARMS))
     if args.timeout < 1:
@@ -754,14 +841,16 @@ def main():
         parser.error("set ANTHROPIC_MODEL (same model for every arm)")
     if not args.dry_run and "bdu" in arms and not args.bdu.is_file():
         parser.error(f"build bdu first: missing {args.bdu}")
-    # Lock across result files: bdu always shares the bench tab; AB shares task sessions.
+    # Protect result repair/appends; run_one separately locks the shared browser.
     lock = None
     if not args.dry_run:
-        lock = (ROOT / "bench/.harness.lock").open("w")
+        lock_path = harness_lock_path(args.results)
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock = lock_path.open("a")
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            parser.error("another harness run holds bench/.harness.lock")
+            parser.error(f"another harness run holds {lock_path}")
     rows = read_results(args.results, repair=not args.dry_run)
     seen = {(row["task"], row["arm"], row["repeat"]) for row in rows}
     for row in rows:
@@ -805,7 +894,7 @@ def main():
             if "reference_length" in task:
                 write_omw(row)
             with args.results.open("a") as stream:
-                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+                stream.write(redact(json.dumps(row, ensure_ascii=False)) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             print(

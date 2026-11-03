@@ -498,3 +498,86 @@ apart. The substring judge is lenient and literal in both directions: ab-step "p
 ddg-search by naming `agent-browser` while explaining the bot wall, and Stagehand
 "failed" gh-repo with correct values and a different label. Both competitors run their
 own agent loops and prompts, as bdu does; agent-browser arms run a harness-written loop.
+
+## Headline: official Online-Mind2Web Easy (2026-11-03)
+
+The pinned Stagehand mirror contains **83 official Easy tasks**, selected by `level`
+into `bench/omw-easy.json`; no reference-length sampling is used for this headline.
+Agent: `claude-sonnet-5-5`, 12-call bdu cap, registry disabled, user's Chrome on
+`http://127.0.0.1:19222`. Judge: `claude-opus-5-5`, existing two text judges;
+judge b is the headline verdict. This is a text-only adaptation, not the paper's
+screenshot-based evaluation. Blocked/challenge task-arm pairs are excluded across
+all repeats and listed separately; other errors remain failures. All attempted
+runs remain in wall medians; usage/env medians use reported measurements from
+successful and failed attempts, with coverage shown. Judge errors are never passes.
+
+### SOTA references
+
+| System | Benchmark / evidence | Success / score | Median wall |
+| --- | --- | --- | --- |
+| Browser Use Cloud ultrafast | Vendor production completed-run median, Oct 16–29, 2026; not OMW Easy | Not reported | ~22 s |
+| GPT-6.1 Sol medium + browser-use | Browser Use Bench v2.1, 180 tasks; encrypted benchmark, not runnable here | 79.6/100 rubric score | 7.9 min |
+| Claude Computer Use 3.7 | Online-Mind2Web paper, Easy, human evaluation | 90.4% | Not stated for Easy |
+| OpenAI Operator | Online-Mind2Web paper, Easy, human evaluation | 83.1% | Not stated for Easy |
+
+Sources: [Ultrafast vendor report](https://browser-use.com/posts/bu-ultrafast-is-live),
+[Browser Use agent leaderboard](https://browser-use.com/benchmarks/agents),
+[Online-Mind2Web paper v4, §4.2](https://arxiv.org/html/2504.01382v4#S4.SS2).
+These different datasets, judges, scoring rules and environments do not establish
+an apples-to-apples ranking. In particular, G1's 80% target is below both Easy
+paper reference rows, and BU Bench's 79.6 is a rubric score, not an OMW pass rate.
+
+### Baseline: main `62ad4e5`, one repeat
+
+All 83 tasks attempted, no skips; 9 ineligible, 74 eligible. The frozen baseline
+binary predates tonight's runtime merges. Execution ran 04:10–07:20 UTC with long
+shared-Chrome queue intervals; lock waiting is excluded from per-task wall.
+
+| Level | Arm | Judge a pass | Judge b pass | Ineligible tasks | Skipped | Median wall | Median env | Median calls | Median tokens | Usage rows | Repeat agreement (unanimous; pairwise) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| easy | bdu | 28/74 | 15/74 | 9 | 0 | 20.86s | 7.22s | 3 | 18691 | 82/83 | n/a (one repeat) |
+
+Judge b: **15/74 (20.3%)**. Judge a: 28/74. The two judges agreed on 51/61
+eligible rows where both graded. There was one 180 s execution timeout, no cleanup
+errors, and four judge errors. The timeout produced no usage JSON (82/83 coverage);
+it remains a failure and remains in wall, but is not a zero usage measurement.
+
+| Gate | Baseline value | Target | Met? |
+| --- | --- | --- | --- |
+| G1 judge b pass | 15/74 = 20.3% | ≥80% eligible | Unmet |
+| G2 median wall | 20.86 s | ≤12 s | Unmet |
+| G3 median calls | 3 | ≤2 | Unmet |
+| G4 median tokens | 18,691 | ≤30,000 | Met |
+
+The usage gate decisions are unchanged even if the single unknown timeout's
+usage is arbitrarily large. Raw evidence: `bench/results/easy83-main-r1.jsonl`
+and `.judged.jsonl`; invocation and binary provenance: `easy83-provenance.json`.
+
+Baseline ineligible tasks (excluded, never passes):
+
+- `29b7372d5a3884a2ba831af2d117af3c` (https://www.google.com/finance/): 403
+- `3dca7cbe7d086619d837ff9f5312cebc` (https://us.shein.com/): verify you are human; agent report: verify you are human I couldn't complete this: SHEIN is now showing a "verify you are human" check, and I won't try to get around it. I also couldn't apply a pink filter to Automotive -> Car Jack. The menu click on "Automotive" and the click on
+- `3ec0f6138d37fadcb989347a6088ec45` (https://www.bbb.org/): captcha; agent report: captcha The BBB accreditation page is open at https://www.bbb.org/get-accredited. Its main heading is "Get Accredited" and it has a form titled "Learn more about BBB Accreditation".; judge b: No observed evidence shows that bbb.org loaded or that the get-ac
+- `47186fac8e7c7277af01144644eb4e0b` (https://www.parkers.co.uk/): captcha; agent report: captcha The Parkers page is now titled "top buys 2026" (I couldn't find a "top buys 2025" list). Its first car is the Renault 4 E-Tech Electric, Parkers Car of the Year 2026. On its Ownership cost page, the running costs are rated 4.5 out of 5. Specifics: -
+- `561693d6eec7bbfba3fefe9e4b26decb` (https://www.marriott.com/): access denied; agent report: access denied Access Denied You don't have permission to access "http://www.marriott.com/default.mi" on this server. Reference #18.4c6adc17.1793688000.3124e078 https://errors.edgesuite.net/18.4c6adc17.1793688000.3124e078
+- `5e1b8254c123c80178cc28e0afdb14f0` (https://seatgeek.com/): captcha; agent report: captcha The SeatGeek Help page content: DataDome CAPTCHA; judge b: The agent was blocked by a DataDome CAPTCHA when trying to access SeatGeek's help pages. No help page content was retrieved, and no page about buying tickets was identified. The final answer
+- `99daaed9a83c266341d28aa40067d376` (https://boardgamegeek.com/): judge b: The agent never showed that The Hotness list was loaded and instead returned the overall Board Game Rank page. The final answer does not identify any game. The 2-player requirement was never checked, and the rating filter was not applied to Hotness entries.
+- `9ef1a8972f375db59c0e6329e11b7939` (https://www.landwatch.com/): access denied; agent report: access denied I couldn't find the lowest-priced farm land in Wilkes County, NC. LandWatch blocked access with an "Access Denied" error (Reference #18.a589cc17.1793689738.197e38d8). This happened on both the homepage and the Wilkes County listings page
+- `ade4c09ad3fdb1607209750924cd232f` (https://www.flightaware.com/): captcha; agent report: captcha FlightAware showed a captcha block on the AeroAPI page, so I stopped there and did not try to get past it. The comparison below is partial. It comes from what I read before the block.  AeroAPI has three plans: Personal, Standard and Premium.  Person
+
+Exact commands (baseline binary built at the initial worktree revision, with no
+Rust changes relative to `62ad4e5`):
+
+```sh
+cargo build --release
+cp target/release/bdu /tmp/bdu-easy83-main-62ad4e5
+ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_SESSION=bench-easy83 BDU_NO_REGISTRY=1 BDU_CDP=http://127.0.0.1:19222 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms bdu --repeats 1 --timeout 180 --bdu /tmp/bdu-easy83-main-62ad4e5 --results bench/results/easy83-main-r1.jsonl
+uv run bench/judge.py bench/results/easy83-main-r1.jsonl
+uv run bench/report.py --judged bench/results/easy83-main-r1.jsonl
+```
+
+The judge was drained incrementally while the harness ran; resumption skips
+already judged triples. Duplicate legacy OMW exports were removed from this
+worktree after completion; the JSONL evidence is retained.
+
+Final measurements follow after the main-branch quiet-period gate.
