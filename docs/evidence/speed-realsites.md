@@ -897,4 +897,4 @@ Final fallback verification: `cargo build --release`; `cargo test --workspace`
 (**216 passed**, 0 failed, 7 opt-in ignored); `uv run bench/headless_speed.py`
 (**1 coordinate regression passed**); `cargo fmt --all -- --check`;
 `git diff --check`. Rebasing onto main's newer overnight-plan additions changed
-only documentation and retained the verified runtime.
+only documentation/benchmark artifacts and retained the verified runtime.
