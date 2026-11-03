@@ -96,6 +96,24 @@ def judged_report(rows):
     print(
         "\nPass denominators exclude task/arm pairs with a challenge in any repeat. Errors and incomplete runs remain failures. Medians include all attempted runs, including ineligible. Agreement uses judge b on eligible repeated tasks; pairwise counts every repeat pair."
     )
+    eligible = [
+        r
+        for r in rows
+        if not r.get("skipped") and (r["arm"], r["task"]) not in excluded
+    ]
+    both = [
+        r
+        for r in eligible
+        if all(r[j].get("status") == "graded" for j in ("judge_a", "judge_b"))
+    ]
+    agree = sum(r["judge_a"]["verdict"] == r["judge_b"]["verdict"] for r in both)
+    print(f"\nJudge a/b agreement (both graded, eligible): {agree}/{len(both)}.")
+    print(
+        f"Executor tokens: {sum(r['input_tokens'] for r in rows):,} input + {sum(r['output_tokens'] for r in rows):,} output."
+    )
+    print(
+        f"Judge tokens: {sum(r.get('judge_usage', {}).get('input_tokens', 0) for r in rows):,} input + {sum(r.get('judge_usage', {}).get('output_tokens', 0) for r in rows):,} output."
+    )
     print("\nIneligible task/arm pairs:")
     for arm, task in sorted(excluded):
         reasons = list(
