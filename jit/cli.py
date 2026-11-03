@@ -22,6 +22,9 @@ def main():
     c.add_argument('--out', type=Path, default=Path('../bench/results/atlas'))
     c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
     c.add_argument('--host')
+    c.add_argument('--target', choices=['python','monty'], default='python')
+    c = sub.add_parser('evaluate')
+    c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
     c = sub.add_parser('report')
     c.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
@@ -31,9 +34,12 @@ def main():
     elif args.command == 'collect-tasks':
         from .task_collect import collect_tasks
         asyncio.run(collect_tasks(args.tasks,args.out,args.binary,args.host,args.timeout,args.max_calls))
+    elif args.command == 'evaluate':
+        from .answerability import run
+        run(args.root)
     elif args.command == 'report':
         from .reporting_v2 import run_report
         if run_report(args.root):raise SystemExit(1)
     else:
         from .pipeline import compile_all
-        compile_all(args.recordings, args.out, args.atlas, args.host)
+        compile_all(args.recordings, args.out, args.atlas, args.host, args.target)

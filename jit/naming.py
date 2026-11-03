@@ -1,0 +1,51 @@
+"""Deterministic planner-facing names and bounded recording evidence."""
+import re
+from urllib.parse import urlsplit
+
+
+def words(text):
+    text=re.sub(r'([a-z])([A-Z])',r'\1_\2',text)
+    return [x.lower() for x in re.findall(r'[A-Za-z][A-Za-z0-9]*',text)]
+
+
+def noun(e):
+    op=(e.get('graphql') or {}).get('operationName')
+    if not op:
+        op=next((p.get('example') for p in e['params'] if p['name']=='operationName'),None)
+    skip={'api','apis','v1','v2','v3','v4','www','com','org','get','query','search','find','suggestion','suggest','detail','list','json','html','en','us','x'}
+    parts=[p for p in e['template'].split('?')[0].split('/') if p and '{' not in p]
+    tokens=words(str(op)) if op else []
+    if not tokens:
+        # Prefer the resource immediately before a path parameter, not a detail slug.
+        segments=e['template'].split('?')[0].split('/')
+        resources=[segments[i-1] for i,p in enumerate(segments) if '{' in p and i and segments[i-1]]
+        tokens=words(resources[-1]) if resources else words(parts[-1]) if parts else []
+    tokens=[t for t in tokens if t not in skip and not re.fullmatch(r'[a-f0-9]{8,}',t)]
+    if not tokens:
+        paths=[x['path'] for x in e.get('field_labels',[]) if x.get('semantics') in ('title','id')]
+        tokens=next(([x for x in words(str(p[-2])) if x not in skip] for p in paths if len(p)>1 and p[-2]!='*'),[])
+    return '_'.join(tokens[:5]) or 'content'
+
+
+def parameter(p,resource):
+    sem=p.get('semantics','other')
+    if sem=='query':return 'q'
+    if sem in ('page','size','sort','filter','token'):return sem
+    if sem=='id':return resource.removesuffix('s')+'_id'
+    return p['name']
+
+
+def documentation(e,cls,rows):
+    lines=[f"{e.get('semantics','Read').capitalize()} {e['noun'].replace('_',' ')} from {e['method']} {e['template']}."]
+    for p in e['params']:
+        lines.append(f"{p['python_name']}: {p.get('semantics','other')} ({p['location']} {p['name']}); example {repr(p.get('example'))[:300]}")
+    lines.append(f'Returns {cls} rows:')
+    row=rows[0] if isinstance(rows,list) and rows else rows
+    for f in e['row_fields']:
+        value=row
+        for k in f['path']:value=value.get(k) if isinstance(value,dict) else None
+        lines.append(f"  {f['name']} ({f['type']}; raw {'.'.join(f['path']) or '$'}): {repr(value)[:300]}")
+    actions=e.get('actions',[])
+    if actions:lines.append('Observed UI action: '+repr(actions[:3])[:600])
+    else:lines.append('Observed UI action: unavailable (page traffic).')
+    return '\n'.join(lines)
