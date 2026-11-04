@@ -1024,21 +1024,36 @@
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 12,
         "kind": "choice_reentry",
         "planner_call": 7,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 23,
         "kind": "choice_reentry",
         "planner_call": 10,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1157,7 +1172,12 @@
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target link 'Give' absent; no element matches link \"Give\"; link on page: \"Undergraduate Programs\", \"Graduate Programs\", \"Certificates\", \"Learn more about CASL\", \"Facts and Figures\"",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target link 'Give' absent; no element matches link \"Give\"; link on page: \"Undergraduate Programs\", \"Graduate Programs\", \"Certificates\", \"Learn more about CASL\", \"Facts and Figures\"; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1215,28 +1235,52 @@
         "kind": "choice_reentry",
         "planner_call": 2,
         "reason": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "the program's next statement is fine, continue"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 6,
         "kind": "choice_reentry",
         "planner_call": 2,
         "reason": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 10,
         "kind": "choice_reentry",
         "planner_call": 3,
         "reason": "AssertionError: expect failed: target tab 'selected' absent; no element matches tab \"selected\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "the program's next statement is fine, continue"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab 'selected' absent; no element matches tab \"selected\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 14,
         "kind": "choice_reentry",
         "planner_call": 3,
         "reason": "AssertionError: expect failed: target tab 'selected' absent; no element matches tab \"selected\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab 'selected' absent; no element matches tab \"selected\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1374,21 +1418,36 @@
         "kind": "choice_reentry",
         "planner_call": 8,
         "reason": "LookupError: no element matches link \"Theater\"; link on page: \"The Wizard of Oz at Sphere\", \"The Book of Mormon\", \"The Eagles\", \"Download on the App Store\", \"Search Loupe A Loupe Icon\"",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches link \"Theater\"; link on page: \"The Wizard of Oz at Sphere\", \"The Book of Mormon\", \"The Eagles\", \"Download on the App Store\", \"Search Loupe A Loupe Icon\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 22,
         "kind": "choice_reentry",
         "planner_call": 10,
         "reason": "RuntimeError: action failed: actor kElementOffscreen: [Element #document]",
-        "step": 3
+        "step": 3,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kElementOffscreen: [Element #document]; choice confidence below 0.6 twice"
       },
       {
         "event_index": 25,
         "kind": "choice_reentry",
         "planner_call": 11,
         "reason": "click had no effect on button \"All types\"",
-        "step": 3
+        "step": 3,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "click had no effect on button \"All types\"; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1522,28 +1581,52 @@
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "the program's next statement is fine, continue"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 11,
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 24,
         "kind": "choice_reentry",
         "planner_call": 7,
         "reason": "LookupError: no element matches tab \"5 Stars 99+\"; tab on page: (none)",
-        "step": 9
+        "step": 9,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "e29586 button \"4.4 stars 205 reviews\""
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "Ungrounded answer: use {read_variable} placeholders with only short connective text."
       },
       {
         "event_index": 34,
         "kind": "choice_reentry",
         "planner_call": 8,
         "reason": "LookupError: no element matches tab \"5 Stars 99+\"; tab on page: (none)",
-        "step": 8
+        "step": 8,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches tab \"5 Stars 99+\"; tab on page: (none); choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1625,28 +1708,52 @@
         "kind": "choice_reentry",
         "planner_call": 1,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 5,
         "kind": "choice_reentry",
         "planner_call": 2,
         "reason": "AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "e43 textbox \"Zip code\" = \"10203\" [focused]"
+        ],
+        "action_errors": [
+          "click had no effect on e43"
+        ],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 11,
         "kind": "choice_reentry",
         "planner_call": 2,
         "reason": "AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target textbox '10203' absent; no element matches textbox \"10203\"; textbox on page: \"Zip code\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 16,
         "kind": "choice_reentry",
         "planner_call": 3,
         "reason": "step verifier: intended effect not applied",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "step verifier: intended effect not applied; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -1790,35 +1897,62 @@
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 10,
         "kind": "choice_reentry",
         "planner_call": 5,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 25,
         "kind": "choice_reentry",
         "planner_call": 10,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.; choice confidence below 0.6 twice"
       },
       {
         "event_index": 28,
         "kind": "choice_reentry",
         "planner_call": 11,
         "reason": "RuntimeError: action failed: actor kElementOffscreen: [Element A]",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "e12680 button \"Check my baggage allowance\" [focused]"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "choice budget"
       },
       {
         "event_index": 33,
         "kind": "choice_reentry",
         "planner_call": 11,
         "reason": "RuntimeError: action failed: actor kElementOffscreen: [Element A]",
-        "step": 2
+        "step": 2,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "choice budget"
       }
     ],
     "choice_requests": [
@@ -1980,21 +2114,38 @@
         "kind": "choice_reentry",
         "planner_call": 1,
         "reason": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"",
-        "step": 7
+        "step": 7,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "e6116 tab \"5D\""
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 9,
         "kind": "choice_reentry",
         "planner_call": 1,
         "reason": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"",
-        "step": 7
+        "step": 7,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches button \"5D\"; button on page: \"Add to list\", \"Select Chart Type - Area selected\", \"Compare to financial entity\", \"Select technical indicator\", \"Show more\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 35,
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"",
-        "step": 10
+        "step": 10,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"1D\", \"5D\", \"1M\", \"6M\", \"YTD\"; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -2126,7 +2277,12 @@
         "kind": "choice_reentry",
         "planner_call": 3,
         "reason": "AssertionError: expect failed: text 'Las Vegas' absent",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: text 'Las Vegas' absent; choice confidence below 0.6 twice"
       }
     ],
     "choice_requests": [
@@ -2306,28 +2462,54 @@
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "the program's next statement is fine, continue"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 12,
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "scroll"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 17,
         "kind": "choice_reentry",
         "planner_call": 4,
         "reason": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 2,
+        "choices_taken": [],
+        "action_errors": [],
+        "later_deopt_in_same_program": "AssertionError: expect failed: target tab '[selected]' absent; no element matches tab \"[selected]\"; tab on page: \"All 99+\", \"5 Stars 99+\", \"4 Stars 66\", \"3 Stars 12\", \"2 Stars 7\"; choice confidence below 0.6 twice"
       },
       {
         "event_index": 21,
         "kind": "choice_reentry",
         "planner_call": 6,
         "reason": "RuntimeError: action failed: actor kInvalidDomNodeId: ",
-        "step": 4
+        "step": 4,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "the program's next statement is fine, continue"
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "LookupError: no element matches dialog \"Reviews (205)\"; dialog on page: (none)"
       }
     ],
     "choice_requests": [
@@ -2389,7 +2571,14 @@
         "kind": "choice_reentry",
         "planner_call": 1,
         "reason": "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.",
-        "step": 5
+        "step": 5,
+        "destination": "choice",
+        "choice_requests": 1,
+        "choices_taken": [
+          "e3087 option \"Electricians\""
+        ],
+        "action_errors": [],
+        "later_deopt_in_same_program": "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text."
       }
     ],
     "choice_requests": [

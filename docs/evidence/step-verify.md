@@ -204,7 +204,7 @@ its recorded choice requests are included rather than claiming zero repairs.
 | Readiness | 17 | 6 | 9 | 12 | 3 | 7 | 1 | 0 |
 
 Readiness has 55 deopts: 47 bypass choice, seven exhaust low-confidence retries,
-and one exhausts the choice budget. Three final-cap deopts do not cause a further
+and one exhausts the choice budget. No development deopt reports empty candidates. Three final-cap deopts do not cause a further
 Sonnet invocation; 52 actual re-entries plus ten initial calls yield 62 calls.
 Most native guards already call `repair_step`; only failed rechecks after a
 successful dialog dismissal bypass it. End-of-program is the largest individual
