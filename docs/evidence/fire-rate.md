@@ -19,7 +19,7 @@ Buckets identify the primary blocker; secondary errors are stated explicitly. Mi
 | e | 5 |
 | f | 4 |
 
-The [complete audit](../../bench/results/fire-rate/audit.json) contains each goal, every attempted function with exact arguments and returned rows/errors, and complete argument/grade/best decision requests and responses. The Decisions API returns probabilities/choices, not prose reasoning; none is invented here. The original [archive](../../bench/results/atlas-every-run/warm-audits.tar.gz) also retains programs and runtime events, indexed by [task and hash](../../bench/results/atlas-every-run/warm-audit-index.json).
+The [complete audit](../../bench/results/fire-rate/audit.json.gz) contains each goal, every attempted function with exact arguments and returned rows/errors, and complete argument/grade/best decision requests and responses. The Decisions API returns probabilities/choices, not prose reasoning; none is invented here. The original [archive](../../bench/results/atlas-every-run/warm-audits.tar.gz) also retains programs and runtime events, indexed by [task and hash](../../bench/results/atlas-every-run/warm-audit-index.json).
 
 | # | Task | Goal | Bucket | Assessment |
 |---:|---|---|---|---|
