@@ -64,6 +64,7 @@ def main():
         '| Arm | Site | Crawl pages | Crawl s | Labels USD | Label questions | Cleanup verified / crawls |',
         '|---|---|---:|---:|---:|---:|---:|']
     for s in sites:
+        if not s['crawls'] and not s['label_usd']:continue
         lines.append(f"| {s['arm']} | {s['site']} | {s['pages']} | {s['seconds']:.2f} | ${s['label_usd']:.6f} | {s['label_questions']} | {s['cleanup_verified']}/{s['crawls']} |")
     inline_sites=[s for s in sites if s['arm'].startswith('on-')]
     incidents=sum(len(s['incidents']) for s in inline_sites)
