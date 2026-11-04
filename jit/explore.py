@@ -15,13 +15,14 @@ from .template import gql, gql_safe
 from .generate import replay_reason
 from .ingest import atomic, ingest
 
-DENY = re.compile(r'\b(buy|purchase|checkout|cart|premium|new|create|edit|wishlist|favorite|follow|login|log in|sign in|sign up|subscribe|subscription|logout|signout|delete|remove|register|donate|payment|book now|reserve|apply now|send|submit)\b', re.I)
+DENY = re.compile(r'\b(buy|purchase|checkout|cart|premium|create|edit|wishlist|favorite|follow|login|log in|sign in|sign up|subscribe|subscription|logout|signout|delete|remove|register|donate|payment|book now|reserve|apply now|send|submit)\b', re.I)
 
 
 def safe_link(url, text, origin):
     u = urlsplit(url)
     return (u.scheme in ('http', 'https') and not u.username and not u.password
             and u.netloc == urlsplit(origin).netloc
+            and not re.search(r'/(new|create|edit)/?$', u.path, re.I)
             and not DENY.search(re.sub(r'[-_/?.=&]+', ' ', u.path + '?' + u.query) + ' ' + text))
 
 
