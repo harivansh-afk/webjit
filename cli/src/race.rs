@@ -38,6 +38,13 @@ pub fn split(source: &str, n: usize) -> Vec<String> {
         .collect()
 }
 
+struct Monitor(tokio::task::AbortHandle);
+impl Drop for Monitor {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 pub struct Selected {
     pub exec: Executor,
     pub tabs: Arc<ChromeTabs>,
@@ -70,6 +77,7 @@ pub async fn execute(
     let mut records = Vec::new();
     let mut incidents = Vec::new();
     let mut targets = Vec::new();
+    let telemetry = Arc::new(std::sync::Mutex::new(Vec::new()));
     for (index, source) in sources.into_iter().enumerate() {
         records.push(json!({"program": index + 1, "source": source, "status":"cancelled"}));
         let id = match browser.new_target("about:blank", true).await {
@@ -88,12 +96,37 @@ pub async fn execute(
         let browser = browser.clone();
         let goal = goal.to_string();
         let initial_url = initial_url.clone();
+        let telemetry = telemetry.clone();
         jobs.spawn(async move {
             let work = async {
                 let surface = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);
                 // Observe shared localStorage notifications without recording values.
                 let (mut events, session) = surface.page.events();
                 let storage_enabled = surface.page.cmd("DOMStorage.enable", json!({})).await.is_ok();
+                let telemetry_log = telemetry.clone();
+                let monitor = tokio::spawn(async move {
+                    loop {
+                        let event = match events.recv().await {
+                            Ok(event) => event,
+                            Err(tokio::sync::broadcast::error::RecvError::Lagged(count)) => {
+                                telemetry_log.lock().unwrap().push(json!({"kind":"monitor_lag", "program":index+1,"events":count}));
+                                continue;
+                            }
+                            Err(_) => break,
+                        };
+                        if event.session.as_deref() != Some(session.as_str()) { continue; }
+                        let observation = if event.method.starts_with("DOMStorage.domStorage") {
+                            Some(json!({"kind":"shared_storage_notification", "program":index+1,
+                                "origin":event.params["storageId"]["securityOrigin"],"event":event.method}))
+                        } else if event.method == "Page.frameNavigated" && event.params["frame"]["parentId"].is_null() {
+                            Some(json!({"kind":"navigation_observation", "program":index+1,
+                                "frame":event.params["frame"]["id"],"url":event.params["frame"]["url"]}))
+                        } else { None };
+                        if let Some(observation) = observation { telemetry_log.lock().unwrap().push(observation); }
+                    }
+                });
+                let _monitor = Monitor(monitor.abort_handle());
+                if !storage_enabled { telemetry.lock().unwrap().push(json!({"kind":"storage_monitor_unavailable", "program":index+1})); }
                 surface.navigate(&initial_url).await?;
                 surface.settle().await?;
                 let brief = surface.verified_brief(1500).await?;
@@ -108,34 +141,12 @@ pub async fn execute(
                 let (tx, rx) = tokio::sync::mpsc::channel(source.lines().count().max(1));
                 for line in source.lines() { tx.try_send(line.to_string()).unwrap(); }
                 drop(tx);
-                let mut outcome = exec.run_stream(rx, HashMap::new()).await;
-                if outcome.brief.is_empty() { outcome.brief = surface.verified_brief(1500).await?; }
+                let outcome = exec.run_stream(rx, HashMap::new()).await;
                 let rank = exec.evidence_progress();
-                let mut observed = Vec::new();
-                if !storage_enabled { observed.push(json!({"kind":"storage_monitor_unavailable", "program":index+1})); }
-                loop {
-                    match events.try_recv() {
-                        Ok(event) if event.session.as_deref() == Some(session.as_str()) => {
-                            if event.method.starts_with("DOMStorage.domStorage") {
-                                observed.push(json!({"kind":"shared_storage_notification", "program":index+1,
-                                    "origin":event.params["storageId"]["securityOrigin"], "event":event.method}));
-                            }
-                            if event.method == "Page.frameNavigated" && event.params["frame"]["parentId"].is_null() {
-                                observed.push(json!({"kind":"navigation_observation", "program":index+1,
-                                    "frame":event.params["frame"]["id"], "url":event.params["frame"]["url"]}));
-                            }
-                        }
-                        Ok(_) => {},
-                        Err(tokio::sync::broadcast::error::TryRecvError::Lagged(count)) => {
-                            observed.push(json!({"kind":"monitor_lag", "program":index+1, "events":count}));
-                        }
-                        Err(_) => break,
-                    }
-                }
                 let won = outcome.status == Status::Done && exec.proof_summary().is_some();
                 Ok::<_, anyhow::Error>((Selected { exec, tabs, surface, pending, outcome, source,
                     winner: won.then_some(index+1), outcome_name: if won { "won" } else { "all-deopt" },
-                    records: vec![], incidents: observed }, rank))
+                    records: vec![], incidents: vec![] }, rank))
             };
             (index, tokio::time::timeout(std::time::Duration::from_secs(60), work).await
                 .context("race program exceeded 60 seconds").and_then(|x| x))
@@ -188,6 +199,7 @@ pub async fn execute(
             }
         }
     }
+    incidents.extend(telemetry.lock().unwrap().drain(..));
     // A main-frame identity appearing in two attached target sessions would be
     // direct evidence of navigation/session isolation breaking. Keep observations
     // separately; ordinary navigation is not a concurrency incident.
