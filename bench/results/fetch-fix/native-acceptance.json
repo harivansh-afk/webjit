@@ -1,0 +1,1 @@
+{"passed": true, "checks": ["CORS contrast", "browser cookies", "recorded headers", "origin/referrer", "secret response filtering", "unobserved origin no transmission", "denied redirect no transmission", "allowed redirect", "page origin", "secret input rejection", "write opt-in", "JSON POST", "HEAD", "4 MiB body bound"]}

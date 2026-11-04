@@ -1,0 +1,32 @@
+{
+  "cargo_test": {
+    "command": "BDU_TEST_CHROME=/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium cargo test",
+    "passed": 272,
+    "failed": 0,
+    "ignored": 10
+  },
+  "pytest": {
+    "command": "cd jit && uv run pytest",
+    "passed": 40
+  },
+  "native": {
+    "passed": true,
+    "checks": [
+      "CORS contrast",
+      "browser cookies",
+      "recorded headers",
+      "origin/referrer",
+      "secret response filtering",
+      "unobserved origin no transmission",
+      "denied redirect no transmission",
+      "allowed redirect",
+      "page origin",
+      "secret input rejection",
+      "write opt-in",
+      "JSON POST",
+      "HEAD",
+      "4 MiB body bound"
+    ]
+  },
+  "chromium_rebuild_seconds": 74.86
+}
