@@ -58,12 +58,15 @@ def main():
     args = parser.parse_args()
     if args.command == 'ingest':
         from .ingest import ingest
-        ingest(args.recording, args.atlas)
-        import os, re
-        if args.goal and args.cdp and os.environ.get('BDU_EXPLORE') != '0':
-            from .explore import explore
-            match = re.search(r'https?://[^\s]+', args.goal)
-            if match: explore(match[0], args.cdp, args.atlas, args.goal)
+        import os, re, json
+        try:
+            ingest(args.recording, args.atlas)
+            if args.goal and args.cdp and os.environ.get('BDU_EXPLORE') != '0':
+                from .explore import explore
+                match = re.search(r'https?://[^\s]+', args.goal)
+                if match: explore(match[0], args.cdp, args.atlas, args.goal)
+        finally:
+            args.recording.with_name('worker-done.json').write_text(json.dumps({'finished': True}))
     elif args.command == 'explore':
         import json
         from .explore import explore

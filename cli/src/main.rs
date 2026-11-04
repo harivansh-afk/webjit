@@ -265,6 +265,7 @@ async fn go(cli: &Cli) -> Result<()> {
                 value["title"].as_str().unwrap(),
                 value["url"].as_str().unwrap()
             ),
+            Cmd::Explore { .. } => serde_json::to_string_pretty(&value)?,
             Cmd::Screenshot { .. } => value["path"].as_str().unwrap().into(),
             Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),
             Cmd::Click { .. } => format!("clicked e{}", value["clicked"]),
