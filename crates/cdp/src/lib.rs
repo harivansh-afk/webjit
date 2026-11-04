@@ -553,6 +553,48 @@ impl Page {
                 allowed.join(", ")
             ));
         }
+        // Only use the native path when it explicitly advertises this capability.
+        // An advertised command failure is an error, never a second network attempt.
+        if options["page_origin"].is_string() {
+            let native = match self.cmd("Agent.getCapabilities", json!({})).await {
+                Ok(v) => v["supportsFetch"] == true,
+                Err(e)
+                    if e.to_string().contains("wasn't found")
+                        || e.to_string().contains("Method not found")
+                        || e.to_string().contains("enable-agent-protocol") =>
+                {
+                    false
+                }
+                Err(e) => return Err(e),
+            };
+            if native {
+                if !matches!(method.to_uppercase().as_str(), "GET" | "HEAD") && !allow_write {
+                    bail!("fetch requires allow_write=True for non-GET/HEAD");
+                }
+                let mut args = json!({"url":target.as_str(), "method":method,
+                    "headers":if headers.is_null() { json!({}) } else { headers.clone() },
+                    "allowedOrigins":allowed, "pageOrigin":base.origin().ascii_serialization(),
+                    "allowWrite":allow_write});
+                if !body.is_null() {
+                    args["body"] = json!(body
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| body.to_string()));
+                }
+                if let Some(referrer) = options["referrer"].as_str() {
+                    if reqwest::Url::parse(referrer).is_ok_and(|u| u.origin() == base.origin()) {
+                        args["referrer"] = json!(referrer);
+                    }
+                }
+                let mut response = self.cmd("Agent.fetch", args).await?;
+                if let Some(text) = response["body"].as_str() {
+                    if let Ok(data) = serde_json::from_str::<Value>(text) {
+                        response["body"] = data;
+                    }
+                }
+                return Ok(response);
+            }
+        }
         // Pause before sending each redirect hop, not after leaking a request.
         let (mut events, session) = self.events();
         self.cmd(
