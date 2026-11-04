@@ -105,7 +105,6 @@ impl Executor {
         at: usize,
         intent: &str,
     ) -> Result<Option<String>, String> {
-        let guards = expected(program, at, false);
         let identity_guards = expected(program, at, true);
         for retry in 0..2 {
             self.tree = None;
@@ -142,11 +141,10 @@ impl Executor {
                 .map(|n| n.line())
                 .collect::<Vec<_>>()
                 .join("\n");
-            let goal = self.step_verify.as_ref().unwrap().goal.clone();
-            let value = self.decision("step", at, json!({"goal":goal,"page":page,"control_states":controls,"expected_guards":guards,"identity_guards":identity_guards,"step_intent":intent}), vec![
+            let value = self.decision("step", at, json!({"page":page,"control_states":controls,"identity_guards":identity_guards,"step_intent":intent}), vec![
                 predicate("ready", "Is the main content available to read? Ignore ads, analytics, lazy images and unrelated widgets. False only for an actual loading shell, skeleton or blocking spinner."),
-                predicate("identity", "Is this page compatible with the destination implied by identity_guards? Only identity_guards constrain identity; expected_guards may include later control targets and must not define the page type. Judge semantic compatibility, not exact wording or layout. A results/listing/detail page that meets the guards is compatible. Text/link presence guards alone do not prescribe a page category. If no identity is specified, answer true. Do not confuse a menu opening or filter state with page identity."),
-                predicate("effect", "Did the specific step_intent just executed take effect? Navigation is successful when the destination URL/title/content matches; opening a menu succeeds when expanded; dismissing cookies succeeds when the dialog is absent. For a query/filter/sort change use URL query, query echo or selected state. Do not require completion of the whole goal or future actions described by upcoming guards. For 'before read', 'action repair' or 'guard repair' with no explicit action effect to assess, answer true. Missing evidence is uncertainty, not proof of failure."),
+                predicate("identity_mismatch", "Is there positive evidence that this is the wrong destination for identity_guards? A compatible results/listing/detail layout is not a mismatch. URL query/filter differences do not define a different page kind. With no identity_guards answer false. Missing or ambiguous evidence is uncertainty; do not assert a mismatch."),
+                predicate("effect_missing", "Is there positive evidence that the specific step_intent failed? Assess ONLY the action just executed, never the overall goal or a future guard. A destination matching the clicked label/href or navigate URL is success even if more actions remain. Expanded menu, focused input, dismissed consent dialog, and echoed search query are successful local effects. For 'before read', 'action repair' or 'guard repair', no concrete effect is asserted: answer false. Missing evidence alone is not failure. Return high probability only for an observed contradiction of that specific action."),
             ]).await?;
             if answer(&value, "ready")["probability"].as_f64().unwrap() < 0.5 {
                 if retry == 1 {
@@ -158,11 +156,18 @@ impl Executor {
                 continue;
             }
             if !identity_guards.is_empty()
-                && answer(&value, "identity")["probability"].as_f64().unwrap() <= 0.2
+                && answer(&value, "identity_mismatch")["probability"]
+                    .as_f64()
+                    .unwrap()
+                    >= 0.8
             {
                 return Ok(Some("step verifier: page identity mismatch".into()));
             }
-            if answer(&value, "effect")["probability"].as_f64().unwrap() <= 0.2 {
+            if answer(&value, "effect_missing")["probability"]
+                .as_f64()
+                .unwrap()
+                >= 0.8
+            {
                 return Ok(Some("step verifier: intended effect not applied".into()));
             }
             return Ok(None);
@@ -502,7 +507,7 @@ mod tests {
         }
     }
     fn step(ready: f64, effect: f64) -> Value {
-        json!({"answers":[{"name":"ready","type":"predicate","probability":ready},{"name":"identity","type":"predicate","probability":1.0},{"name":"effect","type":"predicate","probability":effect}]})
+        json!({"answers":[{"name":"ready","type":"predicate","probability":ready},{"name":"identity_mismatch","type":"predicate","probability":0.0},{"name":"effect_missing","type":"predicate","probability":1.0-effect}]})
     }
     fn choose(p: f64) -> Value {
         json!({"answers":[{"name":"action","type":"choice","choice":"e1 button \"Apply\"","probabilities":[{"value":"e1 button \"Apply\"","probability":p}]}]})
@@ -629,7 +634,7 @@ mod tests {
     async fn uncertain_mismatch_continues_without_a_choice() {
         let program = crate::parse("expect text \"results\"").unwrap();
         let mut uncertain = step(1., 0.21);
-        uncertain["answers"][1]["probability"] = json!(0.21);
+        uncertain["answers"][1]["probability"] = json!(0.79);
         let (mut e, _) = executor(vec![uncertain]);
         e.verify_step(&program, 0, "navigate", &HashMap::new())
             .await
@@ -640,7 +645,7 @@ mod tests {
     async fn control_guard_does_not_constrain_identity() {
         let program = crate::parse("expect text \"Baggage\"").unwrap();
         let mut value = step(1., 1.);
-        value["answers"][1]["probability"] = json!(0.0);
+        value["answers"][1]["probability"] = json!(1.0);
         let (mut e, _) = executor(vec![value]);
         e.verify_step(&program, 0, "open menu", &HashMap::new())
             .await
@@ -652,7 +657,7 @@ mod tests {
     async fn mismatch_threshold_includes_point_eight_and_continue_is_local() {
         let program = crate::parse("expect url *results*").unwrap();
         let mut value = step(1., 1.);
-        value["answers"][1]["probability"] = json!(0.2);
+        value["answers"][1]["probability"] = json!(0.8);
         let label = "the program's next statement is fine, continue";
         let keep = json!({"answers":[{"name":"action","type":"choice","choice":label,"probabilities":[{"value":label,"probability":0.9}]}]});
         let (mut e, _) = executor(vec![value.clone(), keep, value]);
