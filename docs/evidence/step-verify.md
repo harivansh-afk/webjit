@@ -134,7 +134,11 @@ Calibration-only development: judge A 5/10, judge B 6/10, median wall 35.52 s,
 Bounded re-entry development: judge A 6/10, judge B 5/10 (one ungraded B
 response: JSONDecodeError), median wall 33.59 s, 56 planner calls, 177 Decisions
 calls, 19 choice re-entries, estimated Decisions cost $0.066764.
-Readiness and full paired measurement are in progress. Default is off.
+Readiness development: judge A 5/10, judge B 5/10, median wall 41.96 s,
+62 planner calls, 190 Decisions calls, 14 choice re-entries, estimated Decisions
+cost $0.060804. No persistent not-ready read occurred in this ten-task subset;
+continuation and cited-read marking are covered by the end-to-end executor test.
+Full paired measurement is in progress. Default is off.
 
 ## Calibration audit (2026-11-04 continuation)
 
