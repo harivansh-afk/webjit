@@ -82,6 +82,16 @@ def main():
         'The measurement manifest retains every exact harness invocation and the measured revision/binary hash. The driver reads the OpenAI key from the authorized local file without printing it. The initial interrupted pilot is excluded and retained separately.', '',
         '## Limits and failures', '',
         'See `bench/results/explore-inline/summary.json` for task errors, compile failures and crawl reports. Cross-target attachment is guarded and recorded; task focus is not independently sampled, so zero detected attachment incidents is not proof that every possible shared-browser effect is absent. Standard cargo tests pass with opt-in browser tests ignored; the live experiment supplies browser coverage.']
+    lines += ['', '## Inline acceptance failures', '']
+    for repeat in (1,2):
+        name=f'on-{repeat}'
+        judgments={r['task']:r for r in read(OUT/(name+'.judged.jsonl'))}
+        for row in read(OUT/(name+'.jsonl')):
+            if not row.get('inline_warm_accepted'):continue
+            verdict=judgments.get(row['task'],{}).get('judge_b',{})
+            if verdict.get('verdict') is True:continue
+            status='confirmed false accept' if verdict.get('status')=='graded' and verdict.get('verdict') is False else 'unverified acceptance'
+            lines.append(f"- {name}, `{row['task']}`: {status}. {verdict.get('failure_reason') or 'Judge B did not complete successfully.'}")
     (ROOT/'docs/evidence/explore-inline.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps(summaries,indent=2))
 
