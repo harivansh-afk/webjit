@@ -1440,13 +1440,12 @@ async fn evidence_return_checks_reads_guards_and_reentry() {
 }
 
 #[tokio::test]
-async fn evidence_return_rejects_missing_empty_and_prose() {
+async fn evidence_return_rejects_missing_empty_and_invalid_proofs() {
     let mut exec =
         Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_evidence_required(true);
     for (src, error) in [
         ("return plausible answer", "No requirements declared"),
         ("require title\nread x = heading\nreturn {x}", "Unproven requirements"),
-        ("read x = heading\nreturn this is a long invented story about jobs in California without any observed placeholders proved r1=x", "Ungrounded answer"),
         ("read x = heading\nreturn {missing} proved r1=x", "ungrounded answer placeholder"),
         ("read x = heading\nreturn {x} proved r1=x, r1=g1", "duplicate proof"),
         ("read x = heading\nreturn {x} proved r1=x, r99=x", "unknown requirement"),
@@ -1689,4 +1688,21 @@ async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
     assert!(result.answer.starts_with("Observed"));
     assert!(result.answer.contains("html_text"));
     assert_eq!(exec.sdk_warnings.len(), 1);
+}
+
+#[tokio::test]
+async fn evidence_citations_allow_exact_format_and_normalized_values() {
+    for answer in ["42", "42.0", "TOTAL:   42", "The observed total is forty-two, formatted as requested rather than copied from the page."] {
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
+        let src = format!("require total\nread total = heading\nreturn {answer} proved r1=total");
+        let out = exec.run(&parse(&src).unwrap(), HashMap::new()).await;
+        assert_eq!(out.status, Status::Done, "{}", out.reason);
+        assert_eq!(out.answer, answer);
+        assert!(exec.proof_summary().is_some());
+        // Equivalent formatting never permits stale citations on re-entry.
+        let src = format!("return {answer} proved r1=total");
+        let stale = exec.run(&parse(&src).unwrap(), out.vars).await;
+        assert_eq!(stale.status, Status::Deopt);
+        assert!(stale.reason.contains("Unproven requirements"));
+    }
 }

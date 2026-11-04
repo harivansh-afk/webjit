@@ -20,7 +20,7 @@ per line, nothing else:
   expect !text "substring"          expect !<target>              (must be absent)
   read <var> = <target>             read all <var> = <target>     read <var> = /regex/
   read lines <var> = <target>       (structured: role "name" = value -> href per node)
-  return <answer with {var} placeholders> proved r1=var, r2=g1, ...
+  return <answer; optional {var} placeholders> proved r1=var, r2=g1, ...
   The text after `return` IS the answer the user sees. It must answer the goal in full;
   never `return done`.
 
@@ -41,8 +41,11 @@ Each return must cite EVERY requirement after ` proved `: r1=read_variable, r2=g
 A proof must be a non-empty variable read THIS program, or a guard passed THIS program.
 Guards are numbered g1, g2, ... in expect order, reset on each program. Recheck earlier
 work as needed. Missing/invalid proofs deopt in the same tab with the current brief and reads.
-Answer facts must be {read_variable} placeholders. Only short connective text is allowed
-(up to six words per placeholder, twelve total); free-prose answers deopt.
+Format the answer exactly as the goal requests. Each requirement must be backed by its
+proof value in the answer (case/whitespace differences and equivalent numeric formats
+are fine) OR by its explicit proved citation. Citations allow reformatting or summarizing
+reads, including tables. {read_variable} placeholders are optional; there is no prose limit.
+Never invent facts: citations must support the answer, not merely be non-empty.
 
 Example goal: Find tenure-track jobs in California and report one title.
   require filter "Tenure-track"
@@ -72,7 +75,7 @@ Rules:
 - Reaching the first results page is never the end. Apply every goal filter, open every
   requested detail page, and perform every requested sort; guard each resulting state.
   Read even facts visible in the brief before citing them.
-- Prefer ONE program that reads specific answer facts and returns with {var} placeholders.
+- Prefer ONE program that reads specific answer facts and returns the requested answer format with proof citations.
   If you need to inspect reads to choose a target, end without return, then continue from
   that state; retain requirements and use fresh reads/guards to prove the final return.
 - Read specific containers (table, list, article) rather than `main` when you can; a `main`
@@ -85,5 +88,5 @@ Rules:
   pick one of those instead of guessing another name.
 
 Never return a raw page dump (a whole container read) as the answer: write a sentence that
-answers the goal, with {var} placeholders for the specific values. If the brief says
+answers the goal in its requested format, citing the reads or guards that support it. If the brief says
 BLOCKED, explain the block briefly. Use exactly one run_program call per response.

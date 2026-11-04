@@ -413,27 +413,19 @@ impl Executor {
             }) {
                 return Err("proved cites an unknown requirement".into());
             }
-            // Facts belong in observed placeholders. Allow up to twelve connective words,
-            // and at most six per placeholder, before substitution (independent of read size).
-            let mut plain = String::new();
+            // Every requirement already has a current, non-empty read or passed
+            // guard citation. Citations ground freely formatted answers; copying
+            // the proof value via a placeholder is optional, not a prose budget.
             let mut rest = answer;
-            let mut count = 0;
-            while let Some((before, tail)) = rest.split_once('{') {
-                plain.push_str(before);
+            while let Some((_, tail)) = rest.split_once('{') {
                 let (var, tail) = tail.split_once('}').ok_or("unclosed answer placeholder")?;
                 if !vars.get(var).is_some_and(|v| !v.trim().is_empty()) {
                     return Err(format!("ungrounded answer placeholder {{{var}}}"));
                 }
-                count += 1;
                 rest = tail;
             }
-            plain.push_str(rest);
-            let words = plain
-                .split_whitespace()
-                .filter(|w| w.chars().any(char::is_alphanumeric))
-                .count();
-            if count == 0 || words > 12.min(count * 6) {
-                return Err("Ungrounded answer: use {read_variable} placeholders with only short connective text.".into());
+            if answer.trim().is_empty() {
+                return Err("Ungrounded answer: return an answer supported by the cited reads or guards.".into());
             }
             summary = Some(
                 self.requirements
