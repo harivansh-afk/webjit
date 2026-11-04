@@ -63,7 +63,7 @@ def main():
             for mode in order:
                 path=OUT/f'{mode}-r{repeat}.jsonl'
                 command=['uv','run','--script','bench/harness.py','--arms','bdu','--repeats','1',
-                         '--skip-write','--tasks-file','bench/omw-easy.json','--tasks',task['id'],'--bdu',str(ROOT/'target/release/bdu'),'--results',str(path)]
+                         '--tasks-file','bench/omw-easy.json','--tasks',task['id'],'--bdu',str(ROOT/'target/release/bdu'),'--results',str(path)]
                 subprocess.run(command,env=dict(env,BDU_STEP_VERIFY=str(int(mode=='on'))),check=True)
         print(f'PAIRED {i+1}/{len(tasks)}',flush=True)
         if (i+1)%4==0:
