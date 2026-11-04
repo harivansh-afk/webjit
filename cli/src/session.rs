@@ -86,22 +86,84 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
 
 /// Queue post-run compilation without waiting for Python, labelling, or publication.
 pub async fn compile_recording(path: &str, goal: Option<&str>, cdp: &str) -> Result<()> {
-    if std::env::var("BDU_ATLAS").as_deref() == Ok("0") { return Ok(()); }
-    let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| {
-        format!("{}/../jit", env!("CARGO_MANIFEST_DIR"))
-    });
+    if std::env::var("BDU_ATLAS").as_deref() == Ok("0") {
+        return Ok(());
+    }
+    let project = std::env::var("BDU_JIT_PROJECT")
+        .unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
     let mut command = std::process::Command::new("uv");
     command.args(["run", "--project", &project, "jit", "ingest", path]);
-    if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
+    if let Ok(atlas) =
+        std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR"))
+    {
+        command.args(["--atlas", &atlas]);
+    }
     if let Some(goal) = goal {
         command.args(["--goal", goal, "--cdp", cdp]);
     }
     let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
-    command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);
-    #[cfg(unix)] {
+    command
+        .stdin(std::process::Stdio::null())
+        .stdout(log.try_clone()?)
+        .stderr(log);
+    #[cfg(unix)]
+    {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
     command.spawn()?;
     Ok(())
+}
+
+/// Lifetime token for an out-of-process crawl. Drop never waits for compilation.
+pub struct InlineExplore(std::path::PathBuf);
+impl Drop for InlineExplore {
+    fn drop(&mut self) {
+        let _ = std::fs::write(&self.0, b"stop");
+    }
+}
+
+pub fn explore_inline(url: &str, goal: &str, cdp: &str) -> Result<InlineExplore> {
+    let project = std::env::var("BDU_JIT_PROJECT")
+        .unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
+    let atlas = std::env::var("BDU_ATLAS_DIR").unwrap_or_else(|_| {
+        format!(
+            "{}/.local/share/bdu/atlas",
+            std::env::var("HOME").unwrap_or_default()
+        )
+    });
+    std::fs::create_dir_all(dir())?;
+    let stop = dir().join(format!(
+        "inline-{}-{}.stop",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos()
+    ));
+    let log = std::fs::File::create(stop.with_extension("log"))?;
+    let mut cmd = std::process::Command::new("uv");
+    cmd.args([
+        "run",
+        "--project",
+        &project,
+        "python",
+        "-m",
+        "jit.inline",
+        url,
+        cdp,
+        &atlas,
+        goal,
+        &std::process::id().to_string(),
+        &stop.to_string_lossy(),
+    ]);
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(log.try_clone()?)
+        .stderr(log);
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    cmd.spawn()?;
+    Ok(InlineExplore(stop))
 }

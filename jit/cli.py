@@ -61,7 +61,7 @@ def main():
         import os, re, json
         try:
             ingest(args.recording, args.atlas)
-            if args.goal and args.cdp and os.environ.get('BDU_EXPLORE') != '0':
+            if args.goal and args.cdp and os.environ.get('BDU_EXPLORE') != '0' and os.environ.get('BDU_EXPLORE_INLINE') != '1':
                 from .explore import explore
                 match = re.search(r'https?://[^\s]+', args.goal)
                 if match: explore(match[0], args.cdp, args.atlas, args.goal)

@@ -74,6 +74,7 @@ class ExplorerRecorder(Recorder):
         self.blocked = []
         self.ready = asyncio.Event()
         self.document_requests = 0
+        self.document_limit = 25
 
     async def attach(self, sid, info):
         await super().attach(sid, info)
@@ -98,7 +99,7 @@ class ExplorerRecorder(Recorder):
                 p = msg['params']; allowed = self.safe_request(p['request'])
                 if p.get('resourceType') == 'Document':
                     self.document_requests += 1
-                    allowed = allowed and self.document_requests <= 25
+                    allowed = allowed and self.document_requests <= self.document_limit
                 if not allowed: self.blocked.append({'url': p['request']['url'], 'method': p['request']['method']})
                 self.spawn(self.call('Fetch.continueRequest' if allowed else 'Fetch.failRequest', msg.get('sessionId'),
                                      requestId=p['requestId'], **({} if allowed else {'errorReason': 'BlockedByClient'})))
@@ -108,7 +109,7 @@ class ExplorerRecorder(Recorder):
             else: await self.queue.put(msg)
 
 
-async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
+async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_page=None):
     start = time.monotonic()
     report = dict(origin=origin, pages_loaded=0, actions=[], errors=[], blocked_requests=[])
     rec = None; target = None; reader = consumer = None
@@ -119,6 +120,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
             version = (await client.get(cdp + '/json/version')).json()
         async with websockets.connect(version['webSocketDebuggerUrl'], max_size=16*1024*1024) as ws:
             rec = ExplorerRecorder(ws, origin, endpoints)
+            rec.document_limit = loads
             reader = asyncio.create_task(rec.read()); consumer = asyncio.create_task(rec.consume())
             try:
                 async with asyncio.timeout(seconds):
@@ -147,6 +149,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                         state = await evaluate(SURVEY)
                         for row in rec.records[offset:]: row['action'] = mark
                         if state: visited.add(urldefrag(state['url'])[0])
+                        if on_page: on_page(rec.records)
                         return state
                     async def visit(url, kind):
                         url = urldefrag(url)[0]
@@ -189,7 +192,6 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                             # A search input only; no general form submission or arbitrary button.
                             script = '(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(!e)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(e,'+json.dumps(query)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()'
                             await evaluate(script)
-                            await rec.call('Runtime.evaluate', sid, expression='document.querySelector("[data-bdu-explore-search]")?.focus()')
                             state = await action('search', query, script='(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(e?.form?.method.toLowerCase()==="get")e.form.requestSubmit();else if(e)e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));})()')
                             await listing(state)
                         for link in nav:
@@ -204,6 +206,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                     except Exception: pass
                 for task in (reader, consumer, *list(rec.jobs)): task.cancel()
                 await asyncio.gather(reader, consumer, *list(rec.jobs), return_exceptions=True)
+    except asyncio.CancelledError: report['cancelled'] = True
     except TimeoutError: report['budget_exhausted'] = 'seconds'
     except Exception as exc: report['errors'].append(type(exc).__name__+': '+str(exc))
     finally:

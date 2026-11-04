@@ -35,6 +35,9 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub inline_warm_attempted: u32,
+    pub inline_warm_accepted: u32,
+    pub inline_warm_audits: Vec<Value>,
     pub warm_attempted: bool,
     pub warm_accepted: bool,
     pub warm_ms: u64,
@@ -440,8 +443,25 @@ pub async fn run(
         surface.settle().await?;
         phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
+    let inline = warm_enabled(std::env::var("BDU_EXPLORE_INLINE").ok().as_deref());
+    let initial_url = surface.url().await?;
+    let has_atlas = bdu_program::sdk::Sdk::from_user_dir(&initial_url)
+        .ok()
+        .flatten()
+        .is_some();
+    let _crawl = if inline && !has_atlas {
+        match crate::session::explore_inline(&initial_url, goal, cdp) {
+            Ok(worker) => Some(worker),
+            Err(e) => {
+                eprintln!("inline exploration unavailable: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
     let mut warm_result = RunResult::default();
-    if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
+    if inline || warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
         let url = surface.url().await?;
         if bdu_program::sdk::Sdk::from_user_dir(&url)
             .ok()
@@ -555,6 +575,38 @@ pub async fn run(
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
     while (r.model_calls as usize) < max_calls {
+        if inline && r.model_calls > 0 {
+            let url = surface.url().await?;
+            if bdu_program::sdk::Sdk::from_user_dir(&url)
+                .ok()
+                .flatten()
+                .is_some_and(|sdk| !sdk.functions().is_empty())
+            {
+                let attempt = warm_attempt(goal, &url, session, cdp).await;
+                r.inline_warm_attempted += 1;
+                r.inline_warm_audits
+                    .push(json!({"accepted": attempt.warm_accepted,
+                    "audit_dir": attempt.warm_audit_dir, "error": attempt.warm_error,
+                    "ms": attempt.warm_ms}));
+                r.warm_decisions.extend(attempt.warm_decisions);
+                r.model_calls += attempt.model_calls;
+                r.input_tokens += attempt.input_tokens;
+                r.output_tokens += attempt.output_tokens;
+                if attempt.warm_accepted {
+                    r.inline_warm_accepted += 1;
+                    r.success = true;
+                    r.answer = attempt.answer;
+                    r.trace.extend(attempt.trace);
+                    r.sdk_events.extend(attempt.sdk_events);
+                    r.sdk_invoked += attempt.sdk_invoked;
+                    r.warm = attempt.warm;
+                    break;
+                }
+                if r.model_calls as usize >= max_calls {
+                    break;
+                }
+            }
+        }
         let model = client.model.clone();
         let phase_start = Instant::now();
         let (tx, rx) = tokio::sync::mpsc::channel(64);
