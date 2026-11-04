@@ -1,7 +1,7 @@
 """Goal-derived argument choices and live listing-to-detail edges."""
 import json
 import re
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, parse_qs
 from .answerability import noun_choices
 from .fake_runtime import example_args
 from .label import question
@@ -77,6 +77,7 @@ def detail_candidates(listing, endpoints, limit=4):
             matched = False
             if key in ('href', 'url'):
                 url = urlsplit(str(value))
+                if url.scheme and url.scheme not in ('http', 'https'): continue
                 if url.netloc and url.netloc != urlsplit(e['origin']).netloc: continue
                 path = e['template'].split('?')[0]
                 names = re.findall(r'\{([^}]+)\}', path)
@@ -85,11 +86,19 @@ def detail_candidates(listing, endpoints, limit=4):
                 match = re.fullmatch(pattern, url.path)
                 if not match: continue
                 bindings = dict(zip(names, match.groups()))
+                query = parse_qs(url.query, keep_blank_values=True)
+                valid = True
                 for i, p in enumerate(e['params']):
+                    value = None
                     if p['location'] == 'path' and p['name'] in bindings:
-                        try: args[i] = coerce(unquote(bindings[p['name']]), p['type'])
-                        except (ValueError, TypeError): break
+                        value = unquote(bindings[p['name']])
+                    elif p['location'] == 'query' and p['name'] in query and len(query[p['name']]) == 1:
+                        value = query[p['name']][0]
+                    if value is not None:
+                        try: args[i] = coerce(value, p['type'])
+                        except (ValueError, TypeError): valid = False; break
                         matched = True
+                matched = matched and valid
             else:
                 slots = [(i,p) for i,p in enumerate(e['params']) if p.get('semantics') == 'id' and (key == 'id' or key in (p['name'], p.get('python_name')))]
                 if len(slots) == 1:

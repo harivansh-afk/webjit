@@ -66,3 +66,9 @@ def test_failed_compile_retries_prior_recording(tmp_path):
     examples=[q['url'] for e in eps for q in e['examples']]
     assert 'https://example.com/api/items/1' in examples
     assert 'https://example.com/other/items/2' in examples
+
+
+def test_href_query_identifier():
+    endpoints=labelled([record('/api/item?id=1')]);e=endpoints[0];e['semantics']='detail';e['params'][0]['semantics']='id';generate(endpoints)
+    assert detail_candidates({'rows':[{'href':'/api/item?id=42'}]},endpoints)[0]['args']==[42]
+    assert detail_candidates({'rows':[{'href':'/api/item?id=wrong-type'}]},endpoints)==[]
