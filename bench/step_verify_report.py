@@ -1,0 +1,71 @@
+"""Summarize only this experiment's four complete paired arms, retaining failures."""
+from collections import Counter
+import json
+from pathlib import Path
+from statistics import median
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT/'bench/results/step-verify'
+
+def rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+def category(reason):
+    for fragment in ['page not-ready','page identity mismatch','intended effect not applied','Unproven requirements','program ended without return','missing run_program','step verifier unavailable','Ungrounded answer','No requirements','click had no effect','LookupError','expect','landed on an error page','ref e','ParseError']:
+        if fragment in reason: return fragment
+    return reason.split('\n')[0][:120]
+
+def summarize(mode, repeat):
+    path=OUT/f'{mode}-r{repeat}.jsonl'
+    raw=rows(path)
+    judged=rows(path.with_suffix('.judged.jsonl'))
+    expected={r['id'] for r in json.loads((ROOT/'bench/omw-easy.json').read_text())}
+    assert len(raw)==83 and {r['task'] for r in raw}==expected, (path,len(raw))
+    assert len(judged)==83 and {r['task'] for r in judged}==expected, (path,len(judged))
+    events=[e for r in raw for e in r.get('bdu',{}).get('decision_events',[])]
+    calls=[e for e in events if e['kind'] in ('step','choice','proof')]
+    usage=[(e.get('response') or {}).get('usage',{}) for e in calls]
+    inputs=sum(u.get('input_tokens',0) for u in usage)
+    cached=sum(u.get('input_tokens_details',{}).get('cached_tokens',0) for u in usage)
+    writes=sum(u.get('input_tokens_details',{}).get('cache_write_tokens',0) for u in usage)
+    assert not writes, 'cache writes need explicit TTL cost attribution'
+    errors=sum(bool(r.get('error')) for r in raw)
+    eligible=[r for r in judged if not r.get('ineligible')]
+    deopts=Counter(category(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))
+    fallback=Counter('low confidence twice' if 'confidence below' in e.get('reason','') else 'candidate set empty' for r in raw for e in r.get('bdu',{}).get('deopts',[]) if 'choice confidence below' in e.get('reason','') or 'choice candidates empty' in e.get('reason',''))
+    answers=[r for r in raw if r.get('completed')]
+    recovered_answers=sum(any(a.get('name')=='ready' and a.get('probability',1)<0.5 for e in r.get('bdu',{}).get('decision_events',[]) for a in (e.get('response') or {}).get('answers',[])) for r in answers)
+    terminal_not_ready=0
+    for r in answers:
+        steps=[e for e in r.get('bdu',{}).get('decision_events',[]) if e['kind']=='step']
+        if steps:
+            aa=(steps[-1].get('response') or {}).get('answers',[])
+            terminal_not_ready+=any(a.get('name')=='ready' and a.get('probability',1)<0.5 for a in aa)
+    return dict(mode=mode,repeat=repeat,n=len(raw),judge_a=sum(r['judge_a']['verdict'] for r in judged),judge_b=sum(r['judge_b']['verdict'] for r in judged),
+                eligible=len(eligible),eligible_a=sum(r['judge_a']['verdict'] for r in eligible),eligible_b=sum(r['judge_b']['verdict'] for r in eligible),
+                median_wall=median(r['wall_s'] for r in raw),planner_calls=sum(r.get('model_calls',0) for r in raw),decision_calls=len(calls),
+                planner_input=sum(r.get('input_tokens',0) for r in raw),planner_output=sum(r.get('output_tokens',0) for r in raw),
+                decisions_input=inputs,decisions_cached=cached,decisions_cost=((inputs-cached)*0.10+cached*0.01)/1e6,
+                decision_latency_median=median(e['latency_ms'] for e in calls) if calls else None,
+                decision_latency_over_1s=sum(e['latency_ms']>1000 for e in calls),
+                decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
+                judge_errors=sum(r.get(j,{}).get('status')!='judged' for r in judged for j in ('judge_a','judge_b')),
+                deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
+                sonnet_reentries=sum(max(0,r.get('model_calls',0)-1) for r in raw),
+                completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,
+                unknown_usage=sum('bdu' not in r for r in raw),
+                load_median=median(float(r['loadavg_start'].split()[0]) for r in raw if r.get('loadavg_start')),
+                binary_sha256=sorted({r['binary_sha256'] for r in raw if r.get('binary_sha256')}))
+
+def main():
+    summaries=[summarize(mode,repeat) for repeat in (1,2) for mode in ('off','on')]
+    gate=all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in (0,2))
+    result={'default_flip':gate,'arms':summaries}
+    (OUT/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
+    print('| Arm | Judge A /83 | Judge B /83 | Median wall | Planner calls | Decisions calls | Planner tokens in/out | Decisions USD |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    for s in summaries:
+        print(f"| {s['mode']} r{s['repeat']} | {s['judge_a']} | {s['judge_b']} | {s['median_wall']:.2f}s | {s['planner_calls']} | {s['decision_calls']} | {s['planner_input']:,} / {s['planner_output']:,} | ${s['decisions_cost']:.6f} |")
+    print(json.dumps(result,indent=2))
+
+if __name__=='__main__': main()
