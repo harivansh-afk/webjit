@@ -103,6 +103,10 @@ cargo build --release -p bdu
 export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-step-verify/launch.sh > /tmp/bdu-step-verify/chromium-calibration.log 2>&1
 # Separate shell, same worktree:
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-calibration --limit 10 --mode on --repeats 1
+# Calibration-valid was seeded with the nine rows bearing binary 369226ccc379;
+# the runner filled the missing first task after the build completed.
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-calibration-valid --limit 10 --mode on --repeats 1
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-reentry --limit 10 --mode on --repeats 1
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-readiness --limit 10 --mode on --repeats 1
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-v2
@@ -127,7 +131,10 @@ uv run --script bench/judge.py OUTPUT/MODE-rREPEAT.jsonl
 
 Calibration-only development: judge A 5/10, judge B 6/10, median wall 35.52 s,
 71 planner calls, 218 Decisions calls, estimated Decisions cost $0.067686.
-The remaining stages and full paired measurement are in progress. Default is off.
+Bounded re-entry development: judge A 6/10, judge B 5/10 (one ungraded B
+response: JSONDecodeError), median wall 33.59 s, 56 planner calls, 177 Decisions
+calls, 19 choice re-entries, estimated Decisions cost $0.066764.
+Readiness and full paired measurement are in progress. Default is off.
 
 ## Calibration audit (2026-11-04 continuation)
 
