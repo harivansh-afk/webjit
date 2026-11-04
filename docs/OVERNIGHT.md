@@ -25,6 +25,41 @@ finish line from the spec's protocol.
 - Experiment arm pass two (PR #35): warm with contract, routing and verifier on 32 atlas-host tasks, two repeats: judge A 16/64 and B 16/64 against the UI arm's 35 and 36, 50 s median against 22 s, SDK invoked on 33 runs, zero tasks answered without navigation. On the 8 compiler-answerable tasks: 3/16 against 10/16. Audit: 77 re-entries were the arm's own proof rule rejecting cited SDK results, 9 were its leftover same-origin fetch block (which alone blocked four of the eight answerable cases), 41 were terminal execution failures. A broken measurement of the arm, not a verdict on the SDK; no third pass there. The product version (`jit-runtime`, Rust contract, observed-origin fetch) is the measurement that decides.
 - Verifier (PR #29, `BDU_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on: judge A 33/72 (46%), judge B 36/72 (50%) against 56 to 59% off; median wall 40 s against 27 to 30; 8 calls; 27 tasks hit the cap and 2 of those passed. Among the 45 returns the verifier accepted, judge B passes 34 (76%). Verdict: good grader, bad loop. Next shape is verify-as-grade: one repair re-entry on rejection, then return the best answer labelled `verified: false` with the verdicts, so callers get a trust label with 76% precision instead of a cap burn. Measured (PR #38, `BDU_VERIFY=grade`, 83 tasks): judge B 56.9%, the same as off; returns labelled verified pass judge B 72.5% (29/40) against 52.2% (12/23) for unverified; median wall 36 s against 27 to 30, 7 calls. Accuracy neutral, label useful, 20 to 33% slower. Merged as opt-in; default stays off. Results: `bench/results/easy83-owned-verify-r1.judged.jsonl`.
 
+## Morning report, night 2 (2026-11-04, 08:10 local)
+
+Still running: step-verify paired measurement (worktree `.worktrees/step-verify`, port 19236, 3 h budget). Everything else finished and is merged to main (PRs #41, #43, #44, #45).
+
+**What landed in main tonight**
+
+- JIT warm path end to end: recorder, incremental compiler after every run (`BDU_ATLAS=0` disables), warm-first hybrid behind `BDU_WARM_FIRST=1`, `Agent.fetch` in the patched Chromium (incremental tree only; build 3 falls back to in-page fetch), candidate chaining, document-link rule.
+- Grounding by citation: the answer may be formatted freely if every cited value appears. Smoke 24 to 28 of 30; gate-20 A 10 to 13, B 11 to 15.
+- Verifier grade measured on two repeats and kept off (B 41/46 vs 45/44 off, 7 s slower, precision 69 to 74%).
+
+**The compounding test (83 Easy tasks, empty atlas at start, warm from the previous repeat; same browser and judges)**
+
+| repeat | warm fired | fired and correct (B) | judge A | judge B | median wall | mean calls |
+|---|---:|---:|---:|---:|---:|---:|
+| 1, cold | 0 | - | 38 | 36 | 28.8 s | 6.9 |
+| 2 | 14 | 14/14 | 29 | 42 | 28.1 s | 5.6 |
+| 3 | 15 | 15/15 | 27 | 39 | 28.0 s | 5.7 |
+| after fire-rate fixes, r1 | 18 | 16/18 | | | | |
+| after fire-rate fixes, r2 | 21 | 21/21 | | | | |
+
+Held-out, 12 untouched sites, second visit: 3/12 and 1/12 fired, one false accept (Chronicle). Judge A falls on warm answers because they have no click history; B is the number. Fire rate on the 38-task answer set went 6 to 10 of 38 after `Agent.fetch` (35 of 36 fetch failures were CORS enforcement).
+
+Why the warm path tops out: hand audit of 56 rejections: coverage 23 (fact on a page type the first visit never loaded), sequences 14, arguments 8, blocked 5, runtime 4, grader 2. Two thirds are facts the first visit did not see. The warm path is a real 25% of tasks at 7 to 13 s and near-perfect precision, not the route to the headline number.
+
+**Cleanest current baseline on main (grounding job's off arm, two repeats, under load)**: judge B 45 and 44 of 83, judge A 40 and 40, median wall 21.7 and 21.9 s, 5 calls, 63k tokens. SOTA references: 83 to 90% accuracy, 22 s median.
+
+**Step verification (first-visit accuracy lever)**: first build flagged a page-identity mismatch on most transitions and escalated each to Sonnet, so the on arm hit the 12-call cap (B level, wall doubled). Hand audit: 14/20 mismatches false, 1 true, 5 uncertain. Calibrated build still shows about 5 planner calls per task on 10-task checks; the choice path is not catching the dominant deopt class. The running job diagnoses the routing and runs one paired repeat. Default off.
+
+**What to look at first**
+1. `docs/evidence/atlas-every-run.md` and `docs/evidence/fire-rate.md` for the warm path and the rejection audit.
+2. `docs/evidence/grounding.md` for the baseline and the grade decision.
+3. `docs/evidence/step-verify.md` for the calibration audit; the paired table lands when the job reports.
+
+Open decisions for Hari: install the `Agent.fetch` build as the owned browser (19223) and daily Chrome (one restart each); whether warm-first goes default-on at 25% fire rate with the 0.9 bar, or waits for 95% precision on held-out.
+
 ## Morning report
 
 Status at 13:00 UTC. All workers finished; nothing is running.
