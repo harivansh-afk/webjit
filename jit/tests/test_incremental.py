@@ -95,3 +95,25 @@ def test_html_lift_is_a_live_candidate():
     endpoints=labelled([row]);generate(endpoints)
     assert endpoints[0]['response_format']=='html-lift'
     assert live_candidates(endpoints,[],'Read the article')[0]['function']==endpoints[0]['function']
+
+
+def test_query_type_tracks_all_observations():
+    from jit.template import templates
+    endpoints=templates([record('/api/items?q=1'),record('/api/items?q=common:489187:shein:us_en:ios')])
+    assert endpoints[0]['params'][0]['type']=='str'
+
+
+def test_cached_labels_preserve_fresh_parameter_types(tmp_path):
+    from copy import deepcopy
+    from jit.label import label
+    from jit.template import templates
+    endpoints=templates([record('/api/items?q=1')])
+    with patch('jit.label._label_remote',side_effect=fake_label):
+        label(deepcopy(endpoints),tmp_path)
+        endpoints[0]['params'][0]['type']='str'
+        label(endpoints,tmp_path)
+        assert endpoints[0]['params'][0]['type']=='str'
+
+
+def test_signed_and_grouped_goal_numbers():
+    assert {'-5','25000'} <= set(goal_values('Between -5 and 25,000 dollars'))
