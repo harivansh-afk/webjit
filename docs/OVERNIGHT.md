@@ -27,7 +27,7 @@ finish line from the spec's protocol.
 
 ## Morning report, night 2 (2026-11-04, 08:10 local)
 
-Still running: step-verify paired measurement (worktree `.worktrees/step-verify`, port 19236, 3 h budget). Everything else finished and is merged to main (PRs #41, #43, #44, #45).
+Nothing is running. Merged to main: PRs #41, #43, #44, #45. Open as evidence, not merged: #42 (step verification, negative result).
 
 **What landed in main tonight**
 
@@ -51,7 +51,17 @@ Why the warm path tops out: hand audit of 56 rejections: coverage 23 (fact on a 
 
 **Cleanest current baseline on main (grounding job's off arm, two repeats, under load)**: judge B 45 and 44 of 83, judge A 40 and 40, median wall 21.7 and 21.9 s, 5 calls, 63k tokens. SOTA references: 83 to 90% accuracy, 22 s median.
 
-**Step verification (first-visit accuracy lever)**: first build flagged a page-identity mismatch on most transitions and escalated each to Sonnet, so the on arm hit the 12-call cap (B level, wall doubled). Hand audit: 14/20 mismatches false, 1 true, 5 uncertain. Calibrated build still shows about 5 planner calls per task on 10-task checks; the choice path is not catching the dominant deopt class. The running job diagnoses the routing and runs one paired repeat. Default off.
+**Step verification (first-visit accuracy lever)**: first build flagged a page-identity mismatch on most transitions and escalated each to Sonnet, so the on arm hit the 12-call cap (B level, wall doubled). Hand audit: 14/20 mismatches false, 1 true, 5 uncertain. Calibrated build, one paired repeat on the 83 split (PR #42, not merged):
+
+| | off | on |
+|---|---:|---:|
+| judge A | 34 | 38 |
+| judge B | 36 | 34 |
+| median wall | 34.2 s | 48.0 s |
+| planner calls (73 tasks with usage in both) | 485 | 562 |
+| decision calls / choice re-entries | 0 | 1,914 / 280 |
+
+Routing finding: 47 of 55 development deopts bypass the choice path, 17 of them programs that ended without a return. A choice over page elements cannot supply a missing read, proof or return. Step verification as built is a negative result; default off, PR left open as evidence. The accuracy lever is the missing-return class: the model will not write reads and returns for pages it has not seen. That is the one-shot gap named on night 1, now confirmed as the largest cold-path failure twice.
 
 **What to look at first**
 1. `docs/evidence/atlas-every-run.md` and `docs/evidence/fire-rate.md` for the warm path and the rejection audit.
