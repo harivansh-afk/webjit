@@ -9,7 +9,7 @@ from atlas_report import read, summarize
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/explore'
 SCRATCH=Path('/tmp/bdu-explore')
-PHASES=['repeat-1','repeat-2','repeat-3','heldout-1','heldout-2','novel-1','novel-2']
+PHASES=['repeat-2','repeat-3','repeat-1','heldout-1','heldout-2','novel-1','novel-2']
 
 
 def main():
