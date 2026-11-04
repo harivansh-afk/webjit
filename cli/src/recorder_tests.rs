@@ -107,9 +107,12 @@ async fn recorder_headless_chrome() -> Result<()> {
                     _ => ("application/json", r#"{"items":[1,"two",true,null],"count":4}"#.into()),
                 };
                 let response = if path == "/sdk-json"
-                    && !request
+                    && (!request
                         .to_ascii_lowercase()
                         .contains("content-type: application/json")
+                        || !request
+                            .to_ascii_lowercase()
+                            .contains("x-recorded: preserved"))
                 {
                     "HTTP/1.1 415 Unsupported Media Type\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
                 } else if path == "/allowed-redirect" {
@@ -215,7 +218,8 @@ done('verified')
     assert_eq!(result.answer, "verified");
     let endpoints = vec![
         json!({"id":"json-post","function":"json_post","generated":true,
-        "params":[],"origin":root,"observed_origins":[root],"template":"/sdk-json","method":"POST",
+        "params":[],"origin":root,"page_origin":root,"observed_origins":[root],"template":"/sdk-json","method":"POST",
+        "examples":[{"url":format!("{root}/sdk-json"),"headers":{"X-Recorded":"preserved"}}],
         "body":"{\"query\":\"read only\"}","safe":true,"safe_probability":1.0,"response_format":"json",
         "response_schema":{"type":"object"},"row_path":[],"row_fields":[{"name":"count","path":["count"]}]}),
     ];
