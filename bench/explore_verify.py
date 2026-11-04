@@ -38,6 +38,10 @@ def main():
     report['same_binary_all_phases'] = len({m['binary_sha256'] for _, m in manifests}) == 1
     report['same_runtime_all_warm_phases'] = len({json.dumps(m['jit_manifest'], sort_keys=True) for p, m in manifests if p != 'repeat-1'}) == 1
     assert report['same_binary_all_phases'] and report['same_runtime_all_warm_phases']
+    current={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT/'jit').glob('*.py')}
+    report['current_runtime_matches_measured_warm_runtime']=all(m['jit_manifest']==current for p,m in manifests if p!='repeat-1')
+    report['harness_and_judges_unchanged']=subprocess.run(['git','diff','--quiet','main','--','bench/harness.py','bench/judge.py','bench/jit_judge_stream.py'],cwd=ROOT).returncode==0
+    assert report['current_runtime_matches_measured_warm_runtime'] and report['harness_and_judges_unchanged']
     report['main_revision'] = subprocess.check_output(['git', 'rev-parse', 'main'], cwd=ROOT, text=True).strip()
     assert report['main_revision'] == '71308a100cb935460afa4a71c4987f1cb32f8c00'
     with socket.socket() as sock:

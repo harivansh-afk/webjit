@@ -106,6 +106,9 @@ def main():
             'The driver invokes `uv run bench/harness.py --arms bdu --repeats 1 --tasks-file <file> --bdu target/release/bdu --results <phase>.jsonl` and `uv run bench/jit_judge_stream.py <phase>.jsonl --expected <83|12|8>`. Expanded commands, revisions, binary hashes, Python hashes and frozen-atlas hashes are in each phase manifest. The key is loaded from the requested local key file without printing it.','',
             'Environment: `BDU_CDP=http://127.0.0.1:19234 BDU_SESSION=explore BDU_ENGINE=agent BDU_NO_REGISTRY=1 BDU_VERIFY=0 BDU_PROMPT=whole BDU_LANG=dsl BDU_WARM_FIRST=1 BDU_ATLAS=1 BDU_EXPLORE=1`; writer atlas `/tmp/bdu-explore/atlas`, per-repeat reader snapshots, profile `/tmp/bdu-explore/profile`; `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`.','',
             '## Failures and limits','']
+    stop=OUT/'repeat-3-stop.json'
+    if stop.exists():
+        lines+=['- Repeat 3 was interrupted by the fixed 21:20 UTC measurement deadline on 2026-11-04, reserving time for archive, validation, cleanup and PR within the 3.5-hour wall budget. Only completed task rows are retained; the in-flight task was not fabricated or retried. Missing task IDs and cutoff details are in repeat-3-stop.json.']
     for phase,s in summary.items():
         for r in s['judgment_failures']:lines.append('- '+phase+' '+r['task']+' '+r['judge']+': '+r['reason'])
         for r in s['failures']:lines.append('- '+phase+' '+r['task']+': '+r['error'])
