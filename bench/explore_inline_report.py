@@ -41,7 +41,7 @@ def main():
                     incidents=[i for c in crawls for i in c.get('interference_incidents',[])],
                     task_target_checks=sum(bool(c.get('task_target')) for c in crawls),
                     label_questions=sum(c.get('label_questions',0) for c in compiles),
-                    label_usd=sum(c.get('label_estimated_usd',0) for c in compiles),
+                    label_usd=sum(c.get('label_estimated_usd',0) for c in compiles)+sum(c.get('query_choice',{}).get('estimated_usd',0) for c in crawls),
                     compile_failures=[c.get('error') for c in compiles if c.get('status')!='ok'],
                     errors=[e for c in crawls for e in c.get('errors',[])],
                     reports=crawls))
@@ -65,6 +65,13 @@ def main():
         '|---|---|---:|---:|---:|---:|---:|']
     for s in sites:
         lines.append(f"| {s['arm']} | {s['site']} | {s['pages']} | {s['seconds']:.2f} | ${s['label_usd']:.6f} | {s['label_questions']} | {s['cleanup_verified']}/{s['crawls']} |")
+    inline_sites=[s for s in sites if s['arm'].startswith('on-')]
+    incidents=sum(len(s['incidents']) for s in inline_sites)
+    verified=sum(s['cleanup_verified'] for s in inline_sites)
+    crawls=sum(s['crawls'] for s in inline_sites)
+    n=sum(s['rows'] for s in summaries if s['arm'].startswith('on-'))
+    precision=f'{correct}/{accepts} ({100*correct/accepts:.1f}%)' if accepts else 'undefined (no accepts)'
+    lines += ['', f'Inline fire: {accepts}/{n} tasks. Judge-B precision of inline accepts: {precision}. Detected cross-target attachment incidents: {incidents}. Inline target cleanup verified: {verified}/{crawls} completed crawl reports.']
     lines += ['', 'Label cost is the compiler estimate for successful batches, not billing; failed calls can make this a lower bound. It includes task and crawl compilation into each arm’s atlas. Crawl seconds include bounded cleanup. Background compilation is outside task wall time.', '',
         '## Protocol', '',
         'Both arms start from independent empty atlas directories in each repeat. Tasks alternate on/off order; repeat 2 reverses the order. All use the same scratch browser/profile on port 19234, incremental-tree Chromium with Agent.fetch, Sonnet 5.5, observation-aware Opus 5.5 judges A/B, and the existing 12-call harness cap. Browser cookies/cache accumulate across tasks and arms; alternating order reduces but does not eliminate that carryover. Another benchmark runs concurrently on a different browser. These are comparisons only between arms in this experiment.', '',
