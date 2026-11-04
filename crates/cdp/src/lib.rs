@@ -515,8 +515,31 @@ impl Page {
         allow_write: bool,
         allowed: Vec<String>,
     ) -> Result<Value> {
+        self.fetch_options(url, method, body, headers, allow_write, allowed, json!({}))
+            .await
+    }
+
+    pub async fn fetch_options(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow_write: bool,
+        allowed: Vec<String>,
+        options: Value,
+    ) -> Result<Value> {
         let page_url = self.eval("location.href").await?;
         let base = reqwest::Url::parse(page_url.as_str().unwrap_or_default())?;
+        if let Some(origin) = options["page_origin"].as_str() {
+            if base.origin().ascii_serialization() != origin {
+                return Err(anyhow!(
+                    "SDK page not on recorded origin: {} vs {}",
+                    base,
+                    origin
+                ));
+            }
+        }
         let mut target = base.join(url)?;
         target.set_fragment(None);
         let mut allowed = allowed;
@@ -584,7 +607,7 @@ impl Page {
             task,
             armed: true,
         };
-        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed});
+        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed,"options":options});
         let result = self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
             if (!a.allowed.includes(u.origin) || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch refused; allowed origins: '+a.allowed.join(', '));
@@ -592,7 +615,9 @@ impl Page {
             const headers = new Headers(a.headers || {{}});
             let body = a.body;
             if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
-            const r = await fetch(u.href, {{method, body, headers, credentials:'include', mode:'cors', redirect:'follow'}});
+            const opts = {{method, body, headers, credentials:'include', mode:a.options.mode || 'cors', redirect:'follow'}};
+            if (a.options.referrer && new URL(a.options.referrer).origin === location.origin) opts.referrer = a.options.referrer;
+            const r = await fetch(u.href, opts);
             const text = await r.text();
             let data = text; try {{ data = JSON.parse(text); }} catch {{}}
             return {{status:r.status, body:data}};

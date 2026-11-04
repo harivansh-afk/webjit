@@ -197,6 +197,58 @@ impl Sdk {
         origins.dedup();
         origins
     }
+    pub fn replay_options(&self, id: &str, url: &str) -> Result<(Value, Value), String> {
+        let e = self.endpoint(id)?;
+        let examples = e["examples"]
+            .as_array()
+            .ok_or("SDK missing recorded request")?;
+        let q = examples
+            .iter()
+            .find(|q| q["url"] == url)
+            .or_else(|| examples.first())
+            .ok_or("SDK missing recorded request")?;
+        let mut headers = serde_json::Map::new();
+        let mut options = serde_json::json!({"page_origin": e["page_origin"], "mode": "cors"});
+        if let Some(recorded) = q["headers"].as_object() {
+            for (name, value) in recorded {
+                let key = name.to_ascii_lowercase();
+                let Some(text) = value.as_str() else { continue };
+                if text.contains("<redacted>") || text.contains('\r') || text.contains('\n') {
+                    continue;
+                }
+                if key == "referer" {
+                    options["referrer"] = value.clone();
+                    continue;
+                }
+                if key == "sec-fetch-mode" && matches!(text, "cors" | "same-origin") {
+                    options["mode"] = value.clone();
+                }
+                // These belong to the browser/session, never to a frozen recording.
+                if key.starts_with("sec-")
+                    || key.starts_with("proxy-")
+                    || key.contains("cookie")
+                    || key.contains("authorization")
+                    || key.contains("token")
+                    || key.contains("secret")
+                    || matches!(
+                        key.as_str(),
+                        "origin"
+                            | "host"
+                            | "user-agent"
+                            | "connection"
+                            | "content-length"
+                            | "accept-encoding"
+                            | "referer"
+                            | "upgrade-insecure-requests"
+                    )
+                {
+                    continue;
+                }
+                headers.insert(key, value.clone());
+            }
+        }
+        Ok((Value::Object(headers), options))
+    }
     pub fn endpoint(&self, id: &str) -> Result<&Value, String> {
         self.endpoints
             .iter()

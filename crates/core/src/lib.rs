@@ -508,6 +508,17 @@ pub trait Surface: Send + Sync {
     ) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("fetch unavailable".into()))
     }
+    /// SDK metadata supplies browser-managed fetch options separately from headers.
+    async fn sdk_fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: serde_json::Value,
+        headers: serde_json::Value,
+        _options: serde_json::Value,
+    ) -> Result<serde_json::Value, SurfaceError> {
+        self.fetch(url, method, body, headers, true).await
+    }
     /// HTTP status of the current top-level document, when observed by the backend.
     async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
         Ok(None)
