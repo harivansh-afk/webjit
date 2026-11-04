@@ -696,7 +696,7 @@ async fn run_inner(
                         .await
                 }
             };
-            let (generated, mut outcome, executed_language) =
+            let (generated, outcome, executed_language) =
                 tokio::join!(generation, execute, forward);
             let generated = generated
                 .map_err(anyhow::Error::from)
