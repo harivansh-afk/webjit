@@ -4,7 +4,7 @@
 # ///
 """Recover malformed judge responses without rerunning tasks or valid grades.
 
-Run only after all primary judge processes have exited. Every original row and
+Run only after primary judge processes for the selected arms have exited. Every original row and
 retry is retained. Calls use the unchanged judge_row implementation and prompts;
 valid cells from a retry are adopted only where the original cell was ungraded.
 """
@@ -33,13 +33,15 @@ def main():
     import anthropic
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--mode", choices=("both", "off", "on"), default="both")
     args = parser.parse_args()
+    modes = ("off", "on") if args.mode == "both" else (args.mode,)
     auth = ({"api_key": os.environ["ANTHROPIC_API_KEY"], "auth_token": None}
             if os.environ.get("ANTHROPIC_API_KEY") else
             {"api_key": None, "auth_token": os.environ.get("ANTHROPIC_AUTH_TOKEN")})
     with anthropic.Anthropic(**auth, max_retries=0, timeout=180) as client:
         for repeat in (1, 2):
-            for mode in ("off", "on"):
+            for mode in modes:
                 path = args.directory / f"{mode}-r{repeat}.judged.jsonl"
                 if not path.exists():
                     continue
