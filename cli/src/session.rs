@@ -83,3 +83,22 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
     )?;
     Ok(path.to_string_lossy().into_owned())
 }
+
+/// Queue post-run compilation without waiting for Python, labelling, or publication.
+pub fn compile_recording(path: &str) -> Result<()> {
+    if std::env::var("BDU_ATLAS").as_deref() == Ok("0") { return Ok(()); }
+    let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| {
+        format!("{}/../jit", env!("CARGO_MANIFEST_DIR"))
+    });
+    let mut command = std::process::Command::new("uv");
+    command.args(["run", "--project", &project, "jit", "ingest", path]);
+    if let Ok(atlas) = std::env::var("BDU_ATLAS_DIR") { command.args(["--atlas", &atlas]); }
+    let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
+    command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);
+    #[cfg(unix)] {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
+    command.spawn()?;
+    Ok(())
+}

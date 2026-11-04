@@ -1,0 +1,87 @@
+"""Detached post-run atlas updates, serialized per first-party host."""
+import fcntl
+import json
+import os
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+from .template import templates
+from .label import label
+from .generate import generate
+
+
+def atomic(path, text):
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def compile_host(records, dest):
+    start = time.monotonic()
+    old_path = dest / 'endpoints.json'
+    old = json.loads(old_path.read_text()) if old_path.exists() else []
+    by_id = {e['id']: e for e in old}
+    incoming = templates(records)
+    new = [e for e in incoming if e['id'] not in by_id]
+    labels = label(new, dest / 'decisions')
+    for e in incoming:
+        if e['id'] in by_id:
+            previous = by_id[e['id']]
+            # Keep the public signature and labels. New observations extend evidence.
+            for key in ('examples', 'triggered_by', 'observed_origins'):
+                values = previous.get(key, []) + e.get(key, [])
+                previous[key] = list({json.dumps(v, sort_keys=True): v for v in values}.values())
+            previous['observations'] = previous.get('observations', 0) + e['observations']
+        else:
+            by_id[e['id']] = e
+    endpoints = list(by_id.values())
+    sdk = generate(endpoints)
+    monty = generate(endpoints, 'monty')
+    for e in endpoints:
+        e.pop('pagination_observations', None)
+    prior_labels = dest / 'labels.json'
+    history = json.loads(prior_labels.read_text()) if prior_labels.exists() else {'answers': [], 'batches': []}
+    for key in ('answers', 'batches'):
+        history[key].extend(labels[key])
+    # Readers see complete files; publish metadata last, after both compatible SDKs.
+    atomic(dest / 'sdk.py', sdk)
+    atomic(dest / 'sdk.monty.py', monty)
+    atomic(dest / 'labels.json', json.dumps(history, indent=2))
+    atomic(dest / 'sdk_brief.md', '\n\n'.join(e['signature']+'\n'+e['docstring'] for e in endpoints if e.get('generated')))
+    atomic(old_path, json.dumps(endpoints, indent=2))
+    return dict(compile_s=time.monotonic()-start, new_endpoints=len(new), endpoints=len(endpoints),
+                label_questions=sum(b['questions'] for b in labels['batches']),
+                label_estimated_usd=sum(b['estimated_usd'] for b in labels['batches']),
+                label_batches=labels['batches'])
+
+
+def ingest(recording, atlas):
+    os.umask(0o077)
+    recording, atlas = Path(recording), Path(atlas)
+    groups = {}
+    for line in recording.read_text().splitlines():
+        if not line: continue
+        row = json.loads(line)
+        host = urlsplit(row.get('origin') or row.get('page_url') or '').hostname
+        if host and host not in ('.', '..') and '/' not in host:
+            groups.setdefault(host, []).append(row)
+    reports = []
+    for host, records in groups.items():
+        dest = atlas / host
+        dest.mkdir(parents=True, exist_ok=True)
+        run_id = recording.parent.name
+        with (dest / '.compile.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            recordings = dest / 'recordings'
+            recordings.mkdir(exist_ok=True)
+            source = recordings / (run_id + '.jsonl')
+            atomic(source, ''.join(json.dumps(r)+'\n' for r in records))
+            report = dict(host=host, run=run_id, recording=str(source), status='failed')
+            try:
+                report.update(compile_host(records, dest), status='ok')
+            except Exception as exc:
+                report['error'] = type(exc).__name__ + ': ' + str(exc)
+            reports.append(report)
+            with (dest / 'compile-runs.jsonl').open('a') as stream:
+                stream.write(json.dumps(report)+'\n')
+    atomic(recording.with_name('atlas.json'), json.dumps(reports, indent=2))

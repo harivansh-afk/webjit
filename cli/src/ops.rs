@@ -198,6 +198,9 @@ impl Ops {
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
         let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp).await;
         let requests_path = session::persist_requests(name, &b.conn).await?;
+        if let Err(error) = session::compile_recording(&requests_path) {
+            eprintln!("atlas compilation could not start: {error}");
+        }
         let mut r = result?;
         r.requests_path = Some(requests_path);
         r.phases.connect = connect_ms;

@@ -52,7 +52,7 @@ def plan(endpoint):
     return qs, mapping, evidence
 
 
-def label(endpoints, audit_dir):
+def _label_remote(endpoints, audit_dir):
     audit_dir.mkdir(parents=True, exist_ok=True)
     labels, batches, pending, evidence = [], [], [], {}
     lookup = {e['id']:e for e in endpoints}
@@ -102,4 +102,30 @@ def label(endpoints, audit_dir):
             cost = ((usage.get('input_tokens',0)-cached-written)*.1+cached*.01+written*.125)/1e6
             batches.append(dict(batch=offset//400, latency_s=latency, questions=len(chunk), usage=usage, estimated_usd=cost))
             print(f'  batch {offset//400}: {len(chunk)} questions, {latency:.3f}s, ${cost:.6f}', flush=True)
+    return dict(answers=labels, batches=batches)
+
+
+def label(endpoints, audit_dir):
+    """Reuse exact evidence labels after retries; only unseen templates reach here."""
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    labels, batches, pending = [], [], []
+    for endpoint in endpoints:
+        qs, mapping, evidence = plan(endpoint)
+        digest = hashlib.sha256(json.dumps([qs, evidence], sort_keys=True).encode()).hexdigest()
+        cache = audit_dir / ('labels-' + digest + '.json')
+        if cache.exists():
+            stored = json.loads(cache.read_text())
+            endpoint.update(stored['endpoint'])
+            labels.extend(stored['answers'])
+        else:
+            pending.append((endpoint, cache))
+    if pending:
+        result = _label_remote([e for e, _ in pending], audit_dir)
+        batches.extend(result['batches'])
+        labels.extend(result['answers'])
+        for endpoint, cache in pending:
+            answers = [a for a in result['answers'] if a['endpoint'] == endpoint['id']]
+            tmp = cache.with_suffix('.tmp')
+            tmp.write_text(json.dumps(dict(endpoint=endpoint, answers=answers)))
+            tmp.replace(cache)
     return dict(answers=labels, batches=batches)
