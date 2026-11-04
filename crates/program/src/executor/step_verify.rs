@@ -636,4 +636,30 @@ mod tests {
             .unwrap();
         assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 0);
     }
+    #[tokio::test]
+    async fn control_guard_does_not_constrain_identity() {
+        let program = crate::parse("expect text \"Baggage\"").unwrap();
+        let mut value = step(1., 1.);
+        value["answers"][1]["probability"] = json!(0.0);
+        let (mut e, _) = executor(vec![value]);
+        e.verify_step(&program, 0, "open menu", &HashMap::new())
+            .await
+            .unwrap();
+        assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 0);
+    }
+
+    #[tokio::test]
+    async fn mismatch_threshold_includes_point_eight_and_continue_is_local() {
+        let program = crate::parse("expect url *results*").unwrap();
+        let mut value = step(1., 1.);
+        value["answers"][1]["probability"] = json!(0.2);
+        let label = "the program's next statement is fine, continue";
+        let keep = json!({"answers":[{"name":"action","type":"choice","choice":label,"probabilities":[{"value":label,"probability":0.9}]}]});
+        let (mut e, _) = executor(vec![value.clone(), keep, value]);
+        e.verify_step(&program, 0, "navigate", &HashMap::new())
+            .await
+            .unwrap();
+        assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 1);
+        assert!(e.effects.is_empty());
+    }
 }
