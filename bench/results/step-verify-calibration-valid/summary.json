@@ -1,0 +1,63 @@
+{
+  "default_flip": false,
+  "arms": [
+    {
+      "mode": "on",
+      "repeat": 1,
+      "n": 10,
+      "judge_a": 5,
+      "judge_b": 6,
+      "eligible": 10,
+      "eligible_a": 5,
+      "eligible_b": 6,
+      "median_wall": 35.52482929697726,
+      "planner_calls": 71,
+      "decision_calls": 218,
+      "planner_input": 1271581,
+      "planner_output": 19070,
+      "decisions_input": 831250,
+      "decisions_cached": 279781,
+      "decisions_write_30m": 389651,
+      "decisions_write_12h": 0,
+      "decisions_cost": 0.067685985,
+      "decision_latency_median": 179.558416,
+      "decision_latency_over_1s": 0,
+      "decision_errors": 0,
+      "errors": 0,
+      "judge_errors": 0,
+      "deopts": {
+        "Ungrounded answer": 9,
+        "Unproven requirements": 6,
+        "expect": 8,
+        "program ended without return": 13,
+        "intended effect not applied": 13,
+        "LookupError": 9,
+        "navigate to https://www.stubhub.com/the-book-of-mormon-las-vegas-tickets-11-5-2026/event/160956508/ not allowed: that ad": 1,
+        "missing run_program": 1,
+        "page identity mismatch": 1,
+        "RegexError: regex parse error:": 1,
+        "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by o": 2
+      },
+      "fallbacks": {
+        "low confidence twice": 26
+      },
+      "choice_taken": 12,
+      "choice_reentries": 0,
+      "choice_calls": 64,
+      "choice_action_errors": 0,
+      "recheck_mismatches": 0,
+      "answers_from_not_ready": 0,
+      "not_ready_answer_share": 0.0,
+      "sonnet_reentries": 61,
+      "completed": 7,
+      "not_ready_terminal": 0,
+      "recovered_answers": 0,
+      "flagged_source_answers": 0,
+      "unknown_usage": 0,
+      "load_median": 3.86,
+      "binary_sha256": [
+        "369226ccc379014b0eb31698fb8d58a962e255eaf9343a60061a47090e6d8e37"
+      ]
+    }
+  ]
+}

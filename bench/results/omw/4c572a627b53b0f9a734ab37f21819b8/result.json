@@ -1,0 +1,25 @@
+{
+  "task": "Go to https://craigslist.org/ and Browse apartments with at least 2 bedrooms and 2 bathrooms and a max price of $4000 per month.",
+  "task_id": "4c572a627b53b0f9a734ab37f21819b8",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nclick link \"apartments / housing for rent\"\nexpect url *cat=apa*",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nclick button \"price\"\nexpect textbox \"max price\"",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nfill textbox \"max price\" = \"4000\" submit\nexpect text \"4000\"\nclick button \"beds\"\nexpect textbox \"min bedrooms\"",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nexpect button \"max $4000\"\nread opts = textbox \"whole number, no letters or symbols\"",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nclick button \"beds\"\nread pop = form",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nkey Escape\nclick button \"beds\"\nread pop = form",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nexpect button \"beds\"\nexpect textbox \"min beds\"",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nclick button \"beds\"\nexpect button \"zzz\"",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nkey Escape\nclick button \"beds\"\nread lines tb = textbox\nread lines bt = button\nread lines cb = combobox",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nfill textbox \"whole number, no letters or symbols\" = \"2\" submit\nexpect url *min_bedrooms=2*",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nclick button \"baths\"\nfill textbox \"whole number, no letters or symbols\" = \"2\" submit\nexpect url *min_bathrooms=2*",
+    "require destination apartments / housing for rent page\nrequire filter min 2 bedrooms\nrequire filter min 2 bathrooms\nrequire filter max price 4000\nexpect url *cat=apa*\nexpect button \"2+ beds\"\nexpect button \"2+ baths\"\nexpect button \"max $4000\"\nread first = link \"Modern 2 Bed/2 Bath Apartment in Charlottesville\"\nreturn Filtered apartments (2+ beds, 2+ baths, max $4000) are showing; top result: {first}. proved r1=g1, r2=g2, r3=g3, r4=g4"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

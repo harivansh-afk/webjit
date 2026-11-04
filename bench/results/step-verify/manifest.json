@@ -1,0 +1,15 @@
+{
+  "source_commit": "0535bc7",
+  "harness_commit": "be428bf",
+  "binary_sha256": "82006ed5410afa1c6c1228f802e33c2f258e427bc4ed6d9974047a27cf94a4d0",
+  "tasks_sha256": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+  "rust_tests_passed": 276,
+  "rust_tests_ignored": 10,
+  "harness_tests_passed": 35,
+  "cdp_port": 19236,
+  "profile": "/tmp/bdu-step-verify/profile",
+  "agent": "claude-sonnet-5-5",
+  "judges": "claude-opus-5-5",
+  "planner_call_cap": 12,
+  "development_rows": 5
+}

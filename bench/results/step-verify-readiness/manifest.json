@@ -1,0 +1,28 @@
+{
+  "source_commit": "4973b8ed99042bb0c91d5a6ef8f5046713d65996",
+  "binary_sha256": "89e88521aa1de19d3723605f53e6977f8628efd02a94d7bfa370c0cc75f579aa",
+  "harness_sha256": "fe48e18881d05d4a0ef06671b5fa978a491c4699104c0e1d8ca164c404aacfaf",
+  "judge_sha256": "2c1a9c6c50156f14e6d8e06ee18dc5bbd9e14ff355a9c25236a9e5e3afb30384",
+  "tasks_sha256": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+  "task_ids": [
+    "005be9dd91c95669d6ddde9ae667125c",
+    "0632e496d37badee0350dad358f047c5",
+    "16200f51d63f0a47a58fa17acd49e368",
+    "180ed2ec377ef3a4af9035a21522091a",
+    "1fc28d91d25ccd1c6ba268101326a654",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "2207bb4f21786690cfed20b37253fb8b",
+    "23204728192da9f73197a613d9681c18",
+    "246d654fab7c31d9651007e39e75f74f",
+    "2532fd402d3c741b79894e6ff2269f53"
+  ],
+  "modes": [
+    "on"
+  ],
+  "repeats": 1,
+  "cdp_port": 19236,
+  "profile": "/tmp/bdu-step-verify/profile",
+  "agent": "claude-sonnet-5-5",
+  "judges": "claude-opus-5-5",
+  "planner_call_cap": 12
+}

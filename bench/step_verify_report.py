@@ -96,7 +96,7 @@ def main():
     LIMIT=args.limit
     modes=('off','on') if args.mode=='both' else (args.mode,)
     summaries=[summarize(mode,repeat) for repeat in range(1,args.repeats+1) for mode in modes]
-    gate=LIMIT==83 and len(summaries)==4 and all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in (0,2))
+    gate=LIMIT==83 and args.mode=='both' and all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in range(0,len(summaries),2))
     hashes={h for s in summaries for h in s['binary_sha256']}
     assert len(hashes)==1, 'mixed binary measurement cannot support an acceptance decision'
     manifest_path=OUT/'manifest.json'

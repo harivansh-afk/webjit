@@ -1,0 +1,25 @@
+{
+  "task": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+  "task_id": "005be9dd91c95669d6ddde9ae667125c",
+  "agent_final_answer": "",
+  "reference_length": 4,
+  "action_history": [
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Toggle navigation\"\nexpect text \"Baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Book\"\nexpect text \"Baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick \"Travel information\"\nexpect text \"Baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Travel information\"\nexpect text \"Baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick link \"Help\"\nexpect url *help*",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Toggle navigation\"\nclick button \"Book\"\nclick \"Travel information\"\nexpect text \"Baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nnavigate https://www.qatarairways.com/en-us/help.html?iid=ALL75199970\nexpect url *help*",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Check my baggage allowance\"\nexpect text \"Economy\"\nread info = main",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nread info = main\nexpect text \"baggage\"",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Check my baggage allowance\"\nexpect url *baggage*",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nclick button \"Check my baggage allowance\"\nread lines opts = dialog",
+    "require navigate to baggage allowance page\nrequire economy class baggage weight\nread lines links = navigation\nread lines more = link \"baggage\""
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

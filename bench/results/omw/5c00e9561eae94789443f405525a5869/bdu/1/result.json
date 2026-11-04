@@ -1,0 +1,24 @@
+{
+  "task": "Go to https://www.healthline.com/ and Find the recommended dosage for Vivitrol.",
+  "task_id": "5c00e9561eae94789443f405525a5869",
+  "agent_final_answer": "Healthline's Vivitrol page says: A healthcare professional will give you this injection every 4 weeks.",
+  "reference_length": 5,
+  "action_history": [
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nclick link \"Search drugs\"\nexpect url *drugs*",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nclick menuitem \"V\"\nexpect text \"Vivitrol\"\nclick link \"Vivitrol\"\nexpect text \"Dosage\"",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nclick button \"+ View All\"\nexpect link \"Vivitrol\"\nclick link \"Vivitrol\"\nexpect text \"Vivitrol\"",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread dose = /[^.]*380 mg[^.]*\\./",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread dose = /[^.]*(every 4 weeks|once a month|once every month)[^.]*\\./i",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread art = article",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread freq = /A healthcare professional will give you this injection every 4 weeks\\./\nread dosage = /[^\\n]*(Vivitrol dosage|dosage of Vivitrol)[^\\n]*\\n[^\\n]*\\n[^\\n]*/i",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread freq = /A healthcare professional will give you this injection every 4 weeks\\./\nread dose = /[^.]*380[^.]*\\./",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread freq = /A healthcare professional will give you this injection every 4 weeks\\./\nread dose = /What is the dosage[\\s\\S]{0,900}/i",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread freq = /A healthcare professional will give you this injection every 4 weeks\\./\nread dose = /[^.]*\\bmg\\b[^.]*\\./",
+    "require Vivitrol drug page\nrequire recommended dosage for Vivitrol\nexpect text \"Vivitrol\"\nread freq = /A healthcare professional will give you this injection every 4 weeks\\./\nreturn Healthline's Vivitrol page says: {freq} proved r1=g1, r2=freq"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

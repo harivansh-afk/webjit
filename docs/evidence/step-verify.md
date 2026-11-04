@@ -184,3 +184,35 @@ anticipate a later target after merely opening a menu or category.
 | 18 | 3dca7cbe | `expect text "Car Jack"` | listing; 0.0 | **false**: Automotive category navigation succeeded. Car Jack is a subsequent category target, not the effect of clicking Automotive. |
 | 19 | 3ec0f613 | `expect url *get-accredited*` | page kind expected by the program guards; 0.01 | **false**: Get-accredited URL, title, heading and accreditation content match. Incidental captcha marker is not evidence of failed navigation. |
 | 20 | 3f312ae3 | `expect text "AFC East"` | listing; 0.0 | **uncertain**: Standings URL/title loaded, but AFC East is absent from this bounded excerpt; cannot establish whether the table is omitted or not loaded. |
+
+## Routing diagnosis and bounded continuation (2026-11-04 08:04 UTC)
+
+Deadline: 11:04 UTC (three hours). The requested acceptance run supersedes the
+older two-repeat plan: one repeat per arm, all 83 tasks, **off first**, then on.
+Fresh output: `bench/results/step-verify-v3`; previous results are retained.
+The default may change only with higher all-83 judge B and no higher median wall.
+
+[Per-task routing audit](step-verify-routing.json) lists every development deopt,
+its planner call, destination (including cap exhaustion), choice re-entry and
+choice request. Calibration predates explicit choice-entry instrumentation, so
+its recorded choice requests are included rather than claiming zero repairs.
+
+| Development set | End without return | Read/lookup bypass | Answer contract bypass | Proof bypass | Guard after dialog bypass | Low confidence twice | Choice budget | Other |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Calibration-valid | 13 | 8 | 9 | 6 | 0 | 26 | 0 | 2 |
+| Re-entry | 14 | 3 | 6 | 10 | 1 | 14 | 0 | 0 |
+| Readiness | 17 | 6 | 9 | 12 | 3 | 7 | 1 | 0 |
+
+Readiness has 55 deopts: 47 bypass choice, seven exhaust low-confidence retries,
+and one exhausts the choice budget. Three final-cap deopts do not cause a further
+Sonnet invocation; 52 actual re-entries plus ten initial calls yield 62 calls.
+Most native guards already call `repair_step`; only failed rechecks after a
+successful dialog dismissal bypass it. End-of-program is the largest individual
+bypass class, followed by proof failures. The chooser can execute a control or
+scroll and resume a supplied statement; it cannot synthesize missing reads,
+proof bindings or a return. At program end there is no next statement, and no
+maintained per-requirement satisfaction state identifying the next unmet item.
+Adding a call to `repair_step` there would still deopt immediately afterward.
+Therefore no obvious one-line routing fix reduces planner calls while retaining
+the terminal proof contract. Executor behavior remains unchanged; the conditional
+five-task fix verification is not applicable. Measurement uses the current build.

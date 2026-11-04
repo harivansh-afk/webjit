@@ -1,0 +1,107 @@
+{
+  "default_flip": false,
+  "arms": [
+    {
+      "mode": "on",
+      "repeat": 1,
+      "n": 10,
+      "judge_a": 6,
+      "judge_b": 5,
+      "eligible": 10,
+      "eligible_a": 6,
+      "eligible_b": 5,
+      "median_wall": 33.58807427750435,
+      "planner_calls": 56,
+      "decision_calls": 177,
+      "planner_input": 1211711,
+      "planner_output": 14225,
+      "decisions_input": 748326,
+      "decisions_cached": 204663,
+      "decisions_write_30m": 414033,
+      "decisions_write_12h": 0,
+      "decisions_cost": 0.06676375500000001,
+      "decision_latency_median": 210.307353,
+      "decision_latency_over_1s": 0,
+      "decision_errors": 0,
+      "errors": 0,
+      "initial_judge_errors": 1,
+      "judge_retry_attempts": 0,
+      "judge_errors": 1,
+      "deopts": {
+        "program ended without return": 14,
+        "LookupError": 6,
+        "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by o": 4,
+        "Unproven requirements": 10,
+        "expect": 5,
+        "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short ": 1,
+        "Ungrounded answer": 5,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element #document]; choice confidence below 0.6 twice": 1,
+        "click had no effect": 1,
+        "intended effect not applied": 1
+      },
+      "fallbacks": {
+        "low confidence twice": 14
+      },
+      "choice_taken": 5,
+      "choice_reentries": 19,
+      "choice_calls": 33,
+      "choice_action_errors": 1,
+      "recheck_mismatches": 0,
+      "answers_from_not_ready": 0,
+      "not_ready_answer_share": 0.0,
+      "sonnet_reentries": 46,
+      "completed": 8,
+      "not_ready_terminal": 0,
+      "recovered_answers": 0,
+      "flagged_source_answers": 0,
+      "unknown_usage": 0,
+      "load_median": 3.065,
+      "binary_sha256": [
+        "d53861e8b051af30adc661f1c95596154370ec7b8c156942e00e7c15c3b69512"
+      ]
+    }
+  ],
+  "calibration_audit": {
+    "n": 20,
+    "counts": {
+      "false": 14,
+      "true": 1,
+      "uncertain": 5
+    },
+    "false_mismatch_rate": 0.7
+  },
+  "pricing_usd_per_million": {
+    "uncached": 0.1,
+    "cached": 0.01,
+    "write_30m": 0.125,
+    "write_12h": 0.25
+  },
+  "provenance": {
+    "source_commit": "48fe0042674b48c8e45c6acb5158f6aa30f34ebd",
+    "binary_sha256": "d53861e8b051af30adc661f1c95596154370ec7b8c156942e00e7c15c3b69512",
+    "harness_sha256": "fe48e18881d05d4a0ef06671b5fa978a491c4699104c0e1d8ca164c404aacfaf",
+    "judge_sha256": "2c1a9c6c50156f14e6d8e06ee18dc5bbd9e14ff355a9c25236a9e5e3afb30384",
+    "tasks_sha256": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+    "task_ids": [
+      "005be9dd91c95669d6ddde9ae667125c",
+      "0632e496d37badee0350dad358f047c5",
+      "16200f51d63f0a47a58fa17acd49e368",
+      "180ed2ec377ef3a4af9035a21522091a",
+      "1fc28d91d25ccd1c6ba268101326a654",
+      "20a460a8fe1971b84411c5b1e6ac4186",
+      "2207bb4f21786690cfed20b37253fb8b",
+      "23204728192da9f73197a613d9681c18",
+      "246d654fab7c31d9651007e39e75f74f",
+      "2532fd402d3c741b79894e6ff2269f53"
+    ],
+    "modes": [
+      "on"
+    ],
+    "repeats": 1,
+    "cdp_port": 19236,
+    "profile": "/tmp/bdu-step-verify/profile",
+    "agent": "claude-sonnet-5-5",
+    "judges": "claude-opus-5-5",
+    "planner_call_cap": 12
+  }
+}

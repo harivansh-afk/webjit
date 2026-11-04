@@ -1,0 +1,25 @@
+{
+  "task": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+  "task_id": "c2153fc053112e89c2f103869c4d6890",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick link \"House Cleaning\"\nexpect text \"House Cleaning\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick button \"Change search\"\nexpect textbox \"Zip code\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick button \"House Cleaning  • 22903\"\nexpect textbox \"Zip code\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nfill textbox \"Zip code\" = \"10001\"\nclick button \"Search\"\nexpect text \"10001\"\nexpect radio \"Every week\"\nclick radio \"Every week\"\nexpect radio \"Every week\" [checked]",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick button \"Get 4 quotes\"\nexpect radio \"Every week\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick button \"Continue Request\"\nclick radio \"2 bedrooms\"\nclick button \"Next\"\nexpect text \"How often\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick radio \"2 bedrooms\"\nclick button \"Next\"\nexpect radio \"Every week\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick e12197\nclick button \"Next\"\nexpect radio \"Every week\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick \"2 bedrooms\"\nclick button \"Next\"\nexpect radio \"Every week\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick radio \"3 bedrooms\"\nclick button \"Next\"\nexpect radio \"Every week\"",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick e11933\nclick button \"Get 4 quotes\"\nexpect radio \"2 bedrooms\"\nclick e12197",
+    "require zip code 10001\nrequire house cleaning service\nrequire weekly frequency\nclick button \"Cancel Request\"\nnavigate https://www.thumbtack.com/\nexpect textbox \"Zip code\"\nclick link \"House Cleaning\"\nexpect radio \"Every week\""
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

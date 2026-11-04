@@ -1,0 +1,15 @@
+{
+  "task": "Go to https://www.drugs.com/ and Browse the natural products database.",
+  "task_id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+  "agent_final_answer": "Natural products database page heading: Natural Product Information (Professional)",
+  "reference_length": 2,
+  "action_history": [
+    "require destination page natural products database\nrequire page heading of natural products database\nclick link \"Natural Products\"\nexpect text \"Natural\"\nread h = heading\nreturn Natural products database page: {h} proved r1=g1, r2=h",
+    "require destination page natural products database\nrequire page heading of natural products database\nclick link \"Natural Product Information\"\nexpect text \"Natural\"\nread h = heading\nreturn Natural products database page heading: {h} proved r1=g1, r2=h"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

@@ -1,0 +1,17 @@
+{
+  "task": "Go to https://www.fedex.com/en-us/home.html and Look up tracking information for shipment #3023858502.",
+  "task_id": "6db4a0e346976f2729ba9afcd3208941",
+  "agent_final_answer": "FedEx says: Your tracking number can't be found. It may not be in our system yet or is expired. Double check the number with the shipper or try again later.",
+  "reference_length": 2,
+  "action_history": [
+    "require tracking number 3023858502 entered\nrequire tracking results page reached\nrequire shipment status\nfill textbox \"Tracking number\" = \"3023858502\"\nexpect textbox \"Tracking number\"\nclick button \"TRACK\"\nexpect text \"3023858502\"\nread status = main\nreturn Tracking status for 3023858502: {status} proved r1=g1, r2=g2, r3=status",
+    "require tracking number 3023858502 entered\nrequire tracking results page reached\nrequire shipment status\nexpect textbox \"Tracking number\"\nkey Enter\nexpect text \"3023858502\"\nread status = main\nreturn Tracking status for 3023858502: {status} proved r1=g1, r2=g2, r3=status",
+    "require tracking number 3023858502 entered\nrequire tracking results page reached\nrequire shipment status\nexpect url *no-results-found?trknbr=3023858502*\nread msg = alert\nreturn FedEx tracking lookup for 3023858502 returned no results page; message: {msg} proved r1=g1, r2=g1, r3=msg",
+    "require tracking number 3023858502 entered\nrequire tracking results page reached\nrequire shipment status\nexpect url *no-results-found?trknbr=3023858502*\nread msg = alert\nreturn FedEx says: {msg} proved r1=g1, r2=g1, r3=msg"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

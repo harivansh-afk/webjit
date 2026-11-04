@@ -1,0 +1,25 @@
+{
+  "task": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+  "task_id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nclick link \"Mayo Clinic College of Medicine and Science\"\nexpect text \"Mayo Clinic College of Medicine and Science\"",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nread lines foot = contentinfo\nread lines nav = navigation \"Primary\"",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nclick button \"Menu\"\nread lines menu = navigation \"Primary\"",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nclick button \"Research & Education at Mayo Clinic\"\nread lines menu = navigation \"Primary\"",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nclick link \"Mayo Clinic College of Medicine and Science\"\nexpect url *college.mayo.edu*\nread lines links = main",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nselect combobox \"Location\" = \"Florida\"\nselect combobox \"Degree/Program Type\" = \"Internship\"\nclick button \"Search\"\nexpect text \"Florida\"\nexpect text \"Internship\"\nread res = main",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect text \"Results 1 - 10 of 24 for Florida Internship\"\nread p1 = /Results 1 - 10 of 24 for Florida Internship/\nclick link \"2\"\nexpect text \"Results 11 - 20\"\nread all p2 = heading level 2\nclick link \"3\"\nexpect text \"Results 21 - 24\"\nread all p3 = heading level 2",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect text \"Results 21 - 24\"\nread all last4 = article\nclick link \"2\"\nexpect text \"Results 11 - 20\"\nread all mid10 = article\nreturn Florida internship programs at Mayo Clinic College (24 total). Page 2: {mid10}. Page 3: {last4}. First page includes Administrative Internship Program, Audiology Externship, Biomedical Sciences International Internship, Biostatistics and Data Science Internship, Cardiovascular Medicine Exercise Physiology, Cardiovascular Technology, Clinical Research Coordinator, Clinical Research Internship Study Program, Convergence Science Engineering, and Dietetic Internship. proved r1=g1, r2=mid10",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect text \"Results 11 - 20\"\nread all second = article\nclick link \"1\"\nexpect text \"Results 1 - 10\"\nread all first = article\nclick link \"3\"\nexpect text \"Results 21 - 24\"\nread all third = article\nreturn Florida internships in Mayo Clinic College (24 total). Page 1: {first}. Page 2: {second}. Page 3: {third}. proved r1=g3, r2=first",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect text \"Results 21 - 24\"\nread all third = article\nclick link \"1\"\nexpect text \"Results 1 - 10\"\nread all first = article\nclick link \"2\"\nexpect text \"Results 11 - 20\"\nread all second = article\nreturn Florida internships (24 total): {first} {second} {third} proved r1=g1, r2=first",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect url *college.mayo.edu/academics/*location=Florida*type=Internship*\nexpect text \"Mayo Clinic College of Medicine\"\nexpect text \"Results 11 - 20 of 24 for Florida Internship\"\nread all second = article\nreturn Florida internship programs in the Mayo Clinic College of Medicine and Science include, from page 2 of 3 (24 total): {second} proved r1=g2, r2=second",
+    "require Mayo Clinic College of Medicine and Science page\nrequire Florida internship programs\nexpect url *college.mayo.edu/academics/*location=Florida*type=Internship*\nread crumb = heading \"Academics\"\nclick link \"3\"\nexpect text \"Results 21 - 24\"\nread all third = article\nclick link \"1\"\nexpect text \"Results 1 - 10\"\nread all first = article\nclick link \"2\"\nexpect text \"Results 11 - 20\"\nread all second = article\nreturn Florida internships: {first} {second} {third} proved r1=crumb, r2=first"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

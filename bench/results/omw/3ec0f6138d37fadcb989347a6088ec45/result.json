@@ -1,12 +1,12 @@
 {
   "task": "Go to https://www.bbb.org/ and Open the page to learn more about how to get accredited.",
   "task_id": "3ec0f6138d37fadcb989347a6088ec45",
-  "agent_final_answer": "I opened the BBB \"Get Accredited\" page (https://www.bbb.org/get-accredited), headed \"Get Accredited\". It explains the benefits of BBB Accreditation: greater visibility, enhanced credibility through the Accreditation Seal, and differentiation from competitors. It also covers business tools such as the Get a Quote program and the Business Profile page, and says accredited businesses pay annual dues. The page has a contact form, protected by reCAPTCHA, where your local BBB follows up with you. I did not submit that form. The footer links to an \"Apply for BBB Accreditation\" page at https://www.bbb.org/apply.",
+  "agent_final_answer": "Opened the page: Get Accredited.",
   "reference_length": 2,
   "action_history": [
-    "click link \"BBB Accreditation\"\nexpect url **get-accredited*\nread content = main\nreturn Opened the BBB accreditation page (https://www.bbb.org/get-accredited). Content: {content}",
-    "navigate https://www.bbb.org/get-accredited\nexpect url **get-accredited*\nread content = main\nreturn Opened the BBB accreditation page (https://www.bbb.org/get-accredited). Content: {content}",
-    "expect url **get-accredited*\nread title = heading \"Get Accredited\"\nreturn I opened the BBB \"Get Accredited\" page (https://www.bbb.org/get-accredited), headed \"{title}\". It explains the benefits of BBB Accreditation: greater visibility, enhanced credibility through the Accreditation Seal, and differentiation from competitors. It also covers business tools such as the Get a Quote program and the Business Profile page, and says accredited businesses pay annual dues. The page has a contact form, protected by reCAPTCHA, where your local BBB follows up with you. I did not submit that form. The footer links to an \"Apply for BBB Accreditation\" page at https://www.bbb.org/apply."
+    "require navigate to BBB site\nrequire open the page about getting accredited\nclick link \"Apply for accreditation\"\nexpect url *get-accredited*\nread title = heading\nreturn Opened the accreditation page: {title}. proved r1=g1, r2=title",
+    "require navigate to BBB site\nrequire open the page about getting accredited\nexpect url *bbb.org/get-accredited*\nexpect text \"Learn more about BBB Accreditation\"\nreturn The BBB accreditation page loaded, but the site flagged a captcha block, so I can't confirm it opened normally. proved r1=g1, r2=g2",
+    "require navigate to BBB site\nrequire open the page about getting accredited\nexpect url *bbb.org/get-accredited*\nread heading1 = heading \"Get Accredited\"\nreturn Opened the page: {heading1}. proved r1=g1, r2=heading1"
   ],
   "arm": "bdu",
   "repeat": 1,

@@ -1,0 +1,21 @@
+{
+  "task": "Go to https://mega.io/ and View the pricing plan for 'Business'. Specifically, we have 100 users. We need a 1PB storage quota and a 50 TB transfer quota.",
+  "task_id": "a96fca87a17d792644e736d1d10d3cbe",
+  "agent_final_answer": "Business plan with spinbutton = \"100\" 100 users, spinbutton = \"1000\" 1000 TB storage, spinbutton = \"50\" [focused] 50 TB transfer: $4,489.43 USD per month.",
+  "reference_length": 5,
+  "action_history": [
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nclick e1749\nexpect url *business*",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nclick e3556\nexpect url *pricing*",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nclick button \"Business\"\nexpect heading \"Business\"\nread biz = main",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nread biz = main",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nfill e6613 = \"100\"\nfill e6667 = \"1000\"\nfill e6668 = \"50\"\nread calc = main",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nclick e6668\nkey Enter\nkey Tab\nread users = e6613\nread storage = e6667\nread transfer = e6668\nread total = /Total monthly estimate\\s*(\\$[\\d,\\.]+ \\* USD per month)/\nread quota = /Transfer quota spinbutton = \"\\d+\" [^\"]*slider = \"[\\d\\.]+\" [\\d,]+ TB/\nreturn Business plan: {users} users, storage {storage} TB, transfer {transfer} TB, total {total}. proved r1=total, r2=users, r3=storage, r4=transfer",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nfill e6668 = \"50\" submit\nread calc = main",
+    "require Business plan pricing page\nrequire 100 users configured\nrequire 1PB storage quota\nrequire 50 TB transfer quota\nread users = e6613\nread storage = e6667\nread transfer = e6668\nread total = /Total monthly estimate\\s*(\\$[\\d,\\.]+)/\nreturn Business plan with {users} users, {storage} TB storage, {transfer} TB transfer: {total} USD per month. proved r1=total, r2=users, r3=storage, r4=transfer"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

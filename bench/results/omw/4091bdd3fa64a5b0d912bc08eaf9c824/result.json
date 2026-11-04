@@ -1,0 +1,19 @@
+{
+  "task": "Go to https://new.mta.info/ and Find the list of neighborhood maps for Brooklyn on new.mta.info.",
+  "task_id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+  "agent_final_answer": "Found the page \"Brooklyn neighborhood maps\" at mta.info/maps/neighborhood-maps/brooklyn, listing station maps from 4 Av-9 St (F)(G)  -> https://www.mta.info/document/1461 onward.",
+  "reference_length": 5,
+  "action_history": [
+    "require Brooklyn neighborhood maps list page\nclick button \"Main Menu\"\nexpect link \"Maps\"",
+    "require Brooklyn neighborhood maps list page\nread lines menu = navigation\nreturn menu proved r1=menu",
+    "require Brooklyn neighborhood maps list page\nclick link \"Maps\"\nexpect url *maps*\nread lines maps = main",
+    "require Brooklyn neighborhood maps list page\nclick link \"Neighborhood maps\"\nexpect url *neighborhood-maps*\nread lines nm = article",
+    "require Brooklyn neighborhood maps list page\nclick link \"Brooklyn\"\nexpect url *neighborhood-maps/brooklyn*\nread bk = article\nreturn Brooklyn neighborhood maps: {bk} proved r1=bk",
+    "require Brooklyn neighborhood maps list page\nexpect url *neighborhood-maps/brooklyn*\nread title = heading \"Brooklyn neighborhood maps\"\nread first = link \"4 Av-9 St (F)(G)\"\nreturn Found the page \"{title}\" at mta.info/maps/neighborhood-maps/brooklyn, listing station maps from {first} onward. proved r1=title"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

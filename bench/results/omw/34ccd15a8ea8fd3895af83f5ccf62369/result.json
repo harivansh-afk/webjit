@@ -1,0 +1,16 @@
+{
+  "task": "Go to https://us.megabus.com/ and Find out what to do when I lose an item on a bus on us.megabus.",
+  "task_id": "34ccd15a8ea8fd3895af83f5ccf62369",
+  "agent_final_answer": "Megabus FAQ on lost items: tab \"What do I do if I lost an item on the bus? \"\nWhat do I do if I lost an item on the bus? ",
+  "reference_length": 3,
+  "action_history": [
+    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick button \"Explore Megabus\"\nexpect text \"Lost\"",
+    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick link \"FAQs\"\nexpect url *help*\nexpect text \"lost\"",
+    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick button \"What do I do if I lost an item on the bus?\"\nexpect text \"lost\"\nread answer = tab \"What do I do if I lost an item on the bus?\"\nreturn Megabus FAQ on lost items: {answer} proved r1=g1, r2=g1, r3=answer"
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

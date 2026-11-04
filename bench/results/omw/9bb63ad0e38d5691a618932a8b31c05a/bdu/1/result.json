@@ -1,0 +1,21 @@
+{
+  "task": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+  "task_id": "9bb63ad0e38d5691a618932a8b31c05a",
+  "agent_final_answer": "",
+  "reference_length": 5,
+  "action_history": [
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nfill combobox \"Search\" = \"Nest Hello Video Doorbell\" submit\nexpect text \"Nest Hello\"",
+    "# Executor choice repair, statement 4: e22763 link \"Why did this happen?\" -> https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fq%3DNest%2BHello%2BVideo%2BDoorbell%26sca_esv%3Dce109d3aad50bd4f%26udm%3D28%26sxsrf%3DAKL5yDiRO0_PWRrg0IX7g_3_k1U0P-k5wg%253A1793774624362%26shopmd%3D1%26ei%3DINTqaoeeFOPk5NoP8Nyk-Qw%26biw%3D552%26bih%3D856%26ved%3D2ahUKEwiHrqma2-2XAxVjMlkFHXAuKc8Q4dUDegQIBBAZ%26uact%3D5%26oq%3DNest%2BHello%2BVideo%2BDoorbell%26gs_lp%3DEhlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhlOZXN0IEhlbGxvIFZpZGVvIERvb3JiZWxsMgUQABiABDIFEAAYgAQyBhAAGBYYHjIGEAAYFhgeSKYKUCFYigpwAXgAkAEAmAEloAHSBaoBAjI0sAEAuAEDyAEA-AEBmAIZoAKABqgCCMICCxAAGI8BGLADGOoCmAMCkAYIkgcCMjWgB-1TsgcCMjS4B_0FwgcEOS0yNcgH-sYGgAgB%26sclient%3Dgws-wiz-modeless-shopping%26sei%3DJdTqavaJE5Hi5NoPy7e94AQ&q=EgRJq3f3GKWoq9cGIjBEaovD9M8N_nzWiobpYe-vL2CS2EOlHgIt5HG5u9nF1uOCCLr488hiLOvF9Pbm8-4yAVJaAUNgkObvhKLWzP7HAQ#\nclick e22763\n# result: landed on an error page (https://www.google.com/search?q=Nest+Hello+Video+Doorbell&sca_esv=ce109d3aad50bd4f&udm=28&sxsrf=AKL5yDiRO0_PWRrg0IX7g_3_k1U0P-k5wg%3A1793774624362&shopmd=1&ei=INTqaoeeFOPk5NoP8Nyk-Qw&biw=552&bih=856&ved=2ahUKEwiHrqma2-2XAxVjMlkFHXAuKc8Q4dUDegQIBBAZ&uact=5&oq=Nest+Hello+Video+Doorbell&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhlOZXN0IEhlbGxvIFZpZGVvIERvb3JiZWxsMgUQABiABDIFEAAYgAQyBhAAGBYYHjIGEAAYFhgeSKYKUCFYigpwAXgAkAEAmAEloAHSBaoBAjI0sAEAuAEDyAEA-AEBmAIZoAKABqgCCMICCxAAGI8BGLADGOoCmAMCkAYIkgcCMjWgB-1TsgcCMjS4B_0FwgcEOS0yNcgH-sYGgAgB&sclient=gws-wiz-modeless-shopping&sei=JdTqavaJE5Hi5NoPy7e94AQ); go back and use the site's own navigation",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nnavigate https://www.google.com/shopping?udm=28\nexpect combobox \"Search\"",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nfill combobox \"Search\" = \"Nest Hello Video Doorbell\" submit\nexpect url *google.com/search*",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nexpect text \"unusual traffic\"\nread notice = /Our systems have detected unusual traffic[^.]*\\./",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nexpect !text \"unusual traffic\"",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nread status = /Time: [0-9T:\\-Z]+/\nexpect !text \"unusual traffic\"",
+    "require search for Nest Hello Video Doorbell\nrequire open product reviews\nrequire filter 1-star ratings\nnavigate https://www.google.com/shopping?udm=28\nexpect combobox \"Search\"\nfill combobox \"Search\" = \"Nest Hello Video Doorbell\" submit\nexpect !text \"unusual traffic\""
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": true,
+  "blocked_text": "captcha"
+}
