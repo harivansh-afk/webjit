@@ -1,4 +1,4 @@
-"""Summarize only this experiment's four complete paired arms, retaining failures."""
+"""Summarize complete experiment arms, retaining failures and usage gaps."""
 import argparse
 from collections import Counter
 import json
@@ -118,7 +118,22 @@ def main():
         assert hashes=={manifest['binary_sha256']}, 'rows do not match the recorded build'
     audit=json.loads((ROOT/'docs/evidence/step-verify-calibration.json').read_text())
     labels=Counter(r['manual_assessment'] for r in audit)
-    result={'default_flip':gate,'arms':summaries,
+    # Diagnostic only: do not treat missing CLI usage as zero planner work.
+    # The acceptance gate and primary scores retain the all-task denominator.
+    usage_complete_pairs = []
+    if args.mode == 'both':
+        for repeat in range(1, args.repeats + 1):
+            off = {r['task']: r for r in rows(OUT/f'off-r{repeat}.jsonl')}
+            on = {r['task']: r for r in rows(OUT/f'on-r{repeat}.jsonl')}
+            common = sorted(t for t in off.keys() & on.keys() if 'bdu' in off[t] and 'bdu' in on[t])
+            usage_complete_pairs.append(dict(
+                repeat=repeat, n=len(common), excluded_tasks=sorted((off.keys() | on.keys()) - set(common)),
+                off_planner_calls=sum(off[t]['model_calls'] for t in common),
+                on_planner_calls=sum(on[t]['model_calls'] for t in common),
+                off_median_wall=median(off[t]['wall_s'] for t in common) if common else None,
+                on_median_wall=median(on[t]['wall_s'] for t in common) if common else None,
+            ))
+    result={'default_flip':gate,'arms':summaries,'usage_complete_pairs':usage_complete_pairs,
             'calibration_audit':dict(n=len(audit),counts=dict(labels),false_mismatch_rate=labels['false']/len(audit)),
             'pricing_usd_per_million':dict(uncached=0.10,cached=0.01,write_30m=0.125,write_12h=0.25),
             'provenance':json.loads(manifest_path.read_text()) if manifest_path.exists() else None}
