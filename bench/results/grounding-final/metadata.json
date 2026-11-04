@@ -1,0 +1,35 @@
+{
+  "baseline_commit": "001549e",
+  "changed_runtime_commit": "f01639b",
+  "runner_commit": "88ecad2",
+  "browser": "build-3 Chromium 149.0.7827.114",
+  "cdp": "http://127.0.0.1:19235",
+  "profile": "/tmp/bdu-grounding/profile",
+  "agent": "claude-sonnet-5-5",
+  "judge": "claude-opus-5-5",
+  "max_calls": 12,
+  "order": "Task-paired, alternating first arm; grade reverses first arm each repeat.",
+  "binary_sha256": {
+    "before": "f245abb891b33bff7a7d3d9bbffed14aed28140422f54f28666a4fa253d9d849",
+    "after": "30485167c41a4ab6effeec4c0cec511801ab2f86676663a2b1123cf015260f32"
+  },
+  "task_sha256": {
+    "tasks.json": "d3d8e1169b18cbf3f4f18c8172814a4cec22aee42e68f2c6df674a2bf6e79d82",
+    "omw-easy-gate20.json": "f94f86273c6bef6e05725981452d1d5b95d55471789dc1d1f0bd2d87147bc3df",
+    "omw-easy.json": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456"
+  },
+  "grade_default_rule": "For each repeat, grade judge B >= off judge B and grade true-label precision >= 75%; full 83 task denominator.",
+  "cleanup": "Close all extra private-browser page targets after each task, outside measured wall; preserve initial blank tab.",
+  "runner_commits": [
+    "149a573",
+    "88ecad2"
+  ],
+  "validation": {
+    "cargo_test": "passed after final runtime/prompt changes",
+    "cleanup_persistence_unittest": "passed",
+    "grade_task_coverage": "83 unique tasks per arm per repeat; 332 total",
+    "caps": "at most 12 planner calls and 2 verifier assessments",
+    "browser_cleanup": "profile stopped; no listener on 19235",
+    "credential_scan": "passed"
+  }
+}

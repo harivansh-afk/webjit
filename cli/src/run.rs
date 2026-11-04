@@ -775,7 +775,7 @@ pub async fn run(
             outcome.reason = if newly_blocked {
                 "The site blocked access. Read the BLOCKED header and return a short explanation; do not claim the task succeeded."
             } else {
-                "The return was a raw page dump, not an answer. Answer the GOAL in sentences; use specific {var} placeholders with short connective text."
+                "The return was a raw page dump, not an answer. Answer the GOAL in its requested format, supported by cited reads or guards; placeholders are optional."
             }.into();
         }
         // Only a terminal answer carries the label, never an earlier candidate.
