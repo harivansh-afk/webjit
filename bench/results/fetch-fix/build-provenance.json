@@ -8,5 +8,8 @@
   "runtime_source_commit": "33a5b76",
   "browser_source_commit": "18e00d9",
   "step2_runtime_source_commit": "9cc9ecd",
-  "cdp": "http://127.0.0.1:19233"
+  "cdp": "http://127.0.0.1:19233",
+  "baseline_historical_answer_sha256": "5694703e3f4604c3a3b8aa8fee7bb313ec0c1c98fe3fafdd56c6973c7de6ab17",
+  "native_initial_runtime_source_commit": "b01e00b",
+  "native_initial_browser_source_commit": "14b3b65"
 }
