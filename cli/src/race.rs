@@ -80,7 +80,7 @@ pub async fn execute(
     let telemetry = Arc::new(std::sync::Mutex::new(Vec::new()));
     for (index, source) in sources.into_iter().enumerate() {
         records.push(json!({"program": index + 1, "source": source, "status":"cancelled"}));
-        let id = match browser.new_target("about:blank", true).await {
+        let id = match browser.new_hidden_target("about:blank").await {
             Ok(id) => id,
             Err(e) => {
                 records[index]["status"] = json!("setup-error");

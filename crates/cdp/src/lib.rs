@@ -294,6 +294,20 @@ impl Browser {
         Ok(r["targetId"].as_str().context("targetId")?.to_string())
     }
 
+    /// Session-owned hidden target for speculative execution. Hidden targets do
+    /// not enter the tab strip and are destroyed when this CDP connection closes.
+    pub async fn new_hidden_target(&self, url: &str) -> Result<String> {
+        let r = self
+            .conn
+            .send(
+                "Target.createTarget",
+                json!({"url": url, "background": true, "hidden": true}),
+                None,
+            )
+            .await?;
+        Ok(r["targetId"].as_str().context("targetId")?.to_string())
+    }
+
     pub async fn attach(&self, target_id: &str) -> Result<Page> {
         let r = self
             .conn
