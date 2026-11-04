@@ -79,3 +79,8 @@ def test_empty_or_link_only_html_is_not_document_content():
         candidate=dict(endpoint='detail',args=[],rows=rows)
         tag_document(candidate,[endpoint],'Open the document')
         assert 'fetched_document' not in candidate
+
+
+def test_login_aliases_are_excluded_even_with_generic_link_text():
+    for path in ('/signin','/signup','/account','/accounts/profile'):
+        assert not safe_link('https://example.test'+path,'Continue','https://example.test')

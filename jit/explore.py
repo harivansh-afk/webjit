@@ -15,7 +15,7 @@ from .template import gql, gql_safe
 from .generate import replay_reason
 from .ingest import atomic, ingest
 
-DENY = re.compile(r'\b(buy|purchase|checkout|cart|premium|create|edit|wishlist|favorite|follow|login|log in|sign in|sign up|subscribe|subscription|logout|signout|delete|remove|register|donate|payment|book now|reserve|apply now|send|submit)\b', re.I)
+DENY = re.compile(r'\b(buy|purchase|checkout|cart|premium|create|edit|wishlist|favorite|follow|account|accounts|login|signin|signup|log in|sign in|sign up|subscribe|subscription|logout|signout|delete|remove|register|donate|payment|book now|reserve|apply now|send|submit)\b', re.I)
 
 
 def safe_link(url, text, origin):
