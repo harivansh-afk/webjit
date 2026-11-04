@@ -1,0 +1,53 @@
+import json
+from unittest.mock import patch
+from jit.ingest import compile_host, ingest
+from jit.arguments import goal_values, argument_questions, argument_candidates, detail_candidates
+from jit.generate import generate
+from test_compiler import record, labelled
+
+
+def fake_label(endpoints, audit):
+    for e in endpoints:
+        e.update(data=True, safe=True, safe_probability=.99, semantics='detail')
+    return dict(answers=[], batches=[])
+
+
+def test_incremental_names_and_labels(tmp_path):
+    with patch('jit.ingest.label', side_effect=fake_label) as label:
+        compile_host([record('/api/items/1')], tmp_path)
+        before=json.loads((tmp_path/'endpoints.json').read_text())
+        compile_host([record('/api/items/2'),record('/other/items/3')], tmp_path)
+        assert len(label.call_args.args[0]) == 1
+        after=json.loads((tmp_path/'endpoints.json').read_text())
+        old=next(e for e in after if e['id']==before[0]['id'])
+        assert old['function']==before[0]['function']
+        assert len(after)==2 and len({e['function'] for e in after})==2
+        assert len(old['examples'])==2
+        compile_host([record('/api/items/2')],tmp_path)
+        assert label.call_args.args[0]==[]
+
+
+def test_hosts_and_failed_run_recordings(tmp_path):
+    source=tmp_path/'failed-run'/'requests.jsonl';source.parent.mkdir()
+    other=record();other['origin']='https://second.example'
+    source.write_text('\n'.join(json.dumps(r) for r in [record(),other]))
+    with patch('jit.ingest.label', side_effect=fake_label):ingest(source,tmp_path/'atlas')
+    assert len(list((tmp_path/'atlas').glob('*/recordings/*.jsonl')))==2
+    assert all(r['status']=='ok' for r in json.loads(source.with_name('atlas.json').read_text()))
+
+
+def test_typed_goal_arguments():
+    endpoints=labelled([record()]);generate(endpoints)
+    goal='Find "New York" books on 2026-11-04 with price 25'
+    assert {'New York','2026-11-04','25'} <= set(goal_values(goal))
+    qs, bindings=argument_questions(endpoints,goal)
+    name=next(q['name'] for q in qs if q['name'].endswith('_2'))
+    result=argument_candidates(endpoints,bindings,{name:{'choice':'"New York"'}})
+    assert result[0]['args'][2]=='New York'
+
+
+def test_live_href_and_id_edges():
+    endpoints=labelled([record('/api/items/1')]);e=endpoints[0];e['semantics']='detail';e['params'][0]['semantics']='id';generate(endpoints)
+    assert detail_candidates({'rows':[{'href':'/api/items/42'}]},endpoints)[0]['args']==[42]
+    assert detail_candidates({'rows':[{'id':43}]},endpoints)[0]['args']==[43]
+    assert detail_candidates({'rows':[{'href':'https://evil.example/api/items/42'}]},endpoints)==[]

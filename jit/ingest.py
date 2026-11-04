@@ -5,7 +5,8 @@ import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
-from .template import templates
+from .template import templates, response_value
+from genson import SchemaBuilder
 from .label import label
 from .generate import generate
 
@@ -21,7 +22,7 @@ def compile_host(records, dest):
     old_path = dest / 'endpoints.json'
     old = json.loads(old_path.read_text()) if old_path.exists() else []
     by_id = {e['id']: e for e in old}
-    incoming = templates(records)
+    incoming = templates([r for r in records if 200 <= r["response"].get("status", 0) < 300 and response_value(r) is not None])
     new = [e for e in incoming if e['id'] not in by_id]
     labels = label(new, dest / 'decisions')
     for e in incoming:
@@ -31,6 +32,11 @@ def compile_host(records, dest):
             for key in ('examples', 'triggered_by', 'observed_origins'):
                 values = previous.get(key, []) + e.get(key, [])
                 previous[key] = list({json.dumps(v, sort_keys=True): v for v in values}.values())
+            schema = SchemaBuilder()
+            schema.add_schema(previous['response_schema'])
+            schema.add_schema(e['response_schema'])
+            previous['response_schema'] = schema.to_schema()
+            previous['response_samples'] = e['response_samples'] or previous['response_samples']
             previous['observations'] = previous.get('observations', 0) + e['observations']
         else:
             by_id[e['id']] = e

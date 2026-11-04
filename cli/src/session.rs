@@ -92,7 +92,7 @@ pub fn compile_recording(path: &str) -> Result<()> {
     });
     let mut command = std::process::Command::new("uv");
     command.args(["run", "--project", &project, "jit", "ingest", path]);
-    if let Ok(atlas) = std::env::var("BDU_ATLAS_DIR") { command.args(["--atlas", &atlas]); }
+    if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
     let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
     command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);
     #[cfg(unix)] {
