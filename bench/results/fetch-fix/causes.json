@@ -175,6 +175,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "other: no correlated loadingFailed",
+        "page_url": "https://umich.edu/",
+        "page_origin": "https://umich.edu",
+        "request_origin": "https://umdearborn.edu",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -354,6 +366,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "other: no correlated loadingFailed",
+        "page_url": "https://umich.edu/",
+        "page_origin": "https://umich.edu",
+        "request_origin": "https://umdearborn.edu",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -511,6 +535,20 @@
         "http_status": [
           401
         ]
+      },
+      "native-final": {
+        "cause": "HTTP 401",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C+OH",
+        "page_origin": "https://www.healthgrades.com",
+        "request_origin": "https://provider-search-api-east-blue.healthgrades.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          401
+        ]
       }
     }
   },
@@ -656,6 +694,20 @@
         "http_status": []
       },
       "native-initial": {
+        "cause": "HTTP 401",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C+OH",
+        "page_origin": "https://www.healthgrades.com",
+        "request_origin": "https://provider-search-api-east-blue.healthgrades.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          401
+        ]
+      },
+      "native-final": {
         "cause": "HTTP 401",
         "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C+OH",
         "page_origin": "https://www.healthgrades.com",
@@ -837,6 +889,20 @@
         "http_status": [
           401
         ]
+      },
+      "native-final": {
+        "cause": "HTTP 401",
+        "page_url": "https://www.healthgrades.com/usearch?entityCode=PS609&searchType=PracticingSpecialty&what=Optometrist&pt=39.961960%2C-83.002983&state=OH&where=Columbus%2C+OH",
+        "page_origin": "https://www.healthgrades.com",
+        "request_origin": "https://zocdoc-api.healthgrades.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          401
+        ]
       }
     }
   },
@@ -1003,6 +1069,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1173,6 +1251,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://contentapi.twnmm.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1335,6 +1425,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1497,6 +1599,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1659,6 +1773,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1821,6 +1947,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -1973,6 +2111,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://cdn.jwplayer.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2139,6 +2289,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2301,6 +2463,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2463,6 +2637,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2615,6 +2801,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://trust.bitsighttech.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2777,6 +2975,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -2947,6 +3157,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://contentapi.twnmm.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3117,6 +3339,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://contentapi.twnmm.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3283,6 +3517,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3445,6 +3691,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3597,6 +3855,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://cdn.jwplayer.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3759,6 +4029,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -3911,6 +4193,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://trust.bitsighttech.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -4073,6 +4367,18 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "page not on origin",
+        "page_url": "chrome-error://chromewebdata/",
+        "page_origin": "chrome-error://chromewebdata",
+        "request_origin": "https://weatherapi.pelmorex.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": []
       }
     }
   },
@@ -4243,6 +4549,20 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "success",
+        "page_url": "https://www.espn.com/",
+        "page_origin": "https://www.espn.com",
+        "request_origin": "https://site.web.api.espn.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
       }
     }
   },
@@ -4384,6 +4704,20 @@
         "http_status": []
       },
       "native-initial": {
+        "cause": "success",
+        "page_url": "https://www.espn.com/",
+        "page_origin": "https://www.espn.com",
+        "request_origin": "https://site.web.api.espn.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
+      },
+      "native-final": {
         "cause": "success",
         "page_url": "https://www.espn.com/",
         "page_origin": "https://www.espn.com",
@@ -4566,6 +4900,20 @@
         "http_status": [
           404
         ]
+      },
+      "native-final": {
+        "cause": "HTTP 404",
+        "page_url": "https://www.espn.com/",
+        "page_origin": "https://www.espn.com",
+        "request_origin": "https://fcast.espncdn.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          404
+        ]
       }
     }
   },
@@ -4723,6 +5071,20 @@
         "http_status": []
       },
       "native-initial": {
+        "cause": "HTTP 404",
+        "page_url": "https://www.espn.com/",
+        "page_origin": "https://www.espn.com",
+        "request_origin": "https://fcast.espncdn.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          404
+        ]
+      },
+      "native-final": {
         "cause": "HTTP 404",
         "page_url": "https://www.espn.com/",
         "page_origin": "https://www.espn.com",
@@ -4900,6 +5262,20 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "success",
+        "page_url": "https://www.allrecipes.com/",
+        "page_origin": "https://www.allrecipes.com",
+        "request_origin": "https://cdn.jwplayer.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
       }
     }
   },
@@ -5065,6 +5441,20 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "success",
+        "page_url": "https://www.allrecipes.com/",
+        "page_origin": "https://www.allrecipes.com",
+        "request_origin": "https://cdn.jwplayer.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
       }
     }
   },
@@ -5218,6 +5608,20 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "success",
+        "page_url": "https://www.allrecipes.com/",
+        "page_origin": "https://www.allrecipes.com",
+        "request_origin": "https://image6.pubmatic.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
       }
     }
   },
@@ -5359,6 +5763,20 @@
         "http_status": []
       },
       "native-initial": {
+        "cause": "success",
+        "page_url": "https://www.allrecipes.com/",
+        "page_origin": "https://www.allrecipes.com",
+        "request_origin": "https://image6.pubmatic.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
+      },
+      "native-final": {
         "cause": "success",
         "page_url": "https://www.allrecipes.com/",
         "page_origin": "https://www.allrecipes.com",
@@ -5484,6 +5902,20 @@
         ]
       },
       "native-initial": {
+        "cause": "success",
+        "page_url": "https://www.imdb.com/find/?q=Heat+1995&ref_=hm_nv_srb_sm",
+        "page_origin": "https://www.imdb.com",
+        "request_origin": "https://www.imdb.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
+      },
+      "native-final": {
         "cause": "success",
         "page_url": "https://www.imdb.com/find/?q=Heat+1995&ref_=hm_nv_srb_sm",
         "page_origin": "https://www.imdb.com",
@@ -5679,6 +6111,20 @@
         "http_status": [
           200
         ]
+      },
+      "native-final": {
+        "cause": "success",
+        "page_url": "https://www.npr.org/",
+        "page_origin": "https://www.npr.org",
+        "request_origin": "https://cdn.jwplayer.com",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
       }
     }
   },
@@ -5834,6 +6280,20 @@
         "http_status": []
       },
       "native-initial": {
+        "cause": "success",
+        "page_url": "https://www.wikipedia.org/",
+        "page_origin": "https://www.wikipedia.org",
+        "request_origin": "https://en.wikipedia.org",
+        "request_urls": [],
+        "request_methods": [],
+        "sent_header_names": [],
+        "loadingFailed": [],
+        "console": [],
+        "http_status": [
+          200
+        ]
+      },
+      "native-final": {
         "cause": "success",
         "page_url": "https://www.wikipedia.org/",
         "page_origin": "https://www.wikipedia.org",

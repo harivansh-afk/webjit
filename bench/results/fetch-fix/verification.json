@@ -28,5 +28,19 @@
       "4 MiB body bound"
     ]
   },
-  "chromium_rebuild_seconds": 74.86
+  "chromium_rebuild_seconds": 74.86,
+  "shutdown": {
+    "pid": 4141007,
+    "port": 19233,
+    "port_closed": true,
+    "owned_chrome_processes": 0,
+    "removed_profiles": [
+      "/tmp/bdu-fetch-fix/profile",
+      "/tmp/bdu-fetch-fix/profile-diagnostics",
+      "/tmp/bdu-fetch-fix/profile-preliminary",
+      "/tmp/bdu-fetch-fix/profile-answer1",
+      "/tmp/bdu-fetch-fix/profile-answer2",
+      "/tmp/bdu-fetch-fix/profile-split"
+    ]
+  }
 }
