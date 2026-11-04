@@ -51,6 +51,8 @@ def main():
                     compile_failures=[c.get('error') for c in compiles if c.get('status')!='ok'],
                     errors=[e for c in crawls for e in c.get('errors',[])],
                     reports=crawls))
+    for arm in summaries:
+        arm['label_usd']=sum(s['label_usd'] for s in sites if s['arm']==arm['arm'])
     gate=all(s['rows']==83 and s['judged']==83 for s in summaries)
     for off,on in zip(summaries[::2],summaries[1::2]):
         gate=gate and on['judge_b']>=off['judge_b'] and on['median_wall']<off['median_wall']
@@ -59,13 +61,14 @@ def main():
     gate=bool(gate and accepts and correct/accepts>=.95)
     (OUT/'summary.json').write_text(json.dumps(dict(arms=summaries,paired=paired,sites=sites,default_gate=gate),indent=2))
     lines=['# Inline first-contact exploration','','Default: **'+('gate passed; review before enabling' if gate else 'off; rollout gate not met')+'**.','',
-        '| Repeat | Inline | Rows / 83 | Judge A | Judge B | Median wall s | Mean planner calls | Attempts / tasks | Accepts / B correct | Input / output tokens | Decisions tokens |',
-        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+        '| Repeat | Inline | Rows / 83 | Judge A | Judge B | Median wall s | Mean planner calls | Attempts / tasks | Accepts / B precision | Input / output tokens | Decisions tokens | Label USD |',
+        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for s in summaries:
         arm,repeat=s['arm'].split('-')
         wall=f"{s['median_wall']:.2f}" if s['median_wall'] is not None else '—'
         calls=f"{s['mean_planner_calls']:.2f}" if s['mean_planner_calls'] is not None else '—'
-        lines.append(f"| {repeat} | {arm} | {s['rows']}/83 | {s['judge_a']} | {s['judge_b']} | {wall} | {calls} | {s['inline_attempted']}/{s['inline_attempted_tasks']} | {s['inline_accepted']}/{s['inline_accepted_b']} | {s['input_tokens']:,}/{s['output_tokens']:,} | {s['decisions_tokens']:,} |")
+        precision=f"{100*s['inline_accepted_b']/s['inline_accepted']:.1f}%" if s['inline_accepted'] else '—'
+        lines.append(f"| {repeat} | {arm} | {s['rows']}/83 | {s['judge_a']} | {s['judge_b']} | {wall} | {calls} | {s['inline_attempted']}/{s['inline_attempted_tasks']} | {s['inline_accepted']} / {precision} | {s['input_tokens']:,}/{s['output_tokens']:,} | {s['decisions_tokens']:,} | ${s['label_usd']:.6f} |")
     lines += ['', 'Matched-task comparison (unpaired rows remain in the per-arm totals above):', '',
         '| Repeat | Matched tasks | Off B | On B | Off median s | On median s |',
         '|---|---:|---:|---:|---:|---:|']
