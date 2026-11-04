@@ -35,6 +35,7 @@ def main():
         assert not ATLAS.exists(), 'Must start with an empty atlas directory'
         ATLAS.mkdir(parents=True)
     else:assert ATLAS.is_dir()
+    end_time = float(os.environ.get('BDU_EXPERIMENT_DEADLINE', time.time()+10800))
     env=dict(os.environ)
     env.update(BDU_CDP='http://127.0.0.1:19234',BDU_SESSION='explore',BDU_ENGINE='agent',
                BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_PROMPT='whole',BDU_LANG='dsl',
@@ -49,6 +50,7 @@ def main():
         tasks = ROOT/'bench/omw-easy.json' if name.startswith('repeat') else ROOT/'bench/results/atlas-every-run/heldout-tasks.json' if name.startswith('heldout') else OUT/'novel-tasks.json'
         count = 83 if name.startswith('repeat') else 12 if name.startswith('heldout') else 8
         if phases.index(name)<phases.index(args.start):continue
+        if time.time() >= end_time: break
         assert digest==hashlib.sha256(binary.read_bytes()).hexdigest()
         frozen=SCRATCH/(name+'-atlas')
         shutil.copytree(ATLAS,frozen,ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
@@ -82,9 +84,15 @@ def main():
                     except Exception:time.sleep(.2)
                 else:raise RuntimeError('scratch browser did not start')
                 judge=subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(output),'--expected',str(count)],cwd=ROOT,env=env,stdout=jlog,stderr=subprocess.STDOUT)
-                subprocess.run(command,cwd=ROOT,env=env,check=True)
+                task_process = subprocess.Popen(command,cwd=ROOT,env=env,start_new_session=True)
+                try:
+                    if task_process.wait(timeout=max(1,end_time-time.time())): raise RuntimeError('harness failed')
+                except BaseException:
+                    os.killpg(task_process.pid,signal.SIGTERM)
+                    task_process.wait(timeout=10)
+                    raise
                 # Every persisted recording must finish compiling before the next snapshot.
-                deadline=time.monotonic()+1800
+                deadline=time.monotonic()+min(1800,max(1,end_time-time.time()))
                 while True:
                     pending=[p for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl') if p.with_name('atlas.log').exists() and not p.with_name('atlas.json').exists()]
                     if not pending:break

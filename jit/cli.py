@@ -70,7 +70,10 @@ def main():
     elif args.command == 'explore':
         import json
         from .explore import explore
-        print(json.dumps(explore(args.origin, args.cdp, args.atlas, args.goal)))
+        import contextlib, sys
+        with contextlib.redirect_stdout(sys.stderr):
+            report = explore(args.origin, args.cdp, args.atlas, args.goal)
+        print(json.dumps(report))
     elif args.command == 'learn-detail':
         from .detail_capture import capture
         asyncio.run(capture(args.recording, args.goal, args.cdp))
