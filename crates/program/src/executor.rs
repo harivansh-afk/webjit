@@ -1197,11 +1197,7 @@ impl Executor {
                         }));
                         if self.step_verify.is_some() {
                             let page = self.brief().await;
-                            self.step_verify
-                                .as_mut()
-                                .unwrap()
-                                .reads
-                                .insert(format!("g{}", self.guards.len()), page);
+                            self.record_step_read(format!("g{}", self.guards.len()), page);
                         }
                     }
                     stmt @ Stmt::Read { var, .. } => {
@@ -1239,11 +1235,7 @@ impl Executor {
                         }
                         if self.step_verify.is_some() {
                             let page = self.brief().await;
-                            self.step_verify
-                                .as_mut()
-                                .unwrap()
-                                .reads
-                                .insert(var.clone(), page);
+                            self.record_step_read(var.clone(), page);
                         }
                         self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value);
@@ -1278,11 +1270,7 @@ impl Executor {
                         };
                         if self.step_verify.is_some() {
                             let page = self.brief().await;
-                            self.step_verify
-                                .as_mut()
-                                .unwrap()
-                                .reads
-                                .insert(var.clone(), page);
+                            self.record_step_read(var.clone(), page);
                         }
                         self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value.to_string());

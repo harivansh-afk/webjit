@@ -7,6 +7,8 @@ pub(super) struct State {
     responses: std::collections::VecDeque<Value>,
     goal: String,
     choice_steps: usize,
+    not_ready: bool,
+    not_ready_reads: std::collections::HashSet<String>,
     client: Option<bdu_verify::Client>,
     pub reads: HashMap<String, String>,
     tried: HashMap<usize, std::collections::HashSet<String>>,
@@ -47,6 +49,8 @@ fn expected(program: &Program, at: usize, identity_only: bool) -> String {
 impl State {
     pub(super) fn reset(&mut self) {
         self.reads.clear();
+        self.not_ready_reads.clear();
+        self.not_ready = false;
         self.tried.clear();
         self.low.clear();
     }
@@ -60,6 +64,8 @@ impl Executor {
                 responses: Default::default(),
                 goal: goal.into(),
                 choice_steps: 0,
+                not_ready: false,
+                not_ready_reads: Default::default(),
                 client: bdu_verify::Client::from_env().ok(),
                 reads: HashMap::new(),
                 tried: HashMap::new(),
@@ -105,6 +111,7 @@ impl Executor {
         at: usize,
         intent: &str,
     ) -> Result<Option<String>, String> {
+        self.step_verify.as_mut().unwrap().not_ready = false;
         let identity_guards = expected(program, at, true);
         for retry in 0..2 {
             self.tree = None;
@@ -148,7 +155,10 @@ impl Executor {
             ]).await?;
             if answer(&value, "ready")["probability"].as_f64().unwrap() < 0.5 {
                 if retry == 1 {
-                    return Err("step verifier: page not-ready after re-settle".into());
+                    self.step_verify.as_mut().unwrap().not_ready = true;
+                    self.decision_events
+                        .push(json!({"kind":"not_ready", "step":at, "page":page}));
+                    return Ok(None);
                 }
                 let s = self.surface.clone();
                 self.env(s.settle()).await?;
@@ -367,6 +377,20 @@ impl Executor {
         }
     }
 
+    pub(super) fn record_step_read(&mut self, var: String, mut page: String) {
+        let state = self.step_verify.as_mut().unwrap();
+        if state.not_ready {
+            state.not_ready_reads.insert(var.clone());
+            page.insert_str(0, "not_ready true (after one re-settle and retry)\n");
+        } else {
+            state.not_ready_reads.remove(&var);
+        }
+        self.decision_events.push(
+            json!({"kind":"read_source", "variable":var, "not_ready":state.not_ready, "page":page}),
+        );
+        state.reads.insert(var, page);
+    }
+
     pub(super) async fn verify_proofs(
         &mut self,
         source: &str,
@@ -409,7 +433,7 @@ impl Executor {
                 (guard, state.reads.get(var).cloned().unwrap_or_default())
             };
             evidence
-                .push(json!({"id":id,"requirement":label,"citation":var,"read":value,"page":page}));
+                .push(json!({"id":id,"requirement":label,"citation":var,"read":value,"page":page,"not_ready":state.not_ready_reads.contains(var)}));
             questions.push(predicate(id, &format!("Is requirement {id} ({label}) proven by its cited read value and page excerpt? A passed guard alone is not independent evidence; require page support.")));
         }
         let page = self.brief().await;
@@ -520,6 +544,8 @@ mod tests {
         e.step_verify = Some(State {
             goal: "read results".into(),
             choice_steps: 0,
+            not_ready: false,
+            not_ready_reads: Default::default(),
             client: None,
             reads: HashMap::new(),
             tried: HashMap::new(),
@@ -529,17 +555,28 @@ mod tests {
         (e, page)
     }
     #[tokio::test]
-    async fn loading_retries_once_and_never_reads_shell() {
-        let (mut e, page) = executor(vec![step(0.1, 1.), step(0.2, 1.)]);
-        let out = e
-            .run(
-                &crate::parse("read count = heading\nreturn {count}").unwrap(),
-                HashMap::new(),
-            )
-            .await;
-        assert_eq!(out.status, Status::Deopt);
-        assert!(out.reason.contains("not-ready after re-settle"));
-        assert!(!out.vars.contains_key("count"));
+    async fn loading_retries_once_and_marks_the_read_without_deopting() {
+        let (mut e, page) = executor(vec![
+            step(0.1, 1.),
+            step(0.2, 1.),
+            step(1., 1.),
+            json!({"answers":[{"name":"r1","type":"predicate","probability":0.99}]}),
+        ]);
+        let program = crate::parse(
+            "require exact count\nread count = heading\nreturn {count} proved r1=count",
+        )
+        .unwrap();
+        let out = e.run(&program, HashMap::new()).await;
+        assert_eq!(out.status, Status::Done);
+        assert!(out.vars["count"].contains("42 results"));
+        assert_eq!(
+            e.decision_events.last().unwrap()["input"]["proofs"][0]["not_ready"],
+            true
+        );
+        let state = e.step_verify.as_ref().unwrap();
+        assert!(state.not_ready_reads.contains("count"));
+        assert!(state.reads["count"].starts_with("not_ready true"));
+        assert_eq!(state.choice_steps, 0);
         assert_eq!(page.settles.load(Ordering::SeqCst), 1);
     }
     #[tokio::test]
