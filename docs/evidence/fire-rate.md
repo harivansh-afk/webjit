@@ -4,9 +4,11 @@
 
 The actual repeat-3 task rows, summary, and archive contain **71 attempts, 15 accepts, 56 rejections** (not 58/15/43). All 56 are audited below. The 31 plain p=0 rejections and three `untargeted` failures match the request; another 22 rejections account for the difference.
 
-Original atlas `/tmp/bdu-atlas-every-run/atlas` exists and will be reused; baseline metadata was checked against `/tmp/bdu-atlas-every-run/repeat-3-atlas`. No rebuild was needed.
+Original atlas `/tmp/bdu-atlas-every-run/atlas` exists and was reused; baseline metadata was checked against `/tmp/bdu-atlas-every-run/repeat-3-atlas`. No rebuild was needed.
 
 ## Hand audit
+
+Buckets: **a** wrong/missing argument; **b** sufficient rows wrongly rejected; **c** missing page-type coverage; **d** missing sequence; **e** unsafe/auth/bot-walled; **f** runtime failure.
 
 Buckets identify the primary blocker; secondary errors are stated explicitly. Missing coverage means missing from the frozen task-host SDK, including cross-host partition gaps, not necessarily absent from every raw recording.
 
@@ -109,7 +111,11 @@ are unchanged; the agent remains Sonnet 5.5. Each phase starts a fresh profile.
 
 The candidate cap increases from 12 to 20 seconds to permit link traversal;
 latency numbers therefore include that changed budget. Phrasing retains its
-30-second cap. Failed tasks remain in the denominator.
+30-second cap. Failed tasks remain in the denominator. Calls and mean tokens use the original
+harness planner/phrasing metrics, including cached input tokens; they are not
+all-provider totals. Runtime Decisions tokens are listed separately. Compiler,
+background-detail choice, and judge usage are excluded from those totals. Warm
+argument/grade/link decisions use `gpt-6-luna`; phrasing uses Sonnet 5.5.
 
 Three preliminary partial runs were excluded in full while fixing enum encoding
 and separating rating from sort. They remain under `/tmp/bdu-fire-rate/preliminary`
@@ -122,4 +128,149 @@ bounded Decisions choice to identify the first actual result detail using page
 headings and DOM order. Those preliminary failures are retained, not counted as
 successes of the final implementation.
 
-Final results pending. Default remains off.
+## Limits and interpretation
+
+Default remains off. The first final repeat already misses both the 35% fire-rate
+and 95% accepted-precision gates. Historical comparisons are descriptive: the
+atlas input is accumulated, live sites can change, and the candidate budget is
+longer. This is not a controlled attribution of gains to individual changes.
+
+The background capture mechanism passes a local Chromium fixture, including
+recording the detail HTML and API response and closing only its owned tab. Real
+selection remains imperfect: repeat 1 chose a Recreation.gov gateway from an
+already-open campground detail and UPS “Ship Now” from a flat-rate page. Repeat 2 repeated both selections; UPS capture then timed out. Reliable
+first-result detail learning is not established. Newly learned endpoints are
+isolated from the measured input, so these repeats do not measure their future
+coverage benefit.
+
+Opaque IDs and nested GraphQL arguments, availability and playback sequences,
+SDK row projection, bounded evidence truncation, and sufficiency-grader errors
+remain. The `untargeted` crash is fixed; this does not create missing weather
+endpoints or location-code chaining.
+
+## Results
+
+| Warm split | Fire | Accepted Judge B | Judge A / B | Median wall | Mean calls | Mean tokens | Decisions tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Before repeat 2 | 14/83 (16.9%) | 14/14 (100%) | 29 / 42 | 28.11 s | 5.61 | 84,217 | 3,365,394 |
+| Before repeat 3 | 15/83 (18.1%) | 15/15 (100%) | 27 / 39 | 27.96 s | 5.71 | 86,109 | 3,734,333 |
+| After repeat 1 | 18/83 (21.7%) | 16/18 (88.9%) | 31 / 46 | 28.40 s | 5.04 | 73,739 | 6,769,580 |
+| After repeat 2 | 21/83 (25.3%) | 21/21 (100%) | 28 / 49 | 29.32 s | 5.37 | 75,342 | 6,719,388 |
+
+Judge A/B cells are successful tasks out of 83, not agreement rates. Fire rate is
+accepted tasks divided by all tasks. Precision counts ungraded accepted tasks as
+failures, matching the unchanged harness protocol. Attempts were 75 and 76 in
+the two new split repeats.
+
+| Held-out sites | Fire | Accepted Judge B | Judge A / B | Median wall | Mean calls | Mean tokens | Decisions tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Before cold | 0/12 (0.0%) | n/a | 1 / 4 | 69.88 s | 9.08 | 140,490 | 0 |
+| Before warm | 2/12 (16.7%) | 1/2 (50.0%) | 0 / 2 | 67.10 s | 8.92 | 178,522 | 725,575 |
+| After repeat 1 | 3/12 (25.0%) | 2/3 (66.7%) | 0 / 2 | 76.20 s | 7.83 | 146,188 | 1,281,148 |
+| After repeat 2 | 1/12 (8.3%) | 1/1 (100.0%) | 0 / 1 | 75.38 s | 10.33 | 192,680 | 1,191,974 |
+
+IRS Form 8843 (2022) is fetched as a four-page PDF, included in sufficiency
+evidence, and opened by navigation in both new repeats; Judge B passes both.
+Held-out repeat 1 falsely accepts Chronicle jobs: the filtered HTML is correct,
+but the browser never displays it. Judge B also flags that the single reported
+program does not account for every accumulated fetched observation. Repeat 2
+rejects Chronicle at p=.86. These trace/display limitations are unresolved.
+Held-out rejection counts (a/b/c/d/e/f) are **1/0/4/3/1/0** and
+**1/0/4/4/1/1**. All 12 tasks attempted the warm path in both repeats.
+
+
+| Rejection bucket | Before repeat 3 | After repeat 1 | After repeat 2 |
+|---|---:|---:|---:|
+| a: arguments | 8 | 5 | 6 |
+| b: grader false negatives | 2 | 2 | 3 |
+| c: coverage | 23 | 18 | 19 |
+| d: sequences | 14 | 19 | 17 |
+| e: unsafe/blocked | 5 | 5 | 5 |
+| f: runtime | 4 | 8 | 5 |
+| Total | 56 | 57 | 55 |
+
+These are primary diagnoses of rejected attempts, not mutually comparable
+cohorts: attempted tasks and acceptance outcomes differ. Runtime interruptions
+take precedence over the underlying missing endpoint/sequence. Full after-run
+per-task diagnoses are in `bench/results/fire-rate/rejection-buckets.json`.
+
+**Recommendation: keep default off.** Both repeats miss 35% fire rate; repeat 1
+also misses 95% accepted Judge-B precision. Held-out repeat 1 contains a false
+accept, so the held-out gate fails independently.
+
+
+The Redfin Premier-agent case (`9f1cba613830ca1c6a58f9498c06e679`) exposes judge
+variance: repeat 1 Judge B rejects substituting principal/luxury status and sales
+volume for a verified Premier designation; repeat 2 Judge B accepts that same
+interpretation. Both answers explicitly admit no Premier label was observed.
+Reported precision preserves each original judgment; the unsupported designation
+remains a manual concern in both runs. Repeat 1 Adoptapet
+(`7b182a5087347d494b48a29dbc0f1d3e`) has an ungraded Judge B JSON parse error,
+counted as a failed accepted task without calling it a proven incorrect answer.
+
+
+
+## Reproduction and checks
+
+Run from `.worktrees/fire-rate` on branch `fire-rate`. Runtime measurements use
+revision `27073e0`; per-phase manifests pin the binary, Python modules and atlas
+files. The driver reads the key file without printing it, sets
+`WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`, launches the
+incremental-tree Chromium on **19234** with `/tmp/bdu-fire-rate/profile`, and stops
+its own browser after each phase. It refuses an occupied port or changed runtime
+revision. No forbidden port is used.
+
+```sh
+git push origin fire-rate
+cargo build --release
+uv run --no-project python bench/fire_measure.py > /tmp/bdu-fire-rate/measurement.log 2>&1
+uv run --no-project python bench/fire_report.py
+uv run --no-project python bench/fire_rejections.py
+cargo test
+(cd jit && uv run pytest)
+git diff --check
+```
+
+`fire_measure.py` runs these original commands for each phase (exact expanded
+arguments are also in the manifests):
+
+```sh
+uv run bench/harness.py --arms bdu --repeats 1 --tasks-file bench/omw-easy.json --bdu target/release/bdu --results bench/results/fire-rate/repeat-1.jsonl
+uv run bench/jit_judge_stream.py bench/results/fire-rate/repeat-1.jsonl --expected 83
+```
+
+Repeat 2 changes the output name; held-out phases use
+`bench/results/atlas-every-run/heldout-tasks.json` and `--expected 12`. The driver
+sets `ANTHROPIC_MODEL=claude-sonnet-5-5`, `BDU_WARM_FIRST=1`, `BDU_ATLAS=1`,
+`BDU_ATLAS_DIR=/tmp/bdu-fire-rate/atlas`, and
+`BDU_ATLAS_WRITE_DIR=/tmp/bdu-fire-rate/learned-atlas`. Judges remain Opus 5.5 A/B
+through the original streaming judge and `bench/judge.py` observation protocol.
+
+The local Chromium smoke was run before measurement against the owned scratch
+browser with `uv run --project jit python bench/fire_smoke.py`. It passed PDF byte
+extraction and hidden-detail recording/tab cleanup without model calls; see
+[smoke.json](../../bench/results/fire-rate/smoke.json). It is a mechanism check,
+not a live-site or end-to-end accuracy claim.
+
+
+## Failures and retained evidence
+
+Repeat 1 has two execution errors: Weather Network redirects and the Thumbtack
+weekly-house-cleaning task's 180-second timeout. Repeat 2 repeats the Weather
+Network redirect error. Held-out runs have no top-level execution errors, but
+many UI fallbacks stop without completing their goals. The unchanged judge marks
+7, 8, 7 and 7 tasks respectively incomplete in both A and B. Judge B additionally
+has JSON parse errors on one accepted repeat-1 task (Adoptapet) and two rejected
+repeat-2 tasks (`3621b099326c7aebd2e2dac6be3b52d1`,
+`783ce6a3499fa7cf25bc12f8f0ecbbbb`). None was rerun or removed.
+
+[Summary](../../bench/results/fire-rate/summary.json), per-phase raw and judged
+JSONL, and manifests retain all final rows. The
+[warm audit archive](../../bench/results/fire-rate/warm-audits.tar.gz) contains
+all attempted candidates and decision exchanges, with a
+[SHA-256 index](../../bench/results/fire-rate/warm-audit-index.json).
+[Detail captures](../../bench/results/fire-rate/detail-captures.json) retain the
+background choices and their results. The original atlas was reused, not rebuilt.
+
+Final test outcomes pending. The runtime remains opt-in; no default switch or
+merge is part of this PR.

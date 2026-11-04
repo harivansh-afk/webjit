@@ -1,0 +1,1257 @@
+{
+  "repeat-1": {
+    "counts": {
+      "a": 5,
+      "b": 2,
+      "c": 18,
+      "d": 19,
+      "e": 5,
+      "f": 8
+    },
+    "n": 57,
+    "rows": [
+      {
+        "task": "0632e496d37badee0350dad358f047c5",
+        "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+        "bucket": "b",
+        "rationale": "The first gluten-free vegan cookie row lists oat/rice/tapioca flour and no nuts; sufficient for browsing recipes. Other recipes need individual screening.",
+        "p": 0.75,
+        "errors": [],
+        "audit": "repeat-1/0632e496d37badee0350dad358f047c5/result.json"
+      },
+      {
+        "task": "180ed2ec377ef3a4af9035a21522091a",
+        "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "bucket": "c",
+        "rationale": "Only the Michigan homepage is in this host atlas; Dearborn giving content is partitioned under another host.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/180ed2ec377ef3a4af9035a21522091a/result.json"
+      },
+      {
+        "task": "1fc28d91d25ccd1c6ba268101326a654",
+        "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+        "bucket": "c",
+        "rationale": "Only Google Shopping is compiled for google.com; no Finance chart endpoint. TrustedHTML also fails on the irrelevant call.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/1fc28d91d25ccd1c6ba268101326a654/result.json"
+      },
+      {
+        "task": "20a460a8fe1971b84411c5b1e6ac4186",
+        "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+        "bucket": "c",
+        "rationale": "Only unparameterized suggested searches exist; no Las Vegas theatre results endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/20a460a8fe1971b84411c5b1e6ac4186/result.json"
+      },
+      {
+        "task": "246d654fab7c31d9651007e39e75f74f",
+        "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+        "bucket": "d",
+        "rationale": "Rating=5 and MOST_HELPFUL are now separate and correctly encoded; review opening/ordered evidence still falls below the gate.",
+        "p": 0.87,
+        "errors": [],
+        "audit": "repeat-1/246d654fab7c31d9651007e39e75f74f/result.json"
+      },
+      {
+        "task": "2532fd402d3c741b79894e6ff2269f53",
+        "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+        "bucket": "d",
+        "rationale": "The ZIP-filtered search now leads to electrician profiles, but the requested proximity/service-area proof remains insufficient.",
+        "p": 0.7,
+        "errors": [],
+        "audit": "repeat-1/2532fd402d3c741b79894e6ff2269f53/result.json"
+      },
+      {
+        "task": "26810ed9c123a62992e3eed31db3c5ee",
+        "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+        "bucket": "d",
+        "rationale": "Location search returns NYC, but the detail template is hardcoded to Florida City and cannot bind the returned location URL.",
+        "p": 0.88,
+        "errors": [],
+        "audit": "repeat-1/26810ed9c123a62992e3eed31db3c5ee/result.json"
+      },
+      {
+        "task": "26a0e5c21c145dd8448aa92f35bec5ea",
+        "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+        "bucket": "e",
+        "rationale": "Provider calls return HTTP 401 Unauthorized; browser cookies cannot supply the missing bearer authorization.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/26a0e5c21c145dd8448aa92f35bec5ea/result.json"
+      },
+      {
+        "task": "271b36efd4346721b5542488ff997042",
+        "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+        "bucket": "a",
+        "rationale": "Goal phrases are inserted into opaque parameters (including warranty slots); product refresh calls fail and suggestions do not prove open-box condition.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/271b36efd4346721b5542488ff997042/result.json"
+      },
+      {
+        "task": "29526b17a32485742b5ab63507e99417",
+        "goal": "Go to https://www.drugs.com/ and Browse Humira dosage information.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['phrasing: ValueError: Phrasing response incomplete: max_tokens']",
+        "p": 0.99,
+        "errors": [
+          "phrasing: ValueError: Phrasing response incomplete: max_tokens"
+        ],
+        "audit": "repeat-1/29526b17a32485742b5ab63507e99417/result.json"
+      },
+      {
+        "task": "29b7372d5a3884a2ba831af2d117af3c",
+        "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+        "bucket": "c",
+        "rationale": "No Finance news endpoint in google.com atlas; Shopping call also fails TrustedHTML parsing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/29b7372d5a3884a2ba831af2d117af3c/result.json"
+      },
+      {
+        "task": "34992feb69eb8e788faa06868b365c49",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Submit a request for vehicle registration renewal with title number X123456 and last 4 digits of VIN is 1234.",
+        "bucket": "e",
+        "rationale": "Read-only service links cannot submit registration renewal; the page says most transactions require login.",
+        "p": 0.08,
+        "errors": [],
+        "audit": "repeat-1/34992feb69eb8e788faa06868b365c49/result.json"
+      },
+      {
+        "task": "3621b099326c7aebd2e2dac6be3b52d1",
+        "goal": "Go to https://www.nvidia.com/ and Open the profile page of the leader of the Nvidia Learning and Perception Lab.",
+        "bucket": "c",
+        "rationale": "Research landing/blog endpoints exist, but no lab leader profile endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/3621b099326c7aebd2e2dac6be3b52d1/result.json"
+      },
+      {
+        "task": "3dca7cbe7d086619d837ff9f5312cebc",
+        "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+        "bucket": "a",
+        "rationale": "Car Jack and pink are put in unrelated keyword/resource/tail-goods fields; category IDs and color filter are not resolved.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/3dca7cbe7d086619d837ff9f5312cebc/result.json"
+      },
+      {
+        "task": "461ab9b0c7b20ac5f912704480979c65",
+        "goal": "Go to https://www.nyse.com/ and Find the NYSE Rule 605 Market Center Files data for July 2024.",
+        "bucket": "c",
+        "rationale": "Rule-605 download content is absent; market-mover category=605 is a wrong endpoint and returns HTTP 400.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/461ab9b0c7b20ac5f912704480979c65/result.json"
+      },
+      {
+        "task": "47186fac8e7c7277af01144644eb4e0b",
+        "goal": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+        "bucket": "c",
+        "rationale": "Current top-buys page is for 2026, not requested 2025; historical list and ownership-cost detail are absent. p=.88 is not a false rejection.",
+        "p": 0.03,
+        "errors": [],
+        "audit": "repeat-1/47186fac8e7c7277af01144644eb4e0b/result.json"
+      },
+      {
+        "task": "4c572a627b53b0f9a734ab37f21819b8",
+        "goal": "Go to https://craigslist.org/ and Browse apartments with at least 2 bedrooms and 2 bathrooms and a max price of $4000 per month.",
+        "bucket": "f",
+        "rationale": "The apa category and numeric filters are now valid, but the generated SDK projects filter controls instead of apartment result items; bathroom filtering is also missing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/4c572a627b53b0f9a734ab37f21819b8/result.json"
+      },
+      {
+        "task": "4e3f6a538cc1f7321cfc50260db9545d",
+        "goal": "Go to https://www.theweathernetwork.com/ and Look up the current temperature for zip code 10019.",
+        "bucket": "d",
+        "rationale": "ZIP search returns a location code, but that code is not chained into the location/observation call. The numeric conversion crash is gone.",
+        "p": 0.04,
+        "errors": [],
+        "audit": "repeat-1/4e3f6a538cc1f7321cfc50260db9545d/result.json"
+      },
+      {
+        "task": "4f903626f632586fe4728d6664947bab",
+        "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+        "bucket": "f",
+        "rationale": "Seven relevant HTML routes lift to empty title/text/tables; mapping page still works. Cause of empty lifts is unproven, not evidence of a bot wall.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/4f903626f632586fe4728d6664947bab/result.json"
+      },
+      {
+        "task": "5e1b8254c123c80178cc28e0afdb14f0",
+        "goal": "Go to https://seatgeek.com/ and Find a help page about buying tickets on seatgeek.",
+        "bucket": "e",
+        "rationale": "All replayed SeatGeek endpoints return HTTP 403, including explicit captcha responses.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/5e1b8254c123c80178cc28e0afdb14f0/result.json"
+      },
+      {
+        "task": "627f7a18d85f29a687234f1ade4585c2",
+        "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+        "bucket": "a",
+        "rationale": "League-leader call retains PTS rather than the blocked-shots metric; the generic all-player table is not reduced to the requested leader.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/627f7a18d85f29a687234f1ade4585c2/result.json"
+      },
+      {
+        "task": "662ae0f2d3ac851dbcdd245f908277e3",
+        "goal": "Go to https://wanderlog.com/ and What is the second stop among the best stops along the road trip from Yellowstone National Park to Las Vegas?",
+        "bucket": "b",
+        "rationale": "The linked Yellowstone-to-Las-Vegas page is now fetched and has ordered Best stops headings; it is still rejected. Bounded grading evidence can omit late facts.",
+        "p": 0.89,
+        "errors": [],
+        "audit": "repeat-1/662ae0f2d3ac851dbcdd245f908277e3/result.json"
+      },
+      {
+        "task": "6b5be1764692d1dc8f17dc4375b2daa8",
+        "goal": "Go to https://finance.yahoo.com/ and Show me historical data for EUR/USD.",
+        "bucket": "d",
+        "rationale": "Search resolves EURUSD=X but no live join to the matching history page; quote APIs also have 401/crumb failures.",
+        "p": 0.37,
+        "errors": [],
+        "audit": "repeat-1/6b5be1764692d1dc8f17dc4375b2daa8/result.json"
+      },
+      {
+        "task": "6db4a0e346976f2729ba9afcd3208941",
+        "goal": "Go to https://www.fedex.com/en-us/home.html and Look up tracking information for shipment #3023858502.",
+        "bucket": "c",
+        "rationale": "Atlas contains home/fonts only; tracking response is not recorded as a usable endpoint.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-1/6db4a0e346976f2729ba9afcd3208941/result.json"
+      },
+      {
+        "task": "73d08420706ae205a9c5be28b6d4e80f",
+        "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+        "bucket": "d",
+        "rationale": "Search finds Alley Spring, but detail traversal spends its budget on unrelated amenity IDs and previously recorded campsites.",
+        "p": 0.59,
+        "errors": [],
+        "audit": "repeat-1/73d08420706ae205a9c5be28b6d4e80f/result.json"
+      },
+      {
+        "task": "75a1b5dcd2c28508a971d98d51fe5767",
+        "goal": "Go to https://www.allrecipes.com/ and Open the reviews of a recipe with beef sirloin.",
+        "bucket": "d",
+        "rationale": "Recipe detail is fetched, but the reviews section/content is not obtained. Listing ratings alone do not satisfy opening reviews.",
+        "p": 0.23,
+        "errors": [],
+        "audit": "repeat-1/75a1b5dcd2c28508a971d98d51fe5767/result.json"
+      },
+      {
+        "task": "82eb3bfedd78456a0230b389f4e7a938",
+        "goal": "Go to https://coinmarketcap.com/ and Open the XRP yearly chart.",
+        "bucket": "a",
+        "rationale": "Correct XRP chart endpoint exists, but range/yearly and symbol text replace encoded arguments; returned rows are schema warnings with no chart data.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/82eb3bfedd78456a0230b389f4e7a938/result.json"
+      },
+      {
+        "task": "853afd530c72f4b00ffc32ae854efaf8",
+        "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+        "bucket": "c",
+        "rationale": "Wind map response is absent; the only forecast document template is fixed to Florida City.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/853afd530c72f4b00ffc32ae854efaf8/result.json"
+      },
+      {
+        "task": "871e7771cecb989972f138ecc373107b",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the weather for Vancouver, British Columbia for the next seven days.",
+        "bucket": "d",
+        "rationale": "Vancouver hourly observations execute; the next-seven-day forecast retrieval is still missing. The numeric conversion crash is gone.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/871e7771cecb989972f138ecc373107b/result.json"
+      },
+      {
+        "task": "8f80e64e44e1fada018997b2fe869683",
+        "goal": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+        "bucket": "c",
+        "rationale": "Only search and one user profile are compiled; all-time top feed route is absent.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/8f80e64e44e1fada018997b2fe869683/result.json"
+      },
+      {
+        "task": "92160852a6bbbc165cee4e14ab0b1d59",
+        "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+        "bucket": "d",
+        "rationale": "Rates pages return links to rate guides, not the medium-box price/comparison. Traversal follows generic support links instead of those guides.",
+        "p": 0.4,
+        "errors": [],
+        "audit": "repeat-1/92160852a6bbbc165cee4e14ab0b1d59/result.json"
+      },
+      {
+        "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+        "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+        "bucket": "d",
+        "rationale": "Rhyme list has syllable headings but no preserved frequency ranking evidence; must request frequency ordering or preserve its annotations.",
+        "p": 0.27,
+        "errors": [],
+        "audit": "repeat-1/96afb3c51146b0c2a9c55f039a5ea6d6/result.json"
+      },
+      {
+        "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+        "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+        "bucket": "d",
+        "rationale": "Video/watch metadata does not prove starting playback of the latest NBA TV video.",
+        "p": 0.06,
+        "errors": [],
+        "audit": "repeat-1/9829f3087ab1f9c8eba6b6dd2b831d25/result.json"
+      },
+      {
+        "task": "9bb63ad0e38d5691a618932a8b31c05a",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+        "bucket": "c",
+        "rationale": "Only Shopping homepage endpoint exists; no product reviews/filter endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/9bb63ad0e38d5691a618932a8b31c05a/result.json"
+      },
+      {
+        "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+        "goal": "Go to https://www.macys.com/ and Check the details of order 12345 with email 12345@gmail.com.",
+        "bucket": "c",
+        "rationale": "Product and store endpoints are present, but order lookup is absent. Product ID=12345 cannot answer an order question.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/9c97bab9c2abfb90a426cbe9addae8d0/result.json"
+      },
+      {
+        "task": "a11ecdff735b51372d536c866011af6f",
+        "goal": "Go to https://www.coursera.org/ and Explore courses related to Psychology.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['arguments: ', 'TimeoutError: ']",
+        "p": 0.0,
+        "errors": [
+          "arguments: ",
+          "TimeoutError: "
+        ],
+        "audit": "repeat-1/a11ecdff735b51372d536c866011af6f/result.json"
+      },
+      {
+        "task": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+        "goal": "Go to https://www.drugs.com/ and Browse the natural products database.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['arguments: ', 'grading: TimeoutError: ']",
+        "p": 0.0,
+        "errors": [
+          "arguments: ",
+          "grading: TimeoutError: "
+        ],
+        "audit": "repeat-1/a172a5d9ffaf5ef02bd550ec4fe24e6d/result.json"
+      },
+      {
+        "task": "a6f0434ce6aff5f9b03681241b03ad82",
+        "goal": "Go to https://finance.yahoo.com/ and Find the closing stock price for Tesla on March 17, 2023.",
+        "bucket": "a",
+        "rationale": "Tesla symbol/date are not mapped to chart/history arguments; unrelated symbol recommendations and malformed timeseries calls are tried.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/a6f0434ce6aff5f9b03681241b03ad82/result.json"
+      },
+      {
+        "task": "a96fca87a17d792644e736d1d10d3cbe",
+        "goal": "Go to https://mega.io/ and View the pricing plan for 'Business'. Specifically, we have 100 users. We need a 1PB storage quota and a 50 TB transfer quota.",
+        "bucket": "d",
+        "rationale": "Business page links the pricing calculator; live pricing call times out, and no computation supplies the requested quotas/users.",
+        "p": 0.06,
+        "errors": [],
+        "audit": "repeat-1/a96fca87a17d792644e736d1d10d3cbe/result.json"
+      },
+      {
+        "task": "ade4c09ad3fdb1607209750924cd232f",
+        "goal": "Go to https://www.flightaware.com/ and Compare available plans for the AeroAPI on Flightaware.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['grading: TimeoutError: ']",
+        "p": 0.0,
+        "errors": [
+          "grading: TimeoutError: "
+        ],
+        "audit": "repeat-1/ade4c09ad3fdb1607209750924cd232f/result.json"
+      },
+      {
+        "task": "bb314cb80f0f8489135cbf59074d11e2",
+        "goal": "Go to https://iclr.cc/ and Open the page for the first Best Paper Award video recording of talks from ICLR 2016.",
+        "bucket": "d",
+        "rationale": "2016 schedule identifies the first award talk, but its linked recording page is not fetched; unrelated conference route returns 404.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/bb314cb80f0f8489135cbf59074d11e2/result.json"
+      },
+      {
+        "task": "bb518416a786fdb9b9bbf0c78515595e",
+        "goal": "Go to https://www.osu.edu/ and Browse the class schedule of graduate-level computer science courses.",
+        "bucket": "c",
+        "rationale": "Only OSU homepage exists in this host atlas; class schedule belongs to another host.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/bb518416a786fdb9b9bbf0c78515595e/result.json"
+      },
+      {
+        "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+        "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+        "bucket": "d",
+        "rationale": "The current-season all-player table does not contain Chris Paul; a player-specific lookup/season-absence check is missing.",
+        "p": 0.07,
+        "errors": [],
+        "audit": "repeat-1/bbbc243b4f18a7a897f0bc84e11d293f/result.json"
+      },
+      {
+        "task": "bd1e3770b7181f6fce9c35e18caa9785",
+        "goal": "Go to https://craigslist.org/ and Browse service listings for a solar panel installer and hide duplicates.",
+        "bucket": "f",
+        "rationale": "The bbb category, query and duplicate flag are now valid, but the generated SDK projects filter controls instead of service listings.",
+        "p": 0.22,
+        "errors": [],
+        "audit": "repeat-1/bd1e3770b7181f6fce9c35e18caa9785/result.json"
+      },
+      {
+        "task": "bf3b311cc8dce16d3de844f4b5875dfd",
+        "goal": "Go to https://www.apple.com/ and Compare Apple watches and  learn more about the ultra version on apple.",
+        "bucket": "d",
+        "rationale": "Comparison page is fetched, but dynamic comparison values/Ultra detail are missing; generic navigation and footnotes are insufficient.",
+        "p": 0.71,
+        "errors": [],
+        "audit": "repeat-1/bf3b311cc8dce16d3de844f4b5875dfd/result.json"
+      },
+      {
+        "task": "c09721cc937d4dcfb391a0bc2c574b28",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+        "bucket": "d",
+        "rationale": "Search retains recorded November date and Virginia coordinates; no availability traversal for the requested campground.",
+        "p": 0.02,
+        "errors": [],
+        "audit": "repeat-1/c09721cc937d4dcfb391a0bc2c574b28/result.json"
+      },
+      {
+        "task": "c521933dad9c0ef9f1dfa2f38b8e4405",
+        "goal": "Go to https://www.accuweather.com/ and See the monthly forecast for Atlanta, GA.",
+        "bucket": "d",
+        "rationale": "Search finds Atlanta, but detail keeps Florida City identifiers; matching monthly-forecast URL is not traversed.",
+        "p": 0.02,
+        "errors": [],
+        "audit": "repeat-1/c521933dad9c0ef9f1dfa2f38b8e4405/result.json"
+      },
+      {
+        "task": "c698ff3fc0f6cbce39947c597ab5749b",
+        "goal": "Go to https://www.eventbrite.com/ and Browse the page with event planning tips on Eventbrite.",
+        "bucket": "c",
+        "rationale": "Only home and nearby-city endpoints exist; planning-tips page absent. Home replay also times out.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/c698ff3fc0f6cbce39947c597ab5749b/result.json"
+      },
+      {
+        "task": "cad62d2be0c53f08a416457486b3db23",
+        "goal": "Go to https://www.adoptapet.com/ and Search for adoptable dogs near 21122 zip code.",
+        "bucket": "c",
+        "rationale": "Shelter search returns shelters near postcode, not adoptable dog listings; dog search endpoint absent.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-1/cad62d2be0c53f08a416457486b3db23/result.json"
+      },
+      {
+        "task": "d5c34bf39eb6096ae5d439325cde4d32",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Find a DMV center in Richmond.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['grading: TimeoutError: ']",
+        "p": 0.0,
+        "errors": [
+          "grading: TimeoutError: "
+        ],
+        "audit": "repeat-1/d5c34bf39eb6096ae5d439325cde4d32/result.json"
+      },
+      {
+        "task": "d7c955b47af68e01766fa86d0bee08a7",
+        "goal": "Go to https://www.apartments.com/ and Add Elevate at Chicago, IL, to favorites and show a virtual tour.",
+        "bucket": "e",
+        "rationale": "Requested favorite mutation is outside safe replay; every property replay additionally returns HTTP 403 Access Denied.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/d7c955b47af68e01766fa86d0bee08a7/result.json"
+      },
+      {
+        "task": "db1ffb5e60578597d1c3aa3c389ac7b1",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "bucket": "c",
+        "rationale": "Only Shopping homepage exists, without TV search or display/size filters.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/db1ffb5e60578597d1c3aa3c389ac7b1/result.json"
+      },
+      {
+        "task": "e24662008c3be5d56f986f232fcec447",
+        "goal": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "bucket": "c",
+        "rationale": "Only Shopping endpoint exists, no Finance monthly-price endpoint; irrelevant replay also fails TrustedHTML parsing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/e24662008c3be5d56f986f232fcec447/result.json"
+      },
+      {
+        "task": "e3ab665e01e7632ce33ac1aeca14aff6",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available dates for Alley Creek Camp.",
+        "bucket": "d",
+        "rationale": "Search identifies Alley Creek Camp, but detail calls retrieve unrelated campgrounds and never query date availability.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-1/e3ab665e01e7632ce33ac1aeca14aff6/result.json"
+      },
+      {
+        "task": "f00e7accfb4a5e09680bdb326e6274ad",
+        "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+        "bucket": "d",
+        "rationale": "Search finds several Bostons, but detail keeps Florida City IDs; hourly route is malformed and returns 404.",
+        "p": 0.02,
+        "errors": [],
+        "audit": "repeat-1/f00e7accfb4a5e09680bdb326e6274ad/result.json"
+      },
+      {
+        "task": "f2097f92a10d42a842c14179f422311e",
+        "goal": "Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart.",
+        "bucket": "e",
+        "rationale": "Adding a gift card is a write and cannot be established by read-only rows; product replay also fails Agent.fetch.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/f2097f92a10d42a842c14179f422311e/result.json"
+      },
+      {
+        "task": "f389398d2eeb29e5571e00439c57eb76",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the latest climate news.",
+        "bucket": "c",
+        "rationale": "Weather forecast calls execute, but no usable climate-news response is returned. The numeric conversion crash is gone.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-1/f389398d2eeb29e5571e00439c57eb76/result.json"
+      }
+    ]
+  },
+  "repeat-2": {
+    "counts": {
+      "a": 6,
+      "b": 3,
+      "c": 19,
+      "d": 17,
+      "e": 5,
+      "f": 5
+    },
+    "n": 55,
+    "rows": [
+      {
+        "task": "0632e496d37badee0350dad358f047c5",
+        "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+        "bucket": "b",
+        "rationale": "The first gluten-free vegan cookie row lists oat/rice/tapioca flour and no nuts; sufficient for browsing recipes. Other recipes need individual screening.",
+        "p": 0.74,
+        "errors": [],
+        "audit": "repeat-2/0632e496d37badee0350dad358f047c5/result.json"
+      },
+      {
+        "task": "180ed2ec377ef3a4af9035a21522091a",
+        "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "bucket": "c",
+        "rationale": "Only the Michigan homepage is in this host atlas; Dearborn giving content is partitioned under another host.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/180ed2ec377ef3a4af9035a21522091a/result.json"
+      },
+      {
+        "task": "1fc28d91d25ccd1c6ba268101326a654",
+        "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+        "bucket": "c",
+        "rationale": "Only Google Shopping is compiled for google.com; no Finance chart endpoint. TrustedHTML also fails on the irrelevant call.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/1fc28d91d25ccd1c6ba268101326a654/result.json"
+      },
+      {
+        "task": "20a460a8fe1971b84411c5b1e6ac4186",
+        "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+        "bucket": "c",
+        "rationale": "Only unparameterized suggested searches exist; no Las Vegas theatre results endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/20a460a8fe1971b84411c5b1e6ac4186/result.json"
+      },
+      {
+        "task": "246d654fab7c31d9651007e39e75f74f",
+        "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+        "bucket": "d",
+        "rationale": "Sufficient-looking rows have no fetched target that can prove the requested open action.",
+        "p": 0.0,
+        "errors": [
+          "open goal lacks a fetched target"
+        ],
+        "audit": "repeat-2/246d654fab7c31d9651007e39e75f74f/result.json"
+      },
+      {
+        "task": "2532fd402d3c741b79894e6ff2269f53",
+        "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+        "bucket": "d",
+        "rationale": "The ZIP-filtered search now leads to electrician profiles, but the requested proximity/service-area proof remains insufficient.",
+        "p": 0.54,
+        "errors": [],
+        "audit": "repeat-2/2532fd402d3c741b79894e6ff2269f53/result.json"
+      },
+      {
+        "task": "26810ed9c123a62992e3eed31db3c5ee",
+        "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['phrasing: ValueError: Phrasing response incomplete: max_tokens']",
+        "p": 0.93,
+        "errors": [
+          "phrasing: ValueError: Phrasing response incomplete: max_tokens"
+        ],
+        "audit": "repeat-2/26810ed9c123a62992e3eed31db3c5ee/result.json"
+      },
+      {
+        "task": "26a0e5c21c145dd8448aa92f35bec5ea",
+        "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+        "bucket": "e",
+        "rationale": "Provider calls return HTTP 401 Unauthorized; browser cookies cannot supply the missing bearer authorization.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/26a0e5c21c145dd8448aa92f35bec5ea/result.json"
+      },
+      {
+        "task": "271b36efd4346721b5542488ff997042",
+        "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+        "bucket": "a",
+        "rationale": "Goal phrases are inserted into opaque parameters (including warranty slots); product refresh calls fail and suggestions do not prove open-box condition.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/271b36efd4346721b5542488ff997042/result.json"
+      },
+      {
+        "task": "29b7372d5a3884a2ba831af2d117af3c",
+        "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+        "bucket": "c",
+        "rationale": "No Finance news endpoint in google.com atlas; Shopping call also fails TrustedHTML parsing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/29b7372d5a3884a2ba831af2d117af3c/result.json"
+      },
+      {
+        "task": "34992feb69eb8e788faa06868b365c49",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Submit a request for vehicle registration renewal with title number X123456 and last 4 digits of VIN is 1234.",
+        "bucket": "e",
+        "rationale": "Read-only service links cannot submit registration renewal; the page says most transactions require login.",
+        "p": 0.08,
+        "errors": [],
+        "audit": "repeat-2/34992feb69eb8e788faa06868b365c49/result.json"
+      },
+      {
+        "task": "3621b099326c7aebd2e2dac6be3b52d1",
+        "goal": "Go to https://www.nvidia.com/ and Open the profile page of the leader of the Nvidia Learning and Perception Lab.",
+        "bucket": "c",
+        "rationale": "Research landing/blog endpoints exist, but no lab leader profile endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/3621b099326c7aebd2e2dac6be3b52d1/result.json"
+      },
+      {
+        "task": "3dca7cbe7d086619d837ff9f5312cebc",
+        "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+        "bucket": "a",
+        "rationale": "Car Jack and pink are put in unrelated keyword/resource/tail-goods fields; category IDs and color filter are not resolved.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/3dca7cbe7d086619d837ff9f5312cebc/result.json"
+      },
+      {
+        "task": "461ab9b0c7b20ac5f912704480979c65",
+        "goal": "Go to https://www.nyse.com/ and Find the NYSE Rule 605 Market Center Files data for July 2024.",
+        "bucket": "c",
+        "rationale": "Rule-605 download content is absent; market-mover category=605 is a wrong endpoint and returns HTTP 400.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/461ab9b0c7b20ac5f912704480979c65/result.json"
+      },
+      {
+        "task": "47186fac8e7c7277af01144644eb4e0b",
+        "goal": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+        "bucket": "c",
+        "rationale": "Current top-buys page is for 2026, not requested 2025; historical list and ownership-cost detail are absent. p=.88 is not a false rejection.",
+        "p": 0.03,
+        "errors": [],
+        "audit": "repeat-2/47186fac8e7c7277af01144644eb4e0b/result.json"
+      },
+      {
+        "task": "4c572a627b53b0f9a734ab37f21819b8",
+        "goal": "Go to https://craigslist.org/ and Browse apartments with at least 2 bedrooms and 2 bathrooms and a max price of $4000 per month.",
+        "bucket": "f",
+        "rationale": "The apa category and numeric filters are now valid, but the generated SDK projects filter controls instead of apartment result items; bathroom filtering is also missing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/4c572a627b53b0f9a734ab37f21819b8/result.json"
+      },
+      {
+        "task": "4e3f6a538cc1f7321cfc50260db9545d",
+        "goal": "Go to https://www.theweathernetwork.com/ and Look up the current temperature for zip code 10019.",
+        "bucket": "d",
+        "rationale": "ZIP search returns a location code, but that code is not chained into the location/observation call. The numeric conversion crash is gone.",
+        "p": 0.03,
+        "errors": [],
+        "audit": "repeat-2/4e3f6a538cc1f7321cfc50260db9545d/result.json"
+      },
+      {
+        "task": "4f903626f632586fe4728d6664947bab",
+        "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+        "bucket": "f",
+        "rationale": "Seven relevant HTML routes lift to empty title/text/tables; mapping page still works. Cause of empty lifts is unproven, not evidence of a bot wall.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/4f903626f632586fe4728d6664947bab/result.json"
+      },
+      {
+        "task": "5e1b8254c123c80178cc28e0afdb14f0",
+        "goal": "Go to https://seatgeek.com/ and Find a help page about buying tickets on seatgeek.",
+        "bucket": "e",
+        "rationale": "All replayed SeatGeek endpoints return HTTP 403, including explicit captcha responses.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/5e1b8254c123c80178cc28e0afdb14f0/result.json"
+      },
+      {
+        "task": "627f7a18d85f29a687234f1ade4585c2",
+        "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+        "bucket": "a",
+        "rationale": "League-leader call retains PTS rather than the blocked-shots metric; the generic all-player table is not reduced to the requested leader.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/627f7a18d85f29a687234f1ade4585c2/result.json"
+      },
+      {
+        "task": "662ae0f2d3ac851dbcdd245f908277e3",
+        "goal": "Go to https://wanderlog.com/ and What is the second stop among the best stops along the road trip from Yellowstone National Park to Las Vegas?",
+        "bucket": "b",
+        "rationale": "The linked Yellowstone-to-Las-Vegas page is now fetched and has ordered Best stops headings; it is still rejected. Bounded grading evidence can omit late facts.",
+        "p": 0.89,
+        "errors": [],
+        "audit": "repeat-2/662ae0f2d3ac851dbcdd245f908277e3/result.json"
+      },
+      {
+        "task": "6b5be1764692d1dc8f17dc4375b2daa8",
+        "goal": "Go to https://finance.yahoo.com/ and Show me historical data for EUR/USD.",
+        "bucket": "d",
+        "rationale": "Search resolves EURUSD=X but no live join to the matching history page; quote APIs also have 401/crumb failures.",
+        "p": 0.23,
+        "errors": [],
+        "audit": "repeat-2/6b5be1764692d1dc8f17dc4375b2daa8/result.json"
+      },
+      {
+        "task": "6db4a0e346976f2729ba9afcd3208941",
+        "goal": "Go to https://www.fedex.com/en-us/home.html and Look up tracking information for shipment #3023858502.",
+        "bucket": "c",
+        "rationale": "Atlas contains home/fonts only; tracking response is not recorded as a usable endpoint.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-2/6db4a0e346976f2729ba9afcd3208941/result.json"
+      },
+      {
+        "task": "73d08420706ae205a9c5be28b6d4e80f",
+        "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+        "bucket": "d",
+        "rationale": "Search finds Alley Spring, but detail traversal spends its budget on unrelated amenity IDs and previously recorded campsites.",
+        "p": 0.52,
+        "errors": [],
+        "audit": "repeat-2/73d08420706ae205a9c5be28b6d4e80f/result.json"
+      },
+      {
+        "task": "75a1b5dcd2c28508a971d98d51fe5767",
+        "goal": "Go to https://www.allrecipes.com/ and Open the reviews of a recipe with beef sirloin.",
+        "bucket": "d",
+        "rationale": "Recipe detail is fetched, but the reviews section/content is not obtained. Listing ratings alone do not satisfy opening reviews.",
+        "p": 0.28,
+        "errors": [],
+        "audit": "repeat-2/75a1b5dcd2c28508a971d98d51fe5767/result.json"
+      },
+      {
+        "task": "82eb3bfedd78456a0230b389f4e7a938",
+        "goal": "Go to https://coinmarketcap.com/ and Open the XRP yearly chart.",
+        "bucket": "a",
+        "rationale": "Correct XRP chart endpoint exists, but range/yearly and symbol text replace encoded arguments; returned rows are schema warnings with no chart data.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/82eb3bfedd78456a0230b389f4e7a938/result.json"
+      },
+      {
+        "task": "853afd530c72f4b00ffc32ae854efaf8",
+        "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+        "bucket": "c",
+        "rationale": "Wind map response is absent; the only forecast document template is fixed to Florida City.",
+        "p": 0.02,
+        "errors": [],
+        "audit": "repeat-2/853afd530c72f4b00ffc32ae854efaf8/result.json"
+      },
+      {
+        "task": "871e7771cecb989972f138ecc373107b",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the weather for Vancouver, British Columbia for the next seven days.",
+        "bucket": "f",
+        "rationale": "Runtime interruption: ['phrasing: ValueError: Phrasing response incomplete: max_tokens']",
+        "p": 0.9,
+        "errors": [
+          "phrasing: ValueError: Phrasing response incomplete: max_tokens"
+        ],
+        "audit": "repeat-2/871e7771cecb989972f138ecc373107b/result.json"
+      },
+      {
+        "task": "8f80e64e44e1fada018997b2fe869683",
+        "goal": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+        "bucket": "c",
+        "rationale": "Only search and one user profile are compiled; all-time top feed route is absent.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/8f80e64e44e1fada018997b2fe869683/result.json"
+      },
+      {
+        "task": "92160852a6bbbc165cee4e14ab0b1d59",
+        "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+        "bucket": "d",
+        "rationale": "Rates pages return links to rate guides, not the medium-box price/comparison. Traversal follows generic support links instead of those guides.",
+        "p": 0.4,
+        "errors": [],
+        "audit": "repeat-2/92160852a6bbbc165cee4e14ab0b1d59/result.json"
+      },
+      {
+        "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+        "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+        "bucket": "d",
+        "rationale": "Rhyme list has syllable headings but no preserved frequency ranking evidence; must request frequency ordering or preserve its annotations.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/96afb3c51146b0c2a9c55f039a5ea6d6/result.json"
+      },
+      {
+        "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+        "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+        "bucket": "d",
+        "rationale": "Video/watch metadata does not prove starting playback of the latest NBA TV video.",
+        "p": 0.06,
+        "errors": [],
+        "audit": "repeat-2/9829f3087ab1f9c8eba6b6dd2b831d25/result.json"
+      },
+      {
+        "task": "9bb63ad0e38d5691a618932a8b31c05a",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+        "bucket": "c",
+        "rationale": "Only Shopping homepage endpoint exists; no product reviews/filter endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/9bb63ad0e38d5691a618932a8b31c05a/result.json"
+      },
+      {
+        "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+        "goal": "Go to https://www.macys.com/ and Check the details of order 12345 with email 12345@gmail.com.",
+        "bucket": "c",
+        "rationale": "Product and store endpoints are present, but order lookup is absent. Product ID=12345 cannot answer an order question.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/9c97bab9c2abfb90a426cbe9addae8d0/result.json"
+      },
+      {
+        "task": "a6f0434ce6aff5f9b03681241b03ad82",
+        "goal": "Go to https://finance.yahoo.com/ and Find the closing stock price for Tesla on March 17, 2023.",
+        "bucket": "a",
+        "rationale": "Tesla symbol/date are not mapped to chart/history arguments; unrelated symbol recommendations and malformed timeseries calls are tried.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/a6f0434ce6aff5f9b03681241b03ad82/result.json"
+      },
+      {
+        "task": "a96fca87a17d792644e736d1d10d3cbe",
+        "goal": "Go to https://mega.io/ and View the pricing plan for 'Business'. Specifically, we have 100 users. We need a 1PB storage quota and a 50 TB transfer quota.",
+        "bucket": "d",
+        "rationale": "Business page links the pricing calculator; live pricing call times out, and no computation supplies the requested quotas/users.",
+        "p": 0.03,
+        "errors": [],
+        "audit": "repeat-2/a96fca87a17d792644e736d1d10d3cbe/result.json"
+      },
+      {
+        "task": "ade4c09ad3fdb1607209750924cd232f",
+        "goal": "Go to https://www.flightaware.com/ and Compare available plans for the AeroAPI on Flightaware.",
+        "bucket": "c",
+        "rationale": "Only HubSpot form metadata is generated; AeroAPI plans page is absent.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/ade4c09ad3fdb1607209750924cd232f/result.json"
+      },
+      {
+        "task": "bb314cb80f0f8489135cbf59074d11e2",
+        "goal": "Go to https://iclr.cc/ and Open the page for the first Best Paper Award video recording of talks from ICLR 2016.",
+        "bucket": "d",
+        "rationale": "2016 schedule identifies the first award talk, but its linked recording page is not fetched; unrelated conference route returns 404.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/bb314cb80f0f8489135cbf59074d11e2/result.json"
+      },
+      {
+        "task": "bb518416a786fdb9b9bbf0c78515595e",
+        "goal": "Go to https://www.osu.edu/ and Browse the class schedule of graduate-level computer science courses.",
+        "bucket": "c",
+        "rationale": "Only OSU homepage exists in this host atlas; class schedule belongs to another host.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/bb518416a786fdb9b9bbf0c78515595e/result.json"
+      },
+      {
+        "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+        "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+        "bucket": "d",
+        "rationale": "The current-season all-player table does not contain Chris Paul; a player-specific lookup/season-absence check is missing.",
+        "p": 0.02,
+        "errors": [],
+        "audit": "repeat-2/bbbc243b4f18a7a897f0bc84e11d293f/result.json"
+      },
+      {
+        "task": "bd1e3770b7181f6fce9c35e18caa9785",
+        "goal": "Go to https://craigslist.org/ and Browse service listings for a solar panel installer and hide duplicates.",
+        "bucket": "f",
+        "rationale": "The bbb category, query and duplicate flag are now valid, but the generated SDK projects filter controls instead of service listings.",
+        "p": 0.22,
+        "errors": [],
+        "audit": "repeat-2/bd1e3770b7181f6fce9c35e18caa9785/result.json"
+      },
+      {
+        "task": "bf3b311cc8dce16d3de844f4b5875dfd",
+        "goal": "Go to https://www.apple.com/ and Compare Apple watches and  learn more about the ultra version on apple.",
+        "bucket": "d",
+        "rationale": "Comparison page is fetched, but dynamic comparison values/Ultra detail are missing; generic navigation and footnotes are insufficient.",
+        "p": 0.71,
+        "errors": [],
+        "audit": "repeat-2/bf3b311cc8dce16d3de844f4b5875dfd/result.json"
+      },
+      {
+        "task": "c09721cc937d4dcfb391a0bc2c574b28",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+        "bucket": "d",
+        "rationale": "Search retains recorded November date and Virginia coordinates; no availability traversal for the requested campground.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-2/c09721cc937d4dcfb391a0bc2c574b28/result.json"
+      },
+      {
+        "task": "c2153fc053112e89c2f103869c4d6890",
+        "goal": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+        "bucket": "a",
+        "rationale": "House-cleaning category is selected, but search_bar_results retains an empty query and default ZIP 22903; requested ZIP 10001 and weekly frequency are not established in the search rows.",
+        "p": 0.07,
+        "errors": [],
+        "audit": "repeat-2/c2153fc053112e89c2f103869c4d6890/result.json"
+      },
+      {
+        "task": "c521933dad9c0ef9f1dfa2f38b8e4405",
+        "goal": "Go to https://www.accuweather.com/ and See the monthly forecast for Atlanta, GA.",
+        "bucket": "d",
+        "rationale": "Search finds Atlanta, but detail keeps Florida City identifiers; matching monthly-forecast URL is not traversed.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-2/c521933dad9c0ef9f1dfa2f38b8e4405/result.json"
+      },
+      {
+        "task": "c698ff3fc0f6cbce39947c597ab5749b",
+        "goal": "Go to https://www.eventbrite.com/ and Browse the page with event planning tips on Eventbrite.",
+        "bucket": "c",
+        "rationale": "Only home and nearby-city endpoints exist; planning-tips page absent. Home replay also times out.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/c698ff3fc0f6cbce39947c597ab5749b/result.json"
+      },
+      {
+        "task": "cad62d2be0c53f08a416457486b3db23",
+        "goal": "Go to https://www.adoptapet.com/ and Search for adoptable dogs near 21122 zip code.",
+        "bucket": "c",
+        "rationale": "Shelter search returns shelters near postcode, not adoptable dog listings; dog search endpoint absent.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/cad62d2be0c53f08a416457486b3db23/result.json"
+      },
+      {
+        "task": "d7c955b47af68e01766fa86d0bee08a7",
+        "goal": "Go to https://www.apartments.com/ and Add Elevate at Chicago, IL, to favorites and show a virtual tour.",
+        "bucket": "e",
+        "rationale": "Requested favorite mutation is outside safe replay; every property replay additionally returns HTTP 403 Access Denied.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/d7c955b47af68e01766fa86d0bee08a7/result.json"
+      },
+      {
+        "task": "db1ffb5e60578597d1c3aa3c389ac7b1",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "bucket": "c",
+        "rationale": "Only Shopping homepage exists, without TV search or display/size filters.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/db1ffb5e60578597d1c3aa3c389ac7b1/result.json"
+      },
+      {
+        "task": "e24662008c3be5d56f986f232fcec447",
+        "goal": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "bucket": "c",
+        "rationale": "Only Shopping endpoint exists, no Finance monthly-price endpoint; irrelevant replay also fails TrustedHTML parsing.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/e24662008c3be5d56f986f232fcec447/result.json"
+      },
+      {
+        "task": "e3ab665e01e7632ce33ac1aeca14aff6",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available dates for Alley Creek Camp.",
+        "bucket": "d",
+        "rationale": "Search identifies Alley Creek Camp, but detail calls retrieve unrelated campgrounds and never query date availability.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "repeat-2/e3ab665e01e7632ce33ac1aeca14aff6/result.json"
+      },
+      {
+        "task": "e7f6cca9a8875f98fee3b711ead3a444",
+        "goal": "Go to https://www.reddit.com/ and Find the comments made by the user Separate-Camp7202.",
+        "bucket": "b",
+        "rationale": "The linked user comments page is fetched and explicitly states that this user has no comments yet; p=.75 rejects this sufficient empty-result evidence.",
+        "p": 0.75,
+        "errors": [],
+        "audit": "repeat-2/e7f6cca9a8875f98fee3b711ead3a444/result.json"
+      },
+      {
+        "task": "f00e7accfb4a5e09680bdb326e6274ad",
+        "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+        "bucket": "d",
+        "rationale": "Search finds several Bostons, but detail keeps Florida City IDs; hourly route is malformed and returns 404.",
+        "p": 0.07,
+        "errors": [],
+        "audit": "repeat-2/f00e7accfb4a5e09680bdb326e6274ad/result.json"
+      },
+      {
+        "task": "f2097f92a10d42a842c14179f422311e",
+        "goal": "Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart.",
+        "bucket": "e",
+        "rationale": "Adding a gift card is a write and cannot be established by read-only rows; product replay also fails Agent.fetch.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/f2097f92a10d42a842c14179f422311e/result.json"
+      },
+      {
+        "task": "f389398d2eeb29e5571e00439c57eb76",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the latest climate news.",
+        "bucket": "c",
+        "rationale": "Weather forecast calls execute, but no usable climate-news response is returned. The numeric conversion crash is gone.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "repeat-2/f389398d2eeb29e5571e00439c57eb76/result.json"
+      }
+    ]
+  },
+  "heldout-1": {
+    "counts": {
+      "a": 1,
+      "c": 4,
+      "d": 3,
+      "e": 1
+    },
+    "n": 9,
+    "rows": [
+      {
+        "task": "d730f4ff450da1bd60a836163736ef6a",
+        "goal": "Go to https://www.rei.com/ and Find the best-selling GORE-TEX men's hiking shoe priced between $100.00 and $199.99 with a rating of 4 stars or higher, and show its most helpful comment.",
+        "bucket": "c",
+        "rationale": "The SDK exposes homepage, autocomplete, store and placement data, not constrained shoe results with most-helpful reviews; placement and async calls also return 403.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/d730f4ff450da1bd60a836163736ef6a/result.json"
+      },
+      {
+        "task": "5d542a7ec1fa142ba73cc87d970caf39",
+        "goal": "Go to https://dblp.org/ and Find the most cited publication at the 2022 CVPR main conference.",
+        "bucket": "c",
+        "rationale": "CVPR 2022 publication search executes, but the rows contain bibliographic links rather than citation counts or a citation-ranking endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/5d542a7ec1fa142ba73cc87d970caf39/result.json"
+      },
+      {
+        "task": "2c8ef01a92c71ba9ef2e59bb17eea2b3",
+        "goal": "Go to https://www.costco.com/ and If there are any discounts on the Apple Mac Studio, add the one with the largest absolute discount to my cart; otherwise, add the cheapest one.",
+        "bucket": "e",
+        "rationale": "Adding a Mac Studio to the cart is a write outside read-only replay; returned catalog IDs also describe unrelated products and location calls are blocked.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/2c8ef01a92c71ba9ef2e59bb17eea2b3/result.json"
+      },
+      {
+        "task": "fb7b4f784cfde003e2548fdf4e8d6b4f",
+        "goal": "Go to https://www.discogs.com/ and Open the page with an overview of the submission of releases on Discogs.",
+        "bucket": "c",
+        "rationale": "Only marketplace content executes; the submission-of-releases overview/help page is absent from the usable SDK.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/fb7b4f784cfde003e2548fdf4e8d6b4f/result.json"
+      },
+      {
+        "task": "c801d1c951f59297f526bab84fa86c6e",
+        "goal": "Go to https://store.steampowered.com/ and Browse the latest negative reviews from players with over 100 hours of playtime for the game that won the 2023 VR Game of the Year Award.",
+        "bucket": "d",
+        "rationale": "Title search and store content execute, but award-winner resolution followed by latest negative reviews with over-100-hour filtering is not performed.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/c801d1c951f59297f526bab84fa86c6e/result.json"
+      },
+      {
+        "task": "1ab384fb3a791edfb410213cc6b82151",
+        "goal": "Go to https://phet.colorado.edu/ and Show me the result of a proton emission decay for a Beryllium nucleus with 6 protons and 4 neutrons in the simulation.",
+        "bucket": "d",
+        "rationale": "Simulation search/listing data does not configure the nucleus or trigger proton-emission decay in the simulation.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/1ab384fb3a791edfb410213cc6b82151/result.json"
+      },
+      {
+        "task": "824eb7bb0ef1ce40bfd49c12182d9428",
+        "goal": "Go to https://www.kohls.com/ and Get the lowest priced women's plus size one piece swimsuit in color black with a customer rating of at least 5 on Kohls.",
+        "bucket": "a",
+        "rationale": "Catalog search runs with Color:Black and TopRated:5 Color:Black strings, but returned products do not enforce the requested black color and five-star constraint; filter encoding remains wrong or incomplete.",
+        "p": 0.01,
+        "errors": [],
+        "audit": "heldout-1/824eb7bb0ef1ce40bfd49c12182d9428/result.json"
+      },
+      {
+        "task": "fcf4952d2a1d80ea505c555c3c3b54e7",
+        "goal": "Go to https://www.cars.com/ and Find the cheapest used  8-cylinder bmw made between 2005-2015 and priced from 25,000 to  50,000 dollars with mileage less than 50,000 miles or less.",
+        "bucket": "d",
+        "rationale": "The advanced-search form is fetched with used and ZIP, but BMW, cylinders, year, price, mileage and cheapest ordering are not applied to retrieve matching listings.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/fcf4952d2a1d80ea505c555c3c3b54e7/result.json"
+      },
+      {
+        "task": "c39d6c245f8243993e707d54d2f4acec",
+        "goal": "Go to https://www.leagueoflegends.com/ and Browse the final skin in the list for the champion Ahri.",
+        "bucket": "c",
+        "rationale": "Only general site content and status execute; Ahri champion detail and its ordered skin list are missing from the usable SDK.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-1/c39d6c245f8243993e707d54d2f4acec/result.json"
+      }
+    ]
+  },
+  "heldout-2": {
+    "counts": {
+      "a": 1,
+      "c": 4,
+      "d": 4,
+      "e": 1,
+      "f": 1
+    },
+    "n": 11,
+    "rows": [
+      {
+        "task": "d730f4ff450da1bd60a836163736ef6a",
+        "goal": "Go to https://www.rei.com/ and Find the best-selling GORE-TEX men's hiking shoe priced between $100.00 and $199.99 with a rating of 4 stars or higher, and show its most helpful comment.",
+        "bucket": "c",
+        "rationale": "The SDK exposes homepage, autocomplete, store and placement data, not constrained shoe results with most-helpful reviews; placement and async calls also return 403.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/d730f4ff450da1bd60a836163736ef6a/result.json"
+      },
+      {
+        "task": "5d542a7ec1fa142ba73cc87d970caf39",
+        "goal": "Go to https://dblp.org/ and Find the most cited publication at the 2022 CVPR main conference.",
+        "bucket": "c",
+        "rationale": "CVPR 2022 publication search executes, but the rows contain bibliographic links rather than citation counts or a citation-ranking endpoint.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/5d542a7ec1fa142ba73cc87d970caf39/result.json"
+      },
+      {
+        "task": "b922508886ded315c9835457a6eb43ea",
+        "goal": "Go to https://jobs.chronicle.com and Browse tenured/tenure-track faculty positions in Computer Sciences & Technology in California.",
+        "bucket": "d",
+        "rationale": "Correct filtered job rows are fetched, but browsing/displaying the filtered page is not established; this missing navigation also caused the first-repeat false accept under Judge B.",
+        "p": 0.86,
+        "errors": [],
+        "audit": "heldout-2/b922508886ded315c9835457a6eb43ea/result.json"
+      },
+      {
+        "task": "b320c68bffc1f3c7f2a8dc9d5478fb27",
+        "goal": "Go to https://www.ign.com/ and Find a walkthrough for the game \"The Legend of Zelda: Breath of the Wild\" on ign.",
+        "bucket": "f",
+        "rationale": "All three attempted programs, including the correct Zelda detail endpoint, time out before rows return.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/b320c68bffc1f3c7f2a8dc9d5478fb27/result.json"
+      },
+      {
+        "task": "2c8ef01a92c71ba9ef2e59bb17eea2b3",
+        "goal": "Go to https://www.costco.com/ and If there are any discounts on the Apple Mac Studio, add the one with the largest absolute discount to my cart; otherwise, add the cheapest one.",
+        "bucket": "e",
+        "rationale": "Adding a Mac Studio to the cart is a write outside read-only replay; returned catalog IDs also describe unrelated products and location calls are blocked.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/2c8ef01a92c71ba9ef2e59bb17eea2b3/result.json"
+      },
+      {
+        "task": "fb7b4f784cfde003e2548fdf4e8d6b4f",
+        "goal": "Go to https://www.discogs.com/ and Open the page with an overview of the submission of releases on Discogs.",
+        "bucket": "c",
+        "rationale": "Only marketplace content executes; the submission-of-releases overview/help page is absent from the usable SDK.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/fb7b4f784cfde003e2548fdf4e8d6b4f/result.json"
+      },
+      {
+        "task": "c801d1c951f59297f526bab84fa86c6e",
+        "goal": "Go to https://store.steampowered.com/ and Browse the latest negative reviews from players with over 100 hours of playtime for the game that won the 2023 VR Game of the Year Award.",
+        "bucket": "d",
+        "rationale": "Title search and store content execute, but award-winner resolution followed by latest negative reviews with over-100-hour filtering is not performed.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/c801d1c951f59297f526bab84fa86c6e/result.json"
+      },
+      {
+        "task": "1ab384fb3a791edfb410213cc6b82151",
+        "goal": "Go to https://phet.colorado.edu/ and Show me the result of a proton emission decay for a Beryllium nucleus with 6 protons and 4 neutrons in the simulation.",
+        "bucket": "d",
+        "rationale": "Simulation search/listing data does not configure the nucleus or trigger proton-emission decay in the simulation.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/1ab384fb3a791edfb410213cc6b82151/result.json"
+      },
+      {
+        "task": "824eb7bb0ef1ce40bfd49c12182d9428",
+        "goal": "Go to https://www.kohls.com/ and Get the lowest priced women's plus size one piece swimsuit in color black with a customer rating of at least 5 on Kohls.",
+        "bucket": "a",
+        "rationale": "Catalog search runs with Color:Black and TopRated:5 Color:Black strings, but returned products do not enforce the requested black color and five-star constraint; filter encoding remains wrong or incomplete.",
+        "p": 0.06,
+        "errors": [],
+        "audit": "heldout-2/824eb7bb0ef1ce40bfd49c12182d9428/result.json"
+      },
+      {
+        "task": "fcf4952d2a1d80ea505c555c3c3b54e7",
+        "goal": "Go to https://www.cars.com/ and Find the cheapest used  8-cylinder bmw made between 2005-2015 and priced from 25,000 to  50,000 dollars with mileage less than 50,000 miles or less.",
+        "bucket": "d",
+        "rationale": "The advanced-search form is fetched with used and ZIP, but BMW, cylinders, year, price, mileage and cheapest ordering are not applied to retrieve matching listings.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/fcf4952d2a1d80ea505c555c3c3b54e7/result.json"
+      },
+      {
+        "task": "c39d6c245f8243993e707d54d2f4acec",
+        "goal": "Go to https://www.leagueoflegends.com/ and Browse the final skin in the list for the champion Ahri.",
+        "bucket": "c",
+        "rationale": "Only general site content and status execute; Ahri champion detail and its ordered skin list are missing from the usable SDK.",
+        "p": 0.0,
+        "errors": [],
+        "audit": "heldout-2/c39d6c245f8243993e707d54d2f4acec/result.json"
+      }
+    ]
+  }
+}
