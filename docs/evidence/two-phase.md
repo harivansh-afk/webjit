@@ -1,5 +1,22 @@
 # Two-phase returns
 
+<!-- CURRENT_RESULTS -->
+## Current acceptance result
+
+**Keep the default off.** Repeat one is complete: judge B drops from 41/83 to 36/83, so the accuracy gate fails. Repeat two is running within the remaining wall budget.
+
+| Repeat / arm | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 / off | 36/83 | 41/83 | 30.01 s | 528 | 0 | 8,198,858 | 0 | 0 / 0 |
+| 1 / on | 29/83 | 36/83 | 27.73 s | 431 | 209 | 7,674,218 | 294,905 | 31 / 178 |
+
+Recorded completion acceptance is **31/209 (14.8%)**, with 178 fallbacks, including 163 explicit abstentions. Completion wall totals 379,477 ms. Planner calls have medians 5.5 off and 4 on among rows with usage.
+
+Counts/tokens are recorded lower bounds: CLI usage is missing for one off row and two on rows. The lost cleanup row has unknown wall; the on median uses 82 known values, while all 83 attempts remain in score denominators. Judge B has one invalid-JSON failure off and two on; no grades were rerolled.
+
+Full first-pair snapshot: [report](../../bench/results/two-phase/repeat1-report.md), [summary](../../bench/results/two-phase/repeat1-summary.json).
+<!-- END_CURRENT_RESULTS -->
+
 `BDU_TWO_PHASE=1` enables a separate Haiku return-completion call for whole DSL
 programs that reach EOF after executing a read. Default remains off pending the complete paired gate. Hari approved Haiku 4.5 after the gateway rejected Haiku 5.5. Python and programs ending in failed actions, guards,
 or invalid explicit returns retain their existing planner re-entry.
@@ -65,12 +82,12 @@ export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-two-phase/launch.sh > /tmp/bdu-two-phase/chromium.log 2>&1
 uv run --script bench/two_phase.py --repeat 1 --deadline 1793836560
 # After saving and pushing the first pair:
-uv run --script bench/two_phase.py --repeat 2 --deadline 1793836560
+uv run --script bench/two_phase.py --repeat 2 --deadline 1793835900
 uv run --no-project python bench/two_phase_report.py
 git diff --check
 ```
 
-The resumed measurement deadline is 2026-11-04 23:56 UTC, reserving ten minutes within the renewed three-hour budget
+Measurements stop by 2026-11-04 23:45 UTC, reserving report and cleanup time within the original three-hour budget
 for reporting and cleanup. The runner invokes unchanged judging as:
 
 ```sh
