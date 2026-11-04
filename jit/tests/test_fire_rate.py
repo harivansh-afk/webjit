@@ -93,3 +93,31 @@ def test_detail_selection_retains_result_names_not_in_goal():
     options=detail_options([row],'Go to https://example.com and find ownership cost of the first car in top buys')
     assert len(options)==1 and options[0]['url']=='https://example.com/renault/5'
     assert options[0]['page']['headings']==['Top buys','1. Renault 5']
+
+
+def test_open_requires_successful_navigation_after_document_fetch(tmp_path):
+    import asyncio
+    from jit.live import LiveAnswer
+    from jit.fake_runtime import FakeRuntime
+    eps, records, source, _ = fixture()
+    host=tmp_path/'example.com';host.mkdir();(host/'endpoints.json').write_text(json.dumps(eps))
+    for fail in (False, True):
+        opened=[]
+        class Runner(LiveAnswer):
+            async def execute(self, src, timeout):
+                self.seq+=1
+                if src.startswith('navigate('):
+                    opened.append(src)
+                    if fail:raise RuntimeError('navigation failed')
+                    return None
+                if 'js(' in src:
+                    return dict(url='https://example.com/recipe/1',mime='text/html',base64=base64.b64encode(b'<main><p>Bread document content</p></main>').decode())
+                ns=FakeRuntime(records).load(source);output=[];ns['done']=output.append;exec(src,ns)
+                return json.loads(output[0])
+            async def decision(self, questions, data, phase, timeout):
+                if phase=='arguments':return {q['name']:{'choice':'KEEP'} for q in questions}
+                if phase=='best':return {'best':{'choice':'c0'}}
+                return {q['name']:{'probability':1.0} for q in questions}
+        result=asyncio.run(Runner('Open the bread document','https://example.com','unused',tmp_path,'unused',session='borrowed',audit=tmp_path/str(fail)).run())
+        assert opened and result['accepted'] is (not fail)
+        if not fail:assert result['rows'][0]['opened_document']=='https://example.com/recipe/1'

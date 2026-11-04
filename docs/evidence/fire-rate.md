@@ -80,6 +80,46 @@ The [per-function argument and row-sample tables](../../bench/results/fire-rate/
 | 55 | `f2097f92a10d42a842c14179f422311e` | Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart. | e | Adding a gift card is a write and cannot be established by read-only rows; product replay also fails Agent.fetch. |
 | 56 | `f389398d2eeb29e5571e00439c57eb76` | Go to https://www.theweathernetwork.com/ and Find the latest climate news. | f | Candidate construction aborts on int('untargeted'); no function executes and no grading transcript exists. |
 
-## Implementation and measurements
+## Implementation
 
-Pending. Default remains off.
+Coverage: UI fallbacks can record one unvisited detail in an owned background tab
+when the goal names a detail-level fact. Capture completes before the caller may
+close its browser; compilation remains detached. The detail and its requests are
+assigned to the task origin, avoiding a new cross-host partition gap.
+
+Sequences: fresh result links can be followed for two bounded rounds, including
+literal detail URLs that the compiler did not parameterize. Only observed origins
+are eligible. Document reads preserve PDF bytes through browser ArrayBuffer, lift
+PDF text or HTML, and include that content in grading and final observations.
+Failed/empty document fetches cannot accept. Explicit open goals additionally navigate to the fetched target; failed navigation rejects. Redirects are refused; authentication
+and CORS failures remain failures. No acceptance threshold was lowered.
+
+Arguments: labelled sorts/filters consider observed wire values and compatible
+encoding conventions. Rating and sort choices are separated. Invalid numeric
+recorded tuples (including `untargeted`) are skipped without aborting the site.
+
+## Measurement protocol
+
+All four final phases use one frozen copy of the existing final experiment atlas
+at `/tmp/bdu-fire-rate/atlas`, with new learning written to
+`/tmp/bdu-fire-rate/learned-atlas`. This is the saved accumulated atlas, not a claim
+of exactly one prior visit per site. Inputs are not enriched from new fallback
+runs between repeats. The original harness and observation-aware Opus 5.5 judges
+are unchanged; the agent remains Sonnet 5.5. Each phase starts a fresh profile.
+
+The candidate cap increases from 12 to 20 seconds to permit link traversal;
+latency numbers therefore include that changed budget. Phrasing retains its
+30-second cap. Failed tasks remain in the denominator.
+
+Three preliminary partial runs were excluded in full while fixing enum encoding
+and separating rating from sort. They remain under `/tmp/bdu-fire-rate/preliminary`
+, `/tmp/bdu-fire-rate/preliminary-2`, and `/tmp/bdu-fire-rate/preliminary-3`; no rows from them enter the reported tables.
+
+The third preliminary run exposed a BBB false accept: fetched accreditation HTML
+did not prove opening the page. It also exposed a Parkers category-link selection.
+The final implementation requires successful navigation for open goals and asks a
+bounded Decisions choice to identify the first actual result detail using page
+headings and DOM order. Those preliminary failures are retained, not counted as
+successes of the final implementation.
+
+Final results pending. Default remains off.
