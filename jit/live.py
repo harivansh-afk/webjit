@@ -87,6 +87,12 @@ def tag_document(candidate, endpoints, goal):
     from .sdk_support import _quote
     endpoint = next((e for e in endpoints if e['id'] == candidate['endpoint']), None)
     if not endpoint or endpoint.get('response_format') != 'html-lift' or endpoint['method'] != 'GET': return
+    body_keys = {'text_blocks','tables'} | {f['name'] for f in endpoint.get('row_fields',[]) if f.get('path') and f['path'][0] in ('text_blocks','tables')}
+    def has_body(value):
+        if isinstance(value,dict): return any(k in body_keys and bool(v) for k,v in value.items()) or any(has_body(v) for v in value.values())
+        if isinstance(value,list): return any(has_body(v) for v in value)
+        return False
+    if not has_body(candidate.get('rows')): return
     # A forms/reports listing cannot substitute for the requested document itself.
     if document_goal(goal) and endpoint.get('semantics') != 'detail': return
     path = endpoint['template'].split('?')[0]; query=[]
@@ -256,8 +262,9 @@ class LiveAnswer:
                             linked=dict(detail,p=0.0,program_index=self.seq+1)
                             try:
                                 rows=await self.execute(program(detail),min(3,self.remaining()-5))
-                                linked.update(ok=True,rows=[c['rows'],rows],calls=calls_of(c)+calls_of(detail))
+                                linked.update(ok=True,rows=rows,calls=calls_of(c)+calls_of(detail))
                                 tag_document(linked,endpoints,self.goal)
+                                linked['rows']=[c['rows'],linked['rows']]
                             except Exception as exc:linked.update(ok=False,error=str(exc))
                             self.result['candidates'].append(linked)
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))

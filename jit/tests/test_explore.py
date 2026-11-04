@@ -70,3 +70,12 @@ def test_bad_detail_example_does_not_abort_other_endpoints():
     bad=dict(id='bad',function='detail_bad',generated=True,semantics='detail',origin='https://example.test',template='/item/{id}',params=[dict(name='id',python_name='id',type='int',location='path',semantics='id',example='untargeted')])
     good=deepcopy(bad);good.update(id='good',function='detail_good');good['params'][0]['example']=1
     assert detail_candidates({'rows':[{'id':9}]},[bad,good])[0]['args']==[9]
+
+
+def test_empty_or_link_only_html_is_not_document_content():
+    from jit.live import tag_document
+    endpoint=dict(id='detail',response_format='html-lift',semantics='detail',method='GET',origin='https://example.test',template='/document',params=[])
+    for rows in ([],[{'title':'Document','links':[{'href':'/actual.pdf'}]}],[{'text_blocks':[],'tables':[]}]):
+        candidate=dict(endpoint='detail',args=[],rows=rows)
+        tag_document(candidate,[endpoint],'Open the document')
+        assert 'fetched_document' not in candidate
