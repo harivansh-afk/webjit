@@ -62,6 +62,18 @@ def main():
     complete = all(v[0] == 83 for v in results.values())
     enable = complete and all(results['grade', r][1] >= results['off', r][1] and results['grade', r][3] > 0 and results['grade', r][2] / results['grade', r][3] >= .75 for r in [1, 2])
     print('\nDefault decision: ' + ('ON' if enable else 'OFF') + ('.' if complete else ' (measurements incomplete).'))
+    print('\nCalls and tokens above are planner usage; Decisions token usage is not exported.')
+    print('\n| Mode / repeat | True / false / unassessed | Verifier checks | Capped | Median start load |')
+    print('|---|---:|---:|---:|---:|')
+    for repeat in [1, 2]:
+        for arm in ['off', 'grade']:
+            group = [r for r in rows(f'easy-{arm}.jsonl') if r['repeat'] == repeat]
+            labels = [sum(r.get('verified') is value for r in group) for value in [True, False, None]]
+            checks = sum(t.get('kind') == 'verifier' for r in group for t in r.get('bdu', {}).get('trace', []))
+            caps = sum((r.get('model_calls') or 0) >= 12 for r in group)
+            loads = [float(r['loadavg_start'].split()[0]) for r in group if r.get('loadavg_start')]
+            load = f'{median(loads):.2f}' if loads else '—'
+            print(f'| {arm} r{repeat} | {labels[0]} / {labels[1]} / {labels[2]} | {checks} | {caps} | {load} |')
     print('\nFailures (retained; missing usage is not counted as zero):')
     for path in sorted(ROOT.glob('*.jsonl')):
         if path.name.endswith('.judged.jsonl'):
