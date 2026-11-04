@@ -8,6 +8,8 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     c = sub.add_parser('ingest')
     c.add_argument('recording', type=Path)
+    c.add_argument('--goal')
+    c.add_argument('--cdp')
     c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
     c = sub.add_parser('collect')
     c.add_argument('--tasks', default='../bench/omw-easy.json')
@@ -47,6 +49,9 @@ def main():
     args = parser.parse_args()
     if args.command == 'ingest':
         from .ingest import ingest
+        if args.goal and args.cdp:
+            from .detail_capture import capture
+            asyncio.run(capture(args.recording, args.goal, args.cdp))
         ingest(args.recording, args.atlas)
     elif args.command == 'collect':
         from .collect import collect

@@ -9,6 +9,7 @@ dependencies = [
     "graphql-core>=3.2",
     "selectolax>=1.0.2",
     "anthropic>=0.79,<1",
+    "pypdf>=6.21.4",
 ]
 [project.scripts]
 jit = "jit.cli:main"
