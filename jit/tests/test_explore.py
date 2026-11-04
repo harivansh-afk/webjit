@@ -49,3 +49,16 @@ def test_explicit_dates_use_observed_wire_encoding():
     assert encoded_dates(goal,dict(name='start_time',example=1704067200))==['1679011200']
     assert encoded_dates(goal,dict(name='start_time',example=1704067200000))==['1679011200000']
     assert not encoded_dates(goal,dict(name='product_id',example=1704067200))
+
+
+def test_html_sdk_document_proof_uses_exact_live_arguments():
+    from jit.live import tag_document
+    endpoint=dict(id='detail',response_format='html-lift',semantics='detail',method='GET',origin='https://example.test',template='/item/{id}?lang={lang}',params=[dict(name='id',location='path'),dict(name='lang',location='query')])
+    candidate=dict(endpoint='detail',args=['hello world','en'],rows=[{'text_blocks':['Actual document content']}])
+    tag_document(candidate,[endpoint],'Open the document')
+    assert candidate['fetched_document']=='https://example.test/item/hello%20world?lang=en'
+    assert 'Actual document content' in str(candidate['rows'])
+    endpoint['semantics']='list'
+    listing=dict(endpoint='detail',args=['forms','en'],rows=[{'links':[{'href':'/document.pdf'}]}])
+    tag_document(listing,[endpoint],'Open the form document')
+    assert 'fetched_document' not in listing

@@ -82,6 +82,24 @@ def program(candidate):
     return '\n'.join(lines)+'\n'
 
 
+def tag_document(candidate, endpoints, goal):
+    """A successful HTML SDK read is document content, using its exact replay URL."""
+    from .sdk_support import _quote
+    endpoint = next((e for e in endpoints if e['id'] == candidate['endpoint']), None)
+    if not endpoint or endpoint.get('response_format') != 'html-lift' or endpoint['method'] != 'GET': return
+    # A forms/reports listing cannot substitute for the requested document itself.
+    if document_goal(goal) and endpoint.get('semantics') != 'detail': return
+    path = endpoint['template'].split('?')[0]; query=[]
+    for p, value in zip(endpoint['params'],candidate['args']):
+        if p['location']=='path': path=path.replace('{'+p['name']+'}',_quote(value))
+        elif p['location']=='query':
+            query.extend(_quote(p['name'])+'='+_quote(v) for v in (value if isinstance(value,list) else [value]))
+        else: return
+    url=endpoint['origin']+path+('?'+'&'.join(query) if query else '')
+    candidate['fetched_document']=url
+    candidate['rows']=[{'fetched_document':url,'content':candidate['rows']}]
+
+
 def evidence(value,limit=60000):
     """Preserve row values while placing main text before long link/navigation lists."""
     def order(v):
@@ -230,6 +248,7 @@ class LiveAnswer:
                 try:
                     c['rows']=await self.execute(source,min(4,self.remaining()-7))
                     c['ok']=True
+                    tag_document(c,endpoints,self.goal)
                     lookup={e['id']:e for e in endpoints}
                     if lookup.get(c['endpoint'],{}).get('semantics') in ('list','search','other'):
                         for detail in detail_candidates(c,endpoints,limit=2,goal=self.goal):
@@ -238,6 +257,7 @@ class LiveAnswer:
                             try:
                                 rows=await self.execute(program(detail),min(3,self.remaining()-5))
                                 linked.update(ok=True,rows=[c['rows'],rows],calls=calls_of(c)+calls_of(detail))
+                                tag_document(linked,endpoints,self.goal)
                             except Exception as exc:linked.update(ok=False,error=str(exc))
                             self.result['candidates'].append(linked)
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))
@@ -285,7 +305,7 @@ class LiveAnswer:
                     best=top[options.index(selected)]
                     # Reading content and opening a page are distinct requirements.
                     # The observed target has already passed the fetch/origin checks.
-                    if best['p'] >= .9 and re.search(r'\bopen\b', self.goal, re.I):
+                    if best['p'] >= .9 and re.search(r'\b(open|browse|view)\b', self.goal, re.I):
                         target=best.get('fetched_document')
                         if not target:
                             self.result['errors'].append('open goal lacks a fetched target')
