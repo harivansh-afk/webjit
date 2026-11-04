@@ -229,3 +229,10 @@ batched Decisions request, and detail calls linked by fresh listing identifiers
 or matching URLs. Unspecified values retain recorded examples. The sufficiency
 predicate, p >= 0.90 acceptance gate, best-candidate decision and phrasing gate
 remain unchanged. Replay safety and origin restrictions still apply.
+
+Label evidence sent to Decisions is bounded independently of the retained schema,
+and batches obey both question-count and input-size limits. Completed template
+labels are cached even if a later endpoint fails. Cache replay applies annotations
+only, preserving freshly inferred parameter types and examples. The manual
+`jit compile` entry point uses the same locked incremental writer as automatic
+updates.

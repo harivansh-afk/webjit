@@ -79,6 +79,15 @@ def main():
     (OUT/'compile-per-run.json').write_text(json.dumps(list(by_run.values()),indent=2))
     lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates sum worker-log batch costs, including completed label calls before a later compile failure, rounded to six decimals per batch. They use the compiler’s existing pricing formula, not a billing export. Failed API requests without usage remain unpriced. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
     for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
+    repairs_path=OUT/'compiler-repairs.json'
+    if repairs_path.exists():
+        lines+=['','## Compiler repairs at the cold/warm boundary','',
+                'Cold task execution finished before these fixes; all 83 cold task rows and judgments were retained unchanged. Two cold compilations failed: mixed numeric/text query values on Shein and oversized Decisions input on Macy’s. Query inference now accounts for all observations, cached labels preserve fresh metadata, and label requests bound the evidence view and total batch size while retaining full atlas schemas. Completed endpoint labels are checkpointed before later failures. The failed recordings were recompiled before freezing repeat 2; no task or judgment was retried. The extra work below is separate from the per-run compile table.']
+        for repair in json.loads(repairs_path.read_text()):
+            hosts=', '.join(r['host'] for r in repair['before'] if r['status']!='ok')
+            lines.append(f"- `{repair['run']}` ({hosts}): {repair['wall_s']:.2f} s; estimated labels ${repair['label_estimated_usd']:.6f}; resulting statuses: {sorted({r['status'] for r in repair['after']})}.")
+    lines+=['','A preliminary seven-row cold run was stopped to fix recording-retry handling and excluded in full. The reported cold repeat restarted with an empty atlas and fresh profile. Argument helpers were finalized while that repeat was cold; it made zero warm attempts. Each warm-repeat manifest records the final Python hashes.','']
+
     lines+=['','## False accepts','']
     false=[]
     for name,s in summary.items():
@@ -103,6 +112,9 @@ def main():
             '(cd jit && uv run pytest)',
             'cargo build --release',
             'uv run --no-project python bench/atlas_measure.py',
+            '# At the cold/warm boundary, after committing and pushing the correctness fixes:',
+            'uv run --project jit python bench/atlas_repair.py',
+            'uv run --no-project python bench/atlas_measure.py --start repeat-2',
             'uv run --no-project python bench/atlas_report.py',
             'git diff --check', '```','',
             'The measurement driver loads the requested OpenAI key without printing it, sets `BDU_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
