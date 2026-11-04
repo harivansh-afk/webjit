@@ -28,8 +28,8 @@ def score(group, key):
 def stats(group):
     usage = [r for r in group if isinstance(r.get('bdu'), dict)]
     wall = f'{median(r["wall_s"] for r in group):.2f}s' if group else '—'
-    calls = str(sum(r['model_calls'] for r in usage))
-    tokens = str(sum(r['input_tokens'] + r['output_tokens'] for r in usage))
+    calls = f"{median(r['model_calls'] for r in usage):g} / {sum(r['model_calls'] for r in usage)}" if usage else '—'
+    tokens = f"{median(r['input_tokens'] + r['output_tokens'] for r in usage):g} / {sum(r['input_tokens'] + r['output_tokens'] for r in usage)}" if usage else '—'
     return f'{wall} | {calls} | {tokens} | {len(usage)}/{len(group)}'
 
 
@@ -38,7 +38,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", type=Path, default=ROOT)
     ROOT = parser.parse_args().results_dir
-    print('| Set / arm | Smoke pass | Judge A | Judge B | Median wall | Total calls | Total tokens | Usage rows |')
+    print('| Set / arm | Smoke pass | Judge A | Judge B | Median wall | Calls median / total | Tokens median / total | Usage rows |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for suite in ['smoke', 'gate']:
         for arm in ['before', 'after']:
@@ -46,7 +46,7 @@ def main():
             smoke = fraction(sum(r['success'] is True for r in group), len(group)) if suite == 'smoke' else '—'
             a, b = [fraction(score(group, k), len(group)) if suite == 'gate' else '—' for k in ['judge_a', 'judge_b']]
             print(f'| {suite} {arm} | {smoke} | {a} | {b} | {stats(group)} |')
-    print('\n| Mode / repeat | Judge A | Judge B | True-label precision | True-label recall | Median wall | Total calls | Total tokens | Usage rows |')
+    print('\n| Mode / repeat | Judge A | Judge B | True-label precision | True-label recall | Median wall | Calls median / total | Tokens median / total | Usage rows |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     results = {}
     for repeat in [1, 2]:
