@@ -54,6 +54,15 @@ def compile_host(records, dest):
                 e['labels_pending'] = True
                 e['data'] = e['method'] in ('GET', 'HEAD') and bool(e.get('response_schema'))
         publish(provisional, dest)
+        # A warm reader may already have bound these names while labels run.
+        published = {e['id']: e for e in provisional}
+        for e in new:
+            ready = published[e['id']]
+            if ready.get('function'):
+                e['function'] = ready['function']
+                for param, named in zip(e['params'], ready['params']):
+                    if named.get('python_name'):
+                        param['python_name'] = named['python_name']
     labels = label(list(to_label.values()), dest / 'decisions')
     for e in to_label.values():
         e.pop('labels_pending', None)

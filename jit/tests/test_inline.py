@@ -62,3 +62,14 @@ def test_task_end_cancels_crawl_while_compiler_is_blocked(tmp_path, monkeypatch)
                 release.set()
                 await asyncio.wait_for(worker, 3)
     asyncio.run(exercise())
+
+
+def test_pending_public_function_survives_label_completion(tmp_path, monkeypatch):
+    monkeypatch.setenv('BDU_EXPLORE_INLINE', '1')
+    names = []
+    def label(endpoints, audit):
+        names.append(json.loads((tmp_path/'endpoints.json').read_text())[0]['function'])
+        return fake_label(endpoints, audit)
+    with patch('jit.ingest.label', side_effect=label):
+        compile_host([record()], tmp_path)
+    assert json.loads((tmp_path/'endpoints.json').read_text())[0]['function'] == names[0]

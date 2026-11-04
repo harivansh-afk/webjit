@@ -1,0 +1,81 @@
+"""Summarize retained paired rows; missing judgments fail the rollout gate."""
+import json
+import statistics
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+OUT=ROOT/'bench/results/explore-inline'
+SCRATCH=Path('/tmp/bdu-edp')
+
+def read(path):
+    if not path.exists(): return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+def summary(name):
+    rows=read(OUT/(name+'.jsonl'))
+    judged={r['task']:r for r in read(OUT/(name+'.judged.jsonl'))}
+    accepted=[r for r in rows if r.get('inline_warm_accepted',0)]
+    good=lambda r,key: judged.get(r['task'],{}).get(key,{}).get('verdict') is True
+    return dict(arm=name,rows=len(rows),judge_a=sum(good(r,'judge_a') for r in rows),judge_b=sum(good(r,'judge_b') for r in rows),
+        judged=len(judged),median_wall=statistics.median(r['wall_s'] for r in rows) if rows else None,
+        mean_planner_calls=statistics.mean(len(r.get('bdu',{}).get('call_usage',[])) for r in rows) if rows else None,
+        inline_attempted=sum(r.get('inline_warm_attempted') or 0 for r in rows),inline_attempted_tasks=sum(bool(r.get('inline_warm_attempted')) for r in rows),
+        inline_accepted=len(accepted),inline_accepted_b=sum(good(r,'judge_b') for r in accepted),
+        input_tokens=sum(r.get('input_tokens',0) for r in rows),output_tokens=sum(r.get('output_tokens',0) for r in rows),
+        decisions_tokens=sum(d.get('response',{}).get('usage',{}).get('input_tokens',0)+d.get('response',{}).get('usage',{}).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
+        failures=[dict(task=r['task'],error=r['error']) for r in rows if r.get('error')])
+
+def main():
+    summaries=[summary(f'{arm}-{repeat}') for repeat in (1,2) for arm in ('off','on')]
+    sites=[]
+    for repeat in (1,2):
+        for arm in ('off','on'):
+            name=f'{arm}-{repeat}'
+            for site in sorted((SCRATCH/name/'atlas').glob('*')):
+                crawls=[json.loads(p.read_text()) for p in site.glob('exploration/*/crawl.json')]
+                if not crawls and (site/'explore.json').exists():crawls=[json.loads((site/'explore.json').read_text())]
+                compiles=read(site/'compile-runs.jsonl')
+                sites.append(dict(arm=name,site=site.name,pages=sum(c.get('pages_loaded',0) for c in crawls),
+                    seconds=sum(c.get('seconds',0) for c in crawls),crawls=len(crawls),
+                    cancelled=sum(bool(c.get('cancelled')) for c in crawls),
+                    cleanup_verified=sum(c.get('cleanup_verified') is True for c in crawls),
+                    incidents=[i for c in crawls for i in c.get('interference_incidents',[])],
+                    task_target_checks=sum(bool(c.get('task_target')) for c in crawls),
+                    label_questions=sum(c.get('label_questions',0) for c in compiles),
+                    label_usd=sum(c.get('label_estimated_usd',0) for c in compiles),
+                    compile_failures=[c.get('error') for c in compiles if c.get('status')!='ok'],
+                    errors=[e for c in crawls for e in c.get('errors',[])],
+                    reports=crawls))
+    gate=all(s['rows']==83 and s['judged']==83 for s in summaries)
+    for off,on in zip(summaries[::2],summaries[1::2]):
+        gate=gate and on['judge_b']>=off['judge_b'] and on['median_wall']<off['median_wall']
+    accepts=sum(s['inline_accepted'] for s in summaries)
+    correct=sum(s['inline_accepted_b'] for s in summaries)
+    gate=bool(gate and accepts and correct/accepts>=.95)
+    (OUT/'summary.json').write_text(json.dumps(dict(arms=summaries,sites=sites,default_gate=gate),indent=2))
+    lines=['# Inline first-contact exploration','','Default: **'+('gate passed; review before enabling' if gate else 'off; rollout gate not met')+'**.','',
+        '| Repeat | Inline | Rows / 83 | Judge A | Judge B | Median wall s | Mean planner calls | Attempts / tasks | Accepts / B correct | Input / output tokens | Decisions tokens |',
+        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for s in summaries:
+        arm,repeat=s['arm'].split('-')
+        wall=f"{s['median_wall']:.2f}" if s['median_wall'] is not None else '—'
+        calls=f"{s['mean_planner_calls']:.2f}" if s['mean_planner_calls'] is not None else '—'
+        lines.append(f"| {repeat} | {arm} | {s['rows']}/83 | {s['judge_a']} | {s['judge_b']} | {wall} | {calls} | {s['inline_attempted']}/{s['inline_attempted_tasks']} | {s['inline_accepted']}/{s['inline_accepted_b']} | {s['input_tokens']:,}/{s['output_tokens']:,} | {s['decisions_tokens']:,} |")
+    lines += ['', 'Missing or failed judgments count as failures. Partial repeats cannot satisfy the gate. Planner-call means and tokens are lower bounds when the harness times out before receiving CLI JSON. Attempts count mid-run warm calls; initial warm-first attempts remain separate.','',
+        '| Arm | Site | Crawl pages | Crawl s | Labels USD | Label questions | Cleanup verified / crawls |',
+        '|---|---|---:|---:|---:|---:|---:|']
+    for s in sites:
+        lines.append(f"| {s['arm']} | {s['site']} | {s['pages']} | {s['seconds']:.2f} | ${s['label_usd']:.6f} | {s['label_questions']} | {s['cleanup_verified']}/{s['crawls']} |")
+    lines += ['', 'Label cost is the compiler estimate for successful batches, not billing; failed calls can make this a lower bound. It includes task and crawl compilation into each arm’s atlas. Crawl seconds include bounded cleanup. Background compilation is outside task wall time.', '',
+        '## Protocol', '',
+        'Both arms start from independent empty atlas directories in each repeat. Tasks alternate on/off order; repeat 2 reverses the order. All use the same scratch browser/profile on port 19234, incremental-tree Chromium with Agent.fetch, Sonnet 5.5, observation-aware Opus 5.5 judges A/B, and the existing 12-call harness cap. Browser cookies/cache accumulate across tasks and arms; alternating order reduces but does not eliminate that carryover. Another benchmark runs concurrently on a different browser. These are comparisons only between arms in this experiment.', '',
+        '## Implementation', '',
+        '`BDU_EXPLORE_INLINE=1` starts the cold-host worker after initial navigation/settling, before briefing and planning. It owns a background target, blocks unsafe requests, caps charged loads and document requests at 12, and caps crawling at 40 seconds. Per-page snapshots feed the locked host compiler. Schema-backed GET/HEAD candidates publish before labels finish; pending writes cannot generate. Warm retries use the existing decision, document, navigation and phrasing gates. Parent exit or a task-lifetime stop token cancels crawling independently of labelling.', '',
+        'The task recording and crawl snapshots use the same per-host writer and stable endpoint IDs. `inline_warm_attempted`, `inline_warm_accepted`, and `inline_warm_audits` preserve mid-run attempt evidence. Inline mode suppresses the redundant post-task exploration hook while retaining task compilation.', '',
+        '## Commands', '', '```sh', 'git push origin explore-during-plan', 'cargo build --release', 'cargo test', '(cd jit && uv run pytest)', 'BDU_EXPERIMENT_DEADLINE=1793839500 uv run --no-project python bench/explore_inline_measure.py', 'uv run --no-project python bench/explore_inline_report.py', '```', '',
+        'The measurement manifest retains every exact harness invocation and the measured revision/binary hash. The driver reads the OpenAI key from the authorized local file without printing it. The initial interrupted pilot is excluded and retained separately.', '',
+        '## Limits and failures', '',
+        'See `bench/results/explore-inline/summary.json` for task errors, compile failures and crawl reports. Cross-target attachment is guarded and recorded; task focus is not independently sampled, so zero detected attachment incidents is not proof that every possible shared-browser effect is absent. Standard cargo tests pass with opt-in browser tests ignored; the live experiment supplies browser coverage.']
+    (ROOT/'docs/evidence/explore-inline.md').write_text('\n'.join(lines)+'\n')
+    print(json.dumps(summaries,indent=2))
+
+if __name__=='__main__':main()
