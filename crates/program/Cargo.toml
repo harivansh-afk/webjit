@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 url = "2"
+bdu-verify = { path = "../verify" }
 bdu-core = { path = "../core" }
 tokio.workspace = true
 serde.workspace = true

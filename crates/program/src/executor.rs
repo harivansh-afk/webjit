@@ -1,3 +1,4 @@
+mod step_verify;
 use bdu_core::{
     normalize, resolve, Effect, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree,
 };
@@ -140,6 +141,8 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    step_verify: Option<step_verify::State>,
+    pub decision_events: Vec<serde_json::Value>,
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
     sdk_responses: HashMap<String, (String, serde_json::Value)>,
@@ -174,6 +177,8 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            step_verify: None,
+            decision_events: Vec::new(),
             sdk: None,
             sdk_loaded: false,
             sdk_responses: HashMap::new(),
@@ -315,6 +320,9 @@ impl Executor {
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
+        if let Some(state) = &mut self.step_verify {
+            state.reset();
+        }
         self.evidence_reads.clear();
         self.guards.clear();
     }
@@ -1052,6 +1060,7 @@ impl Executor {
         failure_brief: bool,
     ) -> Outcome {
         let groups: HashMap<_, _> = if self.tabs.is_some()
+            && self.step_verify.is_none()
             && !self.evidence_mode()
             && !program
                 .steps
@@ -1093,6 +1102,8 @@ impl Executor {
                         })
                         .await?;
                         self.check_landing().await?;
+                        self.verify_step(program, i + 1, &format!("navigate {url}"), &vars)
+                            .await?;
                     }
                     stmt if stmt.is_action() => {
                         let mut j = i;
@@ -1129,6 +1140,15 @@ impl Executor {
                                 return Err(e);
                             }
                         }
+                        self.verify_step(
+                            program,
+                            j,
+                            &crate::unparse(&Program {
+                                steps: batch.clone(),
+                            }),
+                            &vars,
+                        )
+                        .await?;
                         i = j;
                         continue;
                     }
@@ -1158,6 +1178,11 @@ impl Executor {
                                         self.check(stmt).await?;
                                         break;
                                     }
+                                    if self.step_verify.is_some() {
+                                        self.repair_step(program, i, &e, &vars).await?;
+                                        self.verify_step(program, i, "guard repair", &vars).await?;
+                                        continue;
+                                    }
                                     return Err(e);
                                 }
                             }
@@ -1167,6 +1192,7 @@ impl Executor {
                         }));
                     }
                     stmt @ Stmt::Read { var, .. } => {
+                        self.verify_step(program, i, "before read", &vars).await?;
                         self.observe().await?;
                         let bound = self.bind_targets(stmt, &vars)?;
                         let stmt = &bound;
@@ -1198,6 +1224,14 @@ impl Executor {
                                 }
                             }
                         }
+                        if self.step_verify.is_some() {
+                            let page = self.brief().await;
+                            self.step_verify
+                                .as_mut()
+                                .unwrap()
+                                .reads
+                                .insert(var.clone(), page);
+                        }
                         self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value);
                     }
@@ -1228,6 +1262,14 @@ impl Executor {
                             }
                             _ => return Err("unknown data operation".into()),
                         };
+                        if self.step_verify.is_some() {
+                            let page = self.brief().await;
+                            self.step_verify
+                                .as_mut()
+                                .unwrap()
+                                .reads
+                                .insert(var.clone(), page);
+                        }
                         self.evidence_reads.insert(var.clone());
                         vars.insert(var.clone(), value.to_string());
                     }
@@ -1240,7 +1282,9 @@ impl Executor {
                     }
                     Stmt::Return { answer } => {
                         return if failure_brief {
-                            self.checked_answer(answer, &vars)
+                            let checked = self.checked_answer(answer, &vars)?;
+                            self.verify_proofs(answer, &vars).await?;
+                            Ok(checked)
                         } else {
                             Ok(String::new())
                         };
@@ -1383,6 +1427,21 @@ impl Executor {
         mut lines: tokio::sync::mpsc::Receiver<String>,
         mut vars: HashMap<String, String>,
     ) -> Outcome {
+        if self.step_verify.is_some() {
+            let mut source = String::new();
+            while let Some(line) = lines.recv().await {
+                source.push_str(&line);
+                source.push('\n');
+            }
+            match crate::parse(&source) {
+                Ok(program) => return self.run(&program, vars).await,
+                Err(e) => {
+                    let mut outcome = self.run(&Program { steps: vec![] }, vars).await;
+                    outcome.reason = format!("ParseError: {e}");
+                    return outcome;
+                }
+            }
+        }
         self.begin_evidence_run();
         let sem = Arc::new(Semaphore::new(self.max_parallel));
         let free = Arc::new(Mutex::new(std::mem::take(&mut self.pool)));
@@ -1416,6 +1475,7 @@ impl Executor {
                 if pure
                     && matches!(stmt, Stmt::Navigate { .. })
                     && self.tabs.is_some()
+                    && self.step_verify.is_none()
                     && !self.evidence_mode()
                 {
                     let steps = std::mem::take(&mut pending);
@@ -1492,6 +1552,7 @@ impl Executor {
                 // Read-only candidates remain buffered until their boundary is known.
                 if matches!(stmt, Stmt::Navigate { .. })
                     && self.tabs.is_some()
+                    && self.step_verify.is_none()
                     && !self.evidence_mode()
                 {
                     pending_start = step;

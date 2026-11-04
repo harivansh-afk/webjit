@@ -38,6 +38,23 @@ impl Client {
         })
     }
 
+    /// One typed batch, with strict name/type/choice validation and raw usage retained.
+    pub async fn decide(&self, input: Value, questions: Vec<Value>) -> Result<Value> {
+        let body = json!({"model":"gpt-6-luna", "input":input.to_string(), "questions":questions});
+        let value: Value = self
+            .http
+            .post(&self.endpoint)
+            .bearer_auth(&self.key)
+            .json(&body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await?;
+        validate_decisions(&value, &body["questions"])?;
+        Ok(value)
+    }
+
     /// A single routing question; failures abstain without changing execution.
     pub async fn route(
         &self,
@@ -128,6 +145,52 @@ impl Client {
         }
         Err(last.unwrap())
     }
+}
+
+pub fn validate_decisions(value: &Value, questions: &Value) -> Result<()> {
+    let answers = value["answers"].as_array().context("missing answers")?;
+    let questions = questions.as_array().context("missing questions")?;
+    if answers.len() != questions.len() {
+        bail!("incomplete answers");
+    }
+    for q in questions {
+        let matches: Vec<_> = answers.iter().filter(|a| a["name"] == q["name"]).collect();
+        if matches.len() != 1 {
+            bail!("missing or duplicate answer");
+        }
+        let a = matches[0];
+        if a["type"] != q["type"] {
+            bail!("wrong answer type");
+        }
+        let p = if q["type"] == "choice" {
+            let choice = a["choice"].as_str().context("missing choice")?;
+            if !q["choices"]
+                .as_array()
+                .context("missing choices")?
+                .iter()
+                .any(|v| v["value"] == choice)
+            {
+                bail!("unknown choice");
+            }
+            let ps: Vec<_> = a["probabilities"]
+                .as_array()
+                .context("missing probabilities")?
+                .iter()
+                .filter(|v| v["value"] == choice)
+                .collect();
+            if ps.len() != 1 {
+                bail!("missing or duplicate choice probability");
+            }
+            &ps[0]["probability"]
+        } else {
+            &a["probability"]
+        };
+        let p = p.as_f64().context("missing probability")?;
+        if !p.is_finite() || !(0.0..=1.0).contains(&p) {
+            bail!("invalid probability");
+        }
+    }
+    Ok(())
 }
 
 // POST /v1/decisions: {model,input:string,questions:[{name,type:"predicate",instructions}]}.

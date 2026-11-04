@@ -83,6 +83,7 @@ pub struct RunResult {
     pub prompt_variant: Option<String>,
     pub trace: Vec<Value>,
     pub deopts: Vec<Value>,
+    pub decision_events: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verifier: Option<Value>,
     /// Assessment of the terminal return; absent when disabled or unavailable.
@@ -351,7 +352,7 @@ pub async fn run(
     // Verification needs the live return/re-entry loop; do not bypass it via replay.
     if let Some(bound) = registry
         .as_ref()
-        .filter(|_| !verify_enabled())
+        .filter(|_| !verify_enabled() && std::env::var("BDU_STEP_VERIFY").as_deref() != Ok("1"))
         .and_then(|r| r.find(goal))
     {
         let _s = span("replay");
@@ -512,6 +513,7 @@ pub async fn run(
     let (exec, tabs) = executor(browser, surface.clone());
     let mut exec = exec
         .with_navigation_policy(find_url(goal).as_deref())
+        .with_step_verify(goal)
         .with_sdk(sdk)
         .with_evidence_required(
             (language == "dsl" && bdu_model::variant() == "whole")
@@ -637,6 +639,7 @@ pub async fn run(
             }
         };
         r.effects = outcome.effects.clone();
+        r.decision_events = exec.decision_events.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;
         r.model_ms += model_ms;
