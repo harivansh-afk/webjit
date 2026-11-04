@@ -72,3 +72,26 @@ def test_href_query_identifier():
     endpoints=labelled([record('/api/item?id=1')]);e=endpoints[0];e['semantics']='detail';e['params'][0]['semantics']='id';generate(endpoints)
     assert detail_candidates({'rows':[{'href':'/api/item?id=42'}]},endpoints)[0]['args']==[42]
     assert detail_candidates({'rows':[{'href':'/api/item?id=wrong-type'}]},endpoints)==[]
+
+
+def test_label_cache_uses_evidence_hash(tmp_path):
+    from copy import deepcopy
+    from jit.label import label
+    from jit.template import templates
+    endpoint=templates([record()])
+    with patch('jit.label._label_remote',side_effect=fake_label) as remote:
+        first=deepcopy(endpoint);label(first,tmp_path)
+        second=deepcopy(endpoint);label(second,tmp_path)
+        assert remote.call_count==1 and second[0]['data'] is True
+        changed=templates([record(value={'different':'new evidence'})]);label(changed,tmp_path)
+        assert remote.call_count==2
+
+
+def test_html_lift_is_a_live_candidate():
+    from jit.live import live_candidates
+    row=record('/article')
+    row['request']['resource_type']='Document'
+    row['response'].update(mime='text/html',body='<main><h1>Example</h1><p>A readable article.</p></main>')
+    endpoints=labelled([row]);generate(endpoints)
+    assert endpoints[0]['response_format']=='html-lift'
+    assert live_candidates(endpoints,[],'Read the article')[0]['function']==endpoints[0]['function']
