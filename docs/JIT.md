@@ -253,16 +253,50 @@ The p >= 0.90 threshold remains unchanged. Sort and filter choices include obser
 wire values; malformed recorded numeric tuples are skipped rather than aborting
 the entire site.
 
-After a UI run mentioning price, rating, address, hours, ingredients, specs, cost,
-rules or cancellation, the post-run recorder may open one unvisited, relevant
-result detail in an owned background tab. It records that page and its requests
-under the original task origin, closes the tab, then compiles the combined capture.
-It never changes the task answer. `detail-capture.json` records selection, errors
-and cleanup. The atlas from a completed earlier experiment is reused without
-retroactively enriching its recordings; this new coverage accrues on UI fallback.
+First-contact exploration below replaces the synchronous post-run single-detail
+capture. The standalone detail-capture implementation remains available, but the
+run hook no longer calls it.
 
-Accepted goals that explicitly ask to open a page/document must also navigate to
-the fetched target. If that navigation fails, the warm attempt rejects. Background
-reading alone cannot prove that the requested page was opened. Cold detail selection
-uses a bounded Decisions choice with source-page headings and DOM link order; it
-can abstain rather than record a category or navigation link as a result detail.
+Accepted goals that explicitly ask to open, browse or view a page/document must
+also navigate to the fetched target. If that navigation fails, the warm attempt
+rejects. Background reading alone cannot prove that the requested page was opened.
+
+### First-contact exploration
+
+`bdu explore <origin>` learns public site coverage in an owned background target.
+After `bdu run`, the detached atlas worker also explores a site on first contact;
+`BDU_EXPLORE=0` disables this automatic step. `BDU_ATLAS=0` disables the complete
+post-run worker. Neither exploration nor labelling is awaited by the task.
+The browser must remain alive for detached workers to finish. Concurrent workers
+use a nonblocking per-host lock and reuse `<atlas>/<host>/explore.json` once present.
+Explicit exploration returns that report again on an already explored host.
+
+The crawl has a 25-load budget and 90-second deadline, excluding compilation and
+bounded cleanup. Same-document control actions count conservatively against the
+load budget, and document requests are separately capped. It surveys the home
+page, samples two or three searches where an identifiable search control exists,
+loads up to three structurally ranked result links, visits navigation sections,
+tries native select filters/sorts, and follows observed pagination links. All
+steps are best effort within the shared budget. Suggestions, navigation labels
+and goal phrases supply queries; at most one Decisions choice selects a bundle.
+There is no planner. Unknown non-read requests are blocked; proven GraphQL queries
+and exact previously labelled safe POSTs retain the SDK replay policy. Creation,
+authentication, purchase and subscription links are excluded.
+
+Recordings preserve action attribution, remain assigned to the original task
+origin across canonical redirects, and enter the existing locked incremental
+compiler. The per-site report includes charged pages, document count, crawl time,
+endpoint counts before/after, query-choice usage, label questions and estimated
+cost, blocked requests, errors and cleanup. A per-run `worker-done.json` marker
+allows benchmark drivers to wait outside task latency before freezing an atlas.
+Native select controls and GET search forms are supported; arbitrary custom
+widgets, opaque cursor buttons and reliable first-result recognition remain
+limitations. Partial crawls are reported and cached, not silently retried.
+
+At most two independent warm candidate programs run concurrently; each has its own recording and audit entry. Chained reads remain ordered, and page navigation happens only after candidate selection.
+
+Fresh listing rows are ranked for the goal entity before binding detail IDs or
+URLs. Explicit goal dates can use observed ISO, compact-date or Unix timestamp
+filter formats. The p >= 0.90 grade, final decision choice, document-content rule,
+phrasing gate remain unchanged. Successful HTML detail reads now carry document proof only when body text or tables are present; link-only listings cannot satisfy document goals. Open, browse and view goals also require successful navigation to the fetched page. See
+`docs/evidence/explore.md` for measurements and rollout status.

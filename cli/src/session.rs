@@ -94,15 +94,7 @@ pub async fn compile_recording(path: &str, goal: Option<&str>, cdp: &str) -> Res
     command.args(["run", "--project", &project, "jit", "ingest", path]);
     if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
     if let Some(goal) = goal {
-        // Finish the owned background capture before the caller can close its browser.
-        let mut capture = tokio::process::Command::new("uv");
-        capture.args(["run", "--project", &project, "jit", "learn-detail", path,
-            "--goal", goal, "--cdp", cdp]);
-        capture.kill_on_drop(true).stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-        if let Err(error) = tokio::time::timeout(std::time::Duration::from_secs(20), capture.status()).await {
-            eprintln!("atlas detail capture timed out: {error}");
-        }
+        command.args(["--goal", goal, "--cdp", cdp]);
     }
     let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
     command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);

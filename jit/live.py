@@ -54,6 +54,7 @@ def live_candidates(endpoints, recorded, goal, term=None, limit=8, extra=()):
         score=sum(1 for t in terms if t in text)
         if c['source'] in ('goal term','goal arguments'):score+=3
         if len(calls_of(c))==2:score+=1
+        if e.get('semantics') in ('search','list') and c['source']=='goal arguments':score+=3
         return -score
     ordered=sorted(unique.values(),key=rank)
     # Prefer function coverage, then fill remaining slots with argument variants.
@@ -79,6 +80,30 @@ def program(candidate):
         lines.append('rows.append(site.'+call['function']+'('+args+'))')
     lines.append('done(json.dumps(rows))')
     return '\n'.join(lines)+'\n'
+
+
+def tag_document(candidate, endpoints, goal):
+    """A successful HTML SDK read is document content, using its exact replay URL."""
+    from .sdk_support import _quote
+    endpoint = next((e for e in endpoints if e['id'] == candidate['endpoint']), None)
+    if not endpoint or endpoint.get('response_format') != 'html-lift' or endpoint['method'] != 'GET': return
+    body_keys = {'text_blocks','tables'} | {f['name'] for f in endpoint.get('row_fields',[]) if f.get('path') and f['path'][0] in ('text_blocks','tables')}
+    def has_body(value):
+        if isinstance(value,dict): return any(k in body_keys and bool(v) for k,v in value.items()) or any(has_body(v) for v in value.values())
+        if isinstance(value,list): return any(has_body(v) for v in value)
+        return False
+    if not has_body(candidate.get('rows')): return
+    # A forms/reports listing cannot substitute for the requested document itself.
+    if document_goal(goal) and endpoint.get('semantics') != 'detail': return
+    path = endpoint['template'].split('?')[0]; query=[]
+    for p, value in zip(endpoint['params'],candidate['args']):
+        if p['location']=='path': path=path.replace('{'+p['name']+'}',_quote(value))
+        elif p['location']=='query':
+            query.extend(_quote(p['name'])+'='+_quote(v) for v in (value if isinstance(value,list) else [value]))
+        else: return
+    url=endpoint['origin']+path+('?'+'&'.join(query) if query else '')
+    candidate['fetched_document']=url
+    candidate['rows']=[{'fetched_document':url,'content':candidate['rows']}]
 
 
 def evidence(value,limit=60000):
@@ -221,25 +246,32 @@ class LiveAnswer:
             choices=live_candidates(endpoints,recorded,self.goal,extra=extra)
             self.result['candidate_plan']=choices
             if not choices:self.result['errors'].append('No eligible SDK candidates')
-            for c in choices:
-                if self.remaining()<8:break  # reserve Decisions/choice/phrasing time
+            async def evaluate_candidate(c):
+                if self.remaining()<8:return  # reserve Decisions/choice/phrasing time
                 c=dict(c,p=0.0)
                 self.result['candidates'].append(c)
                 source=program(c);c['program_index']=self.seq+1
                 try:
                     c['rows']=await self.execute(source,min(4,self.remaining()-7))
                     c['ok']=True
+                    tag_document(c,endpoints,self.goal)
                     lookup={e['id']:e for e in endpoints}
                     if lookup.get(c['endpoint'],{}).get('semantics') in ('list','search','other'):
-                        for detail in detail_candidates(c,endpoints,limit=1):
+                        for detail in detail_candidates(c,endpoints,limit=2,goal=self.goal):
                             if self.remaining() < 9: break
                             linked=dict(detail,p=0.0,program_index=self.seq+1)
                             try:
                                 rows=await self.execute(program(detail),min(3,self.remaining()-5))
-                                linked.update(ok=True,rows=[c['rows'],rows],calls=calls_of(c)+calls_of(detail))
+                                linked.update(ok=True,rows=rows,calls=calls_of(c)+calls_of(detail))
+                                tag_document(linked,endpoints,self.goal)
+                                linked['rows']=[c['rows'],linked['rows']]
                             except Exception as exc:linked.update(ok=False,error=str(exc))
                             self.result['candidates'].append(linked)
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))
+            # SDK reads do not navigate or mutate page state. Keep at most two
+            # subprocesses active; each owns its recording and program audit entry.
+            for offset in range(0,len(choices),2):
+                await asyncio.gather(*(evaluate_candidate(c) for c in choices[offset:offset+2]))
             # Follow fresh result links, even when a literal detail route was never
             # generalized by the compiler. A bounded two-hop chain can reach a detail
             # page then its document. Every target remains on the observed allowlist.
@@ -284,7 +316,7 @@ class LiveAnswer:
                     best=top[options.index(selected)]
                     # Reading content and opening a page are distinct requirements.
                     # The observed target has already passed the fetch/origin checks.
-                    if best['p'] >= .9 and re.search(r'\bopen\b', self.goal, re.I):
+                    if best['p'] >= .9 and re.search(r'\b(open|browse|view)\b', self.goal, re.I):
                         target=best.get('fetched_document')
                         if not target:
                             self.result['errors'].append('open goal lacks a fetched target')

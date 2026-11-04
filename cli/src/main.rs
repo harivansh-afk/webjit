@@ -64,6 +64,8 @@ enum Cmd {
         #[command(subcommand)]
         cmd: SkillsCmd,
     },
+    /// Learn read-only site coverage in an owned background tab
+    Explore { origin: String },
     /// Open a URL in the session tab (creates the tab)
     Open { url: String },
     /// Typed state of the page with refs
@@ -181,6 +183,15 @@ async fn go(cli: &Cli) -> Result<()> {
             );
             return Ok(());
         }
+        Cmd::Explore { origin } => {
+            let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
+            let mut command = tokio::process::Command::new("uv");
+            command.args(["run", "--project", &project, "jit", "explore", origin, "--cdp", &ops.cdp]);
+            if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
+            let output = command.output().await?;
+            if !output.status.success() { bail!("exploration failed: {}", String::from_utf8_lossy(&output.stderr)); }
+            serde_json::from_slice(&output.stdout)?
+        }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
             source,
@@ -254,6 +265,7 @@ async fn go(cli: &Cli) -> Result<()> {
                 value["title"].as_str().unwrap(),
                 value["url"].as_str().unwrap()
             ),
+            Cmd::Explore { .. } => serde_json::to_string_pretty(&value)?,
             Cmd::Screenshot { .. } => value["path"].as_str().unwrap().into(),
             Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),
             Cmd::Click { .. } => format!("clicked e{}", value["clicked"]),

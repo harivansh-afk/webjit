@@ -1,0 +1,10 @@
+{
+  "docs.python.org": false,
+  "doc.rust-lang.org": false,
+  "developer.mozilla.org": false,
+  "www.sqlite.org": false,
+  "git-scm.com": false,
+  "www.postgresql.org": false,
+  "numpy.org": false,
+  "pandas.pydata.org": false
+}

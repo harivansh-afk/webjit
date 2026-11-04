@@ -1,0 +1,243 @@
+{
+  "origin": "http://127.0.0.1:42051",
+  "pages_loaded": 25,
+  "actions": [
+    {
+      "kind": "explore-home",
+      "target": "http://127.0.0.1:42051/",
+      "index": 1,
+      "mark_ms": 19.57
+    },
+    {
+      "kind": "explore-search-home",
+      "target": "http://127.0.0.1:42051",
+      "index": 2,
+      "mark_ms": 1237.22
+    },
+    {
+      "kind": "explore-search",
+      "target": "Food",
+      "index": 3,
+      "mark_ms": 2453.31
+    },
+    {
+      "kind": "explore-detail",
+      "target": "http://127.0.0.1:42051/item/1",
+      "index": 4,
+      "mark_ms": 3662.69
+    },
+    {
+      "kind": "explore-detail",
+      "target": "http://127.0.0.1:42051/item/2",
+      "index": 5,
+      "mark_ms": 4876.51
+    },
+    {
+      "kind": "explore-detail",
+      "target": "http://127.0.0.1:42051/item/3",
+      "index": 6,
+      "mark_ms": 6091.14
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/search?q=Food",
+      "index": 7,
+      "mark_ms": 7304.04
+    },
+    {
+      "kind": "explore-filter",
+      "target": "condition=new",
+      "index": 8,
+      "mark_ms": 8521.15
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/search?q=Food",
+      "index": 9,
+      "mark_ms": 9728.97
+    },
+    {
+      "kind": "explore-sort",
+      "target": "sort=price",
+      "index": 10,
+      "mark_ms": 10944.26
+    },
+    {
+      "kind": "explore-pagination",
+      "target": "http://127.0.0.1:42051/list?page=2",
+      "index": 11,
+      "mark_ms": 12152.76
+    },
+    {
+      "kind": "explore-search-home",
+      "target": "http://127.0.0.1:42051",
+      "index": 12,
+      "mark_ms": 13366.12
+    },
+    {
+      "kind": "explore-search",
+      "target": "Books",
+      "index": 13,
+      "mark_ms": 14586.5
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/search?q=Books",
+      "index": 14,
+      "mark_ms": 15796.2
+    },
+    {
+      "kind": "explore-filter",
+      "target": "condition=new",
+      "index": 15,
+      "mark_ms": 17008.32
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/search?q=Books",
+      "index": 16,
+      "mark_ms": 18217.31
+    },
+    {
+      "kind": "explore-sort",
+      "target": "sort=price",
+      "index": 17,
+      "mark_ms": 19432.33
+    },
+    {
+      "kind": "explore-nav",
+      "target": "http://127.0.0.1:42051/food",
+      "index": 18,
+      "mark_ms": 20637.88
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/food",
+      "index": 19,
+      "mark_ms": 21850.44
+    },
+    {
+      "kind": "explore-filter",
+      "target": "condition=new",
+      "index": 20,
+      "mark_ms": 23064.1
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/food",
+      "index": 21,
+      "mark_ms": 24270.24
+    },
+    {
+      "kind": "explore-sort",
+      "target": "sort=price",
+      "index": 22,
+      "mark_ms": 25483.91
+    },
+    {
+      "kind": "explore-nav",
+      "target": "http://127.0.0.1:42051/books",
+      "index": 23,
+      "mark_ms": 26691.85
+    },
+    {
+      "kind": "explore-restore-list",
+      "target": "http://127.0.0.1:42051/books",
+      "index": 24,
+      "mark_ms": 27905.43
+    },
+    {
+      "kind": "explore-filter",
+      "target": "condition=new",
+      "index": 25,
+      "mark_ms": 29118.54
+    }
+  ],
+  "errors": [],
+  "blocked_requests": [
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:42051/write",
+      "method": "POST"
+    }
+  ],
+  "recorder_errors": [],
+  "documents_loaded": 18,
+  "owned_target": "7FD7574285C2544B82A9493524CC3471",
+  "seconds": 30.37513969000429,
+  "model_calls": 0,
+  "record_count": 79,
+  "preserved_existing_targets": true,
+  "parallel_reads": {
+    "peak": 2,
+    "seconds": 0.4326831658836454,
+    "distinct_results": true
+  }
+}

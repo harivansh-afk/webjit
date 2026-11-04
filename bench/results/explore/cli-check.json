@@ -1,0 +1,12 @@
+{
+  "command": [
+    "target/release/bdu",
+    "--cdp",
+    "http://127.0.0.1:19234",
+    "--json",
+    "explore",
+    "https://cookpad.com"
+  ],
+  "cached_report_matches": false,
+  "exit_code": 0
+}

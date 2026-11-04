@@ -199,7 +199,7 @@ impl Ops {
         let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp).await;
         let requests_path = session::persist_requests(name, &b.conn).await?;
         if let Err(error) = session::compile_recording(&requests_path,
-            if result.as_ref().is_ok_and(|r| r.warm_accepted) { None } else { Some(goal) }, &self.cdp).await {
+            Some(goal), &self.cdp).await {
             eprintln!("atlas compilation could not start: {error}");
         }
         let mut r = result?;

@@ -1,0 +1,555 @@
+{
+  "phases": {
+    "repeat-1": {
+      "assigned": 83,
+      "executed": 83,
+      "judged": 83,
+      "complete": true,
+      "judgment_errors": []
+    },
+    "repeat-2": {
+      "assigned": 83,
+      "executed": 83,
+      "judged": 83,
+      "complete": true,
+      "judgment_errors": [
+        "bb314cb80f0f8489135cbf59074d11e2"
+      ]
+    },
+    "repeat-3": {
+      "assigned": 83,
+      "executed": 43,
+      "judged": 43,
+      "complete": false,
+      "judgment_errors": [
+        "4e3f6a538cc1f7321cfc50260db9545d"
+      ]
+    },
+    "heldout-1": {
+      "assigned": 12,
+      "executed": 12,
+      "judged": 12,
+      "complete": true,
+      "judgment_errors": []
+    },
+    "heldout-2": {
+      "assigned": 12,
+      "executed": 12,
+      "judged": 12,
+      "complete": true,
+      "judgment_errors": []
+    },
+    "novel-1": {
+      "assigned": 8,
+      "executed": 8,
+      "judged": 8,
+      "complete": true,
+      "judgment_errors": []
+    },
+    "novel-2": {
+      "assigned": 8,
+      "executed": 8,
+      "judged": 8,
+      "complete": true,
+      "judgment_errors": []
+    }
+  },
+  "same_binary_all_phases": true,
+  "same_runtime_all_warm_phases": true,
+  "current_runtime_matches_measured_warm_runtime": true,
+  "harness_and_judges_unchanged": true,
+  "main_revision": "71308a100cb935460afa4a71c4987f1cb32f8c00",
+  "scratch_port_closed": true,
+  "pending_workers": [],
+  "exploration_bounds": [
+    {
+      "site": "www.eventbrite.com",
+      "charged": 10,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 14.786734971916303
+    },
+    {
+      "site": "www.marriott.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.5122574009001255
+    },
+    {
+      "site": "phet.colorado.edu",
+      "charged": 1,
+      "successful_document_responses": 1,
+      "crawl_and_cleanup_s": 1.2870662480127066
+    },
+    {
+      "site": "www.rottentomatoes.com",
+      "charged": 12,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 18.902365304995328
+    },
+    {
+      "site": "www.discogs.com",
+      "charged": 4,
+      "successful_document_responses": 12,
+      "crawl_and_cleanup_s": 5.504437261028215
+    },
+    {
+      "site": "www.osu.edu",
+      "charged": 18,
+      "successful_document_responses": 12,
+      "crawl_and_cleanup_s": 23.66391080687754
+    },
+    {
+      "site": "www.nba.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.33621085411869
+    },
+    {
+      "site": "new.mta.info",
+      "charged": 22,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 30.278305354062468
+    },
+    {
+      "site": "craigslist.org",
+      "charged": 10,
+      "successful_document_responses": 17,
+      "crawl_and_cleanup_s": 13.001169285038486
+    },
+    {
+      "site": "www.parkers.co.uk",
+      "charged": 16,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 21.879794934066013
+    },
+    {
+      "site": "www.nvidia.com",
+      "charged": 23,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 37.87296455982141
+    },
+    {
+      "site": "umich.edu",
+      "charged": 23,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 29.181844510138035
+    },
+    {
+      "site": "www.adoptapet.com",
+      "charged": 5,
+      "successful_document_responses": 20,
+      "crawl_and_cleanup_s": 7.39991112309508
+    },
+    {
+      "site": "wanderlog.com",
+      "charged": 1,
+      "successful_document_responses": 1,
+      "crawl_and_cleanup_s": 1.427292987005785
+    },
+    {
+      "site": "www.coursera.org",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 40.588801213074476
+    },
+    {
+      "site": "www.ign.com",
+      "charged": 13,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 16.4077899181284
+    },
+    {
+      "site": "www.stubhub.com",
+      "charged": 15,
+      "successful_document_responses": 18,
+      "crawl_and_cleanup_s": 20.779844360193238
+    },
+    {
+      "site": "www.theweathernetwork.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.3271724439691752
+    },
+    {
+      "site": "www.apple.com",
+      "charged": 25,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 32.75159640517086
+    },
+    {
+      "site": "us.megabus.com",
+      "charged": 3,
+      "successful_document_responses": 3,
+      "crawl_and_cleanup_s": 4.787477369885892
+    },
+    {
+      "site": "www.redfin.com",
+      "charged": 8,
+      "successful_document_responses": 15,
+      "crawl_and_cleanup_s": 12.560697855893523
+    },
+    {
+      "site": "www.healthline.com",
+      "charged": 8,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 12.496264355955645
+    },
+    {
+      "site": "www.dmv.virginia.gov",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 33.909330205991864
+    },
+    {
+      "site": "numpy.org",
+      "charged": 18,
+      "successful_document_responses": 17,
+      "crawl_and_cleanup_s": 23.567375541199
+    },
+    {
+      "site": "store.steampowered.com",
+      "charged": 25,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 36.22364059090614
+    },
+    {
+      "site": "www.recreation.gov",
+      "charged": 14,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 19.113272297894582
+    },
+    {
+      "site": "www.nfl.com",
+      "charged": 22,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 27.128731572069228
+    },
+    {
+      "site": "www.irs.gov",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 37.4891059959773
+    },
+    {
+      "site": "www.flightaware.com",
+      "charged": 11,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 90.1304937871173
+    },
+    {
+      "site": "www.qatarairways.com",
+      "charged": 6,
+      "successful_document_responses": 14,
+      "crawl_and_cleanup_s": 10.008689933922142
+    },
+    {
+      "site": "coinmarketcap.com",
+      "charged": 5,
+      "successful_document_responses": 5,
+      "crawl_and_cleanup_s": 7.169471103930846
+    },
+    {
+      "site": "git-scm.com",
+      "charged": 24,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 30.699489451013505
+    },
+    {
+      "site": "www.rei.com",
+      "charged": 15,
+      "successful_document_responses": 11,
+      "crawl_and_cleanup_s": 25.197526972042397
+    },
+    {
+      "site": "www.allrecipes.com",
+      "charged": 25,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 30.84762366511859
+    },
+    {
+      "site": "cookpad.com",
+      "charged": 16,
+      "successful_document_responses": 10,
+      "crawl_and_cleanup_s": 24.217985024908558
+    },
+    {
+      "site": "www.foxsports.com",
+      "charged": 4,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 5.144572630058974
+    },
+    {
+      "site": "mega.io",
+      "charged": 25,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 41.85180154792033
+    },
+    {
+      "site": "www.bbb.org",
+      "charged": 11,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 14.491692154901102
+    },
+    {
+      "site": "www.ups.com",
+      "charged": 4,
+      "successful_document_responses": 20,
+      "crawl_and_cleanup_s": 5.432833591941744
+    },
+    {
+      "site": "www.fedex.com",
+      "charged": 1,
+      "successful_document_responses": 3,
+      "crawl_and_cleanup_s": 1.5187621780205518
+    },
+    {
+      "site": "www.healthgrades.com",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 35.199683397077024
+    },
+    {
+      "site": "www.mayoclinic.org",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 40.52055476908572
+    },
+    {
+      "site": "seatgeek.com",
+      "charged": 1,
+      "successful_document_responses": 1,
+      "crawl_and_cleanup_s": 1.3173576770350337
+    },
+    {
+      "site": "www.reddit.com",
+      "charged": 1,
+      "successful_document_responses": 3,
+      "crawl_and_cleanup_s": 1.3069394901394844
+    },
+    {
+      "site": "dblp.org",
+      "charged": 21,
+      "successful_document_responses": 21,
+      "crawl_and_cleanup_s": 28.49474187591113
+    },
+    {
+      "site": "www.justice.gov",
+      "charged": 9,
+      "successful_document_responses": 12,
+      "crawl_and_cleanup_s": 13.483242866117507
+    },
+    {
+      "site": "iclr.cc",
+      "charged": 22,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 33.19855127087794
+    },
+    {
+      "site": "www.thumbtack.com",
+      "charged": 4,
+      "successful_document_responses": 11,
+      "crawl_and_cleanup_s": 6.116832546889782
+    },
+    {
+      "site": "www.macys.com",
+      "charged": 25,
+      "successful_document_responses": 21,
+      "crawl_and_cleanup_s": 31.4192379610613
+    },
+    {
+      "site": "www.google.com",
+      "charged": 11,
+      "successful_document_responses": 16,
+      "crawl_and_cleanup_s": 15.447621648898348
+    },
+    {
+      "site": "us.shein.com",
+      "charged": 25,
+      "successful_document_responses": 23,
+      "crawl_and_cleanup_s": 44.59450649400242
+    },
+    {
+      "site": "www.bestbuy.com",
+      "charged": 13,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 18.880937183042988
+    },
+    {
+      "site": "jobs.chronicle.com",
+      "charged": 6,
+      "successful_document_responses": 21,
+      "crawl_and_cleanup_s": 20.913921245839447
+    },
+    {
+      "site": "pandas.pydata.org",
+      "charged": 12,
+      "successful_document_responses": 15,
+      "crawl_and_cleanup_s": 16.005429735872895
+    },
+    {
+      "site": "docs.python.org",
+      "charged": 25,
+      "successful_document_responses": 24,
+      "crawl_and_cleanup_s": 32.100152738858014
+    },
+    {
+      "site": "www.kohls.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.4117141989991069
+    },
+    {
+      "site": "developer.mozilla.org",
+      "charged": 5,
+      "successful_document_responses": 5,
+      "crawl_and_cleanup_s": 6.49622957687825
+    },
+    {
+      "site": "www.costco.com",
+      "charged": 25,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 34.716646713903174
+    },
+    {
+      "site": "www.cars.com",
+      "charged": 9,
+      "successful_document_responses": 21,
+      "crawl_and_cleanup_s": 12.145660039037466
+    },
+    {
+      "site": "boardgamegeek.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.2932910770177841
+    },
+    {
+      "site": "www.sqlite.org",
+      "charged": 4,
+      "successful_document_responses": 4,
+      "crawl_and_cleanup_s": 5.040929980110377
+    },
+    {
+      "site": "www.nyse.com",
+      "charged": 10,
+      "successful_document_responses": 10,
+      "crawl_and_cleanup_s": 13.169696129858494
+    },
+    {
+      "site": "www.apartments.com",
+      "charged": 5,
+      "successful_document_responses": 20,
+      "crawl_and_cleanup_s": 6.797534430865198
+    },
+    {
+      "site": "www.merriam-webster.com",
+      "charged": 14,
+      "successful_document_responses": 22,
+      "crawl_and_cleanup_s": 19.39347887504846
+    },
+    {
+      "site": "www.leagueoflegends.com",
+      "charged": 5,
+      "successful_document_responses": 18,
+      "crawl_and_cleanup_s": 7.169288952136412
+    },
+    {
+      "site": "www.landwatch.com",
+      "charged": 1,
+      "successful_document_responses": 0,
+      "crawl_and_cleanup_s": 1.351226261118427
+    },
+    {
+      "site": "finance.yahoo.com",
+      "charged": 19,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 25.634096670895815
+    },
+    {
+      "site": "www.postgresql.org",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 32.00095519609749
+    },
+    {
+      "site": "www.drugs.com",
+      "charged": 25,
+      "successful_document_responses": 25,
+      "crawl_and_cleanup_s": 31.829961743205786
+    },
+    {
+      "site": "www.accuweather.com",
+      "charged": 8,
+      "successful_document_responses": 20,
+      "crawl_and_cleanup_s": 10.614506741985679
+    }
+  ],
+  "page_bound_violations": [],
+  "artifact_sha256": {
+    "novel-2-compile.json": "136fe5c3cea959aa46c55a0ccce238f4231770e74d70bb90b8e8355ab9daee1f",
+    "repeat-2-compile.json": "efcc199fc64f6b3df15ffd868f3071258e6af734d9b78aa61de6e0cd1424aad9",
+    "browser-capabilities.json": "0ab2e5ceb0cbb2e879b9a208be0e4bff1eb4a3d2fbacde87a4ed4e8656eb0b09",
+    "heldout-2.jsonl": "b6580c02ad90b7a4713d8ef9645e6d9b1b8c06fa8a47806838662a7b782b4988",
+    "repeat-1-manifest.json": "099ed4aa28d3b9c66cf3b514f0a01cfe5887939462956dd2d46108fd04a639b3",
+    "repeat-2-rejections.json": "d45c918f07b26edf7807ced0375ab1c6dcb965c595b636f412e0e3693419bfde",
+    "repeat-3-stop.json": "e814d3a80727167391c9f6191b21d5fec3c653ee9588d0f7c7cfba717a313937",
+    "repeat-2-compile-timings.json": "09d02e4b70f3cd6bcf5ebeded5b72c1d677e8b0e512b0b42bf0e4d2b342fb53b",
+    "heldout-2-compile.json": "e64d746bf21f1c4ec1c5e0fe03b3bf0b1a463e5c2ab126b6f92ac0aee62e75ae",
+    "summary.json": "a33cce09ee92b8fc041b19b3c053ad8b48c727f0ca466042620aaccdc35ee2cd",
+    "novel-2.jsonl": "62006b17e80063925db107fb3357a4f19ad580ca3e61fac197b574319a9cce27",
+    "novel-1-manifest.json": "ee2e0c6266860305ccb5090fa8eeb5a09c2ce9c38648b4096f3122537de073fd",
+    "label-batch-probe.json": "3030a3ac86ef08470debeeb8072c9f6ce1482a3af78d6076342ebfcbe8d5a70c",
+    "novel-1.jsonl": "1fe2a00d6d0722ad12867841818e5cf4bb929d0954be27badf9efac91cda688a",
+    "novel-2-rejections.json": "56c6f29e1595a47e149e41a4cd5ff34bc5a42dd5d153c0a5c80fce48fd134903",
+    "repeat-1-compile-timings.json": "c929adaeb5e3be7aa5e227fb3a755c319bf4d1fd797884d63a82e18bf5755054",
+    "repeat-2-exploration.json": "228511e0e0699f7ad145173615929a83fda5f7ea17c997658473859f4ae95586",
+    "heldout-1-novelty.json": "5358ffda1d05bea161d8e11cb30c932d1ded210d658dcd24bf0d8579d645b5e0",
+    "novel-2-exploration.json": "99de4a358f407d5c2628c155888e74fbda98e67a9b564438d589eeba75d13d7f",
+    "repeat-3-compile.json": "7b46ef61516fc8ec20c306c4c41c350ef2dbf051078beb0c0edc5419ef52dac0",
+    "repeat-2.jsonl": "9a4cfd3db36214f09bd043863d2ac3055c837f1dde71c74dd5df8f9b84f9f17e",
+    "repeat-1-compile.json": "ad9e7abc8a2747d0cf97b11cdbc65f75ae4c4502f8b1eb3fa7ee0ec07ff9880b",
+    "atlas.tar.gz": "784a77484a8e3caa74895914573e2b804c6e6e1d127e4b2f30508c58a88021d3",
+    "repeat-2.judged.jsonl": "8deac892ffdef37d4a454b47a909e9f53eb809ab72b889ee7aed86f04402f848",
+    "false-accepts.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "heldout-2-rejections.json": "34a945678e987de7df0befbfe57c8db61ebfaeb45745f26d2bf2650480e435d6",
+    "heldout-1-compile.json": "a044c3558ecf7ebe9c5a884d85c67e3e643f01f667ef02e7fd0fe4c7d1fee04d",
+    "heldout-2-manifest.json": "267b9cdb32a8225953015975d738c13ce1015e58170f9ed08f086672a6125fd5",
+    "novel-tasks.json": "4f4ead038fe8f07c1cc4e33a124b0f9e9269e4a0ac89467f99897c7d68601fa9",
+    "novel-1-novelty.json": "3fc6ca7758abd7c6968800c34ed5eb3a318eb616288f1cd9175111f7c3386d96",
+    "cli-check.json": "cb62a96bc6fb8cc8b4c54455b326072f19a59d813cbbc3ab83dedcbf3c98d822",
+    "repeat-3.jsonl": "cdcf3237df63a813d985fb16146d17aab2893c2ca3423a203ea35607420380de",
+    "label-batch-probe-us.shein.com.json": "ed02f6311e902000d243b0bc182f14c6e69365f0eccf682c7a7136f6c1c0c487",
+    "novel-2.judged.jsonl": "ab27bdd103f56da89b96334c9b8436c18339816a7b541299e57af0e652cd5d13",
+    "repeat-1.judged.jsonl": "e753553379630da4c1b44f3d214494f6b1b1e94a1a87c6c8b5876db892679bb8",
+    "repeat-3-manifest.json": "bdfdaef010438906161d397dea820e5c4f86c57f08209f3a46a68e882dbdb3b0",
+    "credential-check.json": "9bc2cc0aa58248d273ced959620830318cde829ee1a5a1ed5139d8cba58623da",
+    "novel-2-manifest.json": "2a9f4c9a2579fe6d801a701a27532f61af22058ea147bb279cc266ca9674416f",
+    "validation.json": "b18cdbaa8dd9964681390b44b5aa99ffadb1d9dab88ecc2151c061c89702a341",
+    "repeat-1.jsonl": "de07170a302cd487ada84f0b865edcc843af0371896c37734acebad2368aac18",
+    "repeat-2-manifest.json": "75ced36ab1c7a3ca843727da1b32e12ff4cb964feb0a4bfc7230e523240a30fd",
+    "heldout-1.jsonl": "c5572f8b0ac6cfa76ad6cf9b480ba83341debd24e61ad99b8c3277d5df3258e6",
+    "heldout-2.judged.jsonl": "a4d3e2b9bba55951e35df1f0853331b04586cc583ad9cd5619c0c4e91f523166",
+    "repeat-1-exploration.json": "228511e0e0699f7ad145173615929a83fda5f7ea17c997658473859f4ae95586",
+    "exploration-repairs.json": "f3232228d8d85de208ea549573f3aff63447f5f6d43a16cc826cf0f3be3c4b31",
+    "novel-1-exploration.json": "99de4a358f407d5c2628c155888e74fbda98e67a9b564438d589eeba75d13d7f",
+    "novel-1-compile.json": "009f8dd479f9c4f0e8561ad00fd2bc56838fbba65d1787fb417ea20df8905477",
+    "heldout-1-manifest.json": "8f6cc4e41af76558d54948a90377b273a48911107072f614a2ad0a7fa6af23c3",
+    "heldout-1.judged.jsonl": "d6350c2f43180813e27c432c6f1b9ac52163466b4af04c411cdfb22eb4708d2a",
+    "smoke.json": "0056a3c6f748e991d3b6ee03e56d9b56cb51b0c0f36238ee3d0feabaf811fe16",
+    "heldout-1-compile-timings.json": "0340b8f3f781930b038c35121a5f9f5b83d847186fe015a8ca3266c71eccacb6",
+    "novel-2-compile-timings.json": "8772725e411868b5e6d0c65d034e4cdae0b68a50b416e55f6faeffa53fc549df",
+    "heldout-2-exploration.json": "806d922acccbd809ef76c45dee4675700c4277468bec4ce16c8b5d56e8a7e45c",
+    "repeat-3-compile-timings.json": "51a54c919aa6a5bc1760273600c0339e2214788d80d1208dfa7f665c0121cfd1",
+    "exploration-per-site.json": "0868d0686d30d3dc25f73c14f8b620bad8b83f279fc555901496479662bf13d8",
+    "warm-audits.tar.gz": "f09d5300f264d2cecfc35736acdcfb24e4dbf4e7974ce78229bb04f11811f73d",
+    "repeat-3-rejections.json": "340168b59284ac8fc1803f2f4220fb2911c0686791f3f368c9f30fa1f19d4b45",
+    "cleanup.json": "f75891546e0d6fade066cf932b1c0f7c9cb15b24dbeb3ae92591afaba3c64b3e",
+    "repeat-3-exploration.json": "99de4a358f407d5c2628c155888e74fbda98e67a9b564438d589eeba75d13d7f",
+    "warm-audit-index.json": "dd87daea874bf338c61e1a1a16b60bd59b1bd4a57c48d5dbf29286c07dec073d",
+    "repeat-3.judged.jsonl": "bdbbeb7e8cbcf735f5ff7758a84b05933c7743bfeae3c4e6109c5166804eb751",
+    "novel-prior-atlas-check.json": "e67648cdea58fe0301f6b13f3b05e9dcc54f676c530c1fb4aafe281e5c814c2c",
+    "novel-1-compile-timings.json": "cba0cbd499120683ae60c234c98bea5ee996af19f481f971c99d5c2a61a444bd",
+    "heldout-2-compile-timings.json": "d094da4f5c9154af10812bf9a798cca7a03e844dcf6d06374e79c91f73752f7b",
+    "heldout-1-exploration.json": "284da10441e93e7601d103128437dfea3e6ee19adcda268654feb56a2928e3de",
+    "novel-1.judged.jsonl": "11cbdcb3f3a5add7c11e48894af8d74aa9a2e1daafbfd8bb2b06b59f96c23024"
+  }
+}
