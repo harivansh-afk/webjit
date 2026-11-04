@@ -90,8 +90,10 @@ def argument_candidates(endpoints, bindings, answers):
     for name, (eid, index, options) in bindings.items():
         choice = answers.get(name, {}).get('choice')
         if choice not in options: continue
-        args = variants.setdefault(eid, example_args(lookup[eid]))
-        args[index] = options[choice]
+        if eid not in variants:
+            try: variants[eid] = example_args(lookup[eid])
+            except (ValueError, TypeError): continue
+        variants[eid][index] = options[choice]
     return [dict(endpoint=eid, function=lookup[eid]['function'], args=args, source='goal arguments') for eid, args in variants.items()]
 
 
@@ -115,7 +117,8 @@ def detail_candidates(listing, endpoints, limit=4, goal=""):
     for _, key, value in sorted(values, key=lambda v: -v[0]):
         for e in endpoints:
             if not e.get('generated') or e.get('semantics') != 'detail': continue
-            args = example_args(e)
+            try: args = example_args(e)
+            except (ValueError, TypeError): continue
             matched = False
             if key in ('href', 'url'):
                 url = urlsplit(str(value))

@@ -62,3 +62,11 @@ def test_html_sdk_document_proof_uses_exact_live_arguments():
     listing=dict(endpoint='detail',args=['forms','en'],rows=[{'links':[{'href':'/document.pdf'}]}])
     tag_document(listing,[endpoint],'Open the form document')
     assert 'fetched_document' not in listing
+
+
+def test_bad_detail_example_does_not_abort_other_endpoints():
+    from jit.arguments import detail_candidates
+    from copy import deepcopy
+    bad=dict(id='bad',function='detail_bad',generated=True,semantics='detail',origin='https://example.test',template='/item/{id}',params=[dict(name='id',python_name='id',type='int',location='path',semantics='id',example='untargeted')])
+    good=deepcopy(bad);good.update(id='good',function='detail_good');good['params'][0]['example']=1
+    assert detail_candidates({'rows':[{'id':9}]},[bad,good])[0]['args']==[9]
