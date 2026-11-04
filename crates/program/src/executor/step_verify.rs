@@ -6,6 +6,7 @@ pub(super) struct State {
     #[cfg(test)]
     responses: std::collections::VecDeque<Value>,
     goal: String,
+    choice_steps: usize,
     client: Option<bdu_verify::Client>,
     pub reads: HashMap<String, String>,
     tried: HashMap<usize, std::collections::HashSet<String>>,
@@ -55,6 +56,7 @@ impl Executor {
                 #[cfg(test)]
                 responses: Default::default(),
                 goal: goal.into(),
+                choice_steps: 0,
                 client: bdu_verify::Client::from_env().ok(),
                 reads: HashMap::new(),
                 tried: HashMap::new(),
@@ -174,8 +176,15 @@ impl Executor {
         if self.step_verify.is_none() {
             return Ok(());
         }
-        while let Some(reason) = self.page_check(program, at, intent).await? {
+        if let Some(reason) = self.page_check(program, at, intent).await? {
             self.repair_step(program, at, &reason, vars).await?;
+            // One repair, one recheck, then resume this statement. A semantic
+            // classifier must not trap execution in a repair loop. Native
+            // guards/actions still enforce their own execution contracts.
+            if let Some(reason) = self.page_check(program, at, intent).await? {
+                self.decision_events
+                    .push(json!({"kind":"recheck_mismatch", "step":at, "reason":reason}));
+            }
         }
         Ok(())
     }
@@ -187,6 +196,8 @@ impl Executor {
         reason: &str,
         vars: &HashMap<String, String>,
     ) -> Result<(), String> {
+        self.decision_events
+            .push(json!({"kind":"choice_reentry", "step":at, "reason":reason}));
         self.tree = None;
         self.observe().await?;
         let state = self.step_verify.as_ref().unwrap();
@@ -288,8 +299,13 @@ impl Executor {
             labels.push(continue_label.clone());
         }
         loop {
+            let state = self.step_verify.as_mut().unwrap();
+            if state.choice_steps >= 8 {
+                return Err("choice budget".into());
+            }
+            state.choice_steps += 1;
             let page = self.brief().await;
-            let value = self.decision("choice", at, json!({"goal_and_next_requirement":intent,"requirements":self.requirements,"reads":vars,"failure":reason,"page":page}), vec![choice("action", "Which candidate best advances the goal's next unmet requirement? Select continue only if the next statement can now execute correctly.", &labels)]).await?;
+            let value = self.decision("choice", at, json!({"goal_and_next_requirement":intent,"requirements":self.requirements,"reads":vars,"failure":reason,"page":page}), vec![choice("action", "Choose the single best immediate repair that lets the supplied next statement execute. Do not solve later parts of the goal. Prefer continue as written if the next statement is already appropriate or the reported semantic mismatch is unsupported. Use the candidate labels, hrefs and observed state.", &labels)]).await?;
             let a = answer(&value, "action");
             let label = a["choice"].as_str().unwrap();
             let p = a["probabilities"]
@@ -494,6 +510,7 @@ mod tests {
         let mut e = Executor::new(page.clone());
         e.step_verify = Some(State {
             goal: "read results".into(),
+            choice_steps: 0,
             client: None,
             reads: HashMap::new(),
             tried: HashMap::new(),
@@ -562,6 +579,57 @@ mod tests {
             .await
             .unwrap_err();
         assert!(error.contains("below 0.6 twice"));
-        assert_eq!(e.decision_events.len(), 2);
+        assert_eq!(
+            e.decision_events
+                .iter()
+                .filter(|e| e["kind"] == "choice")
+                .count(),
+            2
+        );
+    }
+    #[tokio::test]
+    async fn repair_rechecks_once_then_resumes_even_if_classifier_disagrees() {
+        let program = crate::parse("read count = heading").unwrap();
+        let (mut e, _) = executor(vec![step(1., 0.1), choose(0.8), step(1., 0.1)]);
+        e.verify_step(&program, 0, "apply", &HashMap::new())
+            .await
+            .unwrap();
+        assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 1);
+        assert_eq!(
+            e.decision_events.last().unwrap()["kind"],
+            "recheck_mismatch"
+        );
+    }
+
+    #[tokio::test]
+    async fn choice_budget_survives_planner_program_resets() {
+        let program = crate::parse("read count = heading").unwrap();
+        let (mut e, _) = executor(vec![choose(0.8); 8]);
+        for _ in 0..8 {
+            e.begin_evidence_run();
+            e.repair_step(&program, 0, "mismatch", &HashMap::new())
+                .await
+                .unwrap();
+        }
+        e.begin_evidence_run();
+        assert_eq!(
+            e.repair_step(&program, 0, "mismatch", &HashMap::new())
+                .await
+                .unwrap_err(),
+            "choice budget"
+        );
+        assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 8);
+    }
+
+    #[tokio::test]
+    async fn uncertain_mismatch_continues_without_a_choice() {
+        let program = crate::parse("expect text \"results\"").unwrap();
+        let mut uncertain = step(1., 0.21);
+        uncertain["answers"][1]["probability"] = json!(0.21);
+        let (mut e, _) = executor(vec![uncertain]);
+        e.verify_step(&program, 0, "navigate", &HashMap::new())
+            .await
+            .unwrap();
+        assert_eq!(e.step_verify.as_ref().unwrap().choice_steps, 0);
     }
 }
