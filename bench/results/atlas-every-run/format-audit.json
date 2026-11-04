@@ -1,0 +1,126 @@
+{
+  "checked_routes": 11905,
+  "mismatches": [
+    {
+      "recording": "www.ups.com/recordings/1793757947155640747-63035.jsonl",
+      "line": 30,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793757947155640747-63035.jsonl",
+      "line": 337,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793757947155640747-63035.jsonl",
+      "line": 593,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793757947155640747-63035.jsonl",
+      "line": 842,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793757947155640747-63035.jsonl",
+      "line": 1114,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 29,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 339,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 583,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 779,
+      "endpoint": "e_dcc26939f235",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 853,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793761361368225253-243859.jsonl",
+      "line": 1102,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 29,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 328,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 579,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 777,
+      "endpoint": "e_dcc26939f235",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 838,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    },
+    {
+      "recording": "www.ups.com/recordings/1793764069175515367-342778.jsonl",
+      "line": 1104,
+      "endpoint": "e_5e1737945760",
+      "recorded_format": "json",
+      "endpoint_format": "html-lift"
+    }
+  ],
+  "ineligible_bodyless_format_matches": 2,
+  "method": "Replay the old first-match route predicate against retained successful-response records and final atlas metadata; check response_value eligibility for format mismatches. No relabelling or task reruns."
+}
