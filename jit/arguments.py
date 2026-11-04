@@ -11,6 +11,9 @@ def goal_values(goal):
     text = re.sub(r'https?://\S+', '', goal)
     values = re.findall(r'["“]([^"”]+)["”]|\b(\d{4}-\d{2}-\d{2})\b|\b(\d+(?:\.\d+)?)\b', text)
     result = [next(v for v in group if v) for group in values]
+    result += re.findall(r"(?<!\w)'([^'\n]+)'(?!\w)", text)
+    months = 'January|February|March|April|May|June|July|August|September|October|November|December'
+    result += re.findall(r'\b(?:'+months+r')\s+\d{1,2}(?:,?\s+\d{4})?\b', text, re.I)
     result += re.findall(r'\b[A-Z][\w-]*(?:\s+[A-Z][\w-]*)*', text)
     return list(dict.fromkeys(result + noun_choices(text)))[:100]
 

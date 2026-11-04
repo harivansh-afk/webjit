@@ -40,6 +40,7 @@ def test_typed_goal_arguments():
     endpoints=labelled([record()]);generate(endpoints)
     goal='Find "New York" books on 2026-11-04 with price 25'
     assert {'New York','2026-11-04','25'} <= set(goal_values(goal))
+    assert {'New Delhi','July 5, 2027'} <= set(goal_values("Visit 'New Delhi' on July 5, 2027"))
     qs, bindings=argument_questions(endpoints,goal)
     name=next(q['name'] for q in qs if q['name'].endswith('_2'))
     result=argument_candidates(endpoints,bindings,{name:{'choice':'"New York"'}})
