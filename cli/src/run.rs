@@ -738,7 +738,7 @@ pub async fn run(
                 .join("\n");
             let input = json!({"goal":goal,"require":requirements.iter().enumerate().map(|(i,r)| format!("r{}: require {r}", i+1)).collect::<Vec<_>>(),"reads":reads,"guards":guards,"page":metadata});
             let completion_model = std::env::var("BDU_COMPLETION_MODEL")
-                .unwrap_or_else(|_| "claude-haiku-5-5".into());
+                .unwrap_or_else(|_| "claude-haiku-4-5-20251001".into());
             r.completion_model = Some(completion_model.clone());
             r.completion_calls += 1;
             let started = Instant::now();

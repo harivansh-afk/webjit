@@ -917,7 +917,7 @@ mod prefix_tests {
         }
         assert_eq!(first["system"][0]["cache_control"]["type"], "ephemeral");
         assert_ne!(first["messages"], reentry["messages"]);
-        let completion = client.completion().request_body("claude-haiku-5-5", &[user_text("bounded evidence")]);
+        let completion = client.completion().request_body("claude-haiku-4-5-20251001", &[user_text("bounded evidence")]);
         assert_eq!(completion["thinking"]["type"], "disabled");
         assert!(completion.get("tools").is_none());
         assert!(completion["system"].to_string().len() < 1000);

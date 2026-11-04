@@ -1,14 +1,14 @@
 # Two-phase returns
 
 `BDU_TWO_PHASE=1` enables a separate Haiku return-completion call for whole DSL
-programs that reach EOF after executing a read. Default remains off: the requested completion model is unavailable at the configured endpoint. Python and programs ending in failed actions, guards,
+programs that reach EOF after executing a read. Default remains off pending the complete paired gate. Hari approved Haiku 4.5 after the gateway rejected Haiku 5.5. Python and programs ending in failed actions, guards,
 or invalid explicit returns retain their existing planner re-entry.
 
 The planner may stop after its reads when it cannot yet write the return; it
 still writes its own return when possible. The completion receives only the goal,
 stable require IDs, current-program read variables (32 maximum, 4,000 characters
 per value, 16,000-character aggregate excerpt budget), passing guards, URL and
-title. It uses `claude-haiku-5-5`, streaming, explicitly disabled thinking, no
+title. It defaults to `claude-haiku-4-5-20251001` (override with `BDU_COMPLETION_MODEL`), streaming, explicitly disabled thinking, no
 browser tools and a 20-second deadline. It emits only `return … proved r1=var` or
 abstains. The existing citation-grounded return validator checks the result
 without resetting provenance or replaying reads. Missing/empty/stale/duplicate/
@@ -151,3 +151,11 @@ the diagnostic rows in that comparison.
 
 PR: [#46](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/46).
 The private port-19235 Chromium was stopped after preserving the diagnostic run.
+
+## Approved Haiku 4.5 continuation
+
+On 2026-11-04, Hari approved `claude-haiku-4-5-20251001` as the default completion
+model. `BDU_COMPLETION_MODEL` remains an explicit override. The unavailable-model
+rows above remain a separate diagnostic artifact and are never reused for the
+fresh acceptance run in `bench/results/two-phase/`. The fresh run repeats the
+same 83-task protocol, one complete paired repeat before the second.
