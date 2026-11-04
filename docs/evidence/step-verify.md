@@ -136,6 +136,112 @@ uv run --script bench/judge.py OUTPUT/MODE-rREPEAT.jsonl
 
 ## Results
 
+### Full Easy-83 pair — completed 2026-11-04
+
+**Keep the default off.** Judge B fell from 36/83 to 34/83, and median wall rose
+from 34.22 s to 47.96 s (+40.2%). Both acceptance conditions fail.
+One repeat per arm, off first, all 83 tasks, Sonnet 5.5, Opus 5.5 A/B and a
+12-planner-call cap. Primary judging and bounded recovery are complete.
+
+| Metric | Off | On |
+|---|---:|---:|
+| Tasks | 83 | 83 |
+| Judge A | 34/83 | 38/83 |
+| Judge B | 36/83 | 34/83 |
+| Median wall | 34.22 s | 47.96 s |
+| Recorded planner calls | 485 | 680 |
+| Decisions calls | 0 | 1914 |
+| Choice re-entries | 0 | 280 |
+| Choice questions | 0 | 336 |
+| Planner tokens input / output | 7,201,226 / 120,084 | 11,578,051 / 199,572 |
+| Estimated Decisions cost | $0.000000 | $0.577691 |
+| Answers citing not-ready reads | Unmeasured | 1/48 (2.08%) |
+| Runs missing CLI usage | 10 | 0 |
+| Ungraded judge cells after recovery | 0 | 0 |
+
+Off planner usage is a **recorded lower bound**, not a zero-usage claim for ten
+failed runs. On has full CLI usage. On the **73 identical tasks with usage in
+both arms**, planner calls increased **485 → 562 (+15.9%)**, and median wall increased
+**35.70 → 44.60 s**. This diagnostic subset does not replace the all-83 scores or gate.
+Inputs include reported cache reads/writes; Decisions cost is an estimate from
+reported usage, not an invoice. Four Decisions requests have explicit verifier
+errors; unavailable usage is not imputed. Choice questions are separate from
+planner calls. The on arm had 114 low-confidence-twice fallbacks, 63 choice-budget
+fallbacks, and two empty-candidate fallbacks.
+
+The not-ready share uses actual cited-read marks on accepted returns: task
+`82eb3bfedd78456a0230b389f4e7a938` supplied the one marked answer, which both judges
+passed. The denominator is 48 returned answers, not 83 attempts or 34 B passes.
+Off does not run a readiness verifier, so its share cannot be measured.
+
+| Recorded deopt family | Off | On |
+|---|---:|---:|
+| program ended without return | 173 | 191 |
+| Unproven requirements | 1 | 121 |
+| native action failure | 74 | 42 |
+| LookupError | 50 | 61 |
+| expect | 59 | 37 |
+| Ungrounded answer | 30 | 51 |
+| choice budget | 0 | 63 |
+| missing run_program | 11 | 37 |
+| landed on an error page | 8 | 12 |
+| raw page dump | 14 | 3 |
+| intended effect not applied | 0 | 5 |
+| step verifier unavailable | 0 | 4 |
+| navigation policy | 2 | 1 |
+| blocked-site answer contract | 2 | 1 |
+| click had no effect | 2 | 1 |
+| RegexError | 1 | 1 |
+| page identity mismatch | 0 | 1 |
+
+Histograms retain terminal deopts at the planner cap, which do not cause a
+further planner call. Detailed reasons remain in the raw rows and task summary;
+the ten off runs lacking CLI JSON have unknown deopt histories.
+
+**Limitations and interruptions.** The off arm had eight consecutive connectivity
+failures starting at 08:35 UTC: one planner API error containing an upstream DNS
+timeout, then seven browser DNS failures. The runner was briefly paused between
+tasks while host DNS and the live Redfin page were checked; it resumed once
+connectivity recovered. Those failures remain in the all-83 denominator and were
+not rerun. Redfin then timed out at the 180-second task limit, and another task
+failed an accessibility-tree/CDP request. The on arm had no harness-level errors.
+See [outage evidence](step-verify-outage.json). This asymmetric outage limits
+causal accuracy comparisons; it does not rescue the failed latency gate or the
+higher planner count on usage-complete pairs.
+
+Each arm originally had one ungraded judge cell. Each recovered on its first
+bounded retry; valid cells were retained, and original judgments and every retry
+are saved. The final counts above include recovery. No valid grade was rerolled.
+The browser profile was shared and arm order was fixed off-then-on as requested.
+Retained popup page counts ranged 2–11 off and 11–27 on (no reported cleanup
+errors), so browser accumulation/cache effects are a limitation. Median host
+load was 0.97 off and 1.09 on; this is one measured pair, not repeated evidence
+of a causal treatment effect.
+
+[Machine-readable summary](../../bench/results/step-verify-v3/summary.json),
+[per-task summary](../../bench/results/step-verify-v3/task-summary.json), and
+[build/run manifest](../../bench/results/step-verify-v3/manifest.json) retain all
+83 rows per arm and the same binary/harness/judge/task hashes. The runner source
+commits differ only because evidence/reporting helpers were committed between
+arms; the executable and harness/judge inputs were unchanged.
+
+**Completion and omissions.** Both full arms, both judges, bounded recovery and
+the report finished within the three-hour budget. No executor routing patch was
+made: the dominant missing-return class has no resumable next statement, so a
+one-line choice call would still need Sonnet afterward. The conditional five-task
+patch check was therefore not run. A broader controller for constructing missing
+reads/proofs/returns was not implemented. The release binary was not rebuilt;
+no Rust code changed during this continuation. Default remains opt-in.
+
+The scratch browser was stopped after task 83 at about 10:18 UTC with
+`kill -TERM 797324`; its launcher exited 0 and
+`ss -ltnp 'sport = :19236'` showed no listener. A literal argv pre-check did not
+match the launcher process; shutdown was verified from the owned launch session
+and closed port. [Cleanup record](../../bench/results/step-verify-v3/cleanup.json).
+No other browser port was used.
+
+### Development checks
+
 Calibration-only development: judge A 5/10, judge B 6/10, median wall 35.52 s,
 71 planner calls, 218 Decisions calls, estimated Decisions cost $0.067686.
 Bounded re-entry development: judge A 6/10, judge B 5/10 (one ungraded B
@@ -145,7 +251,7 @@ Readiness development: judge A 5/10, judge B 5/10, median wall 41.96 s,
 62 planner calls, 190 Decisions calls, 14 choice re-entries, estimated Decisions
 cost $0.060804. No persistent not-ready read occurred in this ten-task subset;
 continuation and cited-read marking are covered by the end-to-end executor test.
-Full paired measurement is in progress. Default is off.
+The full single-pair continuation is complete; see the table above. Default is off.
 
 ## Calibration audit (2026-11-04 continuation)
 
@@ -319,3 +425,22 @@ The runner invokes `bench/harness.py` and unmodified `bench/judge.py` as documen
 above, preserving host observations for judge B. Both arms use all 83 original
 goals, Sonnet 5.5, Opus 5.5 A/B, 12 planner calls and a 180-second task timeout.
 Off has no readiness verifier, so its not-ready-answer share is **unmeasured**.
+
+### Continuation validation and final commands
+
+Code/evidence commits were pushed before each measurement phase. The 36 harness
+unit tests passed. Report regression checks matched the saved readiness totals
+(62 planner calls, 190 Decisions calls, 14 choice entries, A/B 5/5) and preserved
+all baseline values when grouped histograms were added. Final report assertions
+verify 83 unique expected task IDs and grades per arm, one binary hash matching
+the manifest, and explicit cache-write TTL attribution. Rust tests were not
+rerun in this continuation because executor code and binary were unchanged.
+
+```sh
+uv run --no-project python -m unittest discover -s bench -p test_harness.py
+# After each selected arm's primary judges exited:
+uv run --script bench/retry_step_judges.py bench/results/step-verify-v3 --mode off > /tmp/bdu-step-verify/v3-retry-off.log 2>&1
+uv run --script bench/retry_step_judges.py bench/results/step-verify-v3 --mode on > /tmp/bdu-step-verify/v3-retry-on.log 2>&1
+uv run --no-project bench/step_verify_report.py --output bench/results/step-verify-v3 --repeats 1 > /tmp/bdu-step-verify/v3-summary.log
+git diff --check
+```
