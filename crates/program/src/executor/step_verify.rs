@@ -136,7 +136,7 @@ impl Executor {
         unreachable!()
     }
 
-    async fn verify_step(
+    pub(super) async fn verify_step(
         &mut self,
         program: &Program,
         at: usize,
@@ -152,7 +152,7 @@ impl Executor {
         Ok(())
     }
 
-    async fn repair_step(
+    pub(super) async fn repair_step(
         &mut self,
         program: &Program,
         at: usize,
@@ -302,7 +302,7 @@ impl Executor {
         }
     }
 
-    async fn verify_proofs(
+    pub(super) async fn verify_proofs(
         &mut self,
         source: &str,
         vars: &HashMap<String, String>,
