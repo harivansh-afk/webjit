@@ -504,6 +504,33 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn replay_headers_preserve_app_values_without_session_secrets() {
+        let sdk = super::Sdk {
+            source: String::new(),
+            endpoints: vec![serde_json::json!({
+                "id":"read", "generated":true, "page_origin":"https://page.test",
+                "examples":[{"url":"https://api.test/read", "headers":{
+                    "Accept":"application/json", "Pelmorex-Client":"web",
+                    "X-API-Key":"public-client-id", "Content-Type":"application/json",
+                    "Cookie":"session=private", "Authorization":"Bearer private",
+                    "X-CSRF-Token":"private", "X-Redacted":"<redacted>",
+                    "Sec-Fetch-Mode":"cors", "User-Agent":"old-browser",
+                    "Origin":"https://wrong.test", "Referer":"https://page.test/route"
+                }}]
+            })],
+        };
+        let (headers, options) = sdk.replay_options("read", "https://api.test/read").unwrap();
+        assert_eq!(
+            headers,
+            serde_json::json!({"accept":"application/json", "pelmorex-client":"web", "x-api-key":"public-client-id", "content-type":"application/json"})
+        );
+        assert_eq!(
+            options,
+            serde_json::json!({"page_origin":"https://page.test", "mode":"cors", "referrer":"https://page.test/route"})
+        );
+    }
+
+    #[test]
     fn atlas_origin_formats() {
         let flat = serde_json::json!([{"observed_origins":["https://api.example/x", "https://api.example", "file:///tmp/x"]}]);
         assert_eq!(super::atlas_origins(&flat), vec!["https://api.example"]);
