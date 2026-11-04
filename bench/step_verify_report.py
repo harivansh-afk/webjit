@@ -1,17 +1,19 @@
 """Summarize only this experiment's four complete paired arms, retaining failures."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
 from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT/'bench/results/step-verify'
+OUT = ROOT/'bench/results/step-verify-v2'
+LIMIT = 83
 
 def rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 def category(reason):
-    for fragment in ['page not-ready','page identity mismatch','intended effect not applied','Unproven requirements','program ended without return','missing run_program','step verifier unavailable','Ungrounded answer','No requirements','click had no effect','LookupError','expect','landed on an error page','ref e','ParseError']:
+    for fragment in ['choice budget','page not-ready','page identity mismatch','intended effect not applied','Unproven requirements','program ended without return','missing run_program','step verifier unavailable','Ungrounded answer','No requirements','click had no effect','LookupError','expect','landed on an error page','ref e','ParseError']:
         if fragment in reason: return fragment
     return reason.split('\n')[0][:120]
 
@@ -19,9 +21,9 @@ def summarize(mode, repeat):
     path=OUT/f'{mode}-r{repeat}.jsonl'
     raw=rows(path)
     judged=rows(path.with_suffix('.judged.jsonl'))
-    expected={r['id'] for r in json.loads((ROOT/'bench/omw-easy.json').read_text())}
-    assert len(raw)==83 and {r['task'] for r in raw}==expected, (path,len(raw))
-    assert len(judged)==83 and {r['task'] for r in judged}==expected, (path,len(judged))
+    expected={r['id'] for r in json.loads((ROOT/'bench/omw-easy.json').read_text())[:LIMIT]}
+    assert len(raw)==LIMIT and {r['task'] for r in raw}==expected, (path,len(raw))
+    assert len(judged)==LIMIT and {r['task'] for r in judged}==expected, (path,len(judged))
     events=[e for r in raw for e in r.get('bdu',{}).get('decision_events',[])]
     calls=[e for e in events if e['kind'] in ('step','choice','proof')]
     usage=[(e.get('response') or {}).get('usage',{}) for e in calls]
@@ -32,7 +34,7 @@ def summarize(mode, repeat):
     errors=sum(bool(r.get('error')) for r in raw)
     eligible=[r for r in judged if not r.get('ineligible')]
     deopts=Counter(category(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))
-    fallback=Counter('low confidence twice' if 'confidence below' in e.get('reason','') else 'candidate set empty' for r in raw for e in r.get('bdu',{}).get('deopts',[]) if 'choice confidence below' in e.get('reason','') or 'choice candidates empty' in e.get('reason',''))
+    fallback=Counter('low confidence twice' if 'confidence below' in e.get('reason','') else 'choice budget' if 'choice budget' in e.get('reason','') else 'candidate set empty' for r in raw for e in r.get('bdu',{}).get('deopts',[]) if 'choice confidence below' in e.get('reason','') or 'choice candidates empty' in e.get('reason','') or 'choice budget' in e.get('reason',''))
     answers=[r for r in raw if r.get('completed')]
     recovered_answers=sum(any(a.get('name')=='ready' and a.get('probability',1)<0.5 for e in r.get('bdu',{}).get('decision_events',[]) for a in (e.get('response') or {}).get('answers',[])) for r in answers)
     terminal_not_ready=0
@@ -61,6 +63,11 @@ def summarize(mode, repeat):
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
                 judge_errors=sum(r.get(j,{}).get('status')=='ungraded' for r in judged for j in ('judge_a','judge_b')),
                 deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
+                choice_reentries=sum(e['kind']=='choice_reentry' for e in events),choice_calls=sum(e['kind']=='choice' for e in events),
+                choice_action_errors=sum(e['kind']=='choice_action_error' for e in events),
+                recheck_mismatches=sum(e['kind']=='recheck_mismatch' for e in events),
+                answers_from_not_ready=sum(bool(r.get('answer_from_not_ready')) for r in answers) if mode=='on' else None,
+                not_ready_answer_share=(sum(bool(r.get('answer_from_not_ready')) for r in answers)/len(answers) if answers else None) if mode=='on' else None,
                 sonnet_reentries=sum(max(0,r.get('model_calls',0)-1) for r in raw),
                 completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,flagged_source_answers=flagged_source_answers if mode=='on' else None,
                 unknown_usage=sum('bdu' not in r for r in raw),
@@ -68,14 +75,24 @@ def summarize(mode, repeat):
                 binary_sha256=sorted({r['binary_sha256'] for r in raw if r.get('binary_sha256')}))
 
 def main():
-    summaries=[summarize(mode,repeat) for repeat in (1,2) for mode in ('off','on')]
-    gate=all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in (0,2))
+    global OUT, LIMIT
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--output',type=Path,default=OUT)
+    parser.add_argument('--limit',type=int,default=83)
+    parser.add_argument('--mode',choices=['both','on','off'],default='both')
+    parser.add_argument('--repeats',type=int,default=2)
+    args=parser.parse_args()
+    OUT=args.output.resolve()
+    LIMIT=args.limit
+    modes=('off','on') if args.mode=='both' else (args.mode,)
+    summaries=[summarize(mode,repeat) for repeat in range(1,args.repeats+1) for mode in modes]
+    gate=LIMIT==83 and len(summaries)==4 and all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in (0,2))
     result={'default_flip':gate,'arms':summaries}
     (OUT/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
-    print('| Arm | Judge A /83 | Judge B /83 | Median wall | Planner calls | Decisions calls | Planner tokens in/out | Decisions USD |')
-    print('|---|---:|---:|---:|---:|---:|---:|---:|')
+    print('| Arm | Judge A | Judge B | Median wall | Planner calls | Decisions calls | Choice reentries | Planner tokens in/out | Decisions USD |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
     for s in summaries:
-        print(f"| {s['mode']} r{s['repeat']} | {s['judge_a']} | {s['judge_b']} | {s['median_wall']:.2f}s | {s['planner_calls']} | {s['decision_calls']} | {s['planner_input']:,} / {s['planner_output']:,} | ${s['decisions_cost']:.6f} |")
+        print(f"| {s['mode']} r{s['repeat']} | {s['judge_a']} | {s['judge_b']} | {s['median_wall']:.2f}s | {s['planner_calls']} | {s['decision_calls']} | {s['choice_reentries']} | {s['planner_input']:,} / {s['planner_output']:,} | ${s['decisions_cost']:.6f} |")
     print(json.dumps(result,indent=2))
 
 if __name__=='__main__': main()
