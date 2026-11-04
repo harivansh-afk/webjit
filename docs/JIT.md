@@ -300,3 +300,26 @@ URLs. Explicit goal dates can use observed ISO, compact-date or Unix timestamp
 filter formats. The p >= 0.90 grade, final decision choice, document-content rule,
 phrasing gate remain unchanged. Successful HTML detail reads now carry document proof only when body text or tables are present; link-only listings cannot satisfy document goals. Open, browse and view goals also require successful navigation to the fetched page. See
 `docs/evidence/explore.md` for measurements and rollout status.
+
+### Inline exploration experiment
+
+`BDU_EXPLORE_INLINE=1` starts exploration on a cold host immediately after the
+initial page settles, concurrently with briefing/planning. Its owned background
+target has a 12-load/40-second crawl budget and refuses attachment to the task's
+target. It never navigates or focuses the task tab. Each page snapshot triggers
+background incremental compilation; GET/HEAD endpoints with schemas can publish
+while labels are pending. Public function/parameter names remain stable when
+labels complete. Other pending methods cannot generate replay functions.
+
+The existing warm-first path runs before planning on an existing atlas, and again
+before each planner re-entry when current atlas functions are available. Decision
+p >= 0.90, document proof, requested navigation, and phrasing remain required.
+`inline_warm_attempted`, `inline_warm_accepted`, and `inline_warm_audits` count and
+retain the mid-run attempts independently of the initial warm attempt.
+
+A task lifetime marker and parent-process watcher cancel crawling on return or
+termination, independently of compilation. The worker closes its owned target
+and records a target-list cleanup check. The task recording still feeds the same
+locked host atlas after completion. Inline mode suppresses redundant detached
+post-task exploration. The flag remains off by default; experiment evidence and
+limits are in `docs/evidence/explore-inline.md`.

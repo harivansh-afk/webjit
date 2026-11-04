@@ -21,7 +21,7 @@ def summary(name):
         inline_attempted=sum(r.get('inline_warm_attempted') or 0 for r in rows),inline_attempted_tasks=sum(bool(r.get('inline_warm_attempted')) for r in rows),
         inline_accepted=len(accepted),inline_accepted_b=sum(good(r,'judge_b') for r in accepted),
         input_tokens=sum(r.get('input_tokens',0) for r in rows),output_tokens=sum(r.get('output_tokens',0) for r in rows),
-        decisions_tokens=sum(d.get('response',{}).get('usage',{}).get('input_tokens',0)+d.get('response',{}).get('usage',{}).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
+        decisions_tokens=sum(d.get('usage',d.get('response',{}).get('usage',{})).get('input_tokens',0)+d.get('usage',d.get('response',{}).get('usage',{})).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
         failures=[dict(task=r['task'],error=r['error']) for r in rows if r.get('error')])
 
 def main():
