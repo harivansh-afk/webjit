@@ -75,12 +75,17 @@ def _label_remote(endpoints, audit_dir):
             request = dict(model='gpt-6-luna', input=json.dumps(ev), questions=[q for _,q,_ in chunk])
             digest = hashlib.sha256(json.dumps(request,sort_keys=True).encode()).hexdigest()[:16]
             begin = time.monotonic()
-            response = client.post('https://api.openai.com/v1/decisions', headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']}, json=request)
-            latency = time.monotonic()-begin
-            payload = response.json()
-            audit = dict(request=request, response=payload, status=response.status_code, latency_s=latency)
-            (audit_dir/f'batch-{batch:04d}-{time.time_ns()}-{digest}.json').write_text(json.dumps(audit, indent=2))
-            response.raise_for_status()
+            for attempt in range(3):
+                response = client.post('https://api.openai.com/v1/decisions', headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']}, json=request)
+                latency = time.monotonic()-begin
+                payload = response.json()
+                audit = dict(request=request, response=payload, status=response.status_code, latency_s=latency, attempt=attempt)
+                (audit_dir/f'batch-{batch:04d}-{time.time_ns()}-{digest}.json').write_text(json.dumps(audit, indent=2))
+                if response.status_code in (429,502,503,504) and attempt < 2:
+                    time.sleep(.25*(attempt+1))
+                    continue
+                response.raise_for_status()
+                break
             answers = {a['name']:a for a in payload['answers']}
             if set(answers) != {q['name'] for _,q,_ in chunk}:
                 raise ValueError('Decisions returned missing or unexpected answer names')

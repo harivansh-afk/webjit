@@ -84,3 +84,30 @@ def test_empty_or_link_only_html_is_not_document_content():
 def test_login_aliases_are_excluded_even_with_generic_link_text():
     for path in ('/signin','/signup','/account','/accounts/profile'):
         assert not safe_link('https://example.test'+path,'Continue','https://example.test')
+
+
+def test_label_batch_retries_transient_failure_and_retains_audits(tmp_path):
+    import httpx
+    import os
+    from unittest.mock import patch
+    from jit.label import label
+    from test_live import fixture
+    endpoints,_,_,_=fixture()
+    calls=[]
+    def post(url,headers,json):
+        calls.append(json)
+        if len(calls)==1:
+            return httpx.Response(503,json={'error':'temporary'},request=httpx.Request('POST',url))
+        answers=[]
+        for q in json['questions']:
+            if q['type']=='predicate':answers.append(dict(name=q['name'],type='predicate',probability=.99))
+            else:
+                value=q['choices'][-1]['value']
+                answers.append(dict(name=q['name'],type='choice',choice=value,probabilities=[dict(value=value,probability=.99)]))
+        return httpx.Response(200,json=dict(answers=answers,usage={}),request=httpx.Request('POST',url))
+    with patch.dict(os.environ,OPENAI_API_KEY='unit-test-only'),patch('jit.label.httpx.Client') as client,patch('jit.label.time.sleep'):
+        client.return_value.__enter__.return_value.post.side_effect=post
+        label(endpoints[:1],tmp_path)
+    assert len(calls)==2
+    import json
+    assert sorted(json.loads(p.read_text())['status'] for p in tmp_path.glob('batch-*.json'))==[200,503]
