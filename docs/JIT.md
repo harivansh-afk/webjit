@@ -299,6 +299,8 @@ Native select controls and GET search forms are supported; arbitrary custom
 widgets, opaque cursor buttons and reliable first-result recognition remain
 limitations. Partial crawls are reported and cached, not silently retried.
 
+At most two independent warm candidate programs run concurrently; each has its own recording and audit entry. Chained reads remain ordered, and page navigation happens only after candidate selection.
+
 Fresh listing rows are ranked for the goal entity before binding detail IDs or
 URLs. Explicit goal dates can use observed ISO, compact-date or Unix timestamp
 filter formats. The p >= 0.90 grade, final decision choice, document-content rule,
