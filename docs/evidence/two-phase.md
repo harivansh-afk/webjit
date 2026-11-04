@@ -170,3 +170,14 @@ trailing explanation. A neutral lamp-price example contains no benchmark facts.
 A streamed live syntax probe returned `return The lamp costs $12. proved r1=price`.
 The final paired measurement restarts from task one with the corrected prompt;
 no further prompt tuning is performed during acceptance.
+
+### Cleanup interruption
+
+After on-arm task `bb518416a786fdb9b9bbf0c78515595e` (task 63), extra tab-cleanup
+verification timed out before the runner persisted the returned harness row.
+The same Chromium process recovered and its original blank tab was present; no
+browser restart occurred. The lost task is retained as an explicit failed row
+with unknown outcome, wall and usage, not rerun. Its cleanup traceback is saved.
+The runner now persists the row even if extra cleanup fails, then stops. Harness,
+judges, binary and prompt are unchanged. Median wall excludes this unknown value,
+and incomplete wall coverage cannot justify a default flip.

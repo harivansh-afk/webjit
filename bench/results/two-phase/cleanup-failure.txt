@@ -1,0 +1,61 @@
+Lost result: on repeat 1 task bb518416a786fdb9b9bbf0c78515595e
+Traceback (most recent call last):
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1358, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1404, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1353, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1113, in _send_output
+    self.send(msg)
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1057, in send
+    self.connect()
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/http/client.py", line 1023, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/rathi/Documents/Git/browser-dom-use/.worktrees/two-phase/bench/harness.py", line 181, in close_competitor_pages
+    remaining = competitor_pages() - before
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/Documents/Git/browser-dom-use/.worktrees/two-phase/bench/harness.py", line 169, in competitor_pages
+    with urlopen(BDU_CDP + "/json", timeout=5) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rathi/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error timed out>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/rathi/Documents/Git/browser-dom-use/.worktrees/two-phase/bench/two_phase.py", line 97, in <module>
+    main()
+  File "/home/rathi/Documents/Git/browser-dom-use/.worktrees/two-phase/bench/two_phase.py", line 77, in main
+    close_competitor_pages(keep)
+  File "/home/rathi/Documents/Git/browser-dom-use/.worktrees/two-phase/bench/harness.py", line 188, in close_competitor_pages
+    raise RuntimeError("could not verify competitor page cleanup") from last_error
+RuntimeError: could not verify competitor page cleanup

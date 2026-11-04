@@ -1,0 +1,7 @@
+{
+  "target/release/bdu": "07a99af761457e66665c721e0c0cb973fb271bfe454b2466729164174f9ee684",
+  "bench/harness.py": "492b6993d4ecccc4985a0b8fa6ebada715b82a2e24aad05daa516f3b505ac333",
+  "bench/judge.py": "2c1a9c6c50156f14e6d8e06ee18dc5bbd9e14ff355a9c25236a9e5e3afb30384",
+  "bench/omw-easy.json": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+  "completion_model": "claude-haiku-4-5-20251001"
+}

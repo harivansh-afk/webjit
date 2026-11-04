@@ -74,14 +74,22 @@ def main():
                 return
             os.environ["BDU_TWO_PHASE"] = "1" if arm == "on" else "0"
             row = run_one(task, "bdu", args.repeat, "claude-sonnet-5-5", binary, 180, False)
-            close_competitor_pages(keep)
-            row["pages_after_extra_cleanup"] = page_count()
+            cleanup_failed = False
+            try:
+                close_competitor_pages(keep)
+                row["pages_after_extra_cleanup"] = page_count()
+            except Exception as exc:
+                row["extra_cleanup_error"] = str(exc)
+                row["pages_after_extra_cleanup"] = None
+                cleanup_failed = True
             row["comparison_arm"] = arm
             with path.open("a") as stream:
                 stream.write(redact(json.dumps(row, ensure_ascii=False)) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             print(f"r{args.repeat} {index+1}/83 {arm}: {row['wall_s']:.2f}s calls={row['model_calls']} completions={row.get('completion_calls')} error={bool(row.get('error'))}", flush=True)
+            if cleanup_failed:
+                raise RuntimeError("Result persisted; restore private-browser cleanup before resuming")
             judge(arm)
     # A running judge captured an earlier input snapshot. Finish it, then drain.
     for job in jobs.values():
