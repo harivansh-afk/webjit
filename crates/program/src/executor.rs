@@ -1125,6 +1125,11 @@ impl Executor {
                             .map(|s| self.bind_targets(s, &vars))
                             .collect::<Result<Vec<_>, _>>()?;
                         if let Err(e) = self.act(&batch, i).await {
+                            if self.step_verify.is_some() {
+                                self.repair_step(program, i, &e, &vars).await?;
+                                self.verify_step(program, i, "action repair", &vars).await?;
+                                continue;
+                            }
                             if e.starts_with("click had no effect")
                                 || e.starts_with("ref e")
                                 || e.starts_with("landed on an error page (")

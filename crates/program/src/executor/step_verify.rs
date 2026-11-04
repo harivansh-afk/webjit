@@ -239,7 +239,13 @@ impl Executor {
         if candidates.is_empty() {
             return Err(format!("{reason}; choice candidates empty"));
         }
-        candidates.push(("scroll".into(), Stmt::Scroll { dy: 600.0 }));
+        if !state
+            .tried
+            .get(&at)
+            .is_some_and(|set| set.contains("scroll"))
+        {
+            candidates.push(("scroll".into(), Stmt::Scroll { dy: 600 }));
+        }
         let mut labels: Vec<_> = candidates.iter().map(|(s, _)| s.clone()).collect();
         let continue_label = "the program's next statement is fine, continue".to_string();
         if !state
