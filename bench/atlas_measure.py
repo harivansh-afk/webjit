@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import time
+import tarfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/atlas-every-run'
@@ -73,6 +74,9 @@ def main():
         reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
         (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
         print('FINISHED '+name,flush=True)
-    shutil.copytree(ATLAS,OUT/'atlas',ignore=shutil.ignore_patterns('recordings'))
+    with tarfile.open(OUT/'atlas.tar.gz','w:gz') as archive:
+        for path in sorted(ATLAS.rglob('*')):
+            if path.is_file() and 'recordings' not in path.relative_to(ATLAS).parts and path.suffix!='.lock':
+                archive.add(path,arcname=str(path.relative_to(ATLAS)))
 
 if __name__=='__main__':main()
