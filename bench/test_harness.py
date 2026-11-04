@@ -796,3 +796,23 @@ class StepChoiceEvidenceTests(unittest.TestCase):
         self.assertIn('planner call 2',trace[1]['program'])
         raw['decision_events'][0]['error']='click had no effect'
         self.assertIn('Choice action failed',harness.bdu_trace(raw)[1]['tool_result'])
+
+
+class StepDecisionMetricsTests(unittest.TestCase):
+    def test_choices_never_increment_planner_calls_and_only_cited_loading_counts(self):
+        raw = {"success": True, "model_calls": 2, "decision_events": [
+            {"kind":"step"}, {"kind":"choice_reentry"}, {"kind":"choice"},
+            {"kind":"choice_taken"}, {"kind":"choice_executed"},
+            {"kind":"read_source", "not_ready":True},
+            {"kind":"proof", "input":{"proofs":[{"not_ready":False}]}}]}
+        metrics = harness.bdu_decision_metrics(raw)
+        self.assertEqual(metrics["decision_calls"], 3)
+        self.assertEqual(metrics["choice_calls"], 1)
+        self.assertEqual(metrics["choice_reentries"], 1)
+        self.assertEqual(metrics["not_ready_reads"], 1)
+        self.assertFalse(metrics["answer_from_not_ready"])
+        self.assertEqual(raw["model_calls"], 2)
+        raw["decision_events"][-1]["input"]["proofs"][0]["not_ready"] = True
+        self.assertTrue(harness.bdu_decision_metrics(raw)["answer_from_not_ready"])
+        raw["success"] = False
+        self.assertFalse(harness.bdu_decision_metrics(raw)["answer_from_not_ready"])

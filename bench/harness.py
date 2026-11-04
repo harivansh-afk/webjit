@@ -448,6 +448,11 @@ def bdu_trace(raw):
                 item[key + "_truncated"] = True
         result.append(item)
     for event in raw.get("decision_events", []):
+        if event.get("kind") == "read_source" and event.get("not_ready"):
+            result.append({"kind":"bdu_program", "program_index":len(result)+1,
+                           "program":f"# Read source {event.get('variable')}: not_ready after one retry",
+                           "tool_result":redact("Final page brief:\n" + event.get("page", ""))[:4000],
+                           "returned_to_model":False})
         if event.get("kind") != "choice_executed":
             continue
         program = event.get("program")
@@ -480,6 +485,19 @@ def read_loadavg():
         return Path("/proc/loadavg").read_text().strip()
     except OSError:
         return None
+
+
+def bdu_decision_metrics(raw):
+    events = raw.get("decision_events", [])
+    proofs = [e for e in events if e.get("kind") == "proof"]
+    cited = proofs[-1].get("input", {}).get("proofs", []) if proofs else []
+    return {
+        "decision_calls": sum(e.get("kind") in {"step", "choice", "proof"} for e in events),
+        "choice_reentries": sum(e.get("kind") == "choice_reentry" for e in events),
+        "choice_calls": sum(e.get("kind") == "choice" for e in events),
+        "not_ready_reads": sum(e.get("kind") == "read_source" and bool(e.get("not_ready")) for e in events),
+        "answer_from_not_ready": bool(raw.get("success") and any(p.get("not_ready") for p in cited)),
+    }
 
 
 def run_bdu(task, model, metrics, binary):
@@ -516,6 +534,7 @@ def run_bdu(task, model, metrics, binary):
     for key in ("warm_attempted", "warm_accepted", "warm_ms", "warm_candidate_ms", "warm_phrase_ms", "warm_audit_dir", "warm", "warm_error", "warm_decisions"):
         metrics[key] = raw.get(key)
     metrics["bdu"] = raw
+    metrics.update(bdu_decision_metrics(raw))
     metrics["action_history"] = bdu_action_history(raw)
     metrics["trace"] = bdu_trace(raw)
     metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
