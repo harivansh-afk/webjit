@@ -782,3 +782,17 @@ class HarnessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class StepChoiceEvidenceTests(unittest.TestCase):
+    def test_choice_observations_and_actions_survive_missing_planner_program(self):
+        raw = {'programs':['read value = main'], 'trace':[{'kind':'bdu_program', 'program_index':1, 'call':2, 'program':'read value = main', 'tool_result':'Values read:\nvalue=observed'}],
+               'decision_events':[{'kind':'choice_executed','planner_call':2,'step':3,'candidate':'e1 button Apply','program':'click e1','page':'heading 42 results','error':None}]}
+        history = harness.bdu_action_history(raw)
+        self.assertEqual(len(history),2)
+        self.assertIn('click e1',history[1])
+        trace = harness.bdu_trace(raw)
+        self.assertEqual(len(trace),2)
+        self.assertIn('Final page brief:\nheading 42 results',trace[1]['tool_result'])
+        self.assertIn('planner call 2',trace[1]['program'])
+        raw['decision_events'][0]['error']='click had no effect'
+        self.assertIn('Choice action failed',harness.bdu_trace(raw)[1]['tool_result'])

@@ -17,7 +17,7 @@ filter changes that do not change URL. Returns also check current readiness.
 Choice repairs rank current enabled controls by label overlap with the goal,
 requirements and next statement; include labels/hrefs, scroll and continue; and
 execute through the normal executor. Typing candidates reuse the next fill's
-known text, never generated text. Candidate actions already attempted at a
+known text, never generated text; without such text they focus the control. Candidate actions already attempted at a
 statement are excluded on subsequent repairs. Two consecutive choices below 0.6
 or an exhausted element candidate set return to the planner. A confident choice
 is counted separately and the same statement/verification is retried. A failed
@@ -50,7 +50,11 @@ between repeats. All four files use the same release binary and scratch browser,
 with per-task host load, binary hash, executed programs and host observations
 retained by `bench/harness.py`. Per-file harness repeat is 1; the `r1`/`r2` filename
 identifies the independent experiment repeat. No historical controls are used.
-The shared port lock serializes browser execution; no benchmark task is rerolled.
+The shared port lock serializes browser execution; no final benchmark task is rerolled.
+Five initial development rows were archived in `step-verify-development` before
+judging, after static review found omitted typeable candidates and missing choice
+actions in judge evidence. Both defects were fixed; all four final arms restart
+from zero. These development rows are excluded from the acceptance gate.
 Judging is resumable and overlaps execution in batches every four tasks.
 
 Agent: `claude-sonnet-5-5`, 12 planner calls maximum, whole DSL prompt. Judges A

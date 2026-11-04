@@ -465,7 +465,9 @@ def bdu_trace(raw):
 
 def bdu_action_history(raw):
     history = []
-    for call, program in enumerate(raw.get("programs", []), 1):
+    calls = {t.get("program_index"):t.get("call") for t in raw.get("trace", []) if t.get("kind") == "bdu_program"}
+    for index, program in enumerate(raw.get("programs", []), 1):
+        call = calls.get(index, index)
         history.append(program)
         for event in raw.get("decision_events", []):
             if event.get("kind") == "choice_executed" and event.get("planner_call") == call:
