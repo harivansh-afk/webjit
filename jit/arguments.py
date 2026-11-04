@@ -1,0 +1,101 @@
+"""Goal-derived argument choices and live listing-to-detail edges."""
+import json
+import re
+from urllib.parse import urlsplit, unquote
+from .answerability import noun_choices
+from .fake_runtime import example_args
+from .label import question
+
+
+def goal_values(goal):
+    text = re.sub(r'https?://\S+', '', goal)
+    values = re.findall(r'["“]([^"”]+)["”]|\b(\d{4}-\d{2}-\d{2})\b|\b(\d+(?:\.\d+)?)\b', text)
+    result = [next(v for v in group if v) for group in values]
+    result += re.findall(r'\b[A-Z][\w-]*(?:\s+[A-Z][\w-]*)*', text)
+    return list(dict.fromkeys(result + noun_choices(text)))[:100]
+
+
+def coerce(value, typ):
+    if typ == 'str': return str(value)
+    if typ == 'int': return int(value)
+    if typ == 'float': return float(value)
+    if typ == 'bool' and str(value).lower() in ('true', 'false'): return str(value).lower() == 'true'
+    raise ValueError('unsupported argument type')
+
+
+def argument_questions(endpoints, goal):
+    questions, bindings = [], {}
+    values = goal_values(goal)
+    for e in endpoints:
+        if not e.get('generated'): continue
+        for i, p in enumerate(e['params']):
+            # Tokens and pagination controls retain their observed values.
+            if p.get('semantics') in ('token', 'page', 'size', 'sort'): continue
+            options = {}
+            for value in values:
+                try: typed = coerce(value, p['type'])
+                except (ValueError, TypeError): continue
+                options[json.dumps(typed)] = typed
+            if not options: continue
+            name = e['id'] + '_arg_' + str(i)
+            questions.append(question(name, 'Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Never use a different entity, place, number or date. Function: '+e['function']+'; parameter: '+json.dumps(p), ['KEEP']+list(options)))
+            bindings[name] = (e['id'], i, options)
+    return questions[:400], {q['name']: bindings[q['name']] for q in questions[:400]}
+
+
+def argument_candidates(endpoints, bindings, answers):
+    variants = {}
+    lookup = {e['id']: e for e in endpoints}
+    for name, (eid, index, options) in bindings.items():
+        choice = answers.get(name, {}).get('choice')
+        if choice not in options: continue
+        args = variants.setdefault(eid, example_args(lookup[eid]))
+        args[index] = options[choice]
+    return [dict(endpoint=eid, function=lookup[eid]['function'], args=args, source='goal arguments') for eid, args in variants.items()]
+
+
+def detail_candidates(listing, endpoints, limit=4):
+    """Only bind identifiers present in fresh listing rows, never stored answer rows."""
+    values = []
+    def walk(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if isinstance(item, (str, int)) and (key in ('href', 'url', 'id') or key.endswith('_id')):
+                    values.append((key, item))
+                else: walk(item)
+        elif isinstance(value, list):
+            for item in value: walk(item)
+    walk(listing['rows'])
+    result, seen = [], set()
+    for e in endpoints:
+        if not e.get('generated') or e.get('semantics') != 'detail': continue
+        for key, value in values:
+            args = example_args(e)
+            matched = False
+            if key in ('href', 'url'):
+                url = urlsplit(str(value))
+                if url.netloc and url.netloc != urlsplit(e['origin']).netloc: continue
+                path = e['template'].split('?')[0]
+                names = re.findall(r'\{([^}]+)\}', path)
+                pattern = re.escape(path)
+                pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', pattern)
+                match = re.fullmatch(pattern, url.path)
+                if not match: continue
+                bindings = dict(zip(names, match.groups()))
+                for i, p in enumerate(e['params']):
+                    if p['location'] == 'path' and p['name'] in bindings:
+                        try: args[i] = coerce(unquote(bindings[p['name']]), p['type'])
+                        except (ValueError, TypeError): break
+                        matched = True
+            else:
+                slots = [(i,p) for i,p in enumerate(e['params']) if p.get('semantics') == 'id' and (key == 'id' or key in (p['name'], p.get('python_name')))]
+                if len(slots) == 1:
+                    i,p = slots[0]
+                    try: args[i] = coerce(value, p['type']); matched = True
+                    except (ValueError, TypeError): pass
+            token = json.dumps([e['id'], args], sort_keys=True)
+            if matched and token not in seen:
+                seen.add(token)
+                result.append(dict(endpoint=e['id'], function=e['function'], args=args, source='live listing/detail'))
+                if len(result) >= limit: return result
+    return result
