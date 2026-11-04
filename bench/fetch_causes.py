@@ -48,7 +48,7 @@ def main():
                 if not path.name.startswith(urlsplit(task['website']).hostname+'.'):continue
                 for line_no,line in enumerate(path.read_text().splitlines(),1):
                     r=json.loads(line)
-                    if r.get('request',{}).get('url')==example['url'] and r['request']['method']==example['method']:
+                    if clean_url(r.get('request',{}).get('url',''))==example['url'] and r['request']['method']==example['method']:
                         recordings.append({'file':str(path.relative_to(ROOT)),'line':line_no,'page_url':clean_url(r.get('page_url','')),'method':r['request']['method'],'url':clean_url(example['url']),'header_names':sorted(r['request'].get('headers',{}))})
         recorded_headers={k.lower():v for k,v in example.get('headers',{}).items()}
         row_evidence={phase:extract(rows[i]) for phase,rows in phases.items()}
