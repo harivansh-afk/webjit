@@ -10,6 +10,7 @@ import subprocess
 import time
 import tarfile
 from pathlib import Path
+from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/atlas-every-run'
 SCRATCH=Path('/tmp/bdu-atlas-every-run')
@@ -50,6 +51,11 @@ def main():
         frozen=SCRATCH/(name+'-atlas')
         shutil.copytree(ATLAS,frozen,ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
         env['BDU_ATLAS_DIR']=str(frozen)
+        if name=='heldout-1':
+            hosts=[urlsplit(t['website']).hostname for t in json.loads(tasks.read_text())]
+            seen={host:bool(json.loads((frozen/host/'endpoints.json').read_text())) if (frozen/host/'endpoints.json').exists() else False for host in hosts}
+            (OUT/'heldout-novelty.json').write_text(json.dumps(seen,indent=2))
+            assert not any(seen.values()), 'Held-out site acquired prior observations'
         output=OUT/(name+'.jsonl');assert not output.exists()
         command=['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file',str(tasks),'--bdu',str(binary),'--results',str(output)]
         manifest=dict(revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),binary_sha256=digest,command=command,atlas=str(frozen),
