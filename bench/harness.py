@@ -490,6 +490,8 @@ def run_bdu(task, model, metrics, binary):
     metrics["verified"] = raw.get("verified")
     for key in ("warm_attempted", "warm_accepted", "warm_ms", "warm_candidate_ms", "warm_phrase_ms", "warm_audit_dir", "warm", "warm_error", "warm_decisions"):
         metrics[key] = raw.get(key)
+    for key in ("completion_calls", "completion_ms", "completion_input_tokens", "completion_output_tokens", "completion_accepted", "completion_fallbacks"):
+        metrics[key] = raw.get(key, 0)
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
     metrics["trace"] = bdu_trace(raw)

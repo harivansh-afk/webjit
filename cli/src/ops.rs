@@ -198,16 +198,26 @@ impl Ops {
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
         let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp).await;
         let requests_path = session::persist_requests(name, &b.conn).await?;
-        if let Err(error) = session::compile_recording(&requests_path,
-            if result.as_ref().is_ok_and(|r| r.warm_accepted) { None } else { Some(goal) }, &self.cdp).await {
+        if let Err(error) = session::compile_recording(
+            &requests_path,
+            if result.as_ref().is_ok_and(|r| r.warm_accepted) {
+                None
+            } else {
+                Some(goal)
+            },
+            &self.cdp,
+        )
+        .await
+        {
             eprintln!("atlas compilation could not start: {error}");
         }
         let mut r = result?;
         r.requests_path = Some(requests_path);
         r.phases.connect = connect_ms;
         r.wall_s = start.elapsed().as_secs_f64();
-        let accounted_ms =
-            r.env_ms as f64 + r.model_ms as f64 - r.overlap_ms as f64 + r.phases.total();
+        let accounted_ms = r.env_ms as f64 + r.model_ms as f64 + r.completion_ms as f64
+            - r.overlap_ms as f64
+            + r.phases.total();
         r.unattributed_ms = r.wall_s * 1000.0 - accounted_ms;
         let mut value = serde_json::to_value(&r)?;
         let spans = crate::profile::records();

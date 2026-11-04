@@ -359,6 +359,30 @@ impl Executor {
         self.proof_summary.as_ref()
     }
 
+    /// Finish this execution without resetting or replaying its proof provenance.
+    /// Only EOF after reads is eligible; failed guards/actions cannot be bypassed.
+    pub fn completion_eligible(&self, outcome: &Outcome) -> bool {
+        outcome.status == Status::Deopt
+            && outcome.reason == "program ended without return"
+            && self.evidence_mode()
+            && !self.evidence_reads.is_empty()
+    }
+
+    pub fn complete_return(&mut self, outcome: &mut Outcome, source: &str) -> Result<(), String> {
+        if !self.completion_eligible(outcome) {
+            return Err("completion requires EOF after current reads".into());
+        }
+        let program = crate::parse(source).map_err(|e| e.to_string())?;
+        let [Stmt::Return { answer }] = program.steps.as_slice() else {
+            return Err("completion must contain only a return statement".into());
+        };
+        let answer = self.checked_answer(answer, &outcome.vars)?;
+        outcome.answer = answer;
+        outcome.reason.clear();
+        outcome.status = Status::Done;
+        Ok(())
+    }
+
     fn checked_answer(
         &mut self,
         source: &str,
@@ -425,7 +449,10 @@ impl Executor {
                 rest = tail;
             }
             if answer.trim().is_empty() {
-                return Err("Ungrounded answer: return an answer supported by the cited reads or guards.".into());
+                return Err(
+                    "Ungrounded answer: return an answer supported by the cited reads or guards."
+                        .into(),
+                );
             }
             summary = Some(
                 self.requirements

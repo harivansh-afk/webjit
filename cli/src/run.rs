@@ -59,6 +59,13 @@ pub struct RunResult {
     pub blocked_text: Option<String>,
     pub answer: String,
     pub model_calls: u32,
+    pub completion_calls: u32,
+    pub completion_ms: u64,
+    pub completion_input_tokens: u64,
+    pub completion_output_tokens: u64,
+    pub completion_accepted: u32,
+    pub completion_fallbacks: u32,
+    pub completion_usage: Vec<bdu_model::Usage>,
     pub wall_s: f64,
     pub env_ms: u64,
     pub model_ms: u64,
@@ -535,6 +542,10 @@ pub async fn run(
         initial.push('\n');
         initial.push_str(&routing_prompt);
     }
+    let two_phase = std::env::var("BDU_TWO_PHASE").as_deref() == Ok("1") && language == "dsl";
+    if two_phase {
+        initial.push_str("\nYou may end phase one after your reads when you cannot yet write the return. The system completes the return from those reads. Still write the return yourself when you can. All require/proved and navigation contracts remain unchanged.");
+    }
     let mut messages: Vec<Value> = vec![user_text(&initial)];
     let mut r = RunResult {
         warm_attempted: warm_result.warm_attempted,
@@ -705,6 +716,65 @@ pub async fn run(
             r.blocked = true;
             r.blocked_text = Some(text);
         }
+        let mut completion_candidate = false;
+        if two_phase && executed_language == "dsl" && exec.completion_eligible(&outcome) {
+            let (requirements, reads, guards) = exec.verification_evidence(&vars);
+            let mut budget = 16000usize;
+            let reads: Vec<_> = reads
+                .into_iter()
+                .take(32)
+                .map(|(name, value)| {
+                    let excerpt = truncate(&value, budget.min(4000));
+                    budget = budget.saturating_sub(excerpt.chars().count());
+                    (name, excerpt)
+                })
+                .collect();
+            let metadata = outcome
+                .brief
+                .lines()
+                .filter(|line| line.starts_with("url ") || line.starts_with("title "))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let input = json!({"goal":goal,"require":requirements.iter().enumerate().map(|(i,r)| format!("r{}: require {r}", i+1)).collect::<Vec<_>>(),"reads":reads,"guards":guards,"page":metadata});
+            r.completion_calls += 1;
+            let started = Instant::now();
+            let response = tokio::time::timeout(
+                std::time::Duration::from_secs(20),
+                client.completion().call_stream(
+                    "claude-haiku-5-5",
+                    &[user_text(&input.to_string())],
+                    |_| {},
+                ),
+            )
+            .await;
+            r.completion_ms += started.elapsed().as_millis() as u64;
+            let mut source = String::new();
+            let result = match response {
+                Ok(Ok(reply)) => {
+                    r.completion_input_tokens += reply.usage.input_tokens
+                        + reply.usage.cache_read_input_tokens
+                        + reply.usage.cache_creation_input_tokens;
+                    r.completion_output_tokens += reply.usage.output_tokens;
+                    r.completion_usage.push(reply.usage);
+                    source = reply.text;
+                    exec.complete_return(&mut outcome, &source)
+                }
+                Ok(Err(_)) => Err("completion transport error".into()),
+                Err(_) => Err("completion timed out after 20 seconds".into()),
+            };
+            completion_candidate = result.is_ok();
+            if !completion_candidate {
+                r.completion_fallbacks += 1;
+            }
+            r.trace.push(json!({"kind":"completion", "model":"claude-haiku-5-5", "source":source,"contract_accepted":completion_candidate,"error":result.err()}));
+            if completion_candidate {
+                // Keep the generated return visible to both judges with its original reads.
+                if let Some(program) = r.programs.last_mut() {
+                    program.push('\n');
+                    program.push_str(&source);
+                }
+            }
+        }
         r.verified = None;
         let mut graded_return = false;
         if outcome.status == Status::Done && exec.proof_summary().is_some() && verify_enabled() {
@@ -768,6 +838,9 @@ pub async fn run(
                     outcome.brief
                 );
                 record_trace(&mut r, Some(&src), &feedback, false);
+                if completion_candidate {
+                    r.completion_accepted += 1;
+                }
                 r.success = true;
                 r.answer = answer;
                 break;
@@ -777,6 +850,9 @@ pub async fn run(
             } else {
                 "The return was a raw page dump, not an answer. Answer the GOAL in its requested format, supported by cited reads or guards; placeholders are optional."
             }.into();
+        }
+        if completion_candidate {
+            r.completion_fallbacks += 1;
         }
         // Only a terminal answer carries the label, never an earlier candidate.
         r.verified = None;
