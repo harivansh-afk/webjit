@@ -447,7 +447,30 @@ def bdu_trace(raw):
             if isinstance(value, str) and len(value) > 4000:
                 item[key + "_truncated"] = True
         result.append(item)
+    for event in raw.get("decision_events", []):
+        if event.get("kind") != "choice_executed":
+            continue
+        program = event.get("program")
+        page = event.get("page")
+        if not isinstance(program, str) or not isinstance(page, str):
+            continue
+        error = event.get("error")
+        observation = (f"Choice action failed: {error}\n" if error else "Choice action executed.\n") + "Final page brief:\n" + page
+        result.append({"kind":"bdu_program", "program_index":len(result)+1,
+                       "program":redact(f"# Executor choice during planner call {event.get('planner_call')}, statement {event.get('step')}: {event.get('candidate')}\n{program}")[:4000],
+                       "tool_result":redact(observation)[:4000], "returned_to_model":False,
+                       "tool_result_truncated":len(observation)>4000})
     return result
+
+
+def bdu_action_history(raw):
+    history = []
+    for call, program in enumerate(raw.get("programs", []), 1):
+        history.append(program)
+        for event in raw.get("decision_events", []):
+            if event.get("kind") == "choice_executed" and event.get("planner_call") == call:
+                history.append(f"# Executor choice repair, statement {event.get('step')}: {event.get('candidate')}\n{event.get('program')}\n# result: {event.get('error') or 'executed'}")
+    return history
 
 
 def read_loadavg():
@@ -491,7 +514,7 @@ def run_bdu(task, model, metrics, binary):
     for key in ("warm_attempted", "warm_accepted", "warm_ms", "warm_candidate_ms", "warm_phrase_ms", "warm_audit_dir", "warm", "warm_error", "warm_decisions"):
         metrics[key] = raw.get(key)
     metrics["bdu"] = raw
-    metrics["action_history"] = raw.get("programs", [])
+    metrics["action_history"] = bdu_action_history(raw)
     metrics["trace"] = bdu_trace(raw)
     metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
     for key in (

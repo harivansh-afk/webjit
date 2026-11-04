@@ -235,11 +235,15 @@ impl Executor {
                     ..Default::default()
                 };
                 let stmt = if matches!(n.role.as_str(), "textbox" | "searchbox" | "combobox") {
-                    let (text, submit) = fill.clone()?;
-                    Stmt::Fill {
-                        target,
-                        text,
-                        submit,
+                    match fill.clone() {
+                        Some((text, submit)) => Stmt::Fill {
+                            target,
+                            text,
+                            submit,
+                        },
+                        // Without program-supplied text, select/focus the typeable control.
+                        // A choice model cannot invent an unbounded fill argument.
+                        None => Stmt::Click { target },
                     }
                 } else {
                     Stmt::Click { target }
@@ -305,12 +309,20 @@ impl Executor {
                 .clone();
             // The regular executor preserves navigation policy and target validation.
             // No-effect is itself a failed repair, so recheck the same statement.
+            let source = crate::unparse(&Program {
+                steps: vec![stmt.clone()],
+            });
             let result = self.act(&[stmt], at).await;
+            let action_error = result.as_ref().err().cloned();
             if let Err(error) = result {
                 self.decision_events
                     .push(json!({"kind":"choice_action_error","step":at,"error":error}));
             }
             self.tree = None;
+            let page = self.brief().await;
+            self.decision_events
+                .push(json!({"kind":"choice_executed", "step":at,
+                "candidate":label, "program":source, "page":page, "error":action_error}));
             return Ok(());
         }
     }

@@ -639,6 +639,11 @@ pub async fn run(
             }
         };
         r.effects = outcome.effects.clone();
+        for event in &mut exec.decision_events {
+            if event.get("planner_call").is_none() {
+                event["planner_call"] = json!(r.model_calls + 1);
+            }
+        }
         r.decision_events = exec.decision_events.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;
