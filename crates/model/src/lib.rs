@@ -76,6 +76,7 @@ enum Provider {
     OpenAi,
 }
 
+#[derive(Clone)]
 pub struct Client {
     provider: Provider,
     http: reqwest::Client,

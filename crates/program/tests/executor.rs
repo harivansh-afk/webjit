@@ -1445,22 +1445,10 @@ async fn evidence_return_rejects_missing_empty_and_invalid_proofs() {
         Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_evidence_required(true);
     for (src, error) in [
         ("return plausible answer", "No requirements declared"),
-        (
-            "require title\nread x = heading\nreturn {x}",
-            "Unproven requirements",
-        ),
-        (
-            "read x = heading\nreturn {missing} proved r1=x",
-            "ungrounded answer placeholder",
-        ),
-        (
-            "read x = heading\nreturn {x} proved r1=x, r1=g1",
-            "duplicate proof",
-        ),
-        (
-            "read x = heading\nreturn {x} proved r1=x, r99=x",
-            "unknown requirement",
-        ),
+        ("require title\nread x = heading\nreturn {x}", "Unproven requirements"),
+        ("read x = heading\nreturn {missing} proved r1=x", "ungrounded answer placeholder"),
+        ("read x = heading\nreturn {x} proved r1=x, r1=g1", "duplicate proof"),
+        ("read x = heading\nreturn {x} proved r1=x, r99=x", "unknown requirement"),
     ] {
         let out = exec.run(&parse(src).unwrap(), HashMap::new()).await;
         assert_eq!(out.status, Status::Deopt, "{src}");
@@ -1704,12 +1692,7 @@ async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
 
 #[tokio::test]
 async fn evidence_citations_allow_exact_format_and_normalized_values() {
-    for answer in [
-        "42",
-        "42.0",
-        "TOTAL:   42",
-        "The observed total is forty-two, formatted as requested rather than copied from the page.",
-    ] {
+    for answer in ["42", "42.0", "TOTAL:   42", "The observed total is forty-two, formatted as requested rather than copied from the page."] {
         let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
         let src = format!("require total\nread total = heading\nreturn {answer} proved r1=total");
         let out = exec.run(&parse(&src).unwrap(), HashMap::new()).await;
@@ -1722,4 +1705,28 @@ async fn evidence_citations_allow_exact_format_and_normalized_values() {
         assert_eq!(stale.status, Status::Deopt);
         assert!(stale.reason.contains("Unproven requirements"));
     }
+}
+
+#[tokio::test]
+async fn two_phase_preserves_current_proofs_without_replaying_reads() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone()).with_evidence_required(true);
+    let mut out = exec.run(&parse("require total\nread total = heading").unwrap(), HashMap::new()).await;
+    assert!(exec.completion_eligible(&out));
+    let calls = surface.calls();
+    for invalid in ["INSUFFICIENT", "read other = heading\nreturn 42 proved r1=other", "return 42 proved r1=missing", "return 42 proved r1=total, r1=total", "return {missing} proved r1=total"] {
+        assert!(exec.complete_return(&mut out, invalid).is_err());
+        assert_eq!(out.status, Status::Deopt);
+    }
+    exec.complete_return(&mut out, "return The total is 42. proved r1=total").unwrap();
+    assert_eq!(out.status, Status::Done);
+    assert_eq!(out.answer, "The total is 42.");
+    assert!(exec.proof_summary().is_some());
+    assert_eq!(surface.calls(), calls);
+    let mut stale = exec.run(&parse("require total").unwrap(), out.vars).await;
+    assert!(!exec.completion_eligible(&stale));
+    assert!(exec.complete_return(&mut stale, "return 42 proved r1=total").is_err());
+    let mut failed = exec.run(&parse("read total = heading\nclick button missing").unwrap(), HashMap::new()).await;
+    assert!(!exec.completion_eligible(&failed));
+    assert!(exec.complete_return(&mut failed, "return 42 proved r1=total").is_err());
 }
