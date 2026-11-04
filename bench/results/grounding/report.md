@@ -5,15 +5,4 @@
 | gate before | — | 9/20 (45.0%) | 9/20 (45.0%) | 35.84s | 7 / 145 | 81501 / 1961347 | 19/20 |
 | gate after | — | 13/20 (65.0%) | 13/20 (65.0%) | 24.60s | 6 / 132 | 82399 / 1904271 | 19/20 |
 
-| Mode / repeat | Judge A | Judge B | True-label precision | True-label recall | Median wall | Calls median / total | Tokens median / total | Usage rows |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| off r1 | — | — | — | — | — | — | — | 0/0 |
-| grade r1 | — | — | — | — | — | — | — | 0/0 |
-| off r2 | — | — | — | — | — | — | — | 0/0 |
-| grade r2 | — | — | — | — | — | — | — | 0/0 |
-
-Default decision: OFF (measurements incomplete).
-
-Failures (retained; missing usage is not counted as zero):
-- gate-after.judged.jsonl: 1 execution errors, 0 judge errors.
-- gate-before.judged.jsonl: 1 execution errors, 1 judge errors.
+Initial trial only; grade is measured on the final prompt in ../grounding-final/.
