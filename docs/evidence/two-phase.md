@@ -148,3 +148,6 @@ Not done: full 83-task on/off pair, repeat two, accepted live Haiku completion,
 and default-on acceptance. An available model ID must be approved or Haiku 5.5
 must become available before starting the fresh paired measurement. Do not reuse
 the diagnostic rows in that comparison.
+
+PR: [#46](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/46).
+The private port-19235 Chromium was stopped after preserving the diagnostic run.
