@@ -1,0 +1,9 @@
+{
+  "checked_at": "2026-11-04T10:19:03.320143+00:00",
+  "browser_pid": 797324,
+  "signal": "SIGTERM",
+  "launcher_exit_code": 0,
+  "remaining_scratch_profile_processes": [],
+  "cdp_port": 19236,
+  "cdp_listener_present": false
+}

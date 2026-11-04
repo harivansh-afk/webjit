@@ -90,12 +90,17 @@
     "f389398d2eeb29e5571e00439c57eb76"
   ],
   "modes": [
-    "off"
+    "off",
+    "on"
   ],
   "repeats": 1,
   "cdp_port": 19236,
   "profile": "/tmp/bdu-step-verify/profile",
   "agent": "claude-sonnet-5-5",
   "judges": "claude-opus-5-5",
-  "planner_call_cap": 12
+  "planner_call_cap": 12,
+  "source_commits_by_mode": {
+    "off": "12ae4c2e172d320bea36875b860836d3ff09bbe4",
+    "on": "a54741cbe65b95e2632a03cf8e8b1d33b2918008"
+  }
 }
