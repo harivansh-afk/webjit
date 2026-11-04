@@ -34,7 +34,7 @@ class CleanupPersistenceTests(unittest.TestCase):
                 patch.object(two_phase, 'run_one', return_value=row) as run,
                 patch.object(two_phase, 'close_competitor_pages', side_effect=RuntimeError('cleanup timeout')),
                 patch.object(two_phase.subprocess, 'Popen') as spawn,
-                patch.dict(os.environ, {'ANTHROPIC_BASE_URL': 'http://invalid', 'ANTHROPIC_AUTH_TOKEN': 'fixture', 'BDU_COMPLETION_MODEL': 'claude-haiku-4-5-20251001'}),
+                patch.dict(os.environ, {'BDU_CDP': 'http://127.0.0.1:19235', 'ANTHROPIC_BASE_URL': 'http://invalid', 'ANTHROPIC_AUTH_TOKEN': 'fixture', 'BDU_COMPLETION_MODEL': 'claude-haiku-4-5-20251001'}),
                 patch('sys.argv', ['two_phase.py', '--repeat', '1', '--deadline', str(time.time() + 1000)]),
             ):
                 with self.assertRaisesRegex(RuntimeError, 'Result persisted'):
