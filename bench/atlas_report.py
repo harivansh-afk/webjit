@@ -19,6 +19,7 @@ def summarize(rows):
                 median_wall=statistics.median(r['wall_s'] for r in rows) if rows else None,
                 mean_calls=statistics.mean(r['model_calls'] for r in rows) if rows else None,
                 mean_tokens=statistics.mean(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows) if rows else None,
+                runtime_decision_tokens=sum(d.get('usage',{}).get('input_tokens',0)+d.get('usage',{}).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
                 failures=[dict(task=r['task'],error=r.get('error')) for r in rows if r.get('error')],
                 false_accepts=[r for r in accepted if r.get('judge_b',{}).get('verdict') is not True])
 
@@ -35,6 +36,7 @@ def main():
         if not s['n']:
             lines.append(f'| {name} | 0 | Not measured | — | — | — | — | — | — |');continue
         n=s['n'];lines.append(f"| {name} | {n} | {s['fire']}/{n} ({s['fire']/n:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{n} | {s['judge_b']}/{n} | {s['median_wall']:.2f} | {s['mean_calls']:.2f} | {s['mean_tokens']:,.0f} |")
+    lines+=['','Runtime Decisions tokens by repeat: '+', '.join(name+'='+str(s['runtime_decision_tokens']) for name,s in summary.items())+'.']
     lines+=['','Calls and tokens are planner/phrasing usage. Decisions usage and label cost are recorded separately; interrupted requests can lack usage, so token counts are lower bounds.','',
             '## Compile cost per run','','| Repeat | Runs / host compilations | Failed hosts | Median compile s / run | Total label USD estimate | Mean label USD / run |','|---|---:|---:|---:|---:|---:|']
     seen=set();compile_rows=[]
