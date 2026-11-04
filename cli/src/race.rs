@@ -293,6 +293,15 @@ mod tests {
 #[cfg(test)]
 mod live_tests {
     use super::*;
+    async fn wait_count(browser: &Browser, expected: usize) -> Result<()> {
+        for _ in 0..40 {
+            if browser.targets().await?.len() == expected {
+                return Ok(());
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        anyhow::bail!("target count did not settle to {expected}")
+    }
     // Local, model-free fixture on the explicitly assigned scratch browser only.
     #[tokio::test]
     #[ignore = "requires scratch Chromium on 19235"]
@@ -316,8 +325,7 @@ mod live_tests {
             assert_eq!(won.outcome.answer, "Race fixture");
             assert_eq!(won.records[0]["status"], "cancelled");
             assert_eq!(won.records[1]["status"], "done");
-            let remaining = browser.targets().await?;
-            assert_eq!(remaining.len(), before + 2); // initial and winner only
+            wait_count(&browser, before + 2).await?; // initial and winner only
             browser.close_target(&won.surface.page.target).await?;
             owned.opened.lock().await.retain(|x| x != &won.surface.page.target);
             let source = "require title\nread title = heading\n=== BDU ALTERNATIVE ===\nrequire title\nrequire other\nread title = heading\nreturn title proved r1=title, r2=missing";
@@ -334,7 +342,7 @@ mod live_tests {
             Ok::<_, anyhow::Error>(())
         }.await;
         owned.close_all().await;
-        assert_eq!(browser.targets().await?.len(), before);
+        wait_count(&browser, before).await?;
         result
     }
 }
