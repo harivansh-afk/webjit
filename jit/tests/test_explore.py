@@ -31,3 +31,12 @@ def test_exploration_excludes_creation_and_subscription_routes():
     root='https://example.test'
     for path in ('/recipes/new','/premium','/subscription/new','/create','/wishlist','/edit'):
         assert not safe_link(root+path,'Continue',root)
+
+
+def test_live_url_survives_matching_multiple_detail_endpoints():
+    from jit.arguments import detail_candidates
+    from copy import deepcopy
+    first=dict(id='one',function='detail_one',generated=True,semantics='detail',origin='https://example.test',template='/item/{id}',params=[dict(name='id',python_name='id',type='int',location='path',semantics='id',example=1)])
+    second=deepcopy(first);second.update(id='two',function='detail_two')
+    rows={'rows':[{'url':'https://example.test/item/9'}]}
+    assert [c['args'] for c in detail_candidates(rows,[first,second])]==[[9],[9]]

@@ -112,13 +112,13 @@ def detail_candidates(listing, endpoints, limit=4, goal=""):
                 query = parse_qs(url.query, keep_blank_values=True)
                 valid = True
                 for i, p in enumerate(e['params']):
-                    value = None
+                    param_value = None
                     if p['location'] == 'path' and p['name'] in bindings:
-                        value = unquote(bindings[p['name']])
+                        param_value = unquote(bindings[p['name']])
                     elif p['location'] == 'query' and p['name'] in query and len(query[p['name']]) == 1:
-                        value = query[p['name']][0]
-                    if value is not None:
-                        try: args[i] = coerce(value, p['type'])
+                        param_value = query[p['name']][0]
+                    if param_value is not None:
+                        try: args[i] = coerce(param_value, p['type'])
                         except (ValueError, TypeError): valid = False; break
                         matched = True
                 matched = (matched or not names) and valid
