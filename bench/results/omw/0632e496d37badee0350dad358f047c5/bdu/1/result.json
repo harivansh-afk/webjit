@@ -1,11 +1,11 @@
 {
   "task": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
   "task_id": "0632e496d37badee0350dad358f047c5",
-  "agent_final_answer": "Search \"Gluten-free chocolate chip cookies without nuts\" found recipes including Gluten Free & Vegan Chocolate Chip Cookies, Gluten-Free Chocolate Chip Cookies, and Gluten Free Chocolate Chip Cookies.",
+  "agent_final_answer": "Cookpad results for gluten-free chocolate chip cookies with no nuts include Gluten Free & Vegan Chocolate Chip Cookies -> https://cookpad.com/eng/recipes/25497039, Gluten-Free Chocolate Chip Cookies -> https://cookpad.com/eng/recipes/11003939, and Cookie Dough Bars GF -> https://cookpad.com/eng/recipes/25076352.",
   "reference_length": 4,
   "action_history": [
-    "require search for gluten-free chocolate chip cookies without nuts\nrequire results page shown\nrequire recipe names listed\nclick link \"gluten-free chocolate chip cookies without nuts\"\nexpect url *gluten-free*\nexpect text \"gluten-free chocolate chip cookies without nuts\"\nread recipes = main\nreturn Gluten-free chocolate chip cookies without nuts recipes found: {recipes} proved r1=g1, r2=g2, r3=recipes",
-    "require search for gluten-free chocolate chip cookies without nuts\nrequire results page shown\nrequire recipe names listed\nexpect text \"Gluten-free chocolate chip cookies without nuts\"\nexpect heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\nread r1 = heading \"Gluten Free & Vegan Chocolate Chip Cookies\"\nread r2 = heading \"Gluten-Free Chocolate Chip Cookies\"\nread r3 = heading \"Gluten free chocolate chip cookies\"\nread title = heading \"Gluten-free chocolate chip cookies without nuts\"\nreturn Search \"{title}\" found recipes including {r1}, {r2}, and {r3}. proved r1=g1, r2=title, r3=r1"
+    "require search for gluten-free chocolate chip cookies no nuts\nrequire results page shown\nrequire recipe names read from results\nclick link \"gluten-free chocolate chip cookies no nuts\"\nexpect url *gluten-free*\nexpect text \"gluten-free chocolate chip cookies no nuts\"\nread recipes = link \"gluten-free\"\nreturn Gluten-free nut-free chocolate chip cookie recipes include: {recipes}. proved r1=g1, r2=g2, r3=recipes",
+    "require search for gluten-free chocolate chip cookies no nuts\nrequire results page shown\nrequire recipe names read from results\nexpect url *gluten-free*\nexpect text \"Gluten-free chocolate chip cookies no nuts\"\nread names = link \"Gluten Free & Vegan Chocolate Chip Cookies\"\nread more = link \"Gluten-Free Chocolate Chip Cookies\"\nread other = link \"Cookie Dough Bars GF\"\nreturn Cookpad results for gluten-free chocolate chip cookies with no nuts include {names}, {more}, and {other}. proved r1=g1, r2=g2, r3=names"
   ],
   "arm": "bdu",
   "repeat": 1,

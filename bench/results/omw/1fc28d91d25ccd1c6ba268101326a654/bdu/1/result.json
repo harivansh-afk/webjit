@@ -1,13 +1,12 @@
 {
   "task": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
   "task_id": "1fc28d91d25ccd1c6ba268101326a654",
-  "agent_final_answer": "5-day Bitcoin chart open; tab: tab \"5D\" [selected] 5D, price: 76,540.94.",
+  "agent_final_answer": "Bitcoin (BTC/USD) 5-day chart is shown, price 78,294.08, range tab tab \"5D\" [selected] 5D.",
   "reference_length": 3,
   "action_history": [
-    "require Bitcoin page\nrequire 5-day chart selected\nclick button \"Crypto\"\nexpect text \"Bitcoin\"\nclick link \"Bitcoin\"\nexpect text \"Bitcoin\"\nclick button \"5D\"\nexpect \"5D\"\nread price = main\nreturn Bitcoin 5-day chart opened. proved r1=price, r2=g3",
-    "require Bitcoin page\nrequire 5-day chart selected\nclick tab \"5D\"\nexpect tab \"5D\" [selected]\nexpect text \"Bitcoin\"\nread title = heading \"Bitcoin\"\nreturn Bitcoin 5-day chart is now showing on {title} page. proved r1=title, r2=g1",
-    "require Bitcoin page\nrequire 5-day chart selected\nexpect url *BTC-USD?window=5D*\nexpect tab \"5D\"\nread tabsel = tab \"5D\"\nread price = /\\d{2},\\d{3}\\.\\d{2}/\nreturn Bitcoin (BTC/USD) 5-day chart is open at the 5D window, showing price {price}. proved r1=price, r2=g1",
-    "require Bitcoin page\nrequire 5-day chart selected\nexpect url *BTC-USD?window=5D*\nexpect tab \"5D\"\nread tabsel = tab \"5D\"\nread price = /\\d{2},\\d{3}\\.\\d{2}/\nreturn 5-day Bitcoin chart open; tab: {tabsel}, price: {price}. proved r1=price, r2=tabsel"
+    "require destination Bitcoin quote page\nrequire 5-day chart range selected\nclick button \"Crypto\"\nexpect text \"Bitcoin\"\nclick link \"Bitcoin\"\nexpect text \"Bitcoin\"\nclick button \"5D\"\nexpect button \"5D\" [selected]\nread price = main\nreturn Bitcoin 5D chart open: {price} proved r1=g2, r2=g3",
+    "# Executor choice repair, statement 6: e32181 tab \"5D\"\nclick e32181\n# result: executed",
+    "require destination Bitcoin quote page\nrequire 5-day chart range selected\nexpect url *BTC-USD*\nexpect url *window=5D*\nexpect tab \"5D\"\nread tab5 = tab \"5D\"\nread price = /\\d{2},\\d{3}\\.\\d{2}/\nreturn Bitcoin (BTC/USD) 5-day chart is shown, price {price}, range tab {tab5}. proved r1=g1, r2=g2"
   ],
   "arm": "bdu",
   "repeat": 1,

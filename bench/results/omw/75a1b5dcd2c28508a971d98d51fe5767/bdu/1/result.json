@@ -1,12 +1,15 @@
 {
   "task": "Go to https://www.allrecipes.com/ and Open the reviews of a recipe with beef sirloin.",
   "task_id": "75a1b5dcd2c28508a971d98d51fe5767",
-  "agent_final_answer": "Opened reviews for Sirloin Tips and Mushrooms, showing Reviews (524).",
+  "agent_final_answer": "Searched \"textbox \"Search the site\" = \"beef sirloin\" [required] beef sirloin\" and opened the reviews (Reviews (524)) of Sirloin Tips and Mushrooms.",
   "reference_length": 5,
   "action_history": [
-    "require search for beef sirloin recipe\nrequire open recipe page with beef sirloin\nrequire reviews opened\nfill textbox \"Search\" = \"beef sirloin\" submit\nexpect text \"sirloin\"",
-    "require search for beef sirloin recipe\nrequire open recipe page with beef sirloin\nrequire reviews opened\nexpect text \"beef sirloin\"\nclick e98310\nexpect url *sirloin-tips-and-mushrooms*\nexpect text \"Sirloin\"\nread title = heading \"Sirloin Tips and Mushrooms\"",
-    "require search for beef sirloin recipe\nrequire open recipe page with beef sirloin\nrequire reviews opened\nexpect url *sirloin-tips-and-mushrooms*\nexpect heading \"Reviews (524)\"\nread title = heading \"Sirloin Tips and Mushrooms\"\nread reviews = heading \"Reviews (524)\"\nreturn Opened reviews for {title}, showing {reviews}. proved r1=g1, r2=title, r3=reviews"
+    "require search for beef sirloin\nrequire open a beef sirloin recipe page\nrequire reviews opened for the recipe\nclick search \"Search\"\nfill textbox \"Search\" = \"beef sirloin\" submit\nexpect text \"sirloin\"\nread results = main\nreturn placeholder {results} proved r1=g1, r2=results, r3=results",
+    "require search for beef sirloin\nrequire open a beef sirloin recipe page\nrequire reviews opened for the recipe\nfill textbox \"Search\" = \"beef sirloin\" submit\nexpect text \"sirloin\"\nread lines results = main\nreturn placeholder {results} proved r1=g1, r2=results, r3=results",
+    "require search for beef sirloin\nrequire open a beef sirloin recipe page\nrequire reviews opened for the recipe\nclick link \"Sirloin Tips and Mushrooms\"\nexpect url *sirloin-tips-and-mushrooms*\nexpect heading \"Sirloin Tips and Mushrooms\"\nread title = heading \"Sirloin Tips and Mushrooms\"\nclick link \"Reviews\"\nexpect text \"Reviews\"\nread reviews = /Reviews[^\\n]{0,100}/\nreturn Opened reviews for {title}: {reviews} proved r1=g1, r2=title, r3=reviews",
+    "# Executor choice repair, statement 7: scroll\nscroll 600\n# result: executed",
+    "require search for beef sirloin\nrequire open a beef sirloin recipe page\nrequire reviews opened for the recipe\nexpect heading \"Sirloin Tips and Mushrooms\"\nexpect heading \"Reviews (524)\"\nread title = heading \"Sirloin Tips and Mushrooms\"\nread reviews = heading \"Reviews (524)\"\nreturn Opened the reviews section ({reviews}) of the beef sirloin recipe {title}. proved r1=g1, r2=title, r3=reviews",
+    "require search for beef sirloin\nrequire open a beef sirloin recipe page\nrequire reviews opened for the recipe\nnavigate https://www.allrecipes.com/search?q=beef+sirloin\nexpect text \"Search Results For\"\nread query = textbox \"Search the site\"\nclick link \"Sirloin Tips and Mushrooms\"\nexpect url *sirloin-tips-and-mushrooms*\nexpect heading \"Sirloin Tips and Mushrooms\"\nread title = heading \"Sirloin Tips and Mushrooms\"\nexpect heading \"Reviews (524)\"\nread reviews = heading \"Reviews (524)\"\nreturn Searched \"{query}\" and opened the reviews ({reviews}) of {title}. proved r1=query, r2=title, r3=reviews"
   ],
   "arm": "bdu",
   "repeat": 1,

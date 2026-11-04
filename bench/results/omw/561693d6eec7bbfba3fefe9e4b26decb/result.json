@@ -1,12 +1,16 @@
 {
   "task": "Go to https://www.marriott.com/ and Browse Marriott Bonvoy credit cards on Marriott.",
   "task_id": "561693d6eec7bbfba3fefe9e4b26decb",
-  "agent_final_answer": "Blocked, couldn't browse cards: You don't have permission to access \"http://www.marriott.com/default.mi\" on this server.",
+  "agent_final_answer": "",
   "reference_length": 4,
   "action_history": [
-    "require navigate to Marriott home\nrequire Bonvoy credit cards page\nnavigate https://www.marriott.com/\nexpect text \"Marriott\"",
-    "require navigate to Marriott home\nrequire Bonvoy credit cards page\nexpect text \"Access Denied\"\nread err = heading \"Access Denied\"\nreturn Marriott blocked access: the page shows \"{err}\", so I couldn't browse the Bonvoy credit cards. proved r1=err, r2=g1",
-    "require navigate to Marriott home\nrequire Bonvoy credit cards page\nexpect text \"Access Denied\"\nread err = text \"You don't have permission to access\"\nreturn Blocked, couldn't browse cards: {err} proved r1=err, r2=g1"
+    "require open Marriott site\nrequire Bonvoy credit cards page\nnavigate https://www.marriott.com/\nexpect text \"Marriott\"",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nexpect text \"Access Denied\"\nread reason = text \"You don't have permission\"\nread ref = text \"Reference\"\nreturn Marriott's site blocked access, so the Bonvoy credit cards couldn't be browsed. Error: {reason} ({ref}). proved r1=reason, r2=ref",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nexpect text \"Access Denied\"\nread reason = text \"You don't have permission\"\nread ref = text \"Reference\"\nreturn Blocked: {reason} {ref} proved r1=reason, r2=ref",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nnavigate https://www.marriott.com/\nexpect text \"Credit Cards\"\nclick link \"Credit Cards\"\nexpect text \"Bonvoy\"\nread cards = main\nreturn Bonvoy credit cards: {cards} proved r1=cards, r2=cards",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nnavigate https://www.marriott.com\nexpect text \"Credit Cards\"",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nexpect text \"Access Denied\"\nread reason = text \"You don't have permission\"\nread ref = text \"Reference\"\nreturn Blocked, cards not reached: {reason} {ref} proved r1=reason, r2=ref",
+    "require open Marriott site\nrequire Bonvoy credit cards page\nnavigate https://www.marriott.com/\nexpect link \"Credit Cards\""
   ],
   "arm": "bdu",
   "repeat": 1,

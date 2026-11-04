@@ -4,18 +4,22 @@
   "agent_final_answer": "",
   "reference_length": 4,
   "action_history": [
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nclick link \"Automotive\"\nexpect text \"Car Jack\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nread lines nav = navigation",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nclick menuitem \"Automotive\"\nexpect text \"Car Jack\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nclick button \"View More\"\nexpect text \"Car Jack\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nclick button \"Expand Car Wash & Maintenance\"\nread grp = group \"Car Wash & Maintenance\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nread state = heading \"Product list\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nscroll 400\nclick radio \"Automotive Exterior Accessories\"\nexpect text \"Car Jack\"",
-    "require category path Automotive -> Car Jack\nrequire filter color pink\nrequire product results shown\nclick button \"Expand Automotive Exterior Accessories\"\nexpect text \"Car Jack\""
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick link \"Automotive\"\nexpect text \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nread lines nav = navigation",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick menuitem \"Automotive\"\nexpect text \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick button \"Expand Car Wash & Maintenance\"\nexpect radio \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick e4595\nexpect radio \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nscroll 400\nclick button \"View More\"\nexpect text \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick button \"View More\"\nexpect radio \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick radio \"Car Jack\"\nexpect text \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nread lines filt = application \"Filter\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick radio \"Car Wash & Maintenance\"\nexpect text \"Car Wash & Maintenance\"\nread lines sub = application \"Filter\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick e7383\nexpect radio \"Car Jack\"",
+    "require category path Automotive\nrequire category Car Jack\nrequire filter color pink\nrequire product results\nclick button \"Expand Car Wash & Maintenance\"\nexpect radio \"Car Jack\"\nclick radio \"Car Jack\"\nexpect text \"Car Jack\"\nclick checkbox \"Pink\"\nexpect text \"Pink\"\nread items = list"
   ],
   "arm": "bdu",
   "repeat": 1,
   "skipped": false,
-  "blocked": true,
-  "blocked_text": "verify you are human"
+  "blocked": false,
+  "blocked_text": null
 }

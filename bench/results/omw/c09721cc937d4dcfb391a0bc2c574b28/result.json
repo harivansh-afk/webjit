@@ -1,15 +1,18 @@
 {
   "task": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
   "task_id": "c09721cc937d4dcfb391a0bc2c574b28",
-  "agent_final_answer": "Albion Basin: Sites Not Yet Released. This campground operates on a 6-month window. Current Season: Peak ( Jul 10 - Sep 11, 2027 )",
+  "agent_final_answer": "Albion Basin next availability: January 10, 2027.",
   "reference_length": 3,
   "action_history": [
-    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nfill combobox \"Search Recreation.gov\" = \"Albion Basin\"\nclick button \"SEARCH\"\nexpect text \"Albion Basin\"",
-    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nkey Enter\nexpect text \"Albion Basin\"",
-    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nclick link \"Albion Basin / $29 – $87 per night / 4.7 stars (opens in a new tab)\"\nexpect text \"Albion Basin\"\nread avail = main",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nfill combobox \"Search Recreation.gov\" = \"Albion Basin\"\nclick button \"SEARCH\"\nexpect text \"Albion Basin\"\nread results = main",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nkey Enter\nexpect text \"Albion Basin\"\nread results = main",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nclick e5562\nexpect text \"Albion Basin\"\nread page = main",
     "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nnavigate https://www.recreation.gov/camping/campgrounds/232010\nexpect text \"Albion Basin\"\nread page = main",
-    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nclick button \"Set dates for your stay\"\nexpect text \"Albion Basin\"\nread cal = main",
-    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nexpect text \"Sites Not Yet Released\"\nread status = heading \"Sites Not Yet Released\"\nread booking = /This campground operates on a [^.]*\\./\nread season = /Current Season: [^\\n]*/\nreturn Albion Basin: {status}. {booking} {season} proved r1=status, r2=booking, r3=season"
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nclick button \"Booking Window Details\"\nexpect text \"Booking Window\"\nread bw = main",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nexpect url *campgrounds/232010*\nexpect text \"Albion Basin\"\nexpect text \"Check back on January 10, 2027\"\nread nextdate = /Check back on ([A-Za-z]+ \\d+, \\d{4})/\nreturn Albion Basin's sites are not yet released; the next availability opens {nextdate}. proved r1=g1, r2=g2, r3=nextdate",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nexpect text \"Albion Basin\"\nexpect text \"Sites Not Yet Released\"\nclick button \"Booking Window Details\"\nexpect text \"Check back on January 10, 2027\"\nread nextdate = /Check back on ([A-Za-z]+ \\d+, \\d{4})/\nreturn Albion Basin has no open dates yet; availability is first released on {nextdate}. proved r1=g1, r2=g2, r3=nextdate",
+    "require search for Albion Basin\nrequire campground page for Albion Basin\nrequire next available date\n\nexpect text \"Albion Basin\"\nexpect text \"Check back on January 10, 2027\"\nread nextdate = /Check back on ([A-Za-z]+ \\d+, \\d{4})/\nreturn Albion Basin next availability: {nextdate}. proved r1=g1, r2=g1, r3=nextdate",
+    "# Executor choice repair, statement 4: e11173 button \"Booking Window information\"\nclick e11173\n# result: executed"
   ],
   "arm": "bdu",
   "repeat": 1,

@@ -1,13 +1,13 @@
 {
   "task": "Go to https://www.apple.com/ and Compare Apple watches and  learn more about the ultra version on apple.",
   "task_id": "bf3b311cc8dce16d3de844f4b5875dfd",
-  "agent_final_answer": "Compared models: GPS + Cellular From $499 GPS From $399 | GPS + Cellular From $799\nBuy, Apple Watch Series 12 | Buy, Apple Watch Ultra 4\nLearn more, Apple Watch Series 12 | Learn more, Apple Watch Ultra 4. Ultra page heading: Apple Watch Ultra 4.",
+  "agent_final_answer": "Compared: GPS + Cellular From $499 GPS From $399 | GPS + Cellular From $799\nBuy, Apple Watch Series 12 | Buy, Apple Watch Ultra 4\nLearn more, Apple Watch Series 12 | Learn more, Apple Watch Ultra 4; cases: 46mm or 42mm aluminum, titanium, or ceramic case | 49mm titanium case. Ultra page: Apple Watch Ultra 4.",
   "reference_length": 4,
   "action_history": [
-    "require r1 Apple Watch comparison page\nrequire r2 Ultra watch details page\nclick link \"Learn more, Apple Watch Series 12\"\nexpect url *apple-watch-series-12*",
-    "require r1 Apple Watch comparison page\nrequire r2 Ultra watch details page\nclick link \"Compare all models\"\nexpect url *compare*",
-    "# Executor choice repair, statement 2: e8244 link \"Compare all Apple Watch models\" -> https://www.apple.com/watch/compare/\nclick e8244\n# result: executed",
-    "require r1 Apple Watch comparison page\nrequire r2 Ultra watch details page\nexpect heading \"Compare Apple Watch Models\"\nread prices = e25440\nclick link \"Learn more, Apple Watch Ultra 4\"\nexpect url *apple-watch-ultra-4*\nread ultra = heading\nreturn Compared models: {prices}. Ultra page heading: {ultra}. proved r1=g1, r2=ultra"
+    "require Compare Apple Watch models\nrequire Apple Watch Ultra details page\nclick link \"Learn more, Apple Watch Series 12\"\nexpect url *apple-watch-series-12*\nread page = main",
+    "require Compare Apple Watch models\nrequire Apple Watch Ultra details page\nclick link \"Compare all models\"\nexpect url *compare*\nread cmp = main",
+    "# Executor choice repair, statement 2: e6905 link \"Compare all Apple Watch models\" -> https://www.apple.com/watch/compare/\nclick e6905\n# result: executed",
+    "require Compare Apple Watch models\nrequire Apple Watch Ultra details page\nexpect url *watch/compare*\nexpect text \"Compare Apple Watch Models\"\nread prices = e29394\nread size = e29417\nclick link \"Learn more, Apple Watch Ultra 4\"\nexpect url *apple-watch-ultra-4*\nread ultra = heading \"Apple Watch Ultra 4\"\nreturn Compared: {prices}; cases: {size}. Ultra page: {ultra}. proved r1=prices, r2=ultra"
   ],
   "arm": "bdu",
   "repeat": 1,

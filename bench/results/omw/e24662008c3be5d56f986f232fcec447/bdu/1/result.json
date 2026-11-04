@@ -1,0 +1,26 @@
+{
+  "task": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+  "task_id": "e24662008c3be5d56f986f232fcec447",
+  "agent_final_answer": "",
+  "reference_length": 4,
+  "action_history": [
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nfill combobox \"Search\" = \"WWE\"\nexpect text \"WWE\"",
+    "# Executor choice repair, statement 3: e3189 button \"Search or ask a question\"\nclick e3189\n# result: executed",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nfill \"Search for stocks, ETFs & more\" = \"WWE\"\nexpect text \"WWE\"",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nread lines b = banner",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nread lines s = search",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nnavigate https://www.google.com/finance/\nexpect text \"Google Finance\"\nclick combobox \"Ask anything\"\nread lines c = combobox",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nclick combobox \"Ask anything\"\nfill combobox \"Ask anything\" = \"WWE\"\nread lines o = listbox",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nfill \"Ask anything\" = \"WWE\"\nread lines o = listbox",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nfill combobox = \"WWE\" submit\nexpect text \"WWE\"",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nfill combobox \"Ask anything\" @1 = \"WWE\"\nexpect text \"WWE\"",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nclick \"Ask anything\"\nkey W\nkey W\nkey E\nexpect text \"WWE\"",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nnavigate https://www.google.com/finance/\nexpect main\nread lines m = main",
+    "require search for WWE on Google Finance\nrequire WWE quote page\nrequire stock price over last month\nnavigate https://www.google.com/finance/\nexpect main\nfill combobox \"Ask anything\" = \"WWE\"\nexpect text \"WWE\""
+  ],
+  "arm": "bdu",
+  "repeat": 1,
+  "skipped": false,
+  "blocked": false,
+  "blocked_text": null
+}

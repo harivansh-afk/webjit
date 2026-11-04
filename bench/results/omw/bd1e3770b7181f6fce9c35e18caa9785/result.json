@@ -1,13 +1,16 @@
 {
   "task": "Go to https://craigslist.org/ and Browse service listings for a solar panel installer and hide duplicates.",
   "task_id": "bd1e3770b7181f6fce9c35e18caa9785",
-  "agent_final_answer": "Services search for textbox \"search services\" = \"solar panel installer\" solar panel installer is showing with duplicates hidden (✓ hide duplicates).",
+  "agent_final_answer": "Services search for textbox \"search services\" = \"solar panel installer\" solar panel installer shows ✓ hide duplicates applied.",
   "reference_length": 3,
   "action_history": [
-    "require services category listings\nrequire search \"solar panel installer\"\nrequire hide duplicates applied\nclick link \"ALL SERVICES\"\nexpect url *cat=bbb*\nfill textbox \"search\" = \"solar panel installer\" submit\nexpect text \"solar\"",
-    "require services category listings\nrequire search \"solar panel installer\"\nrequire hide duplicates applied\nclick button \"+\"\nexpect text \"hide duplicates\"",
-    "require services category listings\nrequire search \"solar panel installer\"\nrequire hide duplicates applied\nclick checkbox \"hide duplicates\"\nclick button \"apply\"\nexpect url *bundleDuplicates=1*\nexpect text \"solar panel installer\"\nread count = text \"of 60\"\nreturn Searched services for solar panel installer with hide duplicates on; results {count}. proved r1=g2, r2=g2, r3=g1",
-    "require services category listings\nrequire search \"solar panel installer\"\nrequire hide duplicates applied\nexpect url *bundleDuplicates=1*\nexpect text \"solar panel installer\"\nexpect button \"✓ hide duplicates\"\nread filter = button \"✓ hide duplicates\"\nread query = textbox \"search services\"\nreturn Services search for {query} is showing with duplicates hidden ({filter}). proved r1=g2, r2=query, r3=filter"
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick button \"services\"\nexpect text \"services\"\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick link \"ALL SERVICES\"\nexpect url *cat=bbb*\nfill textbox \"search\" = \"solar panel installer\" submit\nexpect text \"solar\"\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick e2553\nexpect text \"duplicates\"\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick button \"+\"\nexpect text \"duplicates\"\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick checkbox \"hide duplicates\"\nexpect checkbox \"hide duplicates\" [checked]\nclick button \"apply\"\nexpect url *bundleDuplicates=1*\nread q = textbox \"search services\"\nreturn Searched services for {q} with hide duplicates applied. proved r1=g1, r2=q, r3=g2\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nclick button \"apply\"\nexpect url *cat=bbb*\nexpect url *bundleDuplicates=1*\nread q = textbox \"search services\"\nreturn Searched services for {q} with hide duplicates applied. proved r1=g1, r2=q, r3=g2\n",
+    "require services category page\nrequire search for solar panel installer\nrequire hide duplicates applied\nexpect url *cat=bbb*\nexpect url *bundleDuplicates=1*\nread q = textbox \"search services\"\nread dup = button \"✓ hide duplicates\"\nreturn Services search for {q} shows {dup} applied. proved r1=g1, r2=q, r3=dup\n"
   ],
   "arm": "bdu",
   "repeat": 1,

@@ -1,12 +1,12 @@
 {
   "task": "Go to https://www.bbb.org/ and Open the page to learn more about how to get accredited.",
   "task_id": "3ec0f6138d37fadcb989347a6088ec45",
-  "agent_final_answer": "Opened the page: Get Accredited.",
+  "agent_final_answer": "Opened accreditation page: Get Accredited; form: Learn more about BBB Accreditation.",
   "reference_length": 2,
   "action_history": [
-    "require navigate to BBB site\nrequire open the page about getting accredited\nclick link \"Apply for accreditation\"\nexpect url *get-accredited*\nread title = heading\nreturn Opened the accreditation page: {title}. proved r1=g1, r2=title",
-    "require navigate to BBB site\nrequire open the page about getting accredited\nexpect url *bbb.org/get-accredited*\nexpect text \"Learn more about BBB Accreditation\"\nreturn The BBB accreditation page loaded, but the site flagged a captcha block, so I can't confirm it opened normally. proved r1=g1, r2=g2",
-    "require navigate to BBB site\nrequire open the page about getting accredited\nexpect url *bbb.org/get-accredited*\nread heading1 = heading \"Get Accredited\"\nreturn Opened the page: {heading1}. proved r1=g1, r2=heading1"
+    "require navigate to BBB site\nrequire open accreditation info page\nclick link \"Apply for accreditation\"\nexpect url *get-accredited*\nread heading = heading\nreturn Opened the accreditation page, headed {heading}. proved r1=g1, r2=heading",
+    "require navigate to BBB site\nrequire open accreditation info page\nexpect url *get-accredited*\nexpect heading \"Get Accredited\"\nread title = heading \"Get Accredited\"\nread form = heading \"Learn more about BBB Accreditation\"\nreturn Opened the BBB page headed {title}, with the form {form}. A captcha block was flagged. proved r1=g1, r2=title",
+    "require navigate to BBB site\nrequire open accreditation info page\nexpect url *get-accredited*\nexpect heading \"Get Accredited\"\nread title = heading \"Get Accredited\"\nread form = heading \"Learn more about BBB Accreditation\"\nreturn Opened accreditation page: {title}; form: {form}. proved r1=g1, r2=title"
   ],
   "arm": "bdu",
   "repeat": 1,

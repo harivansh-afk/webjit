@@ -1,21 +1,14 @@
 {
   "task": "Go to https://www.adoptapet.com/ and Search for adoptable dogs near 21122 zip code.",
   "task_id": "cad62d2be0c53f08a416457486b3db23",
-  "agent_final_answer": "",
+  "agent_final_answer": "Dogs near textbox = \"21122\" 21122: 3,014 available.",
   "reference_length": 5,
   "action_history": [
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nexpect combobox \"Search for\"\nclick button \"Search\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nnavigate https://www.adoptapet.com/\nexpect button \"Add Pet Criteria\"\nclick button \"Add Pet Criteria\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nclick button \"Close modal\"\nread formtext = form\nexpect combobox \"Search for\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nfill textbox \"Location\" = \"21122\"\nexpect combobox \"Search for\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nfill \"Location\" = \"21122\"\nexpect text \"21122\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nscroll 0\nclick \"Charlottesville, VA\"\nkey Control+a\nfill \"Charlottesville, VA\" = \"21122\"\nexpect text \"21122\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nclick button \"Add Pet Criteria\"\nclick button \"Close modal\"\nkey Shift+Tab\nkey Control+a\nkey Backspace\nread formtext2 = form",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nclick button \"Close modal\"\nscroll -3000\nfill \"Location\" = \"21122\"\nexpect text \"21122\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nkey Shift+Tab\nkey Shift+Tab\nkey Control+a\nkey 2\nkey 1\nkey 1\nkey 2\nkey 2\nread formtext3 = form",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nclick e9484\nfill e9484 = \"21122\"\nread loc = form",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nkey Control+a\nfill textbox \"Location (i.e. Los Angeles, CA or 90210)\" = \"21122\"\nread loc = list\nexpect textbox \"Location (i.e. Los Angeles, CA or 90210)\"",
-    "require filter \"Dogs\"\nrequire filter \"zip 21122\"\nrequire search results page\nexpect textbox \"Location (i.e. Los Angeles, CA or 90210)\"\nclick button \"Search\"\nexpect url *21122*\nread lst = main"
+    "require search type Dogs\nrequire location zip 21122\nrequire search results page\nexpect combobox \"Search for\"\nclick button \"Add Pet Criteria\"",
+    "require search type Dogs\nrequire location zip 21122\nrequire search results page\nclick button \"Close modal\"\nexpect combobox \"Search for\"\nread lines f = form",
+    "require search type Dogs\nrequire location zip 21122\nrequire search results page\nexpect combobox \"Search for\"\nclick button \"Search\"\nexpect url *search*\nexpect text \"21122\"\nread res = article\nreturn Searched dogs near 21122; top result: {res} proved r1=g1, r2=g3, r3=res",
+    "require search type Dogs\nrequire location zip 21122\nrequire search results page\nexpect url *speciesId=1*\nexpect url *postalCode=21122*\nexpect text \"pets available\"\nread count = /([\\d,]+) available pets/\nreturn Dog search near 21122 shows {count} available pets, nearest first. proved r1=g1, r2=g2, r3=count",
+    "require search type Dogs\nrequire location zip 21122\nrequire search results page\nexpect url *speciesId=1*\nexpect url *postalCode=21122*\nexpect text \"pets available\"\nread count = /([\\d,]+) available pets/\nread zip = textbox\nreturn Dogs near {zip}: {count} available. proved r1=g1, r2=g2, r3=count"
   ],
   "arm": "bdu",
   "repeat": 1,

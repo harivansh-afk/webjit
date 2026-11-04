@@ -1,14 +1,15 @@
 {
   "task": "Go to https://www.adoptapet.com/ and Find a shelter or rescue group near zip code 90011.",
   "task_id": "7b182a5087347d494b48a29dbc0f1d3e",
-  "agent_final_answer": "Find a pet\nRehome a pet\nSpay & neuter\nTotal Dog Manual link, opens in a new tab\nTotal Cat Manual link, opens in a new tab",
+  "agent_final_answer": "Shelter near 90011: Tofu's Dream World -> https://www.adoptapet.com/shelter/216620-tofus-dream-world-los-angeles-california",
   "reference_length": 4,
   "action_history": [
-    "require search for shelters and rescues\nrequire zip code 90011 location\nrequire shelter or rescue name in results\nexpect combobox \"Search for\"\nclick button \"Search\"",
-    "require search for shelters and rescues\nrequire zip code 90011 location\nrequire shelter or rescue name in results\nexpect text \"Find a Shelter or Rescue\"\nfill textbox \"Charlottesville, VA\" = \"90011\"\nkey Enter\nexpect text \"Los Angeles\"\nread list = navigation\nread first = link \"More an arrow icon\"\nreturn Shelters near 90011: {list} proved r1=g1, r2=g2, r3=list",
-    "require search for shelters and rescues\nrequire zip code 90011 location\nrequire shelter or rescue name in results\nexpect textbox \"Charlottesville, VA\"\nfill textbox \"Charlottesville, VA\" = \"90011\"\nkey Enter\nexpect text \"Los Angeles\"\nread first = link \"More an arrow icon\"\nread zip = textbox\nreturn First shelter result near 90011: {first} proved r1=g1, r2=zip, r3=first",
-    "require search for shelters and rescues\nrequire zip code 90011 location\nrequire shelter or rescue name in results\nexpect e6607\nfill e6607 = \"90011\" submit\nexpect text \"Los Angeles\"\nread zip = e6607\nread first = link \"More an arrow icon\"\nreturn First shelter result near 90011: {first} proved r1=g1, r2=zip, r3=first",
-    "require search for shelters and rescues\nrequire zip code 90011 location\nrequire shelter or rescue name in results\nread opts = e8144\nreturn {opts} proved r1=opts, r2=opts, r3=opts"
+    "require shelter or rescue search for zip 90011\nrequire shelter result name\nclick button \"Open menu\"\nexpect text \"Shelter\"",
+    "require shelter or rescue search for zip 90011\nrequire shelter result name\nclick link \"Search shelters & rescues\"\nexpect url *animal-shelters-near-me*\nexpect textbox",
+    "# Executor choice repair, statement 2: e6375 link \"Search shelters & rescues\" -> https://www.adoptapet.com/animal-shelters-near-me\nclick e6375\n# result: RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"link cursor-pointer font-normal font-sans headerNav font-medium! text-inherit! w-full flex flex-row items-center\"]",
+    "require shelter or rescue search for zip 90011\nrequire shelter result name\nnavigate https://www.adoptapet.com/animal-shelters-near-me\nexpect url *animal-shelters-near-me*",
+    "require shelter or rescue search for zip 90011\nrequire shelter result name\nfill textbox \"Location\" = \"90011\"\nclick button \"Search now\"\nexpect text \"Los Angeles\"\nexpect !text \"Animal shelters near Charlottesville\"\nread shelter = link \"View Shelter\"\nread heading = heading \"Animal shelters near\"\nreturn Search for 90011 gave: {heading}; first shelter: {shelter} proved r1=g1, r2=shelter",
+    "require shelter or rescue search for zip 90011\nrequire shelter result name\nexpect url *postalCode=90011*\nexpect text \"Los Angeles\"\nread shelter = link \"Tofu's Dream World\"\nreturn Shelter near 90011: {shelter} proved r1=g1, r2=shelter"
   ],
   "arm": "bdu",
   "repeat": 1,

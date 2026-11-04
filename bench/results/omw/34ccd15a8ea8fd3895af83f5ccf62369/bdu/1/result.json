@@ -1,12 +1,13 @@
 {
   "task": "Go to https://us.megabus.com/ and Find out what to do when I lose an item on a bus on us.megabus.",
   "task_id": "34ccd15a8ea8fd3895af83f5ccf62369",
-  "agent_final_answer": "Megabus FAQ on lost items: tab \"What do I do if I lost an item on the bus? \"\nWhat do I do if I lost an item on the bus? ",
+  "agent_final_answer": "Megabus FAQ on lost items: If an item is lost on a bus, a lost item inquiry must be reported to our lost and found department by filling out this form .\nOnce you've submitted the necessary information on the lost item, it will be entered into our system for processing by our lost and found department.\nOur lost and found department responds to all loss inquiries. The time frame of response may take several days as an investigation to find the lost item must be completed. Megabus makes every attempt to return lost items to their rightful owners and will assist with retrieval to the best of our ability.",
   "reference_length": 3,
   "action_history": [
-    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick button \"Explore Megabus\"\nexpect text \"Lost\"",
-    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick link \"FAQs\"\nexpect url *help*\nexpect text \"lost\"",
-    "require navigate to us.megabus.com\nrequire find lost property info page\nrequire read instructions for lost item on bus\nclick button \"What do I do if I lost an item on the bus?\"\nexpect text \"lost\"\nread answer = tab \"What do I do if I lost an item on the bus?\"\nreturn Megabus FAQ on lost items: {answer} proved r1=g1, r2=g1, r3=answer"
+    "require lost item instructions\nclick button \"Explore Megabus \"\nexpect text \"Lost\"",
+    "require lost item instructions\nclick link \"FAQs\"\nexpect url *help*\nexpect text \"lost\"",
+    "require lost item instructions\nclick button \"What do I do if I lost an item on the bus? \"\nexpect text \"lost\"\nread answer = tab \"What do I do if I lost an item on the bus? \"\nreturn Megabus FAQ on lost items: {answer} proved r1=answer",
+    "require lost item instructions\nexpect button \"What do I do if I lost an item on the bus? \"\nread answer = e4626\nreturn Megabus FAQ on lost items: {answer} proved r1=answer"
   ],
   "arm": "bdu",
   "repeat": 1,
