@@ -60,7 +60,7 @@ def argument_questions(endpoints, goal):
                 options[json.dumps(typed)] = typed
             if not options: continue
             name = e['id'] + '_arg_' + str(i)
-            questions.append(question(name, 'Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Use observed wire codes when they mean the requested filter/sort (e.g. cat=apa means apartments). Do not replace opaque category IDs or enums with English phrases. Set labelled price, condition and sort filters when specified. Never use a different entity, place, number or date. Function: '+e['function']+'; parameter: '+json.dumps(p), ['KEEP']+list(options)))
+            questions.append(question(name, 'Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Use observed wire codes when they mean the requested filter/sort (e.g. cat=apa means apartments). Do not replace opaque category IDs or enums with English phrases. Map every goal constraint to its labelled filter: price under X is an upper bound, between X and Y uses both bounds, condition must use its observed code, location must match the named place, and dates must preserve the observed encoding. Set sort separately from rating or condition.  Never use a different entity, place, number or date. Function: '+e['function']+'; parameter: '+json.dumps(p)+'; observed actions: '+json.dumps(e.get('triggered_by',[]))[:1600], ['KEEP']+list(options)))
             bindings[name] = (e['id'], i, options)
     return questions[:400], {q['name']: bindings[q['name']] for q in questions[:400]}
 
@@ -76,22 +76,26 @@ def argument_candidates(endpoints, bindings, answers):
     return [dict(endpoint=eid, function=lookup[eid]['function'], args=args, source='goal arguments') for eid, args in variants.items()]
 
 
-def detail_candidates(listing, endpoints, limit=4):
+def detail_candidates(listing, endpoints, limit=4, goal=""):
     """Only bind identifiers present in fresh listing rows, never stored answer rows."""
     values = []
-    def walk(value):
+    terms = set(re.findall(r'[a-z0-9]+', re.sub(r'https?://\S+', '', goal).lower()))
+    terms -= set('go to and the find show browse what is are of for with price rating hours rules cancellation detail'.split())
+    def walk(value, score=0):
         if isinstance(value, dict):
+            identity = ' '.join(str(v) for k,v in value.items() if isinstance(v,(str,int)) and re.search(r'name|title|label|text|url|href', k, re.I))
+            score = max(score, len(terms & set(re.findall(r'[a-z0-9]+',identity.lower()))))
             for key, item in value.items():
-                if isinstance(item, (str, int)) and (key in ('href', 'url', 'id') or key.endswith('_id')):
-                    values.append((key, item))
-                else: walk(item)
+                if isinstance(item, (str, int)) and (key in ('href', 'url', 'id') or key.endswith('_id') or key.endswith('Id')):
+                    values.append((score + (1 if key in ("href", "url") else 0), key, item))
+                else: walk(item, score)
         elif isinstance(value, list):
-            for item in value: walk(item)
+            for item in value: walk(item, score)
     walk(listing['rows'])
     result, seen = [], set()
-    for e in endpoints:
-        if not e.get('generated') or e.get('semantics') != 'detail': continue
-        for key, value in values:
+    for _, key, value in sorted(values, key=lambda v: -v[0]):
+        for e in endpoints:
+            if not e.get('generated') or e.get('semantics') != 'detail': continue
             args = example_args(e)
             matched = False
             if key in ('href', 'url'):

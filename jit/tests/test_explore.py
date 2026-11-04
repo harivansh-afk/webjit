@@ -16,3 +16,12 @@ def test_exploration_request_safety():
     assert not rec.safe_request({'method':'POST','url':'https://example.test/subscribe'})
     assert not rec.safe_request({'method':'POST','url':'https://example.test/graphql','postData':'{"query":"mutation { buy }"}'})
     assert rec.safe_request({'method':'POST','url':'https://example.test/graphql','postData':'{"query":"query { products { id } }"}'})
+
+
+def test_entity_detail_chain_prioritizes_matching_live_row():
+    from jit.arguments import detail_candidates
+    endpoint = dict(id='detail', function='detail_item', generated=True, semantics='detail',
+                    origin='https://example.test',template='/api/item/{id}',
+                    params=[dict(name='id',python_name='id',type='int',location='path',semantics='id',example=1)])
+    listing = {'rows':[{'name':'Other campground','id':1}, {'name':'Alley Spring','id':9}]}
+    assert detail_candidates(listing,[endpoint],limit=1,goal='Find rules and cancellation for Alley Spring')[0]['args']==[9]

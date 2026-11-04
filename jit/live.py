@@ -54,6 +54,7 @@ def live_candidates(endpoints, recorded, goal, term=None, limit=8, extra=()):
         score=sum(1 for t in terms if t in text)
         if c['source'] in ('goal term','goal arguments'):score+=3
         if len(calls_of(c))==2:score+=1
+        if e.get('semantics') in ('search','list') and c['source']=='goal arguments':score+=3
         return -score
     ordered=sorted(unique.values(),key=rank)
     # Prefer function coverage, then fill remaining slots with argument variants.
@@ -231,7 +232,7 @@ class LiveAnswer:
                     c['ok']=True
                     lookup={e['id']:e for e in endpoints}
                     if lookup.get(c['endpoint'],{}).get('semantics') in ('list','search','other'):
-                        for detail in detail_candidates(c,endpoints,limit=1):
+                        for detail in detail_candidates(c,endpoints,limit=2,goal=self.goal):
                             if self.remaining() < 9: break
                             linked=dict(detail,p=0.0,program_index=self.seq+1)
                             try:
