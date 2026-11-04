@@ -56,7 +56,7 @@ def compile_host(records, dest):
             schema.add_schema(e['response_schema'])
             previous['response_schema'] = schema.to_schema()
             previous['response_samples'] = e['response_samples'] or previous['response_samples']
-            previous['observations'] = previous.get('observations', 0) + e['observations']
+            previous['observations'] = max(previous.get('observations', 0), e['observations'])
         else:
             by_id[e['id']] = e
     endpoints = list(by_id.values())
@@ -87,7 +87,8 @@ def ingest(recording, atlas):
     for line in recording.read_text().splitlines():
         if not line: continue
         row = json.loads(line)
-        host = urlsplit(row.get('origin') or row.get('page_url') or '').hostname
+        page = urlsplit(row.get('origin') or row.get('page_url') or '')
+        host = page.hostname if page.scheme in ('http', 'https') else None
         if host and host not in ('.', '..') and '/' not in host:
             groups.setdefault(host, []).append(row)
     reports = []
@@ -103,7 +104,9 @@ def ingest(recording, atlas):
             atomic(source, ''.join(json.dumps(r)+'\n' for r in records))
             report = dict(host=host, run=run_id, recording=str(source), status='failed')
             try:
-                report.update(compile_host(records, dest), status='ok')
+                history = [json.loads(line) for path in sorted(recordings.glob('*.jsonl'))
+                           for line in path.read_text().splitlines() if line]
+                report.update(compile_host(history, dest), status='ok')
             except Exception as exc:
                 report['error'] = type(exc).__name__ + ': ' + str(exc)
             reports.append(report)

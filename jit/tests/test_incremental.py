@@ -52,3 +52,17 @@ def test_live_href_and_id_edges():
     assert detail_candidates({'rows':[{'href':'/api/items/42'}]},endpoints)[0]['args']==[42]
     assert detail_candidates({'rows':[{'id':43}]},endpoints)[0]['args']==[43]
     assert detail_candidates({'rows':[{'href':'https://evil.example/api/items/42'}]},endpoints)==[]
+
+
+def test_failed_compile_retries_prior_recording(tmp_path):
+    atlas=tmp_path/'atlas'
+    first=tmp_path/'run-1'/'requests.jsonl';first.parent.mkdir()
+    first.write_text(json.dumps(record('/api/items/1'))+'\n')
+    with patch('jit.ingest.label', side_effect=RuntimeError('temporary failure')):ingest(first,atlas)
+    second=tmp_path/'run-2'/'requests.jsonl';second.parent.mkdir()
+    second.write_text(json.dumps(record('/other/items/2'))+'\n')
+    with patch('jit.ingest.label',side_effect=fake_label):ingest(second,atlas)
+    eps=json.loads((atlas/'example.com/endpoints.json').read_text())
+    examples=[q['url'] for e in eps for q in e['examples']]
+    assert 'https://example.com/api/items/1' in examples
+    assert 'https://example.com/other/items/2' in examples

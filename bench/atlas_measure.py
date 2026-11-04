@@ -32,7 +32,8 @@ def main():
         env['BDU_ATLAS_DIR']=str(frozen)
         output=OUT/(name+'.jsonl');assert not output.exists()
         command=['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file',str(tasks),'--bdu',str(binary),'--results',str(output)]
-        manifest=dict(revision=revision,binary_sha256=digest,command=command,atlas=str(frozen),
+        manifest=dict(revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),binary_sha256=digest,command=command,atlas=str(frozen),
+                      jit_manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT/'jit').glob('*.py')},
                       atlas_manifest={str(p.relative_to(frozen)):hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.glob('*/*') if p.is_file()},
                       model='claude-sonnet-5-5',judge_model='claude-opus-5-5')
         (OUT/(name+'-manifest.json')).write_text(json.dumps(manifest,indent=2))
