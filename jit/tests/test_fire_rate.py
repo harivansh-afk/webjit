@@ -54,3 +54,28 @@ def test_cold_capture_uses_only_observed_unvisited_detail():
     assert detail_link(records[:1], 'Go to https://example.com and find bread ingredients') == ('https://example.com', 'https://example.com/recipe/1')
     assert detail_link(records, 'Go to https://example.com and find bread ingredients') is None
     assert detail_link(records[:1], 'Go to https://example.com and find bread') is None
+
+
+def test_failed_document_fetch_cannot_accept_even_with_positive_grader(tmp_path):
+    import asyncio
+    from jit.live import LiveAnswer
+    from jit.fake_runtime import FakeRuntime
+    eps, records, source, _ = fixture()
+    host = tmp_path/'example.com'; host.mkdir()
+    (host/'endpoints.json').write_text(json.dumps(eps))
+    class Runner(LiveAnswer):
+        async def execute(self, src, timeout):
+            if 'js(' in src: raise RuntimeError('document fetch blocked')
+            self.seq += 1
+            ns = FakeRuntime(records).load(source); result = []
+            ns['done'] = result.append
+            exec(src, ns)
+            return json.loads(result[0])
+        async def decision(self, questions, data, phase, timeout):
+            if phase == 'arguments': return {q['name']: {'choice':'KEEP'} for q in questions}
+            if phase == 'best': return {'best': {'choice':'c0'}}
+            return {q['name']: {'probability':1.0} for q in questions}
+    result = asyncio.run(Runner('Open the bread recipe document', 'https://example.com', 'unused', tmp_path, 'unused',
+                               session='borrowed',audit=tmp_path/'audit').run())
+    assert not result['accepted'] and result['p'] == 0
+    assert result['link_errors']

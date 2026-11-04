@@ -46,7 +46,7 @@ def fetch_program(url):
     # string, which cannot losslessly carry arbitrary PDF bytes. ArrayBuffer preserves
     # them; CORS/auth/network failures remain failures, never alternate HTTP clients.
     expression = '''(async () => {
-      const r = await fetch(URL, {method:'GET', credentials:'include', redirect:'error'});
+      const r = await fetch(URL, {method:'GET', credentials:'include', redirect:'error', signal:AbortSignal.timeout(2500)});
       if (!r.ok) throw Error('document HTTP '+r.status);
       const reader=r.body.getReader(); let chunks=[], size=0;
       while(true) { const v=await reader.read(); if(v.done) break;
