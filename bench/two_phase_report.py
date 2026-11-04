@@ -42,7 +42,7 @@ def main():
             accepted, fallback = total('completion_accepted'), total('completion_fallbacks')
             hist = Counter(category(d['reason']) for r in usage for d in r['bdu'].get('deopts', []))
             histograms[key] = dict(hist)
-            judge_errors = sum(r[k].get('status') != 'graded' for r in judged for k in ('judge_a','judge_b'))
+            judge_errors = sum(r[k].get('status') == 'ungraded' for r in judged for k in ('judge_a','judge_b'))
             summaries[key] = dict(rows=len(rows), judged=len(judged), a=a, b=b, median_wall=wall,
                 usage_rows=len(usage), planner_calls=total('model_calls'), completion_calls=total('completion_calls'),
                 planner_input=total('input_tokens'), planner_output=total('output_tokens'),
