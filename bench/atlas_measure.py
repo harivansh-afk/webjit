@@ -1,4 +1,5 @@
 """Three frozen-read repeats, accumulating writes, then two unseen-site visits."""
+import argparse
 import hashlib
 import json
 import os
@@ -13,8 +14,12 @@ ATLAS=SCRATCH/'atlas'
 
 
 def main():
-    assert not ATLAS.exists(), 'Must start with an empty atlas directory'
-    ATLAS.mkdir(parents=True)
+    phases=[f'repeat-{i}' for i in (1,2,3)]+[f'heldout-{i}' for i in (1,2)]
+    parser=argparse.ArgumentParser();parser.add_argument('--start',choices=phases,default='repeat-1');args=parser.parse_args()
+    if args.start=='repeat-1':
+        assert not ATLAS.exists(), 'Must start with an empty atlas directory'
+        ATLAS.mkdir(parents=True)
+    else:assert ATLAS.is_dir()
     env=dict(os.environ)
     env.update(BDU_CDP='http://127.0.0.1:19234',BDU_SESSION='atlas-every-run',BDU_ENGINE='agent',
                BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_PROMPT='whole',BDU_LANG='dsl',
@@ -26,6 +31,7 @@ def main():
     digest=hashlib.sha256(binary.read_bytes()).hexdigest()
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     for name,tasks,count in [(f'repeat-{i}',ROOT/'bench/omw-easy.json',83) for i in (1,2,3)]+[(f'heldout-{i}',OUT/'heldout-tasks.json',12) for i in (1,2)]:
+        if phases.index(name)<phases.index(args.start):continue
         assert digest==hashlib.sha256(binary.read_bytes()).hexdigest()
         frozen=SCRATCH/(name+'-atlas')
         shutil.copytree(ATLAS,frozen,ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
@@ -54,7 +60,7 @@ def main():
                 # Every persisted recording must finish compiling before the next snapshot.
                 deadline=time.monotonic()+1800
                 while True:
-                    pending=[p for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl') if not p.with_name('atlas.json').exists()]
+                    pending=[p for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl') if p.with_name('atlas.log').exists() and not p.with_name('atlas.json').exists()]
                     if not pending:break
                     if time.monotonic()>deadline:raise RuntimeError(f'{len(pending)} compilers unfinished')
                     time.sleep(2)
