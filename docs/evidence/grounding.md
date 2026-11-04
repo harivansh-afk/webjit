@@ -122,3 +122,17 @@ observed General comparison table lacked a release-year column. The unchanged
 smoke check requires `1991`, so the result remains a failure. Both checkbox formats,
 `add-remove`, and `wiki-contents` pass. No expected answer or task-specific workaround
 was inserted. The requested 30/30 target was not reached.
+
+## Final grounding results
+
+| Set / arm | Smoke pass | Judge A | Judge B | Median wall | Calls median / total | Tokens median / total | Usage rows |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| smoke before | 24/30 (80.0%) | — | — | 5.14s | 1 / 49 | 5527 / 286804 | 29/30 |
+| smoke after | 28/30 (93.3%) | — | — | 5.90s | 2 / 63 | 12371 / 419994 | 30/30 |
+| gate before | — | 10/20 (50.0%) | 11/20 (55.0%) | 18.46s | 6 / 128 | 77928.5 / 1819426 | 20/20 |
+| gate after | — | 13/20 (65.0%) | 15/20 (75.0%) | 22.03s | 5.5 / 125 | 66073 / 1599031 | 20/20 |
+
+Judge B improves from 11/20 to 15/20, so the no-loss gate passes.
+The smoke target remains short by two tasks. Wall is harness end-to-end task wall;
+extra popup cleanup is excluded. Tokens include input, cached input and output.
+Usage totals are recorded totals where usage exists, not zero imputations.
