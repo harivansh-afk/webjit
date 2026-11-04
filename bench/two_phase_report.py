@@ -63,7 +63,7 @@ def main():
                 median_load=median(loads) if loads else None)
             s = summaries[key]
             w = f'{wall:.2f}s' if wall is not None else '—'
-            table.append(f"| {repeat} / {arm} | {len(rows)} | {a}/{len(judged)} | {b}/{len(judged)} | {w} | {s['planner_calls']} | {s['completion_calls']} | {s['planner_input']+s['planner_output']:,} | {s['completion_input']+s['completion_output']:,} | {accepted} / {fallback} | {len(usage)}/{len(rows)} |")
+            table.append(f"| {repeat} / {arm} | {len(rows)} | {a}/{len(rows)} | {b}/{len(rows)} | {w} | {s['planner_calls']} | {s['completion_calls']} | {s['planner_input']+s['planner_output']:,} | {s['completion_input']+s['completion_output']:,} | {accepted} / {fallback} | {len(usage)}/{len(rows)} |")
             failures.append(f"- {key}: {s['errors']} execution errors; {len(rows)-len(usage)} rows missing usage; {len(rows)-len(walls)} rows missing wall; {len(rows)-len(judged)} rows not judged; {judge_errors} judge cells not graded; median load {s['median_load']}.")
     complete = all(s['rows'] == s['judged'] == s['wall_rows'] == 83 and s['judge_errors'] == 0 for s in summaries.values())
     gate = complete and all(summaries[f'on-r{r}']['b'] >= summaries[f'off-r{r}']['b'] and summaries[f'on-r{r}']['median_wall'] < summaries[f'off-r{r}']['median_wall'] for r in (1,2))
