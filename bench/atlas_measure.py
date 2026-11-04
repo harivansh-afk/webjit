@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -12,6 +13,17 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/atlas-every-run'
 SCRATCH=Path('/tmp/bdu-atlas-every-run')
 ATLAS=SCRATCH/'atlas'
+
+
+def compile_timings():
+    result={}
+    for path in (SCRATCH/'data/bdu/runs').glob('*/atlas.json'):
+        log=path.with_name('atlas.log')
+        batches=re.findall(r'batch \d+: (\d+) questions, [0-9.]+s, \$([0-9.]+)',log.read_text() if log.exists() else '')
+        result[path.parent.name]=dict(completion_s=path.stat().st_mtime-path.with_name('requests.jsonl').stat().st_mtime,
+                                      reports=json.loads(path.read_text()),label_logged_questions=sum(int(q) for q,_ in batches),
+                                      label_logged_estimated_usd=sum(float(cost) for _,cost in batches))
+    return result
 
 
 def main():
@@ -73,7 +85,7 @@ def main():
                 except subprocess.TimeoutExpired:browser.kill();browser.wait()
         reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
         (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
-        timings={p.parent.name:dict(completion_s=p.stat().st_mtime-p.with_name('requests.jsonl').stat().st_mtime,reports=json.loads(p.read_text())) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')}
+        timings=compile_timings()
         (OUT/(name+'-compile-timings.json')).write_text(json.dumps(timings,indent=2))
         print('FINISHED '+name,flush=True)
     with tarfile.open(OUT/'atlas.tar.gz','w:gz') as archive:

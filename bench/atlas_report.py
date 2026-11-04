@@ -59,6 +59,7 @@ def main():
         run_timings.update(fresh_timings)
         runs=len(fresh_timings) if timings else len({r['run'] for r in fresh})
         lag=statistics.median(e['completion_s'] for e in fresh_timings.values()) if fresh_timings else 0
+        if fresh_timings:cost=sum(e['label_logged_estimated_usd'] for e in fresh_timings.values())
         lines.append(f"| {name} | {runs} / {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {lag:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
     (OUT/'compile-hosts.json').write_text(json.dumps(compile_rows,indent=2))
     by_run={}
@@ -71,8 +72,10 @@ def main():
     for run,timing in run_timings.items():
         entry=by_run.setdefault((timing['repeat'],run),dict(repeat=timing['repeat'],run=run,hosts=[],compile_s=0,label_questions=0,label_estimated_usd=0,failures=[]))
         entry['completion_s']=timing['completion_s']
+        entry['label_logged_estimated_usd']=timing['label_logged_estimated_usd']
+        entry['label_logged_questions']=timing['label_logged_questions']
     (OUT/'compile-per-run.json').write_text(json.dumps(list(by_run.values()),indent=2))
-    lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates use the compiler’s existing pricing formula, not a billing export. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
+    lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates sum worker-log batch costs, including completed label calls before a later compile failure, rounded to six decimals per batch. They use the compiler’s existing pricing formula, not a billing export. Failed API requests without usage remain unpriced. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
     for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
     lines+=['','## False accepts','']
     false=[]
