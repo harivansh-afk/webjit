@@ -1,6 +1,7 @@
 """Report all assigned tasks, including failed judgments and false accepts."""
 import json
 import statistics
+from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/atlas-every-run'
@@ -21,6 +22,7 @@ def summarize(rows):
                 mean_tokens=statistics.mean(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows) if rows else None,
                 runtime_decision_tokens=sum(d.get('usage',{}).get('input_tokens',0)+d.get('usage',{}).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
                 failures=[dict(task=r['task'],error=r.get('error')) for r in rows if r.get('error')],
+                warm_rejections=dict(Counter(r.get('warm_error') or r.get('bdu',{}).get('warm_error') or 'unspecified' for r in rows if r.get('warm_attempted') and not r.get('warm_accepted'))),
                 false_accepts=[r for r in accepted if r.get('judge_b',{}).get('verdict') is not True])
 
 
@@ -100,7 +102,8 @@ def main():
                     if path.exists():item['decisions'][phase]=json.loads(path.read_text())
             false.append(item)
             lines.append(f"- {name}, `{row['task']}`: p={row.get('warm',{}).get('p')}; Judge B: {json.dumps(row.get('judge_b',{}))}. Full live rows and decision transcript are in `false-accepts.json`.")
-    if not false:lines.append('No false accepts in the completed judgments. This statement does not cover unfinished runs.')
+    if not false:lines.append('No false accepts in the completed judgments. Counts and completeness are recorded in `verification.json`.')
+    lines+=['','Warm evidence is archived in `bench/results/atlas-every-run/warm-audits.tar.gz`; `warm-audit-index.json` maps each phase/task to its decision transcripts and file hashes.']
     (OUT/'false-accepts.json').write_text(json.dumps(false,indent=2))
     (OUT/'summary.json').write_text(json.dumps({k:{a:b for a,b in v.items() if a!='false_accepts'} for k,v in summary.items()},indent=2))
     lines+=['','## Exact commands','', '```sh',
@@ -116,6 +119,7 @@ def main():
             'uv run --project jit python bench/atlas_repair.py',
             'uv run --no-project python bench/atlas_measure.py --start repeat-2',
             'uv run --no-project python bench/atlas_report.py',
+            'uv run --no-project python bench/atlas_archive.py',
             'git diff --check', '```','',
             'The measurement driver loads the requested OpenAI key without printing it, sets `BDU_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
             '## Failures and unfinished work','']
@@ -125,7 +129,10 @@ def main():
         for failure in s['failures']:lines.append(f"- {name} `{failure['task']}`: {failure['error']}")
     lines+=['- A process killed before `run` returns cannot execute the post-run recording hook.',
             '- Compilation depends on `uv`, the JIT project and a usable Decisions key; failure is retained in `atlas.json` and `atlas.log` without changing the answer.',
-            '- Warm-first remains opt-in. No merge or default rollout is claimed.','']
+            '- Warm-first remains opt-in. No merge or default rollout is claimed.',
+            '- Rejected warm attempts, including parameter conversion and HTML TrustedHTML/DOMParser failures, remain in the task rows and audit archive. Per-repeat rejection reasons are retained in `summary.json`.',
+            '- Serial repeated tasks are not a randomized control: changing site content and model variability can affect judge scores and latency. These results measure accumulated coverage, not a causal latency estimate.',
+            '- Raw recordings remain in the local scratch atlas; `atlas.tar.gz` preserves compiled artifacts. No fresh Nix Chromium realization was performed.','']
     (ROOT/'docs/evidence/atlas-every-run.md').write_text('\n'.join(lines))
     print('\n'.join(lines[6:15]))
 
