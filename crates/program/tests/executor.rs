@@ -1706,3 +1706,17 @@ async fn evidence_citations_allow_exact_format_and_normalized_values() {
         assert!(stale.reason.contains("Unproven requirements"));
     }
 }
+
+#[tokio::test]
+async fn race_progress_counts_only_current_reads_and_valid_reached_citations() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_evidence_required(true);
+    let out = exec.run(&parse("require title\nrequire filter\nread title = heading\nreturn title proved r1=title, r2=missing").unwrap(), HashMap::new()).await;
+    assert_eq!(out.status, Status::Deopt);
+    assert_eq!(exec.evidence_progress(), (1, 1));
+    let out = exec.run(&parse("return title proved r1=title, r2=missing").unwrap(), out.vars).await;
+    assert_eq!(out.status, Status::Deopt);
+    assert_eq!(exec.evidence_progress(), (0, 0));
+    exec.run(&parse("read a = heading\nread b = heading").unwrap(), out.vars).await;
+    assert_eq!(exec.evidence_progress(), (0, 2));
+}
