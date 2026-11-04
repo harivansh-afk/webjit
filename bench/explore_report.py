@@ -89,13 +89,13 @@ def main():
         for row in false:
             lines.append('- '+row['phase']+' / '+row['task']+': '+json.dumps(row.get('judge_b',{})))
     else: lines.append('No false accepts among currently judged accepted rows. Unrun or incomplete held-out phases do not establish a zero-false-accept gate.')
-    lines+=['','Accepted rows without a successful judgment count against precision; only an explicit false verdict is a confirmed false accept.','', '## Rejection buckets after exploration','', '| Phase | Arguments | Grader | Coverage | Sequences | Unsafe / blocked | Runtime | Unclassified |', '|---|---:|---:|---:|---:|---:|---:|---:|']
+    lines+=['','Accepted rows without a successful judgment count against precision; only an explicit false verdict is a confirmed false accept.','', '## Rejection buckets after exploration','', '| Phase | Arguments | Grader | Coverage | Sequences | Unsafe / blocked | Runtime | Unclassified | Not attempted |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for phase in PHASES:
         path=OUT/(phase+'-rejections.json')
         if path.exists():
             buckets=json.loads(path.read_text())['counts']
-            lines.append('| '+phase+' | '+' | '.join(str(buckets.get(k,0)) for k in (*'abcdef','unclassified'))+' |')
-    lines+=['','These are evidence-bound Decisions classifications of rejected warm attempts, not independent human ground truth. Current candidate evidence and frozen endpoint signatures are retained under rejection-audits. The prior 56-rejection audit used different runs; the counts are descriptive, not a controlled comparison.','', 'Full accepted failures and transcripts: `bench/results/explore/false-accepts.json`, `warm-audits.tar.gz`, and its SHA-256 index.','', '## Gate and recommendation','']
+            lines.append('| '+phase+' | '+' | '.join(str(buckets.get(k,0)) for k in (*'abcdef','unclassified'))+f" | {summary[phase]['n']-summary[phase]['attempted']} |")
+    lines+=['','Not-attempted rows are separate from the rejected-attempt buckets. These are evidence-bound Decisions classifications of rejected warm attempts, not independent human ground truth. Current candidate evidence and frozen endpoint signatures are retained under rejection-audits. The prior 56-rejection audit used different runs; the counts are descriptive, not a controlled comparison.','', 'Full accepted failures and transcripts: `bench/results/explore/false-accepts.json`, `warm-audits.tar.gz`, and its SHA-256 index.','', '## Gate and recommendation','']
     enough=all(summary[p]['n']==summary[p]['assigned'] and summary[p]['judged']==summary[p]['assigned'] for p in PHASES)
     passed=enough and all(summary[p]['judge_b']/83>=.8 and summary[p]['median_wall']<=12 for p in ('repeat-2','repeat-3')) and not any(r['phase'].startswith(('heldout','novel')) for r in false)
     lines.append('Recommend default-on.' if passed else '**Keep warm-first default off.** The required two warm-repeat and held-out gates have not all passed.')
