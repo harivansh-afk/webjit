@@ -253,19 +253,13 @@ The p >= 0.90 threshold remains unchanged. Sort and filter choices include obser
 wire values; malformed recorded numeric tuples are skipped rather than aborting
 the entire site.
 
-After a UI run mentioning price, rating, address, hours, ingredients, specs, cost,
-rules or cancellation, the post-run recorder may open one unvisited, relevant
-result detail in an owned background tab. It records that page and its requests
-under the original task origin, closes the tab, then compiles the combined capture.
-It never changes the task answer. `detail-capture.json` records selection, errors
-and cleanup. The atlas from a completed earlier experiment is reused without
-retroactively enriching its recordings; this new coverage accrues on UI fallback.
+First-contact exploration below replaces the synchronous post-run single-detail
+capture. The standalone detail-capture implementation remains available, but the
+run hook no longer calls it.
 
-Accepted goals that explicitly ask to open a page/document must also navigate to
-the fetched target. If that navigation fails, the warm attempt rejects. Background
-reading alone cannot prove that the requested page was opened. Cold detail selection
-uses a bounded Decisions choice with source-page headings and DOM link order; it
-can abstain rather than record a category or navigation link as a result detail.
+Accepted goals that explicitly ask to open, browse or view a page/document must
+also navigate to the fetched target. If that navigation fails, the warm attempt
+rejects. Background reading alone cannot prove that the requested page was opened.
 
 ### First-contact exploration
 
