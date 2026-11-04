@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from .answerability import candidates, linked_sequences, noun_choices
+from .arguments import argument_questions, argument_candidates, detail_candidates
 from .label import question
 from .generate import replay_reason
 
@@ -25,14 +26,14 @@ def calls_of(candidate):
     return candidate.get('calls') or [{k:candidate[k] for k in ('function','args')}]
 
 
-def live_candidates(endpoints, recorded, goal, term=None, limit=8):
+def live_candidates(endpoints, recorded, goal, term=None, limit=8, extra=()):
     """Use the offline builder and its atlas-backed call graph, never recorded answer rows live."""
     safe=[e for e in endpoints if e.get('generated') and replay_reason(e) is None]
     names={e['function']:e for e in safe}
     observations=[]
     for e in safe:
         observations += [dict(request=q,response={'status':200},action=None) for q in e.get('examples',[])]
-    pool=candidates(safe,observations,term)
+    pool=list(extra)+candidates(safe,observations,term)
     for c in recorded:
         if c.get('function') in names and c.get('source')=='observed':
             pool.append({k:c[k] for k in ('endpoint','function','args','source')})
@@ -50,7 +51,7 @@ def live_candidates(endpoints, recorded, goal, term=None, limit=8):
         e=names[calls_of(c)[-1]['function']]
         text=json.dumps([c['function'],c['args'],e['template'],e.get('docstring','')[:1800]]).lower()
         score=sum(1 for t in terms if t in text)
-        if c['source']=='goal term':score+=1
+        if c['source'] in ('goal term','goal arguments'):score+=3
         if len(calls_of(c))==2:score+=1
         return -score
     ordered=sorted(unique.values(),key=rank)
@@ -203,17 +204,17 @@ class LiveAnswer:
         endpoints=json.loads((directory/'endpoints.json').read_text())
         if isinstance(endpoints,dict):endpoints=endpoints['endpoints']
         recorded=json.loads((directory/'answerability.json').read_text()).get('candidates',[]) if (directory/'answerability.json').exists() else []
-        term_task=self.decision([question('term','Choose the noun phrase from the goal best suited to the site search query.',noun_choices(self.goal)+['no search term'])],{'goal':self.goal},'term',5)
-        term_result,nav_result=await asyncio.gather(term_task,self.open_site(),return_exceptions=True)
-        term=None
-        if isinstance(term_result,Exception):self.result['errors'].append('term: '+str(term_result))
-        else:term=term_result['term'].get('choice')
-        if term=='no search term':term=None
-        self.result['term']=term
+        questions, bindings = argument_questions(endpoints, self.goal)
+        async def select_arguments():
+            return await self.decision(questions, {'goal': self.goal}, 'arguments', 5) if questions else {}
+        argument_result,nav_result=await asyncio.gather(select_arguments(),self.open_site(),return_exceptions=True)
+        extra=[]
+        if isinstance(argument_result,Exception):self.result['errors'].append('arguments: '+str(argument_result))
+        else:extra=argument_candidates(endpoints,bindings,argument_result)
         if isinstance(nav_result,Exception):
             self.result['errors'].append('navigation: '+type(nav_result).__name__+': '+str(nav_result))
         else:
-            choices=live_candidates(endpoints,recorded,self.goal,term)
+            choices=live_candidates(endpoints,recorded,self.goal,extra=extra)
             self.result['candidate_plan']=choices
             if not choices:self.result['errors'].append('No eligible SDK candidates')
             for c in choices:
@@ -224,6 +225,16 @@ class LiveAnswer:
                 try:
                     c['rows']=await self.execute(source,min(4,self.remaining()-(4 if self.timeout<=12 else 14)))
                     c['ok']=True
+                    lookup={e['id']:e for e in endpoints}
+                    if lookup.get(c['endpoint'],{}).get('semantics') in ('list','search','other'):
+                        for detail in detail_candidates(c,endpoints,limit=2):
+                            if self.remaining() < (6 if self.timeout<=12 else 16): break
+                            linked=dict(detail,p=0.0,program_index=self.seq+1)
+                            try:
+                                rows=await self.execute(program(detail),min(3,self.remaining()-5))
+                                linked.update(ok=True,rows=[c['rows'],rows],calls=calls_of(c)+calls_of(detail))
+                            except Exception as exc:linked.update(ok=False,error=str(exc))
+                            self.result['candidates'].append(linked)
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))
             viable=[c for c in self.result['candidates'] if c.get('ok')]
             if viable:

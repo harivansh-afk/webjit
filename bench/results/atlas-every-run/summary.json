@@ -1,0 +1,157 @@
+{
+  "repeat-1": {
+    "n": 83,
+    "fire": 0,
+    "attempted": 0,
+    "accepted_b": 0,
+    "judge_a": 38,
+    "judge_b": 36,
+    "median_wall": 28.83415791601874,
+    "mean_calls": 6.903614457831325,
+    "mean_tokens": 96809.04819277108,
+    "runtime_decision_tokens": 0,
+    "failures": [
+      {
+        "task": "2207bb4f21786690cfed20b37253fb8b",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0      208.1  total\n      0.0       53.0    connect\n     53.1      153.2    first navigate\n     53.1      153.1      navigate\n    206.4        0.6    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\n"
+      }
+    ],
+    "warm_rejections": {}
+  },
+  "repeat-2": {
+    "n": 83,
+    "fire": 14,
+    "attempted": 70,
+    "accepted_b": 14,
+    "judge_a": 29,
+    "judge_b": 42,
+    "median_wall": 28.110491204075515,
+    "mean_calls": 5.614457831325301,
+    "mean_tokens": 84217.22891566265,
+    "runtime_decision_tokens": 3365394,
+    "failures": [
+      {
+        "task": "2207bb4f21786690cfed20b37253fb8b",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0      170.4  total\n      0.0       27.3    connect\n     27.4      142.4    first navigate\n     27.4      142.4      navigate\n    169.8        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\n"
+      },
+      {
+        "task": "26a0e5c21c145dd8448aa92f35bec5ea",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0   134565.2  total\n      0.0   134565.2    connect\nError: websocket\n\nCaused by:\n    0: IO error: Connection timed out (os error 110)\n    1: Connection timed out (os error 110)\n"
+      },
+      {
+        "task": "3f312ae3efc3c3e90ababe050dd4e7ae",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    75782.3  total\n      0.0       46.7    connect\n     46.8     6769.2    first navigate\n     46.8      356.7      navigate\n    403.4     6412.5      settle\n  15756.4    60003.2    brief\n  15756.4    60003.2      lift\n  75766.7        6.8    recording\nError: action failed: CDP Accessibility.getFullAXTree did not answer within 30s\n"
+      }
+    ],
+    "warm_rejections": {
+      "candidate not accepted (p=0.0): []": 26,
+      "candidate not accepted (p=0.82): []": 1,
+      "candidate not accepted (p=0.18): []": 1,
+      "candidate not accepted (p=0.0): [\"ValueError: invalid literal for int() with base 10: '14-349727_1_al,331243'\"]": 5,
+      "candidate not accepted (p=0.01): []": 3,
+      "candidate not accepted (p=0.03): []": 1,
+      "candidate not accepted (p=0.88): []": 1,
+      "candidate not accepted (p=0.07): []": 1,
+      "candidate not accepted (p=0.0): [\"ValueError: invalid literal for int() with base 10: 'untargeted'\"]": 3,
+      "candidate not accepted (p=0.59): []": 1,
+      "candidate not accepted (p=0.04): []": 2,
+      "candidate not accepted (p=0.5): []": 1,
+      "candidate not accepted (p=0.02): []": 3,
+      "candidate not accepted (p=0.45): []": 1,
+      "candidate not accepted (p=0.68): []": 1,
+      "candidate not accepted (p=0.56): []": 1,
+      "candidate not accepted (p=0.15): []": 1,
+      "candidate not accepted (p=0.06): []": 1,
+      "candidate not accepted (p=0.05): []": 1,
+      "candidate not accepted (p=0.08): []": 1
+    }
+  },
+  "repeat-3": {
+    "n": 83,
+    "fire": 15,
+    "attempted": 71,
+    "accepted_b": 15,
+    "judge_a": 27,
+    "judge_b": 39,
+    "median_wall": 27.961934633087367,
+    "mean_calls": 5.710843373493976,
+    "mean_tokens": 86108.78313253012,
+    "runtime_decision_tokens": 3734333,
+    "failures": [
+      {
+        "task": "2207bb4f21786690cfed20b37253fb8b",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0      166.0  total\n      0.0       30.9    connect\n     31.0      134.4    first navigate\n     31.0      134.4      navigate\n    165.4        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\n"
+      },
+      {
+        "task": "3f312ae3efc3c3e90ababe050dd4e7ae",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    70079.9  total\n      0.0       35.5    connect\n     35.6     4763.0    first navigate\n     35.6      107.1      navigate\n    142.6     4655.9      settle\n  10063.2    60002.4    brief\n  10063.2    60002.4      lift\n  70069.6        4.8    recording\nError: action failed: CDP Accessibility.getFullAXTree did not answer within 30s\n"
+      },
+      {
+        "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+        "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0   141743.2  total\n      0.0       35.6    connect\n     35.7     1724.3    first navigate\n     35.7      487.2      navigate\n    522.9     1237.1      settle\n   1760.8      112.4    brief\n   1760.8      106.6      lift\n   1867.4        4.1      compact\n   4306.0      128.7    lift\n   6588.7        0.0    settle\n   6589.1      197.7    lift\n   6789.5        8.0    compact\n   8922.5      184.5    lift\n   9107.6        5.0    compact\n  10681.5      153.8    lift\n  10835.8        5.1    compact\n  12900.3      173.9    lift\n  13074.9        5.1    compact\n  14465.1      215.8    lift\n  14680.8        8.4    compact\n  17385.7      140.6    lift\n  17527.2        7.9    compact\n  21174.1        0.0    settle\n  21174.1      546.7    lift\n  21720.8    60003.1    lift\n  81724.0    60007.8    lift\n 141731.9        8.4    recording\nError: action failed: CDP Accessibility.getFullAXTree did not answer within 30s\n"
+      },
+      {
+        "task": "c2153fc053112e89c2f103869c4d6890",
+        "error": "TimeoutError: task exceeded wall-clock limit"
+      }
+    ],
+    "warm_rejections": {
+      "candidate not accepted (p=0.0): []": 31,
+      "candidate not accepted (p=0.84): []": 1,
+      "candidate not accepted (p=0.18): []": 1,
+      "candidate not accepted (p=0.03): []": 1,
+      "candidate not accepted (p=0.01): []": 6,
+      "candidate not accepted (p=0.08): []": 1,
+      "candidate not accepted (p=0.02): []": 1,
+      "candidate not accepted (p=0.88): []": 1,
+      "candidate not accepted (p=0.0): [\"ValueError: invalid literal for int() with base 10: 'untargeted'\"]": 3,
+      "candidate not accepted (p=0.3): []": 1,
+      "candidate not accepted (p=0.09): []": 1,
+      "candidate not accepted (p=0.76): []": 1,
+      "candidate not accepted (p=0.04): []": 1,
+      "candidate not accepted (p=0.4): []": 1,
+      "candidate not accepted (p=0.72): []": 1,
+      "candidate not accepted (p=0.41): []": 1,
+      "candidate not accepted (p=0.49): []": 1,
+      "candidate not accepted (p=0.1): []": 1,
+      "candidate not accepted (p=0.16): []": 1
+    }
+  },
+  "heldout-1": {
+    "n": 12,
+    "fire": 0,
+    "attempted": 0,
+    "accepted_b": 0,
+    "judge_a": 1,
+    "judge_b": 4,
+    "median_wall": 69.87852349807508,
+    "mean_calls": 9.083333333333334,
+    "mean_tokens": 140490.41666666666,
+    "runtime_decision_tokens": 0,
+    "failures": [
+      {
+        "task": "5d542a7ec1fa142ba73cc87d970caf39",
+        "error": "TimeoutError: task exceeded wall-clock limit"
+      }
+    ],
+    "warm_rejections": {}
+  },
+  "heldout-2": {
+    "n": 12,
+    "fire": 2,
+    "attempted": 11,
+    "accepted_b": 1,
+    "judge_a": 0,
+    "judge_b": 2,
+    "median_wall": 67.0989235440502,
+    "mean_calls": 8.916666666666666,
+    "mean_tokens": 178521.91666666666,
+    "runtime_decision_tokens": 725575,
+    "failures": [],
+    "warm_rejections": {
+      "candidate not accepted (p=0.0): []": 7,
+      "candidate not accepted (p=0.86): []": 1,
+      "candidate not accepted (p=0.05): []": 1
+    }
+  }
+}
