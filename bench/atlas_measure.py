@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 import tarfile
@@ -80,9 +81,11 @@ def main():
                 if judge.wait(timeout=1800):raise RuntimeError('judge failed')
             finally:
                 if judge and judge.poll() is None:judge.terminate();judge.wait()
-                browser.terminate()
+                try:os.killpg(browser.pid,signal.SIGTERM)
+                except ProcessLookupError:pass
                 try:browser.wait(timeout=15)
-                except subprocess.TimeoutExpired:browser.kill();browser.wait()
+                except subprocess.TimeoutExpired:
+                    os.killpg(browser.pid,signal.SIGKILL);browser.wait()
         reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
         (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
         timings=compile_timings()
