@@ -1,0 +1,109 @@
+{
+  "audits": {
+    "005be9dd91c95669d6ddde9ae667125c": {
+      "original": "/tmp/bdu-jit-compiler/answers/2af54c982bf844a89e4b364f7cfe4f20",
+      "archive": "on-audit/005be9dd91c95669d6ddde9ae667125c"
+    },
+    "0632e496d37badee0350dad358f047c5": {
+      "original": "/tmp/bdu-jit-compiler/answers/da52df83ed874fb49429456f24501516",
+      "archive": "on-audit/0632e496d37badee0350dad358f047c5"
+    },
+    "16200f51d63f0a47a58fa17acd49e368": {
+      "original": "/tmp/bdu-jit-compiler/answers/5fc51488a07142d5b5b611dd130cc389",
+      "archive": "on-audit/16200f51d63f0a47a58fa17acd49e368"
+    },
+    "180ed2ec377ef3a4af9035a21522091a": {
+      "original": "/tmp/bdu-jit-compiler/answers/90f4cf36625c4e4b985e68822420e55b",
+      "archive": "on-audit/180ed2ec377ef3a4af9035a21522091a"
+    },
+    "20a460a8fe1971b84411c5b1e6ac4186": {
+      "original": "/tmp/bdu-jit-compiler/answers/9feaf1bcc5684c66942d7711b6837fc1",
+      "archive": "on-audit/20a460a8fe1971b84411c5b1e6ac4186"
+    },
+    "23204728192da9f73197a613d9681c18": {
+      "original": "/tmp/bdu-jit-compiler/answers/1fe6d4ca88c849f2ba1fb0032a784a45",
+      "archive": "on-audit/23204728192da9f73197a613d9681c18"
+    },
+    "246d654fab7c31d9651007e39e75f74f": {
+      "original": "/tmp/bdu-jit-compiler/answers/b22ea0dd08cd49ae93bc2f85680cb842",
+      "archive": "on-audit/246d654fab7c31d9651007e39e75f74f"
+    },
+    "2532fd402d3c741b79894e6ff2269f53": {
+      "original": "/tmp/bdu-jit-compiler/answers/d7c82cadb6e84d56b866819a96917526",
+      "archive": "on-audit/2532fd402d3c741b79894e6ff2269f53"
+    },
+    "26810ed9c123a62992e3eed31db3c5ee": {
+      "original": "/tmp/bdu-jit-compiler/answers/feb9e9193b6248c79073ffccc02c176e",
+      "archive": "on-audit/26810ed9c123a62992e3eed31db3c5ee"
+    },
+    "26a0e5c21c145dd8448aa92f35bec5ea": {
+      "original": "/tmp/bdu-jit-compiler/answers/9e5c31d549f945308a0cdd06c0d36d73",
+      "archive": "on-audit/26a0e5c21c145dd8448aa92f35bec5ea"
+    },
+    "271b36efd4346721b5542488ff997042": {
+      "original": "/tmp/bdu-jit-compiler/answers/1a6aaa800b934fd99d018325279bc954",
+      "archive": "on-audit/271b36efd4346721b5542488ff997042"
+    },
+    "47b93b9e649eadeb8d96a6e3df715c2d": {
+      "original": "/tmp/bdu-jit-compiler/answers/b092771126d044ccaccb8ce41d229e0f",
+      "archive": "on-audit/47b93b9e649eadeb8d96a6e3df715c2d"
+    },
+    "4e0f5561a76478da87995dee00b09572": {
+      "original": "/tmp/bdu-jit-compiler/answers/1e4b990ce40d4656be249a0878e1a7e4",
+      "archive": "on-audit/4e0f5561a76478da87995dee00b09572"
+    },
+    "4e3f6a538cc1f7321cfc50260db9545d": {
+      "original": "/tmp/bdu-jit-compiler/answers/871deee18ac24a87b9aa2784517c1c71",
+      "archive": "on-audit/4e3f6a538cc1f7321cfc50260db9545d"
+    },
+    "52efbab520734ef9bf7c09ba0f62cdc8": {
+      "original": "/tmp/bdu-jit-compiler/answers/4061d61815794f568b5bc955bcc49ebb",
+      "archive": "on-audit/52efbab520734ef9bf7c09ba0f62cdc8"
+    },
+    "73d08420706ae205a9c5be28b6d4e80f": {
+      "original": "/tmp/bdu-jit-compiler/answers/f0fc4afbe48342b1b9a499578092726d",
+      "archive": "on-audit/73d08420706ae205a9c5be28b6d4e80f"
+    },
+    "75a1b5dcd2c28508a971d98d51fe5767": {
+      "original": "/tmp/bdu-jit-compiler/answers/c3db1de49c28488887d291b15903e7b9",
+      "archive": "on-audit/75a1b5dcd2c28508a971d98d51fe5767"
+    },
+    "783ce6a3499fa7cf25bc12f8f0ecbbbb": {
+      "original": "/tmp/bdu-jit-compiler/answers/e5fa6a3f33284c858ecbd2f70a25af3b",
+      "archive": "on-audit/783ce6a3499fa7cf25bc12f8f0ecbbbb"
+    },
+    "853afd530c72f4b00ffc32ae854efaf8": {
+      "original": "/tmp/bdu-jit-compiler/answers/2a80282182124d4990c23afb449fbb15",
+      "archive": "on-audit/853afd530c72f4b00ffc32ae854efaf8"
+    },
+    "871e7771cecb989972f138ecc373107b": {
+      "original": "/tmp/bdu-jit-compiler/answers/de3eb9bf452f46e5a72f4fbdc66556f3",
+      "archive": "on-audit/871e7771cecb989972f138ecc373107b"
+    },
+    "c09721cc937d4dcfb391a0bc2c574b28": {
+      "original": "/tmp/bdu-jit-compiler/answers/fe4330ffc4984902a002dc9a8674d98c",
+      "archive": "on-audit/c09721cc937d4dcfb391a0bc2c574b28"
+    },
+    "c2153fc053112e89c2f103869c4d6890": {
+      "original": "/tmp/bdu-jit-compiler/answers/ee0f4f1af78b491080fe50e681575d8f",
+      "archive": "on-audit/c2153fc053112e89c2f103869c4d6890"
+    },
+    "c521933dad9c0ef9f1dfa2f38b8e4405": {
+      "original": "/tmp/bdu-jit-compiler/answers/b02cb7e8e9b54e678b5b37d22eaa39bc",
+      "archive": "on-audit/c521933dad9c0ef9f1dfa2f38b8e4405"
+    },
+    "e3ab665e01e7632ce33ac1aeca14aff6": {
+      "original": "/tmp/bdu-jit-compiler/answers/3bf71f73fe7c4e518a130c0ec44d0908",
+      "archive": "on-audit/e3ab665e01e7632ce33ac1aeca14aff6"
+    },
+    "f2097f92a10d42a842c14179f422311e": {
+      "original": "/tmp/bdu-jit-compiler/answers/4e7201131ac14235b9f6d25b8ee07bce",
+      "archive": "on-audit/f2097f92a10d42a842c14179f422311e"
+    },
+    "f389398d2eeb29e5571e00439c57eb76": {
+      "original": "/tmp/bdu-jit-compiler/answers/786b4e7c197b4472b036922c9bad7340",
+      "archive": "on-audit/f389398d2eeb29e5571e00439c57eb76"
+    }
+  },
+  "missing": []
+}

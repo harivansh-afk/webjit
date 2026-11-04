@@ -1,0 +1,121 @@
+{
+  "Historical warm-first": {
+    "sdk_outcomes": {
+      "fetch_or_origin": 36,
+      "success": 152,
+      "http": 2
+    },
+    "sdk_http_errors": {
+      "403": 2
+    },
+    "n": 38,
+    "threshold": 6,
+    "accepted": 6,
+    "accepted_judge_b": 6,
+    "judge_b": 7,
+    "median_wall_s": 7.06,
+    "accepted_median_wall_s": 10.94,
+    "warm_attempted": 0,
+    "judge_status": {
+      "incomplete": 16,
+      "graded": 21,
+      "ungraded": 1
+    },
+    "errors": {
+      "No eligible SDK candidates": 5,
+      "navigation: RuntimeError: DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-0>\", line 1, in <module>\n    navigate('https://www.theweathernetwork.com/')\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\nstatement:\nnavigate('https://www.theweathernetwork.com/')\n\nurl chrome-error://chromewebdata/\ntitle \"www.theweathernetwork.com\"\nstructure: lists: 1 (1 items) | headings: 1\n\ne1 document \"www.theweathernetwork.com\" -> chrome-error://chromewebdata/ [focused]\n  e20 heading \"This page isn\u2019t working\"\n    e43 text \"This page isn\u2019t working\"\n  e23 strong\n    e44 text \"www.theweathernetwork.com\"\n  e45 text \"redirected you too many times.\"\n  e26 list\n    e27 listitem\n      e28 link \"Try deleting your cookies\" -> https://support.google.com/chrome?p=rl_error&hl=en-US\n        e46 text \"Try deleting your cookies\"\n      e47 text \".\"\n  e48 text \"ERR_TOO_MANY_REDIRECTS\"\n  e32 button \"Reload\"\n    e49 text \"Reload\"": 1,
+      "ValueError: Phrasing response incomplete: max_tokens": 1
+    },
+    "warm_errors": {}
+  },
+  "answer-1": {
+    "sdk_outcomes": {
+      "success": 191,
+      "http": 7
+    },
+    "sdk_http_errors": {
+      "403": 2,
+      "401": 3,
+      "404": 2
+    },
+    "n": 38,
+    "threshold": 8,
+    "accepted": 8,
+    "accepted_judge_b": 8,
+    "judge_b": 12,
+    "median_wall_s": 6.64,
+    "accepted_median_wall_s": 7.33,
+    "warm_attempted": 0,
+    "judge_status": {
+      "graded": 24,
+      "incomplete": 14
+    },
+    "errors": {
+      "No eligible SDK candidates": 5
+    },
+    "warm_errors": {}
+  },
+  "answer-2": {
+    "sdk_outcomes": {
+      "success": 190,
+      "http": 8
+    },
+    "sdk_http_errors": {
+      "502": 1,
+      "403": 2,
+      "401": 3,
+      "404": 2
+    },
+    "n": 38,
+    "threshold": 10,
+    "accepted": 10,
+    "accepted_judge_b": 10,
+    "judge_b": 11,
+    "median_wall_s": 7.16,
+    "accepted_median_wall_s": 9.16,
+    "warm_attempted": 0,
+    "judge_status": {
+      "graded": 22,
+      "incomplete": 15,
+      "ungraded": 1
+    },
+    "errors": {
+      "No eligible SDK candidates": 5,
+      "term: ": 2
+    },
+    "warm_errors": {}
+  },
+  "on": {
+    "sdk_outcomes": {
+      "success": 14
+    },
+    "sdk_http_errors": {},
+    "n": 83,
+    "threshold": null,
+    "accepted": 3,
+    "accepted_judge_b": 2,
+    "judge_b": 42,
+    "median_wall_s": 29.3,
+    "accepted_median_wall_s": 10.54,
+    "warm_attempted": 26,
+    "judge_status": {
+      "graded": 70,
+      "incomplete": 13
+    },
+    "errors": {
+      "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0      164.2  total\n      0.0       25.2    connect\n     25.3      138.4    first navigate\n     25.3      138.4      navigate\n    163.8        0.4    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\n": 1,
+      "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0     3001.7  total\n      0.0     3001.7    connect\nError: no Chrome at http://127.0.0.1:19233; start it with --remote-debugging-port\n\nCaused by:\n    0: error sending request for url (http://127.0.0.1:19233/json/version)\n    1: operation timed out\n": 1
+    },
+    "warm_errors": {
+      "candidate not accepted (p=0.1): []": 3,
+      "candidate not accepted (p=0.73): []": 1,
+      "candidate not accepted (p=0.0): []": 13,
+      "candidate not accepted (p=0.06): []": 1,
+      "candidate not accepted (p=0.89): []": 1,
+      "candidate not accepted (p=0.77): []": 1,
+      "candidate not accepted (p=0.03): []": 1,
+      "candidate not accepted (p=0.3): []": 1,
+      "candidate not accepted (p=0.01): []": 1
+    }
+  }
+}

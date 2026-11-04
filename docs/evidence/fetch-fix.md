@@ -106,6 +106,30 @@ The persistent tree includes the existing Agent.act patch as documented in
 
 <!-- MEASUREMENTS -->
 
+| 38-task answer set | p ≥ 0.90 | Completed accepted | Accepted Judge B | Median wall | Accepted median wall |
+|---|---:|---:|---:|---:|---:|
+| Historical warm-first | 6/38 | 6/38 | 6/6 | 7.06s | 10.94s |
+| answer-1 | 8/38 | 8/38 | 8/8 | 6.64s | 7.33s |
+| answer-2 | 10/38 | 10/38 | 10/10 | 7.16s | 9.16s |
+
+Full 83-task split: **26/83 attempted**, **3/83 fired (3.6%)**; accepted Judge B **2/3**, overall Judge B **42/83**, median wall **29.30s**.
+
+The historical warm-first full-split comparator fired 3/83 (3.6%), with accepted Judge B 3/3 and overall Judge B 46/83. This is not a contemporaneous control.
+
+Both final answer repeats and the full split use one fixed binary hash. Each phase starts with a fresh browser profile. The full-split judge, planner and candidate budgets are unchanged. p ≥ 0.90 with failed phrasing is retained in the threshold count and excluded from completed acceptance. Failed/missing judgments count as false.
+
+A preliminary answer run was stopped after the old-browser regression test exposed an error-chain handling defect in capability fallback. Its rows are excluded as a whole; both final repeats were restarted on the corrected binary. No individual task was selectively retried.
+
+Run errors and judge status counts are preserved in `bench/results/fetch-fix/summary.json`.
+
+| SDK outcomes on 38 tasks | Success | Fetch/origin | HTTP errors |
+|---|---:|---:|---|
+| Historical warm-first | 152 | 36 | {'403': 2} |
+| answer-1 | 191 | 0 | {'403': 2, '401': 3, '404': 2} |
+| answer-2 | 190 | 0 | {'502': 1, '403': 2, '401': 3, '404': 2} |
+
+<!-- END_MEASUREMENTS -->
+
 ## Commands
 
 All edits and measurement drivers were committed and pushed before execution.
@@ -157,8 +181,13 @@ retry or selection is performed.
 - Only the persistent incremental Chromium build was run, not a fresh Nix realization.
 - No live flag-off control was requested; comparisons with warm-first are historical.
 - Two answer repeats and one full split do not establish the three-repeat merge gate.
-- Borrowed sessions never navigate; a failed initial page load can still prevent a
-  warm attempt in the full split.
+- The full split fired 3/83, unchanged from the historical run; accepted Judge B
+  was 2/3. The UM-Dearborn warm answer lacked proof of the requested path from the
+  starting page. This is not evidence for enabling warm-first by default.
+- Two full-split tasks failed before warm evaluation: Weather Network returned
+  `ERR_TOO_MANY_REDIRECTS`, and another task timed out during the three-second CDP
+  connection probe. The next tasks connected without a restart. Both count as
+  failures; neither was retried. Borrowed sessions still do not navigate.
 - Recorded navigation mode cannot be used by JavaScript Fetch; fallback uses CORS
   for those documents, while native replay can read them. Absent recording fields
   cannot reconstruct an unknown original credentials or referrer-policy setting.

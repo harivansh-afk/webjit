@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "b0291bb00e653ea1d2a4c9fa2e96d792f682f4d09c88c7de356d9334333f448f",
+  "browser_sha256": "0f0984707932d90a35d539959207b647b52d0dc087c98db79bf87a2f2fc1da2d",
+  "tasks_sha256": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+  "atlas_matches_answer_manifest": true,
+  "tasks": 83,
+  "warm_audits": 26
+}
