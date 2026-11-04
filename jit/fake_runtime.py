@@ -85,10 +85,15 @@ def recorded_args(endpoint, records):
             if p['location']=='path':v=unquote(next(path_values))
             elif p['location']=='query':v=query[p['name']] if p['type']=='list' else query[p['name']][0]
             else:v=body.get('variables',{}).get(p['name'])
-            if p['type']=='int':v=int(v)
-            elif p['type']=='float':v=float(v)
+            if p['type']=='int':
+                try: v=int(v)
+                except (ValueError, TypeError): break
+            elif p['type']=='float':
+                try: v=float(v)
+                except (ValueError, TypeError): break
             elif p['type']=='bool' and isinstance(v,str):v=v=='true'
             args.append(v)
+        if len(args) != len(endpoint['params']): continue
         priority={'search':0,'click':1,'navigate':2}.get((r.get('action') or {}).get('kind'),3)
         candidates.append((priority,args))
     return min(candidates,key=lambda x:x[0])[1] if candidates else example_args(endpoint)

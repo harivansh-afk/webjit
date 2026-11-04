@@ -137,7 +137,7 @@ async fn jit_step(project: &str, args: &[String], seconds: u64) -> Result<Value>
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-/// Twelve seconds for answerability, then one separate, bounded phrasing call.
+/// Twenty seconds for answerability, then one separate, bounded phrasing call.
 async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunResult {
     let start = Instant::now();
     let mut r = RunResult {
@@ -161,7 +161,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
         "--cdp",
         cdp,
         "--timeout",
-        "11.5",
+        "19.5",
         "--binary",
         &binary,
     ]
@@ -171,7 +171,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
     if let Ok(atlas) = std::env::var("BDU_ATLAS_DIR") {
         args.extend(["--atlas".into(), atlas]);
     }
-    let result = jit_step(&project, &args, 12).await;
+    let result = jit_step(&project, &args, 20).await;
     r.warm_candidate_ms = start.elapsed().as_millis() as u64;
     let mut value = match result {
         Ok(v) => v,

@@ -154,7 +154,7 @@ live SDK answerability after initial navigation and registry replay, before plan
 when the session host has generated functions. It is **off by default**. A rejected,
 failed, or timed-out attempt falls through to the existing planner. The measurement
 bridge uses `uv run --project jit jit answer` against the existing session; it must
-return within 12 seconds. An accepted candidate then receives one separate phrasing
+return within 20 seconds (12 before the fire-rate experiment). An accepted candidate then receives one separate phrasing
 call, capped at 30 seconds; a failed phrasing call falls back to planning. Acceptance
 requires live rows graded at p >= 0.90 and completed phrasing. It does not use recorded
 rows as answers. `BDU_JIT_PROJECT` can override the build checkout's JIT project path.
@@ -236,3 +236,33 @@ labels are cached even if a later endpoint fails. Cache replay applies annotatio
 only, preserving freshly inferred parameter types and examples. The manual
 `jit compile` entry point uses the same locked incremental writer as automatic
 updates.
+
+### Fire-rate experiment: coverage, sequences and document proof
+
+When a goal asks to **open, download, view or read a document**, a listing link is
+not sufficient. Fetch its target and include extracted PDF text or the HTML lift
+in the sufficiency question and final observations. If fetching, parsing or
+content extraction fails, reject and fall back to UI. Linked fetches use GET,
+browser cookies, the observed-origin allowlist, a 4 MiB cap, and reject redirects.
+No external HTTP client or authentication workaround is used for document bodies.
+
+Warm candidates can follow up to two rounds of fresh, goal-ranked links. Fixed
+detail URLs are valid edges, too. The fire-rate experiment raises the candidate
+budget from 12 to 20 seconds to cover traversal; phrasing remains capped at 30.
+The p >= 0.90 threshold remains unchanged. Sort and filter choices include observed
+wire values; malformed recorded numeric tuples are skipped rather than aborting
+the entire site.
+
+After a UI run mentioning price, rating, address, hours, ingredients, specs, cost,
+rules or cancellation, the post-run recorder may open one unvisited, relevant
+result detail in an owned background tab. It records that page and its requests
+under the original task origin, closes the tab, then compiles the combined capture.
+It never changes the task answer. `detail-capture.json` records selection, errors
+and cleanup. The atlas from a completed earlier experiment is reused without
+retroactively enriching its recordings; this new coverage accrues on UI fallback.
+
+Accepted goals that explicitly ask to open a page/document must also navigate to
+the fetched target. If that navigation fails, the warm attempt rejects. Background
+reading alone cannot prove that the requested page was opened. Cold detail selection
+uses a bounded Decisions choice with source-page headings and DOM link order; it
+can abstain rather than record a category or navigation link as a result detail.

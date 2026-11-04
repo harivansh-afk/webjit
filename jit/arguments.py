@@ -34,15 +34,33 @@ def argument_questions(endpoints, goal):
         if not e.get('generated'): continue
         for i, p in enumerate(e['params']):
             # Tokens and pagination controls retain their observed values.
-            if p.get('semantics') in ('token', 'page', 'size', 'sort'): continue
+            if p.get('semantics') in ('token', 'page', 'size'): continue
             options = {}
-            for value in values:
+            # Encoded filters/sorts must choose observed wire values as well as goal text.
+            observed = [p.get('example')]
+            for request in e.get('examples', []):
+                observed += parse_qs(urlsplit(request['url']).query).get(p['name'], [])
+            parameter_values = values
+            if p.get('semantics') == 'sort':
+                parameter_values = re.findall(r'\b(?:most helpful|most recent|lowest price|highest price|highest rated|best selling|newest|oldest|latest|relevance|popular)\b', goal, re.I)
+            encoded = []
+            example = str(p.get('example', ''))
+            if p.get('semantics') in ('sort', 'filter') and p['type'] == 'str':
+                # Preserve an observed enum's spelling convention; the grader still
+                # verifies that the server applied the requested constraint.
+                if re.fullmatch(r'[A-Z]+(?:_[A-Z]+)*', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').upper() for v in parameter_values]
+                elif re.fullmatch(r'[a-z]+(?:-[a-z]+)+', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '-', v).strip('-').lower() for v in parameter_values]
+                elif re.fullmatch(r'[a-z]+(?:_[a-z]+)+', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').lower() for v in parameter_values]
+            for value in observed + (encoded or parameter_values):
                 try: typed = coerce(value, p['type'])
                 except (ValueError, TypeError): continue
                 options[json.dumps(typed)] = typed
             if not options: continue
             name = e['id'] + '_arg_' + str(i)
-            questions.append(question(name, 'Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Never use a different entity, place, number or date. Function: '+e['function']+'; parameter: '+json.dumps(p), ['KEEP']+list(options)))
+            questions.append(question(name, 'Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Use observed wire codes when they mean the requested filter/sort (e.g. cat=apa means apartments). Do not replace opaque category IDs or enums with English phrases. Set labelled price, condition and sort filters when specified. Never use a different entity, place, number or date. Function: '+e['function']+'; parameter: '+json.dumps(p), ['KEEP']+list(options)))
             bindings[name] = (e['id'], i, options)
     return questions[:400], {q['name']: bindings[q['name']] for q in questions[:400]}
 
@@ -99,7 +117,7 @@ def detail_candidates(listing, endpoints, limit=4):
                         try: args[i] = coerce(value, p['type'])
                         except (ValueError, TypeError): valid = False; break
                         matched = True
-                matched = matched and valid
+                matched = (matched or not names) and valid
             else:
                 slots = [(i,p) for i,p in enumerate(e['params']) if p.get('semantics') == 'id' and (key == 'id' or key in (p['name'], p.get('python_name')))]
                 if len(slots) == 1:

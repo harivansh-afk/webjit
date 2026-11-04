@@ -85,7 +85,7 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
 }
 
 /// Queue post-run compilation without waiting for Python, labelling, or publication.
-pub fn compile_recording(path: &str) -> Result<()> {
+pub async fn compile_recording(path: &str, goal: Option<&str>, cdp: &str) -> Result<()> {
     if std::env::var("BDU_ATLAS").as_deref() == Ok("0") { return Ok(()); }
     let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| {
         format!("{}/../jit", env!("CARGO_MANIFEST_DIR"))
@@ -93,6 +93,17 @@ pub fn compile_recording(path: &str) -> Result<()> {
     let mut command = std::process::Command::new("uv");
     command.args(["run", "--project", &project, "jit", "ingest", path]);
     if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
+    if let Some(goal) = goal {
+        // Finish the owned background capture before the caller can close its browser.
+        let mut capture = tokio::process::Command::new("uv");
+        capture.args(["run", "--project", &project, "jit", "learn-detail", path,
+            "--goal", goal, "--cdp", cdp]);
+        capture.kill_on_drop(true).stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        if let Err(error) = tokio::time::timeout(std::time::Duration::from_secs(20), capture.status()).await {
+            eprintln!("atlas detail capture timed out: {error}");
+        }
+    }
     let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
     command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);
     #[cfg(unix)] {
