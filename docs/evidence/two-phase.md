@@ -1,24 +1,56 @@
 # Two-phase returns
 
 <!-- CURRENT_RESULTS -->
-## Current acceptance result
+## Final measured result
 
-**Keep the default off.** Repeat one is complete: judge B drops from 41/83 to 36/83, so the accuracy gate fails. Repeat two is running within the remaining wall budget.
+**Keep the default off.** The complete first pair loses five judge-B passes (41 to 36), despite a lower median wall. The second pair covers only 24/83 tasks per arm and is slower with completion enabled. The required default gate fails.
 
-| Repeat / arm | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 / off | 36/83 | 41/83 | 30.01 s | 528 | 0 | 8,198,858 | 0 | 0 / 0 |
-| 1 / on | 29/83 | 36/83 | 27.73 s | 431 | 209 | 7,674,218 | 294,905 | 31 / 178 |
+| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback | Usage rows |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 / off | 83 | 36/83 | 41/83 | 30.01s | 528 | 0 | 8,198,858 | 0 | 0 / 0 | 82/83 |
+| 1 / on | 83 | 29/83 | 36/83 | 27.73s | 431 | 209 | 7,674,218 | 294,905 | 31 / 178 | 81/83 |
+| 2 / off | 24 | 7/24 | 12/24 | 22.41s | 138 | 0 | 2,424,639 | 0 | 0 / 0 | 24/24 |
+| 2 / on | 24 | 9/24 | 12/24 | 27.06s | 129 | 70 | 2,635,840 | 102,998 | 13 / 57 | 24/24 |
 
-Recorded completion acceptance is **31/209 (14.8%)**, with 178 fallbacks, including 163 explicit abstentions. Completion wall totals 379,477 ms. Planner calls have medians 5.5 off and 4 on among rows with usage.
+on-r1: completion acceptance 31/209 (14.8%); 178 fallbacks, including 163 explicit abstentions; 379477 ms recorded completion wall; 0 calls without provider usage.
 
-Counts/tokens are recorded lower bounds: CLI usage is missing for one off row and two on rows. The lost cleanup row has unknown wall; the on median uses 82 known values, while all 83 attempts remain in score denominators. Judge B has one invalid-JSON failure off and two on; no grades were rerolled.
+on-r2: completion acceptance 13/70 (18.6%); 57 fallbacks, including 55 explicit abstentions; 131826 ms recorded completion wall; 0 calls without provider usage.
 
-Full first-pair snapshot: [report](../../bench/results/two-phase/repeat1-report.md), [summary](../../bench/results/two-phase/repeat1-summary.json).
+Default gate: OFF (gate not met or incomplete)
+
+- off-r1: 1 execution errors; 1 rows missing usage; 0 rows missing wall; 0 rows not judged; 1 judge cells not graded; median load 2.12.
+- on-r1: 2 execution errors; 2 rows missing usage; 1 rows missing wall; 0 rows not judged; 2 judge cells not graded; median load 2.245.
+- off-r2: 0 execution errors; 0 rows missing usage; 0 rows missing wall; 0 rows not judged; 0 judge cells not graded; median load 26.78.
+- on-r2: 0 execution errors; 0 rows missing usage; 0 rows missing wall; 0 rows not judged; 0 judge cells not graded; median load 26.665.
+
+| Deopt | Off r1 | On r1 | Off r2 | On r2 |
+|---|---:|---:|---:|---:|
+| AssertionError | 49 | 34 | 7 | 9 |
+| Blocked return | 1 | 2 | 1 | 1 |
+| EOF without return | 269 | 203 | 80 | 63 |
+| Guard failure | 6 | 0 | 2 | 0 |
+| LookupError | 41 | 54 | 13 | 14 |
+| Parse error | 0 | 1 | 0 | 0 |
+| RuntimeError | 57 | 51 | 13 | 18 |
+| Target missing | 7 | 2 | 0 | 0 |
+| click had no effect on button "Mac menu" | 0 | 1 | 0 | 0 |
+| click had no effect on link "Learning and Perception" | 1 | 1 | 1 | 1 |
+| landed on an error page (Access Denied); go back and use the site's own navigation | 3 | 2 | 0 | 0 |
+| landed on an error page (Department of Justice / Homepage / United States Department of Justice); go | 1 | 1 | 0 | 0 |
+| landed on an error page (Just a moment...); go back and use the site's own navigation | 1 | 1 | 0 | 0 |
+| landed on an error page (seatgeek.com); go back and use the site's own navigation | 4 | 0 | 0 | 0 |
+| missing run_program | 18 | 7 | 0 | 0 |
+| navigate to https | 3 | 2 | 0 | 1 |
+
+Across recorded calls, **44/279 completions were accepted (15.8%)**, with **235 fallbacks**, including 218 explicit abstentions. Total recorded completion wall is 511,303 ms. Tokens include cached input and output. Counts and tokens are lower bounds where CLI usage is missing; no recorded completion response is missing provider usage. All saved rows have judgments. Three judge-B JSON failures remain fail-closed, without grade rerolls.
+
+Repeat two is **partial**, with the identical first 24 tasks in both arms: **59 tasks per arm (118 runs) remain unmeasured**. A cleanup timeout stopped execution; the later resume reached the reserved deadline without starting another task. No full second-repeat claim is made. Concurrent host load was substantially higher in repeat two; compare arms within each repeat only.
+
+Artifacts: [final report](../../bench/results/two-phase/report.md), [machine-readable summary](../../bench/results/two-phase/summary.json), [manifest](../../bench/results/two-phase/manifest.json).
 <!-- END_CURRENT_RESULTS -->
 
 `BDU_TWO_PHASE=1` enables a separate Haiku return-completion call for whole DSL
-programs that reach EOF after executing a read. Default remains off pending the complete paired gate. Hari approved Haiku 4.5 after the gateway rejected Haiku 5.5. Python and programs ending in failed actions, guards,
+programs that reach EOF after executing a read. Default remains off because the paired gate failed. Hari approved Haiku 4.5 after the gateway rejected Haiku 5.5. Python and programs ending in failed actions, guards,
 or invalid explicit returns retain their existing planner re-entry.
 
 The planner may stop after its reads when it cannot yet write the return; it
@@ -60,7 +92,7 @@ Each row records host load, binary hash, task hash, model, traces and usage.
 `bench/results/two-phase/manifest.json` pins binary/harness/judge/task hashes.
 The runner uses `bench/harness.py::run_one`, including its per-port browser lock,
 ordinary cleanup and accounting, then invokes `bench/judge.py` incrementally.
-Failures stay in the full-83 denominator. Missing CLI JSON means unknown usage,
+Failures stay in the attempted-task denominator (83 in repeat one, 24 in repeat two). Missing CLI JSON means unknown usage,
 not zero actual usage. Live sites, shared cache/cookies and concurrent host/provider
 load remain limitations even with paired ordering.
 
@@ -76,14 +108,17 @@ checks and measurement. Credentials are inherited, never stored in artifacts.
 git push origin two-phase
 cargo test
 uv run --no-project python -m unittest discover -s bench -p test_harness.py
+uv run --no-project python -m unittest discover -s bench -p test_two_phase.py
 cargo build --release -p bdu
 export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 # Copy /tmp/bdu-agent-b3/launch.sh, replacing only profile and port.
 /tmp/bdu-two-phase/launch.sh > /tmp/bdu-two-phase/chromium.log 2>&1
 uv run --script bench/two_phase.py --repeat 1 --deadline 1793836560
+# Resume repeat one after cleanup interruption:
+uv run --script bench/two_phase.py --repeat 1 --deadline 1793835900
 # After saving and pushing the first pair:
 uv run --script bench/two_phase.py --repeat 2 --deadline 1793835900
-uv run --no-project python bench/two_phase_report.py
+uv run --no-project python bench/two_phase_report.py > bench/results/two-phase/report.md
 git diff --check
 ```
 
@@ -97,82 +132,15 @@ uv run --script bench/judge.py bench/results/two-phase/on-r1.jsonl
 ```
 
 `cargo test`: 274 passed, 10 intentionally ignored, zero failures.
-Harness: 34 passed. The new executor regression checks completion acceptance with
+Harness: 34 passed. Cleanup-result persistence regression: 1 passed. The new executor regression checks completion acceptance with
 current reads, no repeated surface calls, stale-read and failed-action refusal,
 and invalid/duplicate citation rejection. Ignored live integration tests were not
 run. The initial compile exposed a missing `Clone` derive in the completion
 client; it was fixed and pushed before the successful full test run and release.
 
-## Unavailable-model diagnostic (superseded)
+## Excluded diagnostics
 
-The original attempt kept the default off because the requested model was unavailable.
-The configured endpoint returns HTTP 400 for `claude-haiku-5-5`:
-`{"type":"error","error":{"type":"invalid_request_error","message":"unknown provider for model claude-haiku-5-5"}}`.
-Its authenticated `/v1/models` list includes `claude-haiku-4-5-20251001` but no
-Haiku 5.5. No alternate model was silently substituted. `BDU_COMPLETION_MODEL`
-now permits an explicit override; the requested 5.5 ID remains the default.
-The runner preflights model availability before spending further benchmark calls.
-
-The run was interrupted after three paired tasks. All six saved rows were judged
-with observations; the interrupted fourth task was not persisted and is not
-included. Raw rows, judgments, hashes and summary are preserved in
-[`two-phase-unavailable`](../../bench/results/two-phase-unavailable/).
-These are **diagnostic results, not an easy-83 acceptance comparison**. Remaining
-80 tasks in repeat one and all 83 in repeat two were not measured. Scores below
-use the three observed tasks, not a misleading full-83 claim.
-
-| Repeat / arm | Measured tasks | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 / off | 3/83 | 0/3 | 1/3 | 19.13 s | 17 | 0 | 208,974 | 0 | 0 / 0 |
-| 1 / on | 3/83 | 1/3 | 1/3 | 21.19 s | 17 | 10 | 311,145 | 0 | 0 / 10 |
-| 2 / off | not run | — | — | — | — | — | — | — | — |
-| 2 / on | not run | — | — | — | — | — | — | — | — |
-
-Completion acceptance: **0/10 (0%)**; all ten failed at transport and correctly
-fell back. Total recorded completion time was 5 ms (integer milliseconds per
-request), with zero provider usage reported. This is not evidence about Haiku's
-answer quality or latency. Planner input/output: off 204,134 / 4,840; on
-305,673 / 5,472. All six persisted rows have CLI usage and judge results; no judge
-API/schema errors occurred. One task in each arm exhausted the planner cap and
-has an incomplete verdict. Median start load: off 11.57, on 8.67.
-
-| Planner deopt category | Off repeat 1 | On repeat 1 |
-|---|---:|---:|
-| EOF without return | 7 | 10 |
-| Guard failure | 1 | 0 |
-| LookupError | 1 | 0 |
-| RuntimeError | 4 | 4 |
-| missing run_program | 2 | 0 |
-| AssertionError | 0 | 1 |
-
-The final code was again committed/pushed, then `cargo test` and the release build
-passed after adding the explicit model override and model-request regression.
-That test verifies the small completion prompt, absence of tools, disabled
-thinking, and unchanged planner request. This final binary has not had a valid
-model-backed completion acceptance run.
-
-Additional commands actually run:
-
-```sh
-# Finish judging every persisted diagnostic row:
-uv run --script bench/judge.py bench/results/two-phase/off-r1.jsonl
-# Preserve interrupted experiment, never mix it into a fresh model comparison:
-mv bench/results/two-phase bench/results/two-phase-unavailable
-uv run --no-project python bench/two_phase_report.py --results-dir bench/results/two-phase-unavailable
-```
-
-At that interruption, the full 83-task pair, repeat two and accepted live Haiku completion were not measured. The approved continuation below supersedes the model-availability blocker. Diagnostic rows are excluded from the fresh comparison.
-
-PR: [#46](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/46).
-The private port-19235 Chromium was stopped after preserving the diagnostic run.
-
-## Approved Haiku 4.5 continuation
-
-On 2026-11-04, Hari approved `claude-haiku-4-5-20251001` as the default completion
-model. `BDU_COMPLETION_MODEL` remains an explicit override. The unavailable-model
-rows above remain a separate diagnostic artifact and are never reused for the
-fresh acceptance run in `bench/results/two-phase/`. The fresh run repeats the
-same 83-task protocol, one complete paired repeat before the second.
+The unavailable Haiku 5.5 diagnostic is preserved in [two-phase-unavailable](../../bench/results/two-phase-unavailable/). Hari then approved `claude-haiku-4-5-20251001`, which is the implemented default with `BDU_COMPLETION_MODEL` override. Diagnostic rows are excluded from the final comparison.
 
 ### Output-grammar correction before acceptance
 
@@ -198,3 +166,16 @@ with unknown outcome, wall and usage, not rerun. Its cleanup traceback is saved.
 The runner now persists the row even if extra cleanup fails, then stops. Harness,
 judges, binary and prompt are unchanged. Median wall excludes this unknown value,
 and incomplete wall coverage cannot justify a default flip.
+
+Repeat two stopped after task 24 (`47186fac8e7c7277af01144644eb4e0b`) on another extra cleanup timeout. The fix preserved this completed row before stopping. Both timeout tracebacks are retained as `cleanup-failure.txt` and `cleanup-failure-r2.txt` in the results directory. The same browser recovered, with no browser restart during final measurements. Other repeat-one failures were a planner connection timeout and an NBA task CDP `Accessibility.getFullAXTree` timeout.
+
+Final saved repeat-two judgments were completed with:
+
+```sh
+BDU_CDP=http://127.0.0.1:19235 uv run --script bench/judge.py bench/results/two-phase/off-r2.jsonl
+BDU_CDP=http://127.0.0.1:19235 uv run --script bench/judge.py bench/results/two-phase/on-r2.jsonl
+```
+
+The owned scratch Chromium was stopped and port 19235 verified closed. No additional benchmark calls were made after the measurement deadline. The remaining 118 runs and ignored live integration tests are not done.
+
+PR: [#46](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/46).
