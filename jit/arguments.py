@@ -19,6 +19,25 @@ def goal_values(goal):
     return list(dict.fromkeys(result + noun_choices(text)))[:100]
 
 
+def encoded_dates(goal, parameter):
+    """Translate explicit dates only when the observed wire value establishes encoding."""
+    from datetime import datetime, timezone
+    if not re.search(r'date|time|since|until|start|end|from|to', parameter['name'], re.I): return []
+    values=[]
+    for value in goal_values(goal):
+        for fmt in ('%Y-%m-%d','%B %d, %Y','%B %d %Y'):
+            try:
+                date=datetime.strptime(value,fmt).replace(tzinfo=timezone.utc)
+            except ValueError: continue
+            example=str(parameter.get('example',''))
+            if re.fullmatch(r'\d{4}-\d{2}-\d{2}',example): values.append(date.strftime('%Y-%m-%d'))
+            elif re.fullmatch(r'\d{8}',example) and example.startswith(('19','20')): values.append(date.strftime('%Y%m%d'))
+            elif re.fullmatch(r'\d{10}',example): values.append(str(int(date.timestamp())))
+            elif re.fullmatch(r'\d{13}',example): values.append(str(int(date.timestamp()*1000)))
+            break
+    return list(dict.fromkeys(values))
+
+
 def coerce(value, typ):
     if typ == 'str': return str(value)
     if typ == 'int': return int(value)
@@ -40,7 +59,7 @@ def argument_questions(endpoints, goal):
             observed = [p.get('example')]
             for request in e.get('examples', []):
                 observed += parse_qs(urlsplit(request['url']).query).get(p['name'], [])
-            parameter_values = values
+            parameter_values = encoded_dates(goal, p) + values
             if p.get('semantics') == 'sort':
                 parameter_values = re.findall(r'\b(?:most helpful|most recent|lowest price|highest price|highest rated|best selling|newest|oldest|latest|relevance|popular)\b', goal, re.I)
             encoded = []

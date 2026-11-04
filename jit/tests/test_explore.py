@@ -40,3 +40,12 @@ def test_live_url_survives_matching_multiple_detail_endpoints():
     second=deepcopy(first);second.update(id='two',function='detail_two')
     rows={'rows':[{'url':'https://example.test/item/9'}]}
     assert [c['args'] for c in detail_candidates(rows,[first,second])]==[[9],[9]]
+
+
+def test_explicit_dates_use_observed_wire_encoding():
+    from jit.arguments import encoded_dates
+    goal='Find the closing price on March 17, 2023.'
+    assert encoded_dates(goal,dict(name='start_date',example='2024-01-01'))==['2023-03-17']
+    assert encoded_dates(goal,dict(name='start_time',example=1704067200))==['1679011200']
+    assert encoded_dates(goal,dict(name='start_time',example=1704067200000))==['1679011200000']
+    assert not encoded_dates(goal,dict(name='product_id',example=1704067200))
