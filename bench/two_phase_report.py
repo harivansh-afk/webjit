@@ -56,6 +56,10 @@ def main():
                 completion_input=total('completion_input_tokens'), completion_output=total('completion_output_tokens'),
                 completion_ms=total('completion_ms'), accepted=accepted, fallback=fallback,
                 errors=sum(bool(r.get('error')) for r in rows), judge_errors=judge_errors,
+                planner_calls_median=median(r['model_calls'] for r in usage) if usage else None,
+                completion_calls_median=median(r.get('completion_calls', 0) for r in usage) if usage else None,
+                completion_usage_missing=sum(r.get('completion_calls', 0) - len(r['bdu'].get('completion_usage', [])) for r in usage),
+                completion_abstentions=sum(t.get('source', '').strip() == 'INSUFFICIENT' for r in usage for t in r['bdu'].get('trace', []) if t.get('kind') == 'completion'),
                 median_load=median(loads) if loads else None)
             s = summaries[key]
             w = f'{wall:.2f}s' if wall is not None else '—'
@@ -64,6 +68,9 @@ def main():
     complete = all(s['rows'] == s['judged'] == s['wall_rows'] == 83 and s['judge_errors'] == 0 for s in summaries.values())
     gate = complete and all(summaries[f'on-r{r}']['b'] >= summaries[f'off-r{r}']['b'] and summaries[f'on-r{r}']['median_wall'] < summaries[f'off-r{r}']['median_wall'] for r in (1,2))
     print('\n'.join(table))
+    for key, s in summaries.items():
+        if s['completion_calls']:
+            print(f"\n{key}: completion acceptance {s['accepted']}/{s['completion_calls']} ({s['accepted']/s['completion_calls']:.1%}); {s['fallback']} fallbacks, including {s['completion_abstentions']} explicit abstentions; {s['completion_ms']} ms recorded completion wall; {s['completion_usage_missing']} calls without provider usage.")
     print('\nDefault gate: ' + ('PASS' if gate else 'OFF (gate not met or incomplete)'))
     print('\n' + '\n'.join(failures))
     print('\n| Deopt | Off r1 | On r1 | Off r2 | On r2 |\n|---|---:|---:|---:|---:|')
