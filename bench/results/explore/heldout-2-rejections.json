@@ -1,0 +1,303 @@
+{
+  "phase": "heldout-2",
+  "counts": {
+    "e": 1,
+    "d": 4,
+    "c": 2,
+    "a": 1
+  },
+  "rows": [
+    {
+      "task": "d730f4ff450da1bd60a836163736ef6a",
+      "goal": "Go to https://www.rei.com/ and Find the best-selling GORE-TEX men's hiking shoe priced between $100.00 and $199.99 with a rating of 4 stars or higher, and show its most helpful comment.",
+      "audit": "/tmp/bdu-jit-compiler/answers/ed059da514654b13abd767b494bde219/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "e",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.05
+        },
+        {
+          "value": "b",
+          "probability": 0.0
+        },
+        {
+          "value": "c",
+          "probability": 0.07
+        },
+        {
+          "value": "d",
+          "probability": 0.14
+        },
+        {
+          "value": "e",
+          "probability": 0.56
+        },
+        {
+          "value": "f",
+          "probability": 0.18
+        }
+      ],
+      "p": 0.0,
+      "errors": [
+        "grading: HTTPStatusError: Server error '503 Service Unavailable' for url 'https://api.openai.com/v1/decisions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503"
+      ],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "b922508886ded315c9835457a6eb43ea",
+      "goal": "Go to https://jobs.chronicle.com and Browse tenured/tenure-track faculty positions in Computer Sciences & Technology in California.",
+      "audit": "/tmp/bdu-jit-compiler/answers/b3ec42f787fb4c4aaf0056daf1a3b82f/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "d",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.29
+        },
+        {
+          "value": "b",
+          "probability": 0.06
+        },
+        {
+          "value": "c",
+          "probability": 0.09
+        },
+        {
+          "value": "d",
+          "probability": 0.4
+        },
+        {
+          "value": "e",
+          "probability": 0.05
+        },
+        {
+          "value": "f",
+          "probability": 0.11
+        }
+      ],
+      "p": 0.0,
+      "errors": [
+        "grading: HTTPStatusError: Server error '503 Service Unavailable' for url 'https://api.openai.com/v1/decisions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503"
+      ],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "2c8ef01a92c71ba9ef2e59bb17eea2b3",
+      "goal": "Go to https://www.costco.com/ and If there are any discounts on the Apple Mac Studio, add the one with the largest absolute discount to my cart; otherwise, add the cheapest one.",
+      "audit": "/tmp/bdu-jit-compiler/answers/be773ed4ee9543799b63a3c1b319c888/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "d",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.07
+        },
+        {
+          "value": "b",
+          "probability": 0.0
+        },
+        {
+          "value": "c",
+          "probability": 0.16
+        },
+        {
+          "value": "d",
+          "probability": 0.53
+        },
+        {
+          "value": "e",
+          "probability": 0.03
+        },
+        {
+          "value": "f",
+          "probability": 0.21
+        }
+      ],
+      "p": 0.0,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "fb7b4f784cfde003e2548fdf4e8d6b4f",
+      "goal": "Go to https://www.discogs.com/ and Open the page with an overview of the submission of releases on Discogs.",
+      "audit": "/tmp/bdu-jit-compiler/answers/c56b3d7485af41d18b588644a22b52d8/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "c",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.18
+        },
+        {
+          "value": "b",
+          "probability": 0.01
+        },
+        {
+          "value": "c",
+          "probability": 0.66
+        },
+        {
+          "value": "d",
+          "probability": 0.12
+        },
+        {
+          "value": "e",
+          "probability": 0.02
+        },
+        {
+          "value": "f",
+          "probability": 0.01
+        }
+      ],
+      "p": 0.01,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "c801d1c951f59297f526bab84fa86c6e",
+      "goal": "Go to https://store.steampowered.com/ and Browse the latest negative reviews from players with over 100 hours of playtime for the game that won the 2023 VR Game of the Year Award.",
+      "audit": "/tmp/bdu-jit-compiler/answers/3e6b937ff53e4940bf8f96eaba6eea61/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "d",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.3
+        },
+        {
+          "value": "b",
+          "probability": 0.01
+        },
+        {
+          "value": "c",
+          "probability": 0.2
+        },
+        {
+          "value": "d",
+          "probability": 0.43
+        },
+        {
+          "value": "e",
+          "probability": 0.02
+        },
+        {
+          "value": "f",
+          "probability": 0.04
+        }
+      ],
+      "p": 0.0,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "1ab384fb3a791edfb410213cc6b82151",
+      "goal": "Go to https://phet.colorado.edu/ and Show me the result of a proton emission decay for a Beryllium nucleus with 6 protons and 4 neutrons in the simulation.",
+      "audit": "/tmp/bdu-jit-compiler/answers/8cb82a7f021449d5a2f0ef3743ba7f17/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "d",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.17
+        },
+        {
+          "value": "b",
+          "probability": 0.01
+        },
+        {
+          "value": "c",
+          "probability": 0.34
+        },
+        {
+          "value": "d",
+          "probability": 0.37
+        },
+        {
+          "value": "e",
+          "probability": 0.03
+        },
+        {
+          "value": "f",
+          "probability": 0.08
+        }
+      ],
+      "p": 0.0,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "fcf4952d2a1d80ea505c555c3c3b54e7",
+      "goal": "Go to https://www.cars.com/ and Find the cheapest used  8-cylinder bmw made between 2005-2015 and priced from 25,000 to  50,000 dollars with mileage less than 50,000 miles or less.",
+      "audit": "/tmp/bdu-jit-compiler/answers/70d7b3e0ab954d7cb9958bd5c4251550/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "a",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.87
+        },
+        {
+          "value": "b",
+          "probability": 0.01
+        },
+        {
+          "value": "c",
+          "probability": 0.11
+        },
+        {
+          "value": "d",
+          "probability": 0.01
+        },
+        {
+          "value": "e",
+          "probability": 0.0
+        },
+        {
+          "value": "f",
+          "probability": 0.0
+        }
+      ],
+      "p": 0.0,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    },
+    {
+      "task": "c39d6c245f8243993e707d54d2f4acec",
+      "goal": "Go to https://www.leagueoflegends.com/ and Browse the final skin in the list for the champion Ahri.",
+      "audit": "/tmp/bdu-jit-compiler/answers/dae17e61206e4eb4ba30429474513283/result.json",
+      "method": "Decisions classification; not independent human ground truth",
+      "bucket": "c",
+      "probabilities": [
+        {
+          "value": "a",
+          "probability": 0.02
+        },
+        {
+          "value": "b",
+          "probability": 0.0
+        },
+        {
+          "value": "c",
+          "probability": 0.86
+        },
+        {
+          "value": "d",
+          "probability": 0.11
+        },
+        {
+          "value": "e",
+          "probability": 0.0
+        },
+        {
+          "value": "f",
+          "probability": 0.01
+        }
+      ],
+      "p": 0.0,
+      "errors": [],
+      "rationale": "See retained current-attempt evidence and classification request."
+    }
+  ]
+}
