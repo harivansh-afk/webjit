@@ -30,7 +30,9 @@ def summarize(mode, repeat):
     inputs=sum(u.get('input_tokens',0) for u in usage)
     cached=sum(u.get('input_tokens_details',{}).get('cached_tokens',0) for u in usage)
     writes=sum(u.get('input_tokens_details',{}).get('cache_write_tokens',0) for u in usage)
-    assert not writes, 'cache writes need explicit TTL cost attribution'
+    writes_30m=sum(u.get('input_tokens_details',{}).get('cache_write_tokens_details',{}).get('ttl_30m_tokens',0) for u in usage)
+    writes_12h=sum(u.get('input_tokens_details',{}).get('cache_write_tokens_details',{}).get('ttl_12h_tokens',0) for u in usage)
+    assert writes == writes_30m + writes_12h, 'cache writes need explicit TTL cost attribution'
     errors=sum(bool(r.get('error')) for r in raw)
     eligible=[r for r in judged if not r.get('ineligible')]
     deopts=Counter(category(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))
@@ -57,7 +59,8 @@ def summarize(mode, repeat):
                 eligible=len(eligible),eligible_a=sum(r['judge_a']['verdict'] for r in eligible),eligible_b=sum(r['judge_b']['verdict'] for r in eligible),
                 median_wall=median(r['wall_s'] for r in raw),planner_calls=sum(r.get('model_calls',0) for r in raw),decision_calls=len(calls),
                 planner_input=sum(r.get('input_tokens',0) for r in raw),planner_output=sum(r.get('output_tokens',0) for r in raw),
-                decisions_input=inputs,decisions_cached=cached,decisions_cost=((inputs-cached)*0.10+cached*0.01)/1e6,
+                decisions_input=inputs,decisions_cached=cached,decisions_write_30m=writes_30m,decisions_write_12h=writes_12h,
+                decisions_cost=((inputs-cached-writes)*0.10+cached*0.01+writes_30m*0.125+writes_12h*0.25)/1e6,
                 decision_latency_median=median(e['latency_ms'] for e in calls) if calls else None,
                 decision_latency_over_1s=sum(e['latency_ms']>1000 for e in calls),
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
