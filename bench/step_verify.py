@@ -1,5 +1,6 @@
 """Paired Easy-83 experiment; invokes the unmodified harness and judges."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,24 @@ def main():
     tasks = json.loads((ROOT/'bench/omw-easy.json').read_text())[:args.limit]
     modes = ('off','on') if args.mode == 'both' else (args.mode,)
     repeats = range(1,args.repeats+1)
+    manifest = {
+        'source_commit': subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
+        'binary_sha256': hashlib.sha256((ROOT/'target/release/bdu').read_bytes()).hexdigest(),
+        'harness_sha256': hashlib.sha256((ROOT/'bench/harness.py').read_bytes()).hexdigest(),
+        'judge_sha256': hashlib.sha256((ROOT/'bench/judge.py').read_bytes()).hexdigest(),
+        'tasks_sha256': hashlib.sha256((ROOT/'bench/omw-easy.json').read_bytes()).hexdigest(),
+        'task_ids': [task['id'] for task in tasks], 'modes': modes, 'repeats': args.repeats,
+        'cdp_port': 19236, 'profile': '/tmp/bdu-step-verify/profile',
+        'agent': 'claude-sonnet-5-5', 'judges': 'claude-opus-5-5', 'planner_call_cap': 12,
+    }
+    manifest_path = OUT/'manifest.json'
+    if manifest_path.exists():
+        previous = json.loads(manifest_path.read_text())
+        for key in ('binary_sha256','harness_sha256','judge_sha256','tasks_sha256','task_ids','repeats'):
+            if previous[key] != manifest[key]:
+                raise RuntimeError(f'{key} changed; use a new output directory')
+    else:
+        manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
     judges = {}
     def judge(path):
         previous = judges.get(path)
