@@ -1,5 +1,6 @@
 """Extract request-correlated evidence; ignore unrelated page/ad network failures."""
 import collections
+import gzip
 import json
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
@@ -31,7 +32,12 @@ def extract(row):
             'loadingFailed':[{k:f[k] for k in ('errorText','corsErrorStatus','blockedReason') if k in f} for f in failures],
             'console':[{'level':e.get('level'),'text':e.get('text')} for e in logs], 'http_status':statuses}
 def main():
-    phases={phase:[json.loads(l) for l in (OUT/(phase+'.jsonl')).read_text().splitlines()] for phase in ['before','before-recorded-page','step2','native-initial']}
+    def load(phase):
+        path=OUT/(phase+'.jsonl')
+        text=path.read_text() if path.exists() else gzip.open(str(path)+'.gz','rt').read()
+        return [json.loads(line) for line in text.splitlines()]
+    native='native-final' if (OUT/'native-final.jsonl').exists() or (OUT/'native-final.jsonl.gz').exists() else 'native-initial'
+    phases={phase:load(phase) for phase in ['before','before-recorded-page','step2',native]}
     evidence=[]
     for i,row in enumerate(phases['before']):
         example=row['examples'][0];recordings=[]
@@ -51,7 +57,7 @@ def main():
     (OUT/'causes.json').write_text(json.dumps(evidence,indent=2)+'\n')
     lines=['| Task | Function | Page origin → request origin | Step 2 cause | Dropped app headers | Native replay |','|---|---|---|---|---|---|']
     for e in evidence:
-        p=e['phases']['step2'];n=e['phases']['native-initial'];lines.append(f"| {e['task']} | {e['function']} | {p['page_origin']} → {p['request_origin']} | {p['cause']} | {', '.join(e['dropped_app_headers']) or 'none'} | {n['cause']} |")
+        p=e['phases']['step2'];n=e['phases'][native];lines.append(f"| {e['task']} | {e['function']} | {p['page_origin']} → {p['request_origin']} | {p['cause']} | {', '.join(e['dropped_app_headers']) or 'none'} | {n['cause']} |")
     (OUT/'cause-table.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps({phase:dict(collections.Counter(e['phases'][phase]['cause'] for e in evidence)) for phase in phases},indent=2))
 if __name__=='__main__':main()
