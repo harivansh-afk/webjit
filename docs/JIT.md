@@ -302,5 +302,5 @@ limitations. Partial crawls are reported and cached, not silently retried.
 Fresh listing rows are ranked for the goal entity before binding detail IDs or
 URLs. Explicit goal dates can use observed ISO, compact-date or Unix timestamp
 filter formats. The p >= 0.90 grade, final decision choice, document-content rule,
-open-page requirement and phrasing gate remain unchanged. See
+phrasing gate remain unchanged. Successful HTML detail reads now carry document proof only when body text or tables are present; link-only listings cannot satisfy document goals. Open, browse and view goals also require successful navigation to the fetched page. See
 `docs/evidence/explore.md` for measurements and rollout status.
