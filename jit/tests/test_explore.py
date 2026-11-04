@@ -111,3 +111,30 @@ def test_label_batch_retries_transient_failure_and_retains_audits(tmp_path):
     assert len(calls)==2
     import json
     assert sorted(json.loads(p.read_text())['status'] for p in tmp_path.glob('batch-*.json'))==[200,503]
+
+
+def test_candidate_reads_overlap_with_a_two_program_bound(tmp_path):
+    import asyncio,json
+    from jit.live import LiveAnswer
+    from jit.fake_runtime import FakeRuntime
+    from test_live import fixture
+    endpoints,records,source,_=fixture()
+    host=tmp_path/'example.com';host.mkdir();(host/'endpoints.json').write_text(json.dumps(endpoints))
+    class Runner(LiveAnswer):
+        active=0;peak=0
+        async def execute(self,src,timeout):
+            self.seq+=1;self.active+=1;self.peak=max(self.peak,self.active)
+            try:
+                await asyncio.sleep(.01)
+                ns=FakeRuntime(records).load(source);out=[];ns['done']=out.append
+                exec(src,ns)
+                return json.loads(out[0])
+            finally:self.active-=1
+        async def decision(self,questions,data,phase,timeout):
+            if phase=='arguments':return {q['name']:{'choice':'KEEP'} for q in questions}
+            if phase=='best':return {'best':{'choice':questions[0]['choices'][0]['value']}}
+            return {q['name']:{'probability':.99} for q in questions}
+    runner=Runner('Find the bread rating','https://example.com','unused',tmp_path,'unused',session='borrowed',audit=tmp_path/'audit')
+    result=asyncio.run(runner.run())
+    assert runner.peak==2 and runner.active==0
+    assert len([c for c in result['candidates'] if c.get('ok')])>=2

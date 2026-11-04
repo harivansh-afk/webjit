@@ -246,8 +246,8 @@ class LiveAnswer:
             choices=live_candidates(endpoints,recorded,self.goal,extra=extra)
             self.result['candidate_plan']=choices
             if not choices:self.result['errors'].append('No eligible SDK candidates')
-            for c in choices:
-                if self.remaining()<8:break  # reserve Decisions/choice/phrasing time
+            async def evaluate_candidate(c):
+                if self.remaining()<8:return  # reserve Decisions/choice/phrasing time
                 c=dict(c,p=0.0)
                 self.result['candidates'].append(c)
                 source=program(c);c['program_index']=self.seq+1
@@ -268,6 +268,10 @@ class LiveAnswer:
                             except Exception as exc:linked.update(ok=False,error=str(exc))
                             self.result['candidates'].append(linked)
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))
+            # SDK reads do not navigate or mutate page state. Keep at most two
+            # subprocesses active; each owns its recording and program audit entry.
+            for offset in range(0,len(choices),2):
+                await asyncio.gather(*(evaluate_candidate(c) for c in choices[offset:offset+2]))
             # Follow fresh result links, even when a literal detail route was never
             # generalized by the compiler. A bounded two-hop chain can reach a detail
             # page then its document. Every target remains on the observed allowlist.

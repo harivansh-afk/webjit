@@ -16,9 +16,19 @@ SCRATCH=Path('/tmp/bdu-explore/smoke')
 CDP='http://127.0.0.1:19234'
 
 class Handler(BaseHTTPRequestHandler):
+    parallel_active=0
+    parallel_peak=0
+    parallel_lock=threading.Lock()
     def log_message(self,*args): pass
     def do_GET(self):
-        if self.path.startswith('/api'):
+        if self.path.startswith('/parallel'):
+            with self.parallel_lock:
+                type(self).parallel_active+=1
+                type(self).parallel_peak=max(type(self).parallel_peak,type(self).parallel_active)
+            time.sleep(.4)
+            with self.parallel_lock:type(self).parallel_active-=1
+            mime,body='application/json',json.dumps({'path':self.path}).encode()
+        elif self.path.startswith('/api'):
             mime, body='application/json',b'{"name":"Bread","price":5}'
         else:
             mime='text/html'
@@ -50,7 +60,19 @@ async def check(origin):
     assert result['blocked_requests'], 'unsafe POST not blocked'
     assert all('/login' not in r['request']['url'] and '/cart' not in r['request']['url'] for r in records)
     assert result['pages_loaded']<=25 and result['seconds']<50
-    return dict(result,model_calls=0,record_count=len(records),preserved_existing_targets=True)
+    from jit.live import LiveAnswer
+    runner=LiveAnswer('fixture',origin,CDP,SCRATCH/'atlas',ROOT/'target/release/bdu',session='explore-parallel-smoke',audit=SCRATCH/'parallel-audit')
+    runner.start=time.monotonic();runner.deadline=runner.start+30
+    await runner.command(['open',origin],10)
+    try:
+        started=time.monotonic()
+        sources=['import json\ndone(json.dumps(fetch('+repr(origin+'/parallel?tag='+str(i))+')))\n' for i in (1,2)]
+        reads=await asyncio.gather(*(runner.execute(src,5) for src in sources))
+        elapsed=time.monotonic()-started
+        assert Handler.parallel_peak==2, 'browser reads did not overlap'
+        assert 'tag=1' in str(reads[0]) and 'tag=2' in str(reads[1]), 'concurrent results mixed'
+    finally: await runner.command(['close'],3)
+    return dict(result,model_calls=0,record_count=len(records),preserved_existing_targets=True,parallel_reads={'peak':Handler.parallel_peak,'seconds':elapsed,'distinct_results':True})
 
 def main():
     SCRATCH.mkdir(parents=True,exist_ok=True)
