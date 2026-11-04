@@ -96,9 +96,14 @@ lower, on three repeats.
 - **Policy revision (compiler second pass, 2026-11-03):** first-party means observed
   in the task page's own traffic, not same-origin. SDK calls may use any HTTP(S)
   origin observed in that page/session, including API, CDN data, graph, weather
-  and search providers. Fetch still runs inside the page with its own observed
-  headers and credentials, subject to the browser's CORS rules; this is not a CORS
-  bypass. Unobserved origins are rejected. The write-safety rule above is unchanged.
+  and search providers. Replay preserves recorded non-sensitive app headers and
+  uses browser credentials. The runtime checks the recorded page origin. On a
+  browser advertising `Agent.getCapabilities.supportsFetch`, SDK reads use
+  `Agent.fetch` in that page's storage partition and network isolation context,
+  without renderer CORS enforcement. Other browsers use in-page Fetch with
+  `credentials: include` and recorded mode/referrer where representable.
+  Unobserved origins, including redirect destinations, are rejected before
+  transmission on both paths. The write-safety rule above is unchanged.
 - Schema validated on every call; mismatch is a deopt with the reason, never a silent
   empty result.
 - The atlas is per user data directory; nothing is shared between users.
@@ -171,6 +176,27 @@ Fetch policy includes the current page origin, the site's atlas `observed_origin
 from the page during the run. SDK flags do not disable the atlas origin policy.
 Host replay requests are identified separately and cannot authorize their own
 refused redirect destinations. Redirects are paused and checked before transmission
-using CDP network request identity; browser credentials and CORS still apply.
+using CDP network request identity on the in-page path. The native path validates
+redirects in the browser loader before following them; browser credentials still
+apply, while renderer CORS does not.
 
 Reproduction and measured rollout recommendation: `bench/results/warm-first/report.md`.
+
+### Fetch replay correction
+
+`Agent.fetch` is enabled only by the existing `--enable-agent-protocol` switch.
+The runtime uses capability advertisement, and falls back only when the capability
+is absent; native HTTP/network failures never silently retry a second request.
+The command returns status, non-sensitive response headers, and a body capped at
+4 MiB, with a 10-second network deadline. Cookies and Authorization are never
+copied from recordings. Cookie authentication uses the page's browser session;
+JavaScript-managed bearer authorization is not synthesized. Navigation/document
+GETs omit the Origin header; cross-origin CORS fetches derive it from the actual
+page. A recorded `same-origin` mode further narrows the permitted origins.
+
+Standalone answerability retries a failed site root once at an actually recorded
+same-origin GET document (for example a locale entry point). Borrowed warm-first
+sessions still do not navigate. Frozen atlas metadata is not regenerated.
+
+Cause evidence, two 38-task repeats, the 83-task split, and exact commands are in
+`docs/evidence/fetch-fix.md`. The warm-first default remains off.
