@@ -30,6 +30,7 @@ def main():
     groups={name:read(OUT/(name+'.judged.jsonl')) for name in ['repeat-1','repeat-2','repeat-3','heldout-1','heldout-2']}
     summary={name:summarize(rows) for name,rows in groups.items()}
     lines=['# Atlas learning after every run','',
+           '`bdu run` now queues detached per-host atlas compilation after success or a returned run error. `BDU_ATLAS=0` disables compilation. Recordings are retained, new endpoint labels reuse evidence-hash caches, existing endpoints merge without changing public SDK names, and per-run reports track compile time and estimated label cost. Warm candidates add typed goal arguments, live listing-to-detail links and HTML lifts.','',
            'The reader atlas is frozen at the start of each repeat; detached compilation writes to the accumulating atlas. Repeat 1 begins empty. Each repeat starts with a fresh browser profile on port 19234. The same 83 tasks run in the same order, then 12 previously unseen sites run twice. Sonnet 5.5 performs tasks; unchanged `bench/judge.py` uses Opus 5.5 for judges A and B, including observations. Failed/missing judgments count as false.','',
            'Acceptance remains p >= 0.90 after the original sufficiency predicate and best-candidate decision, followed by successful phrasing. Listing/detail joins use fresh rows; stored rows cannot become live answers.','',
            '| Repeat | Completed rows | Fire rate | Accepted B | Judge A | Judge B | Median wall s | Mean calls | Mean tokens |',
