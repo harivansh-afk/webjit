@@ -40,6 +40,7 @@ def summarize(mode, repeat):
     eligible=[r for r in judged if not r.get('ineligible')]
     deopts=Counter(category(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))
     fallback=Counter('low confidence twice' if 'confidence below' in e.get('reason','') else 'choice budget' if 'choice budget' in e.get('reason','') else 'candidate set empty' for r in raw for e in r.get('bdu',{}).get('deopts',[]) if 'choice confidence below' in e.get('reason','') or 'choice candidates empty' in e.get('reason','') or 'choice budget' in e.get('reason',''))
+    page_counts=[r['pages_after'] for r in raw if isinstance(r.get('pages_after'),int)]
     answers=[r for r in raw if r.get('completed')]
     recovered_answers=sum(any(a.get('name')=='ready' and a.get('probability',1)<0.5 for e in r.get('bdu',{}).get('decision_events',[]) for a in (e.get('response') or {}).get('answers',[])) for r in answers)
     terminal_not_ready=0
@@ -78,6 +79,8 @@ def summarize(mode, repeat):
                 sonnet_reentries=sum(max(0,r.get('model_calls',0)-1) for r in raw),
                 completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,flagged_source_answers=flagged_source_answers if mode=='on' else None,
                 unknown_usage=sum('bdu' not in r for r in raw),
+                pages_after_min=min(page_counts) if page_counts else None,pages_after_max=max(page_counts) if page_counts else None,
+                cleanup_errors=sum(bool(r.get('cleanup_error')) for r in raw),
                 load_median=median(float(r['loadavg_start'].split()[0]) for r in raw if r.get('loadavg_start')),
                 binary_sha256=sorted({r['binary_sha256'] for r in raw if r.get('binary_sha256')}))
 
@@ -112,7 +115,7 @@ def main():
         judgments={r['task']:r for r in rows(path.with_suffix('.judged.jsonl'))}
         for row in rows(path):
             judged=judgments[row['task']]
-            item={k:row.get(k) for k in ('task','wall_s','model_calls','decision_calls','choice_calls','choice_reentries','input_tokens','output_tokens','completed','error','not_ready_reads','answer_from_not_ready','binary_sha256')}
+            item={k:row.get(k) for k in ('task','wall_s','model_calls','decision_calls','choice_calls','choice_reentries','input_tokens','output_tokens','completed','error','not_ready_reads','answer_from_not_ready','binary_sha256','pages_after','cleanup_error','judge_retry_count')}
             item.update(mode=arm['mode'],repeat=arm['repeat'],judge_a=judged['judge_a'],judge_b=judged['judge_b'],
                         deopts=[e.get('reason') for e in row.get('bdu',{}).get('deopts',[])])
             compact.append(item)
