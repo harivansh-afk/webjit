@@ -49,7 +49,7 @@ def summarize(mode, repeat):
                 decision_latency_median=median(e['latency_ms'] for e in calls) if calls else None,
                 decision_latency_over_1s=sum(e['latency_ms']>1000 for e in calls),
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
-                judge_errors=sum(r.get(j,{}).get('status')!='judged' for r in judged for j in ('judge_a','judge_b')),
+                judge_errors=sum(r.get(j,{}).get('status')!='graded' for r in judged for j in ('judge_a','judge_b')),
                 deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
                 sonnet_reentries=sum(max(0,r.get('model_calls',0)-1) for r in raw),
                 completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,
