@@ -35,36 +35,55 @@ The first native replay succeeded for 31/36. Three Healthgrades calls returned
 404. Browser cookies do not recreate JavaScript-supplied bearer authorization.
 No auth values, fingerprints or bot-wall evasion were added.
 
+A supplementary final replay on a new profile, navigating directly to recorded
+canonical pages, was less reliable: 9/36 succeeded, 20 Weather Network calls had
+no valid first-party page, two UM-Dearborn native commands failed without a
+preserved underlying error, and the same three 401/two 404 responses remained.
+This cold canonical-page probe differs from the answer harness, which first
+attempts the site root before its recorded-page fallback. The earlier diagnostic
+profile had already been initialized by root navigation.
+
+A subsequent direct CDP probe returned HTTP 200 for both UM-Dearborn endpoints
+(96,531 and 79,058 bytes) and successfully navigated to Weather Network `/en`.
+The two native-command failures could not be reproduced or precisely classified;
+the Rust error wrapper retained only `Agent.fetch`. They remain unresolved, not
+silently attributed to CORS or counted as successes. Both diagnostic runs and the
+follow-up are retained. These supplementary probes do not replace any benchmark
+rows. All returned SDK events in the requested answer repeats and full-split warm
+audits were successes or explicit HTTP errors; the 26 full-split warm audits
+contain 154 successes and five HTTP errors.
+
+
 The complete per-task/function cause table follows. Detailed URL/method/header
 and console evidence is in `bench/results/fetch-fix/causes.json`.
 
 | Task | Function | Page origin (before → valid) / request origin | Before cause | Step 2 cause | Dropped app headers | Native replay |
 |---|---|---|---|---|---|---|
-| 180ed2ec377ef3a4af9035a21522091a | detail_giving | https://umich.edu / https://umdearborn.edu | CORS no-header | CORS no-header | none | success |
-| 180ed2ec377ef3a4af9035a21522091a | other_content | https://umich.edu / https://umdearborn.edu | CORS no-header | CORS no-header | none | success |
+| 180ed2ec377ef3a4af9035a21522091a | detail_giving | https://umich.edu / https://umdearborn.edu | CORS no-header | CORS no-header | none | other: no correlated loadingFailed |
+| 180ed2ec377ef3a4af9035a21522091a | other_content | https://umich.edu / https://umdearborn.edu | CORS no-header | CORS no-header | none | other: no correlated loadingFailed |
 | 26a0e5c21c145dd8448aa92f35bec5ea | search_usearch | https://www.healthgrades.com / https://provider-search-api-east-blue.healthgrades.com | CORS no-header | CORS no-header | none | HTTP 401 |
 | 26a0e5c21c145dd8448aa92f35bec5ea | search_usearch_2 | https://www.healthgrades.com / https://provider-search-api-east-blue.healthgrades.com | CORS no-header | CORS no-header | none | HTTP 401 |
 | 26a0e5c21c145dd8448aa92f35bec5ea | list_providers | https://www.healthgrades.com / https://zocdoc-api.healthgrades.com | CORS no-header | CORS no-header | none | HTTP 401 |
-| 4e3f6a538cc1f7321cfc50260db9545d | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | list_longterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | detail_observation_2 | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 4e3f6a538cc1f7321cfc50260db9545d | list_playlists | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://cdn.jwplayer.com | page not on origin | other: CORS wildcard with credentials | none | success |
-| 871e7771cecb989972f138ecc373107b | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | success |
-| 871e7771cecb989972f138ecc373107b | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 871e7771cecb989972f138ecc373107b | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 871e7771cecb989972f138ecc373107b | detail_rating | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://trust.bitsighttech.com | page not on origin | other: CORS wildcard with credentials | none | success |
-| 871e7771cecb989972f138ecc373107b | detail_observation | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| 871e7771cecb989972f138ecc373107b | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| f389398d2eeb29e5571e00439c57eb76 | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| f389398d2eeb29e5571e00439c57eb76 | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | success |
-| f389398d2eeb29e5571e00439c57eb76 | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| f389398d2eeb29e5571e00439c57eb76 | list_playlists | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://cdn.jwplayer.com | page not on origin | other: CORS wildcard with credentials | none | success |
-| f389398d2eeb29e5571e00439c57eb76 | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
-| f389398d2eeb29e5571e00439c57eb76 | detail_rating | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://trust.bitsighttech.com | page not on origin | other: CORS wildcard with credentials | none | success |
-| f389398d2eeb29e5571e00439c57eb76 | detail_observation | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | success |
+| 4e3f6a538cc1f7321cfc50260db9545d | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | list_longterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | detail_observation_2 | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 4e3f6a538cc1f7321cfc50260db9545d | list_playlists | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://cdn.jwplayer.com | page not on origin | other: CORS wildcard with credentials | none | page not on origin |
+| 871e7771cecb989972f138ecc373107b | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | page not on origin |
+| 871e7771cecb989972f138ecc373107b | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 871e7771cecb989972f138ecc373107b | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 871e7771cecb989972f138ecc373107b | detail_rating | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://trust.bitsighttech.com | page not on origin | other: CORS wildcard with credentials | none | page not on origin |
+| 871e7771cecb989972f138ecc373107b | detail_observation | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| 871e7771cecb989972f138ecc373107b | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | list_national | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://contentapi.twnmm.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | list_shortterm | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version, accept | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | detail_temperature | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | list_playlists | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://cdn.jwplayer.com | page not on origin | other: CORS wildcard with credentials | none | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | list_daily | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | detail_rating | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://trust.bitsighttech.com | page not on origin | other: CORS wildcard with credentials | none | page not on origin |
+| f389398d2eeb29e5571e00439c57eb76 | detail_observation | chrome-error://chromewebdata → https://www.theweathernetwork.com / https://weatherapi.pelmorex.com | page not on origin | CORS preflight | pelmorex-client, pelmorex-client-version | page not on origin |
 | arb-espn | list_content_2 | https://www.espn.com / https://site.web.api.espn.com | other: CORS wildcard with credentials | other: CORS wildcard with credentials | accept | success |
 | arb-espn | search_result_types | https://www.espn.com / https://site.web.api.espn.com | other: CORS wildcard with credentials | other: CORS wildcard with credentials | none | success |
 | arb-espn | list_message | https://www.espn.com / https://fcast.espncdn.com | other: CORS wildcard with credentials | other: CORS wildcard with credentials | accept | HTTP 404 |
@@ -130,9 +149,12 @@ Run errors and judge status counts are preserved in `bench/results/fetch-fix/sum
 
 <!-- END_MEASUREMENTS -->
 
+
 ## Commands
 
 All edits and measurement drivers were committed and pushed before execution.
+Stage revisions and binary hashes are in `build-provenance.json`; the baseline
+and step-2 commands below used their corresponding stage builds.
 No shared browser was used. All live work used `http://127.0.0.1:19233` with an
 owned Wayland profile under `/tmp/bdu-fetch-fix/profile`. The launch script was
 copied from `/tmp/bdu-agent-b3/launch.sh`; the native script changes only the binary
@@ -159,6 +181,11 @@ uv run --project jit python bench/fetch_causes.py
 uv run --project jit python bench/fetch_measure.py --phase answer-1
 uv run --project jit python bench/fetch_measure.py --phase answer-2
 uv run --project jit python bench/fetch_measure.py --phase on
+# Supplementary cold-profile replay and direct follow-up (no model):
+uv run --project jit python bench/fetch_diagnose.py --binary "$PWD/target/release/bdu" --recorded-page --output bench/results/fetch-fix/native-final.jsonl
+uv run --project jit python bench/fetch_transport_probe.py
+uv run --project jit python bench/fetch_archive.py
+uv run --project jit python bench/fetch_causes.py
 uv run --project jit python bench/fetch_report.py
 BDU_TEST_CHROME=/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium cargo test
 (cd jit && uv run pytest)

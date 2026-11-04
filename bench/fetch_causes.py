@@ -37,7 +37,7 @@ def main():
         text=path.read_text() if path.exists() else gzip.open(str(path)+'.gz','rt').read()
         return [json.loads(line) for line in text.splitlines()]
     native='native-final' if (OUT/'native-final.jsonl').exists() or (OUT/'native-final.jsonl.gz').exists() else 'native-initial'
-    phases={phase:load(phase) for phase in ['before','before-recorded-page','step2',native]}
+    phases={phase:load(phase) for phase in dict.fromkeys(['before','before-recorded-page','step2','native-initial',native])}
     evidence=[]
     for i,row in enumerate(phases['before']):
         example=row['examples'][0];recordings=[]
@@ -55,9 +55,9 @@ def main():
         dropped=[k for k in recorded_headers if k not in row_evidence['before-recorded-page']['sent_header_names'] and k not in ['authorization','cookie','referer','user-agent','upgrade-insecure-requests'] and not k.startswith('sec-')]
         evidence.append({'task':row['task'],'function':row['function'],'recordings':recordings[:2],'recorded_url':clean_url(example['url']),'recorded_method':example['method'],'recorded_header_names':sorted(recorded_headers),'dropped_app_headers':dropped,'redacted_credentials':[k for k,v in recorded_headers.items() if '<redacted>' in v],'credentials':'include (runtime source); recording does not capture Fetch credentials mode','phases':row_evidence})
     (OUT/'causes.json').write_text(json.dumps(evidence,indent=2)+'\n')
-    lines=['| Task | Function | Page origin (before → valid) / request origin | Before cause | Step 2 cause | Dropped app headers | Native replay |','|---|---|---|---|---|---|---|']
+    lines=['| Task | Function | Page origin (before → valid) / request origin | Before cause | Step 2 cause | Dropped app headers | Native, initialized profile | Native, cold final profile |','|---|---|---|---|---|---|---|---|']
     for e in evidence:
-        p=e['phases']['step2'];n=e['phases'][native];b=e['phases']['before'];page=p['page_origin'] if b['page_origin']==p['page_origin'] else b['page_origin']+' → '+p['page_origin'];lines.append(f"| {e['task']} | {e['function']} | {page} / {p['request_origin']} | {b['cause']} | {p['cause']} | {', '.join(e['dropped_app_headers']) or 'none'} | {n['cause']} |")
+        p=e['phases']['step2'];n=e['phases'][native];b=e['phases']['before'];page=p['page_origin'] if b['page_origin']==p['page_origin'] else b['page_origin']+' → '+p['page_origin'];lines.append(f"| {e['task']} | {e['function']} | {page} / {p['request_origin']} | {b['cause']} | {p['cause']} | {', '.join(e['dropped_app_headers']) or 'none'} | {e['phases']['native-initial']['cause']} | {n['cause']} |")
     (OUT/'cause-table.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps({phase:dict(collections.Counter(e['phases'][phase]['cause'] for e in evidence)) for phase in phases},indent=2))
 if __name__=='__main__':main()
