@@ -63,6 +63,12 @@ Why the warm path tops out: hand audit of 56 rejections: coverage 23 (fact on a 
 
 Routing finding: 47 of 55 development deopts bypass the choice path, 17 of them programs that ended without a return. A choice over page elements cannot supply a missing read, proof or return. Step verification as built is a negative result; default off, PR left open as evidence. The accuracy lever is the missing-return class: the model will not write reads and returns for pages it has not seen. That is the one-shot gap named on night 1, now confirmed as the largest cold-path failure twice.
 
+**Day 2 afternoon additions**
+
+- Exploration on first contact (PR #47, merged, opt-in warm-first): second visit fire 21%, third visit 33% (43 tasks before budget), 39/39 accepts correct including all held-out, 8 novel sites 5/8 cold to 7/8 warm at 10 s. Judge B 53 to 58% on warm visits because the other two thirds still run the planner. Gate (80%, 12 s) not met.
+- Two-phase return completion on Haiku 4.5 (PR #46, not merged): judge B 41 to 36 on the full repeat; completion accepted 44 of 279, 218 of the fallbacks were the completer abstaining because the reads did not contain the answer. Fourth negative result for fixing the planner's output after the fact. The reads themselves are wrong on unseen pages; the fix has to come before the program is written (lookahead from the atlas or exploration) or from sampling (racing).
+- Running: explore-inline (crawl during call one, warm attempt before each re-entry) on 19234; racing (two programs from one call in parallel tabs, first verified return wins) on 19235.
+
 **What to look at first**
 1. `docs/evidence/atlas-every-run.md` and `docs/evidence/fire-rate.md` for the warm path and the rejection audit.
 2. `docs/evidence/grounding.md` for the baseline and the grade decision.
