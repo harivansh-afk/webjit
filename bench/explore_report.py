@@ -35,7 +35,7 @@ def main():
             counts[phase]={'rows':len(raw),'judged':len(judged),'assigned':expected}
             if not rows:
                 lines.append(f'| {phase} | 0/{expected} | Not measured | — | — | — | — | — | — | — |');continue
-            lines.append(f"| {phase} | {s['n']}/{expected} | {s['fire']}/{expected} ({s['fire']/expected:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{expected} | {s['judge_b']}/{expected} ({s['judge_b']/expected:.1%}) | {s['median_wall']:.2f} s | {s['mean_calls']:.2f} / {s['mean_planner_calls']:.2f} | {s['mean_tokens']:,.0f} | {s['runtime_decision_tokens']:,} |")
+            lines.append(f"| {phase} | {s['n']}/{expected} | {s['fire']}/{s['n']} ({s['fire']/s['n']:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{s['n']} | {s['judge_b']}/{s['n']} ({s['judge_b']/s['n']:.1%}) | {s['median_wall']:.2f} s | {s['mean_calls']:.2f} / {s['mean_planner_calls']:.2f} | {s['mean_tokens']:,.0f} | {s['runtime_decision_tokens']:,} |")
             false.extend(dict(phase=phase,**r) for r in s.pop('false_accepts'))
             for row in rows:
                 path=Path(row['warm_audit_dir']) if row.get('warm_audit_dir') else None
@@ -50,7 +50,7 @@ def main():
     (OUT/'summary.json').write_text(json.dumps(summary,indent=2))
     (OUT/'false-accepts.json').write_text(json.dumps(false,indent=2))
     (OUT/'warm-audit-index.json').write_text(json.dumps(audits,indent=2))
-    lines+=['','Rates use all assigned tasks; incomplete phases are explicitly partial. Median wall/calls/tokens use completed rows only and are not full-repeat estimates for partial phases. Missing or failed judgments count as failures, including accepted precision. Calls are shown as total planner/phrasing calls followed by planner-only calls (from per-call planner usage records). Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate. Interrupted tasks can lack usage, so calls and tokens are lower bounds; a timeout row with zero reported calls does not prove that no model work occurred.','', '## Exploration cost and coverage','',
+    lines+=['','Rates and latency/call/token summaries use retained completed task rows. The rows/assigned column exposes unrun tasks. Incomplete phases are explicitly partial, describe a task-order prefix, and cannot satisfy the full-83-task gate or be treated as full-repeat estimates. Missing or failed judgments count as failures, including accepted precision. Calls are shown as total planner/phrasing calls followed by planner-only calls (from per-call planner usage records). Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate. Interrupted tasks can lack usage, so calls and tokens are lower bounds; a timeout row with zero reported calls does not prove that no model work occurred.','', '## Exploration cost and coverage','',
             '| Site | Pages charged / document requests | Crawl s / compile s | Endpoints before → after | Label questions | Explore label USD | All site label USD | Status |',
             '|---|---:|---:|---:|---:|---:|---:|---|']
     exploration={p.parent.name:json.loads(p.read_text()) for p in (SCRATCH/'atlas').glob('*/explore.json')}
