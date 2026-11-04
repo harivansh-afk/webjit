@@ -46,6 +46,13 @@ proof value in the answer (case/whitespace differences and equivalent numeric fo
 are fine) OR by its explicit proved citation. Citations allow reformatting or summarizing
 reads, including tables. {read_variable} placeholders are optional; there is no prose limit.
 Never invent facts: citations must support the answer, not merely be non-empty.
+When the goal specifies an output format, use that exact format rather than pasting a
+container or control description. If a read needs interpretation, counting, extraction,
+or reformatting, end the first program after the read. Inspect its actual value on
+re-entry, then return the formatted answer with fresh proof reads/guards. Do not guess
+what a read will contain. For example, after observing a table row in a prior program,
+`return Product: Cedar; price: $12.50 proved r1=row` is valid with a fresh supporting
+`read row = ...`; the answer need not use `{row}` or copy unrelated table columns.
 
 Example goal: Find tenure-track jobs in California and report one title.
   require filter "Tenure-track"
