@@ -2,7 +2,7 @@
 
 `BDU_STEP_VERIFY=1` enables typed Decisions checks inside the DSL executor.
 Default remains **off**, pending the paired acceptance gate below. Work is confined
-to `.worktrees/step-verify`, branch `step-verify`; main is unchanged.
+to `.worktrees/step-verify`, branch `step-verify`; main is not modified by this work.
 
 ## Current execution contract
 
@@ -61,7 +61,10 @@ by task and reverses between repeats. The port lock serializes browser work.
 Agent: Sonnet 5.5; planner cap: 12. Unmodified `bench/judge.py` uses Opus 5.5
 judges A and B, with bounded host observations for B. Failures remain in the
 all-83 denominator. Complete rows and judging coverage are required by the
-report. Timeouts without CLI JSON have unknown usage, not zero actual usage.
+report. After primary judging exits, malformed/ungraded cells may be retried at
+most twice using the unchanged `judge_row` function and evidence. Valid grades
+are not rerolled; original files and every retry are preserved. The existing
+ineligibility rules are reapplied if recovered B evidence identifies a block. Timeouts without CLI JSON have unknown usage, not zero actual usage.
 Other host workloads are present; load is recorded per task.
 
 Three development stages run the first ten tasks: calibration, bounded re-entry,
@@ -110,6 +113,7 @@ uv run --no-project bench/step_verify.py --output bench/results/step-verify-cali
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-reentry --limit 10 --mode on --repeats 1
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-readiness --limit 10 --mode on --repeats 1
 uv run --no-project bench/step_verify.py --output bench/results/step-verify-v2
+uv run --script bench/retry_step_judges.py bench/results/step-verify-v2
 uv run --no-project bench/step_verify_report.py --output bench/results/step-verify-v2
 git diff --check
 ```

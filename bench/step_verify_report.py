@@ -34,6 +34,9 @@ def summarize(mode, repeat):
     writes_12h=sum(u.get('input_tokens_details',{}).get('cache_write_tokens_details',{}).get('ttl_12h_tokens',0) for u in usage)
     assert writes == writes_30m + writes_12h, 'cache writes need explicit TTL cost attribution'
     errors=sum(bool(r.get('error')) for r in raw)
+    original_path=path.with_suffix('.judged.original')
+    original_judged=rows(original_path) if original_path.exists() else judged
+    initial_errors=sum(r.get(j,{}).get('status')=='ungraded' for r in original_judged for j in ('judge_a','judge_b'))
     eligible=[r for r in judged if not r.get('ineligible')]
     deopts=Counter(category(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))
     fallback=Counter('low confidence twice' if 'confidence below' in e.get('reason','') else 'choice budget' if 'choice budget' in e.get('reason','') else 'candidate set empty' for r in raw for e in r.get('bdu',{}).get('deopts',[]) if 'choice confidence below' in e.get('reason','') or 'choice candidates empty' in e.get('reason','') or 'choice budget' in e.get('reason',''))
@@ -64,6 +67,7 @@ def summarize(mode, repeat):
                 decision_latency_median=median(e['latency_ms'] for e in calls) if calls else None,
                 decision_latency_over_1s=sum(e['latency_ms']>1000 for e in calls),
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
+                initial_judge_errors=initial_errors,judge_retry_attempts=sum(r.get('judge_retry_count',0) for r in judged),
                 judge_errors=sum(r.get(j,{}).get('status')=='ungraded' for r in judged for j in ('judge_a','judge_b')),
                 deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
                 choice_reentries=sum(e['kind']=='choice_reentry' for e in events),choice_calls=sum(e['kind']=='choice' for e in events),
