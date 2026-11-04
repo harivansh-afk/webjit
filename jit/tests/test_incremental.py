@@ -158,3 +158,35 @@ def test_manual_compile_merges_existing_atlas(tmp_path):
     endpoints=json.loads((tmp_path/'atlas/example.com/endpoints.json').read_text())
     assert len(endpoints)==2
     assert (tmp_path/'output/example.com/endpoints.json').read_text()==(tmp_path/'atlas/example.com/endpoints.json').read_text()
+
+
+def test_completed_endpoint_labels_survive_later_api_failure(tmp_path):
+    from copy import deepcopy
+    import os
+    import httpx
+    from jit.label import label
+    from jit.template import templates
+    endpoints=templates([record('/first?q=one'),record('/second?q=two')])
+    original=deepcopy(endpoints)
+    calls=[]
+    def post(url,headers,json):
+        calls.append(json)
+        if len(calls)==2:raise RuntimeError('later endpoint failed')
+        answers=[]
+        for q in json['questions']:
+            if q['type']=='predicate':answers.append(dict(name=q['name'],type='predicate',probability=.99))
+            else:
+                value=q['choices'][-1]['value']
+                answers.append(dict(name=q['name'],type='choice',choice=value,probabilities=[dict(value=value,probability=.99)]))
+        return httpx.Response(200,json=dict(answers=answers,usage={}),request=httpx.Request('POST',url))
+    def chunks(pending,evidence):
+        return [[item for item in pending if item[0]==e['id']] for e in endpoints]
+    with patch.dict(os.environ,OPENAI_API_KEY='unit-test-only'),patch('jit.label.httpx.Client') as client,patch('jit.label.decision_chunks',side_effect=chunks):
+        client.return_value.__enter__.return_value.post.side_effect=post
+        try:label(endpoints,tmp_path)
+        except RuntimeError:pass
+        else:raise AssertionError('expected second endpoint failure')
+    with patch('jit.label._label_remote') as remote:
+        label([original[0]],tmp_path)
+        remote.assert_not_called()
+        assert original[0]['data'] is True
