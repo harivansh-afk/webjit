@@ -1,8 +1,7 @@
 # Two-phase returns
 
 `BDU_TWO_PHASE=1` enables a separate Haiku return-completion call for whole DSL
-programs that reach EOF after executing a read. Default remains off while the
-paired gate is measured. Python and programs ending in failed actions, guards,
+programs that reach EOF after executing a read. Default remains off: the requested completion model is unavailable at the configured endpoint. Python and programs ending in failed actions, guards,
 or invalid explicit returns retain their existing planner re-entry.
 
 The planner may stop after its reads when it cannot yet write the return; it
@@ -71,7 +70,7 @@ uv run --no-project python bench/two_phase_report.py
 git diff --check
 ```
 
-The deadline is 2026-11-04 23:40 UTC, reserving time within the three-hour budget
+The planned deadline was 2026-11-04 23:40 UTC, reserving time within the three-hour budget
 for reporting and cleanup. The runner invokes unchanged judging as:
 
 ```sh
@@ -89,4 +88,63 @@ client; it was fixed and pushed before the successful full test run and release.
 
 ## Results
 
-Measurement in progress. Default remains off; no acceptance conclusion yet.
+**Default stays off. Full acceptance is blocked by model availability.**
+The configured endpoint returns HTTP 400 for `claude-haiku-5-5`:
+`{"type":"error","error":{"type":"invalid_request_error","message":"unknown provider for model claude-haiku-5-5"}}`.
+Its authenticated `/v1/models` list includes `claude-haiku-4-5-20251001` but no
+Haiku 5.5. No alternate model was silently substituted. `BDU_COMPLETION_MODEL`
+now permits an explicit override; the requested 5.5 ID remains the default.
+The runner preflights model availability before spending further benchmark calls.
+
+The run was interrupted after three paired tasks. All six saved rows were judged
+with observations; the interrupted fourth task was not persisted and is not
+included. Raw rows, judgments, hashes and summary are preserved in
+[`two-phase-unavailable`](../../bench/results/two-phase-unavailable/).
+These are **diagnostic results, not an easy-83 acceptance comparison**. Remaining
+80 tasks in repeat one and all 83 in repeat two were not measured. Scores below
+use the three observed tasks, not a misleading full-83 claim.
+
+| Repeat / arm | Measured tasks | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 / off | 3/83 | 0/3 | 1/3 | 19.13 s | 17 | 0 | 208,974 | 0 | 0 / 0 |
+| 1 / on | 3/83 | 1/3 | 1/3 | 21.19 s | 17 | 10 | 311,145 | 0 | 0 / 10 |
+| 2 / off | not run | — | — | — | — | — | — | — | — |
+| 2 / on | not run | — | — | — | — | — | — | — | — |
+
+Completion acceptance: **0/10 (0%)**; all ten failed at transport and correctly
+fell back. Total recorded completion time was 5 ms (integer milliseconds per
+request), with zero provider usage reported. This is not evidence about Haiku's
+answer quality or latency. Planner input/output: off 204,134 / 4,840; on
+305,673 / 5,472. All six persisted rows have CLI usage and judge results; no judge
+API/schema errors occurred. One task in each arm exhausted the planner cap and
+has an incomplete verdict. Median start load: off 11.57, on 8.67.
+
+| Planner deopt category | Off repeat 1 | On repeat 1 |
+|---|---:|---:|
+| EOF without return | 7 | 10 |
+| Guard failure | 1 | 0 |
+| LookupError | 1 | 0 |
+| RuntimeError | 4 | 4 |
+| missing run_program | 2 | 0 |
+| AssertionError | 0 | 1 |
+
+The final code was again committed/pushed, then `cargo test` and the release build
+passed after adding the explicit model override and model-request regression.
+That test verifies the small completion prompt, absence of tools, disabled
+thinking, and unchanged planner request. This final binary has not had a valid
+model-backed completion acceptance run.
+
+Additional commands actually run:
+
+```sh
+# Finish judging every persisted diagnostic row:
+uv run --script bench/judge.py bench/results/two-phase/off-r1.jsonl
+# Preserve interrupted experiment, never mix it into a fresh model comparison:
+mv bench/results/two-phase bench/results/two-phase-unavailable
+uv run --no-project python bench/two_phase_report.py --results-dir bench/results/two-phase-unavailable
+```
+
+Not done: full 83-task on/off pair, repeat two, accepted live Haiku completion,
+and default-on acceptance. An available model ID must be approved or Haiku 5.5
+must become available before starting the fresh paired measurement. Do not reuse
+the diagnostic rows in that comparison.

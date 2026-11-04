@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --no-project python
 """Summarize recorded usage without imputing missing CLI JSON as zero usage."""
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -23,6 +24,10 @@ def category(reason):
     return reason.split('\n')[0].split(':')[0][:100]
 
 def main():
+    global ROOT
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results-dir", type=Path, default=ROOT)
+    ROOT = parser.parse_args().results_dir
     table = ['| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall | Planner calls | Completion calls | Planner tokens | Completion tokens | Accepted / fallback | Usage rows |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     summaries = {}
     histograms = {}

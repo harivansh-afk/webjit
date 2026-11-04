@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-04T21:03:00Z",
+  "requested_model": "claude-haiku-5-5",
+  "http_status": 400,
+  "error": "unknown provider for model claude-haiku-5-5",
+  "available_haiku": [
+    "claude-3-5-haiku-20241022",
+    "claude-haiku-4-5-20251001"
+  ]
+}

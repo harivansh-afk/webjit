@@ -1,0 +1,101 @@
+{
+  "arms": {
+    "off-r1": {
+      "rows": 3,
+      "judged": 3,
+      "a": 0,
+      "b": 1,
+      "median_wall": 19.12500461889431,
+      "usage_rows": 3,
+      "planner_calls": 17,
+      "completion_calls": 0,
+      "planner_input": 204134,
+      "planner_output": 4840,
+      "completion_input": 0,
+      "completion_output": 0,
+      "completion_ms": 0,
+      "accepted": 0,
+      "fallback": 0,
+      "errors": 0,
+      "judge_errors": 0,
+      "median_load": 11.57
+    },
+    "on-r1": {
+      "rows": 3,
+      "judged": 3,
+      "a": 1,
+      "b": 1,
+      "median_wall": 21.186737128999084,
+      "usage_rows": 3,
+      "planner_calls": 17,
+      "completion_calls": 10,
+      "planner_input": 305673,
+      "planner_output": 5472,
+      "completion_input": 0,
+      "completion_output": 0,
+      "completion_ms": 5,
+      "accepted": 0,
+      "fallback": 10,
+      "errors": 0,
+      "judge_errors": 0,
+      "median_load": 8.67
+    },
+    "off-r2": {
+      "rows": 0,
+      "judged": 0,
+      "a": 0,
+      "b": 0,
+      "median_wall": null,
+      "usage_rows": 0,
+      "planner_calls": 0,
+      "completion_calls": 0,
+      "planner_input": 0,
+      "planner_output": 0,
+      "completion_input": 0,
+      "completion_output": 0,
+      "completion_ms": 0,
+      "accepted": 0,
+      "fallback": 0,
+      "errors": 0,
+      "judge_errors": 0,
+      "median_load": null
+    },
+    "on-r2": {
+      "rows": 0,
+      "judged": 0,
+      "a": 0,
+      "b": 0,
+      "median_wall": null,
+      "usage_rows": 0,
+      "planner_calls": 0,
+      "completion_calls": 0,
+      "planner_input": 0,
+      "planner_output": 0,
+      "completion_input": 0,
+      "completion_output": 0,
+      "completion_ms": 0,
+      "accepted": 0,
+      "fallback": 0,
+      "errors": 0,
+      "judge_errors": 0,
+      "median_load": null
+    }
+  },
+  "deopts": {
+    "off-r1": {
+      "EOF without return": 7,
+      "missing run_program": 2,
+      "RuntimeError": 4,
+      "LookupError": 1,
+      "Guard failure": 1
+    },
+    "on-r1": {
+      "EOF without return": 10,
+      "RuntimeError": 4,
+      "AssertionError": 1
+    },
+    "off-r2": {},
+    "on-r2": {}
+  },
+  "default_gate": false
+}
