@@ -8,7 +8,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-import two_phase
+# The runner sets its benchmark environment at import; isolate that in tests.
+with patch.dict(os.environ):
+    import two_phase
 
 
 class CleanupPersistenceTests(unittest.TestCase):
