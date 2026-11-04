@@ -1,12 +1,17 @@
 //! Lossless event ingestion. Bodies are fetched separately so CDP replies never block ingestion.
 use serde_json::{json, Value};
-use std::{collections::HashMap, time::Instant};
+use std::{
+    collections::{HashMap, HashSet},
+    time::Instant,
+};
 
 pub const BODY_LIMIT: u64 = 1024 * 1024;
 
 pub struct Recording {
     start: Instant,
     pub rows: Vec<Value>,
+    request_ids: Vec<(String, String)>,
+    pub replay_requests: HashSet<(String, String)>,
     pending: HashMap<(String, String), usize>,
     marks: HashMap<String, Value>,
     next_action: u64,
@@ -17,6 +22,8 @@ impl Default for Recording {
         Self {
             start: Instant::now(),
             rows: vec![],
+            request_ids: vec![],
+            replay_requests: HashSet::new(),
             pending: HashMap::new(),
             marks: HashMap::new(),
             next_action: 0,
@@ -99,6 +106,7 @@ impl Recording {
                     _ => "other",
                 };
                 let i = self.rows.len();
+                self.request_ids.push(key.clone());
                 self.rows.push(json!({"session": session, "origin": origin, "page_url": page_url, "seq": i + 1,
                     "action": self.action(session),
                     "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "initiator": initiator},
@@ -141,6 +149,22 @@ impl Recording {
                 self.rows[i]["response"]["body_truncated"] = json!(false);
             }
         }
+    }
+    /// Host replays cannot grant themselves new origins via a refused redirect.
+    pub fn observed_origins(&self, session: &str) -> Vec<String> {
+        let mut origins: Vec<_> = self
+            .rows
+            .iter()
+            .zip(&self.request_ids)
+            .filter(|(row, id)| row["session"] == session && !self.replay_requests.contains(*id))
+            .filter_map(|(row, _)| row["request"]["url"].as_str())
+            .filter_map(|raw| reqwest::Url::parse(raw).ok())
+            .filter(|u| matches!(u.scheme(), "http" | "https"))
+            .map(|u| u.origin().ascii_serialization())
+            .collect();
+        origins.sort();
+        origins.dedup();
+        origins
     }
     pub fn requests(&self, session: &str, filter: Option<&str>) -> Value {
         json!(self.rows.iter().filter(|r| r["session"] == session && filter.is_none_or(|f| r["request"]["url"].as_str().unwrap_or("").contains(f))).map(|r| {

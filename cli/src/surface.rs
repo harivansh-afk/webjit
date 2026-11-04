@@ -322,10 +322,39 @@ impl Surface for ChromeSurface {
         headers: Value,
         allow_write: bool,
     ) -> Result<Value, SurfaceError> {
+        self.sdk_fetch(
+            url,
+            method,
+            body,
+            headers,
+            json!({"allow_write": allow_write}),
+        )
+        .await
+    }
+
+    async fn sdk_fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        options: Value,
+    ) -> Result<Value, SurfaceError> {
+        let allow_write = options["allow_write"].as_bool().unwrap_or(true);
         self.record_action("fetch", None, url).await;
         self.invalidate().await;
+        let page_url = self.url().await?;
+        let mut allowed = bdu_program::sdk::Sdk::origins_from_user_dir(&page_url);
+        allowed.extend(
+            self.page
+                .conn
+                .recording
+                .lock()
+                .unwrap()
+                .observed_origins(&self.page.session),
+        );
         self.page
-            .fetch(url, method, body, headers, allow_write)
+            .fetch_options(url, method, body, headers, allow_write, allowed, options)
             .await
             .map_err(err)
     }

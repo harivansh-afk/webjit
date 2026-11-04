@@ -35,6 +35,18 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub warm_attempted: bool,
+    pub warm_accepted: bool,
+    pub warm_ms: u64,
+    pub warm_candidate_ms: u64,
+    pub warm_phrase_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warm_audit_dir: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warm: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warm_error: Option<String>,
+    pub warm_decisions: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing: Option<bdu_verify::Routing>,
     pub sdk_invoked: usize,
@@ -78,6 +90,166 @@ pub struct RunResult {
     pub verified: Option<bool>,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
+}
+
+fn warm_enabled(value: Option<&str>) -> bool {
+    value == Some("1")
+}
+
+fn warm_accepted(v: &Value) -> bool {
+    v["accepted"] == true
+        && v["p"].as_f64().unwrap_or(0.) >= 0.9
+        && v["completed"] == true
+        && v["model_calls"] == 1
+        && v["answer"].as_str().is_some_and(|s| !s.is_empty())
+        && v["best_candidate"].is_object()
+}
+
+/// A process group bounds the candidate step and cleans up any bdu descendants.
+async fn jit_step(project: &str, args: &[String], seconds: u64) -> Result<Value> {
+    use std::os::unix::process::CommandExt;
+    let mut command = tokio::process::Command::new("uv");
+    command
+        .args(["run", "--project", project, "jit"])
+        .args(args)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .kill_on_drop(true);
+    command.as_std_mut().process_group(0);
+    let child = command.spawn()?;
+    let pid = child.id();
+    let output = tokio::time::timeout(
+        std::time::Duration::from_secs(seconds),
+        child.wait_with_output(),
+    )
+    .await;
+    if let Some(pid) = pid {
+        unsafe {
+            libc::kill(-(pid as i32), libc::SIGKILL);
+        }
+    }
+    let output = output.with_context(|| format!("warm step exceeded {seconds} seconds"))??;
+    anyhow::ensure!(
+        output.status.success(),
+        "warm child failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+/// Twelve seconds for answerability, then one separate, bounded phrasing call.
+async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunResult {
+    let start = Instant::now();
+    let mut r = RunResult {
+        warm_attempted: true,
+        ..Default::default()
+    };
+    let project = std::env::var("BDU_JIT_PROJECT")
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../jit").into());
+    let binary = std::env::current_exe()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let mut args: Vec<String> = [
+        "answer",
+        "--goal",
+        goal,
+        "--site",
+        url,
+        "--session",
+        session,
+        "--cdp",
+        cdp,
+        "--timeout",
+        "11.5",
+        "--binary",
+        &binary,
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    if let Ok(atlas) = std::env::var("BDU_ATLAS_DIR") {
+        args.extend(["--atlas".into(), atlas]);
+    }
+    let result = jit_step(&project, &args, 12).await;
+    r.warm_candidate_ms = start.elapsed().as_millis() as u64;
+    let mut value = match result {
+        Ok(v) => v,
+        Err(e) => {
+            r.warm_error = Some(e.to_string());
+            r.warm_ms = r.warm_candidate_ms;
+            return r;
+        }
+    };
+    r.warm_decisions = value["decisions"].as_array().cloned().unwrap_or_default();
+    r.warm_audit_dir = value["audit_dir"].as_str().map(str::to_owned);
+    if value["accepted"] == true
+        && value["p"].as_f64().unwrap_or(0.) >= 0.9
+        && value["model_calls"] == 0
+        && value["best_candidate"].is_object()
+    {
+        if let Some(audit) = r.warm_audit_dir.as_deref() {
+            let path = std::path::Path::new(audit)
+                .join("result.json")
+                .to_string_lossy()
+                .into_owned();
+            let phrase_start = Instant::now();
+            r.model_calls = 1;
+            match jit_step(
+                &project,
+                &[
+                    "phrase".into(),
+                    "--input".into(),
+                    path,
+                    "--timeout".into(),
+                    "30".into(),
+                ],
+                31,
+            )
+            .await
+            {
+                Ok(v) => value = v,
+                Err(e) => {
+                    r.warm_error = Some(format!("phrasing: {e}"));
+                    value["accepted"] = json!(false);
+                }
+            }
+            r.warm_phrase_ms = phrase_start.elapsed().as_millis() as u64;
+            r.input_tokens = value["input_tokens"].as_u64().unwrap_or(0);
+            r.output_tokens = value["output_tokens"].as_u64().unwrap_or(0);
+            if warm_accepted(&value) {
+                r.warm_accepted = true;
+                r.success = true;
+                let mut warm = value["best_candidate"].clone();
+                warm["p"] = value["p"].clone();
+                r.warm = Some(warm);
+                r.answer = value["answer"].as_str().unwrap_or_default().to_owned();
+                r.models = vec!["claude-sonnet-5-5".into()];
+                r.sdk_events = value["calls"].as_array().cloned().unwrap_or_default();
+                r.sdk_invoked = r.sdk_events.len();
+                let index = value["best_program_index"].as_u64().unwrap_or(1) as usize;
+                let source = value["programs"][index.saturating_sub(1)]["program"]
+                    .as_str()
+                    .unwrap_or_default();
+                r.programs.push(source.into());
+                r.languages.push("py".into());
+                let rows = value["observation"]["rows"].as_str().unwrap_or_default();
+                for chunk in rows.chars().collect::<Vec<_>>().chunks(3400) {
+                    r.trace.push(json!({"kind":"bdu_program","program_index":1,"program":source,
+                        "tool_result":format!("Values read (live SDK rows):\n{}",chunk.iter().collect::<String>()),
+                        "returned_to_model":true,"program_truncated":false,"tool_result_truncated":value["observation"]["truncated"]}));
+                }
+            }
+        }
+    }
+    if !r.warm_accepted && r.warm_error.is_none() {
+        r.warm_error = Some(format!(
+            "candidate not accepted (p={}): {}",
+            value["p"], value["errors"]
+        ));
+    }
+    r.warm_ms = start.elapsed().as_millis() as u64;
+    r
 }
 
 // Trace is diagnostic only: do not truncate or otherwise change the actual model feedback.
@@ -163,6 +335,8 @@ pub async fn run(
     goal: &str,
     max_calls: usize,
     verbose: bool,
+    session: &str,
+    cdp: &str,
 ) -> Result<RunResult> {
     let start = Instant::now();
     let mut phases = Phases::default();
@@ -266,6 +440,22 @@ pub async fn run(
         surface.settle().await?;
         phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
+    let mut warm_result = RunResult::default();
+    if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
+        let url = surface.url().await?;
+        if bdu_program::sdk::Sdk::from_user_dir(&url)
+            .ok()
+            .flatten()
+            .is_some_and(|sdk| !sdk.functions().is_empty())
+        {
+            warm_result = warm_attempt(goal, &url, session, cdp).await;
+            if warm_result.warm_accepted {
+                warm_result.phases = phases;
+                warm_result.wall_s = start.elapsed().as_secs_f64();
+                return Ok(warm_result);
+            }
+        }
+    }
     let brief = {
         let _s = span("brief");
         let t = Instant::now();
@@ -347,6 +537,13 @@ pub async fn run(
     }
     let mut messages: Vec<Value> = vec![user_text(&initial)];
     let mut r = RunResult {
+        warm_attempted: warm_result.warm_attempted,
+        warm_ms: warm_result.warm_ms,
+        warm_candidate_ms: warm_result.warm_candidate_ms,
+        warm_phrase_ms: warm_result.warm_phrase_ms,
+        warm_audit_dir: warm_result.warm_audit_dir,
+        warm_error: warm_result.warm_error,
+        warm_decisions: warm_result.warm_decisions,
         routing,
         prompt_variant: Some(bdu_model::variant().to_string()),
         phases,
@@ -670,6 +867,9 @@ pub async fn run(
             }
         }
     }
+    r.model_calls += warm_result.model_calls;
+    r.input_tokens += warm_result.input_tokens;
+    r.output_tokens += warm_result.output_tokens;
     r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
 }
@@ -843,6 +1043,22 @@ fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn warm_is_opt_in_and_requires_a_completed_threshold_answer() {
+        assert!(!super::warm_enabled(None));
+        for value in ["0", "true", ""] {
+            assert!(!super::warm_enabled(Some(value)));
+        }
+        assert!(super::warm_enabled(Some("1")));
+        let mut v = serde_json::json!({"accepted":true,"p":0.9,"completed":true,"model_calls":1,"answer":"fact","best_candidate":{"function":"list","args":[]}});
+        assert!(super::warm_accepted(&v));
+        v["p"] = serde_json::json!(0.899);
+        assert!(!super::warm_accepted(&v));
+        v["p"] = serde_json::json!(1.0);
+        v["completed"] = serde_json::json!(false);
+        assert!(!super::warm_accepted(&v));
+    }
+
     use super::*;
 
     #[test]

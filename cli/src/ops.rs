@@ -50,7 +50,23 @@ impl Ops {
         if s.url().await? != url {
             s.navigate(url).await?;
         }
-        let quiet = s.settle().await?;
+        let quiet = tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            loop {
+                if s.page
+                    .eval("document.readyState !== 'loading'")
+                    .await?
+                    .as_bool()
+                    == Some(true)
+                {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            Ok::<_, anyhow::Error>(())
+        })
+        .await
+        .is_ok_and(|r| r.is_ok());
         let t = s.tree().await?;
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
     }
@@ -180,7 +196,7 @@ impl Ops {
         let start = std::time::Instant::now();
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let result = run::run(b.clone(), s, goal, max_calls, self.verbose).await;
+        let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp).await;
         let requests_path = session::persist_requests(name, &b.conn).await?;
         let mut r = result?;
         r.requests_path = Some(requests_path);

@@ -92,7 +92,7 @@ def evidence(value,limit=60000):
 
 
 class LiveAnswer:
-    def __init__(self,goal,site,cdp,atlas,binary,phrase=False,audit=None):
+    def __init__(self,goal,site,cdp,atlas,binary,phrase=False,audit=None,session=None,timeout=40,keep_session=False,accepted_only=False):
         self.goal,self.site=goal,site
         self.host=urlsplit(site).hostname
         if not self.host or urlsplit(site).scheme not in ('http','https'):raise ValueError('site must be an HTTP(S) URL')
@@ -101,7 +101,11 @@ class LiveAnswer:
         self.phrase=phrase
         self.audit=Path(audit or Path('/tmp/bdu-jit-compiler/answers')/uuid.uuid4().hex)
         self.audit.mkdir(parents=True,exist_ok=True)
-        self.session='jit-answer-'+uuid.uuid4().hex[:12]
+        self.session=session or 'jit-answer-'+uuid.uuid4().hex[:12]
+        self.borrowed=session is not None
+        self.timeout=timeout
+        self.keep_session=keep_session
+        self.accepted_only=accepted_only
         self.env={k:v for k,v in os.environ.items() if not k.startswith('BDU_')}
         self.env.update(BDU_CDP=cdp,BDU_SESSION=self.session,BDU_SDK='1',BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_ATLAS_DIR=str(self.atlas.resolve()))
         self.result=dict(goal=goal,site=site,rows=[],p=0.0,best_candidate=None,calls=[],candidates=[],programs=[],decisions=[],
@@ -161,8 +165,21 @@ class LiveAnswer:
             (self.audit/(phase+'.json')).write_text(json.dumps(audit,indent=2))
 
     async def open_site(self):
-        await self.command(['open','about:blank'],3)
-        return await self.execute('navigate('+repr(self.root)+')\ndone("null")\n',9)
+        if self.borrowed:return None
+        await self.command(['open','about:blank'],10)
+        try:
+            return await self.execute('navigate('+repr(self.root)+')\ndone("null")\n',9)
+        except Exception:
+            # A root can redirect-loop while the recorded locale entry point works.
+            # Only retry a recorded first-party GET document, never invent a route.
+            metadata=json.loads((self.atlas/self.host/'endpoints.json').read_text())
+            endpoints=metadata if isinstance(metadata,list) else metadata['endpoints']
+            urls=[q['url'] for e in endpoints for q in e.get('examples',[])
+                  if q.get('resource_type')=='Document' and q.get('method')=='GET'
+                  and urlsplit(q['url']).netloc==urlsplit(self.root).netloc
+                  and urlsplit(q['url']).scheme==urlsplit(self.root).scheme and q['url']!=self.root]
+            if not urls:raise
+            return await self.execute('navigate('+repr(urls[0])+')\ndone("null")\n',9)
 
     async def phrase_answer(self):
         import anthropic
@@ -184,6 +201,7 @@ class LiveAnswer:
     async def work(self):
         directory=self.atlas/self.host
         endpoints=json.loads((directory/'endpoints.json').read_text())
+        if isinstance(endpoints,dict):endpoints=endpoints['endpoints']
         recorded=json.loads((directory/'answerability.json').read_text()).get('candidates',[]) if (directory/'answerability.json').exists() else []
         term_task=self.decision([question('term','Choose the noun phrase from the goal best suited to the site search query.',noun_choices(self.goal)+['no search term'])],{'goal':self.goal},'term',5)
         term_result,nav_result=await asyncio.gather(term_task,self.open_site(),return_exceptions=True)
@@ -199,12 +217,12 @@ class LiveAnswer:
             self.result['candidate_plan']=choices
             if not choices:self.result['errors'].append('No eligible SDK candidates')
             for c in choices:
-                if self.remaining()<15:break  # reserve Decisions/choice/phrasing time
+                if self.remaining()<(5 if self.timeout<=12 else 15):break  # reserve Decisions/choice/phrasing time
                 c=dict(c,p=0.0)
                 self.result['candidates'].append(c)
                 source=program(c);c['program_index']=self.seq+1
                 try:
-                    c['rows']=await self.execute(source,min(4,self.remaining()-14))
+                    c['rows']=await self.execute(source,min(4,self.remaining()-(4 if self.timeout<=12 else 14)))
                     c['ok']=True
                 except Exception as exc:c.update(ok=False,error=type(exc).__name__+': '+str(exc))
             viable=[c for c in self.result['candidates'] if c.get('ok')]
@@ -230,22 +248,45 @@ class LiveAnswer:
         await self.finish_answer()
 
     async def finish_answer(self):
-        if self.phrase:
+        if self.phrase and (not self.accepted_only or self.result['p']>=.9):
             await self.phrase_answer()
         else:self.result['answer']=json.dumps(self.result['rows'],ensure_ascii=False)
         self.result['completed']=self.result['best_candidate'] is not None and bool(self.result['answer'])
 
     async def run(self):
-        self.start=time.monotonic();self.deadline=self.start+39
+        self.start=time.monotonic();self.deadline=self.start+self.timeout-(0 if self.borrowed or self.keep_session else 1)
         try:
-            async with asyncio.timeout(39):await self.work()
+            async with asyncio.timeout(self.remaining()):await self.work()
         except Exception as exc:self.result['errors'].append(type(exc).__name__+': '+str(exc))
         finally:
-            self.deadline=self.start+40
-            try:await self.command(['close'],min(1,self.remaining()))
-            except Exception as exc:self.result['cleanup_error']=type(exc).__name__
+            self.deadline=self.start+self.timeout
+            if not self.borrowed and not self.keep_session:
+                try:await self.command(['close'],min(1,self.remaining()))
+                except Exception as exc:self.result['cleanup_error']=type(exc).__name__
             self.result['wall_s']=time.monotonic()-self.start
-            self.result['accepted']=self.result['p']>=.9
+            self.result['accepted']=self.result['p']>=.9 and self.result['completed']
             self.result['audit_dir']=str(self.audit)
+            self.result['observation']=evidence(self.result['rows'])
             (self.audit/'result.json').write_text(json.dumps(self.result,indent=2,ensure_ascii=False))
         return self.result
+
+
+async def phrase_saved(path, timeout=30):
+    """Phrase only this run's accepted live rows; never open a browser or select again."""
+    path=Path(path)
+    result=json.loads(path.read_text())
+    if not result.get('accepted') or result.get('p',0)<.9 or not result.get('best_candidate'):
+        raise ValueError('Phrasing requires an accepted live candidate')
+    runner=LiveAnswer(result['goal'],result['site'],'unused','.',DEFAULT_BINARY,audit=path.parent,session='phrase-only')
+    runner.result=result
+    runner.start=time.monotonic();runner.deadline=runner.start+timeout
+    result.update(completed=False,accepted=False,answer='')
+    try:
+        await runner.phrase_answer()
+        result['completed']=bool(result['answer'])
+    except Exception as exc:result['errors'].append('phrasing: '+type(exc).__name__+': '+str(exc))
+    result['accepted']=result['p']>=.9 and result['completed']
+    result['phrasing_wall_s']=time.monotonic()-runner.start
+    result['wall_s']+=result['phrasing_wall_s']
+    path.write_text(json.dumps(result,indent=2,ensure_ascii=False))
+    return result

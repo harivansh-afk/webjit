@@ -337,6 +337,25 @@ pub struct Page {
     pub target: String,
 }
 
+// Disable interception even if an executor deadline cancels an in-flight fetch.
+struct FetchGuard {
+    page: Page,
+    task: tokio::task::JoinHandle<()>,
+    armed: bool,
+}
+impl Drop for FetchGuard {
+    fn drop(&mut self) {
+        self.task.abort();
+        if !self.armed {
+            return;
+        }
+        let page = self.page.clone();
+        tokio::spawn(async move {
+            let _ = page.cmd("Fetch.disable", json!({})).await;
+        });
+    }
+}
+
 impl Page {
     pub async fn cmd(&self, method: &str, params: Value) -> Result<Value> {
         self.conn.send(method, params, Some(&self.session)).await
@@ -494,20 +513,166 @@ impl Page {
         body: Value,
         headers: Value,
         allow_write: bool,
+        allowed: Vec<String>,
     ) -> Result<Value> {
-        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write});
-        self.eval_data(&format!(r#"(async () => {{
+        self.fetch_options(url, method, body, headers, allow_write, allowed, json!({}))
+            .await
+    }
+
+    pub async fn fetch_options(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow_write: bool,
+        allowed: Vec<String>,
+        options: Value,
+    ) -> Result<Value> {
+        let page_url = self.eval("location.href").await?;
+        let base = reqwest::Url::parse(page_url.as_str().unwrap_or_default())?;
+        if let Some(origin) = options["page_origin"].as_str() {
+            if base.origin().ascii_serialization() != origin {
+                return Err(anyhow!(
+                    "SDK page not on recorded origin: {} vs {}",
+                    base,
+                    origin
+                ));
+            }
+        }
+        let mut target = base.join(url)?;
+        target.set_fragment(None);
+        let mut allowed = allowed;
+        allowed.push(base.origin().ascii_serialization());
+        allowed.sort();
+        allowed.dedup();
+        if options["mode"] == "same-origin" {
+            allowed.retain(|origin| *origin == base.origin().ascii_serialization());
+        }
+        if !fetch_allowed(target.as_str(), &allowed) {
+            return Err(anyhow!(
+                "fetch refused {}; allowed origins: {}",
+                target,
+                allowed.join(", ")
+            ));
+        }
+        // Only use the native path when it explicitly advertises this capability.
+        // An advertised command failure is an error, never a second network attempt.
+        if options["page_origin"].is_string() {
+            let native = match self.cmd("Agent.getCapabilities", json!({})).await {
+                Ok(v) => v["supportsFetch"] == true,
+                Err(e)
+                    if e.chain().any(|cause| {
+                        let message = cause.to_string();
+                        message.contains("wasn't found")
+                            || message.contains("Method not found")
+                            || message.contains("enable-agent-protocol")
+                    }) =>
+                {
+                    false
+                }
+                Err(e) => return Err(e),
+            };
+            if native {
+                if !matches!(method.to_uppercase().as_str(), "GET" | "HEAD") && !allow_write {
+                    bail!("fetch requires allow_write=True for non-GET/HEAD");
+                }
+                let mut args = json!({"url":target.as_str(), "method":method,
+                    "headers":if headers.is_null() { json!({}) } else { headers.clone() },
+                    "allowedOrigins":allowed, "pageOrigin":base.origin().ascii_serialization(),
+                    "allowWrite":allow_write, "sendOrigin":options["send_origin"].as_bool().unwrap_or(true)});
+                if !body.is_null() {
+                    args["body"] = json!(body
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| body.to_string()));
+                }
+                if let Some(referrer) = options["referrer"].as_str() {
+                    if reqwest::Url::parse(referrer).is_ok_and(|u| u.origin() == base.origin()) {
+                        args["referrer"] = json!(referrer);
+                    }
+                }
+                let mut response = self.cmd("Agent.fetch", args).await?;
+                if let Some(text) = response["body"].as_str() {
+                    if let Ok(data) = serde_json::from_str::<Value>(text) {
+                        response["body"] = data;
+                    }
+                }
+                return Ok(response);
+            }
+        }
+        // Pause before sending each redirect hop, not after leaking a request.
+        let (mut events, session) = self.events();
+        self.cmd(
+            "Fetch.enable",
+            json!({"patterns":[{"urlPattern":"*","requestStage":"Request"}]}),
+        )
+        .await?;
+        let page = self.clone();
+        let origins = allowed.clone();
+        let initial = target.to_string();
+        let task = tokio::spawn(async move {
+            let mut chain = std::collections::HashSet::<String>::new();
+            let mut network = std::collections::HashSet::<String>::new();
+            while let Ok(event) = events.recv().await {
+                if event.session.as_deref() != Some(&session)
+                    || event.method != "Fetch.requestPaused"
+                {
+                    continue;
+                }
+                let p = event.params;
+                let id = p["requestId"].as_str().unwrap_or_default();
+                let url = p["request"]["url"].as_str().unwrap_or_default();
+                let network_id = p["networkId"].as_str().unwrap_or_default();
+                let tracked = url == initial
+                    || (!network_id.is_empty() && network.contains(network_id))
+                    || chain.contains(p["redirectedRequestId"].as_str().unwrap_or_default());
+                if tracked {
+                    chain.insert(id.to_owned());
+                    if !network_id.is_empty() {
+                        network.insert(network_id.to_owned());
+                        page.conn
+                            .recording
+                            .lock()
+                            .unwrap()
+                            .replay_requests
+                            .insert((session.clone(), network_id.to_owned()));
+                    }
+                }
+                let (method, args) = if tracked && !fetch_allowed(url, &origins) {
+                    (
+                        "Fetch.failRequest",
+                        json!({"requestId":id,"errorReason":"BlockedByClient"}),
+                    )
+                } else {
+                    ("Fetch.continueRequest", json!({"requestId":id}))
+                };
+                let _ = page.cmd(method, args).await;
+            }
+        });
+        let mut guard = FetchGuard {
+            page: self.clone(),
+            task,
+            armed: true,
+        };
+        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed,"options":options});
+        let result = self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
-            if (u.origin !== location.origin || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch requires same-origin URL');
+            if (!a.allowed.includes(u.origin) || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch refused; allowed origins: '+a.allowed.join(', '));
             if (!['GET', 'HEAD'].includes(method) && !a.allow_write) throw new Error('fetch requires allow_write=True for non-GET/HEAD');
             const headers = new Headers(a.headers || {{}});
             let body = a.body;
             if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
-            const r = await fetch(u.href, {{method, body, headers, credentials:'include', mode:'same-origin', redirect:'error'}});
+            const opts = {{method, body, headers, credentials:'include', mode:a.options.mode || 'cors', redirect:'follow'}};
+            if (a.options.referrer && new URL(a.options.referrer).origin === location.origin) opts.referrer = a.options.referrer;
+            const r = await fetch(u.href, opts);
             const text = await r.text();
             let data = text; try {{ data = JSON.parse(text); }} catch {{}}
             return {{status:r.status, body:data}};
-        }})()"#)).await
+        }})()"#)).await;
+        let _ = self.cmd("Fetch.disable", json!({})).await;
+        guard.armed = false;
+        result.map_err(|e| anyhow!("{e}; allowed origins: {}", allowed.join(", ")))
     }
 
     pub async fn bring_to_front(&self) -> Result<()> {
@@ -515,8 +680,35 @@ impl Page {
     }
 }
 
+fn fetch_allowed(raw: &str, allowed: &[String]) -> bool {
+    reqwest::Url::parse(raw).is_ok_and(|u| {
+        matches!(u.scheme(), "http" | "https")
+            && u.username().is_empty()
+            && u.password().is_none()
+            && allowed.contains(&u.origin().ascii_serialization())
+    })
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fetch_origin_policy() {
+        let allowed = vec!["https://site.test".into(), "https://api.site.test".into()];
+        assert!(super::fetch_allowed(
+            "https://api.site.test/redirect-target",
+            &allowed
+        ));
+        for url in [
+            "https://site.test.evil/x",
+            "https://site.test:444/",
+            "https://user@site.test/",
+            "file:///tmp/x",
+            "https://unobserved.test/",
+        ] {
+            assert!(!super::fetch_allowed(url, &allowed), "{url}");
+        }
+    }
+
     use super::*;
 
     async fn actor_page(method: &'static str, params: Value, result: Value) -> Page {

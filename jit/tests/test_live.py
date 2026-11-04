@@ -91,3 +91,72 @@ class LiveCandidates(unittest.TestCase):
         self.assertNotIn('STALE RECORDING TITLE',json.dumps(captured))
         self.assertIn('4.8',json.dumps(r['rows']))
         self.assertLessEqual(len(r['candidates']),8)
+
+class SessionReuse(unittest.IsolatedAsyncioTestCase):
+    async def test_borrowed_session_never_opens_navigates_or_closes(self):
+        import tempfile
+        from pathlib import Path
+        from jit.live import LiveAnswer
+        calls=[]
+        class Runner(LiveAnswer):
+            async def command(self,args,timeout):calls.append(args);return {}
+            async def work(self):await self.open_site()
+        with tempfile.TemporaryDirectory() as tmp:
+            runner=Runner('goal','https://example.com','unused',Path(tmp),'unused',audit=Path(tmp),session='shared',timeout=12)
+            await runner.run()
+        self.assertEqual(calls,[])
+        self.assertEqual(runner.env['BDU_SESSION'],'shared')
+
+    async def test_open_uses_ten_seconds(self):
+        import tempfile
+        from pathlib import Path
+        from jit.live import LiveAnswer
+        calls=[]
+        class Runner(LiveAnswer):
+            async def command(self,args,timeout):calls.append((args,timeout));return {}
+            async def execute(self,source,timeout):return None
+        with tempfile.TemporaryDirectory() as tmp:
+            runner=Runner('goal','https://example.com','unused',Path(tmp),'unused',audit=Path(tmp))
+            await runner.open_site()
+        self.assertEqual(calls,[(['open','about:blank'],10)])
+
+class PhraseAcceptedRows(unittest.IsolatedAsyncioTestCase):
+    async def test_phrase_uses_saved_live_rows_once_without_browser_work(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from jit.live import LiveAnswer,phrase_saved
+        called=[]
+        async def phrase(runner):
+            called.append(runner.result['rows'])
+            runner.result.update(model_calls=1,answer='Live fact',input_tokens=5,output_tokens=2)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'result.json'
+            result=dict(goal='Report fact',site='https://example.com/',p=.9,accepted=True,completed=True,
+                        best_candidate={'function':'list_content','args':[]},rows=[{'fact':'Live fact'}],
+                        answer='raw rows',errors=[],wall_s=2,model_calls=0,input_tokens=0,output_tokens=0)
+            path.write_text(json.dumps(result))
+            with patch.object(LiveAnswer,'phrase_answer',phrase), patch.object(LiveAnswer,'command',side_effect=AssertionError('browser work during phrasing')), patch.object(LiveAnswer,'decision',side_effect=AssertionError('selection during phrasing')):
+                output=await phrase_saved(path)
+            self.assertEqual(called,[result['rows']])
+            self.assertTrue(output['accepted']);self.assertEqual(output['model_calls'],1)
+            self.assertEqual(output['rows'],result['rows'])
+            self.assertEqual(json.loads(path.read_text())['answer'],'Live fact')
+            output['p']=.89;path.write_text(json.dumps(output))
+            with self.assertRaisesRegex(ValueError,'accepted live candidate'):await phrase_saved(path)
+
+    async def test_phrase_failure_never_returns_raw_rows_as_an_answer(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from jit.live import LiveAnswer,phrase_saved
+        async def phrase(runner):
+            runner.result['model_calls']=1
+            raise TimeoutError('phrase timeout')
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'result.json'
+            path.write_text(json.dumps(dict(goal='fact',site='https://example.com/',p=1,accepted=True,
+                best_candidate={'function':'list_content','args':[]},rows=[{'fact':'live'}],answer='raw rows',errors=[],wall_s=1)))
+            with patch.object(LiveAnswer,'phrase_answer',phrase):output=await phrase_saved(path)
+            self.assertFalse(output['accepted']);self.assertFalse(output['completed'])
+            self.assertEqual(output['answer'],'');self.assertEqual(output['model_calls'],1)

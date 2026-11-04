@@ -165,6 +165,18 @@ impl Surface for MockSurface {
         self.active.fetch_sub(1, Ordering::SeqCst);
         Ok(false) // A timeout is deliberately nonfatal.
     }
+    async fn fetch(
+        &self,
+        _url: &str,
+        _method: &str,
+        _body: serde_json::Value,
+        _headers: serde_json::Value,
+        _allow_write: bool,
+    ) -> Result<serde_json::Value, SurfaceError> {
+        Ok(
+            serde_json::json!({"status":200,"body":{"items":[{"name":"Observed","url":"https://example.com/detail"}]}}),
+        )
+    }
     async fn js(&self, _expr: &str) -> Result<serde_json::Value, SurfaceError> {
         Ok(serde_json::json!({"items":[{"name":"Observed","url":"https://example.com/detail"}]}))
     }

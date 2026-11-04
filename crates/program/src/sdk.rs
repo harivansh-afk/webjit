@@ -7,6 +7,33 @@ pub struct Sdk {
     pub source: String,
     pub endpoints: Vec<Value>,
 }
+pub fn atlas_origins(value: &Value) -> Vec<String> {
+    let endpoints = value.as_array().or_else(|| value["endpoints"].as_array());
+    let mut origins: Vec<String> = value
+        .get("origins")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .chain(endpoints.into_iter().flatten().flat_map(|e| {
+            e["observed_origins"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .chain(e["origins"].as_array().into_iter().flatten())
+        }))
+        .filter_map(Value::as_str)
+        .filter_map(|s| url::Url::parse(s).ok())
+        .filter(|u| {
+            matches!(u.scheme(), "http" | "https")
+                && u.username().is_empty()
+                && u.password().is_none()
+        })
+        .map(|u| u.origin().ascii_serialization())
+        .collect();
+    origins.sort();
+    origins.dedup();
+    origins
+}
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
         let Ok(url) = url::Url::parse(url) else {
@@ -27,10 +54,19 @@ impl Sdk {
         if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
             return Err(format!("SDK {host}: missing Monty target"));
         }
-        let mut endpoints: Vec<Value> = serde_json::from_str(
+        let metadata: Value = serde_json::from_str(
             &std::fs::read_to_string(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
+        let mut endpoints = metadata
+            .as_array()
+            .or_else(|| metadata["endpoints"].as_array())
+            .ok_or("atlas endpoints must be an array")?
+            .clone();
+        let origins = atlas_origins(&metadata);
+        for e in &mut endpoints {
+            e["observed_origins"] = serde_json::json!(origins);
+        }
         if let Ok(recording) = std::fs::read_to_string(dir.join("answerability.json")) {
             let recording: Value = serde_json::from_str(&recording).map_err(|e| e.to_string())?;
             for e in &mut endpoints {
@@ -131,6 +167,25 @@ impl Sdk {
             .take(400)
             .collect()
     }
+    /// Origin policy is independent of whether SDK execution is enabled.
+    pub fn origins_from_user_dir(url: &str) -> Vec<String> {
+        let Ok(url) = url::Url::parse(url) else {
+            return vec![];
+        };
+        let Some(host) = url.host_str() else {
+            return vec![];
+        };
+        let root = std::env::var("BDU_ATLAS_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| {
+                Path::new(&std::env::var("HOME").unwrap_or_default()).join(".local/share/bdu/atlas")
+            });
+        std::fs::read_to_string(root.join(host).join("endpoints.json"))
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .map(|v| atlas_origins(&v))
+            .unwrap_or_default()
+    }
     pub fn allowed_origins(&self) -> Vec<String> {
         let mut origins: Vec<_> = self
             .endpoints
@@ -141,6 +196,58 @@ impl Sdk {
         origins.sort();
         origins.dedup();
         origins
+    }
+    pub fn replay_options(&self, id: &str, url: &str) -> Result<(Value, Value), String> {
+        let e = self.endpoint(id)?;
+        let empty = Vec::new();
+        let examples = e["examples"].as_array().unwrap_or(&empty);
+        let q = examples
+            .iter()
+            .find(|q| q["url"] == url)
+            .or_else(|| examples.first())
+            .unwrap_or(&Value::Null);
+        let mut headers = serde_json::Map::new();
+        let mut options = serde_json::json!({"page_origin": e["page_origin"], "mode": "cors", "send_origin": q["resource_type"] != "Document"});
+        if let Some(recorded) = q["headers"].as_object() {
+            for (name, value) in recorded {
+                let key = name.to_ascii_lowercase();
+                let Some(text) = value.as_str() else { continue };
+                if text.contains("<redacted>") || text.contains('\r') || text.contains('\n') {
+                    continue;
+                }
+                if key == "referer" {
+                    options["referrer"] = value.clone();
+                    continue;
+                }
+                if key == "sec-fetch-mode" && matches!(text, "cors" | "same-origin" | "no-cors") {
+                    options["mode"] = value.clone();
+                    options["send_origin"] = serde_json::json!(text == "cors");
+                }
+                // These belong to the browser/session, never to a frozen recording.
+                if key.starts_with("sec-")
+                    || key.starts_with("proxy-")
+                    || key.contains("cookie")
+                    || key.contains("authorization")
+                    || key.contains("token")
+                    || key.contains("secret")
+                    || matches!(
+                        key.as_str(),
+                        "origin"
+                            | "host"
+                            | "user-agent"
+                            | "connection"
+                            | "content-length"
+                            | "accept-encoding"
+                            | "referer"
+                            | "upgrade-insecure-requests"
+                    )
+                {
+                    continue;
+                }
+                headers.insert(key, value.clone());
+            }
+        }
+        Ok((Value::Object(headers), options))
     }
     pub fn endpoint(&self, id: &str) -> Result<&Value, String> {
         self.endpoints
@@ -397,6 +504,44 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn replay_headers_preserve_app_values_without_session_secrets() {
+        let sdk = super::Sdk {
+            source: String::new(),
+            endpoints: vec![serde_json::json!({
+                "id":"read", "generated":true, "page_origin":"https://page.test",
+                "examples":[{"url":"https://api.test/read", "headers":{
+                    "Accept":"application/json", "Pelmorex-Client":"web",
+                    "X-API-Key":"public-client-id", "Content-Type":"application/json",
+                    "Cookie":"session=private", "Authorization":"Bearer private",
+                    "X-CSRF-Token":"private", "X-Redacted":"<redacted>",
+                    "Sec-Fetch-Mode":"cors", "User-Agent":"old-browser",
+                    "Origin":"https://wrong.test", "Referer":"https://page.test/route"
+                }}]
+            })],
+        };
+        let (headers, options) = sdk.replay_options("read", "https://api.test/read").unwrap();
+        assert_eq!(
+            headers,
+            serde_json::json!({"accept":"application/json", "pelmorex-client":"web", "x-api-key":"public-client-id", "content-type":"application/json"})
+        );
+        assert_eq!(
+            options,
+            serde_json::json!({"page_origin":"https://page.test", "mode":"cors", "referrer":"https://page.test/route", "send_origin":true})
+        );
+    }
+
+    #[test]
+    fn atlas_origin_formats() {
+        let flat = serde_json::json!([{"observed_origins":["https://api.example/x", "https://api.example", "file:///tmp/x"]}]);
+        assert_eq!(super::atlas_origins(&flat), vec!["https://api.example"]);
+        let wrapped = serde_json::json!({"origins":["https://site.example"], "endpoints":flat});
+        assert_eq!(
+            super::atlas_origins(&wrapped),
+            vec!["https://api.example", "https://site.example"]
+        );
+    }
+
     use super::*;
     #[test]
     fn worked_examples_use_recording_arguments_and_threshold() {

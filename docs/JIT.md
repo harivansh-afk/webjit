@@ -96,9 +96,14 @@ lower, on three repeats.
 - **Policy revision (compiler second pass, 2026-11-03):** first-party means observed
   in the task page's own traffic, not same-origin. SDK calls may use any HTTP(S)
   origin observed in that page/session, including API, CDN data, graph, weather
-  and search providers. Fetch still runs inside the page with its own observed
-  headers and credentials, subject to the browser's CORS rules; this is not a CORS
-  bypass. Unobserved origins are rejected. The write-safety rule above is unchanged.
+  and search providers. Replay preserves recorded non-sensitive app headers and
+  uses browser credentials. The runtime checks the recorded page origin. On a
+  browser advertising `Agent.getCapabilities.supportsFetch`, SDK reads use
+  `Agent.fetch` in that page's storage partition and network isolation context,
+  without renderer CORS enforcement. Other browsers use in-page Fetch with
+  `credentials: include` and recorded mode/referrer where representable.
+  Unobserved origins, including redirect destinations, are rejected before
+  transmission on both paths. The write-safety rule above is unchanged.
 - Schema validated on every call; mismatch is a deopt with the reason, never a silent
   empty result.
 - The atlas is per user data directory; nothing is shared between users.
@@ -141,3 +146,57 @@ when a returned link connects them, and ask a predicate about all requested fact
 Keep every candidate and API exchange. Endpoint `answerable` records the best
 `{function,args,p}`; report p >= 0.90 alongside the old hand check. This is recorded
 information sufficiency, not live replay success or a calibrated probability.
+
+### Experimental warm-first path
+
+`BDU_WARM_FIRST=1 bdu --json run "Go to https://example.com/ and ..."` tries
+live SDK answerability after initial navigation and registry replay, before planning,
+when the session host has generated functions. It is **off by default**. A rejected,
+failed, or timed-out attempt falls through to the existing planner. The measurement
+bridge uses `uv run --project jit jit answer` against the existing session; it must
+return within 12 seconds. An accepted candidate then receives one separate phrasing
+call, capped at 30 seconds; a failed phrasing call falls back to planning. Acceptance
+requires live rows graded at p >= 0.90 and completed phrasing. It does not use recorded
+rows as answers. `BDU_JIT_PROJECT` can override the build checkout's JIT project path.
+
+Run JSON and harness rows include `warm_attempted`, `warm_accepted`, and `warm_ms` (total candidate and phrasing time); `warm_candidate_ms` and
+`warm_phrase_ms` separate the two phases, and `warm_audit_dir` identifies their evidence;
+accepted runs add `warm: {function, args, p}` and selected live rows as trace
+observations. `warm_decisions` retains Decisions usage separately from planner and
+phrasing token counters. A timed-out child may not return usage counters.
+
+`jit answer --session NAME` borrows an already navigated session without opening,
+navigating, or closing it. The 38-task measurement keeps one session per site and
+closes all of them at completion. Standalone answers own and close their session;
+the open phase now permits ten seconds. `bdu open` waits for DOMContentLoaded plus
+300 ms, capped at ten seconds, instead of depending on a shorter caller deadline.
+
+Fetch policy includes the current page origin, the site's atlas `observed_origins`
+(or endpoint `origins`, or a wrapper `{origins, endpoints}`), and requests recorded
+from the page during the run. SDK flags do not disable the atlas origin policy.
+Host replay requests are identified separately and cannot authorize their own
+refused redirect destinations. Redirects are paused and checked before transmission
+using CDP network request identity on the in-page path. The native path validates
+redirects in the browser loader before following them; browser credentials still
+apply, while renderer CORS does not.
+
+Reproduction and measured rollout recommendation: `bench/results/warm-first/report.md`.
+
+### Fetch replay correction
+
+`Agent.fetch` is enabled only by the existing `--enable-agent-protocol` switch.
+The runtime uses capability advertisement, and falls back only when the capability
+is absent; native HTTP/network failures never silently retry a second request.
+The command returns status, non-sensitive response headers, and a body capped at
+4 MiB, with a 10-second network deadline. Cookies and Authorization are never
+copied from recordings. Cookie authentication uses the page's browser session;
+JavaScript-managed bearer authorization is not synthesized. Navigation/document
+GETs omit the Origin header; cross-origin CORS fetches derive it from the actual
+page. A recorded `same-origin` mode further narrows the permitted origins.
+
+Standalone answerability retries a failed site root once at an actually recorded
+same-origin GET document (for example a locale entry point). Borrowed warm-first
+sessions still do not navigate. Frozen atlas metadata is not regenerated.
+
+Cause evidence, two 38-task repeats, the 83-task split, and exact commands are in
+`docs/evidence/fetch-fix.md`. The warm-first default remains off.

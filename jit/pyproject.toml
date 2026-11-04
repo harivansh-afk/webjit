@@ -18,3 +18,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["jit"]
 package-dir = {jit = "."}
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

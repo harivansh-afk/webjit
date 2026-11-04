@@ -382,11 +382,19 @@ impl Executor {
             self.sdk.as_ref().unwrap().authorize_body(&id, &body)?;
             self.sdk_calls += 1;
             let surface = self.surface.clone();
-            // The generated endpoint is read-safe and its origin was observed at compile time.
-            // Browser CORS still applies. Ordinary fetch retains its same-origin contract.
-            let a = serde_json::json!({"url":url,"method":method,"body":body});
-            let expr = format!("({})({a})", include_str!("sdk_fetch.js"));
-            let response = self.env(surface.js(&expr)).await.map_err(|e| format!("SDK fetch error: {e}; HTTP status/body unavailable (browser network or origin refusal); allowed observed origins: {}", self.sdk.as_ref().unwrap().allowed_origins().join(", ")))?;
+            let (mut headers, options) = self.sdk.as_ref().unwrap().replay_options(&id, &url)?;
+            if !body.is_null() && headers.get("content-type").is_none() {
+                headers["content-type"] = serde_json::json!("application/json");
+            }
+            let response = self
+                .env(surface.sdk_fetch(&url, &method, body, headers, options))
+                .await?;
+            let status = response["status"].as_u64().unwrap_or(0);
+            let response = if (200..300).contains(&status) {
+                serde_json::json!({"_sdk_http":status,"value":response["body"]})
+            } else {
+                serde_json::json!({"_sdk_http":status,"error":format!("SDK HTTP {status}; body: {}", response["body"].to_string().chars().take(200).collect::<String>())})
+            };
             let value = if let Some(status) = response.get("_sdk_http") {
                 if let Some(event) = self.sdk_events.last_mut() {
                     event["http_status"] = status.clone();

@@ -1,0 +1,283 @@
+--- a/chrome/browser/devtools/inspector_protocol_config.json
++++ b/chrome/browser/devtools/inspector_protocol_config.json
+@@ -8,8 +8,8 @@
+         "options": [
+             {
+                 "domain": "Agent",
+-                "include": ["invoke", "waitStable", "act"],
+-                "async": ["invoke", "waitStable", "act"]
++                "include": ["invoke", "waitStable", "act", "getCapabilities", "fetch"],
++                "async": ["invoke", "waitStable", "act", "getCapabilities", "fetch"]
+             },
+             {
+                 "domain": "Page",
+--- a/chrome/browser/devtools/protocol/agent.pdl
++++ b/chrome/browser/devtools/protocol/agent.pdl
+@@ -57,3 +57,24 @@
+       string stabilityReason
+       string navigationReason
+       boolean navigationCapped
++
++  # Opt-in browser-owned requests, restricted to the runtime's observed origins.
++  command getCapabilities
++    returns
++      boolean supportsFetch
++
++  command fetch
++    parameters
++      string url
++      string method
++      object headers
++      optional string body
++      array of string allowedOrigins
++      string pageOrigin
++      optional string referrer
++      boolean allowWrite
++      optional boolean sendOrigin
++    returns
++      integer status
++      object headers
++      string body
+--- a/chrome/browser/devtools/protocol/agent_handler.h
++++ b/chrome/browser/devtools/protocol/agent_handler.h
+@@ -8,6 +8,7 @@
+ #include <memory>
+ #include <optional>
+ #include <string>
++#include <vector>
+ 
+ #include "base/memory/weak_ptr.h"
+ #include "base/timer/timer.h"
+@@ -20,6 +21,10 @@
+ #include "content/public/browser/web_contents_observer.h"
+ #include "mojo/public/cpp/bindings/associated_remote.h"
+ #include "mojo/public/cpp/bindings/remote.h"
++
++namespace network { class SimpleURLLoader; }
++namespace net { struct RedirectInfo; }
++namespace network::mojom { class URLResponseHead; }
+ 
+ namespace content {
+ class RenderFrameHost;
+@@ -45,6 +50,14 @@
+            std::unique_ptr<protocol::DictionaryValue> action,
+            std::unique_ptr<protocol::DictionaryValue> observed_target,
+            std::unique_ptr<ActCallback> callback) override;
++
++  void GetCapabilities(std::unique_ptr<GetCapabilitiesCallback> callback) override;
++  void Fetch(const std::string& url, const std::string& method,
++             std::unique_ptr<protocol::DictionaryValue> headers,
++             std::optional<std::string> body,
++             std::unique_ptr<protocol::Array<std::string>> allowed_origins,
++             const std::string& page_origin, std::optional<std::string> referrer,
++             bool allow_write, std::optional<bool> send_origin, std::unique_ptr<FetchCallback> callback) override;
+ 
+ private:
+   void BeginInvoke(std::optional<std::string> frame_id,
+@@ -83,6 +96,15 @@
+   void OnInvokeFailed(const std::string &message);
+   void OnStable(const std::string &reason);
+ 
++  void OnFetchRedirect(const GURL& before, const net::RedirectInfo& redirect,
++                       const network::mojom::URLResponseHead& head,
++                       std::vector<std::string>* removed_headers);
++  void OnFetchBody(std::optional<std::string> body);
++  void FailFetch(const std::string& error);
++  std::unique_ptr<network::SimpleURLLoader> fetch_loader_;
++  std::unique_ptr<FetchCallback> fetch_callback_;
++  std::vector<std::string> fetch_origins_;
++  std::string fetch_page_origin_;
+   base::WeakPtr<content::WebContents> contents_;
+   mojo::AssociatedRemote<chrome::mojom::ChromeRenderFrame> actor_;
+   mojo::Remote<page_content_annotations::mojom::PageStabilityMonitor> monitor_;
+--- a/chrome/browser/devtools/protocol/agent_handler.cc
++++ b/chrome/browser/devtools/protocol/agent_handler.cc
+@@ -4,6 +4,7 @@
+ #include "chrome/browser/devtools/protocol/agent_handler.h"
+ 
+ #include <cmath>
++#include <algorithm>
+ #include <utility>
+ 
+ #include "base/feature_list.h"
+@@ -20,6 +21,21 @@
+ #include "third_party/blink/public/mojom/content_extraction/ai_page_content.mojom.h"
+ #include "ui/gfx/geometry/point.h"
+ #include "ui/gfx/geometry/rect.h"
++
++#include "base/strings/string_util.h"
++#include "content/public/browser/storage_partition.h"
++#include "content/public/common/referrer.h"
++#include "net/base/net_errors.h"
++#include "net/http/http_request_headers.h"
++#include "net/http/http_response_headers.h"
++#include "net/http/http_util.h"
++#include "net/traffic_annotation/network_traffic_annotation.h"
++#include "net/url_request/redirect_info.h"
++#include "services/network/public/cpp/resource_request.h"
++#include "services/network/public/cpp/shared_url_loader_factory.h"
++#include "services/network/public/cpp/simple_url_loader.h"
++#include "services/network/public/mojom/url_response_head.mojom.h"
++#include "url/origin.h"
+ 
+ namespace {
+ using actor::mojom::ToolAction;
+@@ -636,3 +652,158 @@
+ void AgentHandler::WebContentsDestroyed() {
+   FailAct(protocol::Response::ServerError("Agent.act tab destroyed"));
+ }
++
++namespace {
++bool FetchOriginAllowed(const GURL& target, const std::vector<std::string>& origins) {
++  return target.is_valid() && target.SchemeIsHTTPOrHTTPS() &&
++      !target.has_username() && !target.has_password() &&
++      (std::find(origins.begin(), origins.end(), url::Origin::Create(target).Serialize()) != origins.end());
++}
++bool FetchSessionHeader(const std::string& name) {
++  const auto key = base::ToLowerASCII(name);
++  return key.starts_with("sec-") || key.starts_with("proxy-") ||
++      key.find("cookie") != std::string::npos ||
++      key.find("authorization") != std::string::npos ||
++      key.find("token") != std::string::npos ||
++      key.find("secret") != std::string::npos ||
++      key == "host" || key == "origin" || key == "referer" ||
++      key == "user-agent" || key == "connection" || key == "content-length" ||
++      key == "accept-encoding" || key == "upgrade-insecure-requests";
++}
++}  // namespace
++
++void AgentHandler::GetCapabilities(std::unique_ptr<GetCapabilitiesCallback> callback) {
++  callback->sendSuccess(true);
++}
++
++void AgentHandler::Fetch(
++    const std::string& url, const std::string& method,
++    std::unique_ptr<protocol::DictionaryValue> headers,
++    std::optional<std::string> body,
++    std::unique_ptr<protocol::Array<std::string>> allowed_origins,
++    const std::string& page_origin, std::optional<std::string> referrer,
++    bool allow_write, std::optional<bool> send_origin, std::unique_ptr<FetchCallback> callback) {
++  auto* frame = contents_ ? contents_->GetPrimaryMainFrame() : nullptr;
++  const GURL target(url);
++  const std::string verb = base::ToUpperASCII(method);
++  if (fetch_loader_) {
++    callback->sendFailure(protocol::Response::ServerError("Agent fetch in progress"));
++    return;
++  }
++  if (!frame || !frame->GetLastCommittedURL().SchemeIsHTTPOrHTTPS() ||
++      frame->GetLastCommittedOrigin().Serialize() != page_origin ||
++      !FetchOriginAllowed(target, *allowed_origins)) {
++    callback->sendFailure(protocol::Response::InvalidParams("Agent fetch origin refused"));
++    return;
++  }
++  if ((verb != "GET" && verb != "HEAD" && !(allow_write && verb == "POST")) ||
++      ((verb == "GET" || verb == "HEAD") && body)) {
++    callback->sendFailure(protocol::Response::InvalidParams("Agent fetch method refused"));
++    return;
++  }
++  auto request = std::make_unique<network::ResourceRequest>();
++  request->url = target;
++  request->method = verb;
++  request->request_initiator = frame->GetLastCommittedOrigin();
++  request->site_for_cookies = frame->GetIsolationInfoForSubresources().site_for_cookies();
++  request->trusted_params.emplace();
++  request->trusted_params->isolation_info = frame->GetIsolationInfoForSubresources();
++  request->credentials_mode = network::mojom::CredentialsMode::kInclude;
++  // Browser-process URLLoaderFactory: same partition and isolation info, no renderer CORS.
++  request->mode = network::mojom::RequestMode::kNoCors;
++  GURL ref = frame->GetLastCommittedURL();
++  if (referrer) {
++    GURL candidate(*referrer);
++    if (!candidate.is_valid() || url::Origin::Create(candidate) != frame->GetLastCommittedOrigin()) {
++      callback->sendFailure(protocol::Response::InvalidParams("Agent fetch referrer refused"));
++      return;
++    }
++    ref = candidate;
++  }
++  auto sanitized = content::Referrer::SanitizeForRequest(target,
++      content::Referrer(ref, network::mojom::ReferrerPolicy::kStrictOriginWhenCrossOrigin));
++  request->referrer = sanitized.url;
++  request->referrer_policy = content::Referrer::ReferrerPolicyForUrlRequest(sanitized.policy);
++  if ((send_origin.value_or(true) && url::Origin::Create(target) != frame->GetLastCommittedOrigin()) || verb == "POST")
++    request->headers.SetHeader("Origin", page_origin);
++  for (const auto [name, value] : *headers) {
++    if (!value.is_string() || !net::HttpUtil::IsValidHeaderName(name) ||
++        !net::HttpUtil::IsValidHeaderValue(value.GetString()) || FetchSessionHeader(name)) {
++      callback->sendFailure(protocol::Response::InvalidParams("Agent fetch unsafe header"));
++      return;
++    }
++    request->headers.SetHeader(name, value.GetString());
++  }
++  constexpr auto annotation = net::DefineNetworkTrafficAnnotation("agent_observed_fetch", R"(
++    semantics {
++      sender: "Opt-in Agent DevTools fetch"
++      description: "Replays a user-requested read on an origin observed by the task page."
++      trigger: "Explicit Agent.fetch DevTools command with enable-agent-protocol."
++      data: "URL, recorded non-sensitive headers, optional approved query body, browser cookies."
++      destination: OTHER
++      destination_other: "Origins explicitly allowed by the local runtime."
++    }
++    policy {
++      cookies_allowed: YES
++      cookies_store: "The target page storage partition."
++      setting: "Only available with the enable-agent-protocol command-line switch."
++      policy_exception_justification: "Opt-in local developer protocol."
++    })");
++  fetch_loader_ = network::SimpleURLLoader::Create(std::move(request), annotation);
++  fetch_callback_ = std::move(callback);
++  fetch_origins_ = std::move(*allowed_origins);
++  fetch_page_origin_ = page_origin;
++  if (body) {
++    const auto* content_type = headers->FindString("content-type");
++    fetch_loader_->AttachStringForUpload(*body, content_type ? *content_type : "application/json");
++  }
++  fetch_loader_->SetAllowHttpErrorResults(true);
++  fetch_loader_->SetTimeoutDuration(base::Seconds(10));
++  fetch_loader_->SetOnRedirectCallback(base::BindRepeating(
++      &AgentHandler::OnFetchRedirect, weak_factory_.GetWeakPtr()));
++  fetch_loader_->DownloadToString(
++      frame->GetStoragePartition()->GetURLLoaderFactoryForBrowserProcess().get(),
++      base::BindOnce(&AgentHandler::OnFetchBody, weak_factory_.GetWeakPtr()),
++      4 * 1024 * 1024);
++}
++
++void AgentHandler::OnFetchRedirect(const GURL& before,
++    const net::RedirectInfo& redirect, const network::mojom::URLResponseHead& head,
++    std::vector<std::string>* removed_headers) {
++  if (!FetchOriginAllowed(redirect.new_url, fetch_origins_))
++    FailFetch("Agent fetch redirect origin refused");
++}
++
++void AgentHandler::FailFetch(const std::string& error) {
++  fetch_loader_.reset();
++  if (fetch_callback_) {
++    auto callback = std::move(fetch_callback_);
++    callback->sendFailure(protocol::Response::ServerError(error));
++  }
++}
++
++void AgentHandler::OnFetchBody(std::optional<std::string> body) {
++  auto* frame = contents_ ? contents_->GetPrimaryMainFrame() : nullptr;
++  if (!frame || frame->GetLastCommittedOrigin().Serialize() != fetch_page_origin_) {
++    FailFetch("Agent fetch page origin changed");
++    return;
++  }
++  if (!body) {
++    FailFetch("Agent fetch network: " + net::ErrorToString(fetch_loader_->NetError()));
++    return;
++  }
++  auto headers = std::make_unique<protocol::DictionaryValue>();
++  const auto* response = fetch_loader_->ResponseInfo();
++  int status = 0;
++  if (response && response->headers) {
++    status = response->headers->response_code();
++    size_t cursor = 0;
++    std::string name, value;
++    while (response->headers->EnumerateHeaderLines(&cursor, &name, &value)) {
++      if (!FetchSessionHeader(name)) headers->Set(name, value);
++    }
++  }
++  fetch_loader_.reset();
++  auto callback = std::move(fetch_callback_);
++  callback->sendSuccess(status, std::move(headers), *body);
++}

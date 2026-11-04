@@ -1,0 +1,15 @@
+{
+  "runtime_binary": "/home/rathi/Documents/Git/browser-dom-use/.worktrees/fetch-fix/target/release/bdu",
+  "runtime_sha256": "b0291bb00e653ea1d2a4c9fa2e96d792f682f4d09c88c7de356d9334333f448f",
+  "browser_binary": "/home/rathi/chromium-build/src/out/Release/chrome",
+  "browser_sha256": "0f0984707932d90a35d539959207b647b52d0dc087c98db79bf87a2f2fc1da2d",
+  "browser_patch_sha256": "e85bcca97528c3cb7cd1cea3a512151d3b65eda5c6efeb5f9ea9d0816b32f600",
+  "baseline_binary_sha256": "5694703e3f4604c3a3b8aa8fee7bb313ec0c1c98fe3fafdd56c6973c7de6ab17",
+  "runtime_source_commit": "33a5b76",
+  "browser_source_commit": "18e00d9",
+  "step2_runtime_source_commit": "9cc9ecd",
+  "cdp": "http://127.0.0.1:19233",
+  "baseline_historical_answer_sha256": "5694703e3f4604c3a3b8aa8fee7bb313ec0c1c98fe3fafdd56c6973c7de6ab17",
+  "native_initial_runtime_source_commit": "b01e00b",
+  "native_initial_browser_source_commit": "14b3b65"
+}
