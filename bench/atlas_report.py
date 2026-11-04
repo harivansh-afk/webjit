@@ -62,6 +62,7 @@ def main():
         if fresh_timings:cost=sum(e['label_logged_estimated_usd'] for e in fresh_timings.values())
         lines.append(f"| {name} | {runs} / {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {lag:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
     (OUT/'compile-hosts.json').write_text(json.dumps(compile_rows,indent=2))
+    task_by_run={Path(r['bdu']['requests_path']).parent.name:r['task'] for rows in groups.values() for r in rows if r.get('bdu',{}).get('requests_path')}
     by_run={}
     for r in compile_rows:
         key=(r['repeat'],r['run'])
@@ -74,6 +75,7 @@ def main():
         entry['completion_s']=timing['completion_s']
         entry['label_logged_estimated_usd']=timing['label_logged_estimated_usd']
         entry['label_logged_questions']=timing['label_logged_questions']
+    for entry in by_run.values():entry['task']=task_by_run.get(entry['run'])
     (OUT/'compile-per-run.json').write_text(json.dumps(list(by_run.values()),indent=2))
     lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates sum worker-log batch costs, including completed label calls before a later compile failure, rounded to six decimals per batch. They use the compiler’s existing pricing formula, not a billing export. Failed API requests without usage remain unpriced. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
     for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
