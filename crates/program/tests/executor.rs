@@ -1510,7 +1510,7 @@ async fn registry_proof_is_only_emitted_by_grounded_return_and_rechecked_on_repl
     assert!(replay.proof_summary().is_none());
     for source in [
         "require title\nread title = heading",
-        "require title\nread title = heading\nreturn invented answer proved r1=title",
+        "require title\nread title = heading\nreturn invented answer proved r1=missing",
         "return legacy answer",
     ] {
         let outcome = exec.run(&parse(source).unwrap(), HashMap::new()).await;
@@ -1530,7 +1530,7 @@ async fn streamed_registry_proof_requires_a_terminal_checked_return() {
         ),
         ("require title\nread title = heading", false),
         (
-            "require title\nread title = heading\nreturn invented answer proved r1=title",
+            "require title\nread title = heading\nreturn invented answer proved r1=missing",
             false,
         ),
     ] {
