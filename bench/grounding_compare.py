@@ -41,7 +41,12 @@ def main():
                     os.environ["BDU_VERIFY"] = "grade" if arm == "grade" else "0"
                     binary = Path("/tmp/bdu-grounding/bdu-before") if arm == "before" else args.after_binary
                     row = run_one(task, "bdu", repeat, "claude-sonnet-5-5", binary, 180, False)
-                    close_competitor_pages(keep)
+                    cleanup_failed = False
+                    try:
+                        close_competitor_pages(keep)
+                    except Exception as exc:
+                        row["extra_cleanup_error"] = str(exc)
+                        cleanup_failed = True
                     row["pages_after_extra_cleanup"] = page_count()
                     row["comparison_arm"] = arm
                     with path.open("a") as stream:
@@ -49,6 +54,8 @@ def main():
                         stream.flush()
                         os.fsync(stream.fileno())
                     print(f"{suite} {arm} r{repeat} {task['id']}: {row['success']} {row['wall_s']:.2f}s error={bool(row.get('error'))}", flush=True)
+                    if cleanup_failed:
+                        raise RuntimeError("Result persisted; restore private-browser cleanup before resuming")
 
 
 if __name__ == "__main__":

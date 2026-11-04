@@ -27,7 +27,8 @@ def score(group, key):
 
 def stats(group):
     usage = [r for r in group if isinstance(r.get('bdu'), dict)]
-    wall = f'{median(r["wall_s"] for r in group):.2f}s' if group else '—'
+    walls = [r["wall_s"] for r in group if r.get("wall_s") is not None]
+    wall = f'{median(walls):.2f}s' if walls else '—'
     calls = f"{median(r['model_calls'] for r in usage):g} / {sum(r['model_calls'] for r in usage)}" if usage else '—'
     tokens = f"{median(r['input_tokens'] + r['output_tokens'] for r in usage):g} / {sum(r['input_tokens'] + r['output_tokens'] for r in usage)}" if usage else '—'
     return f'{wall} | {calls} | {tokens} | {len(usage)}/{len(group)}'
