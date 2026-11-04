@@ -36,7 +36,7 @@ async def run(origin, cdp, atlas, goal, parent, stop):
             while True:
                 await changed.wait()
                 changed.clear()
-                await asyncio.to_thread(ingest, recording, atlas)
+                await asyncio.to_thread(ingest, recording, atlas, defer_labels=not finished)
                 if finished and not changed.is_set():
                     break
         compilation = asyncio.create_task(compiler())

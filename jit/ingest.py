@@ -19,7 +19,7 @@ def atomic(path, text):
     tmp.replace(path)
 
 
-def compile_host(records, dest):
+def compile_host(records, dest, defer_labels=False):
     start = time.monotonic()
     old_path = dest / 'endpoints.json'
     old = json.loads(old_path.read_text()) if old_path.exists() else []
@@ -63,9 +63,15 @@ def compile_host(records, dest):
                 for param, named in zip(e['params'], ready['params']):
                     if named.get('python_name'):
                         param['python_name'] = named['python_name']
-    labels = label(list(to_label.values()), dest / 'decisions')
-    for e in to_label.values():
-        e.pop('labels_pending', None)
+    if defer_labels:
+        for e in new:
+            e['labels_pending'] = True
+            e['data'] = e['method'] in ('GET', 'HEAD') and bool(e.get('response_schema'))
+        labels = {'answers': [], 'batches': []}
+    else:
+        labels = label(list(to_label.values()), dest / 'decisions')
+        for e in to_label.values():
+            e.pop('labels_pending', None)
     for e in incoming:
         if e['id'] in by_id:
             previous = by_id[e['id']]
@@ -120,7 +126,7 @@ def publish(endpoints, dest):
     atomic(dest / 'sdk.py', sdk)
 
 
-def ingest(recording, atlas):
+def ingest(recording, atlas, defer_labels=False):
     os.umask(0o077)
     recording, atlas = Path(recording), Path(atlas)
     groups = {}
@@ -146,7 +152,7 @@ def ingest(recording, atlas):
             try:
                 history = [json.loads(line) for path in sorted(recordings.glob('*.jsonl'))
                            for line in path.read_text().splitlines() if line]
-                report.update(compile_host(history, dest), status='ok')
+                report.update(compile_host(history, dest, defer_labels=defer_labels), status='ok')
             except Exception as exc:
                 report['error'] = type(exc).__name__ + ': ' + str(exc)
             reports.append(report)

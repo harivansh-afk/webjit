@@ -47,7 +47,7 @@ def test_task_end_cancels_crawl_while_compiler_is_blocked(tmp_path, monkeypatch)
         except asyncio.CancelledError:
             closed.set()
             return {'cancelled':True}
-    def compile(recording, atlas):
+    def compile(recording, atlas, **kwargs):
         entered.set()
         release.wait(3)
     async def exercise():
@@ -73,3 +73,20 @@ def test_pending_public_function_survives_label_completion(tmp_path, monkeypatch
     with patch('jit.ingest.label', side_effect=label):
         compile_host([record()], tmp_path)
     assert json.loads((tmp_path/'endpoints.json').read_text())[0]['function'] == names[0]
+
+
+def test_incremental_schemas_do_not_wait_for_labels(tmp_path, monkeypatch):
+    monkeypatch.setenv('BDU_EXPLORE_INLINE', '1')
+    with patch('jit.ingest.label', side_effect=AssertionError('labels must be deferred')):
+        compile_host([record('/one')], tmp_path, defer_labels=True)
+        first = json.loads((tmp_path/'endpoints.json').read_text())
+        compile_host([record('/one'), record('/two')], tmp_path, defer_labels=True)
+    endpoints = json.loads((tmp_path/'endpoints.json').read_text())
+    assert len(endpoints) == 2
+    assert all(e['labels_pending'] and e['generated'] for e in endpoints)
+    assert endpoints[0]['function'] == first[0]['function']
+    with patch('jit.ingest.label', side_effect=fake_label):
+        compile_host([record('/one'), record('/two')], tmp_path)
+    final = json.loads((tmp_path/'endpoints.json').read_text())
+    assert not any(e.get('labels_pending') for e in final)
+    assert [e['function'] for e in final] == [e['function'] for e in endpoints]
