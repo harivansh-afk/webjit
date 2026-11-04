@@ -63,14 +63,14 @@ cargo build --release -p bdu
 export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 # Copy /tmp/bdu-agent-b3/launch.sh, replacing only profile and port.
 /tmp/bdu-two-phase/launch.sh > /tmp/bdu-two-phase/chromium.log 2>&1
-uv run --script bench/two_phase.py --repeat 1 --deadline 1793835600
+uv run --script bench/two_phase.py --repeat 1 --deadline 1793836560
 # After saving and pushing the first pair:
-uv run --script bench/two_phase.py --repeat 2 --deadline 1793835600
+uv run --script bench/two_phase.py --repeat 2 --deadline 1793836560
 uv run --no-project python bench/two_phase_report.py
 git diff --check
 ```
 
-The planned deadline was 2026-11-04 23:40 UTC, reserving time within the three-hour budget
+The resumed measurement deadline is 2026-11-04 23:56 UTC, reserving ten minutes within the renewed three-hour budget
 for reporting and cleanup. The runner invokes unchanged judging as:
 
 ```sh
@@ -86,9 +86,9 @@ and invalid/duplicate citation rejection. Ignored live integration tests were no
 run. The initial compile exposed a missing `Clone` derive in the completion
 client; it was fixed and pushed before the successful full test run and release.
 
-## Results
+## Unavailable-model diagnostic (superseded)
 
-**Default stays off. Full acceptance is blocked by model availability.**
+The original attempt kept the default off because the requested model was unavailable.
 The configured endpoint returns HTTP 400 for `claude-haiku-5-5`:
 `{"type":"error","error":{"type":"invalid_request_error","message":"unknown provider for model claude-haiku-5-5"}}`.
 Its authenticated `/v1/models` list includes `claude-haiku-4-5-20251001` but no
@@ -144,10 +144,7 @@ mv bench/results/two-phase bench/results/two-phase-unavailable
 uv run --no-project python bench/two_phase_report.py --results-dir bench/results/two-phase-unavailable
 ```
 
-Not done: full 83-task on/off pair, repeat two, accepted live Haiku completion,
-and default-on acceptance. An available model ID must be approved or Haiku 5.5
-must become available before starting the fresh paired measurement. Do not reuse
-the diagnostic rows in that comparison.
+At that interruption, the full 83-task pair, repeat two and accepted live Haiku completion were not measured. The approved continuation below supersedes the model-availability blocker. Diagnostic rows are excluded from the fresh comparison.
 
 PR: [#46](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/46).
 The private port-19235 Chromium was stopped after preserving the diagnostic run.
