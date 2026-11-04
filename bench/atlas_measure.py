@@ -73,6 +73,8 @@ def main():
                 except subprocess.TimeoutExpired:browser.kill();browser.wait()
         reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
         (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
+        timings={p.parent.name:dict(completion_s=p.stat().st_mtime-p.with_name('requests.jsonl').stat().st_mtime,reports=json.loads(p.read_text())) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')}
+        (OUT/(name+'-compile-timings.json')).write_text(json.dumps(timings,indent=2))
         print('FINISHED '+name,flush=True)
     with tarfile.open(OUT/'atlas.tar.gz','w:gz') as archive:
         for path in sorted(ATLAS.rglob('*')):

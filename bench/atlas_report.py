@@ -38,8 +38,8 @@ def main():
         n=s['n'];lines.append(f"| {name} | {n} | {s['fire']}/{n} ({s['fire']/n:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{n} | {s['judge_b']}/{n} | {s['median_wall']:.2f} | {s['mean_calls']:.2f} | {s['mean_tokens']:,.0f} |")
     lines+=['','Runtime Decisions tokens by repeat: '+', '.join(name+'='+str(s['runtime_decision_tokens']) for name,s in summary.items())+'.']
     lines+=['','Calls and tokens are planner/phrasing usage. Decisions usage and label cost are recorded separately; interrupted requests can lack usage, so token counts are lower bounds.','',
-            '## Compile cost per run','','| Repeat | Runs / host compilations | Failed hosts | Median compile s / run | Total label USD estimate | Mean label USD / run |','|---|---:|---:|---:|---:|---:|']
-    seen=set();compile_rows=[]
+            '## Compile cost per run','','| Repeat | Runs / host compilations | Failed hosts | Median compile s / run | Median completion lag s | Total label USD estimate | Mean label USD / run |','|---|---:|---:|---:|---:|---:|---:|']
+    seen=set();seen_runs=set();compile_rows=[];run_timings={}
     for name in groups:
         path=OUT/(name+'-compile.json')
         if not path.exists():continue
@@ -52,8 +52,14 @@ def main():
             per_run[r['run']]=per_run.get(r['run'],0)+r.get('compile_s',0)
         seconds=list(per_run.values())
         cost=sum(r.get('label_estimated_usd',0) for r in fresh)
-        runs=len({r['run'] for r in fresh})
-        lines.append(f"| {name} | {runs} / {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
+        timing_path=OUT/(name+'-compile-timings.json')
+        timings=json.loads(timing_path.read_text()) if timing_path.exists() else {}
+        fresh_timings={run:dict(repeat=name,**entry) for run,entry in timings.items() if run not in seen_runs}
+        seen_runs.update(timings)
+        run_timings.update(fresh_timings)
+        runs=len(fresh_timings) if timings else len({r['run'] for r in fresh})
+        lag=statistics.median(e['completion_s'] for e in fresh_timings.values()) if fresh_timings else 0
+        lines.append(f"| {name} | {runs} / {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {lag:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
     (OUT/'compile-hosts.json').write_text(json.dumps(compile_rows,indent=2))
     by_run={}
     for r in compile_rows:
@@ -62,8 +68,11 @@ def main():
         entry['hosts'].append(r['host'])
         for field in ('compile_s','label_questions','label_estimated_usd'):entry[field]+=r.get(field,0)
         if r['status']!='ok':entry['failures'].append(r.get('error'))
+    for run,timing in run_timings.items():
+        entry=by_run.setdefault((timing['repeat'],run),dict(repeat=timing['repeat'],run=run,hosts=[],compile_s=0,label_questions=0,label_estimated_usd=0,failures=[]))
+        entry['completion_s']=timing['completion_s']
     (OUT/'compile-per-run.json').write_text(json.dumps(list(by_run.values()),indent=2))
-    lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates use the compiler’s existing pricing formula, not a billing export. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path.','', '## Held-out goals','']
+    lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates use the compiler’s existing pricing formula, not a billing export. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
     for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
     lines+=['','## False accepts','']
     false=[]
