@@ -90,7 +90,29 @@ def main():
     modes=('off','on') if args.mode=='both' else (args.mode,)
     summaries=[summarize(mode,repeat) for repeat in range(1,args.repeats+1) for mode in modes]
     gate=LIMIT==83 and len(summaries)==4 and all(summaries[i+1]['judge_b']>summaries[i]['judge_b'] and summaries[i+1]['median_wall']<=summaries[i]['median_wall'] for i in (0,2))
-    result={'default_flip':gate,'arms':summaries}
+    hashes={h for s in summaries for h in s['binary_sha256']}
+    assert len(hashes)==1, 'mixed binary measurement cannot support an acceptance decision'
+    manifest_path=OUT/'manifest.json'
+    if manifest_path.exists():
+        manifest=json.loads(manifest_path.read_text())
+        assert hashes=={manifest['binary_sha256']}, 'rows do not match the recorded build'
+    audit=json.loads((ROOT/'docs/evidence/step-verify-calibration.json').read_text())
+    labels=Counter(r['manual_assessment'] for r in audit)
+    result={'default_flip':gate,'arms':summaries,
+            'calibration_audit':dict(n=len(audit),counts=dict(labels),false_mismatch_rate=labels['false']/len(audit)),
+            'pricing_usd_per_million':dict(uncached=0.10,cached=0.01,write_30m=0.125,write_12h=0.25),
+            'provenance':json.loads(manifest_path.read_text()) if manifest_path.exists() else None}
+    compact=[]
+    for arm in summaries:
+        path=OUT/f"{arm['mode']}-r{arm['repeat']}.jsonl"
+        judgments={r['task']:r for r in rows(path.with_suffix('.judged.jsonl'))}
+        for row in rows(path):
+            judged=judgments[row['task']]
+            item={k:row.get(k) for k in ('task','wall_s','model_calls','decision_calls','choice_calls','choice_reentries','input_tokens','output_tokens','completed','error','not_ready_reads','answer_from_not_ready','binary_sha256')}
+            item.update(mode=arm['mode'],repeat=arm['repeat'],judge_a=judged['judge_a'],judge_b=judged['judge_b'],
+                        deopts=[e.get('reason') for e in row.get('bdu',{}).get('deopts',[])])
+            compact.append(item)
+    (OUT/'task-summary.json').write_text(json.dumps(compact,indent=2)+'\n')
     (OUT/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
     print('| Arm | Judge A | Judge B | Median wall | Planner calls | Decisions calls | Choice reentries | Planner tokens in/out | Decisions USD |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
