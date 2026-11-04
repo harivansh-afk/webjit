@@ -24,6 +24,9 @@ def test_sort_and_filter_options_preserve_wire_values():
     choices = [v for _, _, options in bindings.values() for v in options.values()]
     assert 'MOST_HELPFUL' in choices and 'apa' in choices
     assert len(questions) == 2
+    e['examples'] = []
+    _, bindings = argument_questions(eps[:1], 'Sort by most helpful')
+    assert 'MOST_HELPFUL' in [v for _, _, options in bindings.values() for v in options.values()]
 
 
 def test_literal_detail_url_is_a_valid_live_edge():

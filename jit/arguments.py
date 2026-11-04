@@ -40,7 +40,18 @@ def argument_questions(endpoints, goal):
             observed = [p.get('example')]
             for request in e.get('examples', []):
                 observed += parse_qs(urlsplit(request['url']).query).get(p['name'], [])
-            for value in observed + values:
+            encoded = []
+            example = str(p.get('example', ''))
+            if p.get('semantics') in ('sort', 'filter') and p['type'] == 'str':
+                # Preserve an observed enum's spelling convention; the grader still
+                # verifies that the server applied the requested constraint.
+                if re.fullmatch(r'[A-Z]+(?:_[A-Z]+)*', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').upper() for v in values]
+                elif re.fullmatch(r'[a-z]+(?:-[a-z]+)+', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '-', v).strip('-').lower() for v in values]
+                elif re.fullmatch(r'[a-z]+(?:_[a-z]+)+', example):
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').lower() for v in values]
+            for value in observed + encoded + values:
                 try: typed = coerce(value, p['type'])
                 except (ValueError, TypeError): continue
                 options[json.dumps(typed)] = typed
