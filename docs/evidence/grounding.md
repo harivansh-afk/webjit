@@ -12,7 +12,51 @@ Decision fixed before measurement: enable grade by default only if its judge B
 score is no lower than off in each repeat and verified=true precision against B
 is at least 75%. Otherwise retain off. Report recall, median wall, calls and tokens.
 
-Measurements and final commands pending.
+## Exact commands
+
+Run from `/home/rathi/Documents/Git/browser-dom-use/.worktrees/grounding`.
+Every source change was committed and pushed before tests or measurements.
+The baseline release was built at `001549e`; the changed runtime is `f5e7b10`.
+The binaries are copied once and never rebuilt in place during measurements.
+
+```sh
+git push -u origin grounding
+cargo build --release -p bdu
+cp target/release/bdu /tmp/bdu-grounding/bdu-before
+# After the grounding implementation commit and push:
+cargo build --release -p bdu
+cp target/release/bdu /tmp/bdu-grounding/bdu-after
+cargo test
+
+mkdir -p /tmp/bdu-grounding
+cp /tmp/bdu-agent-b3/launch.sh /tmp/bdu-grounding/launch.sh
+sed -i 's@/tmp/bdu-agent-b3/profile@/tmp/bdu-grounding/profile@g; s/19225/19235/g' /tmp/bdu-grounding/launch.sh
+export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
+/tmp/bdu-grounding/launch.sh > /tmp/bdu-grounding/browser.log 2>&1 &
+export OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)
+export BDU_CDP=http://127.0.0.1:19235 BDU_SESSION=grounding BDU_NO_REGISTRY=1
+export BDU_VERIFY=0 BDU_SDK=0 BDU_WARM_FIRST=0 ANTHROPIC_MODEL=claude-sonnet-5-5
+export BDU_PROMPT=whole BDU_LANG=dsl
+unset HARNESS_LOCK BDU_ENGINE BDU_BRIEF_SDK BDU_BRIEF_DATA BDU_MODEL
+uv run --script bench/grounding_compare.py grounding
+git push
+uv run --script bench/grounding_compare.py grade
+# Judging is resumable and runs incrementally while measurements continue:
+uv run --script bench/judge.py bench/results/grounding/gate-before.jsonl
+uv run --script bench/judge.py bench/results/grounding/gate-after.jsonl
+uv run --script bench/judge.py bench/results/grounding/easy-off.jsonl
+uv run --script bench/judge.py bench/results/grounding/easy-grade.jsonl
+uv run --script bench/grounding_report.py
+```
+
+`grounding_compare.py` calls unchanged `harness.run_one`, with `skip_write=False`,
+180-second task deadline and the harness's 12-call cap. It avoids legacy OMW
+compatibility-file overwrites. Each task pair alternates execution order; grade
+reverses order in repeat two. `bench/judge.py` is unchanged. Its observations and
+all intermediate A/B stages remain in the judged rows. No task is selectively
+retried. Concurrent host work and changing live sites still limit causal claims.
+
+Results pending.
 
 ## Contract interpretation
 
