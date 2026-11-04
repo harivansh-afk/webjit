@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 import httpx
 from jit.label import question
@@ -45,11 +46,22 @@ def main():
                       candidates=candidates,atlas=[{k:e.get(k) for k in ('signature','template','semantics','generated')} for e in endpoints])
             request=dict(model='gpt-6-luna',input=json.dumps(data)[:95000],questions=[question('bucket',DEFINITIONS,list('abcdef'))])
             audit_file=directory/(row['task']+'.json')
-            if audit_file.exists():audit=json.loads(audit_file.read_text())
-            else:
+            audit=json.loads(audit_file.read_text()) if audit_file.exists() else None
+            for attempt in range(3):
+                if audit and audit.get('status')==200: break
+                if audit:
+                    retry=directory/(row['task']+'-failed-'+str(time.time_ns())+'.json')
+                    retry.write_text(json.dumps(audit,indent=2))
                 response=client.post('https://api.openai.com/v1/decisions',headers={'Authorization':'Bearer '+key},json=request)
-                audit=dict(request=request,status=response.status_code,response=response.json())
-                audit_file.write_text(json.dumps(audit,indent=2));response.raise_for_status()
+                try: payload=response.json()
+                except ValueError: payload={'error':response.text[:500]}
+                audit=dict(request=request,status=response.status_code,response=payload)
+                audit_file.write_text(json.dumps(audit,indent=2))
+                if response.status_code in (429,502,503,504): time.sleep(1);continue
+                response.raise_for_status()
+            if audit.get('status')!=200:
+                entry.update(bucket='unclassified',rationale='Classification API failed; retained attempt evidence.')
+                results.append(entry);continue
             answer=next(a for a in audit['response']['answers'] if a['name']=='bucket')
             entry.update(bucket=answer['choice'],probabilities=answer.get('probabilities'),p=result.get('p'),errors=result.get('errors',[]),rationale='See retained current-attempt evidence and classification request.')
             results.append(entry)
