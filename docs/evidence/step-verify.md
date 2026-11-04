@@ -269,3 +269,50 @@ terminal failure, not another planner invocation.
 | 246d654f | 12 | 5 | 1 | 2 | 2 | 1 | 0 | 1 | 0 | 4 / 5 |
 | 2532fd40 | 3 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 1 / 1 |
 
+
+### Continuation provenance and commands
+
+The previous thread actually left 75 rows in each v2 arm/repeat, despite the
+handoff saying the full measurement had never run. They are retained unchanged
+as partial historical evidence; none is reused in v3.
+
+Concrete missing-return examples from readiness planner call 1:
+`005be9dd` declares two requirements and only clicks Toggle navigation;
+`180ed2ec` declares two requirements and only reads navigation/footer;
+`246d654f` declares four requirements, searches Alpine Ridge and checks its text.
+These are partial programs without a terminal statement, not a misclassified
+native guard. A useful end-of-program continuation would require a broader
+controller capable of selecting unmet requirements and constructing grounded
+reads/returns, beyond a one-line routing change.
+
+The scratch browser was relaunched with the supplied script (its exact contents):
+
+```sh
+export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
+exec /nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium \
+  --user-data-dir=/tmp/bdu-step-verify/profile --remote-debugging-port=19236 --enable-agent-protocol \
+  --ozone-platform=wayland --disable-gpu-compositing --no-first-run --no-default-browser-check \
+  --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \
+  --window-position=-5000,-5000 --window-size=1280,900 about:blank
+```
+
+The actual launch was `/tmp/bdu-step-verify/launch.sh > /tmp/bdu-step-verify/chromium-calibration.log 2>&1`.
+Current binary SHA-256: `89e88521aa1de19d3723605f53e6977f8628efd02a94d7bfa370c0cc75f579aa`.
+No executor changes or rebuild were made in this continuation. The supplied
+release binary matches the readiness/v2 manifests. The runner validates matching
+binary, harness, judge and task hashes before combining arms.
+
+```sh
+export OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-v3 --mode off --repeats 1 > /tmp/bdu-step-verify/v3-off.log 2>&1
+# After all 83 off tasks finish; commit and push complete baseline rows first:
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-v3 --mode on --repeats 1 > /tmp/bdu-step-verify/v3-on.log 2>&1
+# After primary judges exit:
+uv run --script bench/retry_step_judges.py bench/results/step-verify-v3
+uv run --no-project bench/step_verify_report.py --output bench/results/step-verify-v3 --repeats 1
+```
+
+The runner invokes `bench/harness.py` and unmodified `bench/judge.py` as documented
+above, preserving host observations for judge B. Both arms use all 83 original
+goals, Sonnet 5.5, Opus 5.5 A/B, 12 planner calls and a 180-second task timeout.
+Off has no readiness verifier, so its not-ready-answer share is **unmeasured**.
