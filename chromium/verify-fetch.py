@@ -50,6 +50,7 @@ async def main():
                 response=await fetch(other+'/json');body=json.loads(response['body'])
                 assert response['status']==200 and body['cookie']=='fetch_fixture=browser' and body['app']=='recorded',body
                 assert body['origin']==root and body['referrer']==root+'/',body
+                assert json.loads((await fetch(other+'/json',sendOrigin=False))['body'])['origin'] is None
                 assert all('cookie' not in k.lower() for k in response['headers'])
                 n=len(hits);await refuses(other+'/denied',allowedOrigins=[root]);assert len(hits)==n
                 n=sum(p=='/json' and port==server2.server_port for port,p in hits)

@@ -546,6 +546,9 @@ impl Page {
         allowed.push(base.origin().ascii_serialization());
         allowed.sort();
         allowed.dedup();
+        if options["mode"] == "same-origin" {
+            allowed.retain(|origin| *origin == base.origin().ascii_serialization());
+        }
         if !fetch_allowed(target.as_str(), &allowed) {
             return Err(anyhow!(
                 "fetch refused {}; allowed origins: {}",
@@ -574,7 +577,7 @@ impl Page {
                 let mut args = json!({"url":target.as_str(), "method":method,
                     "headers":if headers.is_null() { json!({}) } else { headers.clone() },
                     "allowedOrigins":allowed, "pageOrigin":base.origin().ascii_serialization(),
-                    "allowWrite":allow_write});
+                    "allowWrite":allow_write, "sendOrigin":options["send_origin"].as_bool().unwrap_or(true)});
                 if !body.is_null() {
                     args["body"] = json!(body
                         .as_str()

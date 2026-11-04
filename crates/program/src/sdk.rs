@@ -207,7 +207,7 @@ impl Sdk {
             .or_else(|| examples.first())
             .unwrap_or(&Value::Null);
         let mut headers = serde_json::Map::new();
-        let mut options = serde_json::json!({"page_origin": e["page_origin"], "mode": "cors"});
+        let mut options = serde_json::json!({"page_origin": e["page_origin"], "mode": "cors", "send_origin": q["resource_type"] != "Document"});
         if let Some(recorded) = q["headers"].as_object() {
             for (name, value) in recorded {
                 let key = name.to_ascii_lowercase();
@@ -219,8 +219,9 @@ impl Sdk {
                     options["referrer"] = value.clone();
                     continue;
                 }
-                if key == "sec-fetch-mode" && matches!(text, "cors" | "same-origin") {
+                if key == "sec-fetch-mode" && matches!(text, "cors" | "same-origin" | "no-cors") {
                     options["mode"] = value.clone();
+                    options["send_origin"] = serde_json::json!(text == "cors");
                 }
                 // These belong to the browser/session, never to a frozen recording.
                 if key.starts_with("sec-")
@@ -526,7 +527,7 @@ mod tests {
         );
         assert_eq!(
             options,
-            serde_json::json!({"page_origin":"https://page.test", "mode":"cors", "referrer":"https://page.test/route"})
+            serde_json::json!({"page_origin":"https://page.test", "mode":"cors", "referrer":"https://page.test/route", "send_origin":true})
         );
     }
 

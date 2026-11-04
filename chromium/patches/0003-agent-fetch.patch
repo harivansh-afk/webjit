@@ -13,7 +13,7 @@
                  "domain": "Page",
 --- a/chrome/browser/devtools/protocol/agent.pdl
 +++ b/chrome/browser/devtools/protocol/agent.pdl
-@@ -57,3 +57,23 @@
+@@ -57,3 +57,24 @@
        string stabilityReason
        string navigationReason
        boolean navigationCapped
@@ -33,6 +33,7 @@
 +      string pageOrigin
 +      optional string referrer
 +      boolean allowWrite
++      optional boolean sendOrigin
 +    returns
 +      integer status
 +      object headers
@@ -69,7 +70,7 @@
 +             std::optional<std::string> body,
 +             std::unique_ptr<protocol::Array<std::string>> allowed_origins,
 +             const std::string& page_origin, std::optional<std::string> referrer,
-+             bool allow_write, std::unique_ptr<FetchCallback> callback) override;
++             bool allow_write, std::optional<bool> send_origin, std::unique_ptr<FetchCallback> callback) override;
  
  private:
    void BeginInvoke(std::optional<std::string> frame_id,
@@ -155,7 +156,7 @@
 +    std::optional<std::string> body,
 +    std::unique_ptr<protocol::Array<std::string>> allowed_origins,
 +    const std::string& page_origin, std::optional<std::string> referrer,
-+    bool allow_write, std::unique_ptr<FetchCallback> callback) {
++    bool allow_write, std::optional<bool> send_origin, std::unique_ptr<FetchCallback> callback) {
 +  auto* frame = contents_ ? contents_->GetPrimaryMainFrame() : nullptr;
 +  const GURL target(url);
 +  const std::string verb = base::ToUpperASCII(method);
@@ -197,7 +198,7 @@
 +      content::Referrer(ref, network::mojom::ReferrerPolicy::kStrictOriginWhenCrossOrigin));
 +  request->referrer = sanitized.url;
 +  request->referrer_policy = content::Referrer::ReferrerPolicyForUrlRequest(sanitized.policy);
-+  if (url::Origin::Create(target) != frame->GetLastCommittedOrigin() || verb == "POST")
++  if ((send_origin.value_or(true) && url::Origin::Create(target) != frame->GetLastCommittedOrigin()) || verb == "POST")
 +    request->headers.SetHeader("Origin", page_origin);
 +  for (const auto [name, value] : *headers) {
 +    if (!value.is_string() || !net::HttpUtil::IsValidHeaderName(name) ||
