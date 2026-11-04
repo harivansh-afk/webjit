@@ -84,3 +84,24 @@ correction (`f01639b`) tells the model to inspect reads before extracting/counti
 reformatting and gives a neutral product/price example. No task-specific expected
 answer was added. Initial artifacts remain in `bench/results/grounding`; the full
 fresh paired follow-up and grade repeats use `bench/results/grounding-final`.
+
+Initial-trial cleanup limitation: unchanged harness session cleanup left navigation
+popup tabs behind, despite zero cleanup command errors. Final runner `149a573`
+closes all extra page targets on private port 19235 after each run, outside its
+measured wall, preserving only the initial blank page. Final before/after and
+all grade arms share this cleanup. `pages_after_extra_cleanup` verifies it.
+
+Final follow-up commands (after committing and pushing the revised prompt/runner):
+
+```sh
+cargo build --release -p bdu
+cp target/release/bdu /tmp/bdu-grounding/bdu-format
+cargo test
+uv run --script bench/grounding_compare.py grounding --results-dir bench/results/grounding-final --after-binary /tmp/bdu-grounding/bdu-format
+uv run --script bench/grounding_compare.py grade --results-dir bench/results/grounding-final --after-binary /tmp/bdu-grounding/bdu-format
+uv run --script bench/judge.py bench/results/grounding-final/gate-before.jsonl
+uv run --script bench/judge.py bench/results/grounding-final/gate-after.jsonl
+uv run --script bench/judge.py bench/results/grounding-final/easy-off.jsonl
+uv run --script bench/judge.py bench/results/grounding-final/easy-grade.jsonl
+uv run --script bench/grounding_report.py --results-dir bench/results/grounding-final
+```
