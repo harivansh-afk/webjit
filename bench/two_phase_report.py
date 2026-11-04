@@ -59,7 +59,7 @@ def main():
                 planner_calls_median=median(r['model_calls'] for r in usage) if usage else None,
                 completion_calls_median=median(r.get('completion_calls', 0) for r in usage) if usage else None,
                 completion_usage_missing=sum(r.get('completion_calls', 0) - len(r['bdu'].get('completion_usage', [])) for r in usage),
-                completion_abstentions=sum(t.get('source', '').strip() == 'INSUFFICIENT' for r in usage for t in r['bdu'].get('trace', []) if t.get('kind') == 'completion'),
+                completion_abstentions=sum(t.get('source', '').strip().splitlines()[:1] == ['INSUFFICIENT'] for r in usage for t in r['bdu'].get('trace', []) if t.get('kind') == 'completion'),
                 median_load=median(loads) if loads else None)
             s = summaries[key]
             w = f'{wall:.2f}s' if wall is not None else '—'
