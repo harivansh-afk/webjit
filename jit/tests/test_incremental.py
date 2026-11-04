@@ -117,3 +117,18 @@ def test_cached_labels_preserve_fresh_parameter_types(tmp_path):
 
 def test_signed_and_grouped_goal_numbers():
     assert {'-5','25000'} <= set(goal_values('Between -5 and 25,000 dollars'))
+
+
+def test_label_evidence_and_batches_are_bounded():
+    from jit.label_support import bounded_evidence, decision_chunks
+    raw=dict(schema={'properties':{str(i):{'type':'string'} for i in range(10000)}},template='/api',examples=[],response_sample='rows')
+    view=bounded_evidence(raw)
+    assert view['schema']['truncated'] is True
+    assert len(json.dumps(view))<30000
+    evidence={str(i):view for i in range(20)}
+    pending=[(str(i),{'name':str(i)+'_'+str(j),'instructions':'classify'},('field',j)) for i in range(20) for j in range(100)]
+    chunks=list(decision_chunks(pending,evidence))
+    assert [item for chunk in chunks for item in chunk]==pending
+    for chunk in chunks:
+        payload={'input':{eid:evidence[eid] for eid,_,_ in chunk},'questions':[q for _,q,_ in chunk]}
+        assert len(chunk)<=400 and len(json.dumps(payload))<100100
