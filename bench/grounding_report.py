@@ -80,7 +80,8 @@ def main():
             group = rows(path.name)
             errors = sum(bool(r.get('error')) for r in group)
             judge_errors = sum(r.get(k, {}).get('status') == 'ungraded' for r in group for k in ['judge_a', 'judge_b'])
-            print(f'- {path.name}: {errors} execution errors, {judge_errors} judge errors.')
+            cleanup = sum(bool(r.get('cleanup_error') or r.get('extra_cleanup_error')) for r in group)
+            print(f'- {path.name}: {errors} execution errors, {judge_errors} judge errors, {cleanup} cleanup errors.')
 
 
 if __name__ == '__main__':
