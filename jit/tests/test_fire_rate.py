@@ -25,8 +25,11 @@ def test_sort_and_filter_options_preserve_wire_values():
     assert 'MOST_HELPFUL' in choices and 'apa' in choices
     assert len(questions) == 2
     e['examples'] = []
-    _, bindings = argument_questions(eps[:1], 'Sort by most helpful')
-    assert 'MOST_HELPFUL' in [v for _, _, options in bindings.values() for v in options.values()]
+    _, bindings = argument_questions(eps[:1], 'Open the most helpful 5-star reviews')
+    sort_options = next(options for _, index, options in bindings.values() if index == 0)
+    assert 'MOST_HELPFUL' in sort_options.values()
+    assert 'MOST_HELPFUL_5_STAR' not in sort_options.values()
+    assert 'most helpful' not in sort_options.values()
 
 
 def test_literal_detail_url_is_a_valid_live_edge():

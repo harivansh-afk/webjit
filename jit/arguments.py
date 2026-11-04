@@ -40,18 +40,21 @@ def argument_questions(endpoints, goal):
             observed = [p.get('example')]
             for request in e.get('examples', []):
                 observed += parse_qs(urlsplit(request['url']).query).get(p['name'], [])
+            parameter_values = values
+            if p.get('semantics') == 'sort':
+                parameter_values = re.findall(r'\b(?:most helpful|most recent|lowest price|highest price|highest rated|best selling|newest|oldest|latest|relevance|popular)\b', goal, re.I)
             encoded = []
             example = str(p.get('example', ''))
             if p.get('semantics') in ('sort', 'filter') and p['type'] == 'str':
                 # Preserve an observed enum's spelling convention; the grader still
                 # verifies that the server applied the requested constraint.
                 if re.fullmatch(r'[A-Z]+(?:_[A-Z]+)*', example):
-                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').upper() for v in values]
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').upper() for v in parameter_values]
                 elif re.fullmatch(r'[a-z]+(?:-[a-z]+)+', example):
-                    encoded = [re.sub(r'[^A-Za-z0-9]+', '-', v).strip('-').lower() for v in values]
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '-', v).strip('-').lower() for v in parameter_values]
                 elif re.fullmatch(r'[a-z]+(?:_[a-z]+)+', example):
-                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').lower() for v in values]
-            for value in observed + encoded + values:
+                    encoded = [re.sub(r'[^A-Za-z0-9]+', '_', v).strip('_').lower() for v in parameter_values]
+            for value in observed + (encoded or parameter_values):
                 try: typed = coerce(value, p['type'])
                 except (ValueError, TypeError): continue
                 options[json.dumps(typed)] = typed
