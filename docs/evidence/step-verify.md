@@ -216,3 +216,56 @@ Adding a call to `repair_step` there would still deopt immediately afterward.
 Therefore no obvious one-line routing fix reduces planner calls while retaining
 the terminal proof contract. Executor behavior remains unchanged; the conditional
 five-task fix verification is not applicable. Measurement uses the current build.
+
+### Development task routing summary
+
+`End`, `Read`, `Answer`, `Proof`, `Guard`, `Other` bypass choice. `Low` and
+`Budget` mean choice was attempted before the terminal deopt. The JSON audit
+preserves full reasons and every event/call index. A deopt at the call cap is a
+terminal failure, not another planner invocation.
+
+**calibration-valid**
+
+| Task prefix | Planner calls | End | Read | Answer | Proof | Guard | Other | Low | Budget | Choice entries / requests |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0632e496 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | unrecorded / 0 |
+| 16200f51 | 3 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | unrecorded / 0 |
+| 180ed2ec | 10 | 2 | 0 | 1 | 0 | 0 | 0 | 6 | 0 | unrecorded / 15 |
+| 1fc28d91 | 6 | 0 | 2 | 1 | 0 | 0 | 0 | 2 | 0 | unrecorded / 5 |
+| 20a460a8 | 12 | 0 | 2 | 3 | 2 | 0 | 2 | 3 | 0 | unrecorded / 6 |
+| 2207bb4f | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | unrecorded / 7 |
+| 23204728 | 5 | 0 | 1 | 0 | 0 | 0 | 0 | 3 | 0 | unrecorded / 7 |
+| 246d654f | 12 | 4 | 2 | 2 | 2 | 0 | 0 | 2 | 0 | unrecorded / 6 |
+| 2532fd40 | 5 | 0 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | unrecorded / 8 |
+| 005be9dd | 12 | 6 | 1 | 0 | 0 | 0 | 0 | 5 | 0 | unrecorded / 10 |
+
+**reentry**
+
+| Task prefix | Planner calls | End | Read | Answer | Proof | Guard | Other | Low | Budget | Choice entries / requests |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 005be9dd | 12 | 7 | 1 | 0 | 1 | 0 | 0 | 3 | 0 | 3 / 6 |
+| 0632e496 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 16200f51 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 180ed2ec | 8 | 0 | 0 | 2 | 4 | 0 | 0 | 1 | 0 | 1 / 2 |
+| 1fc28d91 | 5 | 1 | 0 | 1 | 0 | 0 | 0 | 2 | 0 | 4 / 6 |
+| 20a460a8 | 12 | 2 | 2 | 2 | 3 | 0 | 0 | 3 | 0 | 3 / 6 |
+| 2207bb4f | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 23204728 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 246d654f | 9 | 4 | 0 | 1 | 1 | 0 | 0 | 2 | 0 | 4 / 6 |
+| 2532fd40 | 5 | 0 | 0 | 0 | 0 | 1 | 0 | 3 | 0 | 4 / 7 |
+
+**readiness**
+
+| Task prefix | Planner calls | End | Read | Answer | Proof | Guard | Other | Low | Budget | Choice entries / requests |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 005be9dd | 12 | 6 | 2 | 0 | 0 | 0 | 0 | 3 | 1 | 5 / 8 |
+| 0632e496 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 16200f51 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 180ed2ec | 6 | 3 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 1fc28d91 | 5 | 0 | 0 | 1 | 1 | 0 | 0 | 2 | 0 | 3 / 5 |
+| 20a460a8 | 12 | 1 | 2 | 3 | 4 | 1 | 0 | 1 | 0 | 1 / 2 |
+| 2207bb4f | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 23204728 | 8 | 2 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 246d654f | 12 | 5 | 1 | 2 | 2 | 1 | 0 | 1 | 0 | 4 / 5 |
+| 2532fd40 | 3 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 1 / 1 |
+

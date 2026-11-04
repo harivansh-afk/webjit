@@ -41,6 +41,8 @@ def main():
         for repeat in (1, 2):
             for mode in ("off", "on"):
                 path = args.directory / f"{mode}-r{repeat}.judged.jsonl"
+                if not path.exists():
+                    continue
                 original_text = path.read_text()
                 rows = [json.loads(line) for line in original_text.splitlines()]
                 if not any(r[j]["status"] == "ungraded" for r in rows for j in ("judge_a", "judge_b")):
