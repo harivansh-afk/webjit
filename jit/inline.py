@@ -40,7 +40,7 @@ async def run(origin, cdp, atlas, goal, parent, stop):
                 if finished and not changed.is_set():
                     break
         compilation = asyncio.create_task(compiler())
-        task = asyncio.create_task(crawl(origin, cdp, recording, [], goal, seconds=40, loads=12, on_page=publish))
+        task = asyncio.create_task(crawl(origin, cdp, recording, [], goal, seconds=40, loads=12, on_page=publish, protected_target=os.environ.get('BDU_INLINE_TASK_TARGET')))
         async def watch():
             while not task.done():
                 try:

@@ -123,7 +123,7 @@ impl Drop for InlineExplore {
     }
 }
 
-pub fn explore_inline(url: &str, goal: &str, cdp: &str) -> Result<InlineExplore> {
+pub fn explore_inline(url: &str, goal: &str, cdp: &str, session: &str) -> Result<InlineExplore> {
     let project = std::env::var("BDU_JIT_PROJECT")
         .unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
     let atlas = std::env::var("BDU_ATLAS_DIR").unwrap_or_else(|_| {
@@ -164,6 +164,7 @@ pub fn explore_inline(url: &str, goal: &str, cdp: &str) -> Result<InlineExplore>
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
+    if let Some(task) = load(session) { cmd.env("BDU_INLINE_TASK_TARGET", task.target); }
     cmd.spawn()?;
     Ok(InlineExplore(stop))
 }

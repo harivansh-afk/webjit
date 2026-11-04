@@ -75,8 +75,13 @@ class ExplorerRecorder(Recorder):
         self.ready = asyncio.Event()
         self.document_requests = 0
         self.document_limit = 25
+        self.protected_target = None
+        self.interference_incidents = []
 
     async def attach(self, sid, info):
+        if self.protected_target and info['targetId'] == self.protected_target:
+            self.interference_incidents.append('attempted attachment to task target')
+            raise RuntimeError('exploration cannot attach to task target')
         await super().attach(sid, info)
         # Unknown non-read requests fail closed. Known POSTs use the SDK safety policy.
         await self.call('Fetch.enable', sid, patterns=[{'urlPattern': '*', 'requestStage': 'Request'}])
@@ -109,7 +114,7 @@ class ExplorerRecorder(Recorder):
             else: await self.queue.put(msg)
 
 
-async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_page=None):
+async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_page=None, protected_target=None):
     start = time.monotonic()
     report = dict(origin=origin, pages_loaded=0, actions=[], errors=[], blocked_requests=[])
     rec = None; target = None; reader = consumer = None
@@ -121,6 +126,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_
         async with websockets.connect(version['webSocketDebuggerUrl'], max_size=16*1024*1024) as ws:
             rec = ExplorerRecorder(ws, origin, endpoints)
             rec.document_limit = loads
+            rec.protected_target = protected_target
             reader = asyncio.create_task(rec.read()); consumer = asyncio.create_task(rec.consume())
             try:
                 async with asyncio.timeout(seconds):
@@ -212,12 +218,18 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_
     finally:
         if target:
             try:
-                async with httpx.AsyncClient(timeout=3) as client: await client.get(cdp+'/json/close/'+target)
+                async with httpx.AsyncClient(timeout=3) as client:
+                    await client.get(cdp+'/json/close/'+target)
+                    targets = (await client.get(cdp+'/json/list')).json()
+                    report['cleanup_verified'] = target not in {t['id'] for t in targets}
             except Exception as exc: report['cleanup_error'] = str(exc)
         if rec:
             atomic(path, ''.join(json.dumps(r)+'\n' for r in rec.records))
             report['blocked_requests'] = rec.blocked
             report['recorder_errors'] = rec.errors
+            report['task_target'] = protected_target
+            report['attached_targets'] = [t['targetId'] for t in rec.targets.values()]
+            report['interference_incidents'] = rec.interference_incidents
             report['documents_loaded'] = sum(r['request']['resource_type']=='Document' for r in rec.records)
         report['owned_target'] = target
         report['seconds'] = time.monotonic()-start

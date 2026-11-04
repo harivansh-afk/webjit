@@ -450,7 +450,7 @@ pub async fn run(
         .flatten()
         .is_some();
     let _crawl = if inline && !has_atlas {
-        match crate::session::explore_inline(&initial_url, goal, cdp) {
+        match crate::session::explore_inline(&initial_url, goal, cdp, session) {
             Ok(worker) => Some(worker),
             Err(e) => {
                 eprintln!("inline exploration unavailable: {e}");
