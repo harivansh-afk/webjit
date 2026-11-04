@@ -1,0 +1,26 @@
+{
+  "tested_revision": "604229982307eabe1d2ec0965437bc2c5e3bb426",
+  "checks": [
+    {
+      "command": "cargo test",
+      "exit_code": 0,
+      "passed": 272,
+      "failed": 0,
+      "ignored": 10
+    },
+    {
+      "command": "(cd jit && uv run pytest)",
+      "exit_code": 0,
+      "passed": 65
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "browser": {
+    "port": 19234,
+    "stopped": true,
+    "chromium_hash_unchanged": true
+  }
+}

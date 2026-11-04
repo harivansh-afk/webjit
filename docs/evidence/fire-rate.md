@@ -226,6 +226,8 @@ cargo build --release
 uv run --no-project python bench/fire_measure.py > /tmp/bdu-fire-rate/measurement.log 2>&1
 uv run --no-project python bench/fire_report.py
 uv run --no-project python bench/fire_rejections.py
+# Commit and push the reporting/evidence changes before the final tests.
+git push origin fire-rate
 cargo test
 (cd jit && uv run pytest)
 git diff --check
@@ -272,5 +274,16 @@ all attempted candidates and decision exchanges, with a
 [Detail captures](../../bench/results/fire-rate/detail-captures.json) retain the
 background choices and their results. The original atlas was reused, not rebuilt.
 
-Final test outcomes pending. The runtime remains opt-in; no default switch or
-merge is part of this PR.
+Final checks at `6042299`: `cargo test` passes (272 passed,
+10 ignored; live CDP suites retain their existing ignores),
+`(cd jit && uv run pytest)` passes **65 tests**, and `git diff --check` passes.
+The local Chromium smoke passed earlier. These are local checks; remote CI and
+merge are not claimed. The scratch browser is stopped, no profile process or
+19234 listener remains, and the Chromium binary hash is unchanged; see
+[validation](../../bench/results/fire-rate/validation.json).
+
+Not done: reliable cold first-result detail selection, a demonstration that cold
+learning improves the next visit, general filter encoding/nested-argument
+extraction, arbitrary search-to-detail/availability/playback chains, complete
+multi-fetch action traces, and eliminating grader false accepts/false negatives.
+Default-on and merging are not recommended or performed.
