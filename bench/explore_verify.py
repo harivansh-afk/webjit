@@ -44,9 +44,18 @@ def main():
         sock.settimeout(1)
         report['scratch_port_closed'] = sock.connect_ex(('127.0.0.1', 19234)) != 0
     report['pending_workers'] = [str(p.parent) for p in Path('/tmp/bdu-explore/data/bdu/runs').glob('*/atlas.log') if not p.with_name('worker-done.json').exists()]
+    bounds = []
+    for path in Path('/tmp/bdu-explore/atlas').glob('*/explore.json'):
+        marker = json.loads(path.read_text())
+        successful = 0
+        for capture in path.parent.glob('exploration/*/requests.jsonl'):
+            successful += sum(r['request']['resource_type'] == 'Document' and 200 <= r['response'].get('status', 0) < 300 for r in read(capture))
+        bounds.append(dict(site=path.parent.name, charged=marker['pages_loaded'], successful_document_responses=successful, crawl_and_cleanup_s=marker['seconds']))
+    report['exploration_bounds'] = bounds
+    report['page_bound_violations'] = [r for r in bounds if r['charged'] > 25 or r['successful_document_responses'] > 25]
     report['artifact_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file() and p.name != 'verification.json' and p.suffix in ('.json', '.jsonl', '.gz')}
     (OUT / 'verification.json').write_text(json.dumps(report, indent=2))
-    print(json.dumps({k: v for k, v in report.items() if k != 'artifact_sha256'}, indent=2))
+    print(json.dumps({k: v for k, v in report.items() if k not in ('artifact_sha256', 'exploration_bounds')}, indent=2))
 
 
 if __name__ == '__main__':
