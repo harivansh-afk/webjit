@@ -160,9 +160,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                             script = '(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(!e)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(e,'+json.dumps(query)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()'
                             await evaluate(script)
                             await rec.call('Runtime.evaluate', sid, expression='document.querySelector("[data-bdu-explore-search]")?.focus()')
-                            await rec.call('Input.dispatchKeyEvent',sid,type='keyDown',key='Enter',code='Enter',windowsVirtualKeyCode=13)
-                            state = await action('search', query, script='void 0')
-                            await rec.call('Input.dispatchKeyEvent',sid,type='keyUp',key='Enter',code='Enter',windowsVirtualKeyCode=13)
+                            state = await action('search', query, script='(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(e?.form?.method.toLowerCase()==="get")e.form.requestSubmit();else if(e)e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));})()')
                             await listing(state)
                         for link in nav:
                             state = await visit(link['url'], 'nav')
@@ -188,6 +186,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
             report['blocked_requests'] = rec.blocked
             report['recorder_errors'] = rec.errors
             report['documents_loaded'] = sum(r['request']['resource_type']=='Document' for r in rec.records)
+        report['owned_target'] = target
         report['seconds'] = time.monotonic()-start
     return report
 

@@ -30,6 +30,9 @@ class Handler(BaseHTTPRequestHandler):
             <a href="/list?page=2">Next</a><a href="/cart">Buy</a></main><script>fetch('/api');fetch('/write',{method:'POST'})</script>'''
         self.send_response(200);self.send_header('Content-Type',mime);self.end_headers();self.wfile.write(body)
 
+async def client_list():
+    async with httpx.AsyncClient() as client: return (await client.get(CDP+'/json/list')).json()
+
 async def check(origin):
     path=SCRATCH/'requests.jsonl'
     async with httpx.AsyncClient() as client:
@@ -37,7 +40,10 @@ async def check(origin):
         result=await crawl(origin,CDP,path,[],seconds=45)
         after={p['id'] for p in (await client.get(CDP+'/json/list')).json()}
     records=[json.loads(s) for s in path.read_text().splitlines()]
-    assert before==after, 'owned tab cleanup failed'
+    print(json.dumps(dict(result,before=list(before),after=list(after))),flush=True)
+    assert before<=after, 'closed an existing tab'
+    assert result['owned_target'] not in after, 'owned tab cleanup failed'
+    assert not any(p['url'].startswith(origin) for p in (await client_list())), 'exploration target remains'
     assert not result['errors'],result
     assert any('/search?q=' in r['request']['url'] for r in records), 'search was not submitted'
     assert any('/item/' in r['request']['url'] and r['response'].get('body') for r in records), 'no detail body'
