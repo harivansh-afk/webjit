@@ -27,7 +27,7 @@ fn answer<'a>(value: &'a Value, name: &str) -> &'a Value {
         .find(|a| a["name"] == name)
         .unwrap()
 }
-fn expected(program: &Program, at: usize) -> String {
+fn expected(program: &Program, at: usize, identity_only: bool) -> String {
     crate::unparse(&Program {
         steps: program
             .steps
@@ -36,7 +36,10 @@ fn expected(program: &Program, at: usize) -> String {
             .take_while(|s| {
                 !s.is_action() && !matches!(s, Stmt::Navigate { .. } | Stmt::Return { .. })
             })
-            .filter(|s| matches!(s, Stmt::Expect { .. }))
+            .filter(|s| {
+                matches!(s, Stmt::Expect { .. })
+                    && (!identity_only || matches!(s, Stmt::Expect { url: Some(_), .. }))
+            })
             .cloned()
             .collect(),
     })
@@ -102,7 +105,8 @@ impl Executor {
         at: usize,
         intent: &str,
     ) -> Result<Option<String>, String> {
-        let guards = expected(program, at);
+        let guards = expected(program, at, false);
+        let identity_guards = expected(program, at, true);
         for retry in 0..2 {
             self.tree = None;
             self.observe().await?;
@@ -139,9 +143,9 @@ impl Executor {
                 .collect::<Vec<_>>()
                 .join("\n");
             let goal = self.step_verify.as_ref().unwrap().goal.clone();
-            let value = self.decision("step", at, json!({"goal":goal,"page":page,"control_states":controls,"expected_guards":guards,"step_intent":intent}), vec![
+            let value = self.decision("step", at, json!({"goal":goal,"page":page,"control_states":controls,"expected_guards":guards,"identity_guards":identity_guards,"step_intent":intent}), vec![
                 predicate("ready", "Is the main content available to read? Ignore ads, analytics, lazy images and unrelated widgets. False only for an actual loading shell, skeleton or blocking spinner."),
-                predicate("identity", "Is this page compatible with the page identity implied by the upcoming guards? Judge semantic compatibility, not exact wording or layout. A results/listing/detail page that meets the guards is compatible. Text/link presence guards alone do not prescribe a page category. If no identity is specified, answer true. Do not confuse a menu opening or filter state with page identity."),
+                predicate("identity", "Is this page compatible with the destination implied by identity_guards? Only identity_guards constrain identity; expected_guards may include later control targets and must not define the page type. Judge semantic compatibility, not exact wording or layout. A results/listing/detail page that meets the guards is compatible. Text/link presence guards alone do not prescribe a page category. If no identity is specified, answer true. Do not confuse a menu opening or filter state with page identity."),
                 predicate("effect", "Did the specific step_intent just executed take effect? Navigation is successful when the destination URL/title/content matches; opening a menu succeeds when expanded; dismissing cookies succeeds when the dialog is absent. For a query/filter/sort change use URL query, query echo or selected state. Do not require completion of the whole goal or future actions described by upcoming guards. For 'before read', 'action repair' or 'guard repair' with no explicit action effect to assess, answer true. Missing evidence is uncertainty, not proof of failure."),
             ]).await?;
             if answer(&value, "ready")["probability"].as_f64().unwrap() < 0.5 {
@@ -153,7 +157,7 @@ impl Executor {
                 self.tree = None;
                 continue;
             }
-            if !guards.is_empty()
+            if !identity_guards.is_empty()
                 && answer(&value, "identity")["probability"].as_f64().unwrap() <= 0.2
             {
                 return Ok(Some("step verifier: page identity mismatch".into()));
