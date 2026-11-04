@@ -374,7 +374,9 @@ async fn run_inner(
 ) -> Result<RunResult> {
     let start = Instant::now();
     let mut phases = Phases::default();
-    let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
+    let registry = if std::env::var("BDU_NO_REGISTRY").is_ok()
+        || crate::race::configured(std::env::var("BDU_RACE").ok().as_deref()) > 0
+    {
         None
     } else {
         Some(bdu_registry::Registry::open(
@@ -577,7 +579,6 @@ async fn run_inner(
     if race_n > 0 {
         initial.push_str(&crate::race::instruction(race_n));
     }
-    let mut race_target = None;
     let mut messages: Vec<Value> = vec![user_text(&initial)];
     let mut r = RunResult {
         race_n,
@@ -626,7 +627,6 @@ async fn run_inner(
             tabs = raced.tabs;
             surface = raced.surface;
             pending = raced.pending;
-            race_target = Some(surface.page.target.clone());
             (reply, raced.outcome, "dsl".to_string(), model_ms)
         } else {
             let (tx, rx) = tokio::sync::mpsc::channel(64);
@@ -705,9 +705,6 @@ async fn run_inner(
                 Ok(value) => value,
                 Err(e) => {
                     tabs.close_all().await;
-                    if let Some(id) = &race_target {
-                        let _ = browser.close_target(id).await;
-                    }
                     return Err(e);
                 }
             };
@@ -932,12 +929,6 @@ async fn run_inner(
     {
         let _s = span("close");
         tabs.close_all().await;
-    }
-    if let Some(id) = &race_target {
-        if let Err(error) = browser.close_target(id).await {
-            r.race_incidents
-                .push(json!({"kind":"close_target", "error":error.to_string()}));
-        }
     }
     r.phases.close += t.elapsed().as_secs_f64() * 1000.0;
     // Compile: only a single program that succeeded first time is a trustworthy capability.

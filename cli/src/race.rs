@@ -62,7 +62,7 @@ pub struct Selected {
 /// failures and cancelled futures. Abort and drain before closing losing targets.
 pub async fn execute(
     browser: Arc<Browser>,
-    initial: &ChromeSurface,
+    initial: &Arc<ChromeSurface>,
     goal: &str,
     source: &str,
     n: usize,
@@ -187,9 +187,45 @@ pub async fn execute(
     }
     jobs.abort_all();
     while jobs.join_next().await.is_some() {}
-    let (selected_index, _, mut selected) =
-        best.context("all race programs failed during setup or timed out")?;
-    records[selected_index]["selected"] = json!(true);
+    let mut selected = if let Some((selected_index, _, selected)) = best {
+        records[selected_index]["selected"] = json!(true);
+        selected
+    } else {
+        // Preserve the gateway usage and re-enter from the untouched initial tab
+        // even when all candidate targets fail to initialize or time out.
+        let tabs = Arc::new(ChromeTabs {
+            browser: browser.clone(),
+            opened: Mutex::new(vec![]),
+        });
+        let pending = crate::screenshot::Pending::default();
+        let mut exec = Executor::new(initial.clone() as Arc<dyn Surface>)
+            .with_navigation_policy(crate::run::find_url(goal).as_deref())
+            .with_evidence_required(true)
+            .with_capture(crate::screenshot::callback(
+                initial.clone(),
+                pending.clone(),
+            ));
+        let brief = initial.verified_brief(1500).await.unwrap_or_default();
+        let _ = exec.remember_brief(&brief).await;
+        let (tx, rx) = tokio::sync::mpsc::channel(1);
+        drop(tx);
+        let mut outcome = exec.run_stream(rx, HashMap::new()).await;
+        outcome.reason =
+            "All race targets failed to initialize or timed out; continue from the initial tab."
+                .into();
+        Selected {
+            exec,
+            tabs,
+            surface: initial.clone(),
+            pending,
+            outcome,
+            source: String::new(),
+            winner: None,
+            outcome_name: "all-deopt",
+            records: vec![],
+            incidents: vec![],
+        }
+    };
     for id in targets {
         if id != selected.surface.page.target {
             if let Err(error) = browser.close_target(&id).await {
@@ -272,7 +308,7 @@ mod live_tests {
         let id = browser.new_target("about:blank", true).await?;
         owned.opened.lock().await.push(id.clone());
         let result = async {
-            let initial = ChromeSurface::attach(&browser, &id, false).await?;
+            let initial = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);
             initial.navigate("data:text/html,<h1>Race fixture</h1><p>Local observation</p>").await?;
             let source = "require title\nexpect text \"will never appear\"\nread title = heading\nreturn {title} proved r1=title\n=== BDU ALTERNATIVE ===\nrequire title\nread title = heading\nreturn {title} proved r1=title";
             let won = execute(browser.clone(), &initial, "read the title", source, 2, &owned).await?;
