@@ -195,7 +195,7 @@
 +  }
 +  auto sanitized = content::Referrer::SanitizeForRequest(target,
 +      content::Referrer(ref, network::mojom::ReferrerPolicy::kStrictOriginWhenCrossOrigin));
-+  request->referrer = sanitized.url.spec();
++  request->referrer = sanitized.url;
 +  request->referrer_policy = content::Referrer::ReferrerPolicyForUrlRequest(sanitized.policy);
 +  if (url::Origin::Create(target) != frame->GetLastCommittedOrigin() || verb == "POST")
 +    request->headers.SetHeader("Origin", page_origin);
