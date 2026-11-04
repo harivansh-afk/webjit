@@ -5,6 +5,7 @@
 # ///
 """Report all-task paired results; no exclusions or selective reruns."""
 import json
+import argparse
 from pathlib import Path
 from statistics import median
 
@@ -33,6 +34,10 @@ def stats(group):
 
 
 def main():
+    global ROOT
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--results-dir", type=Path, default=ROOT)
+    ROOT = parser.parse_args().results_dir
     print('| Set / arm | Smoke pass | Judge A | Judge B | Median wall | Total calls | Total tokens | Usage rows |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for suite in ['smoke', 'gate']:

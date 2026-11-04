@@ -14,9 +14,11 @@ from harness import ROOT, load_tasks, read_results, redact, run_one
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("suite", choices=["grounding", "grade"])
+    parser.add_argument("--results-dir", type=Path, default=ROOT / "bench/results/grounding")
+    parser.add_argument("--after-binary", type=Path, default=Path("/tmp/bdu-grounding/bdu-after"))
     args = parser.parse_args()
     assert os.environ["BDU_CDP"] == "http://127.0.0.1:19235"
-    folder = ROOT / "bench/results/grounding"
+    folder = args.results_dir
     folder.mkdir(parents=True, exist_ok=True)
     suites = [("smoke", "tasks.json"), ("gate", "omw-easy-gate20.json")] if args.suite == "grounding" else [("easy", "omw-easy.json")]
     for suite, task_file in suites:
@@ -30,7 +32,7 @@ def main():
                     if any(r["task"] == task["id"] and r["repeat"] == repeat for r in read_results(path)):
                         continue
                     os.environ["BDU_VERIFY"] = "grade" if arm == "grade" else "0"
-                    binary = Path("/tmp/bdu-grounding") / ("bdu-before" if arm == "before" else "bdu-after")
+                    binary = Path("/tmp/bdu-grounding/bdu-before") if arm == "before" else args.after_binary
                     row = run_one(task, "bdu", repeat, "claude-sonnet-5-5", binary, 180, False)
                     row["comparison_arm"] = arm
                     with path.open("a") as stream:
