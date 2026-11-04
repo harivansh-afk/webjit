@@ -13,6 +13,8 @@ def identifier(raw):
 
 
 def replay_reason(e):
+    if e.get('labels_pending') and (e['method'] not in ('GET', 'HEAD') or not e.get('response_schema')):
+        return 'pending labels require a schema and GET/HEAD'
     if e['origin'] not in e.get('observed_origins',[e['page_origin']]): return 'unobserved origin'
     if not e.get('data'): return 'not labelled page content'
     if e.get('semantics') in ('telemetry', 'auth', 'config', 'write'): return 'non-data or write semantics'

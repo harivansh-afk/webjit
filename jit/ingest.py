@@ -1,4 +1,5 @@
 """Detached post-run atlas updates, serialized per first-party host."""
+import copy
 import fcntl
 import json
 import os
@@ -44,7 +45,18 @@ def compile_host(records, dest):
             endpoint['id'] = eid
             incoming.append(endpoint)
     new = [e for e in incoming if e['id'] not in by_id]
-    labels = label(new, dest / 'decisions')
+    pending = [e for e in old if e.get('labels_pending')]
+    to_label = {e['id']: e for e in pending + new}
+    if os.environ.get('BDU_EXPLORE_INLINE') == '1' and new:
+        provisional = copy.deepcopy(list(by_id.values()) + new)
+        for e in provisional:
+            if e['id'] in {n['id'] for n in new}:
+                e['labels_pending'] = True
+                e['data'] = e['method'] in ('GET', 'HEAD') and bool(e.get('response_schema'))
+        publish(provisional, dest)
+    labels = label(list(to_label.values()), dest / 'decisions')
+    for e in to_label.values():
+        e.pop('labels_pending', None)
     for e in incoming:
         if e['id'] in by_id:
             previous = by_id[e['id']]
@@ -88,6 +100,15 @@ def compile_host(records, dest):
                 label_questions=sum(b['questions'] for b in labels['batches']),
                 label_estimated_usd=sum(b['estimated_usd'] for b in labels['batches']),
                 label_batches=labels['batches'])
+
+
+def publish(endpoints, dest):
+    """Publish complete schemas before slow labels; pending writes cannot generate."""
+    sdk = generate(endpoints)
+    monty = generate(endpoints, 'monty')
+    atomic(dest / 'sdk.monty.py', monty)
+    atomic(dest / 'endpoints.json', json.dumps(endpoints, indent=2))
+    atomic(dest / 'sdk.py', sdk)
 
 
 def ingest(recording, atlas):
