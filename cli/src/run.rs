@@ -900,8 +900,19 @@ async fn run_inner(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
+        let selection = if r.model_calls == 1 && race_n > 0 {
+            let selected = r
+                .race_programs
+                .iter()
+                .find(|p| p["selected"] == true)
+                .map(|p| p["program"].to_string())
+                .unwrap_or_default();
+            format!("Selected alternative {selected}; all other tabs and their evidence were dropped. Write exactly ONE continuation program, with no alternative delimiter.\n")
+        } else {
+            String::new()
+        };
         let feedback = format!(
-                "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
+                "{selection}DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, evidence_reason(&outcome.reason, &exec.evidence_brief()), next_brief
             );

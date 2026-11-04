@@ -176,8 +176,9 @@ pub async fn execute(
     }
     jobs.abort_all();
     while jobs.join_next().await.is_some() {}
-    let (_, _, mut selected) =
+    let (selected_index, _, mut selected) =
         best.context("all race programs failed during setup or timed out")?;
+    records[selected_index]["selected"] = json!(true);
     for id in targets {
         if id != selected.surface.page.target {
             if let Err(error) = browser.close_target(&id).await {
@@ -238,5 +239,54 @@ mod tests {
         );
         assert_eq!(split("read x = \"=== BDU ALTERNATIVE ===\"", 2).len(), 1);
         assert!(split("\n=== BDU ALTERNATIVE ===\n", 2).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod live_tests {
+    use super::*;
+    // Local, model-free fixture on the explicitly assigned scratch browser only.
+    #[tokio::test]
+    #[ignore = "requires scratch Chromium on 19235"]
+    async fn race_cancels_loser_and_retains_deopt_state() -> Result<()> {
+        let endpoint = std::env::var("BDU_CDP")?;
+        anyhow::ensure!(endpoint == "http://127.0.0.1:19235", "scratch port only");
+        let browser = Arc::new(Browser::connect(&endpoint).await?);
+        let before = browser.targets().await?.len();
+        let owned = Arc::new(ChromeTabs {
+            browser: browser.clone(),
+            opened: Mutex::new(vec![]),
+        });
+        let id = browser.new_target("about:blank", true).await?;
+        owned.opened.lock().await.push(id.clone());
+        let result = async {
+            let initial = ChromeSurface::attach(&browser, &id, false).await?;
+            initial.navigate("data:text/html,<h1>Race fixture</h1><p>Local observation</p>").await?;
+            let source = "require title\nexpect text \"will never appear\"\nread title = heading\nreturn {title} proved r1=title\n=== BDU ALTERNATIVE ===\nrequire title\nread title = heading\nreturn {title} proved r1=title";
+            let won = execute(browser.clone(), &initial, "read the title", source, 2, &owned).await?;
+            assert_eq!(won.winner, Some(2));
+            assert_eq!(won.outcome.answer, "Race fixture");
+            assert_eq!(won.records[0]["status"], "cancelled");
+            assert_eq!(won.records[1]["status"], "done");
+            let remaining = browser.targets().await?;
+            assert_eq!(remaining.len(), before + 2); // initial and winner only
+            browser.close_target(&won.surface.page.target).await?;
+            owned.opened.lock().await.retain(|x| x != &won.surface.page.target);
+            let source = "require title\nread title = heading\n=== BDU ALTERNATIVE ===\nrequire title\nrequire other\nread title = heading\nreturn title proved r1=title, r2=missing";
+            let mut deopt = execute(browser.clone(), &initial, "read title", source, 3, &owned).await?;
+            assert_eq!(deopt.winner, None);
+            assert_eq!(deopt.outcome_name, "all-deopt");
+            assert_eq!(deopt.records.len(), 2); // fewer than requested is permitted
+            assert_eq!(deopt.records[1]["selected"], true);
+            assert_eq!(deopt.exec.evidence_progress(), (1, 1));
+            let continuation = bdu_program::parse("read title = heading\nreturn {title} proved r1=title, r2=title").unwrap();
+            let outcome = deopt.exec.run(&continuation, deopt.outcome.vars).await;
+            assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+            assert_eq!(outcome.answer, "Race fixture");
+            Ok::<_, anyhow::Error>(())
+        }.await;
+        owned.close_all().await;
+        assert_eq!(browser.targets().await?.len(), before);
+        result
     }
 }
