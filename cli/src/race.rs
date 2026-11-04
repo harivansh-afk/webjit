@@ -1,0 +1,242 @@
+//! First-call alternative programs. No extra planner calls or shared executor state.
+use crate::surface::{ChromeSurface, ChromeTabs};
+use anyhow::{Context, Result};
+use bdu_cdp::Browser;
+use bdu_core::Surface;
+use bdu_program::{Executor, Outcome, Status};
+use serde_json::{json, Value};
+use std::{collections::HashMap, sync::Arc};
+use tokio::{sync::Mutex, task::JoinSet};
+
+const DELIMITER: &str = "=== BDU ALTERNATIVE ===";
+pub fn configured(value: Option<&str>) -> usize {
+    match value {
+        Some("2") => 2,
+        Some("3") => 3,
+        _ => 0,
+    }
+}
+pub fn instruction(n: usize) -> String {
+    format!("\nFIRST CALL ONLY: In ONE run_program call, write {n} alternative complete DSL programs for this same goal, separated by a line exactly `{DELIMITER}`. Each starts independently at the initial URL in a fresh tab: use semantic targets, never initial eN refs. Each must contain its own require, guards, reads, and return … proved lines. Differ in approach (observed entry page, search versus navigation, or selector strategy); keep the existing URL and evidence rules. Do not merely explore: attempt the complete goal in each. Later calls must contain only ONE continuation program for the selected tab.\n")
+}
+pub fn split(source: &str, n: usize) -> Vec<String> {
+    let mut alternatives = vec![String::new()];
+    for line in source.lines() {
+        if line.trim() == DELIMITER {
+            alternatives.push(String::new());
+        } else {
+            let current = alternatives.last_mut().unwrap();
+            current.push_str(line);
+            current.push('\n');
+        }
+    }
+    alternatives
+        .into_iter()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .take(n)
+        .collect()
+}
+
+pub struct Selected {
+    pub exec: Executor,
+    pub tabs: Arc<ChromeTabs>,
+    pub surface: Arc<ChromeSurface>,
+    pub pending: crate::screenshot::Pending,
+    pub outcome: Outcome,
+    pub source: String,
+    pub winner: Option<usize>,
+    pub outcome_name: &'static str,
+    pub records: Vec<Value>,
+    pub incidents: Vec<Value>,
+}
+
+/// All allocated targets belong to the caller's cleanup scope, including setup
+/// failures and cancelled futures. Abort and drain before closing losing targets.
+pub async fn execute(
+    browser: Arc<Browser>,
+    initial: &ChromeSurface,
+    goal: &str,
+    source: &str,
+    n: usize,
+    owned: &Arc<ChromeTabs>,
+) -> Result<Selected> {
+    let mut sources = split(source, n);
+    if sources.is_empty() {
+        sources.push(String::new());
+    }
+    let initial_url = initial.url().await?;
+    let mut jobs = JoinSet::new();
+    let mut records = Vec::new();
+    let mut incidents = Vec::new();
+    let mut targets = Vec::new();
+    for (index, source) in sources.into_iter().enumerate() {
+        records.push(json!({"program": index + 1, "source": source, "status":"cancelled"}));
+        let id = match browser.new_target("about:blank", true).await {
+            Ok(id) => id,
+            Err(e) => {
+                records[index]["status"] = json!("setup-error");
+                records[index]["reason"] = json!(e.to_string());
+                incidents.push(
+                    json!({"kind":"target_create", "program":index+1, "error":e.to_string()}),
+                );
+                continue;
+            }
+        };
+        owned.opened.lock().await.push(id.clone());
+        targets.push(id.clone());
+        let browser = browser.clone();
+        let goal = goal.to_string();
+        let initial_url = initial_url.clone();
+        jobs.spawn(async move {
+            let work = async {
+                let surface = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);
+                // Observe shared localStorage notifications without recording values.
+                let (mut events, session) = surface.page.events();
+                let storage_enabled = surface.page.cmd("DOMStorage.enable", json!({})).await.is_ok();
+                surface.navigate(&initial_url).await?;
+                surface.settle().await?;
+                let brief = surface.verified_brief(1500).await?;
+                let tabs = Arc::new(ChromeTabs { browser: browser.clone(), opened: Mutex::new(vec![]) });
+                let pending = crate::screenshot::Pending::default();
+                let mut exec = Executor::new(surface.clone() as Arc<dyn Surface>)
+                    .with_tabs(tabs.clone(), 1)
+                    .with_navigation_policy(crate::run::find_url(&goal).as_deref())
+                    .with_evidence_required(true)
+                    .with_capture(crate::screenshot::callback(surface.clone(), pending.clone()));
+                exec.remember_brief(&brief).await?;
+                let (tx, rx) = tokio::sync::mpsc::channel(source.lines().count().max(1));
+                for line in source.lines() { tx.try_send(line.to_string()).unwrap(); }
+                drop(tx);
+                let mut outcome = exec.run_stream(rx, HashMap::new()).await;
+                if outcome.brief.is_empty() { outcome.brief = surface.verified_brief(1500).await?; }
+                let rank = exec.evidence_progress();
+                let mut observed = Vec::new();
+                if !storage_enabled { observed.push(json!({"kind":"storage_monitor_unavailable", "program":index+1})); }
+                loop {
+                    match events.try_recv() {
+                        Ok(event) if event.session.as_deref() == Some(session.as_str()) => {
+                            if event.method.starts_with("DOMStorage.domStorage") {
+                                observed.push(json!({"kind":"shared_storage_notification", "program":index+1,
+                                    "origin":event.params["storageId"]["securityOrigin"], "event":event.method}));
+                            }
+                            if event.method == "Page.frameNavigated" && event.params["frame"]["parentId"].is_null() {
+                                observed.push(json!({"kind":"navigation_observation", "program":index+1,
+                                    "frame":event.params["frame"]["id"], "url":event.params["frame"]["url"]}));
+                            }
+                        }
+                        Ok(_) => {},
+                        Err(tokio::sync::broadcast::error::TryRecvError::Lagged(count)) => {
+                            observed.push(json!({"kind":"monitor_lag", "program":index+1, "events":count}));
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let won = outcome.status == Status::Done && exec.proof_summary().is_some();
+                Ok::<_, anyhow::Error>((Selected { exec, tabs, surface, pending, outcome, source,
+                    winner: won.then_some(index+1), outcome_name: if won { "won" } else { "all-deopt" },
+                    records: vec![], incidents: observed }, rank))
+            };
+            (index, tokio::time::timeout(std::time::Duration::from_secs(60), work).await
+                .context("race program exceeded 60 seconds").and_then(|x| x))
+        });
+    }
+    let mut best: Option<(usize, (usize, usize), Selected)> = None;
+    while let Some(result) = jobs.join_next().await {
+        let (index, result) = result?;
+        match result {
+            Ok((mut candidate, rank)) => {
+                let won = candidate.winner.is_some();
+                records[index]["status"] = json!(if won { "done" } else { "deopt" });
+                records[index]["reason"] = json!(candidate.outcome.reason);
+                records[index]["requirements_proven"] = json!(rank.0);
+                records[index]["reads"] = json!(rank.1);
+                records[index]["step"] = json!(candidate.outcome.step);
+                records[index]["env_ms"] = json!(candidate.outcome.env_ms);
+                incidents.append(&mut candidate.incidents);
+                if won
+                    || best.as_ref().is_none_or(|(old_index, old_rank, _)| {
+                        rank > *old_rank || (rank == *old_rank && index < *old_index)
+                    })
+                {
+                    best = Some((index, rank, candidate));
+                }
+                if won {
+                    break;
+                }
+            }
+            Err(error) => {
+                records[index]["status"] = json!("execution-error");
+                records[index]["reason"] = json!(error.to_string());
+                incidents.push(
+                    json!({"kind":"program_error", "program":index+1, "error":error.to_string()}),
+                );
+            }
+        }
+    }
+    jobs.abort_all();
+    while jobs.join_next().await.is_some() {}
+    let (_, _, mut selected) =
+        best.context("all race programs failed during setup or timed out")?;
+    for id in targets {
+        if id != selected.surface.page.target {
+            if let Err(error) = browser.close_target(&id).await {
+                incidents.push(json!({"kind":"close_target", "error":error.to_string()}));
+            } else {
+                owned.opened.lock().await.retain(|t| t != &id);
+            }
+        }
+    }
+    // A main-frame identity appearing in two attached target sessions would be
+    // direct evidence of navigation/session isolation breaking. Keep observations
+    // separately; ordinary navigation is not a concurrency incident.
+    let mut frames = HashMap::new();
+    for event in &incidents {
+        if event["kind"] == "navigation_observation" {
+            let frame = event["frame"].as_str().unwrap_or_default();
+            if let Some(other) = frames.insert(frame.to_owned(), event["program"].clone()) {
+                if other != event["program"] {
+                    selected.incidents.push(json!({"kind":"cross_target_frame", "program":event["program"], "other":other}));
+                }
+            }
+        }
+    }
+    for event in incidents {
+        if event["kind"] == "navigation_observation" {
+            if let Some(index) = event["program"].as_u64() {
+                let row = &mut records[index as usize - 1];
+                if row["navigations"].is_null() {
+                    row["navigations"] = json!([]);
+                }
+                row["navigations"].as_array_mut().unwrap().push(event);
+            }
+        } else {
+            selected.incidents.push(event);
+        }
+    }
+    selected.records = records;
+    Ok(selected)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn opt_in_and_exact_delimiter() {
+        for value in [None, Some("0"), Some("1"), Some("4"), Some("true")] {
+            assert_eq!(configured(value), 0);
+        }
+        assert_eq!(configured(Some("2")), 2);
+        assert_eq!(configured(Some("3")), 3);
+        assert_eq!(
+            split("return a\n=== BDU ALTERNATIVE ===\nreturn b", 3),
+            ["return a", "return b"]
+        );
+        assert_eq!(
+            split("return a\n=== BDU ALTERNATIVE ===\nreturn b", 1),
+            ["return a"]
+        );
+        assert_eq!(split("read x = \"=== BDU ALTERNATIVE ===\"", 2).len(), 1);
+        assert!(split("\n=== BDU ALTERNATIVE ===\n", 2).is_empty());
+    }
+}

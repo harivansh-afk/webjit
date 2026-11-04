@@ -167,6 +167,7 @@ pub struct Executor {
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
+    requirements_proven: usize,
     requirements: Vec<String>,
     evidence_reads: std::collections::HashSet<String>,
     guards: Vec<String>,
@@ -183,6 +184,7 @@ impl Executor {
             navigation_policy: None,
             proof_summary: None,
             evidence_required: false,
+            requirements_proven: 0,
             requirements: Vec::new(),
             evidence_reads: Default::default(),
             guards: Vec::new(),
@@ -315,6 +317,7 @@ impl Executor {
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
+        self.requirements_proven = 0;
         self.evidence_reads.clear();
         self.guards.clear();
     }
@@ -359,6 +362,12 @@ impl Executor {
         self.proof_summary.as_ref()
     }
 
+    /// Lexicographic race progress: valid citations at an attempted return, then
+    /// distinct current-program reads. Never infer entailment from requirement labels.
+    pub fn evidence_progress(&self) -> (usize, usize) {
+        (self.requirements_proven, self.evidence_reads.len())
+    }
+
     fn checked_answer(
         &mut self,
         source: &str,
@@ -398,6 +407,7 @@ impl Executor {
                         .then(|| format!("{id}: {label}"))
                 })
                 .collect::<Vec<_>>();
+            self.requirements_proven = self.requirements.len() - unproven.len();
             if self.requirements.is_empty() {
                 return Err("No requirements declared. Start with require lines for every goal constraint, fact and destination.".into());
             }
@@ -425,7 +435,10 @@ impl Executor {
                 rest = tail;
             }
             if answer.trim().is_empty() {
-                return Err("Ungrounded answer: return an answer supported by the cited reads or guards.".into());
+                return Err(
+                    "Ungrounded answer: return an answer supported by the cited reads or guards."
+                        .into(),
+                );
             }
             summary = Some(
                 self.requirements

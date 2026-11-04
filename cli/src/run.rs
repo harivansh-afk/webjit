@@ -35,6 +35,11 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub race_n: usize,
+    pub race_winner: Option<usize>,
+    pub race_outcome: Option<String>,
+    pub race_programs: Vec<Value>,
+    pub race_incidents: Vec<Value>,
     pub warm_attempted: bool,
     pub warm_accepted: bool,
     pub warm_ms: u64,
@@ -267,7 +272,7 @@ fn record_trace(result: &mut RunResult, program: Option<&str>, feedback: &str, r
     }));
 }
 
-fn find_url(goal: &str) -> Option<String> {
+pub(crate) fn find_url(goal: &str) -> Option<String> {
     goal.split_whitespace()
         .find(|w| w.starts_with("http://") || w.starts_with("https://"))
         .map(|w| {
@@ -337,6 +342,35 @@ pub async fn run(
     verbose: bool,
     session: &str,
     cdp: &str,
+) -> Result<RunResult> {
+    let owned = Arc::new(ChromeTabs {
+        browser: browser.clone(),
+        opened: Mutex::new(vec![]),
+    });
+    let result = run_inner(
+        browser,
+        surface,
+        goal,
+        max_calls.min(12),
+        verbose,
+        session,
+        cdp,
+        owned.clone(),
+    )
+    .await;
+    owned.close_all().await;
+    result
+}
+
+async fn run_inner(
+    browser: Arc<Browser>,
+    mut surface: Arc<ChromeSurface>,
+    goal: &str,
+    max_calls: usize,
+    verbose: bool,
+    session: &str,
+    cdp: &str,
+    owned: Arc<ChromeTabs>,
 ) -> Result<RunResult> {
     let start = Instant::now();
     let mut phases = Phases::default();
@@ -424,6 +458,11 @@ pub async fn run(
         }
     }
     let language = bdu_model::language();
+    let race_n = crate::race::configured(std::env::var("BDU_RACE").ok().as_deref());
+    anyhow::ensure!(
+        race_n == 0 || (language == "dsl" && bdu_model::variant() == "whole"),
+        "BDU_RACE requires BDU_LANG=dsl and BDU_PROMPT=whole"
+    );
     let client = Arc::new(Client::from_env()?);
     if verbose {
         eprintln!(
@@ -508,8 +547,8 @@ pub async fn run(
         brief
     };
     let routing_prompt = routing.as_ref().map(|r| r.prompt()).unwrap_or_default();
-    let pending = crate::screenshot::Pending::default();
-    let (exec, tabs) = executor(browser, surface.clone());
+    let mut pending = crate::screenshot::Pending::default();
+    let (exec, mut tabs) = executor(browser.clone(), surface.clone());
     let mut exec = exec
         .with_navigation_policy(find_url(goal).as_deref())
         .with_sdk(sdk)
@@ -535,8 +574,13 @@ pub async fn run(
         initial.push('\n');
         initial.push_str(&routing_prompt);
     }
+    if race_n > 0 {
+        initial.push_str(&crate::race::instruction(race_n));
+    }
+    let mut race_target = None;
     let mut messages: Vec<Value> = vec![user_text(&initial)];
     let mut r = RunResult {
+        race_n,
         warm_attempted: warm_result.warm_attempted,
         warm_ms: warm_result.warm_ms,
         warm_candidate_ms: warm_result.warm_candidate_ms,
@@ -557,84 +601,117 @@ pub async fn run(
     while (r.model_calls as usize) < max_calls {
         let model = client.model.clone();
         let phase_start = Instant::now();
-        let (tx, rx) = tokio::sync::mpsc::channel(64);
-        let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
-        let model_client = client.clone();
-        let call_model = model.clone();
-        let call_messages = messages.clone();
-        let generation = tokio::spawn(async move {
-            let reply = model_client
-                .call_stream(&call_model, &call_messages, |event| {
-                    let _ = line_tx.send(event);
-                })
-                .await;
+        let (reply, mut outcome, executed_language, model_ms) = if race_n > 0 && r.model_calls == 0
+        {
+            // One gateway call; buffer all alternatives before executing any of them.
+            let mut reply = client.call_stream(&model, &messages, |_| {}).await?;
             let model_ms = phase_start.elapsed().as_millis() as u64;
-            if verbose {
-                eprintln!(
-                    "[{} ms] model complete ({model_ms} ms)",
-                    start.elapsed().as_millis()
-                );
+            let source = reply
+                .program
+                .as_ref()
+                .map(|(_, src)| src.as_str())
+                .unwrap_or("");
+            let raced =
+                crate::race::execute(browser.clone(), &surface, goal, source, race_n, &owned)
+                    .await?;
+            r.race_winner = raced.winner;
+            r.race_outcome = Some(raced.outcome_name.into());
+            r.race_programs = raced.records;
+            r.race_incidents = raced.incidents;
+            if let Some((_, source)) = reply.program.as_mut() {
+                *source = raced.source;
             }
-            drop(line_tx);
-            (reply, model_ms)
-        });
-        let (lang_tx, lang_rx) = tokio::sync::oneshot::channel();
-        let forward = async move {
-            let mut lang_tx = Some(lang_tx);
-            let mut buffered = Vec::new();
-            let mut selected = language.to_string();
-            while let Some(event) = line_rx.recv().await {
-                match event {
-                    StreamEvent::Language(tag) if lang_tx.is_some() => {
-                        selected = tag;
-                        let _ = lang_tx.take().unwrap().send(selected.clone());
-                        for line in buffered.drain(..) {
-                            let _ = tx.send(line).await;
+            tabs.close_all().await;
+            exec = raced.exec;
+            tabs = raced.tabs;
+            surface = raced.surface;
+            pending = raced.pending;
+            race_target = Some(surface.page.target.clone());
+            (reply, raced.outcome, "dsl".to_string(), model_ms)
+        } else {
+            let (tx, rx) = tokio::sync::mpsc::channel(64);
+            let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
+            let model_client = client.clone();
+            let call_model = model.clone();
+            let call_messages = messages.clone();
+            let generation = tokio::spawn(async move {
+                let reply = model_client
+                    .call_stream(&call_model, &call_messages, |event| {
+                        let _ = line_tx.send(event);
+                    })
+                    .await;
+                let model_ms = phase_start.elapsed().as_millis() as u64;
+                if verbose {
+                    eprintln!(
+                        "[{} ms] model complete ({model_ms} ms)",
+                        start.elapsed().as_millis()
+                    );
+                }
+                drop(line_tx);
+                (reply, model_ms)
+            });
+            let (lang_tx, lang_rx) = tokio::sync::oneshot::channel();
+            let forward = async move {
+                let mut lang_tx = Some(lang_tx);
+                let mut buffered = Vec::new();
+                let mut selected = language.to_string();
+                while let Some(event) = line_rx.recv().await {
+                    match event {
+                        StreamEvent::Language(tag) if lang_tx.is_some() => {
+                            selected = tag;
+                            let _ = lang_tx.take().unwrap().send(selected.clone());
+                            for line in buffered.drain(..) {
+                                let _ = tx.send(line).await;
+                            }
                         }
+                        StreamEvent::Line(line) => {
+                            if lang_tx.is_some() {
+                                buffered.push(line);
+                            } else if tx.send(line).await.is_err() {
+                                break;
+                            }
+                        }
+                        _ => {}
                     }
-                    StreamEvent::Line(line) => {
-                        if lang_tx.is_some() {
-                            buffered.push(line);
-                        } else if tx.send(line).await.is_err() {
+                }
+                // Older tool clients omitted the tag; retain the prompt-selected default.
+                if let Some(lang_tx) = lang_tx {
+                    let _ = lang_tx.send(selected.clone());
+                    for line in buffered {
+                        if tx.send(line).await.is_err() {
                             break;
                         }
                     }
-                    _ => {}
                 }
-            }
-            // Older tool clients omitted the tag; retain the prompt-selected default.
-            if let Some(lang_tx) = lang_tx {
-                let _ = lang_tx.send(selected.clone());
-                for line in buffered {
-                    if tx.send(line).await.is_err() {
-                        break;
+                selected
+            };
+            let execute = async {
+                let tag = lang_rx.await.unwrap_or_else(|_| language.to_string());
+                if tag == "py" {
+                    exec.run_python_stream(rx).await
+                } else if tag == "dsl" {
+                    exec.run_stream(rx, vars.clone()).await
+                } else {
+                    exec.run_python("raise ValueError('language must be dsl or py')")
+                        .await
+                }
+            };
+            let (generated, mut outcome, executed_language) =
+                tokio::join!(generation, execute, forward);
+            let generated = generated
+                .map_err(anyhow::Error::from)
+                .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
+            let (reply, model_ms) = match generated {
+                Ok(value) => value,
+                Err(e) => {
+                    tabs.close_all().await;
+                    if let Some(id) = &race_target {
+                        let _ = browser.close_target(id).await;
                     }
+                    return Err(e);
                 }
-            }
-            selected
-        };
-        let execute = async {
-            let tag = lang_rx.await.unwrap_or_else(|_| language.to_string());
-            if tag == "py" {
-                exec.run_python_stream(rx).await
-            } else if tag == "dsl" {
-                exec.run_stream(rx, vars.clone()).await
-            } else {
-                exec.run_python("raise ValueError('language must be dsl or py')")
-                    .await
-            }
-        };
-        let (generated, mut outcome, executed_language) =
-            tokio::join!(generation, execute, forward);
-        let generated = generated
-            .map_err(anyhow::Error::from)
-            .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
-        let (reply, model_ms) = match generated {
-            Ok(value) => value,
-            Err(e) => {
-                tabs.close_all().await;
-                return Err(e);
-            }
+            };
+            (reply, outcome, executed_language, model_ms)
         };
         r.effects = outcome.effects.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
@@ -845,6 +922,12 @@ pub async fn run(
         let _s = span("close");
         tabs.close_all().await;
     }
+    if let Some(id) = &race_target {
+        if let Err(error) = browser.close_target(id).await {
+            r.race_incidents
+                .push(json!({"kind":"close_target", "error":error.to_string()}));
+        }
+    }
     r.phases.close += t.elapsed().as_secs_f64() * 1000.0;
     // Compile: only a single program that succeeded first time is a trustworthy capability.
     if let Some(proof) = registry_proof(&r, exec.proof_summary()) {
@@ -893,6 +976,7 @@ fn registry_proof<'a>(
     proof: Option<&'a bdu_registry::ProofSummary>,
 ) -> Option<&'a bdu_registry::ProofSummary> {
     (run.success
+        && run.race_n == 0
         && !run.blocked
         && run.verified != Some(false)
         && run.model_calls == 1
