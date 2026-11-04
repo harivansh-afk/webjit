@@ -1,120 +1,133 @@
 # Independent step verification
 
 `BDU_STEP_VERIFY=1` enables typed Decisions checks inside the DSL executor.
-Default is **off**. This experiment started from main `6a5a736` in
-`.worktrees/step-verify`, branch `step-verify`; main was not modified.
+Default remains **off**, pending the paired acceptance gate below. Work is confined
+to `.worktrees/step-verify`, branch `step-verify`; main is unchanged.
 
-## Implementation
+## Current execution contract
 
-Readiness, page identity and intended effect are batched into one request. A
-readiness probability below 0.5 triggers one native settle and one fresh batch;
-a second not-ready result deopts without reading. Upcoming guards define an
-explicit expected-page alternative alongside search results, detail, listing,
-error, login, captcha and other. Identity/effect failures use the local choice
-repair path. Action batches are checked as well as navigation and reads, including
-filter changes that do not change URL. Returns also check current readiness.
+After settled navigation/actions and before reads, one batched request asks about
+readiness, demonstrated identity mismatch and demonstrated missing action effect.
+Evidence includes fresh main-landmark node text (document fallback), full URL,
+title, first heading and expanded/checked/selected/focused controls outside main.
+Identity uses destination URL guards; arbitrary text/link/control-presence guards
+cannot define a page category. Those native guards still execute normally. The
+step request omits the overall goal so a local effect is not mistaken for the
+completion of later task requirements. Mismatch predicates require probability
+**>= 0.8**; lower confidence continues the program.
 
-Choice repairs rank current enabled controls by label overlap with the goal,
-requirements and next statement; include labels/hrefs, scroll and continue; and
-execute through the normal executor. Typing candidates reuse the next fill's
-known text, never generated text; without such text they focus the control. Candidate actions already attempted at a
-statement are excluded on subsequent repairs. Two consecutive choices below 0.6
-or an exhausted element candidate set return to the planner. A confident choice
-is counted separately and the same statement/verification is retried. A failed
-native guard is never bypassed by selecting continue.
+A confirmed mismatch builds up to 20 ranked enabled controls with labels/hrefs,
+plus scroll and continue-as-written. The chooser sees the goal, next statement,
+requirements, previous reads and current page. It executes one confident choice
+through the ordinary executor, re-verifies once, records any remaining semantic
+mismatch and resumes the same statement. Native guards/actions retain their own
+contracts. Choices below 0.6 are retried once at that statement; two consecutive
+low-confidence answers or an empty element candidate set deopt to the planner.
+An eight-question choice budget persists across planner regenerations; attempting
+a ninth question deopts with exactly `choice budget`. Choice-action failures are
+recorded; the native statement may retry within the same budget.
 
-The existing `return ... proved r1=var` contract remains the sole terminal path.
-Syntactic grounding is checked first, then each cited requirement is independently
-judged against its actual read/guard and recorded page excerpt. Failed predicates
-name the requirement and deopt. Read and guard provenance resets at planner
-re-entry, preserving the existing ban on stale proofs. Transport/schema failures
-fail closed and are retained as diagnostics, rather than silently accepting a
-return. Response names, types, choices and finite probabilities are validated.
+Readiness below 0.5 triggers one native re-settle and one fresh check. A second
+not-ready answer continues with a `not_ready` mark on the read, its saved page
+provenance and any eventual proof citation. It does not itself deopt. Marks are
+attached to specific reads, not inferred from a page URL or an unrelated earlier
+loading observation. The harness exposes the marked page to judge B and computes
+`answer_from_not_ready` from the final successful return's actual citations.
 
-The enabled DSL path buffers the program before executing, to make upcoming
-guards available at transition boundaries. The off path keeps existing streaming.
-This overlap cost is part of the experiment, not subtracted from wall time.
-Python execution is outside this experiment. Requirements remain planner-declared;
-this change does not derive a complete requirement list from the goal.
+`return ... proved r1=var` remains the terminal contract. Syntactic grounding is
+checked first, then each requirement is independently judged against its cited
+read/guard and recorded page excerpt. Proof failures name the requirement and
+deopt. Provenance resets at planner re-entry; the choice budget does not.
+Transport/schema failures remain explicit verifier errors. Python execution and
+completeness of planner-declared requirements are outside this experiment.
 
-`decision_events` records request kind, statement, page/intent, typed questions,
-response/usage, latency, transport failures, chosen repairs and native repair
-errors. Planner calls retain their existing counter. No extra return verifier
-(`BDU_VERIFY`) or SDK/registry/warm routing runs in either benchmark arm.
+The on path buffers DSL programs to see upcoming guards; off retains streaming.
+That latency difference remains in measured wall time. `decision_calls` counts
+actual step/choice/proof requests; `choice_reentries` counts local repair entries;
+`choice_calls` counts choice questions including low-confidence retries. None are
+added to planner calls. Choice executions, errors and persistent recheck failures
+are separately retained in `decision_events`.
 
-## Experiment protocol
+## Measurement protocol and provenance
 
-All 83 tasks in `bench/omw-easy.json`, two repeats per arm. Each task runs both
-arms in both repeats before advancing; arm order alternates by task and reverses
-between repeats. All four files use the same release binary and scratch browser,
-with per-task host load, binary hash, executed programs and host observations
-retained by `bench/harness.py`. Per-file harness repeat is 1; the `r1`/`r2` filename
-identifies the independent experiment repeat. No historical controls are used.
-The shared port lock serializes browser execution; no final benchmark task is rerolled.
-Five initial development rows were archived in `step-verify-development` before
-judging, after static review found omitted typeable candidates and missing choice
-actions in judge evidence. Both defects were fixed; all four final arms restart
-from zero. These development rows are excluded from the acceptance gate.
-Judging is resumable and overlaps execution in batches every four tasks.
+The interrupted `bench/results/step-verify` artifacts are preserved as-is. They
+are diagnostic evidence, not acceptance results. No old off rows are reused:
+the rebuilt binary and harness metrics changed. The new full experiment goes in
+`bench/results/step-verify-v2`, using all 83 tasks, two repeats of each arm,
+the same patched build-3 Chromium on port 19236 and one release binary. All
+four arm/repeat executions for a task finish before advancing. Arm order alternates
+by task and reverses between repeats. The port lock serializes browser work.
 
-Agent: `claude-sonnet-5-5`, 12 planner calls maximum, whole DSL prompt. Judges A
-and B: unchanged `bench/judge.py`, `claude-opus-5-5`; B receives bounded host
-observations. Failed/error/ineligible tasks remain in the all-83 denominator.
-Eligible scores are supplementary. Timeouts without CLI JSON have unknown usage,
-not zero actual usage; totals are recorded lower bounds when such rows exist.
-Other unrelated workloads run concurrently; recorded load is descriptive, not a
-claim of an idle or perfectly controlled host.
+Agent: Sonnet 5.5; planner cap: 12. Unmodified `bench/judge.py` uses Opus 5.5
+judges A and B, with bounded host observations for B. Failures remain in the
+all-83 denominator. Complete rows and judging coverage are required by the
+report. Timeouts without CLI JSON have unknown usage, not zero actual usage.
+Other host workloads are present; load is recorded per task.
 
-Default flip requires strictly higher all-task judge B in **each** repeat and
-no higher all-task median wall in **each** corresponding repeat. No accuracy
-threshold or historical result substitutes for that gate.
+Three development stages run the first ten tasks: calibration, bounded re-entry,
+and readiness. The initial calibration launch raced the release build on its
+first task. Its mixed-binary output is retained under `step-verify-calibration`;
+the nine matching-binary rows plus a fresh first task form the valid ten-task
+`step-verify-calibration-valid` set. The initial calibration and re-entry stages
+used the harness's read-only goal suffix; readiness and full acceptance use the
+original benchmark goals. These development runs do not enter the acceptance
+table. Each later stage records binary, harness, judge and task hashes in its
+manifest and refuses to resume across a hash change.
 
-Decisions cost uses reported usage and the [Decisions API rates](https://developers.openai.com/api/docs/guides/decisions):
-$0.10 per million uncached input tokens, no output charge; cached reads use
-$0.01 per million from [standard Luna pricing](https://developers.openai.com/api/docs/pricing).
-No explicit cache writes are requested. The report refuses to price unexpected
-cache writes without their TTL. Cost is an estimate from usage, not an invoice;
-failed requests lacking usage are unpriced.
+Default flip requires higher all-task judge B and no higher median wall in **both**
+paired repeats. A partial run or favorable development subset cannot justify it.
+
+Decisions cost is estimated from reported usage, not an invoice. Rates checked
+2026-11-04: $0.10/M uncached input, $0.01/M cached reads, $0.125/M 30-minute cache
+writes and $0.25/M 12-hour writes; output is free. Cache reads/writes are included
+in input totals and subtracted before pricing uncached input. Missing write TTL
+breakdowns stop the report instead of silently undercounting. Sources:
+[Decisions pricing](https://developers.openai.com/api/docs/guides/decisions#pricing-and-availability),
+[standard Luna rates](https://developers.openai.com/api/docs/pricing).
 
 ## Exact commands
 
-All code commits were pushed before tests/measurements. Credentials are loaded
-only into the process environment; they are not stored in artifacts.
+Code is committed and pushed before tests or measurements. Credentials are read
+only into process environments and never printed or stored in artifacts.
 
 ```sh
 cd /home/rathi/Documents/Git/browser-dom-use/.worktrees/step-verify
+# After each code change:
+git add <explicit-code-paths>
+git commit -m '<imperative subject>'
+git push origin step-verify
 cargo test
+uv run --no-project python -m unittest discover -s bench -p test_harness.py
 cargo build --release -p bdu
+# Wait for successful build completion before starting a measurement.
+export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
+/tmp/bdu-step-verify/launch.sh > /tmp/bdu-step-verify/chromium-calibration.log 2>&1
+# Separate shell, same worktree:
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-reentry --limit 10 --mode on --repeats 1
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-readiness --limit 10 --mode on --repeats 1
+uv run --no-project bench/step_verify.py --output bench/results/step-verify-v2
+uv run --no-project bench/step_verify_report.py --output bench/results/step-verify-v2
 git diff --check
-mkdir -p /tmp/bdu-step-verify
-cp /tmp/bdu-agent-b3/launch.sh /tmp/bdu-step-verify/launch.sh
-sed -i 's@/tmp/bdu-agent-b3/profile@/tmp/bdu-step-verify/profile@g; s/19225/19236/g' /tmp/bdu-step-verify/launch.sh
-/tmp/bdu-step-verify/launch.sh > /tmp/bdu-step-verify/chromium.log 2>&1
-# In another shell, same worktree:
-uv run --no-project bench/step_verify.py > /tmp/bdu-step-verify/bench.log 2>&1
-uv run --no-project bench/step_verify_report.py
 ```
 
-The launcher exports `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`
-and uses build-3 patched Chromium with `--enable-agent-protocol`, port 19236 and
-fresh `/tmp/bdu-step-verify/profile`. The runner sets `BDU_CDP`, `BDU_SESSION`,
-`BDU_NO_REGISTRY=1`, `BDU_SDK=0`, `BDU_VERIFY=0`, `BDU_LANG=dsl`, `BDU_PROMPT=whole`,
-`BDU_WARM=0`, `ANTHROPIC_MODEL=claude-sonnet-5-5`, and each arm's `BDU_STEP_VERIFY`.
-It reads the supplied OpenAI key file without logging it. For each task and arm:
+The launcher uses `/tmp/bdu-step-verify/profile`, `--enable-agent-protocol` and
+port 19236. The runner loads the supplied OpenAI key file and sets `BDU_CDP`,
+`BDU_SESSION=step-verify`, `BDU_NO_REGISTRY=1`, `BDU_SDK=0`, `BDU_VERIFY=0`,
+`BDU_LANG=dsl`, `BDU_PROMPT=whole`, `BDU_WARM=0`, `ANTHROPIC_MODEL=claude-sonnet-5-5`
+and the appropriate `BDU_STEP_VERIFY` flag. Each run invokes:
 
 ```sh
 uv run --script bench/harness.py --arms bdu --repeats 1 \
   --tasks-file bench/omw-easy.json --tasks TASK_ID \
-  --bdu "$PWD/target/release/bdu" \
-  --results bench/results/step-verify/MODE-rREPEAT.jsonl
-uv run --script bench/judge.py bench/results/step-verify/MODE-rREPEAT.jsonl
+  --bdu "$PWD/target/release/bdu" --results OUTPUT/MODE-rREPEAT.jsonl
+uv run --script bench/judge.py OUTPUT/MODE-rREPEAT.jsonl
 ```
 
 ## Results
 
-Measurement is running. No default flip is justified until all four arms and
-judges finish. Results and final limitations will be recorded here before the
-completion report.
+Calibration-only development: judge A 5/10, judge B 6/10, median wall 35.52 s,
+71 planner calls, 218 Decisions calls, estimated Decisions cost $0.067686.
+The remaining stages and full paired measurement are in progress. Default is off.
 
 ## Calibration audit (2026-11-04 continuation)
 
