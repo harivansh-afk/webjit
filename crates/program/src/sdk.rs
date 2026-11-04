@@ -199,14 +199,13 @@ impl Sdk {
     }
     pub fn replay_options(&self, id: &str, url: &str) -> Result<(Value, Value), String> {
         let e = self.endpoint(id)?;
-        let examples = e["examples"]
-            .as_array()
-            .ok_or("SDK missing recorded request")?;
+        let empty = Vec::new();
+        let examples = e["examples"].as_array().unwrap_or(&empty);
         let q = examples
             .iter()
             .find(|q| q["url"] == url)
             .or_else(|| examples.first())
-            .ok_or("SDK missing recorded request")?;
+            .unwrap_or(&Value::Null);
         let mut headers = serde_json::Map::new();
         let mut options = serde_json::json!({"page_origin": e["page_origin"], "mode": "cors"});
         if let Some(recorded) = q["headers"].as_object() {
