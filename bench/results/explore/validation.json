@@ -1,0 +1,16 @@
+{
+  "rust": {
+    "command": "cargo test",
+    "log_sha256": "fe30af6361b33cb667c63244f605e4c1a25b164a5a9278bf0c136b1e93111aa8",
+    "passed": 273,
+    "failed": 0,
+    "ignored": 10
+  },
+  "python": {
+    "command": "(cd jit && uv run pytest)",
+    "log_sha256": "06431c1a8bf8df454f4c660fc3d3287787dbac8c4d194ef0035c3a895dc6b956",
+    "passed": 77,
+    "failed": 0,
+    "ignored": 0
+  }
+}
