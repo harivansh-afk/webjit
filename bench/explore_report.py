@@ -2,6 +2,7 @@
 import hashlib
 import json
 import socket
+import statistics
 import tarfile
 from pathlib import Path
 from atlas_report import read, summarize
@@ -17,18 +18,23 @@ def main():
            'Warm-first remains opt-in. Exploration uses owned background tabs, no planner, a 25-load budget and a 90-second crawl deadline. It runs in the detached post-run compiler worker; the task does not wait for crawling or labelling. `BDU_EXPLORE=0` disables automatic exploration. `bdu explore <origin>` runs it explicitly and reports the cached first-contact result on later invocations.','',
            'The reader atlas is frozen at each repeat boundary. Repeat 1 starts empty; detached workers accumulate recordings and labels in a separate writer atlas. The driver waits for worker completion before freezing the next repeat. Each phase uses a fresh browser profile, the incremental-tree Chromium with Agent.fetch, port 19234, and the unchanged harness and observation-aware judges. Sonnet 5.5, Opus 5.5 A/B, and the 12-planner-call cap are unchanged.','',
            'This measures accumulated site coverage, not exactly one previous task per site: multiple Easy tasks share sites. First-contact exploration runs once per atlas host. Task order and live-site/model variability remain possible confounds.','',
-           '| Phase | Rows / assigned | Fire rate | Accepted B | Judge A | Judge B | Median wall | Mean calls | Mean tokens | Decisions tokens |',
+           '| Phase | Rows / assigned | Fire rate | Accepted B | Judge A | Judge B | Median wall | Mean calls / planner | Mean tokens | Decisions tokens |',
            '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     with tarfile.open(OUT/'warm-audits.tar.gz','w:gz') as archive:
         for phase in PHASES:
             raw=read(OUT/(phase+'.jsonl')); judged={r['task']:r for r in read(OUT/(phase+'.judged.jsonl'))}
             rows=[judged.get(r['task'],r) for r in raw]
             s=summarize(rows);expected=83 if phase.startswith('repeat') else 12 if phase.startswith('heldout') else 8
-            s['assigned']=expected;s['judged']=len(judged);summary[phase]=s
+            s['assigned']=expected;s['judged']=len(judged)
+            s['mean_planner_calls']=statistics.mean(len(r.get('bdu',{}).get('call_usage',[])) if 'call_usage' in r.get('bdu',{}) else max(0,r.get('model_calls',0)-int(bool(r.get('warm_accepted')))) for r in rows) if rows else None
+            accepted=[r for r in rows if r.get('warm_accepted')]
+            for field in ('warm_candidate_ms','warm_phrase_ms'):
+                s['accepted_median_'+field]=statistics.median(r.get('bdu',{}).get(field,r.get(field,0)) for r in accepted) if accepted else None
+            summary[phase]=s
             counts[phase]={'rows':len(raw),'judged':len(judged),'assigned':expected}
             if not rows:
                 lines.append(f'| {phase} | 0/{expected} | Not measured | — | — | — | — | — | — | — |');continue
-            lines.append(f"| {phase} | {s['n']}/{expected} | {s['fire']}/{expected} ({s['fire']/expected:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{expected} | {s['judge_b']}/{expected} ({s['judge_b']/expected:.1%}) | {s['median_wall']:.2f} s | {s['mean_calls']:.2f} | {s['mean_tokens']:,.0f} | {s['runtime_decision_tokens']:,} |")
+            lines.append(f"| {phase} | {s['n']}/{expected} | {s['fire']}/{expected} ({s['fire']/expected:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{expected} | {s['judge_b']}/{expected} ({s['judge_b']/expected:.1%}) | {s['median_wall']:.2f} s | {s['mean_calls']:.2f} / {s['mean_planner_calls']:.2f} | {s['mean_tokens']:,.0f} | {s['runtime_decision_tokens']:,} |")
             false.extend(dict(phase=phase,**r) for r in s.pop('false_accepts'))
             for row in rows:
                 path=Path(row['warm_audit_dir']) if row.get('warm_audit_dir') else None
@@ -43,7 +49,7 @@ def main():
     (OUT/'summary.json').write_text(json.dumps(summary,indent=2))
     (OUT/'false-accepts.json').write_text(json.dumps(false,indent=2))
     (OUT/'warm-audit-index.json').write_text(json.dumps(audits,indent=2))
-    lines+=['','Rates use all assigned tasks; incomplete phases are explicitly partial. Median wall/calls/tokens use completed rows only and are not full-repeat estimates for partial phases. Missing or failed judgments count as failures, including accepted precision. Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate.','', '## Exploration cost and coverage','',
+    lines+=['','Rates use all assigned tasks; incomplete phases are explicitly partial. Median wall/calls/tokens use completed rows only and are not full-repeat estimates for partial phases. Missing or failed judgments count as failures, including accepted precision. Calls are shown as total planner/phrasing calls followed by planner-only calls (from per-call planner usage records). Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate.','', '## Exploration cost and coverage','',
             '| Site | Pages charged / documents | Crawl s | Endpoints before → after | Label questions | Explore label USD | All site label USD | Status |',
             '|---|---:|---:|---:|---:|---:|---:|---|']
     exploration={p.parent.name:json.loads(p.read_text()) for p in (SCRATCH/'atlas').glob('*/explore.json')}
@@ -66,7 +72,7 @@ def main():
         r['all_site_label_estimated_usd']=total
         lines.append(f"| {site} | {r['pages_loaded']} / {r.get('documents_loaded',0)} | {r['seconds']:.2f} | {r['endpoints_before']} → {r['endpoints_after']} | {r['label_questions']} | ${r['label_estimated_usd']:.6f} | ${total:.6f} | {r['status']} |")
     (OUT/'exploration-per-site.json').write_text(json.dumps(exploration,indent=2))
-    lines+=['','Endpoint deltas compare the atlas immediately before exploration with the post-exploration incremental compile. Concurrent task compilation can also contribute to that delta. Charged pages conservatively count same-document control actions and restores; recorded documents count navigation traffic. Successful retained-record retries are included in the endpoint-after column and their separate reports are in exploration-repairs.json. Explore cost is a lower bound when a failed compilation completed some batches before failing; all-site cost sums every retained API usage record, including task compilations, partial exploration batches and retries. Diagnostic probe usage is separate in label-batch-probe.json. Labelling time is outside the 90-second crawl budget and outside task latency. Label costs use the compiler estimate, not billing data; failed calls without usage are unpriced. Queries come from visible suggestions/navigation labels or goal terms; when needed one Decisions choice selects a query bundle. Its usage and estimated cost are retained per site and included in the cost column.','', '## Held-out and novel tasks','']
+    lines+=['','Endpoint counts include labelled non-data/configuration endpoints; they are not all eligible warm functions. Endpoint deltas compare the atlas immediately before exploration with the post-exploration incremental compile. Concurrent task compilation can also contribute to that delta. Charged pages conservatively count same-document control actions and restores; recorded documents count navigation traffic. Successful retained-record retries are included in the endpoint-after column and their separate reports are in exploration-repairs.json. Explore cost is a lower bound when a failed compilation completed some batches before failing; all-site cost sums every retained API usage record, including task compilations, partial exploration batches and retries. Diagnostic probe usage is separate in label-batch-probe.json. Labelling time is outside the 90-second crawl budget and outside task latency. Label costs use the compiler estimate, not billing data; failed calls without usage are unpriced. Queries come from visible suggestions/navigation labels or goal terms; when needed one Decisions choice selects a query bundle. Its usage and estimated cost are retained per site and included in the cost column.','', '## Held-out and novel tasks','']
     for group,file in [('Original held-out',ROOT/'bench/results/atlas-every-run/heldout-tasks.json'),('Novel',OUT/'novel-tasks.json')]:
         lines.append('### '+group+'\n')
         lines.extend('- '+t['id']+': '+t['goal'] for t in json.loads(file.read_text()))
@@ -86,7 +92,7 @@ def main():
     for phase,s in summary.items():
         for r in s['failures']:lines.append('- '+phase+' '+r['task']+': '+r['error'])
         if s['n']<s['assigned'] or s['judged']<s['assigned']:lines.append(f"- {phase}: {s['n']}/{s['assigned']} executed, {s['judged']}/{s['assigned']} judged; incomplete.")
-    lines+=['- Search submission supports observed GET forms and a conservative Enter event for form-less search; unknown POST searches are blocked. Custom filter widgets are not generalized: exploration currently recognizes native select filters/sorts and link pagination.','- Navigation/details are bounded structural heuristics. No planner picks result links; first-link selection can still choose a category instead of a detail. The page budget can exhaust before all navigation sections or all sample queries are visited.','- The existing document-content rule, successful navigation requirement for open goals, p >= 0.90 sufficiency grade and decision choice remain in force. Entity matching improves candidate order; it does not guarantee that arbitrary multi-step availability/playback or opaque GraphQL chains will be solved.','- Per-site errors, blocked requests and recording/compile failures remain in exploration-per-site.json. Unit tests and the local Chromium fixture verify mechanisms, not live-site quality.','- Four preliminary cold task rows were excluded in full after correcting query/link selection; their raw and judged rows are retained under preliminary. The final cold repeat restarted from an empty atlas. Candidate-only URL preservation, date encoding and HTML display-proof fixes landed during the cold repeat, which made zero warm attempts. An additional login/account alias exclusion and bounded transient label-batch retries landed during the cold repeat. All warm repeats use the final candidate and exploration code, with hashes retained in manifests.', '- No merge or default-on configuration change is performed.']
+    lines+=['- Search submission supports observed GET forms and a conservative Enter event for form-less search; unknown POST searches are blocked. Custom filter widgets are not generalized: exploration currently recognizes native select filters/sorts and link pagination.','- Navigation/details are bounded structural heuristics. No planner picks result links; first-link selection can still choose a category instead of a detail. The page budget can exhaust before all navigation sections or all sample queries are visited.','- The existing document-content rule, successful navigation requirement for open/browse/view goals, p >= 0.90 sufficiency grade and decision choice remain in force. Entity matching improves candidate order; it does not guarantee that arbitrary multi-step availability/playback or opaque GraphQL chains will be solved.','- Per-site errors, blocked requests and recording/compile failures remain in exploration-per-site.json. Unit tests and the local Chromium fixture verify mechanisms, not live-site quality.','- Four preliminary cold task rows were excluded in full after correcting query/link selection; their raw and judged rows are retained under preliminary. The final cold repeat restarted from an empty atlas. Candidate-only URL preservation, date encoding and HTML display-proof fixes landed during the cold repeat, which made zero warm attempts. An additional login/account alias exclusion and bounded transient label-batch retries landed during the cold repeat. All warm repeats use the final candidate and exploration code, with hashes retained in manifests.', '- No merge or default-on configuration change is performed.']
     (ROOT/'docs/evidence/explore.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps(counts,indent=2))
 
