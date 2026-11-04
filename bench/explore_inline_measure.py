@@ -24,6 +24,7 @@ manifest=dict(revision=subprocess.check_output(['git','rev-parse','HEAD'],text=T
     judge='claude-opus-5-5', deadline=DEADLINE, order='alternating on/off per task; reverse in repeat 2', commands=[])
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2))
 with socket.socket() as sock:
+    sock.settimeout(.5)
     assert sock.connect_ex(('127.0.0.1',19234)) != 0, 'scratch port occupied'
 browser=subprocess.Popen(['sh',str(OUT/'launch.sh')],env=env,stdout=(OUT/'browser.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 judges=[]
