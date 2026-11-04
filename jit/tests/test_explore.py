@@ -25,3 +25,9 @@ def test_entity_detail_chain_prioritizes_matching_live_row():
                     params=[dict(name='id',python_name='id',type='int',location='path',semantics='id',example=1)])
     listing = {'rows':[{'name':'Other campground','id':1}, {'name':'Alley Spring','id':9}]}
     assert detail_candidates(listing,[endpoint],limit=1,goal='Find rules and cancellation for Alley Spring')[0]['args']==[9]
+
+
+def test_exploration_excludes_creation_and_subscription_routes():
+    root='https://example.test'
+    for path in ('/recipes/new','/premium','/subscription/new','/create','/wishlist','/edit'):
+        assert not safe_link(root+path,'Continue',root)
