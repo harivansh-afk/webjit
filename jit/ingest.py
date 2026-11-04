@@ -47,7 +47,16 @@ def compile_host(records, dest):
     for e in incoming:
         if e['id'] in by_id:
             previous = by_id[e['id']]
-            # Keep the public signature and labels. New observations extend evidence.
+            # Names and labels survive broader observed parameter types.
+            params={(p['name'],p['location']):p for p in previous['params']}
+            for p in e['params']:
+                old_param=params.get((p['name'],p['location']))
+                if old_param is None:continue
+                kinds={old_param['type'],p['type']}
+                typ=p['type'] if len(kinds)==1 else 'list' if 'list' in kinds else 'str'
+                example=p['example']
+                old_param.update(type=typ,example=[example] if typ=='list' and not isinstance(example,list) else example)
+            # New observations extend evidence.
             for key in ('examples', 'triggered_by', 'observed_origins'):
                 values = previous.get(key, []) + e.get(key, [])
                 previous[key] = list({json.dumps(v, sort_keys=True): v for v in values}.values())

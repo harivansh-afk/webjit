@@ -111,8 +111,11 @@ def templates(records):
             else: segments.append(part)
         query = parse_qs(u.query, keep_blank_values=True)
         for k, vals in sorted(query.items()):
-            params.append(dict(name=k, location='query', type='list' if len(vals)>1 else value_type(vals[0]),
-                               example=vals if len(vals)>1 else vals[0], required=True, semantics='other'))
+            observations=[parse_qs(urlsplit(r['request']['url']).query,keep_blank_values=True)[k] for r in bucket]
+            kinds={value_type(v) for group in observations for v in group}
+            typ='list' if any(len(group)>1 for group in observations) else next(iter(kinds)) if len(kinds)==1 else 'str'
+            params.append(dict(name=k, location='query', type=typ,
+                               example=vals if typ=='list' else vals[0], required=True, semantics='other'))
         graph = gql(req)
         if graph:
             for k, v in graph.get('variables', {}).items():

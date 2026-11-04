@@ -9,7 +9,8 @@ from test_compiler import record, labelled
 def fake_label(endpoints, audit):
     for e in endpoints:
         e.update(data=True, safe=True, safe_probability=.99, semantics='detail')
-    return dict(answers=[], batches=[])
+    return dict(answers=[dict(endpoint=e['id'],target=dict(kind=kind,key=None),answer=e[kind],probability=.99)
+                         for e in endpoints for kind in ('semantics','data','safe')],batches=[])
 
 
 def test_incremental_names_and_labels(tmp_path):
@@ -132,3 +133,14 @@ def test_label_evidence_and_batches_are_bounded():
     for chunk in chunks:
         payload={'input':{eid:evidence[eid] for eid,_,_ in chunk},'questions':[q for _,q,_ in chunk]}
         assert len(chunk)<=400 and len(json.dumps(payload))<100100
+
+
+def test_existing_parameter_type_can_broaden_without_renaming(tmp_path):
+    with patch('jit.ingest.label',side_effect=fake_label):
+        compile_host([record('/api/items?q=1')],tmp_path)
+        before=json.loads((tmp_path/'endpoints.json').read_text())[0]
+        compile_host([record('/api/items?q=text')],tmp_path)
+        after=json.loads((tmp_path/'endpoints.json').read_text())[0]
+        assert after['function']==before['function']
+        assert after['params'][0]['python_name']==before['params'][0]['python_name']
+        assert after['params'][0]['type']=='str'
