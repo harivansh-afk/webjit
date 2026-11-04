@@ -17,6 +17,19 @@ def category(reason):
         if fragment in reason: return fragment
     return reason.split('\n')[0][:120]
 
+def deopt_family(reason):
+    detail = category(reason)
+    for prefix, label in (
+        ('RuntimeError: action failed:', 'native action failure'),
+        ('The return was a raw page dump', 'raw page dump'),
+        ('navigate to ', 'navigation policy'),
+        ('The site blocked access', 'blocked-site answer contract'),
+        ('RegexError:', 'RegexError'),
+    ):
+        if detail.startswith(prefix):
+            return label
+    return detail
+
 def summarize(mode, repeat):
     path=OUT/f'{mode}-r{repeat}.jsonl'
     raw=rows(path)
@@ -70,7 +83,7 @@ def summarize(mode, repeat):
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
                 initial_judge_errors=initial_errors,judge_retry_attempts=sum(r.get('judge_retry_count',0) for r in judged),
                 judge_errors=sum(r.get(j,{}).get('status')=='ungraded' for r in judged for j in ('judge_a','judge_b')),
-                deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
+                deopts=dict(deopts),deopt_families=dict(Counter(deopt_family(e.get('reason','')) for r in raw for e in r.get('bdu',{}).get('deopts',[]))),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
                 choice_reentries=sum(e['kind']=='choice_reentry' for e in events),choice_calls=sum(e['kind']=='choice' for e in events),
                 choice_action_errors=sum(e['kind']=='choice_action_error' for e in events),
                 recheck_mismatches=sum(e['kind']=='recheck_mismatch' for e in events),
