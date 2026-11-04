@@ -156,3 +156,17 @@ model. `BDU_COMPLETION_MODEL` remains an explicit override. The unavailable-mode
 rows above remain a separate diagnostic artifact and are never reused for the
 fresh acceptance run in `bench/results/two-phase/`. The fresh run repeats the
 same 83-task protocol, one complete paired repeat before the second.
+
+### Output-grammar correction before acceptance
+
+The first Haiku 4.5 attempt revealed a generic completion-format defect: the
+model often emitted literal `ANSWER`, invented proof variable names, or appended
+justifications. None of the first 39 attempts was accepted. This interrupted
+calibration is preserved under `bench/results/two-phase-format-calibration/`;
+its rows and partial judgments are excluded from acceptance. One generic prompt
+correction clarifies that browser actions already ran, shows the exact input/read
+shape, requires exact existing proof names and prohibits literal placeholders or
+trailing explanation. A neutral lamp-price example contains no benchmark facts.
+A streamed live syntax probe returned `return The lamp costs $12. proved r1=price`.
+The final paired measurement restarts from task one with the corrected prompt;
+no further prompt tuning is performed during acceptance.
