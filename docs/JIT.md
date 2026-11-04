@@ -211,7 +211,7 @@ Previously retained recordings are retried after compilation failures. Known
 template IDs keep their labels and public function/parameter names; new templates
 receive labels, with exact-evidence cache reuse after retries. Successful new
 schemas, examples and observed origins merge into the atlas. Files are replaced
-atomically, with endpoint metadata published last.
+atomically, with `sdk.py` published last as the initial-readiness marker.
 
 Each persisted run receives `atlas.log` and `atlas.json`; each host also receives
 `compile-runs.jsonl`. Reports include compile duration, new endpoints, label

@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
-from .template import templates, response_value
+from .template import templates, response_value, is_ssr
 from genson import SchemaBuilder
 from .label import label
 from .generate import generate
@@ -31,6 +31,7 @@ def compile_host(records, dest):
         for old_endpoint in old:
             pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(old_endpoint['template'].split('?')[0]))
             if (request['method'] == old_endpoint['method'] and f'{url.scheme}://{url.netloc}' == old_endpoint['origin']
+                and ('html-lift' if is_ssr(r) else 'json') == old_endpoint.get('response_format', 'json')
                 and re.fullmatch(pattern, url.path)
                 and set(parse_qs(url.query, keep_blank_values=True)) == {p['name'] for p in old_endpoint['params'] if p['location']=='query'}
                 and request.get('post_data') == old_endpoint.get('body')):
@@ -77,12 +78,12 @@ def compile_host(records, dest):
     history = json.loads(prior_labels.read_text()) if prior_labels.exists() else {'answers': [], 'batches': []}
     for key in ('answers', 'batches'):
         history[key].extend(labels[key])
-    # Readers see complete files; publish metadata last, after both compatible SDKs.
-    atomic(dest / 'sdk.py', sdk)
+    # sdk.py is the runtime's readiness marker: publish it only after all dependencies.
     atomic(dest / 'sdk.monty.py', monty)
     atomic(dest / 'labels.json', json.dumps(history, indent=2))
     atomic(dest / 'sdk_brief.md', '\n\n'.join(e['signature']+'\n'+e['docstring'] for e in endpoints if e.get('generated')))
     atomic(old_path, json.dumps(endpoints, indent=2))
+    atomic(dest / 'sdk.py', sdk)
     return dict(compile_s=time.monotonic()-start, new_endpoints=len(new), endpoints=len(endpoints),
                 label_questions=sum(b['questions'] for b in labels['batches']),
                 label_estimated_usd=sum(b['estimated_usd'] for b in labels['batches']),

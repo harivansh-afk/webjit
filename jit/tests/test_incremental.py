@@ -13,6 +13,37 @@ def fake_label(endpoints, audit):
                          for e in endpoints for kind in ('semantics','data','safe')],batches=[])
 
 
+def test_initial_readiness_requires_complete_atlas(tmp_path):
+    from jit.ingest import atomic
+    observed = []
+    def publish(path, text):
+        atomic(path, text)
+        if (tmp_path / 'sdk.py').exists():
+            endpoints = json.loads((tmp_path / 'endpoints.json').read_text())
+            assert endpoints and (tmp_path / 'sdk.monty.py').is_file()
+            assert (tmp_path / 'labels.json').is_file()
+            assert endpoints[0]['function'] in (tmp_path / 'sdk.py').read_text()
+            observed.append(path.name)
+    with patch('jit.ingest.label', side_effect=fake_label), patch('jit.ingest.atomic', side_effect=publish):
+        compile_host([record()], tmp_path)
+    assert observed == ['sdk.py']
+
+
+def test_incremental_route_keeps_html_and_json_distinct(tmp_path):
+    html = record('/article')
+    html['request']['resource_type'] = 'Document'
+    html['response'].update(mime='text/html', body='<main><h1>Article</h1></main>')
+    with patch('jit.ingest.label', side_effect=fake_label) as label:
+        compile_host([record('/article')], tmp_path)
+        before = json.loads((tmp_path / 'endpoints.json').read_text())[0]
+        compile_host([record('/article'), html], tmp_path)
+        assert len(label.call_args.args[0]) == 1
+    endpoints = json.loads((tmp_path / 'endpoints.json').read_text())
+    assert {e['response_format'] for e in endpoints} == {'json', 'html-lift'}
+    assert len({e['id'] for e in endpoints}) == 2
+    assert next(e for e in endpoints if e['id'] == before['id'])['function'] == before['function']
+
+
 def test_incremental_names_and_labels(tmp_path):
     with patch('jit.ingest.label', side_effect=fake_label) as label:
         compile_host([record('/api/items/1')], tmp_path)
