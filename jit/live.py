@@ -167,7 +167,19 @@ class LiveAnswer:
     async def open_site(self):
         if self.borrowed:return None
         await self.command(['open','about:blank'],10)
-        return await self.execute('navigate('+repr(self.root)+')\ndone("null")\n',9)
+        try:
+            return await self.execute('navigate('+repr(self.root)+')\ndone("null")\n',9)
+        except Exception:
+            # A root can redirect-loop while the recorded locale entry point works.
+            # Only retry a recorded first-party GET document, never invent a route.
+            metadata=json.loads((self.atlas/self.host/'endpoints.json').read_text())
+            endpoints=metadata if isinstance(metadata,list) else metadata['endpoints']
+            urls=[q['url'] for e in endpoints for q in e.get('examples',[])
+                  if q.get('resource_type')=='Document' and q.get('method')=='GET'
+                  and urlsplit(q['url']).netloc==urlsplit(self.root).netloc
+                  and urlsplit(q['url']).scheme==urlsplit(self.root).scheme and q['url']!=self.root]
+            if not urls:raise
+            return await self.execute('navigate('+repr(urls[0])+')\ndone("null")\n',9)
 
     async def phrase_answer(self):
         import anthropic

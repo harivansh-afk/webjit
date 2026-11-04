@@ -13,7 +13,7 @@ from jit.live import program
 
 ROOT=Path(__file__).resolve().parent.parent
 async def main():
-    p=argparse.ArgumentParser();p.add_argument('--binary',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--binary',required=True);p.add_argument('--output',required=True);p.add_argument('--recorded-page',action='store_true');a=p.parse_args()
     env=dict(os.environ,BDU_CDP='http://127.0.0.1:19233',BDU_SESSION='fetch-diagnose',BDU_SDK='1',BDU_NO_REGISTRY='1',BDU_VERIFY='0')
     async def command(*args):
         proc=await asyncio.create_subprocess_exec(a.binary,'--json',*args,env=env,stdout=-1,stderr=-1)
@@ -29,7 +29,12 @@ async def main():
             failed=[c for c in row['calls'] if c.get('failure_class')=='fetch_or_origin']
             if not failed:continue
             old={t['id'] for t in await targets()}
-            nav=await command('open',row['task_definition']['website'])
+            site=row['task_definition']['website']
+            if a.recorded_page:
+                es=json.loads((Path.home()/'.local/share/bdu/atlas'/urlsplit(site).hostname/'endpoints.json').read_text())
+                docs=[q['url'] for e in es for q in e.get('examples',[]) if q.get('resource_type')=='Document' and q.get('method')=='GET' and urlsplit(q['url']).netloc==urlsplit(site).netloc]
+                if docs:site=docs[0]
+            nav=await command('open',site)
             ts=[t for t in await targets() if t['id'] not in old and t['type']=='page']
             if not ts:raise RuntimeError('No new owned tab: '+str(nav))
             atlas=Path.home()/'.local/share/bdu/atlas'/urlsplit(row['task_definition']['website']).hostname
