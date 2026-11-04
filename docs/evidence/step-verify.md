@@ -115,3 +115,44 @@ uv run --script bench/judge.py bench/results/step-verify/MODE-rREPEAT.jsonl
 Measurement is running. No default flip is justified until all four arms and
 judges finish. Results and final limitations will be recorded here before the
 completion report.
+
+## Calibration audit (2026-11-04 continuation)
+
+Manually reviewed the recorded evidence of the first ready (p >= 0.5),
+identity/effect-flagged transition from each of the first 20 affected tasks in
+`bench/results/step-verify/on-r1.jsonl`, in file order. This is a deterministic
+convenience sample, not a random estimate of all transitions. The audit records
+are embedded in the original harness rows; full excerpts, original answers,
+planner calls and event indexes are preserved in
+[step-verify-calibration.json](step-verify-calibration.json). No fresh page state
+was substituted for the recorded transition. “Manual” means agent inspection of
+the evidence under a human-readable rubric, not an independent human rater.
+
+**14/20 (70%) clearly false mismatches, 1/20 confirmed mismatch, 5/20 uncertain.**
+Among determinate cases, 14/15 (93.3%) are false. Uncertain cases are not counted
+as false. Judgments concern the executed transition, not completion of the goal.
+Native guards still enforce exact program expectations. Several guards incorrectly
+anticipate a later target after merely opening a menu or category.
+
+| # | Task prefix | Expected guards | Verifier identity; effect p | Manual assessment and evidence |
+|---|---|---|---|---|
+| 1 | 005be9dd | `expect text "Baggage"` | other; 0.0 | **false**: Navigation toggle is explicitly expanded. Baggage is a later target, not a page kind; its absence is a native guard issue. |
+| 2 | 0632e496 | `expect url *gluten-free*; expect text "gluten-free chocolate chip cookies no nuts"` | search results; 0.97 | **false**: Query, heading and result links all match; search results overlaps the expected alternative. |
+| 3 | 16200f51 | `expect url *eggplant*mushrooms*; expect text "eggplant"` | other; 0.0 | **true**: Still on Cookpad home, empty search box; requested eggplant/mushrooms results are absent. |
+| 4 | 180ed2ec | `expect text "University of Michigan"` | page kind expected by the program guards; 0.01 | **false**: Navigation reached exactly umich.edu with University of Michigan title. This assesses the step, not whether this destination solves the original task. |
+| 5 | 1fc28d91 | `expect text "Bitcoin"` | other; 0.0 | **false**: Bitcoin quote is visible, satisfying the guard; no page category is implied by Bitcoin text. |
+| 6 | 20a460a8 | `none` | listing; 0.42 | **uncertain**: Focused Theater & Comedy control but mixed homepage events; no expanded or selected state proves the transition either way. |
+| 7 | 23204728 | `expect url *letter=F*` | listing; 0.06 | **false**: URL letter=F and Conditions that begin with F headings demonstrate the filter. |
+| 8 | 246d654f | `expect text "Alpine Ridge"` | search results; 0.98 | **false**: Alpine Ridge query URL, heading and result cards agree; search results is compatible. |
+| 9 | 2532fd40 | `none` | other; 0.0 | **uncertain**: Generic action repair intent omits the action being assessed; ZIP and search dialog alone cannot determine its intended effect. |
+| 10 | 26810ed9 | `expect text "New York"` | detail; 0.07 | **false**: New York URL/title/heading show navigation succeeded; forecast temperature may have changed. |
+| 11 | 26a0e5c2 | `none` | other; 0.0 | **false**: Close Search plus Search and Location controls demonstrate the search interface opened; cookie prompt is a separate obstacle. |
+| 12 | 271b36ef | `expect text "Samsung"` | search results; 0.03 | **false**: Loaded search results, query URL and Samsung TV product headings demonstrate submission. |
+| 13 | 29526b17 | `none` | detail; 0.16 | **uncertain**: Humira detail is loaded, but generic action repair intent cannot establish which effect was intended. |
+| 14 | 29b7372d | `none` | listing; 0.0 | **uncertain**: Finance research URL is visible; generic action repair supplies no specific expected effect. |
+| 15 | 34992feb | `expect url *registration*` | page kind expected by the program guards; 0.0 | **false**: Registration URL and Register Your Vehicle heading match both action and guard. |
+| 16 | 34ccd15a | `none` | other; 0.12 | **false**: Explore Megabus control explicitly has expanded state. |
+| 17 | 3621b099 | `none` | other; 0.0 | **false**: No cookie consent controls remain in the recorded excerpt following Reject Optional; unrelated content is loaded. Excerpt-bounded judgment. |
+| 18 | 3dca7cbe | `expect text "Car Jack"` | listing; 0.0 | **false**: Automotive category navigation succeeded. Car Jack is a subsequent category target, not the effect of clicking Automotive. |
+| 19 | 3ec0f613 | `expect url *get-accredited*` | page kind expected by the program guards; 0.01 | **false**: Get-accredited URL, title, heading and accreditation content match. Incidental captcha marker is not evidence of failed navigation. |
+| 20 | 3f312ae3 | `expect text "AFC East"` | listing; 0.0 | **uncertain**: Standings URL/title loaded, but AFC East is absent from this bounded excerpt; cannot establish whether the table is omitted or not loaded. |
