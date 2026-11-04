@@ -49,7 +49,7 @@ def main():
     (OUT/'summary.json').write_text(json.dumps(summary,indent=2))
     (OUT/'false-accepts.json').write_text(json.dumps(false,indent=2))
     (OUT/'warm-audit-index.json').write_text(json.dumps(audits,indent=2))
-    lines+=['','Rates use all assigned tasks; incomplete phases are explicitly partial. Median wall/calls/tokens use completed rows only and are not full-repeat estimates for partial phases. Missing or failed judgments count as failures, including accepted precision. Calls are shown as total planner/phrasing calls followed by planner-only calls (from per-call planner usage records). Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate.','', '## Exploration cost and coverage','',
+    lines+=['','Rates use all assigned tasks; incomplete phases are explicitly partial. Median wall/calls/tokens use completed rows only and are not full-repeat estimates for partial phases. Missing or failed judgments count as failures, including accepted precision. Calls are shown as total planner/phrasing calls followed by planner-only calls (from per-call planner usage records). Tokens are planner/phrasing usage including cached input; runtime Decisions tokens are separate. Interrupted tasks can lack usage, so calls and tokens are lower bounds; a timeout row with zero reported calls does not prove that no model work occurred.','', '## Exploration cost and coverage','',
             '| Site | Pages charged / documents | Crawl s / compile s | Endpoints before → after | Label questions | Explore label USD | All site label USD | Status |',
             '|---|---:|---:|---:|---:|---:|---:|---|']
     exploration={p.parent.name:json.loads(p.read_text()) for p in (SCRATCH/'atlas').glob('*/explore.json')}
