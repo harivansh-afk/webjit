@@ -1,0 +1,57 @@
+{
+  "observed_at": "2026-11-04T08:39:05Z",
+  "host_dns_recheck": "www.landwatch.com, www.google.com and api.anthropic.com all resolved",
+  "browser_recheck": "current Redfin task reached /city/16053/FL/St-Augustine/real-estate/agents",
+  "action": "temporarily SIGSTOP runner between tasks, then SIGCONT; no task rerun",
+  "rows": [
+    {
+      "task": "92160852a6bbbc165cee4e14ab0b1d59",
+      "started_at": "2026-11-04T08:35:31.172631+00:00",
+      "wall_s": 59.62480411701836,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    59601.6  total\n      0.0       30.0    connect\n     30.1      764.6    first navigate\n     30.1      197.9      navigate\n    228.0      566.7      settle\n    794.7        7.6    brief\n    794.7        7.6      lift\n    802.2        0.0      compact\n   3450.3       27.2    navigate\n   3477.5      379.3    settle\n   3856.8        3.8    lift\n   3996.4        0.0    compact\n   6202.1       29.7    lift\n   6231.8        0.7    compact\n  11813.7       21.7    lift\n  11835.4        0.6    compact\n  15306.8        0.0    settle\n  15307.1        8.2    lift\n  15316.6        0.1    compact\n  19290.6        0.0    settle\n  19291.8       19.1    lift\n  19563.3       10.0    settle\n  19573.3       13.2    lift\n  19839.0       18.5    settle\n  19857.6       18.9    lift\n  20128.8       11.1    settle\n  20140.4       18.6    lift\n  20411.8       11.8    settle\n  20423.6       20.8    lift\n  20697.0       10.1    settle\n  20707.2       18.7    lift\n  20978.8       11.2    settle\n  20990.0       19.3    lift\n  21260.8       12.3    settle\n  21273.2       13.4    lift\n  21539.0       17.1    settle\n  21556.2       14.4    lift\n  21822.9       16.7    settle\n  21839.7       15.1    lift\n  22108.0       15.6    settle\n  22123.7       16.0    lift\n  22392.8       13.8    settle\n  22406.6       15.1    lift\n  22674.5       15.2    settle\n  22689.8       17.8    lift\n  22960.5       12.5    settle\n  22973.1       15.2    lift\n  23241.0       15.9    settle\n  23257.0       18.9    lift\n  23527.4       12.5    settle\n  23540.0       18.0    lift\n  23811.1       12.4    settle\n  23823.6       19.1    lift\n  24095.6       10.8    settle\n  24106.5       18.5    lift\n  24378.0       12.2    settle\n  24390.3       17.8    lift\n  24659.8       13.5    settle\n  24673.3       18.1    lift\n  24943.3       13.1    settle\n  24956.5       18.4    lift\n  25227.5       12.2    settle\n  25239.8       18.2    lift\n  25511.2       12.5    settle\n  25523.7       18.9    lift\n  25796.1       10.9    settle\n  25807.1       14.2    lift\n  26073.7       16.5    settle\n  26090.2       14.7    lift\n  26356.3       16.4    settle\n  26372.7       14.4    lift\n  26639.7       17.3    settle\n  26657.1       14.6    lift\n  26923.2       16.1    settle\n  26939.3       15.8    lift\n  27208.4       14.5    settle\n  27222.9       15.6    lift\n  27491.7       15.3    settle\n  27507.0       14.8    lift\n  27774.9       14.1    settle\n  27789.2       15.0    lift\n  28057.6       15.1    settle\n  28072.8       15.2    lift\n  28340.6       15.8    settle\n  28356.5       15.2    lift\n  28625.0       14.6    settle\n  28639.6       14.3    lift\n  28906.9       16.0    settle\n  28922.9       15.2    lift\n  29189.7       16.5    settle\n  29206.3       14.5    lift\n  29473.1       16.7    settle\n  29489.9       14.2    lift\n  29505.4        0.4    compact\n  59572.1       18.5    lift\n  59590.6        0.6    compact\n  59591.5       10.1    recording\nError: anthropic 500 Internal Server Error: {\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"Post \\\"https://api.anthropic.com/v1/messages?beta=true\\\": claude tls: dial upstream: dial tcp: lookup api.anthropic.com on 127.0.0.53:53: read udp 127.0.0.1:52305-\\u003e127.0.0.53:53: i/o timeout\"}}\n"
+    },
+    {
+      "task": "95cad96f2e43f3c0d8efad1331c77c8c",
+      "started_at": "2026-11-04T08:36:30.899958+00:00",
+      "wall_s": 20.070314563810825,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20053.3  total\n      0.0       28.6    connect\n     28.7    20024.3    first navigate\n     28.7    20024.3      navigate\n  20053.0        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.rottentomatoes.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "started_at": "2026-11-04T08:36:51.074983+00:00",
+      "wall_s": 20.062480724882334,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20044.8  total\n      0.0       25.0    connect\n     25.1    20019.4    first navigate\n     25.1    20019.4      navigate\n  20044.5        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.merriam-webster.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "started_at": "2026-11-04T08:37:11.223541+00:00",
+      "wall_s": 20.073816305957735,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20056.7  total\n      0.0       32.5    connect\n     32.5    20024.0    first navigate\n     32.5    20024.0      navigate\n  20056.6        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.nba.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "99daaed9a83c266341d28aa40067d376",
+      "started_at": "2026-11-04T08:37:31.408286+00:00",
+      "wall_s": 25.066210598917678,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    25048.7  total\n      0.0       21.3    connect\n     21.4    25027.0    first navigate\n     21.4    25027.0      navigate\n  25048.4        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://boardgamegeek.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "9bb63ad0e38d5691a618932a8b31c05a",
+      "started_at": "2026-11-04T08:37:56.572683+00:00",
+      "wall_s": 19.938896276056767,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    19921.0  total\n      0.0       23.9    connect\n     24.0    19896.8    first navigate\n     24.0    19896.8      navigate\n  19920.9        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.google.com/shopping?udm=28: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "started_at": "2026-11-04T08:38:16.611110+00:00",
+      "wall_s": 20.07139275688678,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20053.9  total\n      0.0       27.6    connect\n     27.7    20026.0    first navigate\n     27.7    20026.0      navigate\n  20053.7        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.macys.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    },
+    {
+      "task": "9ef1a8972f375db59c0e6329e11b7939",
+      "started_at": "2026-11-04T08:38:36.778667+00:00",
+      "wall_s": 20.06794217089191,
+      "error": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20050.4  total\n      0.0       24.7    connect\n     24.8    20025.4    first navigate\n     24.8    20025.4      navigate\n  20050.2        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.landwatch.com/: net::ERR_NAME_NOT_RESOLVED\n"
+    }
+  ],
+  "recovery_check_utc": "approximately 08:40 UTC"
+}

@@ -45,8 +45,9 @@ def main():
         for key in ('binary_sha256','harness_sha256','judge_sha256','tasks_sha256','task_ids','repeats'):
             if previous[key] != manifest[key]:
                 raise RuntimeError(f'{key} changed; use a new output directory')
+        previous.setdefault('source_commits_by_mode', {mode: previous['source_commit'] for mode in previous['modes']})
         previous['modes'] = sorted(set(previous['modes']) | set(modes))
-        previous.setdefault('source_commits_by_mode', {}).update({mode: manifest['source_commit'] for mode in modes})
+        previous['source_commits_by_mode'].update({mode: manifest['source_commit'] for mode in modes})
         manifest_path.write_text(json.dumps(previous, indent=2)+'\n')
     else:
         manifest['source_commits_by_mode'] = {mode: manifest['source_commit'] for mode in modes}

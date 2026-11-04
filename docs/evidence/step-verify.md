@@ -50,13 +50,14 @@ are separately retained in `decision_events`.
 
 ## Measurement protocol and provenance
 
-The interrupted `bench/results/step-verify` artifacts are preserved as-is. They
-are diagnostic evidence, not acceptance results. No old off rows are reused:
-the rebuilt binary and harness metrics changed. The new full experiment goes in
-`bench/results/step-verify-v2`, using all 83 tasks, two repeats of each arm,
-the same patched build-3 Chromium on port 19236 and one release binary. All
-four arm/repeat executions for a task finish before advancing. Arm order alternates
-by task and reverses between repeats. The port lock serializes browser work.
+The interrupted `bench/results/step-verify` and `step-verify-v2` artifacts are
+preserved as historical evidence, not acceptance results. V2 contains 75 rows
+per arm/repeat from the earlier two-repeat interleaved plan. The three-hour
+continuation supersedes that plan with `bench/results/step-verify-v3`: all 83
+tasks, **one repeat per arm, off first then on**, on the same patched build-3
+Chromium at port 19236 and the same release binary. No historical rows are
+reused. The port lock serializes browser work; judges may run concurrently with
+later tasks. Both arms retain every failure in the all-83 denominator.
 
 Agent: Sonnet 5.5; planner cap: 12. Unmodified `bench/judge.py` uses Opus 5.5
 judges A and B, with bounded host observations for B. Failures remain in the
@@ -77,8 +78,10 @@ original benchmark goals. These development runs do not enter the acceptance
 table. Each later stage records binary, harness, judge and task hashes in its
 manifest and refuses to resume across a hash change.
 
-Default flip requires higher all-task judge B and no higher median wall in **both**
-paired repeats. A partial run or favorable development subset cannot justify it.
+Default flip requires higher all-task judge B and no higher median wall in the
+requested single pair, with complete grading. A partial run or favorable
+development subset cannot justify it. Infrastructure interruptions and missing
+usage are reported explicitly alongside the acceptance table.
 
 Decisions cost is estimated from reported usage, not an invoice. Rates checked
 2026-11-04: $0.10/M uncached input, $0.01/M cached reads, $0.125/M 30-minute cache
