@@ -17,6 +17,8 @@ SOURCE = Path('/tmp/bdu-atlas-every-run/atlas')
 def main():
     frozen = SCRATCH/'atlas'
     if not frozen.exists(): shutil.copytree(SOURCE, frozen, ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
+    learned = SCRATCH/'learned-atlas'
+    if not learned.exists(): shutil.copytree(frozen, learned)
     env = dict(os.environ)
     env.update(BDU_CDP='http://127.0.0.1:19234', BDU_SESSION='fire-rate', BDU_ENGINE='agent',
         BDU_NO_REGISTRY='1', BDU_VERIFY='0', BDU_PROMPT='whole', BDU_LANG='dsl',
