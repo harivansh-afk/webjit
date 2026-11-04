@@ -105,3 +105,20 @@ uv run --script bench/judge.py bench/results/grounding-final/easy-off.jsonl
 uv run --script bench/judge.py bench/results/grounding-final/easy-grade.jsonl
 uv run --script bench/grounding_report.py --results-dir bench/results/grounding-final
 ```
+
+## Completed smoke evidence
+
+Initial: 24/30 before, 26/30 after. Final paired follow-up: 24/30 before,
+28/30 after. The final before denominator includes one row lost after execution
+when popup cleanup timed out; it is explicitly a failure, with unknown timing and
+usage, not rerun. Runner `88ecad2` now persists every row before stopping on any
+cleanup failure. The browser recovered without a restart; resumption skipped all
+persisted results. Medians exclude unknown wall values and usage, with row coverage
+shown; score denominators retain every task.
+
+Final changed failures: DuckDuckGo returned an acknowledgement instead of result
+titles; `wiki-table` reported the original-purpose entry but no release year. Its
+observed General comparison table lacked a release-year column. The unchanged
+smoke check requires `1991`, so the result remains a failure. Both checkbox formats,
+`add-remove`, and `wiki-contents` pass. No expected answer or task-specific workaround
+was inserted. The requested 30/30 target was not reached.
