@@ -215,7 +215,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25, on_
                 async with httpx.AsyncClient(timeout=3) as client: await client.get(cdp+'/json/close/'+target)
             except Exception as exc: report['cleanup_error'] = str(exc)
         if rec:
-            path.write_text(''.join(json.dumps(r)+'\n' for r in rec.records))
+            atomic(path, ''.join(json.dumps(r)+'\n' for r in rec.records))
             report['blocked_requests'] = rec.blocked
             report['recorder_errors'] = rec.errors
             report['documents_loaded'] = sum(r['request']['resource_type']=='Document' for r in rec.records)

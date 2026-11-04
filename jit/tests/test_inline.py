@@ -28,3 +28,37 @@ def test_pending_reads_publish_before_label_and_retry_without_duplicate_ids(tmp_
 def test_pending_writes_and_missing_schema_cannot_generate():
     for method, schema in [('POST', {'type':'object'}), ('GET', {})]:
         assert replay_reason(dict(method=method, response_schema=schema, labels_pending=True))
+
+
+def test_task_end_cancels_crawl_while_compiler_is_blocked(tmp_path, monkeypatch):
+    import asyncio
+    import os
+    import threading
+    from jit.inline import run
+    stop = tmp_path/'stop'
+    entered = threading.Event()
+    release = threading.Event()
+    closed = asyncio.Event()
+    async def crawl(origin, cdp, path, endpoints, goal, **options):
+        assert options['loads'] == 12 and options['seconds'] == 40
+        options['on_page']([record()])
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            closed.set()
+            return {'cancelled':True}
+    def compile(recording, atlas):
+        entered.set()
+        release.wait(3)
+    async def exercise():
+        with patch('jit.inline.crawl', side_effect=crawl), patch('jit.inline.ingest', side_effect=compile):
+            worker = asyncio.create_task(run('https://example.test', 'unused', tmp_path/'atlas', '', os.getpid(), str(stop)))
+            try:
+                assert await asyncio.to_thread(entered.wait, 2)
+                stop.touch()
+                await asyncio.wait_for(closed.wait(), 1)
+                assert not worker.done()  # target closes independently of compilation
+            finally:
+                release.set()
+                await asyncio.wait_for(worker, 3)
+    asyncio.run(exercise())
