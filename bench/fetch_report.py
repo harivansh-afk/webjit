@@ -28,6 +28,14 @@ def main():
     for name in ['Historical warm-first','answer-1','answer-2']:
         s=summary[name];c=s['sdk_outcomes']
         lines.append(f"| {name} | {c.get('success',0)} | {c.get('fetch_or_origin',0)} | {s['sdk_http_errors']} |")
-    path=ROOT/'docs/evidence/fetch-fix.md';text=path.read_text();assert '<!-- MEASUREMENTS -->' in text;text=text.replace('<!-- MEASUREMENTS -->','\n'.join(lines));path.write_text(text)
+    path=ROOT/'docs/evidence/fetch-fix.md';text=path.read_text()
+    start=text.index('<!-- MEASUREMENTS -->')+len('<!-- MEASUREMENTS -->')
+    end=text.find('<!-- END_MEASUREMENTS -->',start)
+    if end<0:end=text.index('\n## Commands',start)
+    else:end+=len('<!-- END_MEASUREMENTS -->')
+    text=text[:start]+'\n\n'+'\n'.join(lines)+'\n\n<!-- END_MEASUREMENTS -->\n'+text[end:]
+    start=text.index('| Task |');end=text.index('\n## Runtime',start)
+    text=text[:start]+(OUT/'cause-table.md').read_text()+text[end:]
+    path.write_text(text)
     print('\n'.join(lines[:9]))
 if __name__=='__main__':main()

@@ -135,6 +135,7 @@ uv run --project jit python bench/fetch_causes.py
 uv run --project jit python bench/fetch_measure.py --phase answer-1
 uv run --project jit python bench/fetch_measure.py --phase answer-2
 uv run --project jit python bench/fetch_measure.py --phase on
+uv run --project jit python bench/fetch_report.py
 BDU_TEST_CHROME=/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium cargo test
 (cd jit && uv run pytest)
 git diff --check
@@ -151,7 +152,9 @@ retry or selection is performed.
 ## Remaining limits
 
 - StubHub bot walls and the five tasks without candidates are unchanged.
-- Healthgrades authorization and stale ESPN endpoints remain unresolved.
+- Healthgrades authorization and stale ESPN endpoints remain unresolved. The
+  second answer repeat also encountered one transient Cookpad HTTP 502.
+- Only the persistent incremental Chromium build was run, not a fresh Nix realization.
 - No live flag-off control was requested; comparisons with warm-first are historical.
 - Two answer repeats and one full split do not establish the three-repeat merge gate.
 - Borrowed sessions never navigate; a failed initial page load can still prevent a
