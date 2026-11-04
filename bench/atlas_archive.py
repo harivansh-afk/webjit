@@ -46,6 +46,7 @@ def main():
                 mapping.append(dict(repeat=name, task=row['task'], original=str(source), files=files))
     (OUT / 'warm-audit-index.json').write_text(json.dumps(mapping, indent=2))
     with socket.socket() as sock:
+        sock.settimeout(1)
         assert sock.connect_ex(('127.0.0.1', 19234)) != 0, 'Owned browser still listening'
     owned = []
     for proc in Path('/proc').glob('[0-9]*/cmdline'):

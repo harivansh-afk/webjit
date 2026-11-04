@@ -89,6 +89,10 @@ def main():
             hosts=', '.join(r['host'] for r in repair['before'] if r['status']!='ok')
             lines.append(f"- `{repair['run']}` ({hosts}): {repair['wall_s']:.2f} s; estimated labels ${repair['label_estimated_usd']:.6f}; resulting statuses: {sorted({r['status'] for r in repair['after']})}.")
     lines+=['','A preliminary seven-row cold run was stopped to fix recording-retry handling and excluded in full. The reported cold repeat restarted with an empty atlas and fresh profile. Argument helpers were finalized while that repeat was cold; it made zero warm attempts. Each warm-repeat manifest records the final Python hashes.','']
+    lines+=['## Post-measurement correctness fixes','',
+            'After every measurement completed, atlas publication was changed to write `sdk.py` last because its presence signals readiness to the Rust loader. Frozen read snapshots and completed compilers exclude this initial-publication race from the experiment.',
+            '',
+            'The incremental route matcher now distinguishes JSON from HTML lifts. The retained-record audit found 17 eligible UPS records matching an HTML route under the old rule, plus two bodyless ineligible Fox Sports records. UPS task `92160852a6bbbc165cee4e14ab0b1d59` did not accept warm and failed Judge B in all three repeats. Its measured results are retained unchanged. This compiler fix has targeted unit coverage but no new live benchmark; the tables describe the measured compiler, not a claim of identical final-compiler performance. See `format-audit.json` for recording/line references.','']
 
     lines+=['','## False accepts','']
     false=[]
@@ -120,6 +124,7 @@ def main():
             'uv run --no-project python bench/atlas_measure.py --start repeat-2',
             'uv run --no-project python bench/atlas_report.py',
             'uv run --no-project python bench/atlas_archive.py',
+            'uv run --project jit python bench/atlas_format_audit.py',
             'git diff --check', '```','',
             'The measurement driver loads the requested OpenAI key without printing it, sets `BDU_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
             '## Failures and unfinished work','']
@@ -132,7 +137,10 @@ def main():
             '- Warm-first remains opt-in. No merge or default rollout is claimed.',
             '- Rejected warm attempts, including parameter conversion and HTML TrustedHTML/DOMParser failures, remain in the task rows and audit archive. Per-repeat rejection reasons are retained in `summary.json`.',
             '- Serial repeated tasks are not a randomized control: changing site content and model variability can affect judge scores and latency. These results measure accumulated coverage, not a causal latency estimate.',
-            '- Raw recordings remain in the local scratch atlas; `atlas.tar.gz` preserves compiled artifacts. No fresh Nix Chromium realization was performed.','']
+            '- Raw recordings remain in the local scratch atlas; `atlas.tar.gz` preserves compiled artifacts. No fresh Nix Chromium realization was performed.',
+            '- The held-out IRS false accept found the correct Form 8843 PDF link but did not open the document. The unchanged sufficiency decision gave p=0.97; Judge B rejected the missing action.',
+            '', '## Verification and cleanup', '',
+            '`cargo test` and `(cd jit && uv run pytest)` pass; the latter reports 57 passed. All 273 assigned rows have both judge results, matching task sets and task hashes. The binary is identical in every phase, and warm runtime Python hashes match across repeat 2, repeat 3 and both held-out visits. The final compiler fixes above are separate. `verification.json` records audit preservation and browser cleanup on port 19234.','']
     (ROOT/'docs/evidence/atlas-every-run.md').write_text('\n'.join(lines))
     print('\n'.join(lines[6:15]))
 
