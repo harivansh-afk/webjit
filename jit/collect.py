@@ -37,7 +37,7 @@ class CDP:
             else:
                 await self.events.put(msg)
 
-    async def call(self, method, **params):
+    async def call(self, method, /, **params):
         self.seq += 1
         future = asyncio.get_running_loop().create_future()
         self.pending[self.seq] = future
