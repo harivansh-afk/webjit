@@ -10,9 +10,11 @@ def read(path):
     if not path.exists(): return []
     return [json.loads(line) for line in path.read_text().splitlines() if line]
 
-def summary(name):
+def summary(name, task_ids=None):
     rows=read(OUT/(name+'.jsonl'))
-    judged={r['task']:r for r in read(OUT/(name+'.judged.jsonl'))}
+    if task_ids is not None:rows=[r for r in rows if r['task'] in task_ids]
+    row_ids={r['task'] for r in rows}
+    judged={r['task']:r for r in read(OUT/(name+'.judged.jsonl')) if r['task'] in row_ids}
     accepted=[r for r in rows if r.get('inline_warm_accepted',0)]
     good=lambda r,key: judged.get(r['task'],{}).get(key,{}).get('verdict') is True
     return dict(arm=name,rows=len(rows),judge_a=sum(good(r,'judge_a') for r in rows),judge_b=sum(good(r,'judge_b') for r in rows),
@@ -26,6 +28,10 @@ def summary(name):
 
 def main():
     summaries=[summary(f'{arm}-{repeat}') for repeat in (1,2) for arm in ('off','on')]
+    paired=[]
+    for repeat in (1,2):
+        common={r['task'] for r in read(OUT/f'on-{repeat}.jsonl')} & {r['task'] for r in read(OUT/f'off-{repeat}.jsonl')}
+        paired.append(dict(repeat=repeat,matched=len(common),on=summary(f'on-{repeat}',common),off=summary(f'off-{repeat}',common)))
     sites=[]
     for repeat in (1,2):
         for arm in ('off','on'):
@@ -51,7 +57,7 @@ def main():
     accepts=sum(s['inline_accepted'] for s in summaries)
     correct=sum(s['inline_accepted_b'] for s in summaries)
     gate=bool(gate and accepts and correct/accepts>=.95)
-    (OUT/'summary.json').write_text(json.dumps(dict(arms=summaries,sites=sites,default_gate=gate),indent=2))
+    (OUT/'summary.json').write_text(json.dumps(dict(arms=summaries,paired=paired,sites=sites,default_gate=gate),indent=2))
     lines=['# Inline first-contact exploration','','Default: **'+('gate passed; review before enabling' if gate else 'off; rollout gate not met')+'**.','',
         '| Repeat | Inline | Rows / 83 | Judge A | Judge B | Median wall s | Mean planner calls | Attempts / tasks | Accepts / B correct | Input / output tokens | Decisions tokens |',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
@@ -60,6 +66,13 @@ def main():
         wall=f"{s['median_wall']:.2f}" if s['median_wall'] is not None else '—'
         calls=f"{s['mean_planner_calls']:.2f}" if s['mean_planner_calls'] is not None else '—'
         lines.append(f"| {repeat} | {arm} | {s['rows']}/83 | {s['judge_a']} | {s['judge_b']} | {wall} | {calls} | {s['inline_attempted']}/{s['inline_attempted_tasks']} | {s['inline_accepted']}/{s['inline_accepted_b']} | {s['input_tokens']:,}/{s['output_tokens']:,} | {s['decisions_tokens']:,} |")
+    lines += ['', 'Matched-task comparison (unpaired rows remain in the per-arm totals above):', '',
+        '| Repeat | Matched tasks | Off B | On B | Off median s | On median s |',
+        '|---|---:|---:|---:|---:|---:|']
+    for pair in paired:
+        off,on=pair['off'],pair['on']
+        fmt=lambda value: f'{value:.2f}' if value is not None else '—'
+        lines.append(f"| {pair['repeat']} | {pair['matched']}/83 | {off['judge_b']} | {on['judge_b']} | {fmt(off['median_wall'])} | {fmt(on['median_wall'])} |")
     lines += ['', 'Missing or failed judgments count as failures. Partial repeats cannot satisfy the gate. Planner-call means and tokens are lower bounds when the harness times out before receiving CLI JSON. Attempts count mid-run warm calls; initial warm-first attempts remain separate.','',
         '| Arm | Site | Crawl pages | Crawl s | Labels USD | Label questions | Cleanup verified / crawls |',
         '|---|---|---:|---:|---:|---:|---:|']
