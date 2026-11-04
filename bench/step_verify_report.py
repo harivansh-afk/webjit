@@ -36,7 +36,17 @@ def summarize(mode, repeat):
     answers=[r for r in raw if r.get('completed')]
     recovered_answers=sum(any(a.get('name')=='ready' and a.get('probability',1)<0.5 for e in r.get('bdu',{}).get('decision_events',[]) for a in (e.get('response') or {}).get('answers',[])) for r in answers)
     terminal_not_ready=0
+    flagged_source_answers=0
+    def page_url(text):
+        return next((line[4:].strip() for line in text.splitlines() if line.startswith('url ')), None)
     for r in answers:
+        events_for_row=r.get('bdu',{}).get('decision_events',[])
+        flagged={page_url(e.get('input',{}).get('page','')) for e in events_for_row if e.get('kind')=='step' and any(a.get('name')=='ready' and a.get('probability',1)<0.5 for a in (e.get('response') or {}).get('answers',[]))}
+        flagged.discard(None)
+        proofs=[e for e in events_for_row if e.get('kind')=='proof']
+        if proofs:
+            cited={page_url(p.get('page','')) for p in proofs[-1].get('input',{}).get('proofs',[])}
+            flagged_source_answers+=bool(cited & flagged)
         steps=[e for e in r.get('bdu',{}).get('decision_events',[]) if e['kind']=='step']
         if steps:
             aa=(steps[-1].get('response') or {}).get('answers',[])
@@ -49,10 +59,10 @@ def summarize(mode, repeat):
                 decision_latency_median=median(e['latency_ms'] for e in calls) if calls else None,
                 decision_latency_over_1s=sum(e['latency_ms']>1000 for e in calls),
                 decision_errors=sum(bool(e.get('error')) for e in calls),errors=errors,
-                judge_errors=sum(r.get(j,{}).get('status')!='graded' for r in judged for j in ('judge_a','judge_b')),
+                judge_errors=sum(r.get(j,{}).get('status')=='ungraded' for r in judged for j in ('judge_a','judge_b')),
                 deopts=dict(deopts),fallbacks=dict(fallback),choice_taken=sum(e['kind']=='choice_taken' for e in events),
                 sonnet_reentries=sum(max(0,r.get('model_calls',0)-1) for r in raw),
-                completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,
+                completed=len(answers),not_ready_terminal=terminal_not_ready if mode=='on' else None,recovered_answers=recovered_answers if mode=='on' else None,flagged_source_answers=flagged_source_answers if mode=='on' else None,
                 unknown_usage=sum('bdu' not in r for r in raw),
                 load_median=median(float(r['loadavg_start'].split()[0]) for r in raw if r.get('loadavg_start')),
                 binary_sha256=sorted({r['binary_sha256'] for r in raw if r.get('binary_sha256')}))
