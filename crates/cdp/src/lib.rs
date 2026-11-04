@@ -562,9 +562,12 @@ impl Page {
             let native = match self.cmd("Agent.getCapabilities", json!({})).await {
                 Ok(v) => v["supportsFetch"] == true,
                 Err(e)
-                    if e.to_string().contains("wasn't found")
-                        || e.to_string().contains("Method not found")
-                        || e.to_string().contains("enable-agent-protocol") =>
+                    if e.chain().any(|cause| {
+                        let message = cause.to_string();
+                        message.contains("wasn't found")
+                            || message.contains("Method not found")
+                            || message.contains("enable-agent-protocol")
+                    }) =>
                 {
                     false
                 }
