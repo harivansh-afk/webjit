@@ -144,3 +144,17 @@ def test_existing_parameter_type_can_broaden_without_renaming(tmp_path):
         assert after['function']==before['function']
         assert after['params'][0]['python_name']==before['params'][0]['python_name']
         assert after['params'][0]['type']=='str'
+
+
+def test_manual_compile_merges_existing_atlas(tmp_path):
+    from jit.pipeline import compile_all
+    inputs=tmp_path/'input';inputs.mkdir()
+    source=inputs/'example.com.jsonl'
+    with patch('jit.ingest.label',side_effect=fake_label):
+        source.write_text(json.dumps(record('/api/items/1'))+'\n')
+        compile_all(inputs,tmp_path/'output',tmp_path/'atlas')
+        source.write_text(json.dumps(record('/other/items/2'))+'\n')
+        compile_all(inputs,tmp_path/'output',tmp_path/'atlas')
+    endpoints=json.loads((tmp_path/'atlas/example.com/endpoints.json').read_text())
+    assert len(endpoints)==2
+    assert (tmp_path/'output/example.com/endpoints.json').read_text()==(tmp_path/'atlas/example.com/endpoints.json').read_text()
