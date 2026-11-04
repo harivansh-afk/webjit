@@ -1,0 +1,71 @@
+"""Three frozen-read repeats, accumulating writes, then two unseen-site visits."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+OUT=ROOT/'bench/results/atlas-every-run'
+SCRATCH=Path('/tmp/bdu-atlas-every-run')
+ATLAS=SCRATCH/'atlas'
+
+
+def main():
+    assert not ATLAS.exists(), 'Must start with an empty atlas directory'
+    ATLAS.mkdir(parents=True)
+    env=dict(os.environ)
+    env.update(BDU_CDP='http://127.0.0.1:19234',BDU_SESSION='atlas-every-run',BDU_ENGINE='agent',
+               BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_PROMPT='whole',BDU_LANG='dsl',
+               BDU_JIT_PROJECT=str(ROOT/'jit'),BDU_WARM_FIRST='1',BDU_ATLAS='1',
+               BDU_ATLAS_WRITE_DIR=str(ATLAS),ANTHROPIC_MODEL='claude-sonnet-5-5',
+               WAYLAND_DISPLAY='wayland-1',XDG_RUNTIME_DIR='/run/user/1000',XDG_DATA_HOME=str(SCRATCH/'data'))
+    env['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
+    binary=ROOT/'target/release/bdu'
+    digest=hashlib.sha256(binary.read_bytes()).hexdigest()
+    revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    for name,tasks,count in [(f'repeat-{i}',ROOT/'bench/omw-easy.json',83) for i in (1,2,3)]+[(f'heldout-{i}',OUT/'heldout-tasks.json',12) for i in (1,2)]:
+        assert digest==hashlib.sha256(binary.read_bytes()).hexdigest()
+        frozen=SCRATCH/(name+'-atlas')
+        shutil.copytree(ATLAS,frozen,ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
+        env['BDU_ATLAS_DIR']=str(frozen)
+        output=OUT/(name+'.jsonl');assert not output.exists()
+        command=['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file',str(tasks),'--bdu',str(binary),'--results',str(output)]
+        manifest=dict(revision=revision,binary_sha256=digest,command=command,atlas=str(frozen),
+                      atlas_manifest={str(p.relative_to(frozen)):hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.glob('*/*') if p.is_file()},
+                      model='claude-sonnet-5-5',judge_model='claude-opus-5-5')
+        (OUT/(name+'-manifest.json')).write_text(json.dumps(manifest,indent=2))
+        # Same fresh profile policy on every repeat isolates atlas from browser cache.
+        if (SCRATCH/'profile').exists(): shutil.rmtree(SCRATCH/'profile')
+        with (OUT/(name+'-browser.log')).open('w') as blog, (OUT/(name+'-judge.log')).open('w') as jlog:
+            browser=subprocess.Popen(['sh',str(OUT/'launch.sh')],env=env,stdout=blog,stderr=subprocess.STDOUT,start_new_session=True)
+            judge=None
+            try:
+                import urllib.request
+                for _ in range(100):
+                    try:
+                        with urllib.request.urlopen(env['BDU_CDP']+'/json/version',timeout=1):break
+                    except Exception:time.sleep(.2)
+                else:raise RuntimeError('scratch browser did not start')
+                judge=subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(output),'--expected',str(count)],cwd=ROOT,env=env,stdout=jlog,stderr=subprocess.STDOUT)
+                subprocess.run(command,cwd=ROOT,env=env,check=True)
+                # Every persisted recording must finish compiling before the next snapshot.
+                deadline=time.monotonic()+1800
+                while True:
+                    pending=[p for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl') if not p.with_name('atlas.json').exists()]
+                    if not pending:break
+                    if time.monotonic()>deadline:raise RuntimeError(f'{len(pending)} compilers unfinished')
+                    time.sleep(2)
+                if judge.wait(timeout=1800):raise RuntimeError('judge failed')
+            finally:
+                if judge and judge.poll() is None:judge.terminate();judge.wait()
+                browser.terminate()
+                try:browser.wait(timeout=15)
+                except subprocess.TimeoutExpired:browser.kill();browser.wait()
+        reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
+        (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
+        print('FINISHED '+name,flush=True)
+    shutil.copytree(ATLAS,OUT/'atlas',ignore=shutil.ignore_patterns('recordings'))
+
+if __name__=='__main__':main()
