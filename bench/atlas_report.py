@@ -1,0 +1,93 @@
+"""Report all assigned tasks, including failed judgments and false accepts."""
+import json
+import statistics
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+OUT=ROOT/'bench/results/atlas-every-run'
+
+
+def read(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line] if path.exists() else []
+
+
+def summarize(rows):
+    accepted=[r for r in rows if r.get('warm_accepted')]
+    return dict(n=len(rows),fire=len(accepted),attempted=sum(bool(r.get('warm_attempted')) for r in rows),
+                accepted_b=sum(r.get('judge_b',{}).get('verdict') is True for r in accepted),
+                judge_a=sum(r.get('judge_a',{}).get('verdict') is True for r in rows),
+                judge_b=sum(r.get('judge_b',{}).get('verdict') is True for r in rows),
+                median_wall=statistics.median(r['wall_s'] for r in rows) if rows else None,
+                mean_calls=statistics.mean(r['model_calls'] for r in rows) if rows else None,
+                mean_tokens=statistics.mean(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows) if rows else None,
+                failures=[dict(task=r['task'],error=r.get('error')) for r in rows if r.get('error')],
+                false_accepts=[r for r in accepted if r.get('judge_b',{}).get('verdict') is not True])
+
+
+def main():
+    groups={name:read(OUT/(name+'.judged.jsonl')) for name in ['repeat-1','repeat-2','repeat-3','heldout-1','heldout-2']}
+    summary={name:summarize(rows) for name,rows in groups.items()}
+    lines=['# Atlas learning after every run','',
+           'The reader atlas is frozen at the start of each repeat; detached compilation writes to the accumulating atlas. Repeat 1 begins empty. Each repeat starts with a fresh browser profile on port 19234. The same 83 tasks run in the same order, then 12 previously unseen sites run twice. Sonnet 5.5 performs tasks; unchanged `bench/judge.py` uses Opus 5.5 for judges A and B, including observations. Failed/missing judgments count as false.','',
+           'Acceptance remains p >= 0.90 after the original sufficiency predicate and best-candidate decision, followed by successful phrasing. Listing/detail joins use fresh rows; stored rows cannot become live answers.','',
+           '| Repeat | Completed rows | Fire rate | Accepted B | Judge A | Judge B | Median wall s | Mean calls | Mean tokens |',
+           '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for name,s in summary.items():
+        if not s['n']:
+            lines.append(f'| {name} | 0 | Not measured | — | — | — | — | — | — |');continue
+        n=s['n'];lines.append(f"| {name} | {n} | {s['fire']}/{n} ({s['fire']/n:.1%}) | {s['accepted_b']}/{s['fire']} | {s['judge_a']}/{n} | {s['judge_b']}/{n} | {s['median_wall']:.2f} | {s['mean_calls']:.2f} | {s['mean_tokens']:,.0f} |")
+    lines+=['','Calls and tokens are planner/phrasing usage. Decisions usage and label cost are recorded separately; interrupted requests can lack usage, so token counts are lower bounds.','',
+            '## Compile cost per run','','| Repeat | Host compilations | Failed | Median compile s | Total label USD estimate | Mean label USD / run |','|---|---:|---:|---:|---:|---:|']
+    seen=set();compile_rows=[]
+    for name in groups:
+        path=OUT/(name+'-compile.json')
+        if not path.exists():continue
+        records=[r for batch in json.loads(path.read_text()) for r in batch]
+        fresh=[r for r in records if (r['run'],r['host']) not in seen]
+        seen.update((r['run'],r['host']) for r in records)
+        compile_rows.extend(dict(repeat=name,**r) for r in fresh)
+        seconds=[r['compile_s'] for r in fresh if 'compile_s' in r]
+        cost=sum(r.get('label_estimated_usd',0) for r in fresh)
+        runs=len({r['run'] for r in fresh})
+        lines.append(f"| {name} | {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
+    (OUT/'compile-per-run.json').write_text(json.dumps(compile_rows,indent=2))
+    lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates use the compiler’s existing pricing formula, not a billing export. Compile wall excludes lock queue time and is outside the run’s critical path.','', '## Held-out goals','']
+    for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
+    lines+=['','## False accepts','']
+    false=[]
+    for name,s in summary.items():
+        for row in s['false_accepts']:
+            audit=Path(row['warm_audit_dir']) if row.get('warm_audit_dir') else None
+            item=dict(repeat=name,row=row,decisions={})
+            if audit:
+                for phase in ('arguments','grade','best','result'):
+                    path=audit/(phase+'.json')
+                    if path.exists():item['decisions'][phase]=json.loads(path.read_text())
+            false.append(item)
+            lines.append(f"- {name}, `{row['task']}`: p={row.get('warm',{}).get('p')}; Judge B: {json.dumps(row.get('judge_b',{}))}. Full live rows and decision transcript are in `false-accepts.json`.")
+    if not false:lines.append('No false accepts in the completed judgments. This statement does not cover unfinished runs.')
+    (OUT/'false-accepts.json').write_text(json.dumps(false,indent=2))
+    (OUT/'summary.json').write_text(json.dumps({k:{a:b for a,b in v.items() if a!='false_accepts'} for k,v in summary.items()},indent=2))
+    lines+=['','## Exact commands','', '```sh',
+            'git worktree add .worktrees/atlas-every-run -b atlas-every-run main',
+            'cd .worktrees/atlas-every-run',
+            '# Commit and push before every test and measurement.',
+            'git push -u origin atlas-every-run',
+            'cargo test',
+            '(cd jit && uv run pytest)',
+            'cargo build --release',
+            'uv run --no-project python bench/atlas_measure.py',
+            'uv run --no-project python bench/atlas_report.py',
+            'git diff --check', '```','',
+            'The measurement driver loads the requested OpenAI key without printing it, sets `BDU_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
+            '## Failures and unfinished work','']
+    for name,s in summary.items():
+        expected=83 if name.startswith('repeat') else 12
+        if s['n']!=expected:lines.append(f"- {name}: {s['n']}/{expected} judgments complete; no full-repeat claim.")
+        for failure in s['failures']:lines.append(f"- {name} `{failure['task']}`: {failure['error']}")
+    lines+=['- A process killed before `run` returns cannot execute the post-run recording hook.',
+            '- Compilation depends on `uv`, the JIT project and a usable Decisions key; failure is retained in `atlas.json` and `atlas.log` without changing the answer.',
+            '- Warm-first remains opt-in. No merge or default rollout is claimed.','']
+    (ROOT/'docs/evidence/atlas-every-run.md').write_text('\n'.join(lines))
+    print('\n'.join(lines[6:15]))
+
+if __name__=='__main__':main()
