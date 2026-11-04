@@ -87,9 +87,10 @@ def main():
     lines+=['','The driver asserts no compiled endpoints for each held-out/novel hostname before its first visit and retains the per-host novelty map. These assertions concern this experiment atlas, not every historical atlas on disk.','', '## False accepts','']
     if false:
         for row in false:
-            lines.append('- '+row['phase']+' / '+row['task']+': '+json.dumps(row.get('judge_b',{})))
+            kind='confirmed false accept' if row.get('judge_b',{}).get('status')=='graded' else 'unverified accepted row'
+            lines.append('- '+row['phase']+' / '+row['task']+' ('+kind+'): '+json.dumps(row.get('judge_b',{})))
     else: lines.append('No false accepts among currently judged accepted rows. Unrun or incomplete held-out phases do not establish a zero-false-accept gate.')
-    lines+=['','Accepted rows without a successful judgment count against precision; only an explicit false verdict is a confirmed false accept.','', '## Rejection buckets after exploration','', '| Phase | Arguments | Grader | Coverage | Sequences | Unsafe / blocked | Runtime | Unclassified | Not attempted |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    lines+=['','Accepted rows without a successful judgment count against precision; only an explicit false verdict with judge status `graded` is a confirmed false accept. Ungraded or incomplete accepted rows remain precision failures and are labelled unverified.','', '## Rejection buckets after exploration','', '| Phase | Arguments | Grader | Coverage | Sequences | Unsafe / blocked | Runtime | Unclassified | Not attempted |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for phase in PHASES:
         path=OUT/(phase+'-rejections.json')
         if path.exists():

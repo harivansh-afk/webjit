@@ -32,7 +32,7 @@ def main():
                 assert row.get(field) == by_id[row['task']].get(field)
         report['phases'][phase] = dict(assigned=len(tasks), executed=len(raw), judged=len(judged),
             complete=len(raw) == len(tasks) == len(judged),
-            judgment_errors=[r['task'] for r in judged if not isinstance(r.get('judge_a', {}).get('verdict'), bool) or not isinstance(r.get('judge_b', {}).get('verdict'), bool)])
+            judgment_errors=[r['task'] for r in judged if any(not isinstance(r.get(j, {}).get('verdict'), bool) or r.get(j, {}).get('status') == 'ungraded' for j in ('judge_a', 'judge_b'))])
         path = OUT / (phase + '-manifest.json')
         if path.exists(): manifests.append((phase, json.loads(path.read_text())))
     report['same_binary_all_phases'] = len({m['binary_sha256'] for _, m in manifests}) == 1
