@@ -73,3 +73,14 @@ Python remains unchanged. The raw-dump heuristic and 12-call cap remain unchange
 The first `cargo test` found two assertions for the intentionally removed prose
 restriction. Their invalid-proof cases were updated; the subsequent complete
 `cargo test` passed. Runtime binaries remain frozen throughout measurement.
+
+## Initial trial and single prompt follow-up
+
+The initial runtime/prompt at `f5e7b10` removed the prose restriction but still
+returned a checkbox description instead of the explicitly requested final-state
+format. Both checkbox variants did this. Wikipedia reads also selected a contents
+toggle and a Python row lacking the requested release year. A single generic prompt
+correction (`f01639b`) tells the model to inspect reads before extracting/counting/
+reformatting and gives a neutral product/price example. No task-specific expected
+answer was added. Initial artifacts remain in `bench/results/grounding`; the full
+fresh paired follow-up and grade repeats use `bench/results/grounding-final`.
