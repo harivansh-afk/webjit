@@ -11,6 +11,11 @@ def main():
     c.add_argument('--goal')
     c.add_argument('--cdp')
     c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
+    c = sub.add_parser('explore')
+    c.add_argument('origin')
+    c.add_argument('--cdp', required=True)
+    c.add_argument('--goal', default='')
+    c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/bdu/atlas')
     c = sub.add_parser('learn-detail')
     c.add_argument('recording', type=Path)
     c.add_argument('--goal', required=True)
@@ -53,10 +58,16 @@ def main():
     args = parser.parse_args()
     if args.command == 'ingest':
         from .ingest import ingest
-        if args.goal and args.cdp:
-            from .detail_capture import capture
-            asyncio.run(capture(args.recording, args.goal, args.cdp))
         ingest(args.recording, args.atlas)
+        import os, re
+        if args.goal and args.cdp and os.environ.get('BDU_EXPLORE') != '0':
+            from .explore import explore
+            match = re.search(r'https?://[^\s]+', args.goal)
+            if match: explore(match[0], args.cdp, args.atlas, args.goal)
+    elif args.command == 'explore':
+        import json
+        from .explore import explore
+        print(json.dumps(explore(args.origin, args.cdp, args.atlas, args.goal)))
     elif args.command == 'learn-detail':
         from .detail_capture import capture
         asyncio.run(capture(args.recording, args.goal, args.cdp))
