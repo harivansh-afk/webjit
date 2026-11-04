@@ -354,7 +354,7 @@ impl Executor {
                     .and_then(|n| self.guards.get(n.wrapping_sub(1)))
                     .cloned()
                     .unwrap_or_default();
-                (guard, String::new())
+                (guard, state.reads.get(var).cloned().unwrap_or_default())
             };
             evidence
                 .push(json!({"id":id,"requirement":label,"citation":var,"read":value,"page":page}));

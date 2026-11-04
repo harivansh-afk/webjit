@@ -1195,6 +1195,14 @@ impl Executor {
                         self.guards.push(crate::unparse(&Program {
                             steps: vec![stmt.clone()],
                         }));
+                        if self.step_verify.is_some() {
+                            let page = self.brief().await;
+                            self.step_verify
+                                .as_mut()
+                                .unwrap()
+                                .reads
+                                .insert(format!("g{}", self.guards.len()), page);
+                        }
                     }
                     stmt @ Stmt::Read { var, .. } => {
                         self.verify_step(program, i, "before read", &vars).await?;
@@ -1245,6 +1253,7 @@ impl Executor {
                         var,
                         expr,
                     } => {
+                        self.verify_step(program, i, "before read", &vars).await?;
                         let s = self.surface.clone();
                         let value = match operation.as_str() {
                             "requests" => {
