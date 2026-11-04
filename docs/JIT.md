@@ -200,3 +200,32 @@ sessions still do not navigate. Frozen atlas metadata is not regenerated.
 
 Cause evidence, two 38-task repeats, the 83-task split, and exact commands are in
 `docs/evidence/fetch-fix.md`. The warm-first default remains off.
+
+### Automatic atlas accumulation
+
+After `bdu run` returns, including a returned run error, the persisted recording
+is handed to a detached `jit ingest` process. `BDU_ATLAS=0` disables this step.
+The worker partitions by HTTP(S) page host, retains records in
+`<atlas>/<host>/recordings/`, and serializes updates with a per-host file lock.
+Previously retained recordings are retried after compilation failures. Known
+template IDs keep their labels and public function/parameter names; new templates
+receive labels, with exact-evidence cache reuse after retries. Successful new
+schemas, examples and observed origins merge into the atlas. Files are replaced
+atomically, with endpoint metadata published last.
+
+Each persisted run receives `atlas.log` and `atlas.json`; each host also receives
+`compile-runs.jsonl`. Reports include compile duration, new endpoints, label
+questions, usage and estimated label cost. A compilation failure does not change
+the task answer. Abrupt process termination before the run returns cannot execute
+this post-run hook.
+
+The usual atlas root is `BDU_ATLAS_DIR` or `~/.local/share/bdu/atlas`.
+`BDU_ATLAS_WRITE_DIR` optionally separates compilation output from the read atlas
+for experiments that freeze inputs at repeat boundaries. The JIT source project
+can be supplied through `BDU_JIT_PROJECT`.
+
+Warm candidates include generated HTML lifts, typed goal argument choices in one
+batched Decisions request, and detail calls linked by fresh listing identifiers
+or matching URLs. Unspecified values retain recorded examples. The sufficiency
+predicate, p >= 0.90 acceptance gate, best-candidate decision and phrasing gate
+remain unchanged. Replay safety and origin restrictions still apply.
