@@ -2,9 +2,10 @@
 import fcntl
 import json
 import os
+import re
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 from .template import templates, response_value
 from genson import SchemaBuilder
 from .label import label
@@ -22,7 +23,25 @@ def compile_host(records, dest):
     old_path = dest / 'endpoints.json'
     old = json.loads(old_path.read_text()) if old_path.exists() else []
     by_id = {e['id']: e for e in old}
-    incoming = templates([r for r in records if 200 <= r["response"].get("status", 0) < 300 and response_value(r) is not None])
+    eligible = [r for r in records if 200 <= r['response'].get('status', 0) < 300 and response_value(r) is not None]
+    # Existing route identities win over broader shapes inferred from new siblings.
+    buckets, unknown = {}, []
+    for r in eligible:
+        request = r['request']; url = urlsplit(request['url'])
+        for old_endpoint in old:
+            pattern = re.sub(r'\\\{[^}]+\\\}', '([^/]+)', re.escape(old_endpoint['template'].split('?')[0]))
+            if (request['method'] == old_endpoint['method'] and f'{url.scheme}://{url.netloc}' == old_endpoint['origin']
+                and re.fullmatch(pattern, url.path)
+                and set(parse_qs(url.query, keep_blank_values=True)) == {p['name'] for p in old_endpoint['params'] if p['location']=='query'}
+                and request.get('post_data') == old_endpoint.get('body')):
+                buckets.setdefault(old_endpoint['id'], []).append(r)
+                break
+        else: unknown.append(r)
+    incoming = templates(unknown)
+    for eid, rows in buckets.items():
+        for endpoint in templates(rows):
+            endpoint['id'] = eid
+            incoming.append(endpoint)
     new = [e for e in incoming if e['id'] not in by_id]
     labels = label(new, dest / 'decisions')
     for e in incoming:
