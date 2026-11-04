@@ -282,6 +282,20 @@ class LiveAnswer:
                         return await self.finish_answer()
                     if selected not in options:raise ValueError('Decision chose an unknown candidate')
                     best=top[options.index(selected)]
+                    # Reading content and opening a page are distinct requirements.
+                    # The observed target has already passed the fetch/origin checks.
+                    if best['p'] >= .9 and re.search(r'\bopen\b', self.goal, re.I):
+                        target=best.get('fetched_document')
+                        if not target:
+                            self.result['errors'].append('open goal lacks a fetched target')
+                            return await self.finish_answer()
+                        try:
+                            await self.execute('navigate('+repr(target)+')\ndone("null")\n', min(4,self.remaining()))
+                            best['program_index']=self.seq
+                            best['rows']=[{'opened_document':target},best['rows']]
+                        except Exception as exc:
+                            self.result['errors'].append('open target: '+str(exc))
+                            return await self.finish_answer()
                     self.result.update(rows=best['rows'],p=best['p'],best_candidate={k:best[k] for k in ('function','args')},best_calls=calls_of(best),best_program_index=best['program_index'])
                 except Exception as exc:self.result['errors'].append('grading: '+type(exc).__name__+': '+str(exc))
         await self.finish_answer()

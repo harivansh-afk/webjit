@@ -85,3 +85,11 @@ def test_failed_document_fetch_cannot_accept_even_with_positive_grader(tmp_path)
                                session='borrowed',audit=tmp_path/'audit').run())
     assert not result['accepted'] and result['p'] == 0
     assert result['link_errors']
+
+
+def test_detail_selection_retains_result_names_not_in_goal():
+    from jit.detail_capture import detail_options
+    row=dict(origin='https://example.com',request=dict(url='https://example.com/top-buys',method='GET',resource_type='Document'),response=dict(status=200,mime='text/html',body='<main><h1>Top buys</h1><h2>1. Renault 5</h2><a href="/renault/5">Read our Renault 5 review</a><a href="/top-buys#first">Top buys</a></main>'))
+    options=detail_options([row],'Go to https://example.com and find ownership cost of the first car in top buys')
+    assert len(options)==1 and options[0]['url']=='https://example.com/renault/5'
+    assert options[0]['page']['headings']==['Top buys','1. Renault 5']
