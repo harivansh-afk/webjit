@@ -59,6 +59,7 @@ pub struct RunResult {
     pub blocked_text: Option<String>,
     pub answer: String,
     pub model_calls: u32,
+    pub completion_model: Option<String>,
     pub completion_calls: u32,
     pub completion_ms: u64,
     pub completion_input_tokens: u64,
@@ -736,12 +737,15 @@ pub async fn run(
                 .collect::<Vec<_>>()
                 .join("\n");
             let input = json!({"goal":goal,"require":requirements.iter().enumerate().map(|(i,r)| format!("r{}: require {r}", i+1)).collect::<Vec<_>>(),"reads":reads,"guards":guards,"page":metadata});
+            let completion_model = std::env::var("BDU_COMPLETION_MODEL")
+                .unwrap_or_else(|_| "claude-haiku-5-5".into());
+            r.completion_model = Some(completion_model.clone());
             r.completion_calls += 1;
             let started = Instant::now();
             let response = tokio::time::timeout(
                 std::time::Duration::from_secs(20),
                 client.completion().call_stream(
-                    "claude-haiku-5-5",
+                    &completion_model,
                     &[user_text(&input.to_string())],
                     |_| {},
                 ),
@@ -766,7 +770,7 @@ pub async fn run(
             if !completion_candidate {
                 r.completion_fallbacks += 1;
             }
-            r.trace.push(json!({"kind":"completion", "model":"claude-haiku-5-5", "source":source,"contract_accepted":completion_candidate,"error":result.err()}));
+            r.trace.push(json!({"kind":"completion", "model":completion_model, "source":source,"contract_accepted":completion_candidate,"error":result.err()}));
             if completion_candidate {
                 // Keep the generated return visible to both judges with its original reads.
                 if let Some(program) = r.programs.last_mut() {

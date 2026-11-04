@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 # Set before harness import: its CDP endpoint and lock are module constants.
 os.environ.update(BDU_CDP="http://127.0.0.1:19235", BDU_SESSION="two-phase",
@@ -31,6 +31,14 @@ def main():
     binary = ROOT / "target/release/bdu"
     manifest = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in
         [binary, ROOT / "bench/harness.py", ROOT / "bench/judge.py", ROOT / "bench/omw-easy.json"]}
+    completion_model = os.environ.get("BDU_COMPLETION_MODEL", "claude-haiku-5-5")
+    # Fail before spending a full benchmark on an unavailable model.
+    request = Request(os.environ["ANTHROPIC_BASE_URL"].rstrip("/") + "/v1/models",
+        headers={"Authorization": "Bearer " + os.environ["ANTHROPIC_AUTH_TOKEN"], "anthropic-version": "2023-06-01"})
+    with urlopen(request, timeout=20) as response:
+        available = {m["id"] for m in json.load(response)["data"]}
+    assert completion_model in available, f"Completion model unavailable: {completion_model}"
+    manifest["completion_model"] = completion_model
     manifest_path = folder / "manifest.json"
     if manifest_path.exists():
         assert json.loads(manifest_path.read_text()) == manifest, "measurement inputs changed"
