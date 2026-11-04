@@ -3,6 +3,8 @@ use super::*;
 use serde_json::{json, Value};
 
 pub(super) struct State {
+    #[cfg(test)]
+    responses: std::collections::VecDeque<Value>,
     goal: String,
     client: Option<bdu_verify::Client>,
     pub reads: HashMap<String, String>,
@@ -50,6 +52,8 @@ impl Executor {
     pub fn with_step_verify(mut self, goal: &str) -> Self {
         if std::env::var("BDU_STEP_VERIFY").as_deref() == Ok("1") {
             self.step_verify = Some(State {
+                #[cfg(test)]
+                responses: Default::default(),
                 goal: goal.into(),
                 client: bdu_verify::Client::from_env().ok(),
                 reads: HashMap::new(),
@@ -68,6 +72,15 @@ impl Executor {
         questions: Vec<Value>,
     ) -> Result<Value, String> {
         let began = Instant::now();
+        #[cfg(test)]
+        let injected = self.step_verify.as_mut().unwrap().responses.pop_front();
+        #[cfg(test)]
+        if let Some(value) = injected {
+            bdu_verify::validate_decisions(&value, &json!(questions)).map_err(|e| e.to_string())?;
+            self.decision_events
+                .push(json!({"kind":kind,"step":step,"response":value,"input":input}));
+            return Ok(value);
+        }
         let state = self.step_verify.as_ref().unwrap();
         let result = match &state.client {
             Some(client) => client
@@ -372,5 +385,156 @@ impl Executor {
             ));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bdu_core::{Effect, Node, Ref};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    struct Page {
+        settles: AtomicUsize,
+    }
+    #[async_trait::async_trait]
+    impl Surface for Page {
+        async fn tree(&self) -> Result<Tree, SurfaceError> {
+            Ok(Tree {
+                url: "https://example.com".into(),
+                root: Node {
+                    role: "main".into(),
+                    children: vec![
+                        Node {
+                            r#ref: 1,
+                            role: "button".into(),
+                            name: "Apply".into(),
+                            ..Default::default()
+                        },
+                        Node {
+                            r#ref: 2,
+                            role: "heading".into(),
+                            name: "42 results".into(),
+                            ..Default::default()
+                        },
+                    ],
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+        }
+        async fn brief(&self, _: usize) -> Result<String, SurfaceError> {
+            Ok(self.tree().await?.render())
+        }
+        async fn navigate(&self, _: &str) -> Result<(), SurfaceError> {
+            Ok(())
+        }
+        async fn click(&self, _: Ref) -> Result<Effect, SurfaceError> {
+            Ok(Effect {
+                dom_mutated: true,
+                ..Default::default()
+            })
+        }
+        async fn fill(&self, _: Ref, _: &str, _: bool) -> Result<Effect, SurfaceError> {
+            self.click(1).await
+        }
+        async fn select(&self, _: Ref, _: &str) -> Result<Effect, SurfaceError> {
+            self.click(1).await
+        }
+        async fn key(&self, _: &str) -> Result<Effect, SurfaceError> {
+            self.click(1).await
+        }
+        async fn scroll(&self, _: i64) -> Result<(), SurfaceError> {
+            Ok(())
+        }
+        async fn settle(&self) -> Result<bool, SurfaceError> {
+            self.settles.fetch_add(1, Ordering::SeqCst);
+            Ok(true)
+        }
+        async fn url(&self) -> Result<String, SurfaceError> {
+            Ok("https://example.com".into())
+        }
+    }
+    fn step(ready: f64, effect: f64) -> Value {
+        json!({"answers":[{"name":"ready","type":"predicate","probability":ready},{"name":"identity","type":"choice","choice":"other","probabilities":[{"value":"other","probability":1.0}]},{"name":"effect","type":"predicate","probability":effect}]})
+    }
+    fn choose(p: f64) -> Value {
+        json!({"answers":[{"name":"action","type":"choice","choice":"e1 button \"Apply\"","probabilities":[{"value":"e1 button \"Apply\"","probability":p}]}]})
+    }
+    fn executor(responses: Vec<Value>) -> (Executor, Arc<Page>) {
+        let page = Arc::new(Page {
+            settles: AtomicUsize::new(0),
+        });
+        let mut e = Executor::new(page.clone());
+        e.step_verify = Some(State {
+            goal: "read results".into(),
+            client: None,
+            reads: HashMap::new(),
+            tried: HashMap::new(),
+            low: HashMap::new(),
+            responses: responses.into(),
+        });
+        (e, page)
+    }
+    #[tokio::test]
+    async fn loading_retries_once_and_never_reads_shell() {
+        let (mut e, page) = executor(vec![step(0.1, 1.), step(0.2, 1.)]);
+        let out = e
+            .run(
+                &crate::parse("read count = heading\nreturn {count}").unwrap(),
+                HashMap::new(),
+            )
+            .await;
+        assert_eq!(out.status, Status::Deopt);
+        assert!(out.reason.contains("not-ready after re-settle"));
+        assert!(!out.vars.contains_key("count"));
+        assert_eq!(page.settles.load(Ordering::SeqCst), 1);
+    }
+    #[tokio::test]
+    async fn failed_proof_names_requirement_and_retains_read_page() {
+        let (mut e, _) = executor(vec![
+            step(1., 1.),
+            step(1., 1.),
+            json!({"answers":[{"name":"r1","type":"predicate","probability":0.1}]}),
+        ]);
+        let out = e
+            .run(
+                &crate::parse(
+                    "require exact count\nread count = heading\nreturn {count} proved r1=count",
+                )
+                .unwrap(),
+                HashMap::new(),
+            )
+            .await;
+        assert_eq!(out.status, Status::Deopt);
+        assert!(out.reason.contains("Unproven requirements: r1"));
+        assert!(e.proof_summary().is_none());
+        assert!(
+            e.decision_events.last().unwrap()["input"]["proofs"][0]["page"]
+                .as_str()
+                .unwrap()
+                .contains("42 results")
+        );
+    }
+    #[tokio::test]
+    async fn choice_repairs_without_planner_and_low_confidence_needs_two() {
+        let program = crate::parse("read count = heading").unwrap();
+        let (mut e, _) = executor(vec![step(1., 0.1), choose(0.8), step(1., 1.)]);
+        e.verify_step(&program, 0, "apply", &HashMap::new())
+            .await
+            .unwrap();
+        assert_eq!(
+            e.decision_events
+                .iter()
+                .filter(|v| v["kind"] == "choice_taken")
+                .count(),
+            1
+        );
+        let (mut e, _) = executor(vec![choose(0.59), choose(0.59)]);
+        let error = e
+            .repair_step(&program, 0, "guard failed", &HashMap::new())
+            .await
+            .unwrap_err();
+        assert!(error.contains("below 0.6 twice"));
+        assert_eq!(e.decision_events.len(), 2);
     }
 }

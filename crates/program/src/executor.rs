@@ -1288,6 +1288,7 @@ impl Executor {
                     Stmt::Return { answer } => {
                         return if failure_brief {
                             let checked = self.checked_answer(answer, &vars)?;
+                            self.verify_step(program, i, "before read", &vars).await?;
                             self.verify_proofs(answer, &vars).await?;
                             Ok(checked)
                         } else {

@@ -445,3 +445,32 @@ mod routing_tests {
         assert!(text.contains("UI only for the rest"));
     }
 }
+
+#[cfg(test)]
+mod step_tests {
+    use super::*;
+    #[test]
+    fn typed_batch_rejects_wrong_types_unknown_choices_and_duplicates() {
+        let q = json!([{"name":"ready","type":"predicate"}, {"name":"identity","type":"choice","choices":[{"value":"detail"},{"value":"other"}]}]);
+        let good = json!({"answers":[{"name":"identity","type":"choice","choice":"detail","probabilities":[{"value":"detail","probability":0.6}]},{"name":"ready","type":"predicate","probability":0.9}]});
+        assert!(validate_decisions(&good, &q).is_ok());
+        for bad in [
+            json!({"answers":[]}),
+            json!({"answers":[good["answers"][0].clone(),good["answers"][0].clone()]}),
+        ] {
+            assert!(validate_decisions(&bad, &q).is_err());
+        }
+        for (key, value) in [
+            ("type", json!("predicate")),
+            ("choice", json!("login")),
+            (
+                "probabilities",
+                json!([{ "value":"detail","probability":1.1}]),
+            ),
+        ] {
+            let mut bad = good.clone();
+            bad["answers"][0][key] = value;
+            assert!(validate_decisions(&bad, &q).is_err());
+        }
+    }
+}
