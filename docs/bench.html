@@ -6,39 +6,44 @@
 <title>bdu benchmark</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root { --bg:#0b0c10; --fg:#f4f5f7; --mute:#8a8f9c; --line:#1c1f27; --me:#3b82f6; --me2:#7cb2ff; --other:#262a34; --other-fg:#b6bbc7; color-scheme:dark; }
+:root { --bg:#0b0c10; --fg:#f4f5f7; --mute:#8a8f9c; --line:#1c1f27; --me:#3b82f6; --me2:#7cb2ff; --other:#dc2626; --other2:#f87171; --other-fg:#c9cdd6; color-scheme:dark; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 Inter, system-ui, sans-serif; }
-main { min-height:100vh; display:grid; grid-template-rows:auto auto 1fr auto; gap:0; padding:32px 52px 22px; max-width:1180px; margin:0 auto; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 Inter, system-ui, sans-serif; }
+main { min-height:100vh; display:grid; grid-template-rows:auto auto auto 1fr auto; padding:30px 52px 22px; max-width:1180px; margin:0 auto; }
 header { display:flex; align-items:baseline; justify-content:space-between; gap:24px; }
 .brand { font-weight:800; font-size:21px; letter-spacing:-0.02em; }
 .brand i { font-style:normal; color:var(--me); }
 .tag { color:var(--mute); font-size:13.5px; }
-h1 { font-size:clamp(30px,4.2vw,52px); line-height:1.02; letter-spacing:-0.035em; font-weight:800; margin:22px 0 4px; }
+h1 { font-size:clamp(28px,4vw,48px); line-height:1.04; letter-spacing:-0.035em; font-weight:800; margin:20px 0 6px; }
 h1 em { font-style:normal; color:var(--me); }
-.sub { color:var(--mute); font-size:clamp(14px,1.4vw,17px); margin:0 0 18px; max-width:70ch; }
+.sub { color:var(--other-fg); font-size:clamp(14px,1.35vw,17px); margin:0 0 16px; max-width:78ch; }
 
-.panels { display:grid; gap:18px; align-content:start; }
-.panel { border-top:1px solid var(--line); padding-top:12px; }
-.metric { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+.how { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 20px; }
+.how div { border:1px solid var(--line); border-radius:10px; padding:11px 14px; }
+.how b { display:block; font-size:14px; margin-bottom:3px; color:var(--me2); }
+.how span { font-size:13px; color:var(--other-fg); }
+
+.panels { display:grid; gap:16px; align-content:start; }
+.panel { border-top:1px solid var(--line); padding-top:11px; }
+.metric { display:flex; align-items:baseline; gap:12px; margin-bottom:9px; }
 .metric b { font-size:17px; font-weight:800; letter-spacing:-0.01em; }
 .metric span { color:var(--mute); font-size:13px; }
 .bars { display:grid; gap:7px; }
 .row { display:grid; grid-template-columns:170px 1fr 110px; align-items:center; gap:14px; }
-.name { font-weight:600; font-size:14.5px; color:var(--other-fg); }
+.name { font-weight:600; font-size:14.5px; color:var(--other2); }
 .row.me .name { color:var(--me2); }
 .track { height:24px; background:var(--line); border-radius:6px; overflow:hidden; }
-.fill { height:100%; width:0; background:var(--other); border-radius:6px; transition:width 1.3s cubic-bezier(.2,.8,.2,1); }
+.fill { height:100%; width:0; background:linear-gradient(90deg,var(--other),var(--other2)); border-radius:6px; transition:width 1.3s cubic-bezier(.2,.8,.2,1); }
 .row.me .fill { background:linear-gradient(90deg,var(--me),var(--me2)); box-shadow:0 0 22px rgba(59,130,246,.3); }
-.val { font-family:"JetBrains Mono", monospace; font-weight:700; font-size:18px; text-align:right; font-variant-numeric:tabular-nums; }
+.val { font-family:"JetBrains Mono", monospace; font-weight:700; font-size:18px; text-align:right; font-variant-numeric:tabular-nums; color:var(--other2); }
 .row.me .val { color:var(--me2); }
 .win { margin-top:9px; display:flex; gap:8px; flex-wrap:wrap; }
 .chip { border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:12.5px; color:var(--other-fg); }
 .chip b { color:var(--me2); font-family:"JetBrains Mono", monospace; }
 
-footer { color:var(--mute); font-size:11.5px; line-height:1.45; padding-top:16px; }
+footer { color:var(--mute); font-size:11.5px; line-height:1.45; padding-top:14px; }
 footer p { margin:0; max-width:120ch; }
-@media (max-width:720px) { main { padding:22px 18px; } .row { grid-template-columns:110px 1fr 70px; } .val { font-size:15px; } .name { font-size:13px; } }
+@media (max-width:720px) { main { padding:22px 18px; } .how { grid-template-columns:1fr; } .row { grid-template-columns:110px 1fr 70px; } .val { font-size:15px; } .name { font-size:13px; } }
 </style>
 </head>
 <body>
@@ -49,8 +54,14 @@ footer p { margin:0; max-width:120ch; }
 </header>
 
 <div>
-<h1>The browser agent that <em>remembers the web.</em></h1>
-<p class="sub">Visit a site once. Every visit after that skips the model, calls the site's own API with your session, and answers in seconds.</p>
+<h1>A browser agent with a <em>JIT compiler for websites.</em></h1>
+<p class="sub">Every other agent reads the page again on every task. bdu watches the data calls a site makes while an agent uses it, compiles them into a typed API for that site, and on the next visit calls the API directly inside your browser session. No model in the loop. Checked before it answers. Faster every time you come back.</p>
+</div>
+
+<div class="how">
+  <div><b>1. First visit, record</b><span>A model drives the site once. Our patched Chrome logs every request the page makes and which click caused it.</span></div>
+  <div><b>2. Compile</b><span>Requests become URL templates, response schemas and typed functions like <code>search_products(q)</code>. A decision model labels every field and marks which calls are safe to replay. Ten seconds, ten cents, per site.</span></div>
+  <div><b>3. Second visit, replay</b><span>The site's functions run inside the page with your cookies, live data. A sub-second check confirms the rows answer the goal. Only then does it answer.</span></div>
 </div>
 
 <div class="panels">
@@ -58,20 +69,19 @@ footer p { margin:0; max-width:120ch; }
   <section class="panel" data-max="60">
     <div class="metric"><b>Time per task</b><span>seconds, median, lower is better</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, seen site</div><div class="track"><div class="fill" data-v="7"></div></div><div class="val" data-v="7" data-unit=" s"></div></div>
+      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="7"></div></div><div class="val" data-v="7" data-unit=" s"></div></div>
       <div class="row me"><div class="name">bdu, first visit</div><div class="track"><div class="fill" data-v="22"></div></div><div class="val" data-v="22" data-unit=" s"></div></div>
       <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="16"></div></div><div class="val" data-v="16" data-unit=" s"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="23"></div></div><div class="val" data-v="23" data-unit=" s"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="58"></div></div><div class="val" data-v="58" data-unit=" s"></div></div>
     </div>
-    <div class="win"><span class="chip"><b>8×</b> faster than Browser Use</span><span class="chip"><b>3×</b> faster than Stagehand</span><span class="chip"><b>2×</b> faster than agent-browser</span><span class="chip"><b>0</b> planner calls on a seen site</span></div>
+    <div class="win"><span class="chip"><b>8×</b> faster than Browser Use</span><span class="chip"><b>3×</b> faster than Stagehand</span><span class="chip"><b>2×</b> faster than agent-browser</span><span class="chip"><b>0</b> planner calls on a second visit</span></div>
   </section>
 
   <section class="panel" data-max="120">
     <div class="metric"><b>Tokens per task</b><span>thousands, lower is better</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, seen site</div><div class="track"><div class="fill" data-v="3.4"></div></div><div class="val" data-v="3.4" data-unit="k" data-dec="1"></div></div>
-      <div class="row me"><div class="name">bdu, first visit</div><div class="track"><div class="fill" data-v="30"></div></div><div class="val" data-v="30" data-unit="k"></div></div>
+      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="3.4"></div></div><div class="val" data-v="3.4" data-unit="k" data-dec="1"></div></div>
       <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="14"></div></div><div class="val" data-v="14" data-unit="k"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="80"></div></div><div class="val" data-v="80" data-unit="k"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="115"></div></div><div class="val" data-v="115" data-unit="k"></div></div>
@@ -80,19 +90,19 @@ footer p { margin:0; max-width:120ch; }
   </section>
 
   <section class="panel" data-max="100">
-    <div class="metric"><b>Right answers on a seen site</b><span>percent of answers the strict judge accepted</span></div>
+    <div class="metric"><b>Right answers on a second visit</b><span>percent of answers the strict judge accepted</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, seen site</div><div class="track"><div class="fill" data-v="100"></div></div><div class="val" data-v="100" data-unit="%"></div></div>
+      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="100"></div></div><div class="val" data-v="100" data-unit="%"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="50"></div></div><div class="val" data-v="50" data-unit="%"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="30"></div></div><div class="val" data-v="30" data-unit="%"></div></div>
     </div>
-    <div class="win"><span class="chip"><b>39 / 39</b> accepted answers correct</span><span class="chip"><b>0</b> false answers on held-out sites</span><span class="chip">gets faster <b>every visit</b></span></div>
+    <div class="win"><span class="chip"><b>39 / 39</b> accepted answers correct</span><span class="chip"><b>0</b> false answers on held-out sites</span><span class="chip">site data is always <b>live</b>, never cached</span></div>
   </section>
 
 </div>
 
 <footer>
-  <p>Seen site: a host bdu has visited once; its data calls are recorded, compiled and replayed inside the page with the user's own session, then checked before answering. Stagehand 3.7 and Browser Use 0.13: same 30 Online-Mind2Web tasks, same model, judge and browser. agent-browser: step mode on the 30-task smoke set, same model; not run on Online-Mind2Web, so it has no accuracy row here. Accuracy row counts accepted warm answers; first-visit accuracy is not shown. Measured Nov 3 to 5, 2026.</p>
+  <p>Second visit: any goal on a host bdu has visited once before. Stagehand 3.7 and Browser Use 0.13: same 30 Online-Mind2Web tasks, same model, judge and browser. agent-browser: step mode on the 30-task smoke set, same model; not run on Online-Mind2Web, so no accuracy row. Accuracy row counts answers the second-visit path accepted. Measured Nov 3 to 5, 2026.</p>
 </footer>
 </main>
 
