@@ -12,7 +12,7 @@
  
 --- a/chrome/browser/devtools/protocol/agent_handler.cc
 +++ b/chrome/browser/devtools/protocol/agent_handler.cc
-@@ -239,6 +239,7 @@
+@@ -239,10 +239,14 @@
      return;
    }
    auto invocation = actor::mojom::ToolInvocation::New();
@@ -20,15 +20,64 @@
    invocation->task_id = task_id_;
    invocation->target = std::move(target);
    invocation->action = std::move(tool_action);
-@@ -267,6 +268,8 @@
+   invocation->observed_target = std::move(observed);
++  recovery_invocation_ = invocation->agent_recovery ? invocation.Clone() : nullptr;
++  recovery_frame_id_ = frame_id;
++  consent_stability_reason_.clear();
+   invoke_callback_ = std::move(callback);
+   actor_.reset();
+   frame->GetRemoteAssociatedInterfaces()->GetInterface(&actor_);
+@@ -264,9 +268,24 @@
+   if (!invoke_callback_) {
+     return;
+   }
++  if (result->message == "agent_consent_dismissed" && recovery_invocation_ &&
++      !recovery_invocation_->agent_consent_attempted) {
++    recovery_invocation_->agent_consent_attempted = true;
++    monitor_.set_disconnect_handler(base::BindOnce(&AgentHandler::OnInvokeFailed,
++        weak_factory_.GetWeakPtr(), "Consent frame disconnected"));
++    stable_timer_.Start(FROM_HERE, base::Seconds(2),
++        base::BindOnce(&AgentHandler::OnConsentSettled, weak_factory_.GetWeakPtr(), "timeout"));
++    monitor_->NotifyWhenStable(base::TimeDelta(), base::BindOnce(
++        &AgentHandler::OnConsentSettled, weak_factory_.GetWeakPtr(), "monitorCompleted"));
++    return;
++  }
    invoke_timer_.Stop();
++  recovery_invocation_.reset();
    auto effect = std::make_unique<base::DictValue>();
++  if (!consent_stability_reason_.empty()) effect->Set("consent_stability_reason", consent_stability_reason_);
    effect->Set("requiresPageStabilization", result->requires_page_stabilization);
 +  effect->Set("obscured_bypassed", result->message.find("obscured_bypassed: true") != std::string::npos);
 +  effect->Set("handler_fired", result->message.find("handler_fired: true") != std::string::npos);
    if (result->execution_end_time) {
      effect->Set("executionEndTime",
                  result->execution_end_time->since_origin().InSecondsF());
+@@ -277,11 +296,25 @@
+   actor_.reset();
+ }
+ 
++void AgentHandler::OnConsentSettled(const std::string& reason) {
++  if (!invoke_callback_ || !recovery_invocation_ || !consent_stability_reason_.empty()) return;
++  stable_timer_.Stop();
++  monitor_.reset();
++  consent_stability_reason_ = reason;
++  auto* frame = FindFrame(recovery_frame_id_);
++  if (!frame) { OnInvokeFailed("Target frame unavailable after consent"); return; }
++  CreateMonitor(frame);
++  actor_->InvokeTool(recovery_invocation_.Clone(),
++      base::BindOnce(&AgentHandler::OnInvoked, weak_factory_.GetWeakPtr()));
++}
++
+ void AgentHandler::OnInvokeFailed(const std::string &message) {
+   if (!invoke_callback_) {
+     return;
+   }
+   invoke_timer_.Stop();
++  stable_timer_.Stop();
++  recovery_invocation_.reset();
+   if (actor_.is_connected()) {
+     actor_->CancelTool(task_id_);
+   }
 --- /dev/null
 +++ b/third_party/blink/public/web/web_agent_activation.h
 @@ -0,0 +1,19 @@
@@ -137,12 +186,11 @@
    element->DispatchSimulatedClick(nullptr);
 --- a/chrome/renderer/actor/tool_executor.cc
 +++ b/chrome/renderer/actor/tool_executor.cc
-@@ -6,6 +6,14 @@
+@@ -6,6 +6,13 @@
  
  #include <cstdint>
  #include <memory>
 +#include "base/strings/string_util.h"
-+#include "base/task/single_thread_task_runner.h"
 +#include "third_party/blink/public/web/web_agent_activation.h"
 +#include "third_party/blink/public/web/web_document.h"
 +#include "third_party/blink/public/web/web_element.h"
@@ -152,7 +200,7 @@
  
  #include "base/check.h"
  #include "base/functional/callback.h"
-@@ -223,6 +231,76 @@
+@@ -223,6 +230,72 @@
    // Send the buffer now so the journal shows we received the message. This
    // helps when debugging unresponsive renderers.
    journal_->SendLogBuffer();
@@ -202,13 +250,9 @@
 +          }
 +          if (!consent.IsNull()) {
 +            blink::ActivateForAgent(consent);
-+            invocation->agent_consent_attempted = true;
-+            // Let the consent handler and its dismissal animation settle, then
-+            // scroll and hit-test the original node again, at most once.
-+            base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
-+                FROM_HERE, base::BindOnce(&ToolExecutor::InvokeTool,
-+                    weak_ptr_factory_.GetWeakPtr(), std::move(invocation), std::move(callback)),
-+                base::Milliseconds(300));
++            auto result = MakeOkResult();
++            result->message = "agent_consent_dismissed";
++            std::move(callback).Run(std::move(result));
 +            return;
 +          }
 +          if (invocation->action->is_click() &&
@@ -229,3 +273,23 @@
    actor::TaskId task_id = invocation->task_id;
    mojom::InitializeToolResultPtr result =
        InitializeToolImpl(std::move(invocation));
+--- a/chrome/browser/devtools/protocol/agent_handler.h
++++ b/chrome/browser/devtools/protocol/agent_handler.h
+@@ -93,6 +93,7 @@
+                                       bool local_root = true);
+   void CreateMonitor(content::RenderFrameHost *frame);
+   void OnInvoked(actor::mojom::ActionResultPtr result);
++  void OnConsentSettled(const std::string& reason);
+   void OnInvokeFailed(const std::string &message);
+   void OnStable(const std::string &reason);
+ 
+@@ -110,6 +111,9 @@
+   mojo::Remote<page_content_annotations::mojom::PageStabilityMonitor> monitor_;
+   actor::TaskId task_id_{1};
+   std::unique_ptr<InvokeCallback> invoke_callback_;
++  actor::mojom::ToolInvocationPtr recovery_invocation_;
++  std::optional<std::string> recovery_frame_id_;
++  std::string consent_stability_reason_;
+   std::unique_ptr<WaitStableCallback> stable_callback_;
+   base::OneShotTimer invoke_timer_;
+   base::OneShotTimer stable_timer_;
