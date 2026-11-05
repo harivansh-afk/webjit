@@ -374,7 +374,7 @@ impl Executor {
                 }
                 if Instant::now() >= deadline {
                     return Err(format!(
-                        "TimeoutError: wait condition not met after {timeout}s"
+                        "TimeoutError: wait timeout: condition not met after {timeout}s"
                     ));
                 }
                 tokio::time::sleep(Duration::from_millis(100)).await;

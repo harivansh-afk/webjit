@@ -31,7 +31,7 @@
                  result->execution_end_time->since_origin().InSecondsF());
 --- /dev/null
 +++ b/third_party/blink/public/web/web_agent_activation.h
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,19 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license.
 +#ifndef THIRD_PARTY_BLINK_PUBLIC_WEB_WEB_AGENT_ACTIVATION_H_
@@ -41,7 +41,14 @@
 +class WebElement;
 +// Dispatch the element's trusted user-agent activation. Returns whether a page
 +// listener actually ran, including capture/bubble listeners on ancestors.
-+BLINK_EXPORT bool ActivateForAgent(const WebElement& element);
++struct WebAgentActivationResult {
++  bool handler_fired = false;
++  bool dom_changed = false;
++  bool focus_changed = false;
++  bool navigation_started = false;
++  bool any() const { return handler_fired || dom_changed || focus_changed || navigation_started; }
++};
++BLINK_EXPORT WebAgentActivationResult ActivateForAgent(const WebElement& element);
 +}
 +#endif
 --- /dev/null
@@ -93,25 +100,36 @@
      // If we're about to report this event listener as blocking, make sure it
 --- a/third_party/blink/renderer/core/exported/web_element.cc
 +++ b/third_party/blink/renderer/core/exported/web_element.cc
-@@ -29,6 +29,8 @@
+@@ -29,6 +29,10 @@
   */
  
  #include "third_party/blink/public/web/web_element.h"
 +#include "third_party/blink/public/web/web_agent_activation.h"
++#include "third_party/blink/renderer/core/loader/frame_loader.h"
++#include "third_party/blink/renderer/core/html/forms/html_input_element.h"
 +#include "third_party/blink/renderer/core/dom/events/agent_click_observer.h"
  
  #include "third_party/blink/public/mojom/scroll/scroll_into_view_params.mojom-blink.h"
  #include "third_party/blink/public/web/web_label_element.h"
-@@ -221,6 +223,14 @@
+@@ -221,6 +225,23 @@
    }
  }
  
-+bool ActivateForAgent(const WebElement& web_element) {
++WebAgentActivationResult ActivateForAgent(const WebElement& web_element) {
 +  Element* element = web_element;
-+  if (!element || !element->isConnected()) return false;
++  if (!element || !element->isConnected()) return {};
++  auto& document = element->GetDocument();
 +  const auto before = AgentClickListenerCount();
++  const auto version = document.DomTreeVersion();
++  const auto url = document.Url();
++  const auto* focus = document.FocusedElement();
++  auto* input = DynamicTo<HTMLInputElement>(element);
++  const bool checked = input && input->Checked();
 +  element->DispatchSimulatedClick(nullptr);
-+  return AgentClickListenerCount() != before;
++  return {AgentClickListenerCount() != before,
++          document.DomTreeVersion() != version || (input && input->Checked() != checked),
++          document.FocusedElement() != focus,
++          document.Url() != url || (document.GetFrame() && document.GetFrame()->Loader().HasProvisionalNavigation())};
 +}
 +
  void WebElement::Click() {
@@ -196,10 +214,10 @@
 +          if (invocation->action->is_click() &&
 +              invocation->action->get_click()->type == mojom::ClickType::kLeft &&
 +              invocation->action->get_click()->count == mojom::ClickCount::kSingle) {
-+            const bool fired = blink::ActivateForAgent(element);
-+            auto result = MakeOkResult();
++            const auto activation = blink::ActivateForAgent(element);
++            auto result = activation.any() ? MakeOkResult() : MakeResult(mojom::ActionResultCode::kClickSuppressed);
 +            result->requires_page_stabilization = true;
-+            result->message = "obscured_bypassed: true; handler_fired: " + std::string(fired ? "true" : "false") + "; obscuring_node: " + std::to_string(obstruction);
++            result->message = "obscured_bypassed: true; handler_fired: " + std::string(activation.handler_fired ? "true" : "false") + "; no_effect: " + (activation.any() ? "false" : "true") + "; obscuring_node: " + std::to_string(obstruction);
 +            result->execution_end_time = base::TimeTicks::Now();
 +            std::move(callback).Run(std::move(result));
 +            return;

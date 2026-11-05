@@ -1804,7 +1804,7 @@ async fn python_find_and_wait_return_grounded_refs_and_timeout() {
     assert_eq!(result.status, Status::Done, "{}", result.reason);
     let result = exec.run_python("wait(text='not here', timeout=0)\ndone('bad')").await;
     assert_eq!(result.status, Status::Deopt);
-    assert!(result.reason.contains("TimeoutError"), "{}", result.reason);
+    assert!(result.reason.contains("wait timeout"), "{}", result.reason);
 }
 
 #[test]
