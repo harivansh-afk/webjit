@@ -81,7 +81,14 @@ def main():
         a,b = summary[f'off-r{repeat}'],summary[f'n2-r{repeat}']
         ratios[str(repeat)] = b['tokens_total']/a['tokens_total'] if a['tokens_total'] else None
         first = b['first_call_tokens']/a['first_call_tokens'] if a['first_call_tokens'] else None
-        print(f"\nRepeat {repeat}: recorded total token ratio {ratios[str(repeat)]}; first-call token ratio {first}.")
+        off_usage = {r['task']:r for r in datasets[f'off-r{repeat}'] if isinstance(r.get('bdu'), dict)}
+        on_usage = {r['task']:r for r in datasets[f'n2-r{repeat}'] if isinstance(r.get('bdu'), dict)}
+        common = off_usage.keys() & on_usage.keys()
+        off_tokens = sum(off_usage[t]['input_tokens']+off_usage[t]['output_tokens'] for t in common)
+        on_tokens = sum(on_usage[t]['input_tokens']+on_usage[t]['output_tokens'] for t in common)
+        paired_ratio = on_tokens/off_tokens if off_tokens else None
+        ratios[f'{repeat}_paired'] = {'tasks':len(common), 'ratio':paired_ratio}
+        print(f"\nRepeat {repeat}: recorded total token ratio {ratios[str(repeat)]}; first-call token ratio {first}; matched-usage ratio {paired_ratio} over {len(common)} tasks.")
     complete = all(s['rows']==83 and s['usage_rows']==83 and not s['unjudged'] for s in summary.values())
     flip = complete and all(summary[f'n2-r{r}']['B']>summary[f'off-r{r}']['B'] and summary[f'n2-r{r}']['wall_median']<=summary[f'off-r{r}']['wall_median'] and ratios[str(r)]<=1.6 for r in (1,2))
     print('\nDefault decision:', 'ON' if flip else 'OFF (gate failed or incomplete)')
