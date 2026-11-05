@@ -40,13 +40,14 @@ Each record is one JSON object, with these top-level fields:
   This applies independently to each value, including programs, briefs and reads.
   Verbatim means before required privacy redaction and this size limit.
 
-`settle_ms` on a native action covers the action and its native settle boundary;
-`timing_scope` makes that explicit. Other events expose `elapsed_ms`. These are
+`settle_ms` measures time inside existing settle waits; `elapsed_ms` measures the
+whole operation. Surfaces without settle instrumentation report null. These are
 observations of existing operations, not extra settling or browser calls. The
 writer runs after the measured task; file serialization and I/O still have a
 small end-of-command cost. Planner decisions, prompts and call caps are unchanged.
 
-The terminal `done`/`return` statement and its result/proofs are in `events`;
+The terminal `done`/`return` statement and its result/proofs are in `final_return`
+and `events`;
 `planner_output.outcome.status/reason` and `evidence_contract` retain the executor's
 contract verdict and evidence independently of any optional model verifier.
 A warm acceptance has its own `warm`/`warm_decisions` evidence instead of a planner
@@ -92,5 +93,6 @@ Cookies, Cookie2, Set-Cookie, Set-Cookie2, Authorization and Proxy-Authorization
 are redacted using the recorder's header rules, recursively. Header-like text in
 programs, briefs, reads and judge reasoning is conservatively removed by line.
 Known API-key, auth-token and password environment values are removed too.
+Screenshot payloads are omitted; their metadata and encoded sizes are retained.
 Records can still contain private page content, task text and personal information;
 keep the directory private and review exports before using external training tools.

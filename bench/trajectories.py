@@ -8,7 +8,7 @@ import tempfile
 
 LIMIT = 64 * 1024
 HEADERS = {"cookie", "cookie2", "set-cookie", "set-cookie2", "authorization", "proxy-authorization"}
-HEADER_LINE = re.compile(r"\b(cookie2?|set-cookie2?|authorization|proxy-authorization)[\s\"']*[:=]", re.I)
+HEADER_LINE = re.compile(r"\b(cookie2?|set-cookie2?|authorization|proxy-authorization)\b[^\r\n]*[:=]", re.I)
 
 
 def sanitize(value, truncated, path=""):

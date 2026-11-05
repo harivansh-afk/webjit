@@ -377,8 +377,10 @@ pub async fn run(
                 exec = exec
                     .with_navigation_policy(find_url(goal).as_deref())
                     .with_evidence_required(true);
-                exec.remember_brief(&surface.verified_brief(1500).await?)
-                    .await?;
+                let replay_brief = surface.verified_brief(1500).await?;
+                crate::trajectories::event(&audit, json!({"kind":"initial_brief", "brief":replay_brief,
+                    "start_url":replay_brief.lines().find_map(|l|l.strip_prefix("url "))}));
+                exec.remember_brief(&replay_brief).await?;
                 let outcome = if let Some(program) = program {
                     exec.run(&program, HashMap::new()).await
                 } else {
@@ -448,6 +450,7 @@ pub async fn run(
     let mut warm_result = RunResult::default();
     if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
         let url = surface.url().await?;
+        crate::trajectories::event(&audit, json!({"kind":"start", "start_url":url}));
         if bdu_program::sdk::Sdk::from_user_dir(&url)
             .ok()
             .flatten()
@@ -468,7 +471,7 @@ pub async fn run(
         phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         brief
     };
-    crate::trajectories::event(&audit, json!({"kind":"initial_brief", "brief":brief}));
+    crate::trajectories::event(&audit, json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}));
     let sdk = if language == "py" {
         bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
     } else {

@@ -811,6 +811,7 @@ impl Executor {
                 }
             }
             let action_started = Instant::now();
+            let settle_before = s.settle_time_ms();
             let effect = self
                 .env(async {
                     match stmt {
@@ -841,7 +842,8 @@ impl Executor {
                 .await;
             self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
                 "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
-                "settle_ms":action_started.elapsed().as_secs_f64()*1000., "timing_scope":"action_including_native_settle",
+                "elapsed_ms":action_started.elapsed().as_secs_f64()*1000.,
+                "settle_ms":s.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
                 "result":effect.as_ref().ok(), "deopt_reason":effect.as_ref().err()}));
             let effect = effect?;
             if let Some(effect) = effect {
@@ -1082,6 +1084,7 @@ impl Executor {
                 }
                 let audit_step = i;
                 let audit_start = Instant::now();
+                let settle_before = self.surface.settle_time_ms();
                 let step_result: Result<Option<String>, String> = async {
                 match &program.steps[i] {
                     Stmt::Require { label } => {
@@ -1259,12 +1262,16 @@ impl Executor {
                 }
                 Ok(None)
                 }.await;
-                if !program.steps[audit_step].is_action() {
+                if !program.steps[audit_step].is_action() || step_result.is_err() {
                     self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl",
-                        "step":audit_step, "statement":crate::unparse(&Program { steps:vec![program.steps[audit_step].clone()] }),
+                        "step":audit_step, "synthetic": !failure_brief && matches!(program.steps[audit_step], Stmt::Return {..}), "statement":crate::unparse(&Program { steps:vec![program.steps[audit_step].clone()] }),
                         "elapsed_ms":audit_start.elapsed().as_secs_f64()*1000.,
+                        "settle_ms":self.surface.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
                         "reads":vars, "result":step_result.as_ref().ok(), "deopt_reason":step_result.as_ref().err(),
-                        "proofs":self.proof_summary()}));
+                        "proofs":self.proof_summary(), "evidence_contract_verdict":
+                            if matches!(program.steps[audit_step], Stmt::Return {..}) {
+                                Some(if step_result.is_ok() {"accepted"} else {"rejected"})
+                            } else {None}}));
                 }
                 if let Some(answer) = step_result? { return Ok(answer); }
                 if i == audit_step { i += 1; }
@@ -1545,7 +1552,13 @@ impl Executor {
                             answer.push_str(&line);
                         }
                         answer = answer.trim().into();
-                        return self.checked_answer(&answer, &vars).map_err(|e| (step, e));
+                        let checked = self.checked_answer(&answer, &vars);
+                        self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl", "step":step,
+                            "statement":format!("return {answer}"), "result":checked.as_ref().ok(),
+                            "deopt_reason":checked.as_ref().err(), "proofs":self.proof_summary(),
+                            "evidence_contract_verdict":if checked.is_ok() {"accepted"} else {"rejected"},
+                            "settle_ms":0}));
+                        return checked.map_err(|e| (step, e));
                     }
                     self.stream_chunk(&[stmt], step, &mut vars).await?;
                 }
