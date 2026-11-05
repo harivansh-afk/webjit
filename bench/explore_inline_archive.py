@@ -10,6 +10,9 @@ OUT=ROOT/'bench/results/explore-inline'
 
 def main():
     files={}
+    for name in ('cargo-test','pytest'):
+        path=Path('/tmp')/f'bdu-edp-{name}.log'
+        if path.exists():files['validation/'+name+'.log']=path
     for pattern in ('on-*.jsonl','off-*.jsonl','*-manifest.json'):
         for path in OUT.glob(pattern):files['runs/'+path.name]=path
     for name in ('manifest.json','cleanup-target-audit.json','cleanup-followup.json','atlas-invariants.json','validation.json'):
