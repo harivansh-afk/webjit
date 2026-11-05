@@ -77,7 +77,7 @@ export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-race/launch.sh > /tmp/bdu-race/browser.log 2>&1
 env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/race.py --repeat 1 --deadline 1793847600
 # Commit and push first-pair artifacts before repeat two.
-env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/race.py --repeat 2 --deadline 1793847600
+env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/race.py --repeat 2 --deadline 1793848080
 uv run --no-project python bench/race_report.py > bench/results/race/report.md
 ```
 
