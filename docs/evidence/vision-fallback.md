@@ -72,7 +72,9 @@ score.
 
 Default flips only if both full repeats have higher judge B, and matched
 non-triggered median wall changes by at most one second in each repeat. Missing
-coverage or unknown usage/trigger state cannot justify the flip.
+coverage or an empty matched non-triggered subset cannot justify the flip. Unknown
+usage is reported separately, never counted as measured zero. Judge errors remain
+fail-closed in the accuracy counts.
 
 ## Results
 

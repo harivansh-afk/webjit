@@ -34,6 +34,7 @@ def summarize(data):
         vision_tokens=sum(r.get('vision_tokens',0) for r in measured),
         image_bytes=sum(r.get('vision_image_bytes',0) for r in measured),
         triggered=sum(r.get('vision_triggered') is True for r in measured),
+        format_errors=sum(any(term in d.get('reason','') for term in ('unsupported vision action', 'vision action must be one line', 'vision requires exactly', 'vision cannot change')) for r in measured for d in r['bdu'].get('deopts',[])),
         steps=sum(r.get('vision_steps',0) for r in measured),
         usage_rows=len(measured), unknown_usage_calls=sum(max(0,r['model_calls']-len(r['bdu'].get('call_usage',[]))) for r in measured), errors=sum(bool(r.get('error')) for r in data),
         unjudged=sum('judge_b' not in r for r in data),
@@ -49,9 +50,9 @@ def main():
     print('| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Total tokens | Planner tokens | Vision tokens | Vision JPEG bytes | Triggered | Usage rows |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for name,s in stats.items():
-        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {s['tokens']:,} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['usage_rows']} | {s['usage_rows']}/{s['rows']} |")
+        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {s['tokens']:,} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['rows']} | {s['usage_rows']}/{s['rows']} |")
     subsets={}
-    print('\nSubsets are selected by **on-arm** trigger state, then paired to the same task IDs off. Unknown trigger state is excluded. All attempted tasks, including blocks/errors, stay in the main denominator. Tokens include cached input and output; usage totals are lower bounds where CLI JSON is missing.')
+    print('\nSubsets are selected by **on-arm** trigger state, then paired to the same task IDs off. Unknown trigger state is excluded from subsets; the overall trigger fraction is a lower bound when state is unknown. All attempted tasks, including blocks/errors, stay in the main denominator. Tokens include cached input and output; usage totals are lower bounds where CLI JSON is missing.')
     print('\n| Repeat | Triggered pairs | B off | B on | Non-triggered pairs | Median wall off | Median wall on | Delta s |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for n in (1,2):
@@ -65,11 +66,11 @@ def main():
             triggered_ids=[r['task'] for r in triggered],nontriggered_ids=[r['task'] for r in untouched])
         subsets[str(n)]=subset
         print(f"| {n} | {len(triggered)} | {subset['B_off']} | {subset['B_on']} | {len(untouched)} | {fmt(a)} | {fmt(b)} | {fmt(d)} |")
-    complete=all(s['rows']==83 and s['usage_rows']==83 and s['unjudged']==0 and s['ungraded']==0 and s['unknown_usage_calls']==0 for s in stats.values())
+    complete=all(s['rows']==83 and s['unjudged']==0 for s in stats.values())
     flip=complete and all(stats[f'on-r{n}']['B']>stats[f'off-r{n}']['B'] and subsets[str(n)]['delta'] is not None and abs(subsets[str(n)]['delta'])<=1 for n in (1,2))
     print('\nDefault decision: **'+('ON' if flip else 'OFF: required two-repeat gate failed or is incomplete')+'**.')
     for name,s in stats.items():
-        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} unknown usage/trigger rows; {s['vision_errors']} vision transport/capture errors; {s['unknown_usage_calls']} calls without provider usage; {s['caps']} total-call caps; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
+        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} unknown usage/trigger rows; {s['vision_errors']} vision transport/capture errors; {s['unknown_usage_calls']} calls without provider usage; {s['format_errors']} rejected action formats; {s['caps']} runs reaching 12 calls; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
     (FOLDER/'summary.json').write_text(json.dumps(dict(arms=stats,subsets=subsets,default_on=flip),indent=2)+'\n')
 
 if __name__=='__main__': main()
