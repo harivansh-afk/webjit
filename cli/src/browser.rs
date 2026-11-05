@@ -38,13 +38,65 @@ pub enum BrowserCmd {
     Stop,
     /// Show the owned browser's status.
     Status,
-    /// Download stable Chrome for Testing into the data directory.
-    Install,
+    /// Install patched Chromium, falling back to stable Chrome for Testing.
+    Install {
+        /// Override the release manifest with an HTTPS or file URL.
+        #[arg(long)]
+        manifest: Option<String>,
+    },
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+enum Kind {
+    PatchedPrebuilt,
+    PatchedNix,
+    ChromeForTesting,
+    Stock,
+}
+impl Kind {
+    fn label(self) -> &'static str {
+        match self {
+            Self::PatchedPrebuilt => "patched prebuilt",
+            Self::PatchedNix => "patched Nix",
+            Self::ChromeForTesting => "Chrome for Testing",
+            Self::Stock => "stock",
+        }
+    }
+    fn patched(self) -> bool {
+        matches!(self, Self::PatchedPrebuilt | Self::PatchedNix)
+    }
+    fn features(self) -> &'static str {
+        if self.patched() {
+            "Agent engine: native actions, native settle; Agent.fetch when supported by this build"
+        } else {
+            "standard CDP; no native actions, native settle, or Agent.fetch"
+        }
+    }
+}
 struct Binary {
     path: PathBuf,
-    patched: bool,
+    kind: Kind,
+    args: Vec<String>,
+    appimage: bool,
+}
+impl Binary {
+    fn command(&self) -> Command {
+        let mut command = Command::new(&self.path);
+        command.args(&self.args);
+        if self.appimage {
+            command.env("APPIMAGE_EXTRACT_AND_RUN", "1");
+        }
+        command
+    }
+}
+fn prebuilt() -> Option<Binary> {
+    let installed = crate::browser_install::installed()?;
+    executable(&installed.path).then_some(Binary {
+        path: installed.path,
+        kind: Kind::PatchedPrebuilt,
+        args: installed.args,
+        appimage: installed.kind == "appimage",
+    })
 }
 fn executable(path: &std::path::Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
@@ -75,20 +127,40 @@ fn discover() -> Result<Binary> {
             )
         })?;
         let patched = DEFAULT.is_some_and(|d| same_binary(&path, std::path::Path::new(d)));
-        return Ok(Binary { path, patched });
+        if let Some(mut installed) = prebuilt().filter(|b| same_binary(&path, &b.path)) {
+            installed.path = path;
+            return Ok(installed);
+        }
+        return Ok(Binary {
+            path,
+            kind: if patched {
+                Kind::PatchedNix
+            } else {
+                Kind::Stock
+            },
+            args: vec![],
+            appimage: false,
+        });
     }
     if let Some(path) = DEFAULT.map(PathBuf::from).filter(|p| executable(p)) {
         return Ok(Binary {
             path,
-            patched: true,
+            kind: Kind::PatchedNix,
+            args: vec![],
+            appimage: false,
         });
+    }
+    if let Some(binary) = prebuilt() {
+        return Ok(binary);
     }
     if let Ok(path) = fs::read_to_string(webjit_core::data_dir().join("chrome/current")) {
         let path = PathBuf::from(path.trim());
         if executable(&path) {
             return Ok(Binary {
                 path,
-                patched: false,
+                kind: Kind::ChromeForTesting,
+                args: vec![],
+                appimage: false,
             });
         }
     }
@@ -96,7 +168,9 @@ fn discover() -> Result<Binary> {
         if let Some(path) = on_path(name.as_ref()) {
             return Ok(Binary {
                 path,
-                patched: false,
+                kind: Kind::Stock,
+                args: vec![],
+                appimage: false,
             });
         }
     }
@@ -118,12 +192,14 @@ fn discover() -> Result<Binary> {
             if executable(&path) {
                 return Ok(Binary {
                     path,
-                    patched: false,
+                    kind: Kind::Stock,
+                    args: vec![],
+                    appimage: false,
                 });
             }
         }
     }
-    bail!("No browser found: searched WEBJIT_CHROMIUM, the compiled default, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `webjit browser install` or set WEBJIT_CHROMIUM", NAMES.join(", "))
+    bail!("No browser found: searched WEBJIT_CHROMIUM, the compiled default, installed patched Chromium, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `webjit browser install` or set WEBJIT_CHROMIUM", NAMES.join(", "))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -135,6 +211,8 @@ struct State {
     start_ticks: String,
     #[serde(default)]
     headless: bool,
+    #[serde(default)]
+    browser_kind: Option<Kind>,
 }
 impl State {
     fn endpoint(&self) -> String {
@@ -240,7 +318,16 @@ pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
         BrowserCmd::Start { headed, headless } => start(*headed, *headless).await,
         BrowserCmd::Stop => stop().await,
         BrowserCmd::Status => status().await,
-        BrowserCmd::Install => install().await,
+        BrowserCmd::Install { manifest } => {
+            if let Some(installed) = crate::browser_install::install(manifest.as_deref()).await? {
+                Ok(
+                    json!({"version":installed.chromium,"kind":"patched prebuilt","path":installed.path,"text":format!("Installed patched prebuilt Chromium {}: {}",installed.chromium,installed.path.display())}),
+                )
+            } else {
+                eprintln!("webjit: stock Chrome uses standard CDP; native actions, native settle, and Agent.fetch are unavailable");
+                install().await
+            }
+        }
     }
 }
 async fn status() -> Result<Value> {
@@ -316,7 +403,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         .create(true)
         .append(true)
         .open(state_dir().join("browser.log"))?;
-    let mut command = Command::new(&binary.path);
+    let mut command = binary.command();
     command
         .args([
             "--disable-gpu-compositing",
@@ -342,7 +429,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     if !headless && std::env::var_os("WAYLAND_DISPLAY").is_some() {
         command.arg("--ozone-platform=wayland");
     }
-    if binary.patched {
+    if binary.kind.patched() {
         command.arg("--enable-agent-protocol");
     }
     // Detach from the invoking terminal while retaining the user's display environment.
@@ -362,6 +449,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         profile,
         start_ticks: birth(pid).context("Chromium exited during launch")?,
         headless: headless || !display,
+        browser_kind: Some(binary.kind),
     };
     for _ in 0..150 {
         if child.try_wait()?.is_some() {
@@ -378,7 +466,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
                 Ok(())
             })() {
                 unsafe {
-                    libc::kill(pid as i32, libc::SIGTERM);
+                    libc::kill(-(pid as i32), libc::SIGTERM);
                 }
                 let _ = child.wait();
                 return Err(e);
@@ -388,7 +476,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     unsafe {
-        libc::kill(pid as i32, libc::SIGTERM);
+        libc::kill(-(pid as i32), libc::SIGTERM);
     }
     let _ = child.wait();
     bail!(
@@ -399,16 +487,16 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
 async fn stop() -> Result<Value> {
     if let Some(s) = load() {
         if s.alive() {
-            if unsafe { libc::kill(s.pid as i32, libc::SIGTERM) } != 0 {
+            if unsafe { libc::kill(-(s.pid as i32), libc::SIGTERM) } != 0 {
                 return Err(std::io::Error::last_os_error().into());
             }
             for _ in 0..150 {
-                if !s.alive() {
+                if !s.alive() && version(&s.endpoint()).await.is_err() {
                     break;
                 }
                 tokio::time::sleep(Duration::from_millis(100)).await;
             }
-            if s.alive() {
+            if s.alive() || version(&s.endpoint()).await.is_ok() {
                 bail!("Chromium did not stop after SIGTERM; state retained");
             }
         }
@@ -519,7 +607,8 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     let binary = discover();
     let browser = match &binary {
         Ok(binary) => {
-            let version = Command::new(&binary.path)
+            let version = binary
+                .command()
                 .arg("--version")
                 .output()
                 .ok()
@@ -537,6 +626,39 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     let reachable = match &endpoint {
         Some(url) => version(url).await.is_ok(),
         None => false,
+    };
+    let kind = owned
+        .as_ref()
+        .and_then(|s| s.browser_kind)
+        .or_else(|| binary.as_ref().ok().map(|b| b.kind));
+    let browser_kind = if explicit.is_some() {
+        "attached browser"
+    } else {
+        kind.map(Kind::label).unwrap_or("unavailable")
+    };
+    let features = kind
+        .map(Kind::features)
+        .unwrap_or("install a browser to enable browsing");
+    let agent = if let Some(endpoint) = &endpoint {
+        async {
+            let browser = webjit_cdp::Browser::connect(endpoint).await.ok()?;
+            let target = browser
+                .targets()
+                .await
+                .ok()?
+                .into_iter()
+                .find(|t| t.kind == "page")?;
+            browser
+                .attach(&target.id)
+                .await
+                .ok()?
+                .agent_available()
+                .await
+                .ok()
+        }
+        .await
+    } else {
+        None
     };
     let provider = match webjit_model::Client::from_env() {
         Ok(_) => "configured for run".to_owned(),
@@ -576,11 +698,11 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
             .unwrap_or_else(|| "ready; cold runs compile, warm runs check live rows".into())
     };
     let atlas = webjit_core::atlas_dir();
-    let text = format!("JIT: {jit}\nuv: {uv}\nPython >=3.12: {python}\natlas: {} ({} bytes)\nbrowser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+    let text = format!("JIT: {jit}\nuv: {uv}\nPython >=3.12: {python}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\nAgent engine probe: {agent:?}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"jit":jit,"uv":uv,"python":python,"atlas":atlas,"browser":browser,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"uv":uv,"python":python,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 
@@ -596,6 +718,7 @@ mod tests {
             profile: PathBuf::from("/tmp/profile"),
             start_ticks: birth(pid).unwrap(),
             headless: true,
+            browser_kind: Some(Kind::Stock),
         };
         assert!(s.alive());
         s.start_ticks.push('0');

@@ -23,11 +23,11 @@ Prebuilt binaries are coming later. Linux Nix packages include the patched Chrom
 `webjit` discovers Chrome, Chromium, Brave, or Edge on PATH and in macOS Applications folders. If none is installed:
 
 ```sh
-webjit browser install       # download current stable Chrome for Testing
+webjit browser install       # prefer patched Chromium; fall back to Chrome for Testing
 webjit doctor               # discovery, connection, provider, and storage diagnostics
 ```
 
-Downloads follow Google's platform manifest. If your platform is absent, install Chromium with your package manager and set `WEBJIT_CHROMIUM`. On NixOS, prefer the Nix package or system Chromium, which supplies the required shared libraries.
+Patched downloads follow the webjit release manifest; stock downloads follow Google's Chrome for Testing manifest. If both lack your platform, install Chromium with your package manager and set `WEBJIT_CHROMIUM`. On NixOS, prefer the Nix package or system Chromium, which supplies the required shared libraries.
 
 `wj` is a short alias for the same executable and commands.
 
@@ -39,7 +39,7 @@ webjit snapshot -i
 webjit get text
 ```
 
-The browser starts automatically. Snapshot output begins with `url:` and `title:`, followed by lines such as `e42 link "Learn more" -> https://iana.org/domains/example`. Use `webjit click e42` or `webjit click 'link "Learn more"'` to act on it.
+The browser starts automatically. Snapshot output begins with `url:` and `title:`, followed by lines such as `e42 link "Learn more" -> https://iana.org/help/example-domains`. Use `webjit click e42` or `webjit click 'link "Learn more"'` to act on it.
 
 Add the stdio MCP server to Claude Code or Codex CLI:
 
@@ -147,7 +147,7 @@ Anthropic is the default. OpenAI-compatible Chat Completions is selected with `W
 | `ANTHROPIC_BASE_URL` / `ANTHROPIC_MODEL` | Optional endpoint and fallback model. |
 | `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible authentication and optional endpoint. |
 
-`WEBJIT_CHROMIUM_DEFAULT` is a **build-time** setting used by the Linux Nix package, not a runtime override. Discovery order is explicit executable, compiled default, downloaded Chrome, PATH, then macOS application folders.
+`WEBJIT_CHROMIUM_DEFAULT` is a **build-time** setting used by the Linux Nix package, not a runtime override. Discovery order is `WEBJIT_CHROMIUM`, the compiled Nix default, installed patched prebuilt, installed Chrome for Testing, PATH, then macOS application folders.
 
 Data lives under `~/.local/share/webjit` on Linux (`XDG_DATA_HOME`) or `~/Library/Application Support/webjit` on macOS. Browser state and its diagnostic log use the state directory; session mappings use the runtime directory, with a private temporary-directory fallback. `doctor` prints exact paths and sizes. With JIT enabled, runs record data calls and compile them into the atlas. Successful ingest deletes raw recordings; failed ingest and warm diagnostics share a newest-20 runs bound. Registry entries, requested screenshots, and the browser profile/state also persist.
 
@@ -183,3 +183,48 @@ programs, and normal provider-backed runs work without these optional dependenci
 `settle`, `program [FILE] [--goal GOAL]`, `run GOAL`, `explore URL`, `close`,
 `doctor`, `browser start|stop|status|install`, `registry list|clear|prune`,
 `skills get`, and `mcp`. Run `webjit COMMAND --help` for flags.
+
+## Patched browser releases
+
+`webjit browser install` first reads the GitHub Chromium release manifest, then
+falls back to Chrome for Testing if the manifest is unavailable or has no asset
+for the host platform. An explicit `--manifest https://...` or `--manifest file://...`
+override reports manifest errors directly. A checksum failure never falls back or
+replaces the previous installation.
+
+```json
+{
+  "chromium": "149.0.7827.114",
+  "assets": {
+    "aarch64-linux": {
+      "url": "https://github.com/harivansh-afk/webjit/releases/download/chromium-149.0.7827.114/webjit-chromium-149.0.7827.114-aarch64-linux.AppImage",
+      "sha256": "<64 hexadecimal characters>",
+      "kind": "appimage",
+      "args": ["--no-sandbox"]
+    }
+  }
+}
+```
+
+Platform keys use Rust architecture names and `linux` or `darwin`. Supported kinds
+are `appimage` (Linux) and `executable`. Downloads are SHA-256 checked, made executable,
+and stored under `<data>/browser/<version>/`; `<data>/browser/installed.json` records
+the version, path, kind, arguments and checksum. Only patched browsers receive
+`--enable-agent-protocol`. AppImages also receive their manifest arguments and
+`APPIMAGE_EXTRACT_AND_RUN=1`, which avoids requiring FUSE. This Nix AppImage needs
+`--no-sandbox`: Chromium's sandbox is disabled because the bundled wrapper cannot
+use a setuid sandbox helper. Use the normal Nix package when a working browser
+sandbox is required.
+
+Patched Chromium supports native actions and settling. The supplied base build
+has `Agent.invoke` and `Agent.waitStable`; `Agent.fetch` requires the additional
+fetch patch and otherwise uses guarded in-page fetch. Stock Chrome uses standard
+CDP fallback and lacks all three native capabilities. `doctor` reports the selected
+kind and, when a browser is running, probes the Agent engine.
+
+Build local release artifacts with `chromium/package.sh`. It reuses the verified
+cached AppImage when its Nix entrypoint matches the flake output, otherwise invokes
+`nix bundle --bundler github:ralismark/nix-appimage` with the existing Chromium store
+output. It refuses to build Chromium. `dist/manifest.json` uses a local file URL
+for testing; pass `--base-url URL` to generate release asset URLs. Nothing is
+published by the script. The source version is kept in `chromium/version`.

@@ -1,6 +1,7 @@
 //! `webjit`: a browser for agents that pays the model once per task.
 
 mod browser;
+mod browser_install;
 mod jit;
 mod mcp;
 mod ops;
