@@ -75,9 +75,9 @@ cp /tmp/bdu-agent-b3/launch.sh /tmp/bdu-race/launch.sh
 sed -i 's@/tmp/bdu-agent-b3/profile@/tmp/bdu-race/profile@g; s/19225/19235/g' /tmp/bdu-race/launch.sh
 export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-race/launch.sh > /tmp/bdu-race/browser.log 2>&1
-uv run --script bench/race.py --repeat 1 --deadline 1793847600
+env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/race.py --repeat 1 --deadline 1793847600
 # Commit and push first-pair artifacts before repeat two.
-uv run --script bench/race.py --repeat 2 --deadline 1793847600
+env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/race.py --repeat 2 --deadline 1793847600
 uv run --no-project python bench/race_report.py > bench/results/race/report.md
 ```
 
@@ -102,6 +102,16 @@ target support remains unavailable with this Chromium's native action readiness 
 The short initial run and its interrupted in-flight task are diagnostic only,
 retained under `bench/results/race-hidden-diagnostic/`. Acceptance restarts from
 task one in both arms with the corrected runtime; no task-specific prompt tuning.
+
+## Verification
+
+`cargo test` passes: 275 passed, zero failed, 12 intentionally ignored. Two
+model-free scratch-browser fixtures were then run explicitly: cancellation and
+retained-state re-entry (including fewer-than-N alternatives), and background
+click success versus the observed CDP-hidden native-action refusal. Both pass.
+The initial visibility fixture failed before the background-tab correction; that
+failure is retained with the diagnostic results. Other ignored live integration
+tests were not run. `git diff --check` passes.
 
 ## Results
 
