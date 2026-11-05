@@ -302,37 +302,7 @@ impl Executor {
                 .map(|_| s(1))
                 .transpose()?
                 .unwrap_or_else(|| "text".into());
-            self.tree = None;
-            self.observe().await?;
-            let refs: Vec<u64> = match by.as_str() {
-                "text" => {
-                    if query.trim().is_empty() {
-                        return Err("ValueError: find text cannot be empty".into());
-                    }
-                    self.tree
-                        .as_ref()
-                        .unwrap()
-                        .root
-                        .walk()
-                        .filter(|n| n.r#ref > 0 && normalize(&n.name).contains(&normalize(&query)))
-                        .take(100)
-                        .map(|n| n.r#ref)
-                        .collect()
-                }
-                "css" => self.env(self.surface.clone().find_css(&query)).await?,
-                _ => return Err("ValueError: find by must be text or css".into()),
-            };
-            for node in self
-                .tree
-                .as_ref()
-                .unwrap()
-                .root
-                .walk()
-                .filter(|n| refs.contains(&n.r#ref))
-            {
-                self.brief_refs
-                    .insert(node.r#ref, (node.role.clone(), node.name.clone()));
-            }
+            let refs = self.find_refs(&query, &by).await?;
             return Ok(json_object(&serde_json::json!(refs
                 .iter()
                 .map(|r| format!("e{r}"))

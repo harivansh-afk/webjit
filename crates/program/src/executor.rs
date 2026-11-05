@@ -765,6 +765,23 @@ impl Executor {
         Ok(stmt)
     }
 
+    async fn find_refs(&mut self, query: &str, by: &str) -> Result<Vec<u64>, String> {
+        self.tree = None;
+        self.observe().await?;
+        let refs = match by {
+            "text" => {
+                if query.trim().is_empty() { return Err("ValueError: find text cannot be empty".into()); }
+                self.tree.as_ref().unwrap().root.walk().filter(|n| n.r#ref > 0 && n.r#ref < bdu_core::SYNTHETIC_REF && normalize(&n.name).contains(&normalize(query))).take(100).map(|n| n.r#ref).collect::<Vec<_>>()
+            },
+            "css" => self.env(self.surface.clone().find_css(query)).await?,
+            _ => return Err("ValueError: find by must be text or css".into()),
+        };
+        for node in self.tree.as_ref().unwrap().root.walk().filter(|n| refs.contains(&n.r#ref)) {
+            self.brief_refs.insert(node.r#ref, (node.role.clone(), node.name.clone()));
+        }
+        Ok(refs)
+    }
+
     fn resolve_action<'a>(
         &self,
         tree: &'a Tree,
@@ -1320,6 +1337,17 @@ impl Executor {
                         var,
                         expr,
                     } => {
+                        if operation == "find" {
+                            let (by, query) = expr.split_once(' ').ok_or("find needs text or css and a quoted query")?;
+                            let query = crate::parser::unquote(query.trim());
+                            let refs = self.find_refs(&query, by).await?;
+                            let tree = self.tree.as_ref().unwrap();
+                            let value = refs.iter().map(|r| tree.root.walk().find(|n| n.r#ref == *r).map(|n| n.line()).unwrap_or_else(|| format!("e{r}"))).collect::<Vec<_>>().join("\n");
+                            if let Some(r) = refs.first() { self.line_targets.insert(var.clone(), (value.clone(), *r)); }
+                            // Finding a control is not evidence for the goal's factual requirements.
+                            vars.insert(var.clone(), value);
+                            continue;
+                        }
                         let s = self.surface.clone();
                         let value = match operation.as_str() {
                             "requests" => {

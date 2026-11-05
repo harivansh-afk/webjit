@@ -81,7 +81,7 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
     }
     Ok(t)
 }
-fn unquote(s: &str) -> String {
+pub(crate) fn unquote(s: &str) -> String {
     s.trim_matches(['\'', '"']).into()
 }
 
@@ -143,7 +143,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                         .map_err(|_| ParseError(format!("invalid scroll amount {rest:?}")))?
                 },
             },
-            "expect" => {
+            "expect" | "wait" => {
                 let absent = rest.starts_with('!');
                 let body = if absent { rest[1..].trim() } else { rest };
                 let (kind, arg) = body.split_once(' ').unwrap_or((body, ""));
@@ -159,7 +159,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                     absent,
                 }
             }
-            "requests" | "fetch" | "js" => {
+            "find" | "requests" | "fetch" | "js" => {
                 let (var, expr) = rest.split_once('=').unwrap_or((rest, ""));
                 if var.trim().is_empty() {
                     return Err(ParseError("data call needs a variable".into()));

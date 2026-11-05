@@ -1833,3 +1833,13 @@ async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
         assert_eq!(exec.run_python(program).await.status, Status::Deopt);
     }
 }
+
+#[tokio::test]
+async fn dsl_find_returns_refs_and_waits_for_observed_text() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let result = Executor::new(surface.clone()).run(
+        &parse("find matches = text \"Save draft\"\nclick {matches}\nwait text \"Total: 42\"\nreturn {matches}").unwrap(), HashMap::new()).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.answer.contains("e1 button"));
+    assert!(surface.calls().contains(&"click 1".into()));
+}
