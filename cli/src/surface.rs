@@ -296,6 +296,11 @@ impl Surface for ChromeSurface {
         Ok(t)
     }
 
+    async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
+        *self.cache.lock().await = None;
+        self.tree().await
+    }
+
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
         let t = self.tree().await?;
         let _s = span("compact");

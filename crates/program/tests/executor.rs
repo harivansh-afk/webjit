@@ -1819,3 +1819,17 @@ fn compatible_roles_keep_exact_labels_and_prefer_them_to_substrings() {
     let target = bdu_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
     assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 7);
 }
+
+#[tokio::test]
+async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
+    let before = fixture();
+    let mut after = before.clone();
+    after.root.children.push(node(90, "text", "Ready now"));
+    let surface = Arc::new(MockSurface::new(vec![before, after]));
+    let mut exec = Executor::new(surface);
+    let result = exec.run_python("wait(text='Ready now', timeout=1)\ndone('ready')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    for program in ["wait(timeout=0)", "wait(text='x', url='y')", "wait(text='x', timeout=-1)"] {
+        assert_eq!(exec.run_python(program).await.status, Status::Deopt);
+    }
+}

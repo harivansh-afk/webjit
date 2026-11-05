@@ -887,7 +887,7 @@ impl Executor {
             }
             let action_started = Instant::now();
             let settle_before = s.settle_time_ms();
-            let effect = self
+            let mut effect = self
                 .env(async {
                     match stmt {
                         Stmt::Click { .. } => {
@@ -915,6 +915,24 @@ impl Executor {
                     }
                 })
                 .await;
+            // Retry only a pre-dispatch identity failure, once. Never repeat an
+            // action merely because its effect was unobserved or a timeout fired.
+            if effect.as_ref().err().is_some_and(|e| e.contains("kInvalidDomNodeId") || e.contains("DOM.resolveNode")) {
+                if let Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. } = stmt {
+                    let fresh = self.env(s.fresh_tree()).await?;
+                    let recovered = self.resolve_action(&fresh, target).map_err(surface_error)?.r#ref;
+                    self.audit_event(|| serde_json::json!({"kind":"invalid_node_retry", "old_ref":r, "ref":recovered}));
+                    r = Some(recovered);
+                    effect = self.env(async {
+                        match stmt {
+                            Stmt::Click { .. } => s.click(recovered).await.map(Some),
+                            Stmt::Fill {text, submit, ..} => s.fill(recovered, text, *submit).await.map(Some),
+                            Stmt::Select {value, ..} => s.select(recovered, value).await.map(Some),
+                            _ => unreachable!(),
+                        }
+                    }).await;
+                }
+            }
             self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
                 "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
                 "elapsed_ms":action_started.elapsed().as_secs_f64()*1000.,
