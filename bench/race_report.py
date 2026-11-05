@@ -33,6 +33,8 @@ def summarize(rows):
         'tokens_total': sum(r['input_tokens']+r['output_tokens'] for r in measured),
         'usage_rows': len(measured),
         'errors': sum(bool(r.get('error')) for r in rows),
+        'incomplete': sum(not r.get('completed', False) for r in rows),
+        'capped': sum(r['model_calls'] >= 12 for r in measured),
         'judge_errors': sum(r.get(j, {}).get('status') == 'ungraded' for r in rows for j in ('judge_a','judge_b')),
         'cleanup_errors': sum(bool(r.get('extra_cleanup_error') or r.get('cleanup_error')) for r in rows),
         'load_median': med([float(r['loadavg_start'].split()[0]) for r in rows if r.get('loadavg_start')]),
@@ -96,7 +98,7 @@ def main():
     for name,s in summary.items():
         print(f"\n{name}: outcomes={s['race_outcomes']}; winners={s['winners']}; candidate statuses={s['candidate_status']}; alternatives={s['returned_alternatives']}; incidents={s['incidents']}.")
         print(f"Race outcome B={s['race_B']}.")
-        print(f"Errors={s['errors']}; usage missing={s['rows']-s['usage_rows']}; judge errors={s['judge_errors']}; unjudged={s['unjudged']}; cleanup errors={s['cleanup_errors']}; median load={s['load_median']}.")
+        print(f"Errors={s['errors']}; incomplete={s['incomplete']}; capped={s['capped']}; usage missing={s['rows']-s['usage_rows']}; judge errors={s['judge_errors']}; unjudged={s['unjudged']}; cleanup errors={s['cleanup_errors']}; median load={s['load_median']}.")
     (FOLDER/'summary.json').write_text(json.dumps({'arms':summary,'consistency':consistency,'token_ratios':ratios,'default_on':flip},indent=2)+'\n')
 
 if __name__ == '__main__':
