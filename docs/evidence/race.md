@@ -87,7 +87,8 @@ Judging is unchanged:
 ```sh
 uv run --script bench/judge.py bench/results/race/off-r1.jsonl
 uv run --script bench/judge.py bench/results/race/n2-r1.jsonl
-# Likewise off-r2.jsonl and n2-r2.jsonl.
+uv run --script bench/judge.py bench/results/race/off-r2.jsonl
+uv run --script bench/judge.py bench/results/race/n2-r2.jsonl
 ```
 
 ## Chromium visibility correction
@@ -117,52 +118,63 @@ tests were not run. `git diff --check` passes.
 ## Results
 
 <!-- RACE_RESULTS -->
-**Default stays off.** The complete first repeat loses eleven judge-B passes
-(46 to 35 of 83), and median wall rises 58% (26.61 to 42.03 seconds). The default
-rule has already failed. Repeat two is running for the consistency measurement;
-its results must not be inferred from this first repeat.
+**Default stays off.** The complete first repeat loses eleven judge-B passes (46 to 35 of 83), and median wall rises 58% (26.61 to 42.03 seconds). The acceptance rule fails independently of the second repeat.
 
-| Repeat / arm | Rows | Judge A | Judge B | Median wall | Calls median / recorded total | Tokens median / recorded total | Usage rows |
+| Repeat / arm | Rows | Judge A | Judge B | Median wall s | Calls median / total | Tokens median / total | Usage rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 / off | 83/83 | 37/83 | 46/83 | 26.61s | 6 / 529 | 72,891.5 / 8,684,278 | 80/83 |
-| 1 / N=2 | 83/83 | 32/83 | 35/83 | 42.03s | 5 / 444 | 59,875 / 7,198,019 | 81/83 |
+| off-r1 | 83/83 | 37/83 | 46/83 | 26.61 | 6.0 / 529 | 72891.5 / 8684278 | 80/83 |
+| n2-r1 | 83/83 | 32/83 | 35/83 | 42.03 | 5 / 444 | 59875 / 7198019 | 81/83 |
+| off-r2 | 52/83 | 27/52 | 24/52 | 25.61 | 6.0 / 337 | 72513.0 / 5004875 | 52/52 |
+| n2-r2 | 52/83 | 23/52 | 25/52 | 39.19 | 4.0 / 276 | 45164.5 / 4321254 | 52/52 |
 
-On the 80 tasks with usage in both arms, the planner-token ratio is **0.818x**
-(7,100,245 / 8,684,278); matched first-call token ratio is **1.207x**. The
-unmatched recorded-total ratio is 0.829x. Unknown usage is excluded, not treated
-as actual zero usage; recorded totals are lower bounds. Median start load is
-10.51 off and 11.51 N=2.
+Consistency uses the same tasks present in all four arm/repeat datasets; missing judgments fail closed.
 
-N=2: **18 won, 63 all-deopt, 2 without CLI JSON**. All 81 available races returned
-two alternatives. Winners: candidate 1 seven times, candidate 2 eleven times.
-Candidate statuses: 18 done, 134 deopt, 10 cancelled. Only **5/18 contract wins**
-pass judge B, compared with **30/63 all-deopt continuations**. This is evidence
-about this buffered, contract-first implementation, not about independent sampling
-in general. The first response is buffered before execution, and fresh tabs reload
-the entry page; the original tab remains available for setup-error fallback.
+| Arm | Paired tasks | A both / at least once | B both / at least once |
+|---|---:|---:|---:|
+| off | 52/83 | 17 / 30 | 19 / 31 |
+| n2 | 52/83 | 14 / 28 | 19 / 27 |
 
-There are 30,453 recorded shared-storage notifications and no recorded target,
-frame-isolation, setup, or per-program timeout errors in available CLI results.
-Storage notifications are not confirmed collisions. Cookie/server-side effects,
-causal cross-tab navigation, and telemetry from the two missing CLI results remain
-unverified. All 166 attempted rows verified one blank page after cleanup.
+Repeat two stopped at the wall-budget cutoff. Consistency uses only the 52 tasks present in all four datasets; it is not a full-split repeatability estimate. 62 of the requested 332 task runs remain unrun. No missing run is counted as a measured failure. All attempted runs and failed judgments stay in their measured denominators.
 
-Failures retained in the denominator: off has three execution errors and N=2 two.
-Both fail the first Weather Network task on a redirect loop. Off additionally has
-a gateway connection timeout on the Vancouver weather task. NBA fails on CDP
-accessibility-tree timeouts off and the 180-second harness deadline N=2. Off has
-two fail-closed judge errors; N=2 has none. Incomplete runs: 15 off, 13 N=2;
-13 usage-bearing rows per arm reach the planner cap. No failed task or judge was
-rerolled.
+Repeat 1: matched planner-token ratio **0.818x** over 80 known-usage pairs; matched first-call ratio **1.207x**. Recorded-total ratio 0.829x. Usage totals are lower bounds where CLI JSON is missing.
 
-The short hidden-target diagnostic is excluded symmetrically. The browser stayed
-running through that correction, retaining cookies/cache. Live-site changes,
-shared profile state, concurrent load and judge errors remain confounds.
+Repeat 2: matched planner-token ratio **0.863x** over 52 known-usage pairs; matched first-call ratio **1.201x**. Recorded-total ratio 0.863x. Usage totals are lower bounds where CLI JSON is missing.
 
-First-repeat artifacts were committed and pushed in `df3fded` before repeat two.
-Both arms use the frozen runtime from `3579e80`; binary/harness/judge/task hashes
-are in [manifest.json](../../bench/results/race/manifest.json).
+| Repeat | Won | All deopt | Missing CLI JSON | Winner 1 / 2 | Candidate done / deopt / cancelled | Judge B among wins / all-deopt |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 18 | 63 | 2 | 7 / 11 | 18 / 134 / 10 | 5/18 / 30/63 |
+| 2 | 10 | 42 | 0 | 5 / 5 | 10 / 90 / 4 | 2/10 / 23/42 |
 
-**Not yet done:** repeat-two coverage and repeat consistency. N=3 is not scheduled
-within the remaining wall budget. Final cleanup and the PR follow measurement.
+The first response is buffered before execution, and fresh tabs reload the entry page. The original tab is retained for setup-error fallback. These results concern this implementation; they do not isolate the effect of independent sampling. A contract win can still be semantically wrong. In repeat one, N=2 gains five judge-B passes but loses sixteen relative to off.
+
+| Repeat / arm | Execution errors | Incomplete | Capped usage rows | Missing usage | Judge errors | Median start load |
+|---|---:|---:|---:|---:|---:|---:|
+| off-r1 | 3 | 15 | 13 | 3 | 2 | 10.51 |
+| n2-r1 | 2 | 13 | 13 | 2 | 0 | 11.51 |
+| off-r2 | 0 | 6 | 9 | 0 | 0 | 5.04 |
+| n2-r2 | 0 | 7 | 7 | 0 | 1 | 5.08 |
+
+Concurrency telemetry by repeat:
+
+- Repeat 1: `{"shared_storage_notification": 30453}`. Returned alternative counts: `{"2": 81}`.
+- Repeat 2: `{"shared_storage_notification": 17533}`. Returned alternative counts: `{"2": 52}`.
+
+Storage notifications indicate shared-state exposure, **not confirmed collisions**. Cookie/server-side effects, causal cross-tab navigation and telemetry from missing CLI results remain unverified. Cleanup and usage audits are recorded in `bench/results/race/audit.json`. Per-program deopt reasons and sources remain in the JSONL files; aggregated deopt reasons are in `summary.json`.
+
+Execution failures were retained without rerolls:
+
+- First Weather Network task: redirect loops in both arms.
+- Vancouver weather: gateway connection timeout in off.
+- NBA: CDP accessibility-tree timeout in off; 180-second harness timeout in N=2.
+- Judge errors: two in off/repeat one and one JSON-decode error in N=2/repeat two; all fail closed.
+
+All 270 rows recorded one page after cleanup: 269 in the additional cleanup
+check, one in the harness check only. No cleanup error was recorded. The final
+browser process exited and `ss -ltn 'sport = :19235'` showed no listener.
+
+The short hidden-target diagnostic is excluded symmetrically. The browser remained running through that correction, retaining cookies/cache. Live-site changes, shared profile state, concurrent load and judge errors remain confounds. All four arms use the same frozen runtime from `3579e80`; binary/harness/judge/task hashes are in [manifest.json](../../bench/results/race/manifest.json). First-repeat artifacts were committed and pushed in `df3fded` before repeat two.
+
+**Not done:** full repeat-two coverage; N=3 measurement; literal CDP-hidden native-action support; exhaustive attribution of shared-state/cross-tab navigation collisions. No default flip or merge. Scratch browser shutdown and port closure were verified.
+
+[PR #49](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/49).
 <!-- END_RACE_RESULTS -->
