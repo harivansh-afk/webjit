@@ -166,6 +166,7 @@ pub struct Executor {
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
+    queried_css: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
     best_effort: bool,
@@ -205,6 +206,7 @@ impl Executor {
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
             brief_refs: Default::default(),
+            queried_css: Default::default(),
             line_targets: Default::default(),
             progress: None,
             capture: None,
@@ -732,7 +734,7 @@ impl Executor {
                 && self
                     .tree
                     .as_ref()
-                    .is_some_and(|t| t.root.walk().any(|n| n.r#ref == *r))
+                    .is_some_and(|t| t.root.walk().any(|n| n.r#ref == *r) || self.queried_css.get(r).is_some_and(|(url, _)| *url == t.url))
             {
                 return Ok(Target {
                     r#ref: Some(*r),
@@ -776,6 +778,10 @@ impl Executor {
             "css" => self.env(self.surface.clone().find_css(query)).await?,
             _ => return Err("ValueError: find by must be text or css".into()),
         };
+        if by == "css" {
+            let tree = self.tree.as_ref().unwrap();
+            for r in &refs { self.queried_css.insert(*r, (tree.url.clone(), query.into())); }
+        }
         for node in self.tree.as_ref().unwrap().root.walk().filter(|n| refs.contains(&n.r#ref)) {
             self.brief_refs.insert(node.r#ref, (node.role.clone(), node.name.clone()));
         }
@@ -829,6 +835,23 @@ impl Executor {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
         self.observe().await?;
+        // CSS can ground a DOM node omitted by APC. Re-query that selector on
+        // the same document before allowing a raw ref, rather than inventing a
+        // synthetic accessibility node or accepting an arbitrary numeric ID.
+        let mut raw_refs = std::collections::HashSet::new();
+        for stmt in batch {
+            if let Stmt::Click {target} | Stmt::Fill {target, ..} | Stmt::Select {target, ..} = stmt {
+                if let Some(r) = target.r#ref {
+                    if !self.tree.as_ref().unwrap().root.walk().any(|n| n.r#ref == r) {
+                        if let Some((url, css)) = self.queried_css.get(&r).cloned() {
+                            if url == self.tree.as_ref().unwrap().url && self.env(self.surface.clone().find_css(&css)).await?.contains(&r) {
+                                raw_refs.insert(r);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let tree = self.tree.as_ref().unwrap();
         let previous_url = tree.url.clone();
         let refs = batch

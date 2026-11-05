@@ -103,6 +103,9 @@ impl Surface for MockSurface {
             trees[0].clone()
         })
     }
+    async fn find_css(&self, query: &str) -> Result<Vec<Ref>, SurfaceError> {
+        if query == "#omitted" { Ok(vec![999]) } else { Ok(vec![]) }
+    }
     async fn brief(&self, budget: usize) -> Result<String, SurfaceError> {
         assert_eq!(budget, 1500);
         self.record("brief".into())?;
@@ -1842,4 +1845,16 @@ async fn dsl_find_returns_refs_and_waits_for_observed_text() {
     assert_eq!(result.status, Status::Done, "{}", result.reason);
     assert!(result.answer.contains("e1 button"));
     assert!(surface.calls().contains(&"click 1".into()));
+}
+
+#[tokio::test]
+async fn css_find_can_act_on_a_grounded_node_omitted_from_the_lift() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let result = exec.run_python("refs = find('#omitted', by='css')\nassert refs == ['e999']\nclick(refs[0])\ndone('ok')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(surface.calls().contains(&"click 999".into()));
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let result = Executor::new(surface).run_python("click('e999')\ndone('bad')").await;
+    assert_eq!(result.status, Status::Deopt);
 }
