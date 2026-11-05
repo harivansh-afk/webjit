@@ -198,30 +198,50 @@ impl Ops {
         let (b, s) = match self.open_session(name, Some("about:blank")).await {
             Ok(session) => session,
             Err(e) => {
-                trajectory.finish(goal, "about:blank", name, &mut json!({"error":e.to_string(), "wall_s":start.elapsed().as_secs_f64()}));
-                return Err(e);
+                let mut value = run_failure(&e, start.elapsed().as_secs_f64());
+                trajectory.finish(goal, "about:blank", name, &mut value);
+                return Ok(value);
             }
         };
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp, trajectory.audit.clone()).await;
+        let result = run::run(
+            b.clone(),
+            s,
+            goal,
+            max_calls,
+            self.verbose,
+            name,
+            &self.cdp,
+            trajectory.audit.clone(),
+        )
+        .await;
         let requests_path = match session::persist_requests(name, &b.conn).await {
             Ok(path) => path,
             Err(e) => {
-                let mut value = result.as_ref().ok().and_then(|r|serde_json::to_value(r).ok()).unwrap_or_else(||json!({}));
-                value["error"] = json!(e.to_string());
+                let mut value = result
+                    .as_ref()
+                    .ok()
+                    .and_then(|r| serde_json::to_value(r).ok())
+                    .unwrap_or_else(|| run_failure(&e, start.elapsed().as_secs_f64()));
+                value["error"] = json!(format!("persist recording: {e:#}"));
+                value["success"] = json!(false);
                 trajectory.finish(goal, "about:blank", name, &mut value);
-                return Err(e);
+                let _ = self.close(name).await;
+                return Ok(value);
             }
         };
-        if let Err(error) = session::compile_recording(&requests_path,
-            Some(goal), &self.cdp).await {
+        if let Err(error) = session::compile_recording(&requests_path, Some(goal), &self.cdp).await
+        {
             eprintln!("atlas compilation could not start: {error}");
         }
         let mut r = match result {
             Ok(r) => r,
             Err(e) => {
-                trajectory.finish(goal, "about:blank", name, &mut json!({"error":e.to_string(),"requests_path":requests_path,"wall_s":start.elapsed().as_secs_f64()}));
-                return Err(e);
+                let mut value = run_failure(&e, start.elapsed().as_secs_f64());
+                value["requests_path"] = json!(requests_path);
+                trajectory.finish(goal, "about:blank", name, &mut value);
+                let _ = self.close(name).await;
+                return Ok(value);
             }
         };
         r.requests_path = Some(requests_path);
@@ -256,5 +276,37 @@ impl Ops {
         }
         session::clear(name);
         Ok(json!({"closed": true}))
+    }
+}
+
+/// Failed goal runs still obey the JSON result protocol. Unknown accounting is
+/// explicitly marked, rather than treating a discarded partial run as zero work.
+fn run_failure(error: &anyhow::Error, wall_s: f64) -> Value {
+    let detail = format!("{error:#}");
+    let mut value = serde_json::to_value(run::RunResult {
+        answer: format!("Could not complete the task: {detail}"),
+        error: Some(detail),
+        wall_s,
+        ..Default::default()
+    })
+    .expect("serializable run result");
+    value["accounting_available"] = json!(false);
+    value
+}
+
+#[cfg(test)]
+mod run_failure_tests {
+    #[test]
+    fn navigation_cause_survives_json_result() {
+        let error = anyhow::anyhow!("net::ERR_NAME_NOT_RESOLVED").context("navigate");
+        let value = super::run_failure(&error, 25.0);
+        let decoded: serde_json::Value = serde_json::from_str(&value.to_string()).unwrap();
+        assert_eq!(decoded["success"], false);
+        assert_eq!(decoded["accounting_available"], false);
+        assert!(decoded["error"]
+            .as_str()
+            .unwrap()
+            .contains("net::ERR_NAME_NOT_RESOLVED"));
+        assert!(!decoded["answer"].as_str().unwrap().is_empty());
     }
 }

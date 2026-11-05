@@ -225,7 +225,9 @@ impl Run {
         } else {
             Value::Null
         };
-        record["evidence_contract_verdict"] = if result["warm_accepted"] == true {
+        record["evidence_contract_verdict"] = if result["best_effort"] == true {
+            json!("best_effort_unverified")
+        } else if result["warm_accepted"] == true {
             json!("warm_accepted")
         } else if record["final_return"].is_null() {
             json!("no_accepted_return")

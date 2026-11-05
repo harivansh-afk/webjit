@@ -483,6 +483,10 @@ def run_bdu(task, model, metrics, binary):
         raise ValueError(
             f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}"
         ) from None
+    for key in ("loop_guard_triggers", "best_effort_returns", "best_effort", "unproven_requirements"):
+        metrics[key] = raw.get(key)
+    if raw.get("error"):
+        metrics["error"] = raw["error"]
     metrics["blocked"] = raw.get("blocked", False)
     metrics["blocked_text"] = raw.get("blocked_text")
     if "verifier" in raw:

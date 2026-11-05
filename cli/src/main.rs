@@ -5,6 +5,7 @@ mod mcp;
 mod ops;
 mod profile;
 mod run;
+mod loop_guard;
 mod trajectories;
 mod screenshot;
 mod session;

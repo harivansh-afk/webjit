@@ -35,6 +35,12 @@ impl Phases {
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
+    pub loop_guard_triggers: u32,
+    pub best_effort_returns: u32,
+    pub best_effort: bool,
+    pub unproven_requirements: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
     pub warm_attempted: bool,
     pub warm_accepted: bool,
     pub warm_ms: u64,
@@ -340,7 +346,10 @@ pub async fn run(
     audit: crate::trajectories::Audit,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    crate::trajectories::event(&audit, || json!({"kind":"start", "start_url":find_url(goal)}));
+    crate::trajectories::event(
+        &audit,
+        || json!({"kind":"start", "start_url":find_url(goal)}),
+    );
     let mut phases = Phases::default();
     let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
         None
@@ -378,8 +387,10 @@ pub async fn run(
                     .with_navigation_policy(find_url(goal).as_deref())
                     .with_evidence_required(true);
                 let replay_brief = surface.verified_brief(1500).await?;
-                crate::trajectories::event(&audit, || json!({"kind":"initial_brief", "brief":replay_brief,
-                    "start_url":replay_brief.lines().find_map(|l|l.strip_prefix("url "))}));
+                crate::trajectories::event(&audit, || {
+                    json!({"kind":"initial_brief", "brief":replay_brief,
+                    "start_url":replay_brief.lines().find_map(|l|l.strip_prefix("url "))})
+                });
                 exec.remember_brief(&replay_brief).await?;
                 let outcome = if let Some(program) = program {
                     exec.run(&program, HashMap::new()).await
@@ -393,8 +404,10 @@ pub async fn run(
                 let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
                 phases.brief += t.elapsed().as_secs_f64() * 1000.0;
-                crate::trajectories::event(&audit, || json!({"kind":"replay", "program":bound.program,
-                    "outcome":outcome,"proofs":exec.proof_summary(),"evidence_contract":exec.evidence_brief()}));
+                crate::trajectories::event(&audit, || {
+                    json!({"kind":"replay", "program":bound.program,
+                    "outcome":outcome,"proofs":exec.proof_summary(),"evidence_contract":exec.evidence_brief()})
+                });
                 if replay_accepted(goal, &outcome, exec.proof_summary(), &replay_brief) {
                     reg.record(&bound.path, true);
                     if verbose {
@@ -471,7 +484,10 @@ pub async fn run(
         phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         brief
     };
-    crate::trajectories::event(&audit, || json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}));
+    crate::trajectories::event(
+        &audit,
+        || json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}),
+    );
     let sdk = if language == "py" {
         bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
     } else {
@@ -561,18 +577,36 @@ pub async fn run(
         blocked_text: block_header(&brief),
         ..Default::default()
     };
+    let mut loop_guard = crate::loop_guard::LoopGuard::new(
+        std::env::var("BDU_LOOP_GUARD").ok().as_deref() == Some("1"),
+    );
     let mut verification = Verification::new(VerifyMode::from_env());
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
     while (r.model_calls as usize) < max_calls {
+        if loop_guard.enabled {
+            if let Some(reason) = crate::loop_guard::blocked(&previous_brief) {
+                r.blocked = true;
+                r.blocked_text = Some(reason.clone());
+                r.answer = format!("Stopped: {reason}. The requested task is unproven.");
+                break;
+            }
+        }
+        let force_return = loop_guard.best_effort(r.model_calls + 1);
+        if force_return {
+            exec.require_best_effort(goal);
+            messages.push(user_text(crate::loop_guard::RETURN_INSTRUCTION));
+        }
         let model = client.model.clone();
         let phase_start = Instant::now();
         let (tx, rx) = tokio::sync::mpsc::channel(64);
         let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
         let model_client = client.clone();
         let call_model = model.clone();
-        crate::trajectories::event(&audit, || json!({"kind":"planner_input", "call":r.model_calls+1,
-            "model":model, "messages":messages}));
+        crate::trajectories::event(&audit, || {
+            json!({"kind":"planner_input", "call":r.model_calls+1,
+            "model":model, "messages":messages})
+        });
         let call_messages = messages.clone();
         let generation = tokio::spawn(async move {
             let reply = model_client
@@ -648,10 +682,12 @@ pub async fn run(
                 return Err(e);
             }
         };
-        crate::trajectories::event(&audit, || json!({"kind":"planner_output", "call":r.model_calls+1,
+        crate::trajectories::event(&audit, || {
+            json!({"kind":"planner_output", "call":r.model_calls+1,
             "model":reply.model, "program":reply.program.as_ref().map(|(_,src)|src),
             "content":reply.content, "usage":reply.usage, "language":executed_language,
-            "outcome":outcome, "proofs":exec.proof_summary(), "evidence_contract":exec.evidence_brief()}));
+            "outcome":outcome, "proofs":exec.proof_summary(), "evidence_contract":exec.evidence_brief()})
+        });
         r.effects = outcome.effects.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;
@@ -679,10 +715,31 @@ pub async fn run(
         let Some((tool_id, src)) = reply.program.clone() else {
             r.deopts
                 .push(json!({"call": r.model_calls, "reason": "missing run_program"}));
-            let feedback = "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.";
+            let mut feedback = "Continue with exactly one run_program call. Explore the next page state or return an answer supported by values read.".to_string();
+            if force_return {
+                finish_best_effort(&mut r, &exec, &vars, goal);
+                record_trace(&mut r, None, &feedback, false);
+                break;
+            }
+            if loop_guard.enabled {
+                let url = surface.url().await.unwrap_or_default();
+                let (_, reads, _) = exec.verification_evidence(&outcome.vars);
+                if let Some(note) =
+                    loop_guard.observe("missing run_program", &url, "(no program)", &reads)
+                {
+                    r.loop_guard_triggers += 1;
+                    feedback.push_str(&note);
+                    feedback.push_str(&crate::loop_guard::alternatives(
+                        goal,
+                        &previous_brief,
+                        &exec.seen_hrefs(),
+                        &url,
+                    ));
+                }
+            }
             let reentry = (r.model_calls as usize) < max_calls;
-            record_trace(&mut r, None, feedback, reentry);
-            messages.extend(tool_result(&reply.content, None, feedback));
+            record_trace(&mut r, None, &feedback, reentry);
+            messages.extend(tool_result(&reply.content, None, &feedback));
             failures.observe(0, "missing run_program");
             if crate::screenshot::always() && !crate::screenshot::disabled() {
                 match crate::screenshot::capture(&surface).await {
@@ -720,6 +777,16 @@ pub async fn run(
         if let Some(text) = block_header(&outcome.brief) {
             r.blocked = true;
             r.blocked_text = Some(text);
+        }
+        if loop_guard.enabled {
+            if let Some(reason) = crate::loop_guard::blocked(&outcome.brief) {
+                r.blocked = true;
+                r.blocked_text = Some(reason.clone());
+                r.answer = format!("Stopped: {reason}. The requested task is unproven.");
+                let feedback = format!("Stopped: {reason}\nFinal page brief:\n{}", outcome.brief);
+                record_trace(&mut r, Some(&src), &feedback, false);
+                break;
+            }
         }
         r.verified = None;
         let mut graded_return = false;
@@ -786,6 +853,12 @@ pub async fn run(
                 record_trace(&mut r, Some(&src), &feedback, false);
                 r.success = true;
                 r.answer = answer;
+                if force_return {
+                    r.best_effort = true;
+                    r.best_effort_returns += 1;
+                    r.unproven_requirements = exec.unproven_requirements.clone();
+                    r.verified = Some(false);
+                }
                 break;
             }
             outcome.reason = if newly_blocked {
@@ -799,6 +872,17 @@ pub async fn run(
         if explicit_shots && outcome.status == Status::Done {
             outcome.reason =
                 "Screenshot captured. Inspect the image before returning the final answer.".into();
+        }
+        if force_return {
+            let feedback = format!(
+                "Final attempt failed: {}\nValues read:\n{}\nFinal page brief:\n{}",
+                outcome.reason,
+                serde_json::to_string(&vars).unwrap_or_default(),
+                outcome.brief
+            );
+            record_trace(&mut r, Some(&src), &feedback, false);
+            finish_best_effort(&mut r, &exec, &vars, goal);
+            break;
         }
         if !crate::screenshot::disabled()
             && (repeated || crate::screenshot::always())
@@ -839,11 +923,25 @@ pub async fn run(
         } else {
             "The argument to done() is the answer the user sees; answer the GOAL in full."
         };
-        let feedback = format!(
+        let mut feedback = format!(
                 "DEOPT at step {} ({failed_op}): {}\n\nValues read so far:\n{shown}\n\nBRIEF now:\n{}\n\n\
                  GOAL (unchanged): {goal}\n{ask} {answer_hint}",
                 outcome.step, evidence_reason(&outcome.reason, &exec.evidence_brief()), next_brief
             );
+        if loop_guard.enabled {
+            let url = surface.url().await.unwrap_or_default();
+            let (_, reads, _) = exec.verification_evidence(&vars);
+            if let Some(note) = loop_guard.observe(&outcome.reason, &url, &src, &reads) {
+                r.loop_guard_triggers += 1;
+                feedback.push_str(&note);
+                feedback.push_str(&crate::loop_guard::alternatives(
+                    goal,
+                    &outcome.brief,
+                    &exec.seen_hrefs(),
+                    &url,
+                ));
+            }
+        }
         let reentry = (r.model_calls as usize) < max_calls;
         record_trace(&mut r, Some(&src), &feedback, reentry);
         messages.extend(tool_result(&reply.content, Some(&tool_id), &feedback));
@@ -888,6 +986,34 @@ pub async fn run(
     r.output_tokens += warm_result.output_tokens;
     r.wall_s = start.elapsed().as_secs_f64();
     Ok(r)
+}
+
+/// A final program may still deopt or omit its return. Never invent completion:
+/// report that no requirement was proved by a terminal return, plus observed reads.
+fn finish_best_effort(
+    r: &mut RunResult,
+    exec: &Executor,
+    vars: &HashMap<String, String>,
+    goal: &str,
+) {
+    let (requirements, reads, _) = exec.verification_evidence(vars);
+    r.unproven_requirements = if requirements.is_empty() {
+        vec![goal.into()]
+    } else {
+        requirements
+    };
+    let observations = reads
+        .iter()
+        .take(8)
+        .map(|(k, v)| format!("{k}: {}", truncate(v, 600)))
+        .collect::<Vec<_>>()
+        .join("\n");
+    r.answer = format!("Best-effort answer (incomplete): no completed proof of the requested task.\nObserved values (may be incomplete or irrelevant):\n{observations}\n\nUnproven requirements:\n{}",
+        r.unproven_requirements.iter().map(|s|format!("- {s}")).collect::<Vec<_>>().join("\n"));
+    r.success = true; // A terminal response, explicitly NOT a verified task success.
+    r.best_effort = true;
+    r.best_effort_returns += 1;
+    r.verified = Some(false);
 }
 
 // False deliberately falls through to normal model execution in `run`.

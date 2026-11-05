@@ -168,6 +168,8 @@ pub struct Executor {
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
+    best_effort: bool,
+    pub unproven_requirements: Vec<String>,
     requirements: Vec<String>,
     evidence_reads: std::collections::HashSet<String>,
     guards: Vec<String>,
@@ -184,6 +186,8 @@ impl Executor {
             navigation_policy: None,
             proof_summary: None,
             evidence_required: false,
+            best_effort: false,
+            unproven_requirements: Vec::new(),
             requirements: Vec::new(),
             evidence_reads: Default::default(),
             guards: Vec::new(),
@@ -312,11 +316,30 @@ impl Executor {
         self.evidence_required = required;
         self
     }
+    /// Only the host loop can permit a partial terminal answer. Normal returns
+    /// still require every citation; a partial answer never supplies registry proof.
+    pub fn require_best_effort(&mut self, goal: &str) {
+        self.best_effort = true;
+        self.evidence_required = true;
+        if self.requirements.is_empty() {
+            self.requirements.push(goal.to_owned());
+        }
+    }
+    pub fn seen_hrefs(&self) -> Vec<String> {
+        let mut links: Vec<_> = self
+            .navigation_policy
+            .as_ref()
+            .map(|p| p.lock().unwrap().seen.iter().cloned().collect())
+            .unwrap_or_default();
+        links.sort();
+        links
+    }
     fn evidence_mode(&self) -> bool {
         self.evidence_required || !self.requirements.is_empty()
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
+        self.unproven_requirements.clear();
         self.evidence_reads.clear();
         self.guards.clear();
     }
@@ -403,7 +426,7 @@ impl Executor {
             if self.requirements.is_empty() {
                 return Err("No requirements declared. Start with require lines for every goal constraint, fact and destination.".into());
             }
-            if !unproven.is_empty() {
+            if !unproven.is_empty() && !self.best_effort {
                 return Err(format!("Unproven requirements:\n{}\nContinue from this tab; apply missing filters/sorts and open required detail pages. Cite non-empty reads or passed gN guards from this run.", unproven.join("\n")));
             }
             if cited.keys().any(|id| {
@@ -427,23 +450,29 @@ impl Executor {
                 rest = tail;
             }
             if answer.trim().is_empty() {
-                return Err("Ungrounded answer: return an answer supported by the cited reads or guards.".into());
+                return Err(
+                    "Ungrounded answer: return an answer supported by the cited reads or guards."
+                        .into(),
+                );
             }
-            summary = Some(
-                self.requirements
-                    .iter()
-                    .enumerate()
-                    .map(|(i, label)| {
-                        let evidence = cited[format!("r{}", i + 1).as_str()];
-                        let kind = if self.evidence_reads.contains(evidence) {
-                            "read"
-                        } else {
-                            "guard"
-                        };
-                        (label.clone(), kind.to_string())
-                    })
-                    .collect(),
-            );
+            self.unproven_requirements = unproven;
+            if self.unproven_requirements.is_empty() {
+                summary = Some(
+                    self.requirements
+                        .iter()
+                        .enumerate()
+                        .map(|(i, label)| {
+                            let evidence = cited[format!("r{}", i + 1).as_str()];
+                            let kind = if self.evidence_reads.contains(evidence) {
+                                "read"
+                            } else {
+                                "guard"
+                            };
+                            (label.clone(), kind.to_string())
+                        })
+                        .collect(),
+                );
+            }
             answer
         } else {
             source
@@ -469,6 +498,16 @@ impl Executor {
             rest = tail;
         }
         answer.push_str(rest);
+        if self.best_effort && !self.unproven_requirements.is_empty() {
+            answer = format!(
+                "Best-effort answer (incomplete):\n{answer}\n\nUnproven requirements:\n{}",
+                self.unproven_requirements
+                    .iter()
+                    .map(|r| format!("- {r}"))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            );
+        }
         self.proof_summary = summary;
         Ok(answer)
     }
@@ -500,7 +539,9 @@ impl Executor {
     }
     /// Called immediately before each statement executes (including batched actions).
     pub fn audit_event(&self, value: impl FnOnce() -> serde_json::Value) {
-        if let Some(events) = &self.audit { events.lock().unwrap().push(value()); }
+        if let Some(events) = &self.audit {
+            events.lock().unwrap().push(value());
+        }
     }
 
     pub fn with_progress(
@@ -866,14 +907,17 @@ impl Executor {
             }
         }
         let settle_started = Instant::now();
-        let settled = self.env(async {
-            s.settle().await?;
-            Ok(())
-        })
-        .await;
-        self.audit_event(|| serde_json::json!({"kind":"batch_settle", "start_step":start,
+        let settled = self
+            .env(async {
+                s.settle().await?;
+                Ok(())
+            })
+            .await;
+        self.audit_event(|| {
+            serde_json::json!({"kind":"batch_settle", "start_step":start,
             "statements":batch.len(), "settle_ms":settle_started.elapsed().as_secs_f64()*1000.,
-            "deopt_reason":settled.as_ref().err()}));
+            "deopt_reason":settled.as_ref().err()})
+        });
         settled?;
         if batch.iter().any(|stmt| matches!(stmt, Stmt::Click { .. }))
             && self.env(s.url()).await? != previous_url

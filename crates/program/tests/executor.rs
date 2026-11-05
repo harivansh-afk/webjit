@@ -1744,3 +1744,36 @@ async fn trajectory_python_captures_failed_targets_reads_and_proofs() {
     assert!(events.iter().any(|e| e["action"] == "read" && e["result"].as_str().is_some_and(|s|s.contains("42"))));
     assert!(events.iter().any(|e| e["action"] == "done" && e["statement"] == "done(x)"));
 }
+
+#[tokio::test]
+async fn best_effort_is_host_gated_and_lists_missing_requirements() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_evidence_required(true);
+    let src = "require Find total\nrequire Find shipping date\nread total = heading \"Total: 42\"\nreturn Observed {total}; shipping date not established. proved r1=total";
+    let p = parse(src).unwrap();
+    let normal = exec.run(&p, HashMap::new()).await;
+    assert_eq!(normal.status, Status::Deopt);
+    assert!(normal.reason.contains("Unproven requirements"));
+    exec.require_best_effort("Find total and shipping date");
+    let partial = exec.run(&p, HashMap::new()).await;
+    assert_eq!(partial.status, Status::Done);
+    assert!(partial.answer.contains("Total: 42"));
+    assert!(partial.answer.contains("r2: Find shipping date"));
+    assert!(!partial.answer.contains("- r1:"));
+    assert!(exec.proof_summary().is_none());
+    assert_eq!(exec.unproven_requirements.len(), 1);
+}
+
+#[tokio::test]
+async fn best_effort_rejects_invented_placeholders_and_stale_proofs() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_evidence_required(true);
+    exec.require_best_effort("Find total");
+    let outcome = exec.run(&parse("return Total {invented} proved r1=invented").unwrap(), HashMap::new()).await;
+    assert_eq!(outcome.status, Status::Deopt);
+    assert!(outcome.reason.contains("ungrounded answer placeholder"));
+    let outcome = exec.run(&parse("return No current evidence. proved r1=old").unwrap(), HashMap::from([("old".into(), "42".into())])).await;
+    assert_eq!(outcome.status, Status::Done);
+    assert!(outcome.answer.contains("r1: Find total"));
+    assert!(exec.proof_summary().is_none());
+}
