@@ -1,8 +1,7 @@
 # Vision fallback after deopt
 
 `BDU_VISION_FALLBACK=1` switches a task from the existing streamed whole-program
-planner to a bounded screenshot step loop. Default remains off pending the complete
-paired gate. Worktree `.worktrees/vision-fallback`, branch `vision-fallback`, base
+planner to a bounded screenshot step loop. Default remains off: judge B declined in both paired repeats. Worktree `.worktrees/vision-fallback`, branch `vision-fallback`, base
 `6af3561`; concurrent work on main is not part of this control.
 
 The trigger is the second deopt of any reason, or the first exact `program ended
@@ -78,43 +77,66 @@ fail-closed in the accuracy counts.
 
 ## Results
 
-Repeat one is complete. Judge B falls by six tasks (42 to 36 of 83), so the
-required default gate has already failed. Repeat two is pending; default stays off.
-Only the first-repeat rows below are complete measurements.
+All four arms attempted all 83 tasks once (332 total). Default stays **OFF**:
+judge B fell by six tasks in repeat one and nine in repeat two. The fallback
+triggered on at least 91.6% and 88.0% of tasks, respectively; it was not selective
+on this split. Both triggered-subset comparisons also declined.
 
 | Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Tokens median / total | Planner tokens | Vision tokens | Vision JPEG bytes | Triggered | Usage rows |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | off-r1 | 83 | 36/83 | 42/83 | 32.49 | 6.00 / 577 | 85,367.00 / 9,898,227 | 9,898,227 | 0 | 0 | 0/83 | 82/83 |
 | on-r1 | 83 | 30/83 | 36/83 | 33.23 | 8.00 / 620 | 55,760.00 / 5,135,768 | 692,909 | 4,442,859 | 46,564,768 | 76/83 | 81/83 |
-| off-r2 | 0 | 0/0 | 0/0 | unknown | unknown / 0 | unknown / 0 | 0 | 0 | 0 | 0/0 | 0/0 |
-| on-r2 | 0 | 0/0 | 0/0 | unknown | unknown / 0 | unknown / 0 | 0 | 0 | 0 | 0/0 | 0/0 |
+| off-r2 | 83 | 38/83 | 42/83 | 30.24 | 6.00 / 524 | 79,144.50 / 8,117,216 | 8,117,216 | 0 | 0 | 0/83 | 78/83 |
+| on-r2 | 83 | 30/83 | 33/83 | 28.60 | 7.50 / 596 | 57,440.00 / 4,975,731 | 645,339 | 4,330,392 | 44,822,590 | 73/83 | 78/83 |
 
 Subsets are selected by **on-arm** trigger state, then paired to the same task IDs off. Unknown trigger state is excluded from subsets; the overall trigger fraction is a lower bound when state is unknown. All attempted tasks, including blocks/errors, stay in the main denominator. Tokens include cached input and output; usage totals are lower bounds where CLI JSON is missing.
 
 | Repeat | Triggered pairs | B off | B on | Non-triggered pairs | Median wall off | Median wall on | Delta s |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 76 | 38 | 32 | 5 | 30.41 | 8.58 | -21.83 |
-| 2 | 0 | 0 | 0 | 0 | unknown | unknown | unknown |
+| 2 | 73 | 38 | 31 | 5 | 10.43 | 7.36 | -3.07 |
 
 Default decision: **OFF: required two-repeat gate failed or is incomplete**.
 
-off-r1: 1 execution errors; 1 unknown usage/trigger rows; 0 vision transport/capture errors; 0 calls without provider usage; 0 rejected action formats; 18 runs reaching 12 calls; 0 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load 1.29.
+off-r1: 1 execution errors; 1 rows without CLI accounting; 0 vision transport/capture errors; 0 calls without provider usage; 14,368 legacy planner JPEG attachment bytes (retransmissions not counted); 0 rejected action formats; 18 runs reaching 12 calls; 0 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load 1.29.
 
-on-r1: 2 execution errors; 2 unknown usage/trigger rows; 4 vision transport/capture errors; 0 calls without provider usage; 55 rejected action formats; 15 runs reaching 12 calls; 23 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load 1.30.
+on-r1: 2 execution errors; 2 rows without CLI accounting; 4 vision transport/capture errors; 0 calls without provider usage; 0 legacy planner JPEG attachment bytes (retransmissions not counted); 55 rejected action formats; 15 runs reaching 12 calls; 23 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load 1.30.
 
-off-r2: 0 execution errors; 0 unknown usage/trigger rows; 0 vision transport/capture errors; 0 calls without provider usage; 0 rejected action formats; 0 runs reaching 12 calls; 0 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load unknown.
+off-r2: 5 execution errors; 5 rows without CLI accounting; 0 vision transport/capture errors; 0 calls without provider usage; 68,288 legacy planner JPEG attachment bytes (retransmissions not counted); 0 rejected action formats; 13 runs reaching 12 calls; 0 vision-step caps; 0 unjudged rows; 3 ungraded judge cells; median host load 1.00.
 
-on-r2: 0 execution errors; 0 unknown usage/trigger rows; 0 vision transport/capture errors; 0 calls without provider usage; 0 rejected action formats; 0 runs reaching 12 calls; 0 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load unknown.
+on-r2: 5 execution errors; 5 rows without CLI accounting; 4 vision transport/capture errors; 0 calls without provider usage; 0 legacy planner JPEG attachment bytes (retransmissions not counted); 47 rejected action formats; 11 runs reaching 12 calls; 18 vision-step caps; 0 unjudged rows; 0 ungraded judge cells; median host load 1.00.
+
+
+The five on-arm non-triggered tasks per repeat had different planner trajectories
+off. Their median wall differences (-21.83 s and -3.07 s) fail the specified absolute
+one-second gate. This selected subset does not isolate flag-check overhead;
+stochastic trajectories, browser cache/cookies and host/provider load limit the
+comparison. No subset or threshold was changed after seeing the results.
+
+Repeat-two tasks 80–83 failed initial navigation with `ERR_NAME_NOT_RESOLVED` in
+both arms (Reddit, AccuWeather, Best Buy, The Weather Network). Repeat one had a
+Weather Network redirect error in both arms and one on-arm accessibility timeout.
+Repeat two additionally had an on-arm CDP discovery timeout and an off-arm
+180-second task timeout. None were rerun. Three off-r2 judge cells were ungraded
+(one JSON parse error and two provider InternalServerErrors); these remain
+fail-closed in the denominator, with no valid judgments rerolled. Even granting
+all three cells success cannot reverse the negative judge-B comparison.
+
+Each on arm had four vision transport/capture failures, including real-site
+`Page.captureScreenshot` timeouts. The 55/47 action-format rejections and 23/18
+incomplete ten-step caps are retained, not repaired by sampling new attempts.
+Missing CLI accounting remains unknown; usage and trigger totals are lower bounds.
+Vision JPEG bytes count one fresh decoded payload per visual call. Legacy planner
+JPEG attachment bytes are reported separately and do not include retransmissions.
 
 Artifacts: [report](../../bench/results/vision-fallback/report.md),
 [summary](../../bench/results/vision-fallback/summary.json),
 [manifest](../../bench/results/vision-fallback/manifest.json),
-[rendering fixture](../../bench/results/vision-fallback/visibility.jpg).
-
-The five on-arm non-triggered tasks had different planner trajectories off;
-the large timing difference is subject to this selection effect and is not a
-measurement of isolated flag-check overhead. The specified absolute one-second
-gate is applied without changing the subset after seeing results.
+[rendering fixture](../../bench/results/vision-fallback/visibility.jpg),
+[final native fixture log](../../bench/results/vision-fallback/visibility-final.txt),
+[capture probe](../../bench/results/vision-fallback/capture-probe.json), and
+[scrolled capture](../../bench/results/vision-fallback/capture-scroll.jpg).
+Raw and judged JSONL rows for every arm are beside the report.
 
 ## Exact commands
 
@@ -137,6 +159,12 @@ env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv
 # Commit/push first-pair artifacts before repeat 2.
 env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/vision_fallback.py --repeat 2 --deadline 1793869380
 uv run --no-project python bench/vision_report.py > bench/results/vision-fallback/report.md
+uv run --script bench/vision_capture_probe.py --chromium /nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium --output /tmp/bdu-vision/capture-probe
+# After measurement, commit/push the hardening before verification:
+cargo test > /tmp/bdu-vision-tests-hardened.log 2>&1
+BDU_CDP=http://127.0.0.1:19234 cargo test -p bdu vision_capture_visibility -- --ignored --nocapture > /tmp/bdu-vision/visibility-final.log 2>&1
+# After validating PID 373466's profile and port, send SIGTERM:
+kill -TERM 373466
 ```
 
 The deadline is 2026-11-05 09:03 UTC, reserving ten minutes for reporting and cleanup
@@ -151,11 +179,34 @@ BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/visi
 
 ## Verification and outstanding work
 
-`cargo test`: 276 passed, 11 intentionally ignored, zero failures. The separate
-visibility fixture passed on the offscreen path; other ignored live tests were not
-run. Harness tests: 34 passed. Tests cover exact trigger conditions, rejecting
-multiple actions before execution, rejecting invented/image-only proof bindings,
-retaining host reads across steps, and keeping normal planner provenance resets.
+`cargo test`: **279 passed, 11 intentionally ignored, zero failures**, after
+hardening commit `8a2050c`. The separate native visibility fixture passed the
+offscreen path; other ignored live tests were not run. Harness tests: 34 passed.
+Tests cover exact triggers, SPA navigation versus DOM mutation, rejecting multiple
+actions, rejecting invented/image-only proof bindings, retaining host reads across
+steps, normal planner provenance resets, and retaining usage on observation errors.
+All eight raw/judged files contain the same 83 unique task IDs. Every available CLI
+row satisfies the 12-call/10-step caps and reconciles planner plus vision tokens
+with total input/output tokens.
 
-Pending: repeat two, final tables, post-measurement SPA-trigger and observation-error
-accounting hardening, browser cleanup, and PR creation. No merge or deployment is included.
+The measured release binary is from runtime commit `47aa0be`, pinned by the
+manifest. Post-measurement hardening `8a2050c` counts SPA URL changes for goals
+without an initial URL and preserves JSON accounting when post-action vision
+observations fail. All 83 measured goals have an initial URL, so the added SPA
+branch was short-circuited. No prompt, action, cap or default changed. The hardened
+failure/no-URL paths were unit tested but not remeasured across the full split;
+original lost usage was not reconstructed.
+
+Literal hidden targets timed out during the original screenshot check. The final
+fixture additionally checks native Agent availability and reports it unavailable
+on hidden targets; ordinary offscreen tabs pass that check and the native click.
+A separate model-free headless probe captured six images (scroll 0, 700, 1700,
+with/without viewport clipping). Each clipped/default JPEG pair was byte-identical;
+the scrolled image was inspected. This rules out the simple clipping-coordinate
+hypothesis only in that fixture. Real-site screenshot timeout causes remain
+unresolved, and literal hidden targets remain unsupported.
+
+The owned scratch browser was stopped after verifying its profile and port; port
+19234 is closed. The isolated headless probe also exited. No VMs or snapshots were
+created. No merge or deployment is included. The three ungraded judge cells and
+unmeasured hardening paths are the outstanding evaluation limits.
