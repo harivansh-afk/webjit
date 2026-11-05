@@ -1,0 +1,8 @@
+{
+  "target/release/bdu": "cb7f38836f2b1c6d16a30c3a5078e732518b71c57b86df4aa1217cd9e229c2e6",
+  "bench/harness.py": "a67fc9ebd5269e4de1b5f4ed4c1bd8d763104175991a47fc2fd15912668cc28f",
+  "bench/judge.py": "3fa3aba42e23a4ba6460d34df73f65213469638a0718a7f7ae243ef4511ad194",
+  "bench/omw-easy.json": "890e8b44ecf2607557b2ee86ac4a4ecd5f2637b3b1cbe688649c0e378b548456",
+  "agent_model": "claude-sonnet-5-5",
+  "judge_model": "claude-opus-5-5"
+}

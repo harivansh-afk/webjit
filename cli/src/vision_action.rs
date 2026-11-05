@@ -3,7 +3,7 @@ use bdu_core::{Program, Stmt, Target};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
-#[serde(tag = "action", rename_all = "lowercase", deny_unknown_fields)]
+#[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
 enum Action {
     Click {
         r#ref: u64,
@@ -31,6 +31,12 @@ enum Action {
         proofs: Vec<Proof>,
     },
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Envelope {
+    action: Action,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Proof {
@@ -65,9 +71,9 @@ pub fn program(reply: &bdu_model::Reply) -> Result<(String, Program), String> {
     if calls.len() != 1 || calls[0]["name"] != "browser_action" {
         return Err("return exactly one browser_action JSON object".into());
     }
-    let action: Action =
+    let envelope: Envelope =
         serde_json::from_value(calls[0]["input"].clone()).map_err(|e| e.to_string())?;
-    let stmt = match action {
+    let stmt = match envelope.action {
         Action::Click { r#ref } => Stmt::Click {
             target: target(r#ref)?,
         },
@@ -144,7 +150,13 @@ pub fn program(reply: &bdu_model::Reply) -> Result<(String, Program), String> {
 mod tests {
     use super::*;
     use serde_json::{json, Value};
-    fn reply(input: Value) -> bdu_model::Reply {
+    fn reply(mut input: Value) -> bdu_model::Reply {
+        if let Some(o) = input.as_object_mut() {
+            if let Some(a) = o.remove("action") {
+                o.insert("type".into(), a);
+            }
+        }
+        let input = json!({"action":input});
         bdu_model::Reply {
             content: json!([{"type":"tool_use","id":"a","name":"browser_action","input":input}]),
             program: None,
