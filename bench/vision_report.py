@@ -46,10 +46,10 @@ def summarize(data):
 def main():
     data = {(a,n):load(a,n) for n in (1,2) for a in ('off','on')}
     stats = {f'{a}-r{n}':summarize(v) for (a,n),v in data.items()}
-    print('| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Planner tokens | Vision tokens | Image bytes | Triggered | Usage rows |')
-    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+    print('| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Total tokens | Planner tokens | Vision tokens | Vision JPEG bytes | Triggered | Usage rows |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for name,s in stats.items():
-        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['usage_rows']} | {s['usage_rows']}/{s['rows']} |")
+        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {s['tokens']:,} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['usage_rows']} | {s['usage_rows']}/{s['rows']} |")
     subsets={}
     print('\nSubsets are selected by **on-arm** trigger state, then paired to the same task IDs off. Unknown trigger state is excluded. All attempted tasks, including blocks/errors, stay in the main denominator. Tokens include cached input and output; usage totals are lower bounds where CLI JSON is missing.')
     print('\n| Repeat | Triggered pairs | B off | B on | Non-triggered pairs | Median wall off | Median wall on | Delta s |')
