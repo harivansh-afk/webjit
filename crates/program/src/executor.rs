@@ -880,12 +880,10 @@ impl Executor {
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
             {
-                let fresh = s.tree().await.map_err(surface_error)?;
-                r = Some(
-                    self.resolve_action(&fresh, target)
-                        .map_err(surface_error)?
-                        .r#ref,
-                );
+                if target.r#ref.is_some_and(|id| self.brief_refs.contains_key(&id)) {
+                    let fresh = s.tree().await.map_err(surface_error)?;
+                    r = Some(self.resolve_action(&fresh, target).map_err(surface_error)?.r#ref);
+                }
             }
             let action_started = Instant::now();
             let settle_before = s.settle_time_ms();

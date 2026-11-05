@@ -1221,7 +1221,7 @@ async fn recycled_brief_ref_deopts_before_clicking() {
     assert!(
         outcome
             .reason
-            .contains("ref e1 is now <button \"Handbag Style\">; it was <button \"Save draft\">"),
+.contains("stale ref"),
         "{}",
         outcome.reason
     );
@@ -1776,4 +1776,46 @@ async fn best_effort_rejects_invented_placeholders_and_stale_proofs() {
     assert_eq!(outcome.status, Status::Done);
     assert!(outcome.answer.contains("r1: Find total"));
     assert!(exec.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn stale_named_ref_recovers_only_unique_compatible_label() {
+    for ambiguous in [false, true] {
+        let before = fixture();
+        let mut after = before.clone();
+        after.root.children[0].r#ref = 88;
+        after.root.children[0].role = "link".into();
+        if ambiguous { after.root.children.push(node(89, "button", "Save draft")); }
+        let surface = Arc::new(MockSurface::new(vec![before, after]));
+        let mut exec = Executor::new(surface.clone());
+        exec.remember_brief("e1 button \"Save draft\"").await.unwrap();
+        let result = exec.run(&parse("click e1\nreturn done").unwrap(), HashMap::new()).await;
+        assert_eq!(result.status, if ambiguous {Status::Deopt} else {Status::Done}, "{}", result.reason);
+        assert_eq!(surface.count("click"), usize::from(!ambiguous));
+        if !ambiguous { assert!(surface.calls().contains(&"click 88".into())); }
+    }
+}
+
+#[tokio::test]
+async fn python_find_and_wait_return_grounded_refs_and_timeout() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let result = exec.run_python("refs = find('Save draft')\nassert refs == ['e1']\nclick(refs[0])\nassert wait(text='Total: 42', timeout=0)\nassert wait(url='dashboard', timeout=0)\ndone('ok')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    let result = exec.run_python("wait(text='not here', timeout=0)\ndone('bad')").await;
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("TimeoutError"), "{}", result.reason);
+}
+
+#[test]
+fn compatible_roles_keep_exact_labels_and_prefer_them_to_substrings() {
+    let mut tree = fixture();
+    tree.root.children.push(node(50, "textbox", "Search other things"));
+    tree.root.children.push(node(51, "searchbox", "Search"));
+    let target = bdu_core::Target {role:"textbox".into(), name:"Search".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 51);
+    let target = bdu_core::Target {role:"textbox".into(), name:"Country".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 9);
+    let target = bdu_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 7);
 }

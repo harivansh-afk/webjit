@@ -764,6 +764,18 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
             }
         )
     };
+    // Cross-role recovery must keep an exact, nonempty label. Never choose an
+    // arbitrary control merely because it belongs to a related role group.
+    if !want.is_empty() && tiers[0].is_empty() {
+        let matches: Vec<_> = nodes
+            .iter()
+            .copied()
+            .filter(|n| compatible_role(&role, &n.role) && normalize(&n.name) == want)
+            .collect();
+        if let Some(node) = matches.get(t.index) {
+            return Ok(node);
+        }
+    }
     for matches in tiers.iter() {
         if !matches.is_empty() {
             return matches.get(t.index).copied().ok_or_else(|| {
@@ -775,18 +787,6 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
                     hints()
                 ))
             });
-        }
-    }
-    // Cross-role recovery must keep an exact, nonempty label. Never choose an
-    // arbitrary control merely because it belongs to a related role group.
-    if !want.is_empty() {
-        let matches: Vec<_> = nodes
-            .iter()
-            .copied()
-            .filter(|n| compatible_role(&role, &n.role) && normalize(&n.name) == want)
-            .collect();
-        if let Some(node) = matches.get(t.index) {
-            return Ok(node);
         }
     }
     Err(SurfaceError::Lookup(format!(
