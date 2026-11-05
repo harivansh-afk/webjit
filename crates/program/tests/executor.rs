@@ -1729,3 +1729,41 @@ async fn interactive_steps_retain_only_host_read_proofs() {
     let stale = exec.run(&parse("return {total} proved r1=total").unwrap(), done.vars).await;
     assert_eq!(stale.status, Status::Deopt);
 }
+
+#[tokio::test]
+async fn trajectory_captures_overwritten_reads_and_streamed_return_without_extra_actions() {
+    let source = "read x = heading\nread x = textbox \"Email\"\nreturn {x}";
+    let events = Arc::new(Mutex::new(vec![]));
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    exec.audit = Some(events.clone());
+    let (tx, rx) = tokio::sync::mpsc::channel(16);
+    for line in source.lines() { tx.send(line.to_owned()).await.unwrap(); }
+    drop(tx);
+    let result = exec.run_stream(rx, HashMap::new()).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    let recorded = events.lock().unwrap().clone();
+    assert!(recorded.iter().any(|e| e["reads"]["x"].as_str().is_some_and(|s|s.contains("42"))));
+    assert!(recorded.iter().any(|e| e["reads"]["x"].as_str().is_some_and(|s|s.contains("a@b.c"))));
+    assert!(recorded.iter().any(|e| e["statement"] == "return {x}" && e["evidence_contract_verdict"] == "accepted"));
+    let plain = Arc::new(MockSurface::new(vec![fixture()]));
+    let (tx,rx) = tokio::sync::mpsc::channel(16);
+    for line in source.lines() { tx.send(line.to_owned()).await.unwrap(); }
+    drop(tx);
+    let baseline = Executor::new(plain.clone()).run_stream(rx,HashMap::new()).await;
+    assert_eq!(baseline.answer,result.answer);
+    assert_eq!(plain.calls(),surface.calls());
+}
+
+#[tokio::test]
+async fn trajectory_python_captures_failed_targets_reads_and_proofs() {
+    let events = Arc::new(Mutex::new(vec![]));
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
+    exec.audit = Some(events.clone());
+    let result = exec.run_python("try:\n    click('button missing')\nexcept LookupError:\n    pass\nx = read('heading')\ndone(x)").await;
+    assert_eq!(result.status,Status::Done,"{}",result.reason);
+    let events = events.lock().unwrap();
+    assert!(events.iter().any(|e| e["action"] == "click" && e["deopt_reason"].is_string()));
+    assert!(events.iter().any(|e| e["action"] == "read" && e["result"].as_str().is_some_and(|s|s.contains("42"))));
+    assert!(events.iter().any(|e| e["action"] == "done" && e["statement"] == "done(x)"));
+}

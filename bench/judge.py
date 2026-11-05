@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from harness import read_results, tag_ineligible
+from trajectories import attach_judges
 
 MODEL = "claude-opus-5-5"
 # Browser Use prompt/field source: https://browser-use.com/posts/our-browser-agent-evaluation-system
@@ -178,7 +179,7 @@ def judge_row(row, client):
             b["status"] = "graded"
         except Exception as exc:  # noqa: BLE001 - judge errors must fail closed
             b = failure(f"judge error: {type(exc).__name__}")
-    return tag_ineligible(
+    judged = tag_ineligible(
         {
             **row,
             "judge_a": a,
@@ -191,6 +192,13 @@ def judge_row(row, client):
             "judge_wall_s": time.perf_counter() - start,
         }
     )
+
+    try:
+        attach_judges(judged)
+    except (OSError, ValueError, KeyError) as exc:
+        # Preserve the grade even if the local record has been removed or moved.
+        judged["trajectory_judge_error"] = type(exc).__name__
+    return judged
 
 
 def main():

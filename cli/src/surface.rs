@@ -19,6 +19,7 @@ pub struct ChromeSurface {
     settler: Settler,
     navigation: Option<NavigationBarrier>,
     native_settled: Mutex<Option<bool>>,
+    settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
@@ -47,6 +48,7 @@ impl ChromeSurface {
             settler,
             navigation,
             native_settled: Mutex::new(None),
+            settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
             foreground,
         })
@@ -174,11 +176,14 @@ impl ChromeSurface {
     }
 
     async fn wait(&self) -> Result<bool> {
-        if let Some(navigation) = &self.navigation {
-            Ok(navigation.settle(5000).await?.stable)
+        let started = std::time::Instant::now();
+        let result = if let Some(navigation) = &self.navigation {
+            navigation.settle(5000).await.map(|r|r.stable)
         } else {
             self.settler.settle().await
-        }
+        };
+        self.settle_micros.fetch_add(started.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
+        result
     }
 
     async fn actor_write(
@@ -571,6 +576,10 @@ impl Surface for ChromeSurface {
         self.invalidate().await;
         self.settler.restart_quiet_window();
         Ok(())
+    }
+
+    fn settle_time_ms(&self) -> Option<f64> {
+        Some(self.settle_micros.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1000.)
     }
 
     async fn settle(&self) -> Result<bool, SurfaceError> {

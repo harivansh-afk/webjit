@@ -89,6 +89,8 @@ class HarnessTests(unittest.TestCase):
             "blocked": True,
             "verified": False,
             "blocked_text": "access denied",
+            "trajectory_path": "/local/trajectory.json",
+            "run_id": "test-run",
             "model_calls": 1,
             "input_tokens": 3,
             "output_tokens": 4,
@@ -101,6 +103,8 @@ class HarnessTests(unittest.TestCase):
         metrics = {}
         with patch("harness.subprocess.run", return_value=proc) as run:
             run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertEqual(metrics["trajectory_path"], "/local/trajectory.json")
+        self.assertEqual(metrics["run_id"], "test-run")
         self.assertIs(metrics["verified"], False)
         self.assertTrue(metrics["blocked"])
         self.assertEqual(metrics["blocked_text"], "access denied")

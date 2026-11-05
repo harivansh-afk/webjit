@@ -194,15 +194,36 @@ impl Ops {
 
     pub async fn run(&self, name: &str, goal: &str, max_calls: usize) -> Result<Value> {
         let start = std::time::Instant::now();
-        let (b, s) = self.open_session(name, Some("about:blank")).await?;
+        let trajectory = crate::trajectories::Run::new();
+        let (b, s) = match self.open_session(name, Some("about:blank")).await {
+            Ok(session) => session,
+            Err(e) => {
+                trajectory.finish(goal, "about:blank", name, &mut json!({"error":e.to_string(), "wall_s":start.elapsed().as_secs_f64()}));
+                return Err(e);
+            }
+        };
         let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp).await;
-        let requests_path = session::persist_requests(name, &b.conn).await?;
+        let result = run::run(b.clone(), s, goal, max_calls, self.verbose, name, &self.cdp, trajectory.audit.clone()).await;
+        let requests_path = match session::persist_requests(name, &b.conn).await {
+            Ok(path) => path,
+            Err(e) => {
+                let mut value = result.as_ref().ok().and_then(|r|serde_json::to_value(r).ok()).unwrap_or_else(||json!({}));
+                value["error"] = json!(e.to_string());
+                trajectory.finish(goal, "about:blank", name, &mut value);
+                return Err(e);
+            }
+        };
         if let Err(error) = session::compile_recording(&requests_path,
             Some(goal), &self.cdp).await {
             eprintln!("atlas compilation could not start: {error}");
         }
-        let mut r = result?;
+        let mut r = match result {
+            Ok(r) => r,
+            Err(e) => {
+                trajectory.finish(goal, "about:blank", name, &mut json!({"error":e.to_string(),"requests_path":requests_path,"wall_s":start.elapsed().as_secs_f64()}));
+                return Err(e);
+            }
+        };
         r.requests_path = Some(requests_path);
         r.phases.connect = connect_ms;
         r.wall_s = start.elapsed().as_secs_f64();
@@ -210,6 +231,7 @@ impl Ops {
             r.env_ms as f64 + r.model_ms as f64 - r.overlap_ms as f64 + r.phases.total();
         r.unattributed_ms = r.wall_s * 1000.0 - accounted_ms;
         let mut value = serde_json::to_value(&r)?;
+        trajectory.finish(goal, "about:blank", name, &mut value);
         let spans = crate::profile::records();
         if !spans.is_empty() {
             value["profile"] = json!(spans);

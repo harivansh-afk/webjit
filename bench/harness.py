@@ -492,6 +492,8 @@ def run_bdu(task, model, metrics, binary):
         metrics[key] = raw.get(key)
     for key in ("vision_triggered", "vision_steps", "vision_trigger_reason", "vision_image_bytes", "planner_tokens", "vision_tokens"):
         metrics[key] = raw.get(key)
+    metrics["trajectory_path"] = raw.get("trajectory_path")
+    metrics["run_id"] = raw.get("run_id")
     metrics["bdu"] = raw
     metrics["action_history"] = raw.get("programs", [])
     metrics["trace"] = bdu_trace(raw)
