@@ -1,0 +1,57 @@
+[
+  {
+    "mode": "partial",
+    "passed": true,
+    "model_calls": 4,
+    "loop_guard_triggers": 2,
+    "best_effort_returns": 1,
+    "success": true,
+    "blocked": false,
+    "error": null,
+    "trajectory_path": "/home/rathi/.local/share/bdu/trajectories/2026-11-05/1793876259887615412-731326.json"
+  },
+  {
+    "mode": "fallback",
+    "passed": true,
+    "model_calls": 4,
+    "loop_guard_triggers": 2,
+    "best_effort_returns": 1,
+    "success": true,
+    "blocked": false,
+    "error": null,
+    "trajectory_path": "/home/rathi/.local/share/bdu/trajectories/2026-11-05/1793876260462499949-731395.json"
+  },
+  {
+    "mode": "off",
+    "passed": true,
+    "model_calls": 4,
+    "loop_guard_triggers": 0,
+    "best_effort_returns": 0,
+    "success": false,
+    "blocked": false,
+    "error": null,
+    "trajectory_path": "/home/rathi/.local/share/bdu/trajectories/2026-11-05/1793876261531904915-731460.json"
+  },
+  {
+    "mode": "blocked",
+    "passed": true,
+    "model_calls": 0,
+    "loop_guard_triggers": 0,
+    "best_effort_returns": 0,
+    "success": false,
+    "blocked": true,
+    "error": null,
+    "trajectory_path": "/home/rathi/.local/share/bdu/trajectories/2026-11-05/1793876262597684843-731523.json"
+  },
+  {
+    "mode": "redirect",
+    "passed": true,
+    "model_calls": 0,
+    "loop_guard_triggers": 0,
+    "best_effort_returns": 0,
+    "success": false,
+    "blocked": false,
+    "error": "navigate: action failed: navigate http://127.0.0.1:43303/: net::ERR_TOO_MANY_REDIRECTS",
+    "trajectory_path": "/home/rathi/.local/share/bdu/trajectories/2026-11-05/1793876263131086576-731582.json"
+  }
+]

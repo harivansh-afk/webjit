@@ -135,6 +135,18 @@ fast model and otherwise follows the selected model. For example:
 BDU_PROVIDER=openai BDU_MODEL=gpt-5-mini bdu --json run "Go to https://example.com and report the page heading"
 ```
 
+## Loop recovery
+
+`BDU_LOOP_GUARD=1` enables repeated-failure detection and bounded best-effort
+returns; it is off by default. The second repeat, or call 10, requests a final
+answer with unproven requirements. Visible bot/login walls stop immediately.
+JSON exposes `loop_guard_triggers`, `best_effort_returns`, `best_effort` and
+`unproven_requirements`. A best-effort response has `verified: false`; its
+`success: true` means a terminal response exists, not that the task was proved.
+Goal-run transport/navigation failures return JSON with `success: false` and
+`error`; unavailable usage is marked `accounting_available: false`.
+See [the audit and paired evidence](docs/evidence/cap-loops.md).
+
 ## Screenshots
 
 `bdu screenshot [--out file.jpg]` saves a viewport JPEG (quality 60, at most 1280 px wide) and prints its path. `--json` reports `{path, width, height, bytes}`. MCP exposes `screenshot` as an image tool.
