@@ -1,0 +1,39 @@
+{
+  "source_checks": [
+    {
+      "tested_revision": "03cfe36",
+      "paths": [
+        "cli",
+        "crates"
+      ],
+      "unchanged_since_test": true,
+      "worktree_clean": true
+    },
+    {
+      "tested_revision": "3967377",
+      "paths": [
+        "jit"
+      ],
+      "unchanged_since_test": true,
+      "worktree_clean": true
+    }
+  ],
+  "cargo": {
+    "command": "cargo test",
+    "passed": 273,
+    "failed": 0,
+    "ignored": 10,
+    "log_sha256": "2519756229a75dd029c5ac4228b9eea1c63af93ecf22fa239a6053b0bf949e1d"
+  },
+  "pytest": {
+    "command": "(cd jit && uv run pytest)",
+    "passed": 82,
+    "failed": 0,
+    "log_sha256": "8a2c42850525cd2808324d2313513dff6be0834a43f730bb9dc42c9ea421b2a6"
+  },
+  "browser_cleanup": {
+    "port_closed": true,
+    "owned_chrome_processes": [],
+    "session_id": 1920171
+  }
+}
