@@ -1,0 +1,11 @@
+fn main() {
+    let output = std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().expect("git commit provenance");
+    assert!(output.status.success(), "cannot determine bdu commit");
+    println!("cargo:rustc-env=BDU_COMMIT={}", String::from_utf8(output.stdout).unwrap().trim());
+    // Resolve worktree HEAD and its branch ref, not the main checkout's HEAD.
+    for name in ["HEAD", "refs/heads/trajectories"] {
+        if let Ok(out) = std::process::Command::new("git").args(["rev-parse", "--git-path", name]).output() {
+            println!("cargo:rerun-if-changed={}", String::from_utf8_lossy(&out.stdout).trim());
+        }
+    }
+}

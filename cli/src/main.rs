@@ -5,6 +5,7 @@ mod mcp;
 mod ops;
 mod profile;
 mod run;
+mod trajectories;
 mod screenshot;
 mod session;
 mod surface;
@@ -52,6 +53,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Inspect and export local training records without connecting to a browser
+    Trajectories { #[command(subcommand)] cmd: trajectories::Command },
     /// Manage bdu's persistent headful Chromium
     Browser {
         #[command(subcommand)]
@@ -156,7 +159,7 @@ async fn go(cli: &Cli) -> Result<()> {
             Some(endpoint) => endpoint.clone(),
             None if matches!(
                 cli.cmd,
-                Cmd::Browser { .. } | Cmd::Skills { .. } | Cmd::Requests
+                Cmd::Browser { .. } | Cmd::Skills { .. } | Cmd::Requests | Cmd::Trajectories { .. }
             ) =>
             {
                 String::new()
@@ -168,6 +171,7 @@ async fn go(cli: &Cli) -> Result<()> {
     };
     let name = &cli.session;
     let value = match &cli.cmd {
+        Cmd::Trajectories { cmd } => trajectories::run(cmd)?,
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await,
         Cmd::Skills {
@@ -265,6 +269,7 @@ async fn go(cli: &Cli) -> Result<()> {
                 value["title"].as_str().unwrap(),
                 value["url"].as_str().unwrap()
             ),
+            Cmd::Trajectories { .. } => serde_json::to_string_pretty(&value)?,
             Cmd::Explore { .. } => serde_json::to_string_pretty(&value)?,
             Cmd::Screenshot { .. } => value["path"].as_str().unwrap().into(),
             Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),

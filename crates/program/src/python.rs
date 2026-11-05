@@ -789,12 +789,18 @@ impl Executor {
                                     .bytes()
                                     .filter(|b| *b == b'\n')
                                     .count();
+                                let audit_started = std::time::Instant::now();
                                 let result = tokio::time::timeout_at(
                                     deadline.into(),
                                     self.python_host(&call.function_name, &call.args, &mut vars),
                                 )
                                 .await
                                 .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
+                                self.audit_event(serde_json::json!({"kind":"host_call", "language":"py", "step":step,
+                                    "action":call.function_name, "target":arg(&call.args, 0, "target").and_then(|v| object_json(v,0).ok()),
+                                    "result":result.as_ref().ok().and_then(|v| object_json(v.as_ref(),0).ok()),
+                                    "reads":vars, "deopt_reason":result.as_ref().err(),
+                                    "elapsed_ms":audit_started.elapsed().as_secs_f64()*1000., "proofs":self.proof_summary()}));
                                 if call.function_name == "done" {
                                     if let Ok(answer) = &result {
                                         return Ok(answer.as_ref().as_str().unwrap().to_string());

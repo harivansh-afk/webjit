@@ -337,8 +337,10 @@ pub async fn run(
     verbose: bool,
     session: &str,
     cdp: &str,
+    audit: crate::trajectories::Audit,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    crate::trajectories::event(&audit, json!({"kind":"start", "start_url":find_url(goal)}));
     let mut phases = Phases::default();
     let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
         None
@@ -371,6 +373,7 @@ pub async fn run(
         match replay {
             Ok(program) => {
                 let (mut exec, tabs) = executor(browser.clone(), surface.clone());
+                exec.audit = audit.clone();
                 exec = exec
                     .with_navigation_policy(find_url(goal).as_deref())
                     .with_evidence_required(true);
@@ -388,6 +391,8 @@ pub async fn run(
                 let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
                 phases.brief += t.elapsed().as_secs_f64() * 1000.0;
+                crate::trajectories::event(&audit, json!({"kind":"replay", "program":bound.program,
+                    "outcome":outcome,"proofs":exec.proof_summary(),"evidence_contract":exec.evidence_brief()}));
                 if replay_accepted(goal, &outcome, exec.proof_summary(), &replay_brief) {
                     reg.record(&bound.path, true);
                     if verbose {
@@ -463,6 +468,7 @@ pub async fn run(
         phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         brief
     };
+    crate::trajectories::event(&audit, json!({"kind":"initial_brief", "brief":brief}));
     let sdk = if language == "py" {
         bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
     } else {
@@ -521,6 +527,7 @@ pub async fn run(
             surface.clone(),
             pending.clone(),
         ));
+    exec.audit = audit.clone();
     let mut failures = crate::screenshot::FailureDetector::default();
     exec.remember_brief(&brief).await?;
     if verbose {
@@ -561,6 +568,8 @@ pub async fn run(
         let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
         let model_client = client.clone();
         let call_model = model.clone();
+        crate::trajectories::event(&audit, json!({"kind":"planner_input", "call":r.model_calls+1,
+            "model":model, "messages":messages}));
         let call_messages = messages.clone();
         let generation = tokio::spawn(async move {
             let reply = model_client
@@ -636,6 +645,10 @@ pub async fn run(
                 return Err(e);
             }
         };
+        crate::trajectories::event(&audit, json!({"kind":"planner_output", "call":r.model_calls+1,
+            "model":reply.model, "program":reply.program.as_ref().map(|(_,src)|src),
+            "content":reply.content, "usage":reply.usage, "language":executed_language,
+            "outcome":outcome, "proofs":exec.proof_summary(), "evidence_contract":exec.evidence_brief()}));
         r.effects = outcome.effects.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
         previous_env_ms = outcome.env_ms;

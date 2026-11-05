@@ -140,6 +140,7 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    pub audit: Option<Arc<std::sync::Mutex<Vec<serde_json::Value>>>>,
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
     sdk_responses: HashMap<String, (String, serde_json::Value)>,
@@ -186,6 +187,7 @@ impl Executor {
             requirements: Vec::new(),
             evidence_reads: Default::default(),
             guards: Vec::new(),
+            audit: None,
             effects: Vec::new(),
             strict_effects: true,
             surface,
@@ -497,6 +499,10 @@ impl Executor {
         self
     }
     /// Called immediately before each statement executes (including batched actions).
+    pub fn audit_event(&self, value: serde_json::Value) {
+        if let Some(events) = &self.audit { events.lock().unwrap().push(value); }
+    }
+
     pub fn with_progress(
         mut self,
         progress: impl Fn(usize, &Stmt) + Send + Sync + 'static,
@@ -804,6 +810,7 @@ impl Executor {
                     }
                 }
             }
+            let action_started = Instant::now();
             let effect = self
                 .env(async {
                     match stmt {
@@ -831,7 +838,12 @@ impl Executor {
                         _ => unreachable!("only actions enter batches"),
                     }
                 })
-                .await?;
+                .await;
+            self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
+                "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
+                "settle_ms":action_started.elapsed().as_secs_f64()*1000., "timing_scope":"action_including_native_settle",
+                "result":effect.as_ref().ok(), "deopt_reason":effect.as_ref().err()}));
+            let effect = effect?;
             if let Some(effect) = effect {
                 self.effects.push(StepEffect {
                     step: start + offset,
@@ -988,16 +1000,19 @@ impl Executor {
         let wait = self.expect_wait;
         let strict = self.strict_effects;
         let policy = self.navigation_policy.clone();
+        let audit = self.audit.clone();
         let results = join_all(group.iter().map(|&(a, b)| {
             let sem = &sem;
             let free = &free;
             let policy = policy.clone();
+            let audit = audit.clone();
             async move {
                 let _permit = sem.acquire().await.expect("semaphore remains open");
                 let surface = free.lock().await.pop().unwrap();
                 let mut sub = Executor::new(surface.clone())
                     .with_expect_wait(wait)
                     .with_strict_effects(strict);
+                sub.audit = audit;
                 sub.navigation_policy = policy.clone();
                 let mut program = Program {
                     steps: steps[a..b].to_vec(),
@@ -1065,6 +1080,9 @@ impl Executor {
                 if !program.steps[i].is_action() {
                     self.progress(i, &program.steps[i]);
                 }
+                let audit_step = i;
+                let audit_start = Instant::now();
+                let step_result: Result<Option<String>, String> = async {
                 match &program.steps[i] {
                     Stmt::Require { label } => {
                         if !self.requirements.contains(label) {
@@ -1122,7 +1140,7 @@ impl Executor {
                             }
                         }
                         i = j;
-                        continue;
+                        return Ok(None);
                     }
                     stmt @ Stmt::Expect { .. } => {
                         self.observe().await?;
@@ -1232,14 +1250,24 @@ impl Executor {
                     }
                     Stmt::Return { answer } => {
                         return if failure_brief {
-                            self.checked_answer(answer, &vars)
+                            self.checked_answer(answer, &vars).map(Some)
                         } else {
-                            Ok(String::new())
+                            Ok(Some(String::new()))
                         };
                     }
                     _ => unreachable!("all statement variants handled"),
                 }
-                i += 1;
+                Ok(None)
+                }.await;
+                if !program.steps[audit_step].is_action() {
+                    self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl",
+                        "step":audit_step, "statement":crate::unparse(&Program { steps:vec![program.steps[audit_step].clone()] }),
+                        "elapsed_ms":audit_start.elapsed().as_secs_f64()*1000.,
+                        "reads":vars, "result":step_result.as_ref().ok(), "deopt_reason":step_result.as_ref().err(),
+                        "proofs":self.proof_summary()}));
+                }
+                if let Some(answer) = step_result? { return Ok(answer); }
+                if i == audit_step { i += 1; }
             }
             Err("program ended without return".into())
         }
@@ -1418,6 +1446,7 @@ impl Executor {
                     let strict = self.strict_effects;
                     let start = pending_start;
                     let progress = self.progress.clone();
+                    let audit = self.audit.clone();
                     let policy = self.navigation_policy.clone();
                     let task = tokio::spawn(async move {
                         let _permit = sem.acquire().await.expect("stream semaphore open");
@@ -1451,6 +1480,7 @@ impl Executor {
                         })
                         .with_expect_wait(wait)
                         .with_strict_effects(strict);
+                        sub.audit = audit;
                         sub.navigation_policy = policy;
                         let count = steps.len();
                         if let Some(p) = progress {
