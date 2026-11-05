@@ -14,7 +14,7 @@ from jit.live import program
 ROOT=Path(__file__).resolve().parent.parent
 async def main():
     p=argparse.ArgumentParser();p.add_argument('--binary',required=True);p.add_argument('--output',required=True);p.add_argument('--recorded-page',action='store_true');a=p.parse_args()
-    env=dict(os.environ,BDU_CDP='http://127.0.0.1:19233',BDU_SESSION='fetch-diagnose',BDU_SDK='1',BDU_NO_REGISTRY='1',BDU_VERIFY='0')
+    env=dict(os.environ,WEBJIT_CDP='http://127.0.0.1:19233',WEBJIT_SESSION='fetch-diagnose',WEBJIT_SDK='1',WEBJIT_NO_REGISTRY='1',WEBJIT_VERIFY='0')
     async def command(*args):
         proc=await asyncio.create_subprocess_exec(a.binary,'--json',*args,env=env,stdout=-1,stderr=-1)
         try:out,err=await asyncio.wait_for(proc.communicate(),25)
@@ -22,7 +22,7 @@ async def main():
         try:return json.loads(out)
         except ValueError:return {'error':err.decode()[-2000:]}
     async with httpx.AsyncClient() as http:
-        async def targets():return (await http.get(env['BDU_CDP']+'/json/list')).json()
+        async def targets():return (await http.get(env['WEBJIT_CDP']+'/json/list')).json()
         rows=[json.loads(l) for l in (ROOT/'bench/results/warm-first/answer.jsonl').read_text().splitlines()]
         output=Path(a.output);output.parent.mkdir(parents=True,exist_ok=True)
         for row in rows:
@@ -31,13 +31,13 @@ async def main():
             old={t['id'] for t in await targets()}
             site=row['task_definition']['website']
             if a.recorded_page:
-                es=json.loads((Path.home()/'.local/share/bdu/atlas'/urlsplit(site).hostname/'endpoints.json').read_text())
+                es=json.loads((Path.home()/'.local/share/webjit/atlas'/urlsplit(site).hostname/'endpoints.json').read_text())
                 docs=[q['url'] for e in es for q in e.get('examples',[]) if q.get('resource_type')=='Document' and q.get('method')=='GET' and urlsplit(q['url']).netloc==urlsplit(site).netloc]
                 if docs:site=docs[0]
             nav=await command('open',site)
             ts=[t for t in await targets() if t['id'] not in old and t['type']=='page']
             if not ts:raise RuntimeError('No new owned tab: '+str(nav))
-            atlas=Path.home()/'.local/share/bdu/atlas'/urlsplit(row['task_definition']['website']).hostname
+            atlas=Path.home()/'.local/share/webjit/atlas'/urlsplit(row['task_definition']['website']).hostname
             endpoints=json.loads((atlas/'endpoints.json').read_text())
             async with websockets.connect(ts[0]['webSocketDebuggerUrl'],max_size=16*1024*1024) as ws:
                 cdp=CDP(ws);reader=asyncio.create_task(cdp.read())
@@ -45,7 +45,7 @@ async def main():
                 for i,call in enumerate(failed):
                     while not cdp.events.empty():cdp.events.get_nowait()
                     page=await cdp.js('location.href')
-                    path=Path('/tmp/bdu-fetch-fix/probe.py');path.write_text(program(call))
+                    path=Path('/tmp/webjit-fetch-fix/probe.py');path.write_text(program(call))
                     result=await command('program','--lang','py',str(path))
                     events=[]
                     while not cdp.events.empty():

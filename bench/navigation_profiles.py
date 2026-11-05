@@ -24,7 +24,7 @@ SITES = {
 def child():
     OUT.mkdir(parents=True, exist_ok=True)
     metadata = []
-    binaries = (("before", "/tmp/bdu-speed-pre-domcontent"), ("after", str(ROOT / "target/release/bdu")))
+    binaries = (("before", "/tmp/webjit-speed-pre-domcontent"), ("after", str(ROOT / "target/release/webjit")))
     if "--after-only" in sys.argv:
         binaries = binaries[1:]
     for phase, binary in binaries:
@@ -95,10 +95,10 @@ def main():
         return
     guard.ancestors_cache = guard.ancestors()
     guard.audit = ROOT / "docs/evidence/speed-realsites/navigation-handoff-audit.jsonl"
-    env = dict(os.environ, BDU_CDP="http://127.0.0.1:19222", BDU_SESSION="speed")
-    for key in ("BDU_SETTLE_FAST", "BDU_SETTLE_STRICT", "BDU_SETTLE_MAX_MS", "BDU_NAVIGATE_MAX_MS", "BDU_PROMPT", "BDU_LANG"):
+    env = dict(os.environ, WEBJIT_CDP="http://127.0.0.1:19222", WEBJIT_SESSION="speed")
+    for key in ("WEBJIT_SETTLE_FAST", "WEBJIT_SETTLE_STRICT", "WEBJIT_SETTLE_MAX_MS", "WEBJIT_NAVIGATE_MAX_MS", "WEBJIT_PROMPT", "WEBJIT_LANG"):
         env.pop(key, None)
-    with open("/tmp/bdu-cdp-19222-speed.lock", "w") as lock:
+    with open("/tmp/webjit-cdp-19222-speed.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         while True:
             command = ["uv", "run", "bench/navigation_profiles.py", "--child"]

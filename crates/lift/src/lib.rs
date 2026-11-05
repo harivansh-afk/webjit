@@ -1,6 +1,6 @@
 //! Lift a page into a typed [`Tree`] and render it within a token budget.
 //!
-//! Defaults to `Accessibility.getFullAXTree`; `BDU_LIFT=apc` selects the experimental
+//! Defaults to `Accessibility.getFullAXTree`; `WEBJIT_LIFT=apc` selects the experimental
 //! annotated-page-content lifter. Both use backend DOM node ids as action refs.
 
 pub mod apc;
@@ -10,8 +10,8 @@ mod apc_layout;
 use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, Result};
-use bdu_cdp::Page;
-use bdu_core::{Node, Tree};
+use webjit_cdp::Page;
+use webjit_core::{Node, Tree};
 use serde_json::{json, Value};
 
 /// Roles with no meaning for a reader: dropped, children spliced into the parent.
@@ -86,14 +86,14 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
 
 /// Full typed tree of the page's main frame.
 pub async fn snapshot(page: &Page) -> Result<Tree> {
-    match std::env::var("BDU_LIFT").as_deref().unwrap_or("ax") {
+    match std::env::var("WEBJIT_LIFT").as_deref().unwrap_or("ax") {
         "ax" => ax_snapshot(page).await,
         "apc" => apc::snapshot(page).await,
-        other => anyhow::bail!("unknown BDU_LIFT {other:?}; expected ax or apc"),
+        other => anyhow::bail!("unknown WEBJIT_LIFT {other:?}; expected ax or apc"),
     }
 }
 
-/// Explicit AX source, independent of BDU_LIFT.
+/// Explicit AX source, independent of WEBJIT_LIFT.
 pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
     page.cmd("Accessibility.enable", json!({})).await.ok();
     let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
@@ -277,7 +277,7 @@ pub fn structure(tree: &Tree) -> String {
                     .walk()
                     .filter(|c| INTERACTIVE.contains(&c.role.as_str()))
                     .take(6)
-                    .map(|c| format!("{} {}", c.role, bdu_core::quote(&c.name)))
+                    .map(|c| format!("{} {}", c.role, webjit_core::quote(&c.name)))
                     .collect();
                 forms.push(fields.join(", "));
             }
@@ -293,7 +293,7 @@ pub fn structure(tree: &Tree) -> String {
         parts.push(format!(
             "{} {}",
             dialog.role,
-            bdu_core::quote(&clip(&dialog.name, 120))
+            webjit_core::quote(&clip(&dialog.name, 120))
         ));
     }
     if !landmarks.is_empty() {
@@ -382,7 +382,7 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
     let head = format!(
         "url {}\ntitle {}\n{}",
         clip(&tree.url, 100),
-        bdu_core::quote(&clip(&tree.title, 120)),
+        webjit_core::quote(&clip(&tree.title, 120)),
         clip(&structure(tree), 600) + "\n"
     );
     for text_cap in [200usize, 80, 40, 0] {

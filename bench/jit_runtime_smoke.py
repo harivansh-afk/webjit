@@ -8,10 +8,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
-binary = root/'target/release/bdu'
-env = {k:v for k,v in os.environ.items() if not k.startswith('BDU_') and k not in
+binary = root/'target/release/webjit'
+env = {k:v for k,v in os.environ.items() if not k.startswith('WEBJIT_') and k not in
        {'OPENAI_API_KEY','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN'}}
-env.update(BDU_CDP='http://127.0.0.1:19230', BDU_SESSION='jit-runtime-final-smoke')
+env.update(WEBJIT_CDP='http://127.0.0.1:19230', WEBJIT_SESSION='jit-runtime-final-smoke')
 
 def invoke(args, source=None):
     return subprocess.run([str(binary),'--json',*args], input=source, env=env,

@@ -1,15 +1,16 @@
 """Report automatic live SDK answers against unchanged historical UI controls."""
+from result_compat import loads as load_result_json
 import json
 import statistics
 from pathlib import Path
 from collections import Counter
 ROOT=Path(__file__).resolve().parent.parent
 BASE=ROOT/'bench/results'
-def read(path):return [json.loads(l) for l in path.read_text().splitlines() if l] if path.exists() else []
+def read(path):return [load_result_json(l) for l in path.read_text().splitlines() if l] if path.exists() else []
 
 def main():
     runs=read(BASE/'jit-answer.jsonl');judged=read(BASE/'jit-answer.judged.jsonl')
-    ids={t['id'] for t in json.loads((ROOT/'bench/jit-runtime-tasks.json').read_text())}
+    ids={t['id'] for t in load_result_json((ROOT/'bench/jit-runtime-tasks.json').read_text())}
     controls=[r for r in read(BASE/'easy83-owned-main-native-r2.judged.jsonl') if r['task'] in ids]
     lookup={r['task']:r for r in judged}
     # Only replace initially malformed scores; preserve every original judgment.
@@ -33,14 +34,14 @@ def main():
         wall=f"{statistics.median(c['wall_s'] for c in control):.2f}" if control else '—'
         lines.append(f"| {r['task_definition']['goal'].replace('|','/')} | {candidate} | {r.get('p',0):.3f} | {score('judge_a')} | {score('judge_b')} | {r['wall_s']:.2f} | {ui} | {wall} |")
     lines+=['','## Audit and limitations','',f"Measured {len(runs)}/38 runs; judged {len(judged)}/38. Planner calls: {sum(r.get('planner_calls',0) for r in runs)}; phrasing attempts: {sum(r.get('model_calls',0) for r in runs)}. Maximum wall: {max((r['wall_s'] for r in runs),default=0):.3f}s.", '',
-            'Candidate construction shares the offline builder: recorded argument tuples, a goal noun choice, and recorded listing/detail links. A fixed lexical rank selects at most eight sequences, preferring function coverage; no old answerability probability ranks candidates. Calls execute through the current main bdu Python runtime and site prelude. Atlas and binary hashes are checked before each task. Programs, done() rows, SDK telemetry, API exchanges and phrase requests/responses are retained in jit-answer-audit/.', '',
+            'Candidate construction shares the offline builder: recorded argument tuples, a goal noun choice, and recorded listing/detail links. A fixed lexical rank selects at most eight sequences, preferring function coverage; no old answerability probability ranks candidates. Calls execute through the current main webjit Python runtime and site prelude. Atlas and binary hashes are checked before each task. Programs, done() rows, SDK telemetry, API exchanges and phrase requests/responses are retained in jit-answer-audit/.', '',
             'Judge prompts are unchanged. The new arm is added to the observation whitelist. Chosen host rows are serialized with main text before navigation links and capped at 60,000 characters (the same observation given to phrasing); mechanical 3,400-character fragments fit the existing per-entry judge bound. All candidate rows remain in raw artifacts. This richer selected-row observation differs from the historical UI control observation budget. Decisions/phrasing truncation is explicit; no omitted facts are inferred. Wall includes navigation, candidate execution, grading, selection, phrasing and tab cleanup; offline atlas compilation and judging are excluded.','', 'Errors:','']
     for reason,n in Counter(error for r in runs for error in r.get('errors',[])).items():lines.append(f'- {n}: {reason}')
     fail=Counter()
     for r in runs:
         audit=Path(r['audit_dir'])/'result.json'
         if audit.exists():
-            for c in json.loads(audit.read_text())['candidates']:
+            for c in load_result_json(audit.read_text())['candidates']:
                 if not c.get('ok'):fail[(c.get('error') or 'unknown').split(':')[0]]+=1
     events=Counter(event.get('failure_class','success') if not event.get('success') else 'success' for r in runs for event in r.get('calls',[]))
     decisions=[d for r in runs for d in r.get('decisions',[])]

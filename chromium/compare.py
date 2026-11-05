@@ -30,16 +30,16 @@ def main():
     selected = args.tasks.split(",")
     if len(set(selected)) != len(selected) or any(task not in tasks for task in selected):
         parser.error("--tasks must contain unique IDs from bench/tasks.json")
-    binary = ROOT / "target/release/bdu"
-    env = dict(os.environ, BDU_CDP=endpoint, BDU_ENGINE=args.engine,
-               BDU_NO_REGISTRY="1", ANTHROPIC_MODEL="claude-sonnet-5-5",
-               BDU_MODEL_FAST="claude-sonnet-5-5")
+    binary = ROOT / "target/release/webjit"
+    env = dict(os.environ, WEBJIT_CDP=endpoint, WEBJIT_ENGINE=args.engine,
+               WEBJIT_NO_REGISTRY="1", ANTHROPIC_MODEL="claude-sonnet-5-5",
+               WEBJIT_MODEL_FAST="claude-sonnet-5-5")
     done = {json.loads(line)["task"] for line in output.read_text().splitlines()} if output.exists() else set()
     for task_id in selected:
         if task_id in done:
             continue
         task = tasks[task_id]
-        env["BDU_SESSION"] = f"chromium-{args.engine}-{task_id}"
+        env["WEBJIT_SESSION"] = f"chromium-{args.engine}-{task_id}"
         row = dict(task=task_id, engine=args.engine, endpoint=endpoint,
                    model=env["ANTHROPIC_MODEL"],
                    task_sha256=hashlib.sha256(json.dumps(task, sort_keys=True).encode()).hexdigest())
@@ -51,12 +51,12 @@ def main():
             answer = raw.get("answer", "")
             missing = [s for s in task["expect"] if s.lower() not in answer.lower()]
             row.update(success=proc.returncode == 0 and bool(raw.get("success")) and not missing,
-                       missing_expect=missing, bdu=raw, env_ms=raw.get("env_ms"),
+                       missing_expect=missing, webjit=raw, env_ms=raw.get("env_ms"),
                        exit_code=proc.returncode)
         except (subprocess.TimeoutExpired, json.JSONDecodeError) as error:
             detail = str(error)
             if isinstance(error, json.JSONDecodeError):
-                detail = f"bdu exit {proc.returncode}: {proc.stderr}"
+                detail = f"webjit exit {proc.returncode}: {proc.stderr}"
             for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
                 if os.environ.get(key): detail = detail.replace(os.environ[key], "[redacted]")
             row.update(success=False, error=type(error).__name__, error_detail=detail)

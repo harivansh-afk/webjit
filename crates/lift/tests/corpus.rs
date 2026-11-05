@@ -1,7 +1,7 @@
 use std::{fs, path::PathBuf};
 
-use bdu_core::{Node, Tree};
-use bdu_lift::{compact, tree_from_raw};
+use webjit_core::{Node, Tree};
+use webjit_lift::{compact, tree_from_raw};
 use serde_json::Value;
 
 fn fixtures() -> Vec<(String, Value, Tree)> {
@@ -47,7 +47,7 @@ fn check_lines(slug: &str, output: &str, compact: bool) {
             && first[1..].chars().all(|c| c.is_ascii_digit())
         {
             assert!(
-                first[1..].parse::<u64>().unwrap() < bdu_core::SYNTHETIC_REF,
+                first[1..].parse::<u64>().unwrap() < webjit_core::SYNTHETIC_REF,
                 "{slug}: {line}"
             );
             fields.next().unwrap_or("")
@@ -114,7 +114,7 @@ fn table_rows<'a>(node: &'a Node, in_table: bool, out: &mut Vec<&'a Node>) {
 fn corpus_invariants() {
     let mut failures = Vec::new();
     for (slug, _raw, tree) in fixtures() {
-        let header = format!("url {}\ntitle {}\n", tree.url, bdu_core::quote(&tree.title));
+        let header = format!("url {}\ntitle {}\n", tree.url, webjit_core::quote(&tree.title));
         for interactive in [false, true] {
             let output = compact(&tree, 1500, interactive);
             assert!(!output.trim().is_empty(), "{slug}");
@@ -190,7 +190,7 @@ fn corpus_invariants() {
 #[ignore = "regenerates docs/CORPUS.md from checked-in fixtures"]
 fn corpus_report() {
     let fixtures = fixtures();
-    let mut report = String::from("# Page corpus\n\nCaptured with the worktree release binary against Chrome on port 19222, in a dedicated background `BDU_SESSION=corpus` tab; the tab was closed after capture. No login or model calls. Raw fixtures contain public page content and CDP accessibility metadata. Captures are point-in-time observations, not live-site assertions. Iframe fixtures cover the main-frame iframe node; `getFullAXTree` does not recursively capture child-frame documents. Dynamic loading is captured before pressing Start.\n\nRegenerate: `cargo test -p bdu-lift -- --ignored corpus_report`\n\nCharacters are Unicode scalar values; tokens are chars/4 (rounded up). Both compact modes use a 1500 token budget. Landmarks count main/navigation/banner/contentinfo/search/form. Tables count real `table` roles; lists count `list` roles.\n\n| Fixture | URL | Bytes | Raw AX nodes | Tree nodes | Compact chars | Est. tokens | Interactive chars | Landmarks | Tables | Lists |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+    let mut report = String::from("# Page corpus\n\nCaptured with the worktree release binary against Chrome on port 19222, in a dedicated background `WEBJIT_SESSION=corpus` tab; the tab was closed after capture. No login or model calls. Raw fixtures contain public page content and CDP accessibility metadata. Captures are point-in-time observations, not live-site assertions. Iframe fixtures cover the main-frame iframe node; `getFullAXTree` does not recursively capture child-frame documents. Dynamic loading is captured before pressing Start.\n\nRegenerate: `cargo test -p webjit-lift -- --ignored corpus_report`\n\nCharacters are Unicode scalar values; tokens are chars/4 (rounded up). Both compact modes use a 1500 token budget. Landmarks count main/navigation/banner/contentinfo/search/form. Tables count real `table` roles; lists count `list` roles.\n\n| Fixture | URL | Bytes | Raw AX nodes | Tree nodes | Compact chars | Est. tokens | Interactive chars | Landmarks | Tables | Lists |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
     let mut largest = Vec::new();
     let mut no_main = Vec::new();
     for (slug, raw, tree) in &fixtures {
@@ -265,11 +265,11 @@ fn corpus_report() {
 }
 
 /// Live, model-free APC/AX comparison. Includes the previously oversized Linux URL.
-/// BDU_SESSION=apc-lift cargo test -p bdu-lift --test corpus apc_parity -- --ignored --nocapture
+/// WEBJIT_SESSION=apc-lift cargo test -p webjit-lift --test corpus apc_parity -- --ignored --nocapture
 #[tokio::test]
 #[ignore = "requires running Chrome, network, and rewrites the APC report"]
 async fn apc_parity() -> anyhow::Result<()> {
-    use bdu_cdp::Browser;
+    use webjit_cdp::Browser;
     use serde_json::json;
     use std::{
         collections::BTreeSet,
@@ -284,13 +284,13 @@ async fn apc_parity() -> anyhow::Result<()> {
             .map(|n| (n.role.clone(), n.name.clone()))
             .collect()
     }
-    assert_eq!(std::env::var("BDU_SESSION").as_deref(), Ok("apc-lift"));
+    assert_eq!(std::env::var("WEBJIT_SESSION").as_deref(), Ok("apc-lift"));
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let manifest: Value = serde_json::from_str(&fs::read_to_string(
         root.join("crates/lift/fixtures/manifest.json"),
     )?)?;
     let browser =
-        Browser::connect(&std::env::var("BDU_CDP").unwrap_or("http://127.0.0.1:19222".into()))
+        Browser::connect(&std::env::var("WEBJIT_CDP").unwrap_or("http://127.0.0.1:19222".into()))
             .await?;
     let mut report = String::from("\n## Live APC parity\n\nSet overlap is Jaccard: intersection / union of exact `(role, name)` pairs for button, link, textbox, combobox and checkbox; empty/empty is 100%. Both full lifters timed on the same loaded page, without model calls. Includes all 33 manifest URLs, including previously skipped Linux. Timings include CDP, decoding and mapping. AX is main-frame only; APC includes iframe descendants. Failed pages count against the 28-page gate.\n\n| Page | AX ms | APC ms | Interactive overlap % | APC iframe nodes | AX only | APC only |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
     let mut details = String::from("\n### Differences\n\n");
@@ -330,17 +330,17 @@ async fn apc_parity() -> anyhow::Result<()> {
             let apc_ms;
             if index % 2 == 0 {
                 let at = Instant::now();
-                ax = bdu_lift::ax_snapshot(&page).await?;
+                ax = webjit_lift::ax_snapshot(&page).await?;
                 ax_ms = at.elapsed().as_secs_f64() * 1000.;
                 let at = Instant::now();
-                apc = bdu_lift::apc::snapshot(&page).await?;
+                apc = webjit_lift::apc::snapshot(&page).await?;
                 apc_ms = at.elapsed().as_secs_f64() * 1000.;
             } else {
                 let at = Instant::now();
-                apc = bdu_lift::apc::snapshot(&page).await?;
+                apc = webjit_lift::apc::snapshot(&page).await?;
                 apc_ms = at.elapsed().as_secs_f64() * 1000.;
                 let at = Instant::now();
-                ax = bdu_lift::ax_snapshot(&page).await?;
+                ax = webjit_lift::ax_snapshot(&page).await?;
                 ax_ms = at.elapsed().as_secs_f64() * 1000.;
             }
             anyhow::ensure!(

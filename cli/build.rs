@@ -1,11 +1,17 @@
 fn main() {
+    println!("cargo:rerun-if-env-changed=WEBJIT_COMMIT");
+    // Packaged sources have no Git metadata; the packager supplies provenance.
+    if let Ok(revision) = std::env::var("WEBJIT_COMMIT") {
+        println!("cargo:rustc-env=WEBJIT_COMMIT={revision}");
+        return;
+    }
     let output = std::process::Command::new("git")
         .args(["rev-parse", "HEAD"])
         .output()
         .expect("git commit provenance");
-    assert!(output.status.success(), "cannot determine bdu commit");
+    assert!(output.status.success(), "cannot determine webjit commit");
     println!(
-        "cargo:rustc-env=BDU_COMMIT={}",
+        "cargo:rustc-env=WEBJIT_COMMIT={}",
         String::from_utf8(output.stdout).unwrap().trim()
     );
     // Resolve worktree HEAD and its branch ref, not the main checkout's HEAD.

@@ -1,4 +1,5 @@
 """Paired executor-robust tables: judges, wall, calls, tokens, caps, error classes."""
+from result_compat import loads as load_result_json
 import json, statistics, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -10,7 +11,7 @@ ARMS = [('main off r1 (historical)', V/'off-r1.judged.jsonl'), ('main off r2 (hi
         ('baseline r1', R/'baseline-r1.judged.jsonl'), ('baseline r2 partial', R/'baseline-r2-partial.judged.jsonl'),
         ('fixed r1', R/'fixed-r1.judged.jsonl')]
 STRICT = ('005','3dc','95c','cad','d71','20a')
-load = lambda p: [json.loads(l) for l in open(p) if l.strip()]
+load = lambda p: [load_result_json(l) for l in open(p) if l.strip()]
 data = {n: load(p) for n, p in ARMS if p.exists()}
 print('| Arm | Tasks | Judge A | Judge B | Median wall | Mean calls | Mean input tok | Mean output tok | Cap hits (12 calls) | Strict-6 judge B |')
 print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|')

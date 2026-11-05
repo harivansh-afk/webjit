@@ -103,7 +103,7 @@ The payload is a **full page APC protobuf**, including the acted frame; it is no
 
 Morning command: `./chromium/run-patched.sh`, after closing normal Chrome yourself. Rollback: close it normally and run `./chromium/run-patched.sh --stock`. The script was staged, not run. Normal profile is `/home/rathi/.config/chromium`, profile `Default`; discovery used the running IPv4 Chrome arguments/open descriptors and a lock-protected read of `/json/version`. No profile was copied or modified, and 19222 was not driven or stopped.
 
-Commands: `nix build .#chromium-agent -L --keep-going`; `nix build .#chromium-agent-syntax -L --cores 6 --out-link result-agent-act-syntax`; native acceptance `uv run chromium/verify.py --samples 5`; combined timing `BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_AGENT_NAVIGATION_BARRIER=1 target/release/examples/latency <url> <selector> 5`. Fused build, only after the gate: `nix build .#chromium-agent-act -L --keep-going --out-link result-act`.
+Commands: `nix build .#chromium-agent -L --keep-going`; `nix build .#chromium-agent-syntax -L --cores 6 --out-link result-agent-act-syntax`; native acceptance `uv run chromium/verify.py --samples 5`; combined timing `WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 WEBJIT_AGENT_NAVIGATION_BARRIER=1 target/release/examples/latency <url> <selector> 5`. Fused build, only after the gate: `nix build .#chromium-agent-act -L --keep-going --out-link result-act`.
 
 <!-- overnight:end -->
 
@@ -113,10 +113,10 @@ is UTC; the build-3 native-acceptance cutoff for starting build 4 is 2026-11-03 
 
 ## Historical build-2 verification
 
-**Built Chromium 149 works with a bdu compatibility path. The native persistent
+**Built Chromium 149 works with a webjit compatibility path. The native persistent
 session protocol was broken in build 2. Build 3 fixes it and passed native
 acceptance; see the overnight results above.** Manual verification was performed on 2026-11-03, after the automated
-runner stopped at acceptance. [PR #4](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/4).
+runner stopped at acceptance. [PR #4](https://git.harivan.sh/harivansh-afk/webjit/pulls/4).
 
 Build 2 succeeded in **9,366 s**. Its binary is
 `/nix/store/fghi2f4qwqd9x1f9a964mchx2bizc6kk-chromium-149.0.7827.114/bin/chromium`.
@@ -195,9 +195,9 @@ existing store binary is immutable. At the time of that preceding check, the own
 checked; its current build-3 status is above. The earlier handler compile check
 in `results/handler-check.json` verified build 2's source, not this repair.
 
-## bdu: clicks and fills verified with effect reports
+## webjit: clicks and fills verified with effect reports
 
-bdu first tries the existing session. Only the exact pre-dispatch busy error
+webjit first tries the existing session. Only the exact pre-dispatch busy error
 above enables a compatibility path: attach a fresh session, send the Agent
 command, then detach. It never replays a successful action, an actor failure, or
 a lost/timeout reply. Subsequent calls on that Page use three round trips rather
@@ -205,7 +205,7 @@ than one. A unit test covers the transition and checks the exact command sequenc
 A rebuilt fixed browser will retain the direct path without this fallback.
 
 One-shot click/fill/select JSON now includes the actor's full `{result,message,
-effect}` and `sessionWorkaround` flag. On live Heroku login, manual bdu commands
+effect}` and `sessionWorkaround` flag. On live Heroku login, manual webjit commands
 confirmed all of the following (`results/manual-bdu-login.json`):
 
 - `open` and `snapshot -i` exposed Username, Password and Login refs.
@@ -216,15 +216,15 @@ confirmed all of the following (`results/manual-bdu-login.json`):
   execution timestamp, and `sessionWorkaround:true`.
 
 ```sh
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
-  target/release/bdu --json open https://the-internet.herokuapp.com/login
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
-  target/release/bdu --json snapshot -i
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 WEBJIT_SESSION=agent-manual-login \
+  target/release/webjit --json open https://the-internet.herokuapp.com/login
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 WEBJIT_SESSION=agent-manual-login \
+  target/release/webjit --json snapshot -i
 # Use current refs from that snapshot:
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
-  target/release/bdu --json click e2
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 BDU_SESSION=agent-manual-login \
-  target/release/bdu --json fill e2 tomsmith
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 WEBJIT_SESSION=agent-manual-login \
+  target/release/webjit --json click e2
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 WEBJIT_SESSION=agent-manual-login \
+  target/release/webjit --json fill e2 tomsmith
 ```
 
 The compatibility path drops the invoke session's paint monitor when detaching;
@@ -234,10 +234,10 @@ not validation of the intended single-session, pre-armed monitor design.
 ## Comparison and settle latency
 
 One fresh run per engine/task, Sonnet 5.5 for all model calls,
-`BDU_NO_REGISTRY=1`; no registry replays occurred. Agent used 19231 and stock used
+`WEBJIT_NO_REGISTRY=1`; no registry replays occurred. Agent used 19231 and stock used
 19232. The agent needed 18 model calls total, stock 10; wall time therefore is not
-an isolated engine-speed comparison. Environment time is bdu's own `env_ms`.
-Pass means bdu completed and its answer contains every existing task expectation,
+an isolated engine-speed comparison. Environment time is webjit's own `env_ms`.
+Pass means webjit completed and its answer contains every existing task expectation,
 matching `bench/harness.py`; it is not an independent semantic grading system.
 
 <!-- results:start -->
@@ -281,7 +281,7 @@ Latency uses real site interactions: the first HN story's comments link
 (`button[aria-controls="gov-banner"]`). Each of 5 samples reloads the source,
 waits for document load plus an unmeasured 500 ms, and performs an unmeasured
 initial settle. Click dispatch is excluded from settle timing. Stock uses the
-actual `bdu_settle::Settler`, including ChromeSurface's action mark.
+actual `webjit_settle::Settler`, including ChromeSurface's action mark.
 Agent command-only timing excludes session attach/detach; the adjacent column
 includes them, matching the steady-state compatibility path.
 
@@ -311,11 +311,11 @@ uv run chromium/manual-raw.py
 # Use new output paths to avoid resuming the recorded runs:
 uv run chromium/compare.py --engine agent --endpoint http://127.0.0.1:19231 --output /tmp/agent-comparison.jsonl
 uv run chromium/compare.py --engine stock --endpoint http://127.0.0.1:19232 --output /tmp/stock-comparison.jsonl
-cargo build --release -p bdu-settle --example latency
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
-BDU_ENGINE=stock BDU_CDP=http://127.0.0.1:19232 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
-BDU_ENGINE=agent BDU_CDP=http://127.0.0.1:19231 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
-BDU_ENGINE=stock BDU_CDP=http://127.0.0.1:19232 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
+cargo build --release -p webjit-settle --example latency
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
+WEBJIT_ENGINE=stock WEBJIT_CDP=http://127.0.0.1:19232 target/release/examples/latency https://news.ycombinator.com 'a[href^="item?id="]' 5
+WEBJIT_ENGINE=agent WEBJIT_CDP=http://127.0.0.1:19231 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
+WEBJIT_ENGINE=stock WEBJIT_CDP=http://127.0.0.1:19232 target/release/examples/latency https://www.justice.gov 'button[aria-controls="gov-banner"]' 5
 uv run chromium/report.py
 ```
 
@@ -326,7 +326,7 @@ per-sample latency observations are preserved under `results/manual-*`.
 ## Patch and build surface
 
 The flake pins a separate `chromium-nixpkgs` input to
-`3e41b24abd260e8f71dbe2f5737d24122f972158` for Chromium 149; bdu's nixpkgs input is
+`3e41b24abd260e8f71dbe2f5737d24122f972158` for Chromium 149; webjit's nixpkgs input is
 unchanged. `default.nix` appends the patch to the inner `mkChromiumDerivation`
 through `newScope`, retaining the runtime/sandbox wrapper. Full builds compile
 `agent_handler.o` first. Source is extracted, unmodified, under
@@ -379,7 +379,7 @@ nix build .#chromium-agent -L --keep-going
 
 ## Current-main integration (2026-11-03)
 
-[PR #23](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/23) merged the build-3 default and native engine selection independently. Attach probes Agent once; `BDU_ENGINE=cdp` forces the original path. Existing effect observation instrumentation is retained. Build-2 busy-session compatibility is removed from current code; historical results above retain its costs and limitations. PR #4 is rebased on current main and retains the Chromium patches, build expressions and mechanism evidence. The latency example now measures persistent native sessions; use the historical revision for reproducing build-2 compatibility timings.
+[PR #23](https://git.harivan.sh/harivansh-afk/webjit/pulls/23) merged the build-3 default and native engine selection independently. Attach probes Agent once; `WEBJIT_ENGINE=cdp` forces the original path. Existing effect observation instrumentation is retained. Build-2 busy-session compatibility is removed from current code; historical results above retain its costs and limitations. PR #4 is rebased on current main and retains the Chromium patches, build expressions and mechanism evidence. The latency example now measures persistent native sessions; use the historical revision for reproducing build-2 compatibility timings.
 
 ## Incremental fused-command runtime validation
 

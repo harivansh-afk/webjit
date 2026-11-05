@@ -1,4 +1,4 @@
-"""Record every page target while the current-main bdu planner performs a task."""
+"""Record every page target while the current-main webjit planner performs a task."""
 import asyncio
 import base64
 import json
@@ -90,7 +90,7 @@ class Recorder:
                 from .ssr import lift_html
                 lifted=lift_html(data.decode(errors='replace'),r['request']['url'])
                 if len(json.dumps(lifted).encode())<LIMIT:
-                    resp.update(body_lifted=lifted,body_lifted_format='bdu-main-v1')
+                    resp.update(body_lifted=lifted,body_lifted_format='webjit-main-v1')
         except Exception as ex:resp['body_error']=str(ex)
 
     async def post_data(self,sid,rid,r):
@@ -143,20 +143,20 @@ async def collect_tasks(tasks_path,out,binary,only=None,timeout=300,max_calls=12
         h=urlsplit(t['website']).hostname
         if h not in seen:tasks.append(t);seen.add(h)
         if len(tasks)==12:break
-    env=dict(os.environ,BDU_CDP='http://127.0.0.1:19226',BDU_MODEL='claude-sonnet-5-5',BDU_MODEL_FAST='claude-sonnet-5-5',ANTHROPIC_MODEL='claude-sonnet-5-5',BDU_PROVIDER='anthropic',BDU_NO_REGISTRY='1',BDU_VIEWPORT='1280x900')
+    env=dict(os.environ,WEBJIT_CDP='http://127.0.0.1:19226',WEBJIT_MODEL='claude-sonnet-5-5',WEBJIT_MODEL_FAST='claude-sonnet-5-5',ANTHROPIC_MODEL='claude-sonnet-5-5',WEBJIT_PROVIDER='anthropic',WEBJIT_NO_REGISTRY='1',WEBJIT_VIEWPORT='1280x900')
     async with httpx.AsyncClient(timeout=20) as http:
         for task in tasks:
             host=urlsplit(task['website']).hostname
             if only and host!=only:continue
             # Port 19226 is exclusively this job's scratch browser.
-            for t in (await http.get(env['BDU_CDP']+'/json/list')).json():
-                if t['type']=='page' and t['url']!='about:blank':await http.get(env['BDU_CDP']+'/json/close/'+t['id'])
+            for t in (await http.get(env['WEBJIT_CDP']+'/json/list')).json():
+                if t['type']=='page' and t['url']!='about:blank':await http.get(env['WEBJIT_CDP']+'/json/close/'+t['id'])
             old=out/f'{host}.jsonl';backup=out/f'{host}.generic.jsonl'
             if old.exists() and not backup.exists():
                 shutil.copy2(old,backup)
                 ap=old.with_suffix('.actions.json')
                 if ap.exists():shutil.copy2(ap,out/f'{host}.generic.actions.json')
-            version=(await http.get(env['BDU_CDP']+'/json/version')).json()
+            version=(await http.get(env['WEBJIT_CDP']+'/json/version')).json()
             async with websockets.connect(version['webSocketDebuggerUrl'],max_size=16*LIMIT) as ws:
                 u=urlsplit(task['website']);rec=Recorder(ws,f'{u.scheme}://{u.netloc}')
                 reader=asyncio.create_task(rec.read());consumer=asyncio.create_task(rec.consume())

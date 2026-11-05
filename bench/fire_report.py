@@ -1,4 +1,5 @@
 """Summarize immutable harness rows; preserve every warm decision exchange."""
+from result_compat import loads as load_result_json
 import collections
 import hashlib
 import json
@@ -10,8 +11,8 @@ OUT=ROOT/'bench/results/fire-rate'
 
 
 def summarize(name):
-    raw=[json.loads(s) for s in (OUT/(name+'.jsonl')).read_text().splitlines()]
-    judged={r['task']:r for r in [json.loads(s) for s in (OUT/(name+'.judged.jsonl')).read_text().splitlines()]}
+    raw=[load_result_json(s) for s in (OUT/(name+'.jsonl')).read_text().splitlines()]
+    judged={r['task']:r for r in [load_result_json(s) for s in (OUT/(name+'.judged.jsonl')).read_text().splitlines()]}
     assert len(raw)==len(judged)==len({r['task'] for r in raw})
     fires=[r for r in raw if r.get('warm_accepted')]
     return dict(n=len(raw),attempted=sum(bool(r.get('warm_attempted')) for r in raw),fire=len(fires),
@@ -40,11 +41,11 @@ def main():
     with tarfile.open(OUT/'warm-audits.tar.gz','w:gz') as archive:
         for phase in phases:
             for line in (OUT/(phase+'.jsonl')).read_text().splitlines():
-                row=json.loads(line)
-                recording=row.get('bdu',{}).get('requests_path')
+                row=load_result_json(line)
+                recording=row.get('webjit',{}).get('requests_path')
                 if recording:
                     directory=Path(recording).parent
-                    detail={p.stem:json.loads(p.read_text()) for p in directory.glob('*.json') if p.stem in ('detail-capture','detail-choice','atlas')}
+                    detail={p.stem:load_result_json(p.read_text()) for p in directory.glob('*.json') if p.stem in ('detail-capture','detail-choice','atlas')}
                     captures.append(dict(phase=phase,task=row['task'],recording=recording,detail=detail))
                 if not row.get('warm_audit_dir'): continue
                 directory=Path(row['warm_audit_dir']);files=[]

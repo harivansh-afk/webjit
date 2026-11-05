@@ -46,7 +46,7 @@ fn root(var: &str, fallback: &str) -> PathBuf {
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var_os("HOME").expect("HOME must be set")).join(fallback)
         })
-        .join("bdu")
+        .join("webjit")
 }
 fn state_dir() -> PathBuf {
     root("XDG_STATE_HOME", ".local/state")
@@ -132,10 +132,10 @@ async fn start() -> Result<Value> {
     if load().is_some_and(|s| s.alive()) {
         return status().await;
     }
-    let port: u16 = std::env::var("BDU_PORT")
+    let port: u16 = std::env::var("WEBJIT_PORT")
         .unwrap_or_else(|_| "19223".into())
         .parse()
-        .context("BDU_PORT must be a port number")?;
+        .context("WEBJIT_PORT must be a port number")?;
     if port == 0 || port == 19222 {
         bail!("owned browser requires a nonzero port other than the user's 19222");
     }
@@ -145,7 +145,7 @@ async fn start() -> Result<Value> {
     drop(probe);
     let profile = root("XDG_DATA_HOME", ".local/share").join("profile");
     fs::create_dir_all(&profile)?;
-    let binary = std::env::var_os("BDU_CHROMIUM").unwrap_or_else(|| {
+    let binary = std::env::var_os("WEBJIT_CHROMIUM").unwrap_or_else(|| {
         if std::path::Path::new(PATCHED).is_file() { PATCHED.into() }
         else { eprintln!("warning: patched Chromium unavailable; using chromium on PATH (native Agent actions may be unavailable)"); "chromium".into() }
     });

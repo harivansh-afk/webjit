@@ -4,6 +4,7 @@
 # dependencies = []
 # ///
 """Export every historical 12-call row and the manually reviewed primary diagnosis."""
+from result_compat import loads as load_result_json
 import collections
 import hashlib
 import json
@@ -54,20 +55,20 @@ def main():
     for repeat in (1,2):
         path = ROOT.parent/'vision-fallback'/f'bench/results/vision-fallback/off-r{repeat}.judged.jsonl'
         sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
-        for row in map(json.loads,path.read_text().splitlines()):
+        for row in map(load_result_json,path.read_text().splitlines()):
             if row.get('error'):
                 errors.append({k:row.get(k) for k in ('task','repeat','task_definition','error','wall_s')})
             if row.get('model_calls') != 12: continue
             category, note = CLASS[repeat,row['task'][:3]]
             calls=[]
-            reasons={d['call']:d['reason'] for d in row['bdu']['deopts']}
+            reasons={d['call']:d['reason'] for d in row['webjit']['deopts']}
             for trace in row['trace']:
-                if trace.get('kind') != 'bdu_program': continue
+                if trace.get('kind') != 'webjit_program': continue
                 calls.append({'call':trace.get('call'), 'reason':reasons.get(trace.get('call'),'terminal return'),
                     'urls_in_trace':re.findall(r'^url (.+)$',trace.get('tool_result',''),re.M), **trace})
             records.append({'repeat':repeat,'task':row['task'],'goal':row['task_definition']['goal'],
                 'completed':row['completed'],'empty_answer':not row['answer'].strip(), 'category':category,
-                'assessment':note, 'calls':calls, 'programs':row['bdu']['programs'],
+                'assessment':note, 'calls':calls, 'programs':row['webjit']['programs'],
                 'judge_b':row['judge_b']['verdict']})
     assert len(records)==31 and sum(r['empty_answer'] for r in records)==28
     (out/'historical-audit.json').write_text(json.dumps(dict(sources=sources,rows=records,errors=errors),ensure_ascii=False,indent=2)+'\n')

@@ -17,7 +17,7 @@ from jit.links import fetch_program, lift_document
 from jit.live import LiveAnswer
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/fire-rate'
-SCRATCH=Path('/tmp/bdu-fire-rate/smoke')
+SCRATCH=Path('/tmp/webjit-fire-rate/smoke')
 CDP='http://127.0.0.1:19234'
 
 
@@ -53,7 +53,7 @@ async def check(origin):
     assert before==after, 'detail capture leaked or closed another target'
     assert any(r['request']['url']==origin+'/recipe/1' and r['response'].get('body') for r in rows)
     assert any(r['request']['url']==origin+'/api/detail' and 'flour' in (r['response'].get('body') or '') for r in rows)
-    runner=LiveAnswer('Open Form 8843 for 2022',origin,CDP,SCRATCH/'atlas',ROOT/'target/release/bdu',session='fire-smoke',audit=SCRATCH/'audit')
+    runner=LiveAnswer('Open Form 8843 for 2022',origin,CDP,SCRATCH/'atlas',ROOT/'target/release/webjit',session='fire-smoke',audit=SCRATCH/'audit')
     runner.start=time.monotonic();runner.deadline=runner.start+30
     await runner.command(['open',origin+'/search'],10)
     try:

@@ -53,11 +53,11 @@ def failure(reason, status="ungraded"):
 
 def read_evidence(row):
     """A bounded observation whitelist, not the executor's reasoning/response trace."""
-    if row.get("arm") not in {"bdu", "bdu-sdk", "bdu-ui", "jit-cold", "jit-warm", "jit-answer"}:
+    if row.get("arm") not in {"webjit", "webjit-sdk", "webjit-ui", "jit-cold", "jit-warm", "jit-answer"}:
         return []
     result = []
     for entry in row.get("trace", []):
-        if not isinstance(entry, dict) or entry.get("kind") != "bdu_program":
+        if not isinstance(entry, dict) or entry.get("kind") != "webjit_program":
             continue
         if not all(isinstance(entry.get(k), str) for k in ("program", "tool_result")):
             continue

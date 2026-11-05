@@ -1,6 +1,6 @@
 //! Local-only acceptance: an owned headless Chrome and an ephemeral HTTP fixture.
 use anyhow::{Context, Result};
-use bdu_core::{resolve, Surface};
+use webjit_core::{resolve, Surface};
 use serde_json::{json, Value};
 use std::{
     process::{Child, Command, Stdio},
@@ -27,9 +27,9 @@ async fn recorder_headless_chrome() -> Result<()> {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
         .as_nanos();
-    let profile = std::env::temp_dir().join(format!("bdu-recorder-test-{stamp}"));
+    let profile = std::env::temp_dir().join(format!("webjit-recorder-test-{stamp}"));
     let child =
-        Command::new(std::env::var("BDU_TEST_CHROME").unwrap_or_else(|_| "chromium".into()))
+        Command::new(std::env::var("WEBJIT_TEST_CHROME").unwrap_or_else(|_| "chromium".into()))
             .args([
                 "--headless=new",
                 "--no-sandbox",
@@ -140,7 +140,7 @@ async fn recorder_headless_chrome() -> Result<()> {
             });
         }
     });
-    let browser = Arc::new(bdu_cdp::Browser::connect(&format!("http://127.0.0.1:{port}")).await?);
+    let browser = Arc::new(webjit_cdp::Browser::connect(&format!("http://127.0.0.1:{port}")).await?);
     let id = browser.new_target("about:blank", false).await?;
     let surface = Arc::new(crate::surface::ChromeSurface::attach(&browser, &id, false).await?);
     surface
@@ -149,7 +149,7 @@ async fn recorder_headless_chrome() -> Result<()> {
         .context("fixture navigation")?;
     surface.settle().await.context("fixture settle")?;
     let tree = surface.tree().await?;
-    let node = resolve(&tree, &bdu_program::parse_target("button Search")?)?;
+    let node = resolve(&tree, &webjit_program::parse_target("button Search")?)?;
     surface.click(node.r#ref).await.context("fixture click")?;
     let rows = surface.requests(Some("/api/search")).await?;
     assert_eq!(rows[0]["action"], 1, "{rows}");
@@ -168,8 +168,8 @@ async fn recorder_headless_chrome() -> Result<()> {
         assert!(xhr["timing"]["started_ms"].as_u64() >= xhr["action"]["mark_ms"].as_u64());
     }
     let brief = surface.brief(1500).await.context("fixture brief")?;
-    let baseline = bdu_lift::compact(&surface.tree().await?, 1500, false);
-    if std::env::var("BDU_BRIEF_DATA").ok().as_deref() == Some("1") {
+    let baseline = webjit_lift::compact(&surface.tree().await?, 1500, false);
+    if std::env::var("WEBJIT_BRIEF_DATA").ok().as_deref() == Some("1") {
         let without_hint = brief
             .lines()
             .filter(|l| !l.starts_with("data:"))
@@ -180,7 +180,7 @@ async fn recorder_headless_chrome() -> Result<()> {
     } else {
         assert_eq!(brief.as_bytes(), baseline.as_bytes());
     }
-    let mut exec = bdu_program::Executor::new(surface.clone());
+    let mut exec = webjit_program::Executor::new(surface.clone());
     let result = exec.run_python(r#"
 rows = requests('/api/search')
 assert rows[0]['body']['items'] == [1, 'two', True, None]
@@ -212,7 +212,7 @@ done('verified')
 "#).await;
     assert_eq!(
         result.status,
-        bdu_program::Status::Done,
+        webjit_program::Status::Done,
         "{}",
         result.reason
     );
@@ -224,11 +224,11 @@ done('verified')
         "body":"{\"query\":\"read only\"}","safe":true,"safe_probability":1.0,"response_format":"json",
         "response_schema":{"type":"object"},"row_path":[],"row_fields":[{"name":"count","path":["count"]}]}),
     ];
-    let sdk = bdu_program::sdk::Sdk {
-        source: bdu_program::sdk::prelude(&endpoints).map_err(anyhow::Error::msg)?,
+    let sdk = webjit_program::sdk::Sdk {
+        source: webjit_program::sdk::prelude(&endpoints).map_err(anyhow::Error::msg)?,
         endpoints,
     };
-    let mut sdk_exec = bdu_program::Executor::new(surface.clone()).with_sdk(Some(sdk));
+    let mut sdk_exec = webjit_program::Executor::new(surface.clone()).with_sdk(Some(sdk));
     let sdk_result = sdk_exec
         .run_python(
             "rows = site.json_post()\nassert rows[0]['count'] == 4\ndone('JSON header preserved')",
@@ -236,7 +236,7 @@ done('verified')
         .await;
     assert_eq!(
         sdk_result.status,
-        bdu_program::Status::Done,
+        webjit_program::Status::Done,
         "{}",
         sdk_result.reason
     );
@@ -277,10 +277,10 @@ done('verified')
         .await?;
     assert_eq!(value["body"]["ok"], true);
 
-    let result = exec.run(&bdu_program::parse("requests rows = /api/search\nfetch data = /api/search\njs title = document.title\nreturn {title}")?, Default::default()).await;
+    let result = exec.run(&webjit_program::parse("requests rows = /api/search\nfetch data = /api/search\njs title = document.title\nreturn {title}")?, Default::default()).await;
     assert_eq!(
         result.status,
-        bdu_program::Status::Done,
+        webjit_program::Status::Done,
         "{}",
         result.reason
     );

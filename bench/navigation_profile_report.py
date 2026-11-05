@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """Aggregate the final model-free probes; retain failed attempts in denominators."""
+from result_compat import loads as load_result_json
 import json
 import statistics
 from pathlib import Path
@@ -16,7 +17,7 @@ def main():
             directory = "navigation-handoff" + ("-bgg-browse" if site == "bgg" else "")
             if phase == "after":
                 directory += "-final-spa"
-            records = json.loads((EVIDENCE / directory / "summary.json").read_text())
+            records = load_result_json((EVIDENCE / directory / "summary.json").read_text())
             output[site][phase] = {"source": directory + "/summary.json"}
             for kind in ("open", "click"):
                 data = [r for r in records if r["site"] == site and r["phase"] == phase and r["kind"] == kind]

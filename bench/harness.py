@@ -6,6 +6,7 @@
 """Run the browser arms serially; append one durable JSON record per run."""
 
 import argparse
+from result_compat import loads as load_result_json
 import fcntl
 import hashlib
 import json
@@ -26,10 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 AB_ARMS = ("ab-step", "ab-batch")
 # Open-source agents run as their own processes; see bench/arms/.
 COMPETITORS = {"browser-use": "browser_use", "stagehand": "stagehand"}
-ARMS = ("bdu", "jit-cold", "jit-warm", *AB_ARMS, *COMPETITORS)
+ARMS = ("webjit", "jit-cold", "jit-warm", *AB_ARMS, *COMPETITORS)
 COMMAND_LIMIT = 25
-# bdu attaches to this CDP endpoint; override to run on a private Chromium.
-BDU_CDP = os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
+# webjit attaches to this CDP endpoint; override to run on a private Chromium.
+WEBJIT_CDP = os.environ.get("WEBJIT_CDP", "http://127.0.0.1:19222")
 TASK_TIMEOUT_S = 180
 ARMS_DIR = ROOT / "bench/arms"
 # The NixOS chromium wrapper injects Wayland and keyring flags; later flags win.
@@ -100,7 +101,7 @@ def read_results(path, repair=False):
     offset = 0
     for line in data.splitlines(keepends=True):
         try:
-            row = json.loads(line)
+            row = load_result_json(line)
         except json.JSONDecodeError:
             if not line.endswith(b"\n") and offset + len(line) == len(data):
                 if repair:
@@ -155,7 +156,7 @@ def page_count(cdp=None):
     """Open page targets in the attached Chrome, or None when CDP is unreachable."""
     from urllib.request import urlopen
 
-    cdp = cdp or os.environ.get("BDU_CDP", "http://127.0.0.1:19222")
+    cdp = cdp or os.environ.get("WEBJIT_CDP", "http://127.0.0.1:19222")
     try:
         with urlopen(cdp + "/json", timeout=2) as response:
             return sum(t.get("type") == "page" for t in json.load(response))
@@ -166,7 +167,7 @@ def page_count(cdp=None):
 def competitor_pages():
     """Snapshot targets so cleanup touches only pages created by this run."""
     from urllib.request import urlopen
-    with urlopen(BDU_CDP + "/json", timeout=5) as response:
+    with urlopen(WEBJIT_CDP + "/json", timeout=5) as response:
         return {t["id"] for t in json.load(response) if t.get("type") == "page"}
 
 
@@ -188,7 +189,7 @@ def close_competitor_pages(before):
             raise RuntimeError("could not verify competitor page cleanup") from last_error
         for target in remaining or ():
             try:
-                with urlopen(BDU_CDP + "/json/close/" + target, timeout=1) as response:
+                with urlopen(WEBJIT_CDP + "/json/close/" + target, timeout=1) as response:
                     response.read()
             except OSError as exc:
                 # Another close can remove a target after the snapshot. Keep closing
@@ -342,7 +343,7 @@ class AgentBrowser:
 def run_ab(task, arm, model, metrics, browser):
     import anthropic
 
-    # Match bdu's auth precedence. Disable SDK retries so call counts remain literal.
+    # Match webjit's auth precedence. Disable SDK retries so call counts remain literal.
     auth = (
         {"api_key": os.environ["ANTHROPIC_API_KEY"], "auth_token": None}
         if os.environ.get("ANTHROPIC_API_KEY")
@@ -380,7 +381,7 @@ def run_ab(task, arm, model, metrics, browser):
             uses = [block for block in reply.content if block.type == "tool_use"]
             permitted = {t["name"] for t in allowed}
             if not uses and not nudged:
-                # Same one-shot nudge bdu gives its model when it answers in prose.
+                # Same one-shot nudge webjit gives its model when it answers in prose.
                 nudged = True
                 messages.append(
                     {"role": "user", "content": "Respond with a tool call."}
@@ -421,7 +422,7 @@ def run_ab(task, arm, model, metrics, browser):
     metrics["error"] = "model call limit reached without done"
 
 
-def bdu_trace(raw):
+def webjit_trace(raw):
     """Only executed programs and host feedback; never assistant reasoning.
 
     Legacy binaries have programs but no exported tool results. Mark that absence
@@ -429,14 +430,14 @@ def bdu_trace(raw):
     """
     if "trace" not in raw:
         return [
-            {"kind": "bdu_program", "program_index": i,
+            {"kind": "webjit_program", "program_index": i,
              "program": redact(program)[:4000], "tool_result": None,
              "returned_to_model": None, "trace_available": False}
             for i, program in enumerate(raw.get("programs", []), 1)
         ]
     result = []
     for entry in raw["trace"]:
-        if not isinstance(entry, dict) or entry.get("kind") != "bdu_program":
+        if not isinstance(entry, dict) or entry.get("kind") != "webjit_program":
             continue
         item = {key: entry[key] for key in (
             "kind", "call", "program_index", "returned_to_model",
@@ -457,17 +458,17 @@ def read_loadavg():
         return None
 
 
-def run_bdu(task, model, metrics, binary):
+def run_webjit(task, model, metrics, binary):
     env = dict(
         os.environ,
-        BDU_SESSION=os.environ.get("BDU_SESSION", "hard-tasks"),
-        BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
+        WEBJIT_SESSION=os.environ.get("WEBJIT_SESSION", "hard-tasks"),
+        WEBJIT_CDP=os.environ.get("WEBJIT_CDP", "http://127.0.0.1:19222"),
         ANTHROPIC_MODEL=model,
-        BDU_MODEL=model,
-        BDU_MODEL_FAST=model,
+        WEBJIT_MODEL=model,
+        WEBJIT_MODEL_FAST=model,
     )
     # Capture invocation provenance before a timeout can discard the CLI's JSON.
-    metrics["prompt_variant"] = env.get("BDU_PROMPT")
+    metrics["prompt_variant"] = env.get("WEBJIT_PROMPT")
     metrics["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None
     proc = subprocess.run(
         [str(binary), "--profile", "--json", "run", task["goal"], "--max-calls", "12"],
@@ -481,7 +482,7 @@ def run_bdu(task, model, metrics, binary):
         raw = json.loads(proc.stdout)
     except json.JSONDecodeError:
         raise ValueError(
-            f"bdu returned non-JSON (exit {proc.returncode}): {proc.stderr}"
+            f"webjit returned non-JSON (exit {proc.returncode}): {proc.stderr}"
         ) from None
     for key in ("loop_guard_triggers", "best_effort_returns", "best_effort", "unproven_requirements"):
         metrics[key] = raw.get(key)
@@ -496,10 +497,10 @@ def run_bdu(task, model, metrics, binary):
         metrics[key] = raw.get(key)
     metrics["trajectory_path"] = raw.get("trajectory_path")
     metrics["run_id"] = raw.get("run_id")
-    metrics["bdu"] = raw
+    metrics["webjit"] = raw
     metrics["action_history"] = raw.get("programs", [])
-    metrics["trace"] = bdu_trace(raw)
-    metrics["prompt_variant"] = raw.get("prompt_variant", env.get("BDU_PROMPT"))
+    metrics["trace"] = webjit_trace(raw)
+    metrics["prompt_variant"] = raw.get("prompt_variant", env.get("WEBJIT_PROMPT"))
     for key in (
         "answer",
         "model_calls",
@@ -510,9 +511,9 @@ def run_bdu(task, model, metrics, binary):
     ):
         metrics[key] = raw[key]
     metrics["completed"] = bool(raw["success"])
-    metrics["bdu_wall_s"] = raw["wall_s"]
+    metrics["webjit_wall_s"] = raw["wall_s"]
     if proc.returncode:
-        metrics["error"] = f"bdu exit {proc.returncode}: {proc.stderr}"
+        metrics["error"] = f"webjit exit {proc.returncode}: {proc.stderr}"
 
 
 def competitor_command(arm, config):
@@ -543,7 +544,7 @@ def run_competitor(task, arm, model, metrics, cwd):
         "timeout_s": timeout_s,
         "timeout_ms": timeout_s * 1000,
         "chromium": chromium,
-        "cdp_url": os.environ.get("BDU_CDP", BDU_CDP),
+        "cdp_url": os.environ.get("WEBJIT_CDP", WEBJIT_CDP),
         "chromium_args": CHROMIUM_ARGS,
         "out": str(out),
     }
@@ -612,7 +613,7 @@ def chrome_lock_path(cdp):
     port = endpoint.port
     if port is None:
         port = {"http": 80, "ws": 80, "https": 443, "wss": 443}[endpoint.scheme]
-    return Path(f"/tmp/bdu-chrome-{port}.lock")
+    return Path(f"/tmp/webjit-chrome-{port}.lock")
 
 
 def harness_lock_path(results):
@@ -622,7 +623,7 @@ def harness_lock_path(results):
     )
 
 
-CHROME_LOCK = chrome_lock_path(BDU_CDP)
+CHROME_LOCK = chrome_lock_path(WEBJIT_CDP)
 
 
 def challenge_text(text):
@@ -685,8 +686,8 @@ def run_one(*args, **kwargs):
 
 
 def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
-    if arm in {"jit-cold", "jit-warm"} and os.environ.get("BDU_CDP") != "http://127.0.0.1:19227":
-        raise ValueError("JIT requires its private BDU_CDP=http://127.0.0.1:19227")
+    if arm in {"jit-cold", "jit-warm"} and os.environ.get("WEBJIT_CDP") != "http://127.0.0.1:19227":
+        raise ValueError("JIT requires its private WEBJIT_CDP=http://127.0.0.1:19227")
     metrics = {
         "task": task["id"],
         "arm": arm,
@@ -727,7 +728,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
             goal=task["goal"]
             + "\nRead only. Never log in, buy, book, order, post, submit forms except public searches, or change account state. Stop if authentication or a transaction is required. Start on the named website; do not use Google Search.",
         )
-    with tempfile.TemporaryDirectory(prefix="bdu-bench-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="webjit-bench-") as tmp:
         cwd = Path(tmp)
         browser = None
         if arm in AB_ARMS:
@@ -759,7 +760,7 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                 from arms.jit_arm import run_jit
                 run_jit(task, arm, model, metrics, binary)
             else:
-                run_bdu(task, model, metrics, binary)
+                run_webjit(task, model, metrics, binary)
         except Exception as exc:  # noqa: BLE001 - isolate a failed run and always clean up
             # Do not persist SDK errors, headers, request objects or credentials.
             detail = str(exc)
@@ -795,9 +796,9 @@ def _run_one(task, arm, repeat, model, binary, timeout_s=180, skip_write=False):
                         [str(binary), "close"],
                         env=dict(
                             os.environ,
-                            BDU_SESSION=("jit-experiment" if arm in {"jit-cold", "jit-warm"}
-                                         else os.environ.get("BDU_SESSION", "hard-tasks")),
-                            BDU_CDP=os.environ.get("BDU_CDP", "http://127.0.0.1:19222"),
+                            WEBJIT_SESSION=("jit-experiment" if arm in {"jit-cold", "jit-warm"}
+                                         else os.environ.get("WEBJIT_SESSION", "hard-tasks")),
+                            WEBJIT_CDP=os.environ.get("WEBJIT_CDP", "http://127.0.0.1:19222"),
                         ),
                         check=False,
                         capture_output=True,
@@ -873,7 +874,7 @@ def main():
     parser.add_argument(
         "--results", type=Path, default=ROOT / f"bench/results/{today()}.jsonl"
     )
-    parser.add_argument("--bdu", type=Path, default=ROOT / "target/release/bdu")
+    parser.add_argument("--webjit", type=Path, default=ROOT / "target/release/webjit")
     args = parser.parse_args()
     tasks = load_tasks(args.tasks_file)
     if args.levels:
@@ -898,8 +899,8 @@ def main():
     model = os.environ.get("ANTHROPIC_MODEL")
     if not args.dry_run and not model:
         parser.error("set ANTHROPIC_MODEL (same model for every arm)")
-    if not args.dry_run and "bdu" in arms and not args.bdu.is_file():
-        parser.error(f"build bdu first: missing {args.bdu}")
+    if not args.dry_run and "webjit" in arms and not args.webjit.is_file():
+        parser.error(f"build webjit first: missing {args.webjit}")
     # Protect result repair/appends; run_one separately locks the shared browser.
     lock = None
     if not args.dry_run:
@@ -946,7 +947,7 @@ def main():
                 arm,
                 repeat,
                 model,
-                args.bdu.resolve(),
+                args.webjit.resolve(),
                 args.timeout,
                 args.skip_write,
             )

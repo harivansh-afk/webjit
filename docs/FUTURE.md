@@ -38,7 +38,7 @@ every time. Four assets, each one compounding:
    still loading", in a few hundred milliseconds, from text or a screenshot,
    independent of the planner. OpenAI's Decisions API is this today; our own
    classifier trained on our judge labels is this tomorrow.
-4. **A policy trained on our own trajectories**: a small model that writes bdu
+4. **A policy trained on our own trajectories**: a small model that writes webjit
    programs or picks the next action, distilled from the big planner's judged runs
    on the atlas. Local, sub-second.
 
@@ -93,7 +93,7 @@ have been filling with the most expensive model in the loop.
    parameters, runs on Spark in tens of milliseconds. Removes the external
    dependency and the per-call cost for the most frequent question in the loop.
 2. **Policy model** (months). Inputs: goal, brief with atlas schemas, values read so
-   far. Output: a bdu program or a next statement. Data: the data engine below.
+   far. Output: a webjit program or a next statement. Data: the data engine below.
    Start from an open 7 to 14B base, fine-tune on Spark; from-scratch only if the
    data engine produces enough tokens to justify it. This is what makes seen sites
    zero-planner and unseen sites one-planner-at-most.

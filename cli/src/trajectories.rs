@@ -12,7 +12,7 @@ use std::{
 
 pub type Audit = Option<Arc<Mutex<Vec<Value>>>>;
 pub fn audit() -> Audit {
-    (std::env::var("BDU_TRAJECTORIES").as_deref() != Ok("0"))
+    (std::env::var("WEBJIT_TRAJECTORIES").as_deref() != Ok("0"))
         .then(|| Arc::new(Mutex::new(Vec::new())))
 }
 pub fn event(audit: &Audit, event: impl FnOnce() -> Value) {
@@ -21,11 +21,11 @@ pub fn event(audit: &Audit, event: impl FnOnce() -> Value) {
     }
 }
 pub fn root() -> PathBuf {
-    std::env::var_os("BDU_TRAJECTORY_DIR")
+    std::env::var_os("WEBJIT_TRAJECTORY_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
-                .join(".local/share/bdu/trajectories")
+                .join(".local/share/webjit/trajectories")
         })
 }
 const LIMIT: usize = 64 * 1024;
@@ -49,7 +49,7 @@ fn sanitize(value: &mut Value, path: &str, truncated: &mut Vec<String>, secrets:
                     map.insert("encoded_bytes".into(), json!(bytes));
                 }
             }
-            let clean = bdu_cdp::recording::redact(&Value::Object(map.clone()));
+            let clean = webjit_cdp::recording::redact(&Value::Object(map.clone()));
             for (key, child) in map {
                 if clean[key] == "<redacted>" {
                     *child = json!("<redacted>");
@@ -159,7 +159,7 @@ pub fn persist(root: &Path, mut record: Value) -> Result<PathBuf> {
     let tmp = dir.join(format!(".{id}.tmp"));
     let result = (|| -> Result<()> {
         let mut file = private_file(&tmp)?;
-        writeln!(file, "{}", bdu_cdp::recording::jsonl(&record)?)?;
+        writeln!(file, "{}", webjit_cdp::recording::jsonl(&record)?)?;
         file.sync_all()?;
         // Never replace an existing run, even on an identity collision.
         fs::hard_link(&tmp, &path)?;
@@ -199,7 +199,7 @@ impl Run {
             .map(|s| s.to_string_lossy().into_owned());
         let mut record = result.clone();
         record["schema_version"] = json!(1);
-        record["bdu_commit"] = json!(env!("BDU_COMMIT"));
+        record["webjit_commit"] = json!(env!("WEBJIT_COMMIT"));
         record["run_id"] = json!(self.id);
         record["date"] = json!(self.date);
         record["goal"] = json!(goal);
@@ -357,7 +357,7 @@ fn export(rows: &[Value], path: &Path, judged_only: bool) -> Result<usize> {
         .iter()
         .filter(|r| !judged_only || r["judge"].is_object())
     {
-        writeln!(file, "{}", bdu_cdp::recording::jsonl(row)?)?;
+        writeln!(file, "{}", webjit_cdp::recording::jsonl(row)?)?;
         count += 1;
     }
     file.sync_all()?;
@@ -378,7 +378,7 @@ mod tests {
     use super::*;
     fn temp() -> PathBuf {
         let p = std::env::temp_dir().join(format!(
-            "bdu-trajectory-test-{}-{}",
+            "webjit-trajectory-test-{}-{}",
             std::process::id(),
             chrono::Utc::now().timestamp_nanos_opt().unwrap()
         ));

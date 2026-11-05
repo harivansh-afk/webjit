@@ -1,8 +1,8 @@
 //! Shared one-shot browser operations for the CLI and MCP server.
 use crate::{profile::span, run, session, surface::ChromeSurface};
 use anyhow::{bail, Context, Result};
-use bdu_cdp::Browser;
-use bdu_core::{resolve, Surface, Target};
+use webjit_cdp::Browser;
+use webjit_core::{resolve, Surface, Target};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -14,7 +14,7 @@ pub struct Ops {
 }
 
 fn parse_target(text: &str) -> Result<Target> {
-    bdu_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
+    webjit_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
 }
 
 impl Ops {
@@ -39,7 +39,7 @@ impl Ops {
                 )?;
                 id
             }
-            _ => bail!("no tab for session {:?}; run `bdu open <url>` first", name),
+            _ => bail!("no tab for session {:?}; run `webjit open <url>` first", name),
         };
         let surface = ChromeSurface::attach(&browser, &target, !self.background).await?;
         Ok((browser, Arc::new(surface)))
@@ -80,7 +80,7 @@ impl Ops {
         let shot = self.capture(name).await?;
         let path = out.map(std::path::PathBuf::from).unwrap_or_else(|| {
             std::env::temp_dir().join(format!(
-                "bdu-screenshot-{}-{}.jpg",
+                "webjit-screenshot-{}-{}.jpg",
                 std::process::id(),
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
@@ -102,10 +102,10 @@ impl Ops {
     ) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         if raw {
-            let v = if std::env::var("BDU_LIFT").as_deref() == Ok("apc") {
-                bdu_lift::apc::raw_snapshot(&s.page).await?
+            let v = if std::env::var("WEBJIT_LIFT").as_deref() == Ok("apc") {
+                webjit_lift::apc::raw_snapshot(&s.page).await?
             } else {
-                bdu_lift::raw_snapshot(&s.page).await?
+                webjit_lift::raw_snapshot(&s.page).await?
             };
             return Ok(v);
         }
@@ -113,7 +113,7 @@ impl Ops {
         let text = if full {
             t.render()
         } else {
-            bdu_lift::compact(&t, budget, interactive)
+            webjit_lift::compact(&t, budget, interactive)
         };
         Ok(json!({"text": text, "nodes": t.root.walk().count()}))
     }

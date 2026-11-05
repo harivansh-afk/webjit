@@ -13,7 +13,7 @@ async fn main() -> anyhow::Result<()> {
         let requirements: Vec<String> = serde_json::from_value(case["requirements"].clone())?;
         let reads: Vec<(String, String)> = serde_json::from_value(case["reads"].clone())?;
         let guards: Vec<String> = serde_json::from_value(case["guards"].clone())?;
-        let body = bdu_verify::request(
+        let body = webjit_verify::request(
             case["goal"].as_str().unwrap(),
             &requirements,
             &reads,

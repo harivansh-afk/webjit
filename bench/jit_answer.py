@@ -20,7 +20,7 @@ def harness_row(task,result,manifest):
         try:values=json.loads(raw['answer']) if raw.get('success') else None
         except (ValueError,KeyError):values=None
         observation='Values read:\n'+json.dumps(values,ensure_ascii=False) if values is not None else 'Execution outcome: '+str(p.get('error') or raw.get('answer',''))
-        trace.append(dict(kind='bdu_program',program_index=i,program=p['program'],tool_result=observation,
+        trace.append(dict(kind='webjit_program',program_index=i,program=p['program'],tool_result=observation,
                           returned_to_model=bool(result['model_calls']),tool_result_truncated=False,program_truncated=False))
     # The phrase call's actual observation, split into the judge's existing 4K bound.
     # This is mechanical serialization of host-returned rows, never model-generated evidence.
@@ -28,7 +28,7 @@ def harness_row(task,result,manifest):
         observed=evidence(result['rows']);text=observed['rows'];idx=result['best_program_index']
         source=result['programs'][idx-1]['program']
         for start in range(0,len(text),3400):
-            trace.append(dict(kind='bdu_program',program_index=idx,program=source,
+            trace.append(dict(kind='webjit_program',program_index=idx,program=source,
                               tool_result=f'Values read (chosen SDK rows, fragment {start//3400+1}; full observation truncated={observed["truncated"]}):\n'+text[start:start+3400],
                               returned_to_model=True,tool_result_truncated=observed['truncated'],program_truncated=False))
     return dict(task=task['id'],task_definition=task,task_sha256=hashlib.sha256(json.dumps(task,sort_keys=True).encode()).hexdigest(),
@@ -45,7 +45,7 @@ def harness_row(task,result,manifest):
 async def main():
     os.environ['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
     manifest=json.loads((BASE/'jit-answer-manifest.json').read_text())
-    binary=Path('/home/rathi/Documents/Git/browser-dom-use/target/release/bdu')
+    binary=Path('/home/rathi/Documents/Git/webjit/target/release/webjit')
     atlas=Path(manifest['atlas_dir'])
     tasks=json.loads((ROOT/'bench/jit-runtime-tasks.json').read_text())+json.loads((BASE/'recordings-arbitrary/tasks.json').read_text())
     assert len(tasks)==38 and len({t['id'] for t in tasks})==38

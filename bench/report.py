@@ -63,7 +63,7 @@ def repeat_agreement(rows):
 
 def reported_usage(row):
     """A killed CLI's zero placeholders are not measured usage."""
-    key = {"bdu": "bdu", "browser-use": "browser_use", "stagehand": "stagehand"}.get(
+    key = {"webjit": "webjit", "browser-use": "browser_use", "stagehand": "stagehand"}.get(
         row["arm"]
     )
     raw = row.get(key) if key else None

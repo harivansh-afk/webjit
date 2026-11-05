@@ -4,6 +4,7 @@
 # ///
 """Failure and deopt taxonomy per model and arm from one or more results files."""
 
+from result_compat import loads as load_result_json
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ def category(reason):
 
 def main(paths):
     for path in paths:
-        rows = [json.loads(l) for l in Path(path).open()]
+        rows = [load_result_json(l) for l in Path(path).open()]
         by = defaultdict(list)
         for r in rows:
             by[(r["model"], r["arm"])].append(r)
@@ -41,7 +42,7 @@ def main(paths):
             ok = sum(1 for r in rs if r.get("success"))
             calls = Counter(r["model_calls"] for r in rs)
             print(f"\n{model} {arm}: {ok}/{len(rs)} ok; calls histogram {dict(sorted(calls.items()))}")
-            if arm != "bdu":
+            if arm != "webjit":
                 errs = Counter(str(r.get("error"))[:70] for r in rs if not r.get("success"))
                 for e, n in errs.most_common(8):
                     print(f"  {n:2}x {e}")
@@ -49,7 +50,7 @@ def main(paths):
             cats = Counter()
             examples = defaultdict(list)
             for r in rs:
-                for d in (r.get("bdu") or {}).get("deopts") or []:
+                for d in (r.get("webjit") or {}).get("deopts") or []:
                     c = category(d.get("reason", ""))
                     cats[c] += 1
                     if len(examples[c]) < 3:
@@ -60,7 +61,7 @@ def main(paths):
                     print(f"      {e}")
             for r in rs:
                 if not r.get("success"):
-                    print(f"  FAIL {r['task']}: {str(r.get('error') or (r.get('bdu') or {}).get('answer'))[:140]}")
+                    print(f"  FAIL {r['task']}: {str(r.get('error') or (r.get('webjit') or {}).get('answer'))[:140]}")
 
 
 if __name__ == "__main__":

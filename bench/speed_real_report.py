@@ -8,10 +8,10 @@ from speed_isolated_report import RESULTS, ROOT, DIAGNOSIS, rows, report
 
 def main():
     baseline = {r["task"]: r for r in rows(RESULTS / "omw-sonnet-5-5.judged.jsonl")
-                if r["arm"] == "bdu" and r.get("level") == "easy"}
+                if r["arm"] == "webjit" and r.get("level") == "easy"}
     assert len(baseline) == 10 and sum(r["judge_a"]["verdict"] for r in baseline.values()) == 8
     baseline.update({r["task"]: r for r in rows(RESULTS / "omw-hard-tasks.judged.jsonl")
-                     if r["arm"] == "bdu" and r["task"].startswith(DIAGNOSIS)})
+                     if r["arm"] == "webjit" and r["task"].startswith(DIAGNOSIS)})
     reports = {
         "easy": report("omw-easy-speed-real-serialized.judged.jsonl", baseline),
         "diagnosis": report("omw-diagnosis-speed-real-serialized.judged.jsonl", baseline),
@@ -19,7 +19,7 @@ def main():
     diagnosis_rows = {(r["task"], r["repeat"]): r for r in rows(RESULTS / "omw-diagnosis-speed-real-serialized.judged.jsonl")}
     for item in reports["diagnosis"]["coordinate"]:
         row = diagnosis_rows[(item["task"], item["repeat"])]
-        effects = row.get("bdu", {}).get("effects", [])
+        effects = row.get("webjit", {}).get("effects", [])
         item["nonempty_input_effects"] = sum(any(e.get("effect", {}).values()) for e in effects)
         item["mechanical_gate_pass"] = not item["coordinate_deopts"] and item["nonempty_input_effects"] > 0
     evidence = ROOT / "docs/evidence/speed-realsites"

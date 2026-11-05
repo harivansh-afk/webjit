@@ -7,17 +7,17 @@ use std::{
 struct Close;
 impl Drop for Close {
     fn drop(&mut self) {
-        let _ = Command::new(env!("CARGO_BIN_EXE_bdu"))
+        let _ = Command::new(env!("CARGO_BIN_EXE_webjit"))
             .args(["--session", "py-reads-test", "close"])
             .output();
     }
 }
 
 #[test]
-#[ignore = "requires private headless Chromium at BDU_CDP"]
+#[ignore = "requires private headless Chromium at WEBJIT_CDP"]
 fn live_python_control_reads() {
-    assert!(std::env::var("BDU_CDP")
-        .expect("set BDU_CDP")
+    assert!(std::env::var("WEBJIT_CDP")
+        .expect("set WEBJIT_CDP")
         .contains(":19239"));
     let _close = Close;
     let html = r#"<main><form>
@@ -68,7 +68,7 @@ assert 'selected' in state('option B')['states']
 done('verified')
 "#
     );
-    let mut child = Command::new(env!("CARGO_BIN_EXE_bdu"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
         .args([
             "--session",
             "py-reads-test",

@@ -10,8 +10,8 @@ import urllib.request
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT/'bench/results/fire-rate'
-SCRATCH = Path('/tmp/bdu-fire-rate')
-SOURCE = Path('/tmp/bdu-atlas-every-run/atlas')
+SCRATCH = Path('/tmp/webjit-fire-rate')
+SOURCE = Path('/tmp/webjit-atlas-every-run/atlas')
 
 
 def main():
@@ -20,14 +20,14 @@ def main():
     learned = SCRATCH/'learned-atlas'
     if not learned.exists(): shutil.copytree(frozen, learned)
     env = dict(os.environ)
-    env.update(BDU_CDP='http://127.0.0.1:19234', BDU_SESSION='fire-rate', BDU_ENGINE='agent',
-        BDU_NO_REGISTRY='1', BDU_VERIFY='0', BDU_PROMPT='whole', BDU_LANG='dsl',
-        BDU_JIT_PROJECT=str(ROOT/'jit'), BDU_WARM_FIRST='1', BDU_ATLAS='1',
-        BDU_ATLAS_DIR=str(frozen), BDU_ATLAS_WRITE_DIR=str(SCRATCH/'learned-atlas'),
+    env.update(WEBJIT_CDP='http://127.0.0.1:19234', WEBJIT_SESSION='fire-rate', WEBJIT_ENGINE='agent',
+        WEBJIT_NO_REGISTRY='1', WEBJIT_VERIFY='0', WEBJIT_PROMPT='whole', WEBJIT_LANG='dsl',
+        WEBJIT_JIT_PROJECT=str(ROOT/'jit'), WEBJIT_WARM_FIRST='1', WEBJIT_ATLAS='1',
+        WEBJIT_ATLAS_DIR=str(frozen), WEBJIT_ATLAS_WRITE_DIR=str(SCRATCH/'learned-atlas'),
         ANTHROPIC_MODEL='claude-sonnet-5-5', WAYLAND_DISPLAY='wayland-1', XDG_RUNTIME_DIR='/run/user/1000',
         XDG_DATA_HOME=str(SCRATCH/'data'))
     env['OPENAI_API_KEY'] = Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
-    binary = ROOT/'target/release/bdu'
+    binary = ROOT/'target/release/webjit'
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
     atlas_hashes = {str(p.relative_to(frozen)):hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.glob('*/*') if p.is_file()}
@@ -36,14 +36,14 @@ def main():
         if output.exists(): raise RuntimeError('Refusing to overwrite '+str(output))
         assert digest == hashlib.sha256(binary.read_bytes()).hexdigest()
         assert revision == subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-        command = ['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file',str(tasks),'--bdu',str(binary),'--results',str(output)]
+        command = ['uv','run','bench/harness.py','--arms','webjit','--repeats','1','--tasks-file',str(tasks),'--webjit',str(binary),'--results',str(output)]
         manifest = dict(revision=revision,binary_sha256=digest,command=command,atlas=str(frozen),atlas_source=str(SOURCE),atlas_manifest=atlas_hashes,
             jit_manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT/'jit').glob('*.py')},
             model='claude-sonnet-5-5',judge_model='claude-opus-5-5', candidate_budget_seconds=20)
         (OUT/(phase+'-manifest.json')).write_text(json.dumps(manifest,indent=2))
         # Never connect to an existing browser on our assigned scratch port.
         try:
-            with urllib.request.urlopen(env['BDU_CDP']+'/json/version',timeout=1): pass
+            with urllib.request.urlopen(env['WEBJIT_CDP']+'/json/version',timeout=1): pass
         except Exception: pass
         else: raise RuntimeError('Port 19234 already occupied')
         if (SCRATCH/'profile').exists(): shutil.rmtree(SCRATCH/'profile')
@@ -53,7 +53,7 @@ def main():
             try:
                 for _ in range(100):
                     try:
-                        with urllib.request.urlopen(env['BDU_CDP']+'/json/version',timeout=1): break
+                        with urllib.request.urlopen(env['WEBJIT_CDP']+'/json/version',timeout=1): break
                     except Exception: time.sleep(.2)
                 else: raise RuntimeError('browser did not start')
                 judge = subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(output),'--expected',str(count)],cwd=ROOT,env=env,stdout=jlog,stderr=subprocess.STDOUT)

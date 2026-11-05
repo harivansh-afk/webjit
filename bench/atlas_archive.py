@@ -54,7 +54,7 @@ def main():
             args = proc.read_bytes().split(b'\0')
         except (FileNotFoundError, PermissionError, ProcessLookupError):
             continue
-        if args and b'chrome' in args[0] and any(b'/tmp/bdu-atlas-every-run/profile' in arg for arg in args):
+        if args and b'chrome' in args[0] and any(b'/tmp/webjit-atlas-every-run/profile' in arg for arg in args):
             owned.append(proc.parent.name)
     assert not owned, ('Owned browsers remain', owned)
     (OUT / 'verification.json').write_text(json.dumps(dict(phases=counts,

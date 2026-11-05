@@ -1,8 +1,8 @@
 //! Inspect differing interactive pairs on a public page; closes its own tab.
 use anyhow::Result;
-use bdu_cdp::Browser;
+use webjit_cdp::Browser;
 use std::collections::BTreeSet;
-fn pairs(t: &bdu_core::Tree) -> BTreeSet<(String, String)> {
+fn pairs(t: &webjit_core::Tree) -> BTreeSet<(String, String)> {
     t.root
         .walk()
         .filter(|n| {
@@ -13,7 +13,7 @@ fn pairs(t: &bdu_core::Tree) -> BTreeSet<(String, String)> {
 }
 #[tokio::main]
 async fn main() -> Result<()> {
-    let b = Browser::connect(&std::env::var("BDU_CDP").unwrap_or("http://127.0.0.1:19222".into()))
+    let b = Browser::connect(&std::env::var("WEBJIT_CDP").unwrap_or("http://127.0.0.1:19222".into()))
         .await?;
     let id = b
         .new_target(&std::env::args().nth(1).unwrap(), true)
@@ -21,8 +21,8 @@ async fn main() -> Result<()> {
     let result = async {
         let p = b.attach(&id).await?;
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
-        let a = pairs(&bdu_lift::ax_snapshot(&p).await?);
-        let raw = bdu_lift::apc::raw_snapshot(&p).await?;
+        let a = pairs(&webjit_lift::ax_snapshot(&p).await?);
+        let raw = webjit_lift::apc::raw_snapshot(&p).await?;
         if let Ok(path) = std::env::var("APC_LAYOUT_DUMP") {
             std::fs::write(
                 path,
@@ -47,7 +47,7 @@ async fn main() -> Result<()> {
                 )?,
             )?;
         }
-        let c = pairs(&bdu_lift::apc::snapshot(&p).await?);
+        let c = pairs(&webjit_lift::apc::snapshot(&p).await?);
         println!(
             "AX only: {:#?}\nAPC only: {:#?}",
             a.difference(&c).collect::<Vec<_>>(),

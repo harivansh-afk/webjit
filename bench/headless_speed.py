@@ -14,7 +14,7 @@ def main():
     log_path = ROOT / "docs/evidence/speed-realsites/headless-fixture.txt"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     result = None
-    with tempfile.TemporaryDirectory(prefix="bdu-speed-chromium-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="webjit-speed-chromium-") as tmp:
         with tempfile.TemporaryFile() as chrome_log:
             browser = subprocess.Popen(
                 ["chromium", "--headless=new", "--no-sandbox",
@@ -32,17 +32,17 @@ def main():
                         raise RuntimeError("headless Chromium exited during startup")
                     time.sleep(0.1)
                 port = int(active_port.read_text().splitlines()[0])
-                env = dict(os.environ, BDU_CDP=f"http://127.0.0.1:{port}",
-                           BDU_SESSION="speed", XDG_RUNTIME_DIR=f"{tmp}/runtime")
+                env = dict(os.environ, WEBJIT_CDP=f"http://127.0.0.1:{port}",
+                           WEBJIT_SESSION="speed", XDG_RUNTIME_DIR=f"{tmp}/runtime")
                 with log_path.open("w") as log:
                     result = subprocess.run(
-                        ["cargo", "test", "-p", "bdu", "--test", "speed", "--", "--ignored", "--nocapture", "--test-threads=1"],
+                        ["cargo", "test", "-p", "webjit", "--test", "speed", "--", "--ignored", "--nocapture", "--test-threads=1"],
                         cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=90,
                     )
                 log_path.write_text(log_path.read_text().rstrip() + "\n")
             finally:
                 if env is not None:
-                    subprocess.run([str(ROOT / "target/debug/bdu"), "close"], cwd=ROOT,
+                    subprocess.run([str(ROOT / "target/debug/webjit"), "close"], cwd=ROOT,
                                    env=env, capture_output=True, timeout=10)
                 if browser.poll() is None:
                     os.killpg(browser.pid, signal.SIGTERM)

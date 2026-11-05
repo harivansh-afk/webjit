@@ -6,7 +6,7 @@ members = ["cli", "crates/core", "crates/cdp", "crates/lift", "crates/settle", "
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-repository = "https://git.harivan.sh/rathi/browser-dom-use"
+repository = "https://git.harivan.sh/harivansh-afk/webjit"
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "process", "io-util", "fs"] }

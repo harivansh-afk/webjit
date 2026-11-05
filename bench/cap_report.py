@@ -4,6 +4,7 @@
 # dependencies = []
 # ///
 """Summarize fixed arms without rerolling tasks or judge errors."""
+from result_compat import loads as load_result_json
 import argparse
 import hashlib
 import json
@@ -13,13 +14,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return [load_result_json(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,default=ROOT/'bench/results/cap-loops')
     args=parser.parse_args(); folder=args.output
-    historical=json.loads((folder/'historical-audit.json').read_text())
+    historical=load_result_json((folder/'historical-audit.json').read_text())
     subset=sorted({r['task'] for r in historical['rows'] if r['empty_answer']})
     summary={'previously_capped_task_ids':subset,'arms':{}}
     table=['| Repeat / arm | N | Judge A | Judge B | Median wall s | Mean calls | Total tokens | Empty cap hits | Empty answers | Crashes | B on prior caps |',
@@ -33,7 +34,7 @@ def main():
             assert len({r['task'] for r in raw})==len(raw)
             assert len({r['task'] for r in judged})==len(judged)
             assert {r['task'] for r in judged} <= {r['task'] for r in raw}
-            known=[r for r in raw if r.get('bdu') and r['bdu'].get('accounting_available',True)]
+            known=[r for r in raw if r.get('webjit') and r['webjit'].get('accounting_available',True)]
             caps=[r for r in raw if r.get('model_calls')==12 and not r.get('completed')]
             selected=[r for r in judged if r['task'] in subset]
             errors=[{'task':r['task'],'error':r['error']} for r in raw if r.get('error')]
@@ -61,7 +62,7 @@ def main():
                 path=r.get('trajectory_path')
                 if not path or not Path(path).is_file():
                     stats['trajectory_missing'].append(r['task']);continue
-                t=json.loads(Path(path).read_text());commits.add(t.get('bdu_commit'))
+                t=load_result_json(Path(path).read_text());commits.add(t.get('webjit_commit'))
                 if t.get('answer') != r.get('answer'):
                     if '<redacted' in t.get('answer',''):
                         stats['trajectory_answer_redactions'].append(r['task'])
@@ -75,7 +76,7 @@ def main():
                     if not inputs or 'This is your final call' not in json.dumps(inputs[-1]['messages']):
                         stats['trajectory_errors'].append([r['task'],'missing final instruction'])
                 if r.get('run_id') and any(j['task']==r['task'] for j in judged):
-                    joined=json.loads((Path(path).parent/'judge.json').read_text())
+                    joined=load_result_json((Path(path).parent/'judge.json').read_text())
                     if r['run_id'] not in joined:stats['trajectory_errors'].append([r['task'],'judge not attached'])
             stats['runtime_commits']=sorted(c for c in commits if c)
             summary['arms'][f'{arm}-r{repeat}']=stats

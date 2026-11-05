@@ -16,7 +16,7 @@ from .label import question
 from .generate import replay_reason
 from .links import document_goal, ranked_links, fetch_program, lift_document
 
-DEFAULT_BINARY = Path('/home/rathi/Documents/Git/browser-dom-use/target/release/bdu')
+DEFAULT_BINARY = Path('/home/rathi/Documents/Git/webjit/target/release/webjit')
 PREDICATE = ('Do these rows contain the information the goal asks for, including ALL filters or constraints in the goal? '
              'Require ordering, location, dates and comparisons when asked. A link is sufficient only when the goal asks for a way or link; '
              'a loading shell or failed call is not evidence. Read-only rows cannot prove a requested write such as adding to cart. '
@@ -126,15 +126,15 @@ class LiveAnswer:
         self.root=f'{urlsplit(site).scheme}://{urlsplit(site).netloc}/'
         self.atlas,self.binary=Path(atlas),Path(binary)
         self.phrase=phrase
-        self.audit=Path(audit or Path('/tmp/bdu-jit-compiler/answers')/uuid.uuid4().hex)
+        self.audit=Path(audit or Path('/tmp/webjit-jit-compiler/answers')/uuid.uuid4().hex)
         self.audit.mkdir(parents=True,exist_ok=True)
         self.session=session or 'jit-answer-'+uuid.uuid4().hex[:12]
         self.borrowed=session is not None
         self.timeout=timeout
         self.keep_session=keep_session
         self.accepted_only=accepted_only
-        self.env={k:v for k,v in os.environ.items() if not k.startswith('BDU_')}
-        self.env.update(BDU_CDP=cdp,BDU_SESSION=self.session,BDU_SDK='1',BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_ATLAS_DIR=str(self.atlas.resolve()))
+        self.env={k:v for k,v in os.environ.items() if not k.startswith('WEBJIT_')}
+        self.env.update(WEBJIT_CDP=cdp,WEBJIT_SESSION=self.session,WEBJIT_SDK='1',WEBJIT_NO_REGISTRY='1',WEBJIT_VERIFY='0',WEBJIT_ATLAS_DIR=str(self.atlas.resolve()))
         self.result=dict(goal=goal,site=site,rows=[],p=0.0,best_candidate=None,calls=[],candidates=[],programs=[],decisions=[],
                          planner_calls=0,model_calls=0,input_tokens=0,output_tokens=0,answer='',errors=[],completed=False)
         self.seq=0

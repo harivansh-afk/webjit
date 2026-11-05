@@ -1,4 +1,4 @@
-//! `bdu`: a browser for agents that pays the model once per task.
+//! `webjit`: a browser for agents that pays the model once per task.
 
 mod browser;
 mod mcp;
@@ -16,7 +16,7 @@ use anyhow::{bail, Result};
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
-const SKILL: &str = include_str!("../../skills/bdu/SKILL.md");
+const SKILL: &str = include_str!("../../skills/webjit/SKILL.md");
 
 #[derive(Subcommand)]
 enum SkillsCmd {
@@ -25,16 +25,16 @@ enum SkillsCmd {
 
 #[derive(Parser)]
 #[command(
-    name = "bdu",
+    name = "webjit",
     version,
     about = "A browser for agents that pays the model once per task"
 )]
 struct Cli {
     /// Chrome DevTools HTTP endpoint
-    #[arg(long, global = true, env = "BDU_CDP")]
+    #[arg(long, global = true, env = "WEBJIT_CDP")]
     cdp: Option<String>,
     /// Session name: one tab per session
-    #[arg(long, global = true, env = "BDU_SESSION", default_value = "default")]
+    #[arg(long, global = true, env = "WEBJIT_SESSION", default_value = "default")]
     session: String,
     /// JSON output
     #[arg(long, global = true)]
@@ -56,7 +56,7 @@ struct Cli {
 enum Cmd {
     /// Inspect and export local training records without connecting to a browser
     Trajectories { #[command(subcommand)] cmd: trajectories::Command },
-    /// Manage bdu's persistent headful Chromium
+    /// Manage webjit's persistent headful Chromium
     Browser {
         #[command(subcommand)]
         cmd: browser::BrowserCmd,
@@ -74,7 +74,7 @@ enum Cmd {
     Open { url: String },
     /// Typed state of the page with refs
     Snapshot {
-        /// Observation source (overrides BDU_LIFT)
+        /// Observation source (overrides WEBJIT_LIFT)
         #[arg(long, value_parser = ["ax", "apc"])]
         source: Option<String>,
         /// Interactive elements, headings and links only
@@ -189,10 +189,10 @@ async fn go(cli: &Cli) -> Result<()> {
             return Ok(());
         }
         Cmd::Explore { origin } => {
-            let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
+            let project = std::env::var("WEBJIT_JIT_PROJECT").unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
             let mut command = tokio::process::Command::new("uv");
             command.args(["run", "--project", &project, "jit", "explore", origin, "--cdp", &ops.cdp]);
-            if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
+            if let Ok(atlas) = std::env::var("WEBJIT_ATLAS_WRITE_DIR").or_else(|_| std::env::var("WEBJIT_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
             let output = command.output().await?;
             if !output.status.success() { bail!("exploration failed: {}", String::from_utf8_lossy(&output.stderr)); }
             serde_json::from_slice(&output.stdout)?
@@ -206,7 +206,7 @@ async fn go(cli: &Cli) -> Result<()> {
             raw,
         } => {
             if let Some(source) = source {
-                std::env::set_var("BDU_LIFT", source);
+                std::env::set_var("WEBJIT_LIFT", source);
             }
             ops.snapshot(name, *interactive, *budget, *full, *raw)
                 .await?
@@ -233,7 +233,7 @@ async fn go(cli: &Cli) -> Result<()> {
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { action, site } => {
-            let reg = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
+            let reg = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
             match action.as_str() {
                 "list" => {
                     let items = reg.list(site.as_deref());

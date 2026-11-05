@@ -1,6 +1,6 @@
 //! Attribute enrichment for information absent from APC (heading level and ARIA states).
 //! APC owns tree structure and refs. This never calls Accessibility or adds DOM-only nodes.
-use bdu_core::Node;
+use webjit_core::Node;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 

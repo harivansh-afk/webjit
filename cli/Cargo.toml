@@ -1,21 +1,21 @@
 [package]
-name = "bdu"
+name = "webjit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "bdu"
+name = "webjit"
 path = "src/main.rs"
 
 [dependencies]
-bdu-core = { path = "../crates/core" }
-bdu-cdp = { path = "../crates/cdp" }
-bdu-lift = { path = "../crates/lift" }
-bdu-settle = { path = "../crates/settle" }
-bdu-program = { path = "../crates/program" }
-bdu-model = { path = "../crates/model" }
-bdu-registry = { path = "../crates/registry" }
+webjit-core = { path = "../crates/core" }
+webjit-cdp = { path = "../crates/cdp" }
+webjit-lift = { path = "../crates/lift" }
+webjit-settle = { path = "../crates/settle" }
+webjit-program = { path = "../crates/program" }
+webjit-model = { path = "../crates/model" }
+webjit-registry = { path = "../crates/registry" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -33,6 +33,6 @@ base64 = "0.22"
 reqwest.workspace = true
 libc = "0.2"
 
-bdu-verify = { path = "../crates/verify" }
+webjit-verify = { path = "../crates/verify" }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 regex.workspace = true

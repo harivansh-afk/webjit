@@ -27,14 +27,14 @@ from .jit_evidence import Evidence, serial
 from .jit_decisions import Decisions, sdk_catalog, verifier_request, rejection
 
 CDP = 'http://127.0.0.1:19227'
-ATLAS = Path(os.environ.get('JIT_ATLAS', str(Path.home() / '.local/share/bdu/atlas')))
+ATLAS = Path(os.environ.get('JIT_ATLAS', str(Path.home() / '.local/share/webjit/atlas')))
 SIGNATURES = '''navigate(url), click(target), fill(target, text, submit=False), select(target, value),
 key(name), scroll(dy), read(target='document') -> str, read_all(target) -> list[str],
 exists(target) -> bool, expect_text(s, present=True), expect_url(glob),
 requests() -> list[dict], fetch(url, method="GET", body=None) -> decoded JSON or text,
 js(expr) -> JSON value, require(label: str) -> requirement id,
 done(answer: str, proved={"r1": observed_value_or_guard, ...}).
-Targets are bdu roles and names, e.g. 'link "Next"', or observed e42 refs, not CSS.
+Targets are webjit roles and names, e.g. 'link "Next"', or observed e42 refs, not CSS.
 js evaluates an expression in the page. fetch is same-origin, credentials included;
 only GET/HEAD, GraphQL queries, or atlas-approved POST replay is allowed. requests returns captured
 network request URLs, methods and available response bodies. SDK functions are accessed as site.<function>(...). Passed expect guards return gN tokens.
@@ -164,7 +164,7 @@ def allow_fetch(url, method, body, current, endpoints):
 class Runtime:
     def __init__(self, binary, metrics, page, cdp, task_root=None):
         self.binary, self.metrics, self.page, self.cdp = binary, metrics, page, cdp
-        self.env = dict(os.environ, BDU_CDP=CDP, BDU_SESSION='jit-experiment')
+        self.env = dict(os.environ, WEBJIT_CDP=CDP, WEBJIT_SESSION='jit-experiment')
         self.observations = []
         self.evidence = Evidence(task_root or page.url)
         self.candidate = None
@@ -331,8 +331,8 @@ def run_jit(task, arm, model, metrics, binary):
     import anthropic
     from .jit_html import lift_html
     from playwright.sync_api import sync_playwright
-    if os.environ.get('BDU_CDP') != CDP:
-        raise ValueError('JIT requires BDU_CDP=' + CDP)
+    if os.environ.get('WEBJIT_CDP') != CDP:
+        raise ValueError('JIT requires WEBJIT_CDP=' + CDP)
     metrics.update(atlas=False, sdk_calls=0, navigations_after_first=0, planner_calls=0,
         decision_calls=0, routing_hit=False, experiment_pass=2,
         binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
@@ -340,7 +340,7 @@ def run_jit(task, arm, model, metrics, binary):
         jit_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
     decisions = Decisions(metrics)
     setup_start = time.perf_counter()
-    env = dict(os.environ, BDU_CDP=CDP, BDU_SESSION='jit-experiment')
+    env = dict(os.environ, WEBJIT_CDP=CDP, WEBJIT_SESSION='jit-experiment')
     subprocess.run([str(binary), 'open', 'about:blank'], env=env, capture_output=True, check=True, timeout=30)
     with sync_playwright() as pw:
         browser = pw.chromium.connect_over_cdp(CDP, timeout=10000)
@@ -450,7 +450,7 @@ def run_jit(task, arm, model, metrics, binary):
                 if runtime.candidate:
                     values += ['Grounded cited values: ' + json.dumps(runtime.candidate['proved'], ensure_ascii=False)[:2400]]
                 observations = 'Values read\n' + '\n'.join(values)[-2700:] + '\nBRIEF\n' + brief[:1200]
-                metrics['trace'].append({'kind': 'bdu_program', 'program_index': attempt + 1,
+                metrics['trace'].append({'kind': 'webjit_program', 'program_index': attempt + 1,
                     'program': source, 'tool_result': observations, 'returned_to_model': bool(error),
                     'error': error, 'host_results': runtime.observations, 'verification': verification,
                     'requirements': list(runtime.evidence.requirements)})

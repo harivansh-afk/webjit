@@ -387,7 +387,7 @@ mod tests {
     fn request_uses_shared_schema_prompt_and_native_history() {
         let client = Client::from_settings(
             |key| match key {
-                "BDU_PROVIDER" => Some("openai".into()),
+                "WEBJIT_PROVIDER" => Some("openai".into()),
                 "OPENAI_API_KEY" => Some("test-key".into()),
                 _ => None,
             },

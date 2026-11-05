@@ -5,11 +5,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'bench/results/explore'
-ATLAS = Path('/tmp/bdu-explore/atlas')
+ATLAS = Path('/tmp/webjit-explore/atlas')
 
 
 def main():
-    pending = [p for p in Path('/tmp/bdu-explore/data/bdu/runs').glob('*/atlas.log') if not p.with_name('worker-done.json').exists()]
+    pending = [p for p in Path('/tmp/webjit-explore/data/webjit/runs').glob('*/atlas.log') if not p.with_name('worker-done.json').exists()]
     assert not pending, 'Wait for or explicitly account for unfinished workers before archiving'
     temporary = OUT / 'atlas.tar.gz.tmp'
     files = 0

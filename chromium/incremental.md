@@ -11,7 +11,7 @@ The sibling `.worktrees/chromium-agent` supplies the patched Chromium derivation
 After the existing Chromium Nix build finishes:
 
 ```sh
-cd /home/rathi/Documents/Git/browser-dom-use/.worktrees/chromium-incremental
+cd /home/rathi/Documents/Git/webjit/.worktrees/chromium-incremental
 CHROMIUM_AGENT_REV=d0f5398e1ec5e8008c86dbdac69ca1270acd59dd \
   ./chromium/dev-build.sh setup > /tmp/chromium-incremental-setup.log 2>&1
 bash -c 'time -p ./chromium/dev-build.sh' > /tmp/chromium-incremental-full.log 2>&1
@@ -82,7 +82,7 @@ The persistent source now has patches 0001 and 0002. Do not apply 0002 again or
 rerun setup. From the agent worktree:
 
 ```sh
-cd /home/rathi/Documents/Git/browser-dom-use/.worktrees/chromium-agent
+cd /home/rathi/Documents/Git/webjit/.worktrees/chromium-agent
 # Edit the persistent file, and port the intentional change to the versioned patch:
 $EDITOR /home/rathi/chromium-build/src/chrome/browser/devtools/protocol/agent_handler.cc
 # Commit and push the versioned patch/script changes before testing.

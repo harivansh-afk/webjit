@@ -163,12 +163,12 @@ fn template_regex(template: &str) -> Result<Regex> {
 
 impl Registry {
     pub fn default_root() -> PathBuf {
-        if let Ok(d) = std::env::var("BDU_REGISTRY") {
+        if let Ok(d) = std::env::var("WEBJIT_REGISTRY") {
             return PathBuf::from(d);
         }
-        directories::ProjectDirs::from("sh", "harivan", "bdu")
+        directories::ProjectDirs::from("sh", "harivan", "webjit")
             .map(|p| p.data_dir().join("registry"))
-            .unwrap_or_else(|| PathBuf::from(".bdu-registry"))
+            .unwrap_or_else(|| PathBuf::from(".webjit-registry"))
     }
 
     pub fn open(root: PathBuf) -> Self {
@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn skips_and_prunes_legacy_or_missing_proofs_without_migration() {
-        let dir = std::env::temp_dir().join(format!("bdu-reg-contract-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("webjit-reg-contract-{}", std::process::id()));
         let reg = Registry::open(dir.clone());
         let goal = "Read https://example.com title";
         let proof = BTreeMap::from([("title".into(), "read".into())]);
@@ -410,7 +410,7 @@ mod tests {
 
     #[test]
     fn find_binds_new_arguments() {
-        let dir = std::env::temp_dir().join(format!("bdu-reg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("webjit-reg-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let reg = Registry::open(dir.clone());
         let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
@@ -518,7 +518,7 @@ mod python_tests {
     use super::*;
     #[test]
     fn python_literals_bind_with_safe_escaping_and_language_tag() {
-        let dir = std::env::temp_dir().join(format!("bdu-reg-py-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("webjit-reg-py-{}", std::process::id()));
         let reg = Registry::open(dir.clone());
         let goal = "Go to https://example.com and search Rust programming language.";
         let program = "fill('searchbox', 'Rust programming language', submit=True)\ndone('ok')";

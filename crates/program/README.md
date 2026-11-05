@@ -1,8 +1,8 @@
-# bdu-program
+# webjit-program
 
 Public API:
 
-- `parse(&str) -> Result<bdu_core::Program, ParseError>` parses the Python
+- `parse(&str) -> Result<webjit_core::Program, ParseError>` parses the Python
   prototype's line grammar, including permissive quoted/unquoted values, all
   target forms (`e42` becomes a numeric core ref), guards, reads, comments and
   multiline returns. Programs contain 1–60 statements, matching Python's model.

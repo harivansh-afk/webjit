@@ -1,4 +1,4 @@
-//! cargo run -p bdu-lift --features regen --example regen
+//! cargo run -p webjit-lift --features regen --example regen
 fn main() -> std::io::Result<()> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut config = prost_build::Config::new();

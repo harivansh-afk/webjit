@@ -1,4 +1,5 @@
 """Summarize frozen warm-first runs; never select or rerun individual tasks."""
+from result_compat import loads as load_result_json
 import collections
 import json
 import statistics
@@ -7,7 +8,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/warm-first'
 
-def read(path):return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+def read(path):return [load_result_json(l) for l in path.read_text().splitlines() if l.strip()]
 def median(rows):return f'{statistics.median(r["wall_s"] for r in rows):.2f}' if rows else '—'
 def passed(rows,key):return sum(r.get(key,{}).get('verdict') is True for r in rows)
 def table(groups):
@@ -23,10 +24,10 @@ def main():
     for name,n in [('answer',38),('off',83),('on',83)]:
         assert len(groups[name])==n and len({r['task'] for r in groups[name]})==n
     assert {r['task'] for r in groups['off']}=={r['task'] for r in groups['on']}
-    manifest=json.loads((OUT/'answer-manifest.json').read_text())
+    manifest=load_result_json((OUT/'answer-manifest.json').read_text())
     assert {r['binary_sha256'] for name in ('answer','on') for r in groups[name]}=={manifest['binary_sha256']}
     assert len({r['binary_sha256'] for r in groups['off']})==1
-    assert all(r.get('bdu',{}).get('sdk_invoked',0)==0 for r in groups['off'])
+    assert all(r.get('webjit',{}).get('sdk_invoked',0)==0 for r in groups['off'])
     assert all(not r.get('warm_attempted') and not r.get('warm_accepted') and not r.get('warm_ms') for r in groups['off'])
     accepted=[r for r in groups['answer'] if r.get('p',0)>=.9]
     delivered=[r for r in groups['answer'] if r.get('accepted')]
@@ -51,7 +52,7 @@ def main():
         errors=collections.Counter(e.splitlines()[0] for r in rows for e in ([str(r['error'])] if r.get('error') else r.get('errors',[])))
         statuses=collections.Counter(r[k].get('status','unknown') for r in rows for k in ('judge_a','judge_b'))
         decisions=[d for r in rows for d in r.get('decisions',r.get('warm_decisions') or [])]
-        events=collections.Counter(e.get('failure_class','success') if not e.get('success') else 'success' for r in rows for e in r.get('calls',r.get('bdu',{}).get('sdk_events',[])))
+        events=collections.Counter(e.get('failure_class','success') if not e.get('success') else 'success' for r in rows for e in r.get('calls',r.get('webjit',{}).get('sdk_events',[])))
         lines += [f'- {name}: run errors {dict(errors)}; judge statuses {dict(statuses)}; SDK outcomes {dict(events)}; Decisions requests {len(decisions)}, usage '+json.dumps(dict(collections.Counter({k:sum(d.get('usage',{}).get(k,0) or 0 for d in decisions) for k in ('input_tokens','output_tokens')})))+'.']
     lines += ['', 'The answer arm has five tasks without eligible SDK candidates, one Weather Network redirect loop, and one AccuWeather phrasing max_tokens failure (p=0.87, below acceptance). ESPN and Allrecipes now complete and pass Judge B. Two remaining HTTP errors are StubHub 403s. The 36 fetch_or_origin events are generic fetch failures, versus 28 before; neither count identifies explicit origin-policy refusals, so this experiment does not show those errors were eliminated. Browser CORS and upstream restrictions remain in force.', '', 'Judge JSON parsing failed on one nonaccepted answer-arm row and two flag-off rows; they are counted as false, never dropped or retried. All accepted answer-arm and warm-first judgments completed.', '', 'All 18 installed atlases already contained observed_origins; their hashes remained fixed. No regeneration or relabeling was required. The runtime also supports endpoint origins and a top-level origins list.']
     warm_errors=collections.Counter(r.get('warm_error') for r in groups['on'] if r.get('warm_error'))
@@ -60,19 +61,19 @@ def main():
               'Keep warm-first off by default. Only three of 83 tasks accepted the fast path in this repeat. They all passed Judge B and used one phrasing call, but rejected attempts add latency. The aggregate on/off improvement also appears on tasks that never attempted warm-first; this serial single-repeat experiment cannot attribute the whole gain to the feature.', '',
               'Tests and the default-off setting pass. Token-free fixtures produce identical planner requests and answers against main and the measured control with the flag unset or zero, normalizing only DOM reference IDs. Live flag-off non-regression is not established: its Judge B is 37/83 and median wall is 37.17s versus historical main repeats at 40/83 and 26.36s, then 42/83 and 30.06s. These controls are not contemporaneous, so this neither proves a code regression nor satisfies an empirical no-regression gate. Leave the PR unmerged under the requested condition.', '',
               '## Reproduction', '', '```sh',
-              'sh bench/results/warm-first/launch.sh > /tmp/bdu-warm-first/browser.log 2>&1',
+              'sh bench/results/warm-first/launch.sh > /tmp/webjit-warm-first/browser.log 2>&1',
               'uv run --no-project python bench/warm_first_measure.py --phase off',
               'uv run --no-project python bench/warm_first_measure.py --phase on',
               '# Restart the owned scratch browser with a fresh profile before answerability.',
               'uv run --no-project python bench/warm_first_measure.py --phase answer',
               'uv run --no-project python bench/warm_first_report.py',
               'cargo test --workspace --lib',
-              'export BDU_TEST_CHROME=/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium',
-              'cargo test -p bdu --bin bdu',
+              'export WEBJIT_TEST_CHROME=/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium',
+              'cargo test -p webjit --bin webjit',
               'uv run --project jit python -m unittest discover -s jit/tests -q',
               "uv run --no-project --with anthropic --with selectolax python -m unittest discover -s bench -p 'test_harness.py'",'node --test crates/program/tests/sdk_fetch.test.cjs',
-              'BDU_BASELINE_BIN=/home/rathi/Documents/Git/browser-dom-use/target/release/bdu BDU_CANDIDATE_BIN=$PWD/target/release/bdu uv run --no-project python bench/test_warm_off.py',
-              'BDU_BASELINE_BIN=/tmp/bdu-warm-first/control-bdu BDU_CANDIDATE_BIN=$PWD/target/release/bdu uv run --no-project python bench/test_warm_off.py',
+              'WEBJIT_BASELINE_BIN=/home/rathi/Documents/Git/webjit/target/release/webjit WEBJIT_CANDIDATE_BIN=$PWD/target/release/webjit uv run --no-project python bench/test_warm_off.py',
+              'WEBJIT_BASELINE_BIN=/tmp/webjit-warm-first/control-webjit WEBJIT_CANDIDATE_BIN=$PWD/target/release/webjit uv run --no-project python bench/test_warm_off.py',
               'git diff --check','```','',
               'Validation: 88 workspace library tests, 22 CLI tests (one pre-existing explicit-navigation fixture ignored), 40 JIT tests, 34 harness tests, three JavaScript tests, and both local flag-off equivalence fixtures passed. The CLI suite includes the owned headless browser fixture for allowed redirects, no network transmission to denied redirects, newly observed page origins, and SDK JSON POST compatibility. Release build passed.', '',
               'The measurement driver records the exact answer and full-split harness commands, supplies the OpenAI key from the requested file without printing it, and runs the unchanged judge stream after each row. answer-manifest.json freezes atlas and answer binary hashes; full-split rows retain binary hashes and prompt provenance.']

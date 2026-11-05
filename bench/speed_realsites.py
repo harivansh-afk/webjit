@@ -1,5 +1,5 @@
 #!/usr/bin/env -S uv run --script
-"""Serial read-only real-site timing probes. Owns only BDU_SESSION=speed; closes it per trial."""
+"""Serial read-only real-site timing probes. Owns only WEBJIT_SESSION=speed; closes it per trial."""
 import argparse
 import json
 import os
@@ -22,12 +22,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["run", "probes"])
     parser.add_argument("phase", choices=["before", "after"])
-    parser.add_argument("--binary", type=Path, default=Path("target/release/bdu"))
+    parser.add_argument("--binary", type=Path, default=Path("target/release/webjit"))
     parser.add_argument("--sites", default=",".join(GOALS))
     args = parser.parse_args()
     binary = str(args.binary.resolve())
-    env = dict(os.environ, BDU_CDP="http://127.0.0.1:19222", BDU_SESSION="speed",
-               ANTHROPIC_MODEL="claude-sonnet-5-5", BDU_NO_REGISTRY="1")
+    env = dict(os.environ, WEBJIT_CDP="http://127.0.0.1:19222", WEBJIT_SESSION="speed",
+               ANTHROPIC_MODEL="claude-sonnet-5-5", WEBJIT_NO_REGISTRY="1")
     output = Path("docs/evidence/speed-realsites")
     output.mkdir(parents=True, exist_ok=True)
     for site in args.sites.split(","):

@@ -47,9 +47,9 @@ def main():
     with socket.socket() as sock:
         sock.settimeout(1)
         report['scratch_port_closed'] = sock.connect_ex(('127.0.0.1', 19234)) != 0
-    report['pending_workers'] = [str(p.parent) for p in Path('/tmp/bdu-explore/data/bdu/runs').glob('*/atlas.log') if not p.with_name('worker-done.json').exists()]
+    report['pending_workers'] = [str(p.parent) for p in Path('/tmp/webjit-explore/data/webjit/runs').glob('*/atlas.log') if not p.with_name('worker-done.json').exists()]
     bounds = []
-    for path in Path('/tmp/bdu-explore/atlas').glob('*/explore.json'):
+    for path in Path('/tmp/webjit-explore/atlas').glob('*/explore.json'):
         marker = json.loads(path.read_text())
         successful = 0
         for capture in path.parent.glob('exploration/*/requests.jsonl'):

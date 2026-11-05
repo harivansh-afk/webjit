@@ -342,7 +342,7 @@ pub struct Target {
     pub variable: Option<String>,
 }
 
-/// One statement of a program. Parsed from the terse line syntax by `bdu-program`.
+/// One statement of a program. Parsed from the terse line syntax by `webjit-program`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {

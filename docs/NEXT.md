@@ -1,10 +1,10 @@
-# bdu: how it works, what is janky, and the path to a standard
+# webjit: how it works, what is janky, and the path to a standard
 
 Written 2026-11-02 after the first head-to-head (docs/BENCH.md) and before the model
 matrix (section 9). Evidence files it leans on: docs/evidence/benchmarks-landscape.md and
 docs/evidence/prior-art-and-pain.md.
 
-## 1. What `bdu run "<goal>"` actually does
+## 1. What `webjit run "<goal>"` actually does
 
 No screenshots are ever sent. The model sees text only: the goal, a 1.5k-token brief of the
 page, and later the values its own program read.
@@ -21,7 +21,7 @@ One model, one conversation (cli/src/run.rs):
    without a return, the same conversation gets a `tool_result` with the failed step, the
    values read so far, a fresh brief and the goal restated, and the model writes a program
    for the remaining work. `max_calls` caps these re-entries (default in cli/src/main.rs).
-5. A re-entry that only needs to format values already read goes to `BDU_MODEL_FAST`.
+5. A re-entry that only needs to format values already read goes to `WEBJIT_MODEL_FAST`.
 6. A task that succeeded with one program and no deopt is compiled into the registry.
 
 So the goal is not "set and forgotten": it is the first message of the conversation and is
@@ -29,9 +29,9 @@ restated on every re-entry. There is no second planning model.
 
 From Claude Code there are two routes, and the difference matters:
 
-- `bdu run` hands the goal to bdu's own model (`ANTHROPIC_MODEL`, default `claude-opus-5-5`).
+- `webjit run` hands the goal to webjit's own model (`ANTHROPIC_MODEL`, default `claude-opus-5-5`).
   Claude Code waits for the answer. One extra model instance, no shared context.
-- `bdu snapshot -i` then `bdu program` (or the MCP `program` tool) lets Claude Code write the
+- `webjit snapshot -i` then `webjit program` (or the MCP `program` tool) lets Claude Code write the
   program itself. Zero extra model calls, and the writer has the conversation's context
   (which account, what was on the previous page). This is the faster path for interactive
   use and the one the skill should push harder.
@@ -55,7 +55,7 @@ From Claude Code there are two routes, and the difference matters:
    element is still animating), no enabled or visibility check, and no effect check (nothing
    mutated, no focus change, no navigation after the click). Playwright does all of these in
    its injected script before every action and retries; agent-browser inherits that. This is
-   the one place agent-browser is more accurate than bdu today. Silent misclicks are the
+   the one place agent-browser is more accurate than webjit today. Silent misclicks are the
    dominant write failure mode.
 2. **`fill` bypasses the keyboard.** `Input.insertText` fires `input` but not per-key
    `keydown`/`keyup`. Masked inputs, autocomplete widgets and editors that key off keydown
@@ -100,7 +100,7 @@ From Claude Code there are two routes, and the difference matters:
 
 A step loop (agent-browser, Browser Use, Playwright MCP) pays a snapshot plus a model
 round-trip per action. On Opus 5.5 that is 8 to 9 s median per task on our 30 tasks against
-4.1 s for bdu, and 139 or 69 model calls against 48 (docs/BENCH.md). The saving is
+4.1 s for webjit, and 139 or 69 model calls against 48 (docs/BENCH.md). The saving is
 structural: one generation, guards instead of observations, execution overlapped with
 generation, and zero calls on repeats.
 
@@ -108,7 +108,7 @@ Where a step loop is still better today:
 
 - Actuation. Playwright's actionability checks make each click more likely to land.
 - Recovery. A step loop observes after every action, so it notices a misclick immediately.
-  bdu notices only at the next `expect`, or never if the program had none.
+  webjit notices only at the next `expect`, or never if the program had none.
 - Unknown flows. When the model cannot predict the next page (multi-step wizards, search
   results that vary), it writes a short program, deopts, and writes another: the same
   round-trips as a step loop plus a parse.
@@ -118,7 +118,7 @@ automatic rather than optional.
 
 ## 5. Python instead of a DSL
 
-Implemented as an opt-in second frontend (`BDU_LANG=py`, `bdu program --lang py`),
+Implemented as an opt-in second frontend (`WEBJIT_LANG=py`, `webjit program --lang py`),
 using Monty's persistent REPL and suspend/resume API. See [implementation and
 comparison evidence](PYTHON.md). The design rationale below remains historical.
 
@@ -234,12 +234,12 @@ A standard is a contract plus a conformance suite plus a public eval, not a tool
 
 ## 9. Model matrix
 
-30 tasks, one repeat, registry off for bdu, same model in every arm. Cells: passing tasks,
+30 tasks, one repeat, registry off for webjit, same model in every arm. Cells: passing tasks,
 sum of per-task median wall time, total model calls, total input tokens. Haiku 5.5 is not
 served by the local gateway, so the cheap arm is Haiku 4.5. Results: bench/results/full-r1.jsonl
 and bench/results/matrix-*.jsonl; taxonomy via bench/profile.py.
 
-| Model | bdu | agent-browser step | agent-browser batch |
+| Model | webjit | agent-browser step | agent-browser batch |
 |---|---|---|---|
 | Opus 5.5 | 29/30, 187 s, 48 calls, 225k tok | 30/30, 348 s, 139 calls | 30/30, 294 s, 69 calls |
 | Sonnet 5.5 | 30/30, 202 s, 42 calls, 224k tok | 29/30, 440 s, 152 calls, 433k tok | 28/30, 423 s, 66 calls, 209k tok |
@@ -247,17 +247,17 @@ and bench/results/matrix-*.jsonl; taxonomy via bench/profile.py.
 
 What it says:
 
-- Sonnet 5.5 loses nothing against Opus on bdu (30/30, 22 one-call tasks) and is 2.1x faster
+- Sonnet 5.5 loses nothing against Opus on webjit (30/30, 22 one-call tasks) and is 2.1x faster
   than either agent-browser arm on the same model. Program mode is the right default for
   Sonnet-class models.
 - A step loop tolerates a weak model; program mode does not yet. Haiku 4.5 in the step loop
   passes everything by observing after every action, at 232 calls and 2M input tokens. In
   program mode it guesses targets it has not seen and writes prose instead of a program.
 - The batch arm (one script per call, agent-browser) collapses on Haiku (11/30), mostly
-  because it answered in prose rather than calling the tool; bdu has the same failure on
+  because it answered in prose rather than calling the tool; webjit has the same failure on
   2 of 12 Haiku failures.
 
-Haiku's bdu failures, with the fix each implies (bench/profile.py and the deopt reasons):
+Haiku's webjit failures, with the fix each implies (bench/profile.py and the deopt reasons):
 
 | Failure | Count | Cause | Fix |
 |---|---|---|---|
@@ -287,7 +287,7 @@ Each item has a checkable finish line and can be a Codex job in its own worktree
 4. Eval harness upgrade: read/write split, LLM judge, per-model matrix, failure taxonomy
    written back as fixtures. Finish line: one command produces the table in section 9.
 5. Chromium patch (level 1) in the lab repo: `Agent` domain over the actor tools, APC and
-   page stability. Finish line: bdu runs the 30 tasks against the patched build with settle
+   page stability. Finish line: webjit runs the 30 tasks against the patched build with settle
    time under 20 ms per action and no injected script.
 6. Reflex tier and shared registry: local model first, escalation on deopt, capability hub.
    Finish line: median wall time on repeats under 0.5 s.
@@ -296,7 +296,7 @@ Each item has a checkable finish line and can be a Codex job in its own worktree
 
 Measured (docs/BENCH.md, docs/evidence/hard-task-diagnosis.md, docs/evidence/speed-realsites.md):
 
-- Against Browser Use 0.13.14 and Stagehand 3.7.3 on the 30-task set with Sonnet 5.5: bdu
+- Against Browser Use 0.13.14 and Stagehand 3.7.3 on the 30-task set with Sonnet 5.5: webjit
   30/30 at 5.4 s median and 224k input tokens; they are 27 to 29/30 at 11.8 s and 1.4M to
   1.7M tokens.
 - On the Online-Mind2Web slice: easy 8/10, medium 2/9, hard 0/9. Per action on real sites

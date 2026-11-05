@@ -46,8 +46,8 @@ The policy admits only origins recorded in the task traffic. Live cross-origin C
 
 Commands:
 ```sh
-cargo build --release -p bdu
-uv run --project jit jit collect-tasks --tasks bench/omw-easy.json --out bench/results/recordings --binary target/release/bdu
+cargo build --release -p webjit
+uv run --project jit jit collect-tasks --tasks bench/omw-easy.json --out bench/results/recordings --binary target/release/webjit
 uv run --project jit jit compile bench/results/recordings --out bench/results/atlas
 uv run --project jit python -m unittest discover -s jit/tests -v
 uv run --project jit jit report

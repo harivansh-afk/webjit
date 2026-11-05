@@ -2,8 +2,8 @@
 use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Context, Result};
-use bdu_cdp::{Browser, Page};
-use bdu_settle::{NavigationBarrier, Settler};
+use webjit_cdp::{Browser, Page};
+use webjit_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 
 async fn load(page: &Page, url: &str, selector: &str) -> Result<()> {
@@ -48,9 +48,9 @@ async fn main() -> Result<()> {
     let selector = args.get(2).map(String::as_str).unwrap_or("button");
     let samples: usize = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(20);
     ensure!(samples > 0, "samples must be positive");
-    let agent = std::env::var("BDU_ENGINE").as_deref() == Ok("agent");
-    let combined = agent && std::env::var("BDU_AGENT_NAVIGATION_BARRIER").as_deref() == Ok("1");
-    let endpoint = std::env::var("BDU_CDP").unwrap_or_else(|_| "http://127.0.0.1:19232".into());
+    let agent = std::env::var("WEBJIT_ENGINE").as_deref() == Ok("agent");
+    let combined = agent && std::env::var("WEBJIT_AGENT_NAVIGATION_BARRIER").as_deref() == Ok("1");
+    let endpoint = std::env::var("WEBJIT_CDP").unwrap_or_else(|_| "http://127.0.0.1:19232".into());
     let browser = Browser::connect(&endpoint).await?;
     let target = browser.new_target("about:blank", false).await?;
     let outcome = async {

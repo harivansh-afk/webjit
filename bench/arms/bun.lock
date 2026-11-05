@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "bdu-bench-arms",
+      "name": "webjit-bench-arms",
       "dependencies": {
         "@browserbasehq/stagehand": "3.7.3",
       },

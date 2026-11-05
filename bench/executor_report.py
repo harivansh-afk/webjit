@@ -1,4 +1,5 @@
 """Produce the fixed-denominator paired tables and predeclared merge gate."""
+from result_compat import loads as load_result_json
 import argparse
 import collections
 import json
@@ -18,7 +19,7 @@ def passed(row, judge):
 
 def summarize(path):
     a=audit(path)
-    rows=[json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rows=[load_result_json(line) for line in path.read_text().splitlines() if line.strip()]
     assert len({r['task'] for r in rows}) == len(rows), 'duplicate task'
     return dict(n=len(rows), judge_a=sum(passed(r,'judge_a') for r in rows),
         judge_b=sum(passed(r,'judge_b') for r in rows),

@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """Summarize isolated repeats and preserve every failed task's deopts beside its baseline."""
+from result_compat import loads as load_result_json
 import json
 import re
 import statistics
@@ -13,7 +14,7 @@ DIAGNOSIS = ("636b07af", "fcf4952d", "367d843c")
 
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return [load_result_json(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
 def median(values):
@@ -21,7 +22,7 @@ def median(values):
 
 
 def coordinate_deopts(row):
-    return [d for d in row.get("bdu", {}).get("deopts", [])
+    return [d for d in row.get("webjit", {}).get("deopts", [])
             if re.search(r"getNodeForLocation|intercepted", d.get("reason", ""), re.I)]
 
 
@@ -32,7 +33,7 @@ def report(filename, baseline):
         group = [r for r in data if r["repeat"] == repeat]
         estimate, actual, inclusive = [], [], []
         for row in group:
-            raw = row.get("bdu", {})
+            raw = row.get("webjit", {})
             n = sum(bool(re.match(r"^(navigate|click|fill|select|key|scroll)\b", line.strip()))
                     for program in raw.get("programs", []) for line in program.splitlines())
             if n:
@@ -54,14 +55,14 @@ def report(filename, baseline):
             "median_browser_ms_per_attempt_including_initial_navigation": median(inclusive),
         }
     for row in data:
-        raw = row.get("bdu", {})
+        raw = row.get("webjit", {})
         before = baseline.get(row["task"], {})
         entry = {
             "task": row["task"], "repeat": row["repeat"], "goal": row["task_definition"]["goal"],
             "judge_a": row.get("judge_a"), "error": row.get("error"),
             "deopts": raw.get("deopts", []), "programs": raw.get("programs", []),
             "answer": row.get("answer", ""), "baseline_judge_a": before.get("judge_a"),
-            "baseline_deopts": before.get("bdu", {}).get("deopts", []),
+            "baseline_deopts": before.get("webjit", {}).get("deopts", []),
         }
         if "judge_a" in row and not row["judge_a"]["verdict"]:
             output["failures"].append(entry)
@@ -78,8 +79,8 @@ def report(filename, baseline):
 
 
 def main():
-    baseline = {r["task"]: r for r in rows(RESULTS / "omw-sonnet-5-5.judged.jsonl") if r["arm"] == "bdu"}
-    baseline.update({r["task"]: r for r in rows(RESULTS / "omw-hard-tasks.judged.jsonl") if r["arm"] == "bdu" and r["task"].startswith(DIAGNOSIS)})
+    baseline = {r["task"]: r for r in rows(RESULTS / "omw-sonnet-5-5.judged.jsonl") if r["arm"] == "webjit"}
+    baseline.update({r["task"]: r for r in rows(RESULTS / "omw-hard-tasks.judged.jsonl") if r["arm"] == "webjit" and r["task"].startswith(DIAGNOSIS)})
     easy = [r for r in baseline.values() if r.get("level") == "easy"]
     assert len(easy) == 10 and sum(r["judge_a"]["verdict"] for r in easy) == 8
     reports = {

@@ -7,7 +7,7 @@ from pathlib import Path
 from jit.ingest import ingest
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/atlas-every-run'
-SCRATCH=Path('/tmp/bdu-atlas-every-run')
+SCRATCH=Path('/tmp/webjit-atlas-every-run')
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     failed=sorted({r['run'] for batch in original for r in batch if r['status']!='ok'})
     ledger=[]
     for run in failed:
-        recording=SCRATCH/'data/bdu/runs'/run/'requests.jsonl'
+        recording=SCRATCH/'data/webjit/runs'/run/'requests.jsonl'
         before=json.loads(recording.with_name('atlas.json').read_text())
         start=time.monotonic()
         ingest(recording,SCRATCH/'atlas')

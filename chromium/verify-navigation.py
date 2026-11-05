@@ -37,7 +37,7 @@ class Fixture(http.server.BaseHTTPRequestHandler):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary',required=True)
-    parser.add_argument('--bdu',default=str(ROOT/'target/release/bdu'))
+    parser.add_argument('--webjit',default=str(ROOT/'target/release/webjit'))
     parser.add_argument('--output',type=Path,default=ROOT/'chromium/results/navigation-current-main.json')
     args=parser.parse_args()
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Fixture)
@@ -45,9 +45,9 @@ def main():
     with socket.socket() as probe:probe.bind(('127.0.0.1',19231))
     profile=tempfile.mkdtemp(prefix='chromium-navigation-regression-')
     browser=None;c=None;rows=[]
-    env=dict(os.environ,BDU_ENGINE='agent',BDU_CDP='http://127.0.0.1:19231',BDU_SESSION='navigation-regression',BDU_NO_REGISTRY='1')
-    def bdu(*command):
-        result=subprocess.run([args.bdu,'--json',*command],env=env,capture_output=True,text=True,timeout=45,check=True)
+    env=dict(os.environ,WEBJIT_ENGINE='agent',WEBJIT_CDP='http://127.0.0.1:19231',WEBJIT_SESSION='navigation-regression',WEBJIT_NO_REGISTRY='1')
+    def webjit(*command):
+        result=subprocess.run([args.webjit,'--json',*command],env=env,capture_output=True,text=True,timeout=45,check=True)
         return json.loads(result.stdout)
     try:
         with open('/tmp/chromium-navigation-regression-browser.log','ab',buffering=0) as log:
@@ -58,8 +58,8 @@ def main():
         assert c is not None,'CDP startup failed'
         url=f'http://127.0.0.1:{server.server_port}/'
         for name in ['Fast','Slow']:
-            bdu('open',url)
-            start=time.perf_counter();reply=bdu('click',f'link "{name}"');elapsed=(time.perf_counter()-start)*1000
+            webjit('open',url)
+            start=time.perf_counter();reply=webjit('click',f'link "{name}"');elapsed=(time.perf_counter()-start)*1000
             target=next(t for t in c.call('Target.getTargets')['targetInfos'] if t.get('type')=='page' and t['url'].startswith(url))
             session=c.call('Target.attachToTarget',dict(targetId=target['targetId'],flatten=True))['sessionId']
             observed=c.eval(session,'({url:location.href,ready:document.readyState})')
@@ -67,7 +67,7 @@ def main():
             row=dict(case=name,reply=reply,elapsed_ms=elapsed,observed=observed);rows.append(row)
             if name=='Fast':assert reply['quiet'] and observed['ready']=='complete',row
             else:assert not reply['quiet'] and observed['ready']=='loading' and elapsed<3000,row
-            bdu('close')
+            webjit('close')
     finally:
         if c:c.ws.close()
         if browser:

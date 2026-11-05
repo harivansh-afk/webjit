@@ -5,10 +5,10 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use bdu_cdp::Browser;
-use bdu_core::Surface;
-use bdu_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
-use bdu_program::{parse, Executor, Status};
+use webjit_cdp::Browser;
+use webjit_core::Surface;
+use webjit_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
+use webjit_program::{parse, Executor, Status};
 use serde::Serialize;
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
@@ -54,12 +54,12 @@ pub struct RunResult {
     pub warm_error: Option<String>,
     pub warm_decisions: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub routing: Option<bdu_verify::Routing>,
+    pub routing: Option<webjit_verify::Routing>,
     pub sdk_invoked: usize,
     pub sdk_events: Vec<Value>,
     pub sdk_warnings: Vec<String>,
     pub requests_path: Option<String>,
-    pub effects: Vec<bdu_program::StepEffect>,
+    pub effects: Vec<webjit_program::StepEffect>,
     pub success: bool,
     pub blocked: bool,
     pub blocked_text: Option<String>,
@@ -73,7 +73,7 @@ pub struct RunResult {
     pub unattributed_ms: f64,
     pub cache_read_input_tokens: u64,
     pub cache_creation_input_tokens: u64,
-    pub call_usage: Vec<bdu_model::Usage>,
+    pub call_usage: Vec<webjit_model::Usage>,
     /// True when the answer came from a stored program with no model call.
     pub replayed: bool,
     /// Registry file the run replayed from or compiled into.
@@ -84,7 +84,7 @@ pub struct RunResult {
     pub models: Vec<String>,
     pub programs: Vec<String>,
     pub languages: Vec<String>,
-    /// Resolved compiled default or explicit BDU_PROMPT, so a stale binary's prompt is visible.
+    /// Resolved compiled default or explicit WEBJIT_PROMPT, so a stale binary's prompt is visible.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt_variant: Option<String>,
     pub trace: Vec<Value>,
@@ -111,7 +111,7 @@ fn warm_accepted(v: &Value) -> bool {
         && v["best_candidate"].is_object()
 }
 
-/// A process group bounds the candidate step and cleans up any bdu descendants.
+/// A process group bounds the candidate step and cleans up any webjit descendants.
 async fn jit_step(project: &str, args: &[String], seconds: u64) -> Result<Value> {
     use std::os::unix::process::CommandExt;
     let mut command = tokio::process::Command::new("uv");
@@ -150,7 +150,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
         warm_attempted: true,
         ..Default::default()
     };
-    let project = std::env::var("BDU_JIT_PROJECT")
+    let project = std::env::var("WEBJIT_JIT_PROJECT")
         .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../jit").into());
     let binary = std::env::current_exe()
         .unwrap_or_default()
@@ -174,7 +174,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
     .into_iter()
     .map(str::to_owned)
     .collect();
-    if let Ok(atlas) = std::env::var("BDU_ATLAS_DIR") {
+    if let Ok(atlas) = std::env::var("WEBJIT_ATLAS_DIR") {
         args.extend(["--atlas".into(), atlas]);
     }
     let result = jit_step(&project, &args, 20).await;
@@ -241,7 +241,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
                 r.languages.push("py".into());
                 let rows = value["observation"]["rows"].as_str().unwrap_or_default();
                 for chunk in rows.chars().collect::<Vec<_>>().chunks(3400) {
-                    r.trace.push(json!({"kind":"bdu_program","program_index":1,"program":source,
+                    r.trace.push(json!({"kind":"webjit_program","program_index":1,"program":source,
                         "tool_result":format!("Values read (live SDK rows):\n{}",chunk.iter().collect::<String>()),
                         "returned_to_model":true,"program_truncated":false,"tool_result_truncated":value["observation"]["truncated"]}));
                 }
@@ -262,7 +262,7 @@ async fn warm_attempt(goal: &str, url: &str, session: &str, cdp: &str) -> RunRes
 fn record_trace(result: &mut RunResult, program: Option<&str>, feedback: &str, returned: bool) {
     const LIMIT: usize = 4000;
     result.trace.push(json!({
-        "kind": "bdu_program",
+        "kind": "webjit_program",
         "call": result.model_calls,
         "program_index": program.map(|_| result.programs.len()),
         "program": program.map(|s| s.chars().take(LIMIT).collect::<String>()),
@@ -351,11 +351,11 @@ pub async fn run(
         || json!({"kind":"start", "start_url":find_url(goal)}),
     );
     let mut phases = Phases::default();
-    let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
+    let registry = if std::env::var("WEBJIT_NO_REGISTRY").is_ok() {
         None
     } else {
-        Some(bdu_registry::Registry::open(
-            bdu_registry::Registry::default_root(),
+        Some(webjit_registry::Registry::open(
+            webjit_registry::Registry::default_root(),
         ))
     };
     // Replay first: a goal seen before runs its compiled program with no model call.
@@ -443,7 +443,7 @@ pub async fn run(
             }
         }
     }
-    let language = bdu_model::language();
+    let language = webjit_model::language();
     let client = Arc::new(Client::from_env()?);
     if verbose {
         eprintln!(
@@ -461,10 +461,10 @@ pub async fn run(
         phases.first_settle += t.elapsed().as_secs_f64() * 1000.0;
     }
     let mut warm_result = RunResult::default();
-    if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
+    if warm_enabled(std::env::var("WEBJIT_WARM_FIRST").ok().as_deref()) {
         let url = surface.url().await?;
         crate::trajectories::event(&audit, || json!({"kind":"start", "start_url":url}));
-        if bdu_program::sdk::Sdk::from_user_dir(&url)
+        if webjit_program::sdk::Sdk::from_user_dir(&url)
             .ok()
             .flatten()
             .is_some_and(|sdk| !sdk.functions().is_empty())
@@ -489,14 +489,14 @@ pub async fn run(
         || json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}),
     );
     let sdk = if language == "py" {
-        bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
+        webjit_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
     } else {
         None
     };
-    let sdk_enabled = std::env::var("BDU_BRIEF_SDK").as_deref() == Ok("1");
+    let sdk_enabled = std::env::var("WEBJIT_BRIEF_SDK").as_deref() == Ok("1");
     let functions = sdk.as_ref().map(|s| s.functions()).unwrap_or_default();
     let routing = if sdk_enabled && !functions.is_empty() {
-        match bdu_verify::Client::from_env() {
+        match webjit_verify::Client::from_env() {
             Ok(client) => client.route(goal, &functions).await.unwrap_or_else(|e| {
                 eprintln!("[routing] abstain: {e}");
                 None
@@ -509,7 +509,7 @@ pub async fn run(
     } else {
         None
     };
-    let brief = bdu_core::sdk_brief(
+    let brief = webjit_core::sdk_brief(
         &brief,
         &functions,
         routing.as_ref().map(|r| r.function.as_str()),
@@ -539,7 +539,7 @@ pub async fn run(
         .with_navigation_policy(find_url(goal).as_deref())
         .with_sdk(sdk)
         .with_evidence_required(
-            (language == "dsl" && bdu_model::variant() == "whole")
+            (language == "dsl" && webjit_model::variant() == "whole")
                 || (language == "py" && verify_enabled()),
         )
         .with_capture(crate::screenshot::callback(
@@ -571,14 +571,14 @@ pub async fn run(
         warm_error: warm_result.warm_error,
         warm_decisions: warm_result.warm_decisions,
         routing,
-        prompt_variant: Some(bdu_model::variant().to_string()),
+        prompt_variant: Some(webjit_model::variant().to_string()),
         phases,
         blocked: brief.starts_with("BLOCKED:"),
         blocked_text: block_header(&brief),
         ..Default::default()
     };
     let mut loop_guard = crate::loop_guard::LoopGuard::new(
-        std::env::var("BDU_LOOP_GUARD").ok().as_deref() == Some("1"),
+        std::env::var("WEBJIT_LOOP_GUARD").ok().as_deref() == Some("1"),
     );
     let mut verification = Verification::new(VerifyMode::from_env());
     let mut previous_brief = brief;
@@ -797,7 +797,7 @@ pub async fn run(
                 outcome.brief, outcome.answer
             );
             let started = Instant::now();
-            let verdicts = match bdu_verify::Client::from_env() {
+            let verdicts = match webjit_verify::Client::from_env() {
                 Ok(client) => {
                     client
                         .verify_return(goal, &requirements, &reads, &guards, &evidence)
@@ -909,7 +909,7 @@ pub async fn run(
             .and_then(|p| p.steps.get(outcome.step).map(|s| s.op()))
             .unwrap_or("end");
         // Restate the goal: a re-entry that forgets it returns "done" instead of the answer.
-        let ask = match (bdu_model::variant(), language) {
+        let ask = match (webjit_model::variant(), language) {
             ("explore", "py") => "Write a short Python program for the remaining work. End without done() to explore; call done(answer) only once the values answer the goal. Previous Python variables are not retained.",
             ("explore", _) => "Write a short program for the remaining work. End without return to explore; return only once the values answer the goal.",
             (_, "py") => "Write a Python program for the remaining work. End with done(answer), including the full answer. Variables from the previous program are not retained; use the read values above.",
@@ -968,7 +968,7 @@ pub async fn run(
                 r.programs[0].clone()
             } else {
                 parse(&r.programs[0])
-                    .map(|p| bdu_program::unparse(&exec.canonical_program(&p)))
+                    .map(|p| webjit_program::unparse(&exec.canonical_program(&p)))
                     .unwrap_or_else(|_| r.programs[0].clone())
             };
             match reg.store_language(goal, &stored, language, proof) {
@@ -1019,8 +1019,8 @@ fn finish_best_effort(
 // False deliberately falls through to normal model execution in `run`.
 fn replay_accepted(
     goal: &str,
-    outcome: &bdu_program::Outcome,
-    proof: Option<&bdu_registry::ProofSummary>,
+    outcome: &webjit_program::Outcome,
+    proof: Option<&webjit_registry::ProofSummary>,
     brief: &str,
 ) -> bool {
     outcome.status == Status::Done
@@ -1032,8 +1032,8 @@ fn replay_accepted(
 /// Only a first-try terminal return with executor-validated evidence may be cached.
 fn registry_proof<'a>(
     run: &RunResult,
-    proof: Option<&'a bdu_registry::ProofSummary>,
-) -> Option<&'a bdu_registry::ProofSummary> {
+    proof: Option<&'a webjit_registry::ProofSummary>,
+) -> Option<&'a webjit_registry::ProofSummary> {
     (run.success
         && !run.blocked
         && run.verified != Some(false)
@@ -1059,7 +1059,7 @@ async fn attach_pending(
     for shot in shots.drain(..) {
         r.screenshots += 1;
         r.screenshot_bytes += shot.bytes.len() as u64;
-        messages.push(bdu_model::screenshot_message(&shot.data, &shot.url, openai));
+        messages.push(webjit_model::screenshot_message(&shot.data, &shot.url, openai));
         if verbose {
             eprintln!(
                 "[screenshot] re-entry: 1 image block ({} bytes)",
@@ -1159,7 +1159,7 @@ fn raw_page_dump(answer: &str) -> bool {
 // Preserve the existing regression tests for Anthropic feedback semantics.
 #[cfg(test)]
 fn tool_feedback(content: &Value, executed: Option<&str>, feedback: &str) -> Value {
-    bdu_model::tool_result(content, executed, feedback).remove(0)
+    webjit_model::tool_result(content, executed, feedback).remove(0)
 }
 
 fn truncate(s: &str, n: usize) -> String {
@@ -1179,7 +1179,7 @@ fn evidence_reason(reason: &str, evidence: &str) -> String {
 }
 
 // Only a completed program can supply an executed answer.
-fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
+fn returned_answer(reply: &webjit_model::Reply, outcome: &webjit_program::Outcome) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
 }
 
@@ -1205,7 +1205,7 @@ mod tests {
 
     #[test]
     fn registry_requires_proven_first_try_return() {
-        let proof = bdu_registry::ProofSummary::from([("title".into(), "read".into())]);
+        let proof = webjit_registry::ProofSummary::from([("title".into(), "read".into())]);
         let mut run = RunResult {
             success: true,
             model_calls: 1,
@@ -1229,12 +1229,12 @@ mod tests {
 
     #[test]
     fn replay_unproven_requirement_falls_through_to_model() {
-        let mut outcome: bdu_program::Outcome = serde_json::from_value(json!({
+        let mut outcome: webjit_program::Outcome = serde_json::from_value(json!({
             "status": "done", "answer": "Observed title here", "step": 3, "reason": "",
             "vars": {}, "brief": "", "env_ms": 0, "observations": 0, "parallel_segments": 0
         }))
         .unwrap();
-        let proof = bdu_registry::ProofSummary::from([("title".into(), "read".into())]);
+        let proof = webjit_registry::ProofSummary::from([("title".into(), "read".into())]);
         assert!(replay_accepted(
             "https://example.com title",
             &outcome,
@@ -1383,12 +1383,12 @@ mod tests {
     #[test]
     fn program_return_excludes_assistant_prose() {
         // Exercise the selection used by the run loop, including empty returns.
-        let mut outcome: bdu_program::Outcome = serde_json::from_value(json!({
+        let mut outcome: webjit_program::Outcome = serde_json::from_value(json!({
             "status": "done", "answer": "Option 1", "step": 0, "reason": "",
             "vars": {}, "brief": "", "env_ms": 0, "observations": 0, "parallel_segments": 0
         }))
         .unwrap();
-        let mut reply = bdu_model::Reply {
+        let mut reply = webjit_model::Reply {
             content: json!([]),
             text: "I'll help you select an option.".into(),
             program: Some(("tool".into(), "return Option 1".into())),
@@ -1428,7 +1428,7 @@ enum VerifyMode {
 
 impl VerifyMode {
     fn from_env() -> Self {
-        match std::env::var("BDU_VERIFY").as_deref() {
+        match std::env::var("WEBJIT_VERIFY").as_deref() {
             Ok("1") => Self::Gate,
             Ok("grade") => Self::Grade,
             _ => Self::Off,
@@ -1448,7 +1448,7 @@ impl Verification {
 
     fn assess(
         &mut self,
-        result: anyhow::Result<Vec<bdu_verify::Verdict>>,
+        result: anyhow::Result<Vec<webjit_verify::Verdict>>,
         latency_ms: f64,
         can_reenter: bool,
     ) -> (Value, Option<String>, Option<bool>) {
@@ -1467,12 +1467,12 @@ impl Verification {
 }
 
 fn verification_result(
-    result: anyhow::Result<Vec<bdu_verify::Verdict>>,
+    result: anyhow::Result<Vec<webjit_verify::Verdict>>,
     latency_ms: f64,
 ) -> (Value, Option<String>) {
     match result {
         Ok(verdicts) => {
-            let reason = bdu_verify::deopt(&verdicts);
+            let reason = webjit_verify::deopt(&verdicts);
             (json!({"latency_ms":latency_ms,"verdicts":verdicts}), reason)
         }
         Err(_) => (json!("unavailable"), None),
@@ -1482,8 +1482,8 @@ fn verification_result(
 #[cfg(test)]
 mod verifier_tests {
     use super::*;
-    fn verdict(probability: f64) -> anyhow::Result<Vec<bdu_verify::Verdict>> {
-        Ok(vec![bdu_verify::Verdict {
+    fn verdict(probability: f64) -> anyhow::Result<Vec<webjit_verify::Verdict>> {
+        Ok(vec![webjit_verify::Verdict {
             requirement_id: "r1".into(),
             probability,
         }])
@@ -1541,7 +1541,7 @@ mod verifier_tests {
     #[test]
     fn rejects_unsupported_return_and_keeps_reentry_evidence() {
         let (row, reason) = verification_result(
-            Ok(vec![bdu_verify::Verdict {
+            Ok(vec![webjit_verify::Verdict {
                 requirement_id: "r2".into(),
                 probability: 0.31,
             }]),

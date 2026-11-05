@@ -141,11 +141,11 @@ pub fn alternatives(goal: &str, brief: &str, hrefs: &[String], url: &str) -> Str
     // Read metadata only; no SDK loading, model calls, or mutation of the atlas.
     if let Ok(page) = reqwest::Url::parse(url) {
         if let Some(host) = page.host_str() {
-            let root = std::env::var_os("BDU_ATLAS_DIR")
+            let root = std::env::var_os("WEBJIT_ATLAS_DIR")
                 .map(std::path::PathBuf::from)
                 .unwrap_or_else(|| {
                     std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
-                        .join(".local/share/bdu/atlas")
+                        .join(".local/share/webjit/atlas")
                 });
             if let Ok(bytes) = std::fs::read(root.join(host).join("endpoints.json")) {
                 if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
