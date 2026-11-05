@@ -1,4 +1,5 @@
 """Archive retained rows and accepted warm evidence, excluding interrupted pilots."""
+import io
 import hashlib
 import json
 import os
@@ -11,7 +12,7 @@ def main():
     files={}
     for pattern in ('on-*.jsonl','off-*.jsonl','*-manifest.json'):
         for path in OUT.glob(pattern):files['runs/'+path.name]=path
-    for name in ('manifest.json','cleanup-target-audit.json','cleanup-followup.json'):
+    for name in ('manifest.json','cleanup-target-audit.json','cleanup-followup.json','atlas-invariants.json','validation.json'):
         path=OUT/name
         if path.exists():files['runs/'+name]=path
     for path in OUT.glob('on-*.jsonl'):
@@ -33,12 +34,15 @@ def main():
     if key.exists():secrets.append(key.read_bytes().strip())
     secrets=[s for s in secrets if len(s)>12]
     index={}
-    for name,source in files.items():
-        data=source.read_bytes()
-        if any(secret in data for secret in secrets):raise RuntimeError('secret detected in '+name)
-        index[name]=dict(sha256=hashlib.sha256(data).hexdigest(),bytes=len(data))
-    with tarfile.open(OUT/'evidence.tar.gz','w:gz') as archive:
-        for name,source in sorted(files.items()):archive.add(source,arcname=name)
+    pending=OUT/'evidence.tar.gz.tmp'
+    with tarfile.open(pending,'w:gz') as archive:
+        for name,source in sorted(files.items()):
+            data=source.read_bytes()
+            if any(secret in data for secret in secrets):raise RuntimeError('secret detected in '+name)
+            index[name]=dict(sha256=hashlib.sha256(data).hexdigest(),bytes=len(data))
+            info=tarfile.TarInfo(name);info.size=len(data);info.mode=0o600
+            archive.addfile(info,io.BytesIO(data))
+    pending.replace(OUT/'evidence.tar.gz')
     (OUT/'evidence-index.json').write_text(json.dumps(index,indent=2))
     print('Archived',len(files),'files;', (OUT/'evidence.tar.gz').stat().st_size,'bytes')
 
