@@ -29,21 +29,24 @@ def audit(path):
     counts = collections.Counter({c: 0 for c in CLASSES})
     errors = collections.Counter({c: 0 for c in CLASSES})
     events = []
+    task_errors = []
     for row in rows:
+        if row.get('error'):
+            task_errors.append(dict(task=row['task'], category=classify(row['error']), reason=row['error']))
         for t in row.get('trace', []):
             feedback = t.get('tool_result') or ''
             reason = feedback.splitlines()[0] if feedback else ''
             if not reason.startswith('DEOPT'): continue
             cls = classify(reason, feedback)
             # Contract/planner termination failures remain deopts, not executor errors.
-            executor = bool(re.search(r'LookupError|RuntimeError|AssertionError|click had no effect|ref e\d+ is now', reason))
+            executor = bool(re.search(r'LookupError|RuntimeError|AssertionError|RegexError|TypeError|NameError|ValueError|TimeoutError|click had no effect|ref e\d+ is now', reason))
             counts[cls] += 1
             if executor: errors[cls] += 1
             events.append(dict(task=row['task'], call=t.get('call'), category=cls,
                                executor_error=executor, reason=reason,
                                observation_truncated=t.get('tool_result_truncated', False)))
     return dict(source=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                tasks=len(rows), deopts=dict(counts), executor_errors=dict(errors), events=events)
+                tasks=len(rows), deopts=dict(counts), executor_errors=dict(errors), task_errors=task_errors, events=events)
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
