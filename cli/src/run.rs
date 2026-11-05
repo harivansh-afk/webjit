@@ -90,6 +90,9 @@ pub struct RunResult {
     pub verified: Option<bool>,
     pub vision_triggered: bool,
     pub vision_steps: u32,
+    pub vision_format_retries: u32,
+    pub vision_format_rejections: u32,
+    pub vision_format_responses: u32,
     pub vision_trigger_reason: Option<String>,
     pub vision_image_bytes: u64,
     pub planner_tokens: u64,
@@ -582,19 +585,18 @@ pub async fn run(
     let mut vars: HashMap<String, String> = HashMap::new();
     let vision_enabled = std::env::var("BDU_VISION_FALLBACK").as_deref() == Ok("1");
     let mut vision_client = None;
+    let mut format_retry: Option<String> = None;
+    let mut format_exhausted = false;
     while (r.model_calls as usize) < max_calls {
         if vision_enabled && !r.vision_triggered {
-            if let Some(reason) = vision_trigger(
-                &r.deopts,
-                navigation_seen(find_url(goal).is_some(), exec.navigated, &r.effects),
-            ) {
+            if let Some(reason) = vision_trigger(&r.deopts) {
                 r.vision_triggered = true;
                 r.vision_trigger_reason = Some(reason);
                 vision_client = Some(Client::vision()?);
                 exec.begin_steps(goal);
             }
         }
-        if r.vision_triggered && r.vision_steps >= 10 {
+        if r.vision_triggered && (r.vision_steps >= 10 || format_exhausted) {
             break;
         }
 
@@ -618,32 +620,41 @@ pub async fn run(
             let (requirements, reads, guards) = exec.verification_evidence(&vars);
             let requirements = requirements.iter().enumerate().map(|(i, label)| format!("r{}: {} [not yet proven by an accepted return]", i+1, label)).collect::<Vec<_>>().join("\n");
             let context = format!("GOAL: {goal}\nRequirements:\n{requirements}\nHost reads: {reads:?}\nPassed guards: {guards:?}\nAlready proven at last return: {:?}\nAction history: {:?}\nLast feedback: {:?}\nBRIEF now:\n{brief}", exec.proof_summary(), r.programs, r.deopts.last());
+            let context = format!("{context}\nFormat correction (one retry only): {format_retry:?}");
             let input = vec![json!({"role":"user","content":[
                 {"type":"text","text":context}, bdu_model::image_block(&shot.data, false)]})];
             crate::trajectories::event(&audit, || json!({"kind":"planner_input", "phase":"vision",
                 "call":r.model_calls+1, "model":"claude-sonnet-5-5", "messages":input}));
+            if format_retry.is_some() { r.vision_format_retries += 1; }
             r.vision_steps += 1;
             r.model_calls += 1;
             r.vision_image_bytes += shot.bytes.len() as u64;
             r.screenshots += 1;
             r.screenshot_bytes += shot.bytes.len() as u64;
             let t = Instant::now();
-            let reply = vc.call_stream("claude-sonnet-5-5", &input, |_| {}).await?;
+            let mut reply = vc.call_stream("claude-sonnet-5-5", &input, |_| {}).await?;
             let ms = t.elapsed().as_millis() as u64;
-            let outcome = match vision_program(&reply) {
-                Ok(program) => exec.run_step(&program, vars.clone()).await,
-                Err(reason) => bdu_program::Outcome {
-                    status: Status::Deopt,
-                    answer: String::new(),
-                    step: 0,
-                    reason,
-                    vars: vars.clone(),
-                    brief,
-                    env_ms: previous_env_ms,
-                    observations: 0,
-                    parallel_segments: previous_segments,
-                    effects: r.effects.clone(),
-                },
+            r.vision_format_responses += 1;
+            let outcome = match vision_action::program(&reply) {
+                Ok((id, program)) => {
+                    format_retry = None;
+                    reply.program = Some((id, bdu_program::unparse(&program)));
+                    exec.run_step(&program, vars.clone()).await
+                }
+                Err(error) => {
+                    r.vision_format_rejections += 1;
+                    format_exhausted = format_retry.is_some();
+                    format_retry = Some(format!("Validation error: {error}. Rejected JSON: {}. Return one corrected browser_action object.", reply.content));
+                    // A diagnostic trace entry, never parsed or executed.
+                    reply.program = Some((String::new(), format!("# rejected JSON action: {error}")));
+                    bdu_program::Outcome {
+                        status: Status::Deopt, answer: String::new(), step: 0,
+                        reason: format!("vision action validation: {error}"),
+                        vars: vars.clone(), brief, env_ms: previous_env_ms,
+                        observations: 0, parallel_segments: previous_segments,
+                        effects: r.effects.clone(),
+                    }
+                }
             };
             Ok((reply, outcome, "dsl".to_string(), ms))
             }.await;
@@ -1551,14 +1562,6 @@ mod verifier_tests {
     }
 }
 
-fn navigation_seen(initial: bool, explicit: bool, effects: &[bdu_program::StepEffect]) -> bool {
-    initial
-        || explicit
-        || effects
-            .iter()
-            .any(|e| e.effect.navigation_started || e.effect.url_changed)
-}
-
 fn record_vision_failure(run: &mut RunResult, error: impl std::fmt::Display) {
     run.deopts
         .push(json!({"call":run.model_calls,"reason":format!("vision failed: {error}")}));
@@ -1583,92 +1586,24 @@ fn after_step_observation<T>(
     }
 }
 
-fn vision_trigger(deopts: &[Value], navigated: bool) -> Option<String> {
-    let reason = deopts.last()?["reason"].as_str()?;
-    if deopts.len() >= 2 {
-        Some(format!("second deopt: {reason}"))
-    } else if navigated && reason == "program ended without return" {
-        Some("program ended without return after navigation".into())
-    } else {
-        None
-    }
+fn vision_trigger(deopts: &[Value]) -> Option<String> {
+    (deopts.len() >= 2).then(|| {
+        format!(
+            "second deopt: {}",
+            deopts
+                .last()
+                .and_then(|d| d["reason"].as_str())
+                .unwrap_or("unknown")
+        )
+    })
 }
 
-fn vision_program(reply: &bdu_model::Reply) -> Result<bdu_core::Program, String> {
-    use bdu_core::Stmt;
-    let calls: Vec<_> = reply
-        .content
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|b| b["type"] == "tool_use")
-        .collect();
-    if calls.len() != 1
-        || calls[0]["name"] != "run_program"
-        || calls[0]["input"]["language"] != "dsl"
-    {
-        return Err("vision requires exactly one DSL action tool call".into());
-    }
-    let src = &reply.program.as_ref().ok_or("missing vision action")?.1;
-    if src.lines().filter(|l| !l.trim().is_empty()).count() != 1 {
-        return Err("vision action must be one line".into());
-    }
-    let program = parse(src).map_err(|e| e.to_string())?;
-    if program
-        .steps
-        .iter()
-        .any(|s| matches!(s, Stmt::Require { .. }))
-    {
-        return Err("vision cannot change the established requirements".into());
-    }
-    let actions: Vec<_> = program
-        .steps
-        .iter()
-        .filter(|s| !matches!(s, Stmt::Require { .. }))
-        .collect();
-    if actions.len() != 1 {
-        return Err("vision requires exactly one action".into());
-    }
-    let valid = match actions[0] {
-        Stmt::Click { target } => target.r#ref.is_some(),
-        Stmt::Fill { target, submit, .. } => target.r#ref.is_some() && !submit,
-        Stmt::Navigate { .. } | Stmt::Key { .. } | Stmt::Scroll { .. } | Stmt::Read { .. } => true,
-        Stmt::Return { answer } => answer.contains(" proved "),
-        _ => false,
-    };
-    if !valid {
-        return Err("unsupported vision action; use a current ref and one action".into());
-    }
-    Ok(program)
-}
+#[path = "vision_action.rs"]
+mod vision_action;
 
 #[cfg(test)]
 mod vision_tests {
     use super::*;
-    #[test]
-    fn spa_navigation_counts_but_plain_dom_changes_do_not() {
-        let mut effects = vec![bdu_program::StepEffect {
-            step: 0,
-            effect: bdu_core::Effect {
-                dom_mutated: true,
-                ..Default::default()
-            },
-        }];
-        assert!(!navigation_seen(false, false, &effects));
-        effects[0].effect.url_changed = true;
-        assert!(navigation_seen(false, false, &effects));
-        assert!(navigation_seen(true, false, &[]));
-        assert!(navigation_seen(false, true, &[]));
-    }
-    #[test]
-    fn measured_split_always_short_circuits_on_initial_navigation() {
-        let tasks: Vec<Value> =
-            serde_json::from_str(include_str!("../../bench/omw-easy.json")).unwrap();
-        assert_eq!(tasks.len(), 83);
-        for task in tasks {
-            assert!(find_url(task["goal"].as_str().unwrap()).is_some());
-        }
-    }
     #[test]
     fn observation_failure_retains_vision_accounting_without_changing_planner_errors() {
         let error = || bdu_core::SurfaceError::Other(anyhow::anyhow!("CDP Accessibility timeout"));
@@ -1712,53 +1647,17 @@ mod vision_tests {
     }
 
     #[test]
-    fn trigger_is_exact_and_counts_all_reasons() {
-        assert_eq!(vision_trigger(&[], true), None);
-        let eof = vec![json!({"reason":"program ended without return"})];
-        assert_eq!(vision_trigger(&eof, false), None);
-        assert!(vision_trigger(&eof, true).is_some());
-        let other = vec![json!({"reason":"missing run_program"})];
-        assert_eq!(vision_trigger(&other, true), None);
-        assert!(vision_trigger(&[other[0].clone(), json!({"reason":"anything"})], false).is_some());
-    }
-    fn reply(src: &str) -> bdu_model::Reply {
-        bdu_model::Reply {
-            content: json!([{"type":"tool_use","name":"run_program","input":{"language":"dsl","program":src}}]),
-            program: Some(("a".into(), src.into())),
-            text: String::new(),
-            usage: Default::default(),
-            model: "test".into(),
-        }
-    }
-    #[test]
-    fn reject_multiple_actions_and_proof_fabrication_before_execution() {
-        for src in [
-            "click e12",
-            "fill e2 = hello",
-            "key Enter",
-            "scroll 700",
-            "navigate https://example.com",
-            "read p = heading",
-            "return {p} proved r1=p",
+    fn trigger_only_after_second_deopt() {
+        assert_eq!(vision_trigger(&[]), None);
+        for reason in [
+            "program ended without return",
+            "missing run_program",
+            "anything",
         ] {
-            assert!(vision_program(&reply(src)).is_ok(), "{src}");
+            let first = json!({"reason":reason});
+            assert_eq!(vision_trigger(&[first.clone()]), None);
+            assert!(vision_trigger(&[first, json!({"reason":"other"})]).is_some());
         }
-        for src in [
-            "click e12\nclick e13",
-            "fill e12 = hello submit",
-            "click button",
-            "require invented\nread p = heading",
-            "screenshot",
-            "return bare",
-            "data x = 42",
-            "expect text x",
-        ] {
-            assert!(vision_program(&reply(src)).is_err(), "{src}");
-        }
-        let mut r = reply("click e12");
-        let duplicate = r.content[0].clone();
-        r.content.as_array_mut().unwrap().push(duplicate);
-        assert!(vision_program(&r).is_err());
     }
 }
 

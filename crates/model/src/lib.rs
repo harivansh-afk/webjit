@@ -104,10 +104,8 @@ impl Client {
         );
         client.system = json!([{"type":"text", "text":include_str!("vision.md"),
             "cache_control":{"type":"ephemeral"}}]);
-        client.tools = json!([{"name":"run_program", "description":"Execute exactly one browser action",
-            "input_schema":{"type":"object", "properties":{
-                "language":{"type":"string","enum":["dsl"]},
-                "program":{"type":"string"}}, "required":["language","program"]}}]);
+        client.tools = json!([{"name":"browser_action", "description":"Return exactly one typed browser action JSON object",
+            "input_schema": serde_json::from_str::<Value>(include_str!("vision.schema.json"))?}]);
         Ok(client)
     }
 
@@ -179,8 +177,13 @@ impl Client {
 
     /// Captured once per client: re-entries change only messages, never the cached prefix.
     fn request_body(&self, model: &str, messages: &[Value]) -> Value {
-        json!({"model": model, "max_tokens": 4096, "system": self.system,
-            "tools": self.tools, "messages": messages})
+        let mut body = json!({"model": model, "max_tokens": 4096, "system": self.system,
+            "tools": self.tools, "messages": messages});
+        if self.tools[0]["name"] == "browser_action" {
+            body["tool_choice"] =
+                json!({"type":"tool", "name":"browser_action", "disable_parallel_tool_use":true});
+        }
+        body
     }
 
     pub fn prefix_fingerprint(&self) -> u64 {

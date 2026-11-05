@@ -490,7 +490,7 @@ def run_bdu(task, model, metrics, binary):
     metrics["verified"] = raw.get("verified")
     for key in ("warm_attempted", "warm_accepted", "warm_ms", "warm_candidate_ms", "warm_phrase_ms", "warm_audit_dir", "warm", "warm_error", "warm_decisions"):
         metrics[key] = raw.get(key)
-    for key in ("vision_triggered", "vision_steps", "vision_trigger_reason", "vision_image_bytes", "planner_tokens", "vision_tokens"):
+    for key in ("vision_triggered", "vision_steps", "vision_format_retries", "vision_format_rejections", "vision_format_responses", "vision_trigger_reason", "vision_image_bytes", "planner_tokens", "vision_tokens"):
         metrics[key] = raw.get(key)
     metrics["trajectory_path"] = raw.get("trajectory_path")
     metrics["run_id"] = raw.get("run_id")
