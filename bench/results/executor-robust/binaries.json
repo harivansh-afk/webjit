@@ -16,11 +16,16 @@
   },
   "fixed_chrome": {
     "path": "/home/rathi/chromium-build/src/out/Release/chrome",
-    "sha256": "2dabc770bdeff2b84127e3bfb5c78f464e55913af2fff3eee4c9ecb0b4bb71b8",
-    "bytes": 455150232
+    "sha256": "a0884b851dce94cd9347c6f712ebf3fbaa337d0cb32a839481dd8261092ae4eb",
+    "bytes": 455150016
   },
   "fixed_source": "a965550 (Rust unchanged through c13cef0)",
   "baseline_source": "d2e6bbe",
-  "fixed_chrome_source": "c13cef0 (chromium/patches/0004-executor-robust.patch; reverse dry-run applies cleanly)",
-  "baseline_chrome_launch_path": "/home/rathi/chromium-build/src/out/Release/chrome-executor-baseline"
+  "fixed_chrome_source": "daa5258 (chromium/patches/0004-executor-robust.patch accepts action.robust)",
+  "baseline_chrome_launch_path": "/home/rathi/chromium-build/src/out/Release/chrome-executor-baseline",
+  "excluded_fixed_chrome_robust_rejected": {
+    "path": "/home/rathi/chromium-build/src/out/Release/chrome",
+    "sha256": "2dabc770bdeff2b84127e3bfb5c78f464e55913af2fff3eee4c9ecb0b4bb71b8",
+    "bytes": 455150232
+  }
 }
