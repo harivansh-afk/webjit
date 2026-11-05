@@ -3,7 +3,7 @@ use crate::{array, generate, ingest, live, string, template, truth};
 use anyhow::{ensure, Result};
 use serde_json::{json, Value};
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::HashSet,
     path::Path,
     sync::{Arc, Mutex},
     time::{Duration, Instant},
@@ -247,8 +247,8 @@ async fn crawl(
         })
         .cloned()
         .collect::<Vec<_>>();
-    let mut queue = VecDeque::new();
-    queue.push_back(home.clone());
+    let had_nav = !nav.is_empty();
+    let mut had_queries = false;
     if truth(&home["search"]) {
         let mut pool=array(&home["suggestions"]).iter().map(|v|string(v).to_owned()).chain(crate::answerability::noun_choices(goal)).chain(nav.iter().map(|l|string(&l["text"]).to_owned())).filter(|s|(2..=60).contains(&s.len())&&!deny(s)&&!crate::regex(r"(?i)^(search|menu|home|recipes|products|help|contact|about|content|browse|find|go|view|privacy|learn more)$").unwrap().is_match(s)).collect::<Vec<_>>();
         let mut seen = HashSet::new();
@@ -281,6 +281,7 @@ async fn crawl(
             }
         }
         pool.truncate(3);
+        had_queries = !pool.is_empty();
         for query in pool {
             if report["pages_loaded"].as_u64().unwrap_or(0) >= 24 {
                 break;
@@ -293,7 +294,7 @@ async fn crawl(
             }
             page.eval(&format!(r#"(()=>{{const e=document.querySelector('[data-webjit-explore-search]');if(e){{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,{});e.dispatchEvent(new Event('input',{{bubbles:true}}));e.focus();}}}})()"#,json!(query))).await?;
             let state=action(page,"search",&query,Some(r#"(()=>{const e=document.querySelector('[data-webjit-explore-search]');if(e?.form?.method.toLowerCase()==='get')e.form.requestSubmit();else if(e)e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));})()"#.into()),report).await?;
-            queue.push_back(state);
+            listing(page, &state, &navigation, &mut visited, report).await?;
         }
     }
     for link in nav {
@@ -303,7 +304,7 @@ async fn crawl(
         let url = string(&link["url"]);
         if visited.insert(url.to_owned()) {
             match action(page, "nav", url, None, report).await {
-                Ok(s) => queue.push_back(s),
+                Ok(s) => listing(page, &s, &navigation, &mut visited, report).await?,
                 Err(e) => report["errors"]
                     .as_array_mut()
                     .unwrap()
@@ -311,81 +312,90 @@ async fn crawl(
             }
         }
     }
-    while let Some(state) = queue.pop_front() {
-        if state.is_null() || report["pages_loaded"].as_u64().unwrap_or(0) >= 25 {
-            break;
-        }
-        let base = string(&state["url"]);
-        let mut details = array(&state["links"])
-            .iter()
-            .filter(|l| {
-                l["nav"] != true
-                    && l["pagination"] != true
-                    && truth(&l["text"])
-                    && safe_link(string(&l["url"]), string(&l["text"]), &navigation)
-                    && Url::parse(string(&l["url"])).is_ok_and(|u| {
-                        Url::parse(base).is_ok_and(|b| u.path() != b.path())
-                            && !crate::regex(r"(?i)/(search|sort|filter)(?:/|$)")
-                                .unwrap()
-                                .is_match(u.path())
-                    })
-            })
-            .collect::<Vec<_>>();
-        details.sort_by_key(|l| {
-            (
-                std::cmp::Reverse(u8::from(l["card"] == true) + u8::from(l["image"] == true)),
-                l["main"] != true,
-            )
-        });
-        for l in details.into_iter().take(3) {
-            let mut u = Url::parse(string(&l["url"]))?;
-            u.set_fragment(None);
-            if visited.insert(u.to_string()) {
-                if let Err(e) = action(page, "detail", u.as_str(), None, report).await {
-                    report["errors"]
-                        .as_array_mut()
-                        .unwrap()
-                        .push(json!(e.to_string()));
-                }
+    if !had_nav && !had_queries {
+        listing(page, &home, &navigation, &mut visited, report).await?;
+    }
+    Ok(())
+}
+async fn listing(
+    page: &webjit_cdp::Page,
+    state: &Value,
+    navigation: &str,
+    visited: &mut HashSet<String>,
+    report: &mut Value,
+) -> Result<()> {
+    if state.is_null() || report["pages_loaded"].as_u64().unwrap_or(0) >= 25 {
+        return Ok(());
+    }
+    let base = string(&state["url"]);
+    let mut details = array(&state["links"])
+        .iter()
+        .filter(|l| {
+            l["nav"] != true
+                && l["pagination"] != true
+                && truth(&l["text"])
+                && safe_link(string(&l["url"]), string(&l["text"]), navigation)
+                && Url::parse(string(&l["url"])).is_ok_and(|u| {
+                    Url::parse(base).is_ok_and(|b| u.path() != b.path())
+                        && !crate::regex(r"(?i)/(search|sort|filter)(?:/|$)")
+                            .unwrap()
+                            .is_match(u.path())
+                })
+        })
+        .collect::<Vec<_>>();
+    details.sort_by_key(|l| {
+        (
+            std::cmp::Reverse(u8::from(l["card"] == true) + u8::from(l["image"] == true)),
+            l["main"] != true,
+        )
+    });
+    for l in details.into_iter().take(3) {
+        let mut u = Url::parse(string(&l["url"]))?;
+        u.set_fragment(None);
+        if visited.insert(u.to_string()) {
+            if let Err(e) = action(page, "detail", u.as_str(), None, report).await {
+                report["errors"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!(e.to_string()));
             }
         }
-        for kind in ["filter", "sort"] {
-            let selected = array(&state["selects"]).iter().find(|s| {
-                crate::regex("(?i)sort|order|filter|price|condition|location|date|category")
+    }
+    for kind in ["filter", "sort"] {
+        let selected = array(&state["selects"]).iter().find(|s| {
+            crate::regex("(?i)sort|order|filter|price|condition|location|date|category")
+                .unwrap()
+                .is_match(string(&s["name"]))
+                && crate::regex("(?i)sort|order")
                     .unwrap()
                     .is_match(string(&s["name"]))
-                    && crate::regex("(?i)sort|order")
-                        .unwrap()
-                        .is_match(string(&s["name"]))
-                        == (kind == "sort")
-                    && !array(&s["options"]).is_empty()
-            });
-            if let Some(s) = selected {
-                if report["pages_loaded"].as_u64().unwrap_or(0) < 24 {
-                    action(page, "restore-list", base, None, report).await?;
-                    if let Some(o) = array(&s["options"])
-                        .iter()
-                        .find(|o| !deny(string(&o["text"])))
-                    {
-                        let selector =
-                            format!("select[data-webjit-explore-select=\"{}\"]", s["index"]);
-                        let script=format!("(()=>{{const e=document.querySelector({});if(e){{e.value={};e.dispatchEvent(new Event('change',{{bubbles:true}}));}}}})()",json!(selector),o["value"]);
-                        action(page, kind, string(&s["name"]), Some(script), report).await?;
-                    }
+                    == (kind == "sort")
+                && !array(&s["options"]).is_empty()
+        });
+        if let Some(s) = selected {
+            if report["pages_loaded"].as_u64().unwrap_or(0) < 24 {
+                action(page, "restore-list", base, None, report).await?;
+                if let Some(o) = array(&s["options"])
+                    .iter()
+                    .find(|o| !deny(string(&o["text"])))
+                {
+                    let selector = format!("select[data-webjit-explore-select=\"{}\"]", s["index"]);
+                    let script=format!("(()=>{{const e=document.querySelector({});if(e){{e.value={};e.dispatchEvent(new Event('change',{{bubbles:true}}));}}}})()",json!(selector),o["value"]);
+                    action(page, kind, string(&s["name"]), Some(script), report).await?;
                 }
             }
         }
-        if let Some(l) = array(&state["links"]).iter().find(|l| {
-            (l["pagination"] == true
-                || crate::regex(r"(?i)^(next(?: page)?|2|older|next ›)$")
-                    .unwrap()
-                    .is_match(string(&l["text"])))
-                && safe_link(string(&l["url"]), string(&l["text"]), &navigation)
-                && !visited.contains(string(&l["url"]))
-        }) {
-            visited.insert(string(&l["url"]).into());
-            action(page, "pagination", string(&l["url"]), None, report).await?;
-        }
+    }
+    if let Some(l) = array(&state["links"]).iter().find(|l| {
+        (l["pagination"] == true
+            || crate::regex(r"(?i)^(next(?: page)?|2|older|next ›)$")
+                .unwrap()
+                .is_match(string(&l["text"])))
+            && safe_link(string(&l["url"]), string(&l["text"]), navigation)
+            && !visited.contains(string(&l["url"]))
+    }) {
+        visited.insert(string(&l["url"]).into());
+        action(page, "pagination", string(&l["url"]), None, report).await?;
     }
     Ok(())
 }

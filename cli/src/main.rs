@@ -192,7 +192,15 @@ async fn go(cli: &Cli) -> Result<bool> {
     let name = &cli.session;
     let mut value = match &cli.cmd {
         Cmd::Jit { args } => {
-            let value = jit::step(args, 90).await?;
+            let value = jit::step(
+                args,
+                if args.first().is_some_and(|s| s == "explore") {
+                    120
+                } else {
+                    90
+                },
+            )
+            .await?;
             if args.first().is_some_and(|s| s == "ingest")
                 && args.iter().any(|s| s == "--remove-recording")
             {
