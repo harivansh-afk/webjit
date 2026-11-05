@@ -16,9 +16,11 @@
   },
   "fixed_chrome": {
     "path": "/home/rathi/chromium-build/src/out/Release/chrome",
-    "sha256": "d8075b27fdc37927934de537c944cbe24bb2ff3f97687527a4264bf60719fdcf",
-    "bytes": 455150000
+    "sha256": "2dabc770bdeff2b84127e3bfb5c78f464e55913af2fff3eee4c9ecb0b4bb71b8",
+    "bytes": 455150232
   },
-  "fixed_source": "a965550b338b18067d2bada134e6783862e63cd5",
-  "baseline_source": "d2e6bbe"
+  "fixed_source": "a965550 (Rust unchanged through c13cef0)",
+  "baseline_source": "d2e6bbe",
+  "fixed_chrome_source": "c13cef0 (chromium/patches/0004-executor-robust.patch; reverse dry-run applies cleanly)",
+  "baseline_chrome_launch_path": "/home/rathi/chromium-build/src/out/Release/chrome-executor-baseline"
 }
