@@ -209,7 +209,7 @@ impl Ops {
     ) -> Result<Value> {
         webjit_model::Client::from_env().map_err(|e| {
             anyhow::anyhow!(
-                "Cannot use run: {e}. Use program to execute your own DSL without a provider key."
+                "Cannot use run: {e}. Use program to execute your own Python without a provider key."
             )
         })?;
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
@@ -233,18 +233,12 @@ impl Ops {
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
-            let result = run::execute(b.clone(), s, src, goal, false).await?;
+            let result = run::execute(b.clone(), s, src, goal).await?;
             crate::jit::finish(&b.conn).await;
             result
         })?)
     }
 
-    pub async fn python(&self, name: &str, src: &str) -> Result<Value> {
-        let (b, s) = self.open_session(name, None).await?;
-        let result = run::execute(b.clone(), s, src, None, true).await?;
-        crate::jit::finish(&b.conn).await;
-        Ok(serde_json::to_value(result)?)
-    }
     pub async fn explore(&self, name: &str, origin: &str) -> Result<Value> {
         let _ = self.open(name, origin).await?;
         anyhow::ensure!(

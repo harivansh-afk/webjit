@@ -338,25 +338,13 @@ pub struct Target {
     pub name: String,
     pub index: usize,
     pub r#ref: Option<Ref>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub variable: Option<String>,
 }
 
-/// One statement of a program. Parsed from the terse line syntax by `webjit-program`.
+/// A typed browser primitive called by the Python runtime.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
-    /// Opaque goal requirement, numbered r1, r2, ... in declaration order.
-    Require {
-        label: String,
-    },
     Screenshot,
-    /// Page data, stored as JSON text for DSL substitution.
-    Data {
-        operation: String,
-        var: String,
-        expr: String,
-    },
     Navigate {
         url: String,
     },
@@ -395,18 +383,12 @@ pub enum Stmt {
         #[serde(default)]
         lines: bool,
     },
-    /// Ends the program; `{var}` placeholders are substituted.
-    Return {
-        answer: String,
-    },
 }
 
 impl Stmt {
     pub fn op(&self) -> &'static str {
         match self {
-            Stmt::Require { .. } => "require",
             Stmt::Screenshot => "screenshot",
-            Stmt::Data { .. } => "data",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",
             Stmt::Fill { .. } => "fill",
@@ -415,7 +397,6 @@ impl Stmt {
             Stmt::Scroll { .. } => "scroll",
             Stmt::Expect { .. } => "expect",
             Stmt::Read { .. } => "read",
-            Stmt::Return { .. } => "return",
         }
     }
     pub fn is_action(&self) -> bool {
@@ -428,11 +409,6 @@ impl Stmt {
                 | Stmt::Scroll { .. }
         )
     }
-}
-
-#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
-pub struct Program {
-    pub steps: Vec<Stmt>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -1152,7 +1128,6 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         name: node.name.clone(),
         index,
         r#ref: None,
-        variable: None,
     })
 }
 

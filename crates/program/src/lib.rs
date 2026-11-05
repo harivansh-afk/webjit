@@ -1,9 +1,7 @@
-//! The line-oriented browser program language and its asynchronous executor.
+//! Sandboxed Python programs with guarded browser host functions.
 mod executor;
 mod glob;
-mod parser;
-pub use executor::{parallel_groups, Capture, Executor, Outcome, Status, StepEffect};
-pub use parser::{parse, parse_target, unparse, ParseError};
-
 pub mod sdk;
-pub use executor::StatementChunks;
+mod target;
+pub use executor::{Capture, Executor, Outcome, StatementChunks, Status, StepEffect};
+pub use target::{parse_target, ParseError};

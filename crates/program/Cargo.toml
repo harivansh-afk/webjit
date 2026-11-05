@@ -18,6 +18,8 @@ monty = "1.4.0"
 monty-types = "1.4.0"
 ruff_python_parser = "0.0.14"
 ruff_python_ast = "0.0.14"
+ruff_text_size = "0.0.14"
 
 [dev-dependencies]
+webjit-registry = { path = "../registry" }
 async-trait.workspace = true

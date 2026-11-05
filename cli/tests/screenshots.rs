@@ -21,12 +21,7 @@ async fn cli(cdp: &str, session: &str, args: &[&str]) -> Result<Value> {
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-async fn mock(
-    listener: TcpListener,
-    openai: bool,
-    programs: Vec<String>,
-    language: &str,
-) -> Result<Vec<Value>> {
+async fn mock(listener: TcpListener, openai: bool, programs: Vec<String>) -> Result<Vec<Value>> {
     let mut requests = Vec::new();
     for program in programs {
         let (socket, _) = listener.accept().await?;
@@ -48,7 +43,7 @@ async fn mock(
         let mut body = vec![0; length];
         socket.read_exact(&mut body).await?;
         requests.push(serde_json::from_slice(&body)?);
-        let args = json!({"language":language,"program":program}).to_string();
+        let args = json!({"program":program}).to_string();
         let events = if openai {
             vec![
                 json!({"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"run_program","arguments":args}}]}}]}),
@@ -107,15 +102,15 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
         std::fs::remove_file(path)?;
         assert_eq!(shot["bytes"], bytes.len());
         assert_eq!(&bytes[..3], &[0xff, 0xd8, 0xff]);
-        for (openai, language) in [(false, "dsl"), (true, "dsl")] {
+        for openai in [false, true] {
             let listener = TcpListener::bind("127.0.0.1:0").await?;
             let base = format!("http://{}", listener.local_addr()?);
             let programs = vec![
-                "screenshot\nread t = heading".into(),
-                "require identify the canvas\nread title = heading\nreturn The canvas contains a black rectangle. proved r1=title".into(),
+                "screenshot()\nread('heading')".into(),
+                "require('identify the canvas')\nread('heading')\ndone('The canvas contains a black rectangle.', proved={'r1':'read1'})".into(),
             ];
             let server =
-                tokio::spawn(async move { mock(listener, openai, programs, language).await });
+                tokio::spawn(async move { mock(listener, openai, programs).await });
             let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
                 .args([
                     "--json",
@@ -130,6 +125,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                 .env("WEBJIT_CDP", &cdp)
                 .arg("--no-registry")
                 .env("WEBJIT_PROVIDER", if openai { "openai" } else { "anthropic" })
+                .env("WEBJIT_JIT", "0")
                 .env("OPENAI_API_KEY", "mock")
                 .env("ANTHROPIC_API_KEY", "mock")
                 .env("OPENAI_BASE_URL", &base)
@@ -153,7 +149,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                 .flatten()
                 .filter(|b| b["type"] == "image" || b["type"] == "image_url")
                 .collect();
-            assert_eq!(images.len(), 1, "{language} openai={openai}");
+            assert_eq!(images.len(), 1, "openai={openai}");
             let encoded = if openai {
                 images[0]["image_url"]["url"]
                     .as_str()

@@ -14,7 +14,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 /// Bump whenever replay eligibility or evidence validation becomes stricter.
-pub const CONTRACT_VERSION: u32 = 1;
+pub const CONTRACT_VERSION: u32 = 2;
 pub type ProofSummary = BTreeMap<String, String>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -41,7 +41,7 @@ pub struct Capability {
 impl Capability {
     pub fn replay_eligible(&self) -> bool {
         self.contract_version == CONTRACT_VERSION
-            && self.language == "dsl"
+            && self.language == "py"
             && self.proof_summary.as_ref().is_some_and(valid_proof)
     }
 }
@@ -62,7 +62,7 @@ pub struct Bound {
 }
 
 fn default_language() -> String {
-    "dsl".into()
+    "legacy".into()
 }
 
 pub struct Registry {
@@ -99,48 +99,7 @@ fn squash(s: &str) -> String {
 /// Literals the model typed (fill/select values, navigate query values) that also appear in
 /// the goal become parameters. Returns (template goal, template program, params).
 pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    let quoted = Regex::new(r#""((?:[^"\\]|\\.)+)""#).unwrap();
-    let mut literals: Vec<String> = Vec::new();
-    for line in program.lines() {
-        let l = line.trim();
-        if l.starts_with("fill ") || l.starts_with("select ") {
-            if let Some((_, rhs)) = l.split_once('=') {
-                if let Some(m) = quoted.captures(rhs) {
-                    literals.push(m[1].to_string());
-                }
-            }
-        }
-    }
-    // Longest first so a literal that contains another is replaced whole.
-    literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
-    literals.dedup();
-    let mut goal_t = goal.to_string();
-    let mut prog_t = program.to_string();
-    let mut params = BTreeMap::new();
-    let mut n = 0;
-    for lit in literals {
-        if lit.len() < 2 {
-            continue;
-        }
-        let goal_lower = goal_t.to_lowercase();
-        let Some(pos) = goal_lower.find(&lit.to_lowercase()) else {
-            continue;
-        };
-        n += 1;
-        let slot = format!("{{p{n}}}");
-        let actual = goal_t[pos..pos + lit.len()].to_string();
-        goal_t = goal_t.replacen(&actual, &slot, 1);
-        prog_t = prog_t.replace(&lit, &slot);
-        // Guards often use just the head word of the argument ("Zig" from "Zig programming
-        // language"): give it a sub-slot bound to the head word of the new argument.
-        if let Some(head) = lit.split_whitespace().next() {
-            if head.len() >= 3 && head != lit && prog_t.contains(head) {
-                prog_t = prog_t.replace(head, &format!("{{p{n}.head}}"));
-            }
-        }
-        params.insert(format!("p{n}"), lit);
-    }
-    (goal_t, prog_t, params)
+    parameterize_python(goal, program)
 }
 
 fn template_regex(template: &str) -> Result<Regex> {
@@ -217,20 +176,21 @@ impl Registry {
                 continue;
             };
             let mut args = BTreeMap::new();
-            let mut program = cap.program.clone();
+
             for name in re.capture_names().flatten() {
                 let v = m
                     .name(name)
                     .map(|x| x.as_str().trim().to_string())
                     .unwrap_or_default();
-                let head = v.split_whitespace().next().unwrap_or_default().to_string();
-                {
-                    program = program.replace(&format!("{{{name}.head}}"), &head);
-                    program = program.replace(&format!("{{{name}}}"), &v);
-                }
                 args.insert(name.to_string(), v);
             }
 
+            let program = rewrite_python_strings(&cap.program, |value| {
+                args.iter()
+                    .find(|(name, _)| value == format!("{{{name}}}"))
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_else(|| value.to_string())
+            });
             let cand = Bound {
                 capability: cap,
                 args,
@@ -250,10 +210,10 @@ impl Registry {
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
     pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
-        let language = "dsl";
+        let language = "py";
         anyhow::ensure!(
             valid_proof(proof),
-            "registry requires evidence-checked DSL proof"
+            "registry requires evidence-checked Python proof"
         );
         let site = site_of(goal).context("goal has no URL; cannot key the capability")?;
         let (goal_t, prog_t, params) = parameterize(goal, program);
@@ -338,6 +298,75 @@ fn chrono_now() -> String {
     format!("unix:{secs}")
 }
 
+/// Parse real Python literals, so quote escapes and string contents cannot turn
+/// bound goal arguments into executable source. Never substitute into f-strings.
+fn rewrite_python_strings(source: &str, mut replace: impl FnMut(&str) -> String) -> String {
+    use ruff_python_ast::{
+        self as ast,
+        visitor::{walk_expr, Visitor},
+    };
+    use ruff_text_size::Ranged;
+    struct Literals(Vec<(std::ops::Range<usize>, String)>);
+    impl<'a> Visitor<'a> for Literals {
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            if let ast::Expr::StringLiteral(s) = expr {
+                self.0
+                    .push((s.range().into(), s.value.to_str().to_string()));
+            } else if !matches!(expr, ast::Expr::FString(_)) {
+                walk_expr(self, expr);
+            }
+        }
+    }
+    let Ok(parsed) = ruff_python_parser::parse_module(source) else {
+        return source.to_string();
+    };
+    let mut literals = Literals(Vec::new());
+    literals.visit_body(&parsed.syntax().body);
+    literals.0.sort_by_key(|(r, _)| r.start);
+    let mut out = source.to_string();
+    for (range, value) in literals.0.into_iter().rev() {
+        let next = replace(&value);
+        if next != value {
+            out.replace_range(range, &serde_json::to_string(&next).unwrap());
+        }
+    }
+    out
+}
+
+fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
+    let mut literals = Vec::new();
+    rewrite_python_strings(program, |value| {
+        literals.push(value.to_string());
+        value.to_string()
+    });
+    literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
+    literals.dedup();
+    let mut goal_t = goal.to_string();
+    let mut params = BTreeMap::new();
+    for literal in literals {
+        if literal.len() < 2 {
+            continue;
+        }
+        let Ok(re) = Regex::new(&format!("(?i){}", regex::escape(&literal))) else {
+            continue;
+        };
+        let Some(found) = re.find(&goal_t) else {
+            continue;
+        };
+        let slot = format!("p{}", params.len() + 1);
+        goal_t.replace_range(found.range(), &format!("{{{slot}}}"));
+        params.insert(slot, literal);
+    }
+    let prog_t = rewrite_python_strings(program, |value| {
+        params
+            .iter()
+            .find(|(_, literal)| literal.as_str() == value)
+            .map(|(slot, _)| format!("{{{slot}}}"))
+            .unwrap_or_else(|| value.to_string())
+    });
+    (goal_t, prog_t, params)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,7 +380,7 @@ mod tests {
         let path = reg
             .store(
                 goal,
-                "require title\nread t = heading\nreturn {t} proved r1=t",
+                "require('title')\nt=read('heading')\ndone(t, proved={'r1':'read1'})",
                 &proof,
             )
             .unwrap();
@@ -376,11 +405,11 @@ mod tests {
     #[test]
     fn parameterizes_fill_literals_that_appear_in_the_goal() {
         let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
-        let program = "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nexpect url **/wiki/*\nread s = main\nreturn {s}";
+        let program = "fill('searchbox Search Wikipedia', 'Rust programming language', submit=True)\nexpect_url('**/wiki/*')\ns=read('main')\ndone(s)";
         let (g, p, params) = parameterize(goal, program);
         assert_eq!(params["p1"], "Rust programming language");
         assert!(g.contains("search for {p1},"), "{g}");
-        assert!(p.contains("= \"{p1}\" submit"), "{p}");
+        assert!(p.contains("\"{p1}\", submit=True"), "{p}");
     }
 
     #[test]
@@ -390,7 +419,7 @@ mod tests {
         let reg = Registry::open(dir.clone());
         let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
         let program =
-            "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nreturn ok";
+            "fill('searchbox Search Wikipedia', 'Rust programming language', submit=True)\ndone('ok')";
         reg.store(
             goal,
             program,
@@ -401,7 +430,9 @@ mod tests {
             .find("Go to https://en.wikipedia.org and search for Zig programming language, report the first sentence.")
             .expect("match");
         assert_eq!(b.args["p1"], "Zig programming language");
-        assert!(b.program.contains("= \"Zig programming language\" submit"));
+        assert!(b
+            .program
+            .contains("\"Zig programming language\", submit=True"));
         assert!(reg
             .find("Go to https://en.wikipedia.org and list the main page sections")
             .is_none());

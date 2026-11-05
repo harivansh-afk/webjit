@@ -129,7 +129,7 @@ async fn actionability_and_effects() {
         "webjit-actionability-{}.webjit",
         std::process::id()
     ));
-    std::fs::write(&path, "click button \"No effect\"\nreturn done\n").unwrap();
+    std::fs::write(&path, "click('button No effect')\ndone('done')\n").unwrap();
     let output = command(&["program", path.to_str().unwrap()]);
     assert!(!output.status.success());
     let strict: Value = serde_json::from_slice(&output.stdout).unwrap();

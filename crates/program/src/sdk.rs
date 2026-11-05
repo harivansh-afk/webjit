@@ -395,7 +395,7 @@ pub fn prelude(endpoints: &[Value]) -> Result<String, String> {
         }
         let defaults = names
             .iter()
-            .map(|n| format!(r#", {n}="__WEBJIT_MISSING__""#))
+            .map(|n| format!(r#", {n}="__ARG_MISSING__""#))
             .collect::<String>();
         let id = e["id"].to_string();
         source.push_str(&format!("    def {name}(self{defaults}):\n        {}\n        values = [{}]\n        _sdk_start({id}, values)\n        return _invoke(json.loads({}), values, None)\n", serde_json::to_string(e["docstring"].as_str().unwrap_or("")).unwrap(), names.join(", "), serde_json::to_string(&Value::Object(e.as_object().unwrap().iter().filter(|(k,_)| ["id","origin","template","method","params","body","graphql","response_format","observed_origins"].contains(&k.as_str())).map(|(k,v)| (k.clone(),v.clone())).collect()).to_string()).unwrap()));

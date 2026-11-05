@@ -3,12 +3,12 @@ use crate::surface::{ChromeSurface, ChromeTabs};
 use anyhow::Result;
 use serde::Serialize;
 use serde_json::Value;
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{sync::Arc, time::Instant};
 use tokio::sync::Mutex;
 use webjit_cdp::Browser;
 use webjit_core::Surface;
 use webjit_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
-use webjit_program::{parse, Executor, Status};
+use webjit_program::{Executor, Status};
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
@@ -53,13 +53,12 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
     )
 }
 
-/// Execute caller-authored DSL. Cache only returns with checked evidence.
+/// Execute caller-authored Python. Cache only returns with checked evidence.
 pub async fn execute(
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     src: &str,
     goal: Option<&str>,
-    python: bool,
 ) -> Result<RunResult> {
     let start = Instant::now();
     let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
@@ -83,7 +82,6 @@ pub async fn execute(
             return Ok(result);
         }
     }
-    let program = if python { None } else { Some(parse(src)?) };
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
     let mut exec =
@@ -92,16 +90,12 @@ pub async fn execute(
                 surface.clone(),
                 pending.clone(),
             ));
-    let outcome = if let Some(program) = program {
-        exec.run(&program, HashMap::new()).await
-    } else {
-        exec.run_python(src).await
-    };
+    let outcome = exec.run_python(src).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
-    if success && !python {
+    if success {
         if let (Some(goal), Some(proof)) = (goal, exec.proof_summary()) {
-            let _ = registry.store(goal, src, proof);
+            let _ = registry.store(goal, &exec.canonical_python(src), proof);
         }
     }
     let error = (!success).then(|| {
@@ -134,9 +128,6 @@ async fn replay(
     let Some(bound) = registry.find(goal) else {
         return Ok(None);
     };
-    let Ok(program) = parse(&bound.program) else {
-        return Ok(None);
-    };
     let start = Instant::now();
     if let Some(url) = find_url(goal) {
         surface.navigate(&url).await?;
@@ -148,7 +139,7 @@ async fn replay(
         .with_evidence_required(true);
     exec.remember_brief(&surface.verified_brief(1500).await?)
         .await?;
-    let outcome = exec.run(&program, HashMap::new()).await;
+    let outcome = exec.run_python(&bound.program).await;
     tabs.close_all().await;
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
@@ -176,18 +167,21 @@ pub async fn run(
     cdp: &str,
 ) -> Result<RunResult> {
     let start = Instant::now();
+    let mut warm = warm_attempt(goal, session, cdp).await;
+    if warm.success {
+        warm.url = surface.url().await?;
+        return Ok(warm);
+    }
     let registry = (!no_registry)
         .then(|| webjit_registry::Registry::open(webjit_registry::Registry::default_root()));
     if let Some(registry) = &registry {
         if let Some(mut result) = replay(registry, browser.clone(), surface.clone(), goal).await? {
             result.url = surface.url().await?;
+            result.warm_attempted = warm.warm_attempted;
+            result.warm_reason = warm.warm_reason;
+            result.model_calls += warm.model_calls;
             return Ok(result);
         }
-    }
-    let mut warm = warm_attempt(goal, session, cdp).await;
-    if warm.success {
-        warm.url = surface.url().await?;
-        return Ok(warm);
     }
     let client = Arc::new(Client::from_env()?);
     if let Some(url) = find_url(goal) {
@@ -198,7 +192,10 @@ pub async fn run(
     if let Ok(Some(sdk)) = webjit_program::sdk::Sdk::from_user_dir(&surface.url().await?) {
         let functions = sdk.functions();
         let route = match webjit_verify::Client::from_env() {
-            Ok(client) => client.route(goal, &functions).await.ok().flatten(),
+            Ok(client) if webjit_core::jit_enabled() => {
+                client.route(goal, &functions).await.ok().flatten()
+            }
+            Ok(_) => None,
             Err(_) => None,
         };
         brief = webjit_core::sdk_brief(
@@ -225,7 +222,6 @@ pub async fn run(
     }
     let mut messages = vec![user_text(&format!("GOAL: {goal}\n\nBRIEF:\n{brief}"))];
     let mut previous_brief = brief;
-    let mut vars = HashMap::new();
     let mut failures = crate::screenshot::FailureDetector::default();
     let mut r = std::mem::take(&mut warm);
     while (r.model_calls as usize) < max_calls {
@@ -254,7 +250,7 @@ pub async fn run(
             }
         };
         let (reply, mut outcome, ()) =
-            tokio::join!(generation, exec.run_stream(rx, vars.clone()), forward);
+            tokio::join!(generation, exec.run_python_stream(rx), forward);
         r.model_calls += 1;
         let reply = match reply {
             Ok(reply) => reply,
@@ -269,12 +265,12 @@ pub async fn run(
             messages.extend(tool_result(
                 &reply.content,
                 None,
-                "Use exactly one run_program tool call with a guarded DSL program.",
+                "Use exactly one run_program tool call with a guarded Python program.",
             ));
             continue;
         };
         r.programs.push(src.clone());
-        vars = outcome.vars.clone();
+        let vars = outcome.vars.clone();
         if outcome.brief.is_empty() {
             outcome.brief = surface.verified_brief(1500).await?;
         }
@@ -325,7 +321,7 @@ pub async fn run(
     }
     if r.success && r.model_calls == 1 && r.deopts == 0 {
         if let (Some(registry), Some(proof)) = (registry, exec.proof_summary()) {
-            let _ = registry.store(goal, &r.programs[0], proof);
+            let _ = registry.store(goal, &exec.canonical_python(&r.programs[0]), proof);
         }
     }
     r.url = surface.url().await?;
@@ -501,6 +497,87 @@ pub fn blocked(brief: &str) -> Option<String> {
 #[path = "navigation_tests.rs"]
 mod navigation_policy_tests;
 
+async fn warm_attempt(goal: &str, session: &str, cdp: &str) -> RunResult {
+    let mut r = RunResult::default();
+    if !webjit_core::jit_enabled() {
+        r.warm_reason = Some("disabled by WEBJIT_JIT=0".into());
+        return r;
+    }
+    if let Some(reason) = crate::jit::unavailable() {
+        r.warm_reason = Some(reason);
+        return r;
+    }
+    let Some(url) = find_url(goal) else {
+        r.warm_reason = Some("goal has no site URL".into());
+        return r;
+    };
+    if webjit_program::sdk::Sdk::from_user_dir(&url)
+        .ok()
+        .flatten()
+        .is_none()
+    {
+        r.warm_reason = Some("no compiled site API in atlas".into());
+        return r;
+    }
+    r.warm_attempted = true;
+    let result = async {
+        let audit = crate::jit::run_dir()?.join("warm");
+        let args = vec![
+            "answer".into(),
+            "--goal".into(),
+            goal.into(),
+            "--site".into(),
+            url,
+            "--session".into(),
+            session.into(),
+            "--cdp".into(),
+            cdp.into(),
+            "--timeout".into(),
+            "19.5".into(),
+            "--binary".into(),
+            std::env::current_exe()?.to_string_lossy().into_owned(),
+            "--atlas".into(),
+            webjit_core::atlas_dir().to_string_lossy().into_owned(),
+            "--audit".into(),
+            audit.to_string_lossy().into_owned(),
+        ];
+        let value = crate::jit::step(&args, 30).await?;
+        anyhow::ensure!(
+            value["accepted"] == true
+                && value["p"].as_f64().unwrap_or(0.) >= 0.9
+                && value["best_candidate"].is_object(),
+            "candidate abstained: {}",
+            value["error"].as_str().unwrap_or("insufficient live rows")
+        );
+        r.model_calls += 1;
+        let value = crate::jit::step(
+            &[
+                "phrase".into(),
+                "--input".into(),
+                audit.join("result.json").to_string_lossy().into_owned(),
+                "--timeout".into(),
+                "30".into(),
+            ],
+            35,
+        )
+        .await?;
+        anyhow::ensure!(
+            value["accepted"] == true && value["answer"].as_str().is_some_and(|s| !s.is_empty()),
+            "phrasing did not complete"
+        );
+        r.answer = value["answer"].as_str().unwrap().into();
+        r.sdk_events = value["calls"].as_array().cloned().unwrap_or_default();
+        r.success = true;
+        r.warm_accepted = true;
+        Ok::<_, anyhow::Error>(())
+    }
+    .await;
+    if let Err(e) = result {
+        r.warm_reason = Some(e.to_string());
+    }
+    r
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -613,85 +690,4 @@ mod tests {
         reply.program = None;
         assert_eq!(returned_answer(&reply, &outcome), None);
     }
-}
-
-async fn warm_attempt(goal: &str, session: &str, cdp: &str) -> RunResult {
-    let mut r = RunResult::default();
-    if !webjit_core::jit_enabled() {
-        r.warm_reason = Some("disabled by WEBJIT_JIT=0".into());
-        return r;
-    }
-    if let Some(reason) = crate::jit::unavailable() {
-        r.warm_reason = Some(reason);
-        return r;
-    }
-    let Some(url) = find_url(goal) else {
-        r.warm_reason = Some("goal has no site URL".into());
-        return r;
-    };
-    if webjit_program::sdk::Sdk::from_user_dir(&url)
-        .ok()
-        .flatten()
-        .is_none()
-    {
-        r.warm_reason = Some("no compiled site API in atlas".into());
-        return r;
-    }
-    r.warm_attempted = true;
-    let result = async {
-        let audit = crate::jit::run_dir()?.join("warm");
-        let args = vec![
-            "answer".into(),
-            "--goal".into(),
-            goal.into(),
-            "--site".into(),
-            url,
-            "--session".into(),
-            session.into(),
-            "--cdp".into(),
-            cdp.into(),
-            "--timeout".into(),
-            "19.5".into(),
-            "--binary".into(),
-            std::env::current_exe()?.to_string_lossy().into_owned(),
-            "--atlas".into(),
-            webjit_core::atlas_dir().to_string_lossy().into_owned(),
-            "--audit".into(),
-            audit.to_string_lossy().into_owned(),
-        ];
-        let value = crate::jit::step(&args, 30).await?;
-        anyhow::ensure!(
-            value["accepted"] == true
-                && value["p"].as_f64().unwrap_or(0.) >= 0.9
-                && value["best_candidate"].is_object(),
-            "candidate abstained: {}",
-            value["error"].as_str().unwrap_or("insufficient live rows")
-        );
-        r.model_calls += 1;
-        let value = crate::jit::step(
-            &[
-                "phrase".into(),
-                "--input".into(),
-                audit.join("result.json").to_string_lossy().into_owned(),
-                "--timeout".into(),
-                "30".into(),
-            ],
-            35,
-        )
-        .await?;
-        anyhow::ensure!(
-            value["accepted"] == true && value["answer"].as_str().is_some_and(|s| !s.is_empty()),
-            "phrasing did not complete"
-        );
-        r.answer = value["answer"].as_str().unwrap().into();
-        r.sdk_events = value["calls"].as_array().cloned().unwrap_or_default();
-        r.success = true;
-        r.warm_accepted = true;
-        Ok::<_, anyhow::Error>(())
-    }
-    .await;
-    if let Err(e) = result {
-        r.warm_reason = Some(e.to_string());
-    }
-    r
 }

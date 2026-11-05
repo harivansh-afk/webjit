@@ -170,7 +170,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .call(
             5,
             "program",
-            json!({"program":"return smoke", "session":session}),
+            json!({"program":"done('smoke')", "session":session}),
         )
         .await;
     let shot = client
@@ -190,7 +190,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .as_str()
         .unwrap()
         .starts_with("url: "));
-    let cached_source = "require report the information link\nnavigate https://example.com\nread info = link \"Learn more\"\nreturn The information link is {info} proved r1=info";
+    let cached_source = "require('report the information link')\nnavigate('https://example.com')\ninfo = read('link Learn more')\ndone('The information link is ' + info, proved={'r1':'read1'})";
     let args = json!({"session":session,"goal":"https://example.com report the information link","program":cached_source});
     let cached = client.call(9, "program", args.clone()).await?;
     assert_eq!(cached["structuredContent"]["ok"], true, "{cached}");

@@ -3217,12 +3217,14 @@ dependencies = [
  "regex",
  "ruff_python_ast",
  "ruff_python_parser",
+ "ruff_text_size",
  "serde",
  "serde_json",
  "thiserror 1.0.69",
  "tokio",
  "url",
  "webjit-core",
+ "webjit-registry",
 ]
 
 [[package]]
@@ -3231,6 +3233,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "regex",
+ "ruff_python_ast",
+ "ruff_python_parser",
+ "ruff_text_size",
  "serde",
  "serde_json",
  "webjit-core",

@@ -54,7 +54,7 @@ Generic stdio configuration:
 {"mcpServers":{"webjit":{"command":"webjit","args":["mcp"]}}}
 ```
 
-MCP's primary whole-task tool is `program`: the host agent writes the DSL, and webjit executes it without another model or provider key. Tools are `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`, `get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, `run`, and `close`. Every tool accepts an optional session name; configure CDP once on the server command, rather than on each tool.
+MCP's primary whole-task tool is `program`: the host agent writes Python, and webjit executes it without another model or provider key. Tools are `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`, `get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, `run`, and `close`. Every tool accepts an optional session name; configure CDP once on the server command, rather than on each tool.
 
 ## How it works
 
@@ -62,7 +62,7 @@ MCP's primary whole-task tool is `program`: the host agent writes the DSL, and w
 - The accessibility tree supplies roles, names, values, links, and Chrome node IDs such as `e42`.
 - Actions bring the session tab forward and settle on page quiescence. No fixed sleeps are needed.
 - `expect` checks typed state and waits up to ten seconds for delayed content; a failed guard stops execution with the step, reason, and fresh brief.
-- Independent read segments can execute in parallel tabs, which are closed when execution ends.
+- Independent `parallel_read` calls can execute in parallel tabs, which are closed when execution ends.
 - The registry replays evidence-checked successes, rechecking guards and proofs on the live page. It fails closed when those checks fail.
 
 ## Sessions and browser lifecycle
@@ -81,60 +81,45 @@ A missing tab is created on `about:blank`. By default the owned browser runs off
 
 To attach elsewhere, use `webjit --cdp http://127.0.0.1:9222 open https://example.com`. Start that Chrome with `--remote-debugging-port=9222 --user-data-dir=/path/to/separate-profile`. Without an explicit endpoint, webjit uses only its owned browser on loopback, preferring port 19223 and choosing a free port if occupied.
 
-## DSL reference
+## Python programs
 
 ```sh
 webjit program <<'EOF'
-navigate https://example.com
-expect link "Learn more"
-read info = link "Learn more"
-return The information link is {info}
+navigate('https://example.com')
+expect('link Learn more')
+info = read('link Learn more')
+done('The information link is ' + info)
 EOF
 ```
 
-One statement per line:
+Python is the only program language. Variables, loops, functions, comprehensions,
+f-strings and `re`, `json`, `math` work in a bounded sandbox. There is no filesystem
+or shell access. Host functions synchronously suspend Python while Chrome runs:
 
-```text
-navigate URL
-click TARGET
-fill TARGET = "text" [submit]
-select TARGET = "value"
-key Enter
-scroll 800
-expect url GLOB
-expect [!]text "substring"
-expect [!]TARGET
-read VAR = TARGET
-read all VAR = TARGET
-read lines VAR = TARGET
-read VAR = /regex/
-find VAR = text "query"
-find VAR = css "selector"
-wait text "substring"
-wait url GLOB
-fetch VAR = "/api/data"
-js VAR = "document.title"
-screenshot
-return answer with {VAR} placeholders
+```python
+navigate(url); click(target); fill(target, text, submit=False); select(target, value)
+press(name); scroll(dy)
+expect_url(glob); expect_text(text, present=True); expect(target, present=True)
+read(target); read_all(target); read_lines(target); read_re(pattern)
+exists(target); state(target); find(query, by='text'); wait(text=None, url=None, timeout=10)
+requests(filter=''); fetch(url, method='GET', body=None, headers=None, allow_write=False)
+js(expr); screenshot(); brief(); parallel_read(urls, target)
+require(label)
+done(answer, proved={'r1': 'read1'})
 ```
 
-Targets are `e42`, `role "name"`, `"name"`, or `role "name" @2` for the second match. Names match exactly first, then by case-insensitive substring. Refs survive across calls while their nodes survive; take a fresh snapshot after navigation. `read lines` includes refs and hrefs; `{VAR}` can also target a previously read element. `fetch` is a same-origin GET with page credentials and refuses redirects. `js` executes with page privileges; use it within the authorized task.
+Targets are strings: `'e42'`, `'button "Submit"'`, `'link "Next" @2'`, or `'main'`.
+Refs are Chrome node IDs and survive calls within a document; refresh after navigation.
+Guards fail closed. `done()` ends the task immediately with the answer; Python
+`return` exits its function, so pass that returned value to `done()`.
 
-For a replayable program, supply `--goal` (or MCP's `goal`) and explicitly prove requirements:
-
-```sh
-webjit program --goal 'https://example.com report the information link' <<'EOF'
-require report the information link
-navigate https://example.com
-read info = link "Learn more"
-return The information link is {info} proved r1=info
-EOF
-webjit registry list
-```
-
-Requirements are numbered `r1`, `r2`, etc. Cite non-empty reads or passing guards (`g1`, `g2`, etc.) in `proved`. Goal-bearing programs require this evidence; ordinary `program` calls may omit it. Include the site URL in goals for reliable replay across starting pages. `registry clear [site]` deletes entries; `registry prune [site]` removes legacy entries lacking valid proof.
-
-`webjit screenshot [--out file.jpg]` captures a JPEG. `--json` gives machine-readable output; `--profile` prints timing spans to stderr; `--verbose` adds execution details and full error context. `webjit skills get` prints the agent reference shipped with the binary.
+For registry replay pass `program --goal 'Read https://example.com information link'`.
+Declare each constraint with `require(label)` and cite fresh evidence in `done`:
+`r1`, `r2`, ... are requirement IDs, `read1`, `read2`, ... are host read IDs,
+`sdk1`, ... are live SDK results, and `g1`, ... are passed guards. Python variable
+names are not evidence IDs. Cached Python binds goal slots as escaped string
+literals and rechecks every proof against the live page. Legacy entries are pruned
+with `webjit registry prune`.
 
 ## Autonomous run
 
@@ -173,7 +158,7 @@ crates/core/      Typed tree, targets, statements, Surface and Tabs traits
 crates/cdp/       CDP transport and page primitives
 crates/lift/      Accessibility lifter, compaction, regression corpus
 crates/settle/    Quiescence and native navigation settling
-crates/program/   DSL parser and guarded executor
+crates/program/   Python sandbox and guarded host primitives
 crates/model/     One system prompt and streaming provider clients
 crates/registry/  Local evidence-checked program replay
 skills/webjit/       Embedded agent reference

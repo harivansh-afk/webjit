@@ -30,6 +30,8 @@ const FUNCTIONS: &[&str] = &[
     "fill",
     "select",
     "key",
+    "press",
+    "parallel_read",
     "scroll",
     "expect_url",
     "expect_text",
@@ -270,7 +272,8 @@ impl Executor {
             "click" | "read" | "read_all" | "read_lines" | "exists" | "state" => &["target"],
             "fill" => &["target", "text", "submit"],
             "select" => &["target", "value"],
-            "key" => &["name"],
+            "key" | "press" => &["name"],
+            "parallel_read" => &["urls", "target"],
             "scroll" => &["dy"],
             "expect_url" => &["glob"],
             "expect_text" => &["s", "present"],
@@ -296,6 +299,24 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if name == "parallel_read" {
+            let urls: Vec<String> = serde_json::from_value(object_json(
+                arg(args, 0, "urls").ok_or("urls required")?,
+                0,
+            )?)
+            .map_err(|_| "urls must be a list of strings")?;
+            let target = crate::parse_target(&s(1)?).map_err(|e| e.to_string())?;
+            let values = self.parallel_read(&urls, &target).await?;
+            let key = format!(
+                "read{}",
+                vars.keys().filter(|k| k.starts_with("read")).count() + 1
+            );
+            if values.iter().all(|v| !v.trim().is_empty()) {
+                self.evidence_reads.insert(key.clone());
+            }
+            vars.insert(key, serde_json::to_string(&values).unwrap());
+            return Ok(Obj::list(values.into_iter().map(Obj::string)));
+        }
         if name == "find" {
             let query = s(0)?;
             let by = arg(args, 1, "by")
@@ -366,6 +387,9 @@ impl Executor {
         }
         if name == "done" {
             let answer = s(0)?;
+            if answer.trim().is_empty() {
+                return Err("done requires a non-empty answer".into());
+            }
             if self.evidence_mode() {
                 let proofs = arg(args, 1, "proved")
                     .map(|v| object_json(v, 0))
@@ -413,7 +437,7 @@ impl Executor {
                 .as_array()
                 .into_iter()
                 .flatten()
-                .any(|v| v == "__WEBJIT_MISSING__")
+                .any(|v| v == "__ARG_MISSING__")
             {
                 return Err(format!(
                     "SDK missing arguments: {}",
@@ -627,7 +651,7 @@ impl Executor {
                 target: target()?,
                 value: s(1)?,
             },
-            "key" => Stmt::Key { keys: s(0)? },
+            "key" | "press" => Stmt::Key { keys: s(0)? },
             "scroll" => Stmt::Scroll {
                 dy: arg(args, 0, "dy")
                     .and_then(|v| v.as_int())
@@ -669,23 +693,10 @@ impl Executor {
             "done" => return Ok(Obj::string(s(0)?)),
             _ => unreachable!(),
         };
-        // Reuse DSL resolution, retries, dialog handling and ten-second guards.
-        let p = Program {
-            steps: vec![
-                stmt.clone(),
-                Stmt::Return {
-                    answer: String::new(),
-                },
-            ],
-        };
-        let o = self.run_impl(&p, HashMap::new(), false).await;
-        if o.status != Status::Done {
-            return Err(o.reason);
-        }
+        let value = self.primitive(&stmt).await?.unwrap_or_default();
         if !read {
             return Ok(Obj::none());
         }
-        let value = o.vars.get("value").cloned().unwrap_or_default();
         let key = format!(
             "read{}",
             vars.keys().filter(|k| k.starts_with("read")).count() + 1

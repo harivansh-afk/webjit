@@ -123,8 +123,6 @@ enum Cmd {
     },
     /// Execute a program from stdin (or a file) with no model.
     Program {
-        #[arg(long, hide = true)]
-        lang: Option<String>,
         file: Option<String>,
         /// Cache an evidence-checked success for this goal and replay matching goals.
         #[arg(long)]
@@ -224,16 +222,12 @@ async fn go(cli: &Cli) -> Result<bool> {
             no_registry,
         } => ops.run(name, goal, *max_calls, *no_registry).await?,
         Cmd::Explore { origin } => ops.explore(name, origin).await?,
-        Cmd::Program { file, goal, lang } => {
+        Cmd::Program { file, goal } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            if lang.as_deref() == Some("py") {
-                ops.python(name, &src).await?
-            } else {
-                ops.program(name, &src, goal.as_deref()).await?
-            }
+            ops.program(name, &src, goal.as_deref()).await?
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { cmd } => {

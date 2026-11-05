@@ -1,0 +1,70 @@
+use regex::Regex;
+use std::sync::LazyLock;
+use webjit_core::Target;
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{0}")]
+pub struct ParseError(pub String);
+
+// Keep the prototype's permissive tokenization, including unquoted values and
+// backslash escapes that quote any following character (not JSON escapes).
+fn tokens(s: &str) -> Vec<(String, bool)> {
+    static TOKEN: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r#""((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(\S+)"#).unwrap());
+    TOKEN
+        .captures_iter(s)
+        .map(|c| {
+            if let Some(raw) = c.get(3) {
+                return (raw.as_str().into(), false);
+            }
+            let mut chars = c.get(1).or_else(|| c.get(2)).unwrap().as_str().chars();
+            let mut out = String::new();
+            while let Some(ch) = chars.next() {
+                out.push(if ch == '\\' {
+                    chars.next().unwrap_or(ch)
+                } else {
+                    ch
+                });
+            }
+            (out, true)
+        })
+        .collect()
+}
+/// A target on its own: `role "name" @index`, `role`, `"name"`, or `eNN`.
+pub fn parse_target(text: &str) -> Result<Target, ParseError> {
+    target(text.trim(), text.trim())
+}
+
+fn target(s: &str, line: &str) -> Result<Target, ParseError> {
+    let mut t = Target::default();
+    for (tok, quoted) in tokens(s) {
+        let index = tok
+            .strip_prefix('@')
+            .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
+        let r = tok
+            .strip_prefix('e')
+            .filter(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()));
+        if quoted {
+            t.name = tok;
+        } else if let Some(index) = index {
+            // `@n` is one-based for the model: `@1` (or none) is the first match.
+            let n: usize = index
+                .parse()
+                .map_err(|_| ParseError("target index out of range".into()))?;
+            t.index = n.saturating_sub(1);
+        } else if let Some(r) = r.filter(|_| t.role.is_empty() && t.name.is_empty()) {
+            t.r#ref = Some(
+                r.parse()
+                    .map_err(|_| ParseError("ref out of range".into()))?,
+            );
+        } else if t.role.is_empty() {
+            t.role = tok;
+        } else {
+            t.name = tok;
+        }
+    }
+    if t.role.is_empty() && t.name.is_empty() && t.r#ref.is_none() {
+        return Err(ParseError(format!("missing target in {line:?}")));
+    }
+    Ok(t)
+}

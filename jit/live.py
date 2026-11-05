@@ -159,7 +159,7 @@ class LiveAnswer:
         entry=dict(program=source,path=path.name,started_s=time.monotonic()-self.start)
         self.result['programs'].append(entry)
         try:
-            raw=await self.command(['program','--lang','py',str(path)],timeout)
+            raw=await self.command(['program',str(path)],timeout)
             entry['result']=raw
             self.result['calls'].extend(raw.get('sdk_events',[]))
             if raw.get('model_calls',0):raise RuntimeError('Unexpected planner invocation')
