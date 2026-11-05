@@ -25,8 +25,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", type=int, choices=[1, 2], required=True)
     parser.add_argument("--deadline", type=float, required=True, help="absolute Unix time; leave time for reporting")
+    parser.add_argument("--output", type=Path, default=ROOT / "bench/results/vision-fallback")
     args = parser.parse_args()
-    folder = ROOT / "bench/results/vision-fallback"
+    folder = args.output.resolve()
     folder.mkdir(parents=True, exist_ok=True)
     binary = ROOT / "target/release/bdu"
     manifest = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in
@@ -49,7 +50,7 @@ def main():
         path = folder / f"{arm}-r{args.repeat}.jsonl"
         if not path.exists():
             return
-        log = open(f"/tmp/bdu-vision/judge-{arm}-r{args.repeat}.log", "a")
+        log = open(f"/tmp/bdu-vision/{folder.name}-judge-{arm}-r{args.repeat}.log", "a")
         logs.append(log)
         jobs[arm] = subprocess.Popen(["uv", "run", "--script", "bench/judge.py", str(path)], stdout=log, stderr=subprocess.STDOUT)
     tasks = load_tasks(ROOT / "bench/omw-easy.json")

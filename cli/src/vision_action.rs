@@ -185,7 +185,8 @@ mod tests {
             assert!(program(&reply(input.clone())).is_err(), "{input}");
         }
         let mut r = reply(json!({"action":"click","ref":12}));
-        r.content.as_array_mut().unwrap().push(r.content[0].clone());
+        let duplicate = r.content[0].clone();
+        r.content.as_array_mut().unwrap().push(duplicate);
         assert!(program(&r).is_err());
     }
     #[test]
