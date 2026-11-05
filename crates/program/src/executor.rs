@@ -499,8 +499,8 @@ impl Executor {
         self
     }
     /// Called immediately before each statement executes (including batched actions).
-    pub fn audit_event(&self, value: serde_json::Value) {
-        if let Some(events) = &self.audit { events.lock().unwrap().push(value); }
+    pub fn audit_event(&self, value: impl FnOnce() -> serde_json::Value) {
+        if let Some(events) = &self.audit { events.lock().unwrap().push(value()); }
     }
 
     pub fn with_progress(
@@ -840,11 +840,11 @@ impl Executor {
                     }
                 })
                 .await;
-            self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
+            self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
                 "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
                 "elapsed_ms":action_started.elapsed().as_secs_f64()*1000.,
                 "settle_ms":s.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
-                "result":effect.as_ref().ok(), "deopt_reason":effect.as_ref().err()}));
+                "status":if effect.is_ok() {"ok"} else {"error"}, "result":effect.as_ref().ok(), "deopt_reason":effect.as_ref().err()}));
             let effect = effect?;
             if let Some(effect) = effect {
                 self.effects.push(StepEffect {
@@ -865,11 +865,16 @@ impl Executor {
                 }
             }
         }
-        self.env(async {
+        let settle_started = Instant::now();
+        let settled = self.env(async {
             s.settle().await?;
             Ok(())
         })
-        .await?;
+        .await;
+        self.audit_event(|| serde_json::json!({"kind":"batch_settle", "start_step":start,
+            "statements":batch.len(), "settle_ms":settle_started.elapsed().as_secs_f64()*1000.,
+            "deopt_reason":settled.as_ref().err()}));
+        settled?;
         if batch.iter().any(|stmt| matches!(stmt, Stmt::Click { .. }))
             && self.env(s.url()).await? != previous_url
         {
@@ -1263,12 +1268,12 @@ impl Executor {
                 Ok(None)
                 }.await;
                 if !program.steps[audit_step].is_action() || step_result.is_err() {
-                    self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl",
+                    self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl",
                         "step":audit_step, "synthetic": !failure_brief && matches!(program.steps[audit_step], Stmt::Return {..}), "statement":crate::unparse(&Program { steps:vec![program.steps[audit_step].clone()] }),
                         "elapsed_ms":audit_start.elapsed().as_secs_f64()*1000.,
                         "settle_ms":self.surface.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
-                        "reads":vars, "result":step_result.as_ref().ok(), "deopt_reason":step_result.as_ref().err(),
-                        "proofs":self.proof_summary(), "evidence_contract_verdict":
+                        "reads":vars, "status":if step_result.is_ok() {"ok"} else {"error"}, "result":step_result.as_ref().ok(), "deopt_reason":step_result.as_ref().err(),
+                        "proofs":self.proof_summary(), "evidence_required":self.evidence_mode(), "evidence_contract_verdict":
                             if matches!(program.steps[audit_step], Stmt::Return {..}) {
                                 Some(if step_result.is_ok() {"accepted"} else {"rejected"})
                             } else {None}}));
@@ -1553,9 +1558,9 @@ impl Executor {
                         }
                         answer = answer.trim().into();
                         let checked = self.checked_answer(&answer, &vars);
-                        self.audit_event(serde_json::json!({"kind":"statement", "language":"dsl", "step":step,
+                        self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":step,
                             "statement":format!("return {answer}"), "result":checked.as_ref().ok(),
-                            "deopt_reason":checked.as_ref().err(), "proofs":self.proof_summary(),
+                            "deopt_reason":checked.as_ref().err(), "proofs":self.proof_summary(), "evidence_required":self.evidence_mode(),
                             "evidence_contract_verdict":if checked.is_ok() {"accepted"} else {"rejected"},
                             "settle_ms":0}));
                         return checked.map_err(|e| (step, e));

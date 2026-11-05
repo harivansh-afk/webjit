@@ -26,7 +26,8 @@ Each record is one JSON object, with these top-level fields:
 - The run result: `answer`, `success`, `blocked`, `models`, `programs`, `languages`,
   `model_calls`, token totals and per-call usage, `wall_s`, `env_ms` (browser time),
   timing phases, effects, deopts, optional verifier verdicts, warm-path fields,
-  SDK events, and screenshot count/bytes. Errors include `error` and available
+  SDK events, and screenshot count/bytes. `evidence_contract_verdict` distinguishes
+  accepted, not-required, warm acceptance and absence of an accepted return. Errors include `error` and available
   evidence. Missing fields on errors mean unavailable, not zero.
 - `events`, in capture order: planner inputs (exact messages, including initial
   brief and subsequent feedback), planner outputs (verbatim program, actual model,
@@ -38,10 +39,14 @@ Each record is one JSON object, with these top-level fields:
 - `truncated` and `truncated_values`: a boolean and JSON pointers identifying
   string values shortened to at most 64 KiB of UTF-8, without splitting a codepoint.
   This applies independently to each value, including programs, briefs and reads.
+  Oversized structured result/value/body payloads become `{value, truncated: true,
+  encoding: "json_prefix"}` objects holding a bounded JSON prefix.
   Verbatim means before required privacy redaction and this size limit.
 
 `settle_ms` measures time inside existing settle waits; `elapsed_ms` measures the
-whole operation. Surfaces without settle instrumentation report null. These are
+whole operation. The existing settle after an action batch is separately recorded
+as `batch_settle`, since multiple actions can share it. Surfaces without settle
+instrumentation report null. These are
 observations of existing operations, not extra settling or browser calls. The
 writer runs after the measured task; file serialization and I/O still have a
 small end-of-command cost. Planner decisions, prompts and call caps are unchanged.

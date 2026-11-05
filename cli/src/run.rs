@@ -340,7 +340,7 @@ pub async fn run(
     audit: crate::trajectories::Audit,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    crate::trajectories::event(&audit, json!({"kind":"start", "start_url":find_url(goal)}));
+    crate::trajectories::event(&audit, || json!({"kind":"start", "start_url":find_url(goal)}));
     let mut phases = Phases::default();
     let registry = if std::env::var("BDU_NO_REGISTRY").is_ok() {
         None
@@ -378,7 +378,7 @@ pub async fn run(
                     .with_navigation_policy(find_url(goal).as_deref())
                     .with_evidence_required(true);
                 let replay_brief = surface.verified_brief(1500).await?;
-                crate::trajectories::event(&audit, json!({"kind":"initial_brief", "brief":replay_brief,
+                crate::trajectories::event(&audit, || json!({"kind":"initial_brief", "brief":replay_brief,
                     "start_url":replay_brief.lines().find_map(|l|l.strip_prefix("url "))}));
                 exec.remember_brief(&replay_brief).await?;
                 let outcome = if let Some(program) = program {
@@ -393,7 +393,7 @@ pub async fn run(
                 let t = Instant::now();
                 let replay_brief = surface.verified_brief(1500).await?;
                 phases.brief += t.elapsed().as_secs_f64() * 1000.0;
-                crate::trajectories::event(&audit, json!({"kind":"replay", "program":bound.program,
+                crate::trajectories::event(&audit, || json!({"kind":"replay", "program":bound.program,
                     "outcome":outcome,"proofs":exec.proof_summary(),"evidence_contract":exec.evidence_brief()}));
                 if replay_accepted(goal, &outcome, exec.proof_summary(), &replay_brief) {
                     reg.record(&bound.path, true);
@@ -450,7 +450,7 @@ pub async fn run(
     let mut warm_result = RunResult::default();
     if warm_enabled(std::env::var("BDU_WARM_FIRST").ok().as_deref()) {
         let url = surface.url().await?;
-        crate::trajectories::event(&audit, json!({"kind":"start", "start_url":url}));
+        crate::trajectories::event(&audit, || json!({"kind":"start", "start_url":url}));
         if bdu_program::sdk::Sdk::from_user_dir(&url)
             .ok()
             .flatten()
@@ -471,7 +471,7 @@ pub async fn run(
         phases.brief += t.elapsed().as_secs_f64() * 1000.0;
         brief
     };
-    crate::trajectories::event(&audit, json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}));
+    crate::trajectories::event(&audit, || json!({"kind":"initial_brief", "start_url":brief.lines().find_map(|l|l.strip_prefix("url ")), "brief":brief}));
     let sdk = if language == "py" {
         bdu_program::sdk::Sdk::from_user_dir(&surface.url().await?).map_err(anyhow::Error::msg)?
     } else {
@@ -571,7 +571,7 @@ pub async fn run(
         let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
         let model_client = client.clone();
         let call_model = model.clone();
-        crate::trajectories::event(&audit, json!({"kind":"planner_input", "call":r.model_calls+1,
+        crate::trajectories::event(&audit, || json!({"kind":"planner_input", "call":r.model_calls+1,
             "model":model, "messages":messages}));
         let call_messages = messages.clone();
         let generation = tokio::spawn(async move {
@@ -648,7 +648,7 @@ pub async fn run(
                 return Err(e);
             }
         };
-        crate::trajectories::event(&audit, json!({"kind":"planner_output", "call":r.model_calls+1,
+        crate::trajectories::event(&audit, || json!({"kind":"planner_output", "call":r.model_calls+1,
             "model":reply.model, "program":reply.program.as_ref().map(|(_,src)|src),
             "content":reply.content, "usage":reply.usage, "language":executed_language,
             "outcome":outcome, "proofs":exec.proof_summary(), "evidence_contract":exec.evidence_brief()}));

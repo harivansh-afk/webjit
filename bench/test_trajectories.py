@@ -31,3 +31,18 @@ class TrajectoryTests(unittest.TestCase):
         self.assertLessEqual(len(value["long"].encode()), LIMIT)
         self.assertEqual(flags, ["/long"])
         attach_judges({})
+
+    def test_judge_row_attaches_verdict_without_an_extra_model_call(self):
+        from unittest.mock import Mock
+        from judge import judge_row
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "run.json"
+            path.write_text(json.dumps({"run_id": "run"}))
+            client = Mock()
+            row = judge_row({"task_definition": {"goal": "Read a title"},
+                "skipped": True, "skip_reason": "fixture", "completed": False,
+                "trajectory_path": str(path), "run_id": "run"}, client)
+            self.assertNotIn("trajectory_judge_error", row)
+            saved = json.loads(path.with_name("judge.json").read_text())["run"]
+            self.assertEqual(saved["judge_a"], row["judge_a"])
+            client.messages.create.assert_not_called()

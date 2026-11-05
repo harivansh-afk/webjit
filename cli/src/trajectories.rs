@@ -15,9 +15,9 @@ pub fn audit() -> Audit {
     (std::env::var("BDU_TRAJECTORIES").as_deref() != Ok("0"))
         .then(|| Arc::new(Mutex::new(Vec::new())))
 }
-pub fn event(audit: &Audit, event: Value) {
+pub fn event(audit: &Audit, event: impl FnOnce() -> Value) {
     if let Some(events) = audit {
-        events.lock().unwrap().push(event);
+        events.lock().unwrap().push(event());
     }
 }
 pub fn root() -> PathBuf {
@@ -225,6 +225,15 @@ impl Run {
         } else {
             Value::Null
         };
+        record["evidence_contract_verdict"] = if result["warm_accepted"] == true {
+            json!("warm_accepted")
+        } else if record["final_return"].is_null() {
+            json!("no_accepted_return")
+        } else if record["final_return"]["evidence_required"] == false {
+            json!("not_required")
+        } else {
+            record["final_return"]["evidence_contract_verdict"].clone()
+        };
         record["events"] = json!(*events);
         match persist(&root(), record) {
             Ok(path) => {
@@ -373,6 +382,23 @@ mod tests {
         ));
         fs::create_dir_all(&p).unwrap();
         p
+    }
+    #[test]
+    fn disabled_collection_does_not_build_payloads() {
+        event(&None, || panic!("disabled audit must be lazy"));
+    }
+    #[test]
+    fn image_metadata_and_structured_read_limits() {
+        let mut value = json!({"source":{"type":"base64","data":"private-image","media_type":"image/png"},
+            "image_url":{"url":"data:image/png;base64,private-image"},
+            "result": vec!["abcd"; 20000], "escaped":"headers[\"Cookie\"] = 'private'"});
+        let mut flags = vec![];
+        sanitize(&mut value, "", &mut flags, &[]);
+        assert!(!value.to_string().contains("private"));
+        assert_eq!(value["source"]["encoded_bytes"], 13);
+        assert_eq!(value["result"]["truncated"], true);
+        assert!(value["result"]["value"].as_str().unwrap().len() <= LIMIT);
+        assert!(flags.contains(&"/result".to_owned()));
     }
     #[test]
     fn redact_and_bound_utf8_values() {

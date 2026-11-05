@@ -797,8 +797,14 @@ impl Executor {
                                 )
                                 .await
                                 .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
-                                self.audit_event(serde_json::json!({"kind":"host_call", "language":"py", "step":step,
-                                    "action":call.function_name, "statement":code.lines().nth(step.saturating_sub(1)),
+                                self.audit_event(|| serde_json::json!({"kind":"host_call", "language":"py", "step":step,
+                                    "action":call.function_name,
+                                    "args":call.args.args().into_iter().map(|v| object_json(v,0).unwrap_or(serde_json::Value::Null)).collect::<Vec<_>>(),
+                                    "kwargs":call.args.kwargs().into_iter().map(|(k,v)|(k.as_str().unwrap_or("").to_owned(),object_json(v,0).unwrap_or(serde_json::Value::Null))).collect::<std::collections::BTreeMap<_,_>>(),
+                                    "status":if result.is_ok() {"ok"} else {"error"},
+                                    "evidence_required":self.evidence_mode(),
+                                    "evidence_contract_verdict":if call.function_name == "done" {Some(if result.is_ok() {"accepted"} else {"rejected"})} else {None},
+                                    "statement":code.lines().nth(step.saturating_sub(1)),
                                     "settle_ms":self.surface.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
                                     "target":arg(&call.args, 0, "target").and_then(|v| object_json(v,0).ok()),
                                     "result":result.as_ref().ok().and_then(|v| object_json(v.as_ref(),0).ok()),
