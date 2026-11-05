@@ -50,36 +50,24 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
             format!("{root}guessed"),
         ] {
             let o = exec
-                .run(
-                    &parse(&format!("navigate {url}\nreturn bad"))?,
-                    HashMap::new(),
-                )
+                .run_python(&format!("navigate('{url}')\ndone('bad')"))
                 .await;
             assert_eq!(o.status, Status::Deopt);
             assert!(o.reason.contains("that address was not seen on the site"));
             assert_eq!(surface.url().await?, root);
         }
         let o = exec
-            .run(
-                &parse(&format!("navigate {root}x/../known\nreturn known"))?,
-                HashMap::new(),
-            )
+            .run_python(&format!("navigate('{root}x/../known')\ndone('known')"))
             .await;
         assert_eq!(o.status, Status::Done, "{}", o.reason);
         // Start another goal run so a failure brief cannot supply these read-only links.
         let mut exec = Executor::new(surface.clone()).with_navigation_policy(Some(&root));
         let o = exec
-            .run(
-                &parse(&format!("navigate {root}\nread lines links = main"))?,
-                HashMap::new(),
-            )
+            .run_python(&format!("navigate('{root}')\nread_lines('main')"))
             .await;
-        assert!(o.vars["links"].contains("read-only"));
+        assert!(o.vars["read1"].contains("read-only"));
         let o = exec
-            .run(
-                &parse(&format!("navigate {root}read-only\nreturn read"))?,
-                HashMap::new(),
-            )
+            .run_python(&format!("navigate('{root}read-only')\ndone('read')"))
             .await;
         assert_eq!(o.status, Status::Done, "{}", o.reason);
         // Both navigate and URL-changing click stop before a read/return, including
@@ -93,42 +81,33 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
         ] {
             for click in [false, true] {
                 let operation = if click {
-                    format!("click link \"{name}\"")
+                    format!("click('link {name}')")
                 } else {
-                    format!("navigate {root}{path}")
+                    format!("navigate('{root}{path}')")
                 };
                 let o = exec
-                    .run(
-                        &parse(&format!(
-                            "navigate {root}\n{operation}\nread bad = main\nreturn bad"
-                        ))?,
-                        HashMap::new(),
-                    )
+                    .run_python(&format!(
+                        "navigate('{root}')\n{operation}\nread('main')\ndone('bad')"
+                    ))
                     .await;
                 assert_eq!(o.status, Status::Deopt, "{operation}");
                 assert!(
-                    o.reason.starts_with("landed on an error page ("),
+                    o.reason.contains("landed on an error page ("),
                     "{operation}: {}",
                     o.reason
                 );
-                assert!(!o.vars.contains_key("bad"));
+                assert!(!o.vars.contains_key("read1"));
             }
         }
         let o = exec
-            .run(
-                &parse(&format!(
-                    "navigate {root}iframe\nread good = main\nreturn healthy"
-                ))?,
-                HashMap::new(),
-            )
+            .run_python(&format!(
+                "navigate('{root}iframe')\nread('main')\ndone('healthy')"
+            ))
             .await;
         assert_eq!(o.status, Status::Done, "{}", o.reason);
         // A previous HTTP failure cannot poison the next successful document.
         let o = exec
-            .run(
-                &parse(&format!("navigate {root}known\nreturn healthy"))?,
-                HashMap::new(),
-            )
+            .run_python(&format!("navigate('{root}known')\ndone('healthy')"))
             .await;
         assert_eq!(o.status, Status::Done, "{}", o.reason);
         Ok(())

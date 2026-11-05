@@ -1,6 +1,6 @@
+use serde_json::json;
 use webjit_core::{Node, Tree};
 use webjit_lift::{compact, structure, tree_from_raw};
-use serde_json::json;
 
 fn node(id: u64, role: &str, name: &str) -> Node {
     Node {

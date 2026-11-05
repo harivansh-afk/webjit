@@ -33,9 +33,11 @@
           version = "0.1.0";
           src = self;
           cargoLock.lockFile = ./Cargo.lock;
-          WEBJIT_COMMIT = self.rev or self.dirtyRev or "unknown";
           nativeBuildInputs = [ pkgs.pkg-config ];
           doCheck = false;
+          env = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            WEBJIT_CHROMIUM_DEFAULT = "${chromium-agent}/bin/chromium";
+          };
           postInstall = ''
             mkdir -p $out/share/webjit
             cp -r ${self}/skills $out/share/webjit/skills

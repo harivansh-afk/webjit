@@ -11,19 +11,25 @@ pub struct Session {
     pub cdp: String,
 }
 
-fn dir() -> PathBuf {
-    if let Ok(d) = std::env::var("XDG_RUNTIME_DIR") {
-        return PathBuf::from(d).join("webjit");
-    }
-    std::env::temp_dir().join(format!("webjit-{}", whoami()))
-}
-
-fn whoami() -> String {
-    std::env::var("USER").unwrap_or_else(|_| "user".into())
+pub fn dir() -> PathBuf {
+    use std::hash::{Hash, Hasher};
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    webjit_core::data_dir().hash(&mut hash);
+    let root = std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            std::env::temp_dir().join(format!("webjit-{}", unsafe { libc::getuid() }))
+        });
+    root.join(format!("webjit-{:x}", hash.finish()))
 }
 
 pub fn path(name: &str) -> PathBuf {
-    dir().join(format!("{name}.json"))
+    {
+        // Encode names rather than treating client input as a filesystem path.
+        let encoded: String = name.bytes().map(|b| format!("{b:02x}")).collect();
+        dir().join(format!("{encoded}.json"))
+    }
 }
 
 pub fn load(name: &str) -> Option<Session> {
@@ -32,76 +38,41 @@ pub fn load(name: &str) -> Option<Session> {
 }
 
 pub fn save(name: &str, s: &Session) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir())?;
-    std::fs::write(path(name), serde_json::to_string(s)?).context("write session")
+    std::fs::set_permissions(dir(), std::fs::Permissions::from_mode(0o700))?;
+    let temporary = path(&format!("{name}.tmp-{}", std::process::id()));
+    std::fs::write(&temporary, serde_json::to_string(s)?).context("write session")?;
+    std::fs::rename(temporary, path(name)).context("save session")
 }
 
 pub fn clear(name: &str) {
     let _ = std::fs::remove_file(path(name));
 }
 
-pub fn requests_path(name: &str) -> Result<std::path::PathBuf> {
-    let index = dir().join(format!("{name}.requests"));
-    Ok(std::path::PathBuf::from(
-        std::fs::read_to_string(index).context("no recording for this session")?,
-    ))
-}
-
-pub async fn persist_requests(name: &str, conn: &webjit_cdp::Connection) -> Result<String> {
+pub async fn persist_requests(conn: &webjit_cdp::Connection) -> Result<PathBuf> {
     use std::io::Write;
-    let _span = crate::profile::span("recording");
     conn.flush_recording().await;
-    let root = std::env::var_os("XDG_DATA_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share")
-        });
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)?
-        .as_nanos();
-    let output = root
-        .join("webjit/runs")
-        .join(format!("{stamp}-{}", std::process::id()));
-    std::fs::create_dir_all(&output)?;
-    let path = output.join("requests.jsonl");
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut file = std::io::BufWriter::new(options.open(&path)?);
+    let path = crate::jit::run_dir()?.join("requests.jsonl");
+    let mut file = std::io::BufWriter::new(std::fs::File::create(&path)?);
     for row in &conn.recording.lock().unwrap().rows {
         writeln!(file, "{}", webjit_cdp::recording::jsonl(row)?)?;
     }
     file.flush()?;
-    std::fs::create_dir_all(dir())?;
-    std::fs::write(
-        dir().join(format!("{name}.requests")),
-        path.to_string_lossy().as_bytes(),
-    )?;
-    Ok(path.to_string_lossy().into_owned())
+    Ok(path)
 }
 
-/// Queue post-run compilation without waiting for Python, labelling, or publication.
-pub async fn compile_recording(path: &str, goal: Option<&str>, cdp: &str) -> Result<()> {
-    if std::env::var("WEBJIT_ATLAS").as_deref() == Ok("0") { return Ok(()); }
-    let project = std::env::var("WEBJIT_JIT_PROJECT").unwrap_or_else(|_| {
-        format!("{}/../jit", env!("CARGO_MANIFEST_DIR"))
-    });
-    let mut command = std::process::Command::new("uv");
-    command.args(["run", "--project", &project, "jit", "ingest", path]);
-    if let Ok(atlas) = std::env::var("WEBJIT_ATLAS_WRITE_DIR").or_else(|_| std::env::var("WEBJIT_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
-    if let Some(goal) = goal {
-        command.args(["--goal", goal, "--cdp", cdp]);
-    }
-    let log = std::fs::File::create(std::path::Path::new(path).with_file_name("atlas.log"))?;
-    command.stdin(std::process::Stdio::null()).stdout(log.try_clone()?).stderr(log);
-    #[cfg(unix)] {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    command.spawn()?;
+pub async fn compile_recording(path: &std::path::Path) -> Result<()> {
+    crate::jit::step(
+        &[
+            "ingest".into(),
+            path.to_string_lossy().into_owned(),
+            "--atlas".into(),
+            webjit_core::atlas_dir().to_string_lossy().into_owned(),
+        ],
+        90,
+    )
+    .await?;
+    std::fs::remove_file(path)?;
     Ok(())
 }

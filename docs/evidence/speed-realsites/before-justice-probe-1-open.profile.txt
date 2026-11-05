@@ -1,6 +1,0 @@
-    at ms     dur ms  span
-      0.0       52.5  total
-      0.0       16.7    connect
-     18.7        1.1    settle
-     18.7        1.1      document
-     19.7       32.7    lift

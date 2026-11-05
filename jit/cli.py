@@ -45,7 +45,7 @@ def main():
     c.add_argument('--cdp', default='http://127.0.0.1:19226')
     c.add_argument('--phrase', action='store_true')
     c.add_argument('--atlas', type=Path, default=Path.home()/'.local/share/webjit/atlas')
-    c.add_argument('--binary', type=Path, default=Path('/home/rathi/Documents/Git/webjit/target/release/webjit'))
+    c.add_argument('--binary', type=Path, default=Path('webjit'))
     c.add_argument('--audit', type=Path)
     c.add_argument('--session')
     c.add_argument('--timeout', type=float, default=40)
@@ -58,15 +58,8 @@ def main():
     args = parser.parse_args()
     if args.command == 'ingest':
         from .ingest import ingest
-        import os, re, json
-        try:
-            ingest(args.recording, args.atlas)
-            if args.goal and args.cdp and os.environ.get('WEBJIT_EXPLORE') != '0':
-                from .explore import explore
-                match = re.search(r'https?://[^\s]+', args.goal)
-                if match: explore(match[0], args.cdp, args.atlas, args.goal)
-        finally:
-            args.recording.with_name('worker-done.json').write_text(json.dumps({'finished': True}))
+        import json
+        print(json.dumps(ingest(args.recording, args.atlas)))
     elif args.command == 'explore':
         import json
         from .explore import explore

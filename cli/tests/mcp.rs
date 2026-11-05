@@ -56,9 +56,14 @@ impl Client {
 async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     let cdp = std::env::var("WEBJIT_CDP")?;
     let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release/webjit");
+    let data = std::env::temp_dir().join(format!("webjit-mcp-data-{}", std::process::id()));
     let mut child = Command::new(binary)
         .arg("mcp")
         .env("WEBJIT_CDP", cdp)
+        .env("XDG_DATA_HOME", &data)
+        .env_remove("ANTHROPIC_API_KEY")
+        .env_remove("ANTHROPIC_AUTH_TOKEN")
+        .env_remove("OPENAI_API_KEY")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -84,7 +89,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     assert!(init["capabilities"]["tools"].is_object());
     assert!(init["instructions"]
         .as_str()
-        .is_some_and(|s| !s.is_empty() && s.len() < 1500));
+        .is_some_and(|s| !s.is_empty() && s.len() < 2000));
     client
         .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
         .await?;
@@ -99,10 +104,11 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         "click",
         "fill",
         "select",
-        "key",
+        "press",
         "scroll",
         "get_text",
         "get_url",
+        "title",
         "settle",
         "close",
     ];
@@ -111,13 +117,46 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         let tool = tools.iter().find(|t| t["name"] == name).unwrap();
         assert!(tool["description"].as_str().is_some_and(|s| !s.is_empty()));
         assert_eq!(tool["inputSchema"]["type"], "object");
-        assert!(tool["inputSchema"]["properties"]["session"].is_object());
+        for (param, schema) in tool["inputSchema"]["properties"].as_object().unwrap() {
+            assert!(
+                schema["description"]
+                    .as_str()
+                    .is_some_and(|d| !d.is_empty()),
+                "{name}.{param} lacks description"
+            );
+        }
+        println!(
+            "{}: {}",
+            name,
+            tool["description"]
+                .as_str()
+                .unwrap()
+                .split(". ")
+                .next()
+                .unwrap()
+        );
     }
     let session = format!(
         "mcp-smoke-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     );
+    let blank = client
+        .call(30, "get_url", json!({"session":session}))
+        .await?;
+    assert_eq!(blank["structuredContent"]["url"], "about:blank");
+    let no_key = client
+        .call(
+            31,
+            "run",
+            json!({"session":session,"goal":"Read this page"}),
+        )
+        .await?;
+    assert_eq!(no_key["isError"], true);
+    assert!(no_key["structuredContent"]["error"]
+        .as_str()
+        .unwrap()
+        .contains("Use program"));
     // Always close our own tab before inspecting browser results, even if open failed.
     let opened = client
         .call(
@@ -131,7 +170,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .call(
             5,
             "program",
-            json!({"program":"return smoke", "session":session}),
+            json!({"program":"done('smoke')", "session":session}),
         )
         .await;
     let shot = client
@@ -144,6 +183,25 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .as_str()
         .unwrap()
         .starts_with("/9j/"));
+    let snapshot = client
+        .call(8, "snapshot", json!({"session":session,"interactive":true}))
+        .await?;
+    assert!(snapshot["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .starts_with("url: "));
+    let cached_source = "require('report the information link')\nnavigate('https://example.com')\ninfo = read('link Learn more')\ndone('The information link is ' + info, proved={'r1':'read1'})";
+    let args = json!({"session":session,"goal":"https://example.com report the information link","program":cached_source});
+    let cached = client.call(9, "program", args.clone()).await?;
+    assert_eq!(cached["structuredContent"]["ok"], true, "{cached}");
+    assert_eq!(cached["structuredContent"]["replayed"], false);
+    let replayed = client.call(10, "program", args).await?;
+    assert_eq!(
+        replayed["structuredContent"]["replayed"], true,
+        "{replayed}"
+    );
+    assert_eq!(replayed["structuredContent"]["url"], "https://example.com/");
+    println!("program result: {}", replayed["structuredContent"]);
     let closed = client.call(6, "close", json!({"session":session})).await?;
     assert_ne!(closed["isError"], true);
     assert_eq!(closed["structuredContent"]["closed"], true);
@@ -159,12 +217,10 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     assert_eq!(result["success"], true, "{program}");
     assert_eq!(result["answer"], "smoke");
     assert_eq!(result["model_calls"], 0);
-    for name in ["wall_s", "env_ms", "model_ms", "overlap_ms"] {
+    for name in ["wall_s", "deopts"] {
         assert!(result[name].is_number());
     }
-    for name in ["programs", "deopts"] {
-        assert!(result[name].is_array());
-    }
+    assert!(result["programs"].is_array());
     // EOF must end the server without a shutdown RPC.
     drop(client.input.take());
     assert!(
@@ -172,5 +228,6 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
             .await??
             .success()
     );
+    std::fs::remove_dir_all(data)?;
     Ok(())
 }

@@ -16,9 +16,7 @@ impl Drop for Close {
 #[test]
 #[ignore = "requires private headless Chromium at WEBJIT_CDP"]
 fn live_python_control_reads() {
-    assert!(std::env::var("WEBJIT_CDP")
-        .expect("set WEBJIT_CDP")
-        .contains(":19239"));
+    std::env::var("WEBJIT_CDP").expect("set WEBJIT_CDP to a disposable browser");
     let _close = Close;
     let html = r#"<main><form>
 <input type=radio name=choice aria-label=Alpha required><input type=radio name=choice aria-label=Beta checked>
@@ -69,14 +67,7 @@ done('verified')
 "#
     );
     let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
-        .args([
-            "--session",
-            "py-reads-test",
-            "--json",
-            "program",
-            "--lang",
-            "py",
-        ])
+        .args(["--session", "py-reads-test", "--json", "program"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

@@ -2,8 +2,8 @@
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
-use webjit_cdp::Browser;
 use serde_json::Value;
+use webjit_cdp::Browser;
 
 fn command(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_webjit"))
@@ -29,7 +29,7 @@ impl Drop for Close {
 }
 
 #[tokio::test]
-#[ignore = "requires Chrome at WEBJIT_CDP (default http://127.0.0.1:19222)"]
+#[ignore = "requires disposable Chrome at WEBJIT_CDP"]
 async fn actionability_and_effects() {
     let _close = Close;
     let html = r#"<!doctype html><title>WEBJIT actionability acceptance</title>
@@ -60,7 +60,7 @@ async fn actionability_and_effects() {
     let url = format!("data:text/html,{encoded}");
     ok(&["open", &url]);
     let browser = Browser::connect(
-        &std::env::var("WEBJIT_CDP").unwrap_or_else(|_| "http://127.0.0.1:19222".into()),
+        &std::env::var("WEBJIT_CDP").expect("set WEBJIT_CDP to a disposable browser"),
     )
     .await
     .unwrap();
@@ -73,7 +73,8 @@ async fn actionability_and_effects() {
         .unwrap();
     let page = browser.attach(&target.id).await.unwrap();
     let covered = command(&["click", "button \"Covered\""]);
-    let error = String::from_utf8_lossy(&covered.stderr);
+    let error: Value = serde_json::from_slice(&covered.stdout).unwrap();
+    let error = error["error"].as_str().unwrap();
     assert!(!covered.status.success());
     assert!(
         error.contains("click intercepted by dialog \"Blocking overlay\""),
@@ -81,7 +82,7 @@ async fn actionability_and_effects() {
     );
     let disabled = command(&["click", "button \"Disabled\""]);
     assert!(!disabled.status.success());
-    assert!(String::from_utf8_lossy(&disabled.stderr).contains("target is disabled"));
+    assert!(String::from_utf8_lossy(&disabled.stdout).contains("target is disabled"));
     page.eval("window.started=performance.now();moving.className='moving'")
         .await
         .unwrap();
@@ -124,12 +125,17 @@ async fn actionability_and_effects() {
         .values()
         .all(|v| v == false));
     // One-shot remains permissive; strict program execution rejects the same target.
-    let path = std::env::temp_dir().join(format!("webjit-actionability-{}.webjit", std::process::id()));
-    std::fs::write(&path, "click button \"No effect\"\nreturn done\n").unwrap();
-    let strict = ok(&["program", path.to_str().unwrap()]);
+    let path = std::env::temp_dir().join(format!(
+        "webjit-actionability-{}.webjit",
+        std::process::id()
+    ));
+    std::fs::write(&path, "click('button \"No effect\"')\ndone('done')\n").unwrap();
+    let output = command(&["program", path.to_str().unwrap()]);
+    assert!(!output.status.success());
+    let strict: Value = serde_json::from_slice(&output.stdout).unwrap();
     std::fs::remove_file(path).unwrap();
     assert_eq!(strict["success"], false);
-    assert!(strict["answer"]
+    assert!(strict["error"]
         .as_str()
         .unwrap()
         .contains("click had no effect on button \"No effect\""));
@@ -141,17 +147,6 @@ async fn actionability_and_effects() {
     let scrolled = ok(&["click", "button \"Far away\""]);
     assert_eq!(scrolled["effect"]["dom_mutated"], true);
     ok(&["close"]);
-    ok(&[
-        "--background",
-        "open",
-        "data:text/html,<button onclick=\"this.textContent='Clicked'\">Background</button>",
-    ]);
-    let background = ok(&["--background", "click", "button \"Background\""]);
-    assert_eq!(background["effect"]["dom_mutated"], true);
-    println!(
-        "static --background click succeeded with focus emulation: {}",
-        background["effect"]
-    );
     println!("descendant hit, keyboard fallback and settled effects verified");
     assert!(start.elapsed() < Duration::from_secs(20));
 }

@@ -1,2 +1,0 @@
-# Execute with this host SDK loaded and fetch/lift_html/dataclass supplied.
-step_1 = search_usearch_2(filter='telehealth', category='provider', filter_='PS609', filter__=10, usearch_id='PS609', hgTrace=False, highlight='Optometrist', isFirstRequest=False, isFsr=False, isPsr=False, mm='', page=1, pt='39.961960,-83.002983', usearch_id_='R5177ec6b4b55c76dae', searchType='PracticingSpecialty', sessionId='S96e3', sort='bestmatch', userLocalTime='18:06', what='Optometrist', where='Columbus, OH')

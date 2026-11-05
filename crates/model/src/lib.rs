@@ -1,61 +1,15 @@
 //! Anthropic and OpenAI-compatible clients sharing the `run_program` streaming interface.
 
 mod openai;
+fn prompt() -> &'static str {
+    include_str!("prompt.md")
+}
 
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-
-pub const LANGUAGE: &str = include_str!("language.md");
-pub const LANGUAGE_PY: &str = include_str!("language_py.md");
-pub const LANGUAGE_WHOLE: &str = include_str!("language_whole.md");
-pub const LANGUAGE_WHOLE_PY: &str = include_str!("language_whole_py.md");
-
-/// Prompt variant from `WEBJIT_PROMPT`: `whole` (default: one whole-task program with
-/// guards), `whole-py` (the same guidance in Python mode) or `explore` (short programs
-/// that end without a return on unfamiliar sites). See docs/evidence/prompt-ab.md.
-pub fn variant() -> &'static str {
-    match std::env::var("WEBJIT_PROMPT").as_deref() {
-        Ok("explore") => "explore",
-        Ok("whole-py") => "whole-py",
-        _ => "whole",
-    }
-}
-pub fn language() -> &'static str {
-    if std::env::var("WEBJIT_LANG").as_deref() == Ok("py") || variant() == "whole-py" {
-        "py"
-    } else {
-        "dsl"
-    }
-}
-/// `find`/`wait` stay executable but are briefed only with `WEBJIT_BRIEF_FIND=1`:
-/// briefing them by default added more selector misses than recovery removed
-/// (docs/evidence/executor-robust.md).
-pub const LANGUAGE_FIND: &str = "\nOptional lookup commands:\n  find <var> = text \"query\" | css \"selector\"   (live refs; click {var} uses the first)\n  wait text \"substring\" | url <glob>          (poll up to 10 seconds, fail on timeout)\n";
-pub const LANGUAGE_FIND_PY: &str = "\nOptional lookup functions:\nfind(query, by=\"text\"|\"css\") -> list[str] # live refs for text or CSS, max 100\nwait(text=\"...\"|url=\"...\", timeout=10) -> bool # wait for substring, seconds; raises on timeout\n";
-
-fn prompt() -> &'static str {
-    let base = select_prompt(variant(), language());
-    if std::env::var("WEBJIT_BRIEF_FIND").as_deref() != Ok("1") {
-        return base;
-    }
-    static WITH_FIND: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    WITH_FIND.get_or_init(|| with_find(base, language()))
-}
-fn with_find(base: &str, language: &str) -> String {
-    let extra = if language == "py" { LANGUAGE_FIND_PY } else { LANGUAGE_FIND };
-    format!("{base}{extra}")
-}
-fn select_prompt(variant: &str, language: &str) -> &'static str {
-    match (variant, language) {
-        ("explore", "py") => LANGUAGE_PY,
-        ("explore", _) => LANGUAGE,
-        (_, "py") => LANGUAGE_WHOLE_PY,
-        _ => LANGUAGE_WHOLE,
-    }
-}
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Usage {
@@ -97,7 +51,6 @@ pub struct Client {
     base: String,
     auth: (String, String),
     pub model: String,
-    pub fast_model: String,
     system: Value,
     tools: Value,
 }
@@ -105,7 +58,7 @@ pub struct Client {
 impl Client {
     pub fn from_env() -> Result<Self> {
         Self::from_settings(
-            |key| std::env::var(key).ok(),
+            |key| std::env::var(key).ok().filter(|v| !v.trim().is_empty()),
             std::env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("ANTHROPIC_")),
         )
     }
@@ -150,7 +103,6 @@ impl Client {
         let model = get("WEBJIT_MODEL")
             .or_else(|| get("ANTHROPIC_MODEL"))
             .unwrap_or_else(|| default_model.into());
-        let fast_model = get("WEBJIT_MODEL_FAST").unwrap_or_else(|| model.clone());
         Ok(Self {
             provider,
             http: reqwest::Client::builder()
@@ -159,7 +111,6 @@ impl Client {
             base,
             auth,
             model,
-            fast_model,
             system: json!([{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}]),
             tools: json!([Self::tool()]),
         })
@@ -170,9 +121,9 @@ impl Client {
             "name": "run_program",
             "description": "Run a complete browser program against the current page.",
             "input_schema": {"type": "object",
-                "properties": {"language": {"type": "string", "enum": [language()]},
+                "properties": {
                     "program": {"type": "string", "description": "Complete program source"}},
-                "required": ["language", "program"]}
+                "required": ["program"]}
         })
     }
 
@@ -400,7 +351,6 @@ fn anthropic_tool_result(content: &Value, executed: Option<&str>, feedback: &str
 #[derive(Debug, PartialEq, Eq)]
 pub enum StreamEvent {
     Line(String),
-    Language(String),
     Text(String),
 }
 
@@ -409,7 +359,6 @@ struct ProgramLines {
     json: String,
     emitted: usize,
     finished: bool,
-    language_emitted: bool,
 }
 impl ProgramLines {
     fn push(&mut self, fragment: &str, emit: &mut impl FnMut(StreamEvent)) {
@@ -438,18 +387,6 @@ impl ProgramLines {
             }
             let key = serde_json::from_str::<String>(&self.json[start..=i]).ok();
             i += 1;
-            if key.as_deref() == Some("language") && !self.language_emitted {
-                // Decode just this field even while the remaining JSON is incomplete.
-                let rest = self.json[i..].trim_start();
-                if let Some(rest) = rest.strip_prefix(':') {
-                    let mut values =
-                        serde_json::Deserializer::from_str(rest.trim_start()).into_iter::<String>();
-                    if let Some(Ok(language)) = values.next() {
-                        emit(StreamEvent::Language(language));
-                        self.language_emitted = true;
-                    }
-                }
-            }
             if key.as_deref() != Some("program") {
                 continue;
             }
@@ -580,9 +517,6 @@ impl StreamParser {
                 } else if block["type"] == "tool_use" {
                     if block["name"] == "run_program" && self.program_index.is_none() {
                         self.program_index = Some(index);
-                        if let Some(language) = block["input"]["language"].as_str() {
-                            emit(StreamEvent::Language(language.into()));
-                        }
                         if let Some(program) = block["input"]["program"].as_str() {
                             for line in program.lines() {
                                 emit(StreamEvent::Line(line.into()));
@@ -621,11 +555,6 @@ impl StreamParser {
             Some("content_block_stop") => {
                 if let Some(input) = self.inputs.get(&index).filter(|i| !i.json.is_empty()) {
                     self.content[index]["input"] = serde_json::from_str(&input.json)?;
-                    if self.program_index == Some(index) && !input.language_emitted {
-                        if let Some(language) = self.content[index]["input"]["language"].as_str() {
-                            emit(StreamEvent::Language(language.into()));
-                        }
-                    }
                 }
             }
             Some("message_delta") => {
@@ -679,24 +608,6 @@ impl StreamParser {
 #[cfg(test)]
 mod stream_tests {
     use super::*;
-
-    #[test]
-    fn prompt_variants_select_whole_program_text() {
-        assert_eq!(select_prompt("explore", "dsl"), LANGUAGE);
-        assert_eq!(select_prompt("explore", "py"), LANGUAGE_PY);
-        assert_eq!(select_prompt("whole", "dsl"), LANGUAGE_WHOLE);
-        assert_eq!(select_prompt("whole", "py"), LANGUAGE_WHOLE_PY);
-        assert_eq!(select_prompt("whole-py", "py"), LANGUAGE_WHOLE_PY);
-        assert!(LANGUAGE.contains("ENDS WITHOUT return"));
-        assert!(!LANGUAGE_WHOLE.contains("ENDS WITHOUT return"));
-        assert!(LANGUAGE_WHOLE.contains("Prefer ONE program"));
-        assert!(LANGUAGE_WHOLE_PY.contains("read_all"));
-        for base in [LANGUAGE, LANGUAGE_PY, LANGUAGE_WHOLE, LANGUAGE_WHOLE_PY] {
-            assert!(!base.contains("find <var>") && !base.contains("find(query"));
-        }
-        assert!(with_find(LANGUAGE_WHOLE, "dsl").contains("find <var> = text"));
-        assert!(with_find(LANGUAGE_WHOLE_PY, "py").contains("wait(text="));
-    }
 
     #[test]
     fn string_lines_split_three_ways_and_escapes() {
@@ -861,42 +772,6 @@ mod reconstruction_tests {
 }
 
 #[cfg(test)]
-mod language_tests {
-    use super::*;
-    #[test]
-    fn language_precedes_lines_during_partial_tool_input() {
-        let mut input = ProgramLines::default();
-        let mut events = Vec::new();
-        input.push(r#"{"language":"p"#, &mut |e| events.push(e));
-        assert!(events.is_empty());
-        input.push(r#"y","program":"x = 1\ndone(str(x))"}"#, &mut |e| {
-            events.push(e)
-        });
-        assert_eq!(
-            events,
-            [
-                StreamEvent::Language("py".into()),
-                StreamEvent::Line("x = 1".into()),
-                StreamEvent::Line("done(str(x))".into())
-            ]
-        );
-    }
-    #[test]
-    fn trailing_language_field_survives_full_stream() {
-        let mut parser = StreamParser::default();
-        let mut events = Vec::new();
-        parser.event(json!({"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"a","name":"run_program","input":{}}}), &mut |e| events.push(e)).unwrap();
-        parser.event(json!({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"program\":\"done('ok')\",\"language\":\"py\"}"}}), &mut |e| events.push(e)).unwrap();
-        parser
-            .event(json!({"type":"content_block_stop","index":0}), &mut |e| {
-                events.push(e)
-            })
-            .unwrap();
-        assert!(events.contains(&StreamEvent::Language("py".into())));
-    }
-}
-
-#[cfg(test)]
 mod prefix_tests {
     use super::*;
     #[test]
@@ -907,8 +782,7 @@ mod prefix_tests {
             base: String::new(),
             auth: (String::new(), String::new()),
             model: "test".into(),
-            fast_model: "test".into(),
-            system: json!([{"type":"text", "text":LANGUAGE, "cache_control":{"type":"ephemeral"}}]),
+            system: json!([{"type":"text", "text":include_str!("prompt.md"), "cache_control":{"type":"ephemeral"}}]),
             tools: json!([Client::tool()]),
         };
         let first =
@@ -948,7 +822,6 @@ mod provider_tests {
         assert_eq!(openai.provider, Provider::OpenAi);
         assert_eq!(openai.base, "https://api.openai.com/v1");
         assert_eq!(openai.model, "gpt-5-mini");
-        assert_eq!(openai.fast_model, openai.model);
         for auth in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"] {
             let client = configured(&[(auth, "test"), ("OPENAI_API_KEY", "test")]).unwrap();
             assert_eq!(client.provider, Provider::Anthropic);
@@ -966,14 +839,12 @@ mod provider_tests {
             ("ANTHROPIC_API_KEY", "test"),
             ("ANTHROPIC_MODEL", "legacy"),
             ("WEBJIT_MODEL", "neutral"),
-            ("WEBJIT_MODEL_FAST", "fast"),
             ("OPENAI_BASE_URL", "http://localhost:19876/v1/"),
         ])
         .unwrap();
         assert_eq!(forced.provider, Provider::OpenAi);
         assert_eq!(forced.base, "http://localhost:19876/v1");
         assert_eq!(forced.model, "neutral");
-        assert_eq!(forced.fast_model, "fast");
         assert_eq!(
             configured(&[("ANTHROPIC_API_KEY", "test"), ("ANTHROPIC_MODEL", "legacy")])
                 .unwrap()
@@ -991,7 +862,9 @@ mod provider_tests {
             "legacy"
         );
         assert!(configured(&[("WEBJIT_PROVIDER", "openai")]).is_err());
-        assert!(configured(&[("WEBJIT_PROVIDER", "anthropic"), ("OPENAI_API_KEY", "test")]).is_err());
+        assert!(
+            configured(&[("WEBJIT_PROVIDER", "anthropic"), ("OPENAI_API_KEY", "test")]).is_err()
+        );
         assert!(configured(&[("WEBJIT_PROVIDER", "typo")]).is_err());
     }
 

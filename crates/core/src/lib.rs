@@ -338,25 +338,13 @@ pub struct Target {
     pub name: String,
     pub index: usize,
     pub r#ref: Option<Ref>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub variable: Option<String>,
 }
 
-/// One statement of a program. Parsed from the terse line syntax by `webjit-program`.
+/// A typed browser primitive called by the Python runtime.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
-    /// Opaque goal requirement, numbered r1, r2, ... in declaration order.
-    Require {
-        label: String,
-    },
     Screenshot,
-    /// Page data, stored as JSON text for DSL substitution.
-    Data {
-        operation: String,
-        var: String,
-        expr: String,
-    },
     Navigate {
         url: String,
     },
@@ -395,18 +383,12 @@ pub enum Stmt {
         #[serde(default)]
         lines: bool,
     },
-    /// Ends the program; `{var}` placeholders are substituted.
-    Return {
-        answer: String,
-    },
 }
 
 impl Stmt {
     pub fn op(&self) -> &'static str {
         match self {
-            Stmt::Require { .. } => "require",
             Stmt::Screenshot => "screenshot",
-            Stmt::Data { .. } => "data",
             Stmt::Navigate { .. } => "navigate",
             Stmt::Click { .. } => "click",
             Stmt::Fill { .. } => "fill",
@@ -415,7 +397,6 @@ impl Stmt {
             Stmt::Scroll { .. } => "scroll",
             Stmt::Expect { .. } => "expect",
             Stmt::Read { .. } => "read",
-            Stmt::Return { .. } => "return",
         }
     }
     pub fn is_action(&self) -> bool {
@@ -428,11 +409,6 @@ impl Stmt {
                 | Stmt::Scroll { .. }
         )
     }
-}
-
-#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
-pub struct Program {
-    pub steps: Vec<Stmt>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -505,6 +481,7 @@ pub trait Surface: Send + Sync {
     async fn find_css(&self, _query: &str) -> Result<Vec<Ref>, SurfaceError> {
         Err(SurfaceError::Action("CSS queries unavailable".into()))
     }
+
     async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {
         Ok(serde_json::json!([]))
     }
@@ -521,6 +498,7 @@ pub trait Surface: Send + Sync {
     ) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("fetch unavailable".into()))
     }
+
     /// SDK metadata supplies browser-managed fetch options separately from headers.
     async fn sdk_fetch(
         &self,
@@ -1150,81 +1128,18 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         name: node.name.clone(),
         index,
         r#ref: None,
-        variable: None,
     })
 }
 
-/// Insert the bounded data hint immediately after the structural summary.
-pub fn data_brief(brief: &str, endpoints: &[String], flag: Option<&str>) -> String {
-    if flag != Some("1") || endpoints.is_empty() {
-        return brief.into();
-    }
-    let hint = format!(
-        "data: {} json endpoints (e.g. {})",
-        endpoints.len(),
-        endpoints
-            .iter()
-            .take(2)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    let hint: String = hint.chars().take(120).collect();
-    let mut lines: Vec<_> = brief.lines().map(str::to_string).collect();
-    let at = lines
-        .iter()
-        .position(|s| s.starts_with("structure:"))
-        .map_or(lines.len().min(2), |i| i + 1);
-    lines.insert(at, hint);
-    lines.join("\n")
+/// Shared application identity and persistent storage root.
+pub const APP_NAME: &str = "webjit";
+pub fn data_dir() -> std::path::PathBuf {
+    directories::BaseDirs::new()
+        .expect("home directory must be available")
+        .data_dir()
+        .join(APP_NAME)
 }
 
-#[cfg(test)]
-mod data_brief_tests {
-    use super::*;
-    #[test]
-    fn brief_data_flag_changes_only_the_hint_line() {
-        let brief = "title\nstructure: main\ne1 button Search";
-        let endpoints = vec!["/api/search".into()];
-        for flag in [None, Some(""), Some("0"), Some("true")] {
-            assert_eq!(
-                data_brief(brief, &endpoints, flag).as_bytes(),
-                brief.as_bytes()
-            );
-        }
-        let enabled = data_brief(brief, &endpoints, Some("1"));
-        assert_eq!(
-            enabled,
-            "title\nstructure: main\ndata: 1 json endpoints (e.g. /api/search)\ne1 button Search"
-        );
-        assert_eq!(
-            enabled
-                .replace("data: 1 json endpoints (e.g. /api/search)\n", "")
-                .as_bytes(),
-            brief.as_bytes()
-        );
-    }
-    #[test]
-    fn data_hint_is_optional_bounded_and_follows_structure() {
-        let brief = "title
-structure: main
-e1 button Search";
-        assert_eq!(data_brief(brief, &[], Some("1")), brief);
-        let result = data_brief(
-            brief,
-            &["/api/search".into(), "/graphql operation Search".into()],
-            Some("1"),
-        );
-        assert_eq!(
-            result.lines().nth(2),
-            Some("data: 2 json endpoints (e.g. /api/search, /graphql operation Search)")
-        );
-        let result = data_brief(brief, &["é".repeat(200)], Some("1"));
-        assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
-    }
-}
-
-/// Opt-in, character-bounded SDK hint. Routed function precedes lexical fallbacks.
 pub fn sdk_brief(
     brief: &str,
     functions: &[(String, String)],
@@ -1268,4 +1183,12 @@ mod sdk_brief_tests {
         assert!(text.contains("structure: main\nsdk: site.b():"));
         assert_eq!(text.lines().nth(2).unwrap().chars().count(), 600);
     }
+}
+
+/// The JIT switch controls recording, compilation and warm-first as one feature.
+pub fn jit_enabled() -> bool {
+    std::env::var("WEBJIT_JIT").as_deref() != Ok("0")
+}
+pub fn atlas_dir() -> std::path::PathBuf {
+    data_dir().join("atlas")
 }

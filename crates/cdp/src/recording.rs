@@ -8,6 +8,8 @@ use std::{
 pub const BODY_LIMIT: u64 = 1024 * 1024;
 
 pub struct Recording {
+    enabled: bool,
+    body_bytes: usize,
     start: Instant,
     pub rows: Vec<Value>,
     request_ids: Vec<(String, String)>,
@@ -20,6 +22,8 @@ pub struct Recording {
 impl Default for Recording {
     fn default() -> Self {
         Self {
+            body_bytes: 0,
+            enabled: std::env::var("WEBJIT_JIT").as_deref() != Ok("0"),
             start: Instant::now(),
             rows: vec![],
             request_ids: vec![],
@@ -71,6 +75,9 @@ impl Recording {
         self.start.elapsed().as_millis() as u64
     }
     pub fn mark(&mut self, session: &str, kind: &str, target: &str) -> Value {
+        if !self.enabled {
+            return Value::Null;
+        }
         self.next_action += 1;
         let mark = json!({"index": self.next_action, "kind": kind, "target": target, "mark_ms": self.ms()});
         self.marks.insert(session.into(), mark.clone());
@@ -84,6 +91,9 @@ impl Recording {
     }
     /// Returns the row to populate with getResponseBody after loadingFinished.
     pub fn event(&mut self, session: &str, method: &str, p: &Value) -> Option<usize> {
+        if !self.enabled || (self.rows.len() >= 2048 && method == "Network.requestWillBeSent") {
+            return None;
+        }
         let id = p["requestId"].as_str().unwrap_or_default();
         let key = (session.to_string(), id.to_string());
         let now = self.ms();
@@ -144,7 +154,9 @@ impl Recording {
         self.bodies_pending -= 1;
         if let Some(body) = body {
             // Compressed transfer size is not the decoded body size.
-            if body.len() < BODY_LIMIT as usize {
+            if body.len() < BODY_LIMIT as usize && self.body_bytes + body.len() <= 32 * 1024 * 1024
+            {
+                self.body_bytes += body.len();
                 self.rows[i]["response"]["body"] = json!(body);
                 self.rows[i]["response"]["body_truncated"] = json!(false);
             }
@@ -178,6 +190,32 @@ impl Recording {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn disabled_recording_never_captures_or_requests_bodies() {
+        let mut recorder = Recording {
+            enabled: false,
+            ..Default::default()
+        };
+        assert!(recorder
+            .mark("s", "navigate", "https://example.com")
+            .is_null());
+        for method in [
+            "Network.requestWillBeSent",
+            "Network.responseReceived",
+            "Network.loadingFinished",
+        ] {
+            assert!(recorder
+                .event(
+                    "s",
+                    method,
+                    &json!({"requestId":"1", "request":{"url":"https://example.com"}})
+                )
+                .is_none());
+        }
+        assert!(recorder.rows.is_empty());
+        assert_eq!(recorder.bodies_pending, 0);
+    }
+
     #[test]
     fn unicode_separators_stay_on_one_jsonl_line() {
         let row = json!({"body":"a\u{0085}b\u{2028}c\u{2029}d\n"});

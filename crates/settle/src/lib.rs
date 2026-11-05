@@ -15,8 +15,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use webjit_cdp::Page;
 use serde_json::{json, Value};
+use webjit_cdp::Page;
 
 pub const QUIET_SCRIPT: &str = r#"(() => {
   if (window.__webjitQuiet) return;

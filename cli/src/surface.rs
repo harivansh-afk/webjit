@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use anyhow::{anyhow, Context, Result};
 use async_trait::async_trait;
+use serde_json::{json, Value};
+use tokio::sync::Mutex;
 use webjit_cdp::{Browser, Page};
 use webjit_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
 use webjit_settle::{NavigationBarrier, Settler};
-use serde_json::{json, Value};
-use tokio::sync::Mutex;
 
 use crate::profile::span;
 
@@ -33,9 +33,7 @@ impl ChromeSurface {
             json!({"enabled": true}),
         )
         .await?;
-        let use_agent = page
-            .use_agent(std::env::var("WEBJIT_ENGINE").ok().as_deref())
-            .await?;
+        let use_agent = page.agent_available().await?;
         let navigation = if use_agent {
             Some(NavigationBarrier::attach(page.clone()).await?)
         } else {
@@ -305,11 +303,6 @@ impl Surface for ChromeSurface {
         let t = self.tree().await?;
         let _s = span("compact");
         let brief = webjit_lift::compact(&t, budget_tokens, false);
-        let brief = if std::env::var("WEBJIT_BRIEF_DATA").ok().as_deref() == Some("1") {
-            webjit_core::data_brief(&brief, &self.page.json_endpoints(), Some("1"))
-        } else {
-            brief
-        };
         Ok(
             match webjit_core::blocked_text(&format!("{}\n{}", t.title, t.root.text())) {
                 Some(text) => format!("BLOCKED: {text}\n{brief}"),
@@ -424,18 +417,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
-        if self
-            .page
-            .conn
-            .recording
-            .lock()
-            .unwrap()
-            .rows
-            .iter()
-            .any(|r| r["session"] == self.page.session)
-        {
-            self.record_action("navigate", None, url).await;
-        }
+        self.record_action("navigate", None, url).await;
         let _s = span("navigate");
         self.invalidate().await;
         self.prepare_action().await;

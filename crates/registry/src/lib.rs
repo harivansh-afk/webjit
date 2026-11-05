@@ -14,7 +14,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 /// Bump whenever replay eligibility or evidence validation becomes stricter.
-pub const CONTRACT_VERSION: u32 = 1;
+pub const CONTRACT_VERSION: u32 = 2;
 pub type ProofSummary = BTreeMap<String, String>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -41,7 +41,7 @@ pub struct Capability {
 impl Capability {
     pub fn replay_eligible(&self) -> bool {
         self.contract_version == CONTRACT_VERSION
-            && self.language == "dsl"
+            && self.language == "py"
             && self.proof_summary.as_ref().is_some_and(valid_proof)
     }
 }
@@ -62,7 +62,7 @@ pub struct Bound {
 }
 
 fn default_language() -> String {
-    "dsl".into()
+    "legacy".into()
 }
 
 pub struct Registry {
@@ -99,76 +99,28 @@ fn squash(s: &str) -> String {
 /// Literals the model typed (fill/select values, navigate query values) that also appear in
 /// the goal become parameters. Returns (template goal, template program, params).
 pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    if ruff_python_parser::parse_module(program).is_ok() {
-        return parameterize_python(goal, program);
-    }
-    let quoted = Regex::new(r#""((?:[^"\\]|\\.)+)""#).unwrap();
-    let mut literals: Vec<String> = Vec::new();
-    for line in program.lines() {
-        let l = line.trim();
-        if l.starts_with("fill ") || l.starts_with("select ") {
-            if let Some((_, rhs)) = l.split_once('=') {
-                if let Some(m) = quoted.captures(rhs) {
-                    literals.push(m[1].to_string());
-                }
-            }
-        }
-    }
-    // Longest first so a literal that contains another is replaced whole.
-    literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
-    literals.dedup();
-    let mut goal_t = goal.to_string();
-    let mut prog_t = program.to_string();
-    let mut params = BTreeMap::new();
-    let mut n = 0;
-    for lit in literals {
-        if lit.len() < 2 {
-            continue;
-        }
-        let goal_lower = goal_t.to_lowercase();
-        let Some(pos) = goal_lower.find(&lit.to_lowercase()) else {
-            continue;
-        };
-        n += 1;
-        let slot = format!("{{p{n}}}");
-        let actual = goal_t[pos..pos + lit.len()].to_string();
-        goal_t = goal_t.replacen(&actual, &slot, 1);
-        prog_t = prog_t.replace(&lit, &slot);
-        // Guards often use just the head word of the argument ("Zig" from "Zig programming
-        // language"): give it a sub-slot bound to the head word of the new argument.
-        if let Some(head) = lit.split_whitespace().next() {
-            if head.len() >= 3 && head != lit && prog_t.contains(head) {
-                prog_t = prog_t.replace(head, &format!("{{p{n}.head}}"));
-            }
-        }
-        params.insert(format!("p{n}"), lit);
-    }
-    (goal_t, prog_t, params)
+    parameterize_python(goal, program)
 }
 
 fn template_regex(template: &str) -> Result<Regex> {
+    let template = squash(template);
     let mut pat = String::from("^");
     let slot = Regex::new(r"\{p\d+\}").unwrap();
     let mut last = 0;
-    for m in slot.find_iter(template) {
-        pat.push_str(&regex::escape(&squash(&template[last..m.start()])));
+    for m in slot.find_iter(&template) {
+        pat.push_str(&regex::escape(&template[last..m.start()]));
         let name = &template[m.start() + 1..m.end() - 1];
         pat.push_str(&format!("(?P<{name}>.+?)"));
         last = m.end();
     }
-    pat.push_str(&regex::escape(&squash(&template[last..])));
+    pat.push_str(&regex::escape(&template[last..]));
     pat.push('$');
     Regex::new(&format!("(?is){pat}")).context("template regex")
 }
 
 impl Registry {
     pub fn default_root() -> PathBuf {
-        if let Ok(d) = std::env::var("WEBJIT_REGISTRY") {
-            return PathBuf::from(d);
-        }
-        directories::ProjectDirs::from("sh", "harivan", "webjit")
-            .map(|p| p.data_dir().join("registry"))
-            .unwrap_or_else(|| PathBuf::from(".webjit-registry"))
+        webjit_core::data_dir().join("registry")
     }
 
     pub fn open(root: PathBuf) -> Self {
@@ -225,28 +177,21 @@ impl Registry {
                 continue;
             };
             let mut args = BTreeMap::new();
-            let mut program = cap.program.clone();
+
             for name in re.capture_names().flatten() {
                 let v = m
                     .name(name)
                     .map(|x| x.as_str().trim().to_string())
                     .unwrap_or_default();
-                let head = v.split_whitespace().next().unwrap_or_default().to_string();
-                if cap.language != "py" {
-                    program = program.replace(&format!("{{{name}.head}}"), &head);
-                    program = program.replace(&format!("{{{name}}}"), &v);
-                }
                 args.insert(name.to_string(), v);
             }
-            if cap.language == "py" {
-                program = rewrite_python_strings(&program, |value| {
-                    let mut value = value.to_string();
-                    for (name, v) in &args {
-                        value = value.replace(&format!("{{{name}}}"), v);
-                    }
-                    value
-                });
-            }
+
+            let program = rewrite_python_strings(&cap.program, |value| {
+                args.iter()
+                    .find(|(name, _)| value == format!("{{{name}}}"))
+                    .map(|(_, value)| value.clone())
+                    .unwrap_or_else(|| value.to_string())
+            });
             let cand = Bound {
                 capability: cap,
                 args,
@@ -266,19 +211,10 @@ impl Registry {
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
     pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
-        self.store_language(goal, program, "dsl", proof)
-    }
-
-    pub fn store_language(
-        &self,
-        goal: &str,
-        program: &str,
-        language: &str,
-        proof: &ProofSummary,
-    ) -> Result<PathBuf> {
+        let language = "py";
         anyhow::ensure!(
-            language == "dsl" && valid_proof(proof),
-            "registry requires evidence-checked DSL proof"
+            valid_proof(proof),
+            "registry requires evidence-checked Python proof"
         );
         let site = site_of(goal).context("goal has no URL; cannot key the capability")?;
         let (goal_t, prog_t, params) = parameterize(goal, program);
@@ -363,87 +299,6 @@ fn chrono_now() -> String {
     format!("unix:{secs}")
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn skips_and_prunes_legacy_or_missing_proofs_without_migration() {
-        let dir = std::env::temp_dir().join(format!("webjit-reg-contract-{}", std::process::id()));
-        let reg = Registry::open(dir.clone());
-        let goal = "Read https://example.com title";
-        let proof = BTreeMap::from([("title".into(), "read".into())]);
-        let path = reg
-            .store(
-                goal,
-                "require title\nread t = heading\nreturn {t} proved r1=t",
-                &proof,
-            )
-            .unwrap();
-        assert!(reg.find(goal).is_some());
-        let original = std::fs::read_to_string(&path).unwrap();
-        for field in ["contract_version", "proof_summary"] {
-            let mut legacy: serde_json::Value = serde_json::from_str(&original).unwrap();
-            legacy.as_object_mut().unwrap().remove(field);
-            let bytes = serde_json::to_string(&legacy).unwrap();
-            std::fs::write(&path, &bytes).unwrap();
-            assert!(reg.find(goal).is_none());
-            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
-            assert_eq!(reg.prune(None).unwrap(), 1);
-            assert!(!path.exists());
-        }
-        reg.store(goal, "program", &proof).unwrap();
-        assert_eq!(reg.prune(None).unwrap(), 0);
-        assert!(reg.store(goal, "program", &BTreeMap::new()).is_err());
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn parameterizes_fill_literals_that_appear_in_the_goal() {
-        let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
-        let program = "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nexpect url **/wiki/*\nread s = main\nreturn {s}";
-        let (g, p, params) = parameterize(goal, program);
-        assert_eq!(params["p1"], "Rust programming language");
-        assert!(g.contains("search for {p1},"), "{g}");
-        assert!(p.contains("= \"{p1}\" submit"), "{p}");
-    }
-
-    #[test]
-    fn find_binds_new_arguments() {
-        let dir = std::env::temp_dir().join(format!("webjit-reg-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let reg = Registry::open(dir.clone());
-        let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
-        let program =
-            "fill searchbox \"Search Wikipedia\" = \"Rust programming language\" submit\nreturn ok";
-        reg.store(
-            goal,
-            program,
-            &BTreeMap::from([("title".into(), "read".into())]),
-        )
-        .unwrap();
-        let b = reg
-            .find("Go to https://en.wikipedia.org and search for Zig programming language, report the first sentence.")
-            .expect("match");
-        assert_eq!(b.args["p1"], "Zig programming language");
-        assert!(b.program.contains("= \"Zig programming language\" submit"));
-        assert!(reg
-            .find("Go to https://en.wikipedia.org and list the main page sections")
-            .is_none());
-        assert!(reg.find("Go to https://example.com and search for Zig programming language, report the first sentence.").is_none());
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn site_key() {
-        assert_eq!(
-            site_of("open https://www.GitHub.com/vercel-labs/x now").as_deref(),
-            Some("github.com")
-        );
-        assert!(site_of("no url here").is_none());
-    }
-}
-
 /// Parse real Python literals, so quote escapes and string contents cannot turn
 /// bound goal arguments into executable source. Never substitute into f-strings.
 fn rewrite_python_strings(source: &str, mut replace: impl FnMut(&str) -> String) -> String {
@@ -480,11 +335,60 @@ fn rewrite_python_strings(source: &str, mut replace: impl FnMut(&str) -> String)
 }
 
 fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    let mut literals = Vec::new();
-    rewrite_python_strings(program, |value| {
-        literals.push(value.to_string());
-        value.to_string()
-    });
+    use ruff_python_ast::{
+        self as ast,
+        visitor::{walk_expr, Visitor},
+    };
+    // Only goal inputs become slots; requirement labels must not wildcard a task.
+    struct Inputs(Vec<String>);
+    impl<'a> Visitor<'a> for Inputs {
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            if let ast::Expr::Call(call) = expr {
+                if let ast::Expr::Name(name) = call.func.as_ref() {
+                    let input = match name.id.as_str() {
+                        "fill" => Some((1, "text")),
+                        "select" => Some((1, "value")),
+                        "find" => Some((0, "query")),
+                        _ => None,
+                    };
+                    if let Some((index, keyword)) = input {
+                        if let Some(ast::Expr::StringLiteral(value)) =
+                            call.arguments.args.get(index).or_else(|| {
+                                call.arguments
+                                    .keywords
+                                    .iter()
+                                    .find(|k| k.arg.as_ref().is_some_and(|a| a.as_str() == keyword))
+                                    .map(|k| &k.value)
+                            })
+                        {
+                            self.0.push(value.value.to_str().to_owned());
+                        }
+                    }
+                }
+                if let ast::Expr::Attribute(attr) = call.func.as_ref() {
+                    if matches!(attr.value.as_ref(), ast::Expr::Name(name) if name.id.as_str() == "site")
+                    {
+                        for value in call
+                            .arguments
+                            .args
+                            .iter()
+                            .chain(call.arguments.keywords.iter().map(|k| &k.value))
+                        {
+                            if let ast::Expr::StringLiteral(value) = value {
+                                self.0.push(value.value.to_str().to_owned());
+                            }
+                        }
+                    }
+                }
+            }
+            walk_expr(self, expr);
+        }
+    }
+    let mut inputs = Inputs(Vec::new());
+    if let Ok(parsed) = ruff_python_parser::parse_module(program) {
+        inputs.visit_body(&parsed.syntax().body);
+    }
+    let mut literals = inputs.0;
     literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
     literals.dedup();
     let mut goal_t = goal.to_string();
@@ -514,47 +418,95 @@ fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<S
 }
 
 #[cfg(test)]
-mod python_tests {
+mod tests {
     use super::*;
+
     #[test]
-    fn python_literals_bind_with_safe_escaping_and_language_tag() {
-        let dir = std::env::temp_dir().join(format!("webjit-reg-py-{}", std::process::id()));
+    fn skips_and_prunes_legacy_or_missing_proofs_without_migration() {
+        let dir = std::env::temp_dir().join(format!("webjit-reg-contract-{}", std::process::id()));
         let reg = Registry::open(dir.clone());
-        let goal = "Go to https://example.com and search Rust programming language.";
-        let program = "fill('searchbox', 'Rust programming language', submit=True)\ndone('ok')";
+        let goal = "Read https://example.com title";
+        let proof = BTreeMap::from([("title".into(), "read".into())]);
+        let path = reg
+            .store(
+                goal,
+                "require('title')\nt=read('heading')\ndone(t, proved={'r1':'read1'})",
+                &proof,
+            )
+            .unwrap();
+        assert!(reg.find(goal).is_some());
+        let original = std::fs::read_to_string(&path).unwrap();
+        for field in ["contract_version", "proof_summary"] {
+            let mut legacy: serde_json::Value = serde_json::from_str(&original).unwrap();
+            legacy.as_object_mut().unwrap().remove(field);
+            let bytes = serde_json::to_string(&legacy).unwrap();
+            std::fs::write(&path, &bytes).unwrap();
+            assert!(reg.find(goal).is_none());
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), bytes);
+            assert_eq!(reg.prune(None).unwrap(), 1);
+            assert!(!path.exists());
+        }
+        reg.store(goal, "program", &proof).unwrap();
+        assert_eq!(reg.prune(None).unwrap(), 0);
+        assert!(reg.store(goal, "program", &BTreeMap::new()).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn parameterizes_fill_literals_that_appear_in_the_goal() {
+        let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
+        let program = "fill('searchbox Search Wikipedia', 'Rust programming language', submit=True)\nexpect_url('**/wiki/*')\ns=read('main')\ndone(s)";
         let (g, p, params) = parameterize(goal, program);
-        assert!(g.contains("{p1}"));
-        assert!(p.contains("\"{p1}\""));
         assert_eq!(params["p1"], "Rust programming language");
-        // Python has no evidence contract; parameter binding remains independently supported.
-        assert!(reg
-            .store_language(goal, program, "py", &BTreeMap::new())
-            .is_err());
-        let (template, program, params) = parameterize(goal, program);
-        let site = reg.site_dir("example.com");
-        std::fs::create_dir_all(&site).unwrap();
-        let cap = Capability {
-            language: "py".into(),
-            contract_version: 0,
-            proof_summary: None,
-            site: "example.com".into(),
-            goal_template: template,
+        assert!(g.contains("search for {p1},"), "{g}");
+        assert!(p.contains("\"{p1}\", submit=True"), "{p}");
+    }
+
+    #[test]
+    fn find_binds_new_arguments() {
+        let dir = std::env::temp_dir().join(format!("webjit-reg-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let reg = Registry::open(dir.clone());
+        let goal = "Go to https://en.wikipedia.org and search for Rust programming language, report the first sentence.";
+        let program =
+            "fill('searchbox Search Wikipedia', 'Rust programming language', submit=True)\ndone('ok')";
+        reg.store(
+            goal,
             program,
-            params,
-            created: chrono_now(),
-            ok: 0,
-            fail: 0,
-        };
-        std::fs::write(
-            site.join("legacy.json"),
-            serde_json::to_string(&cap).unwrap(),
+            &BTreeMap::from([("title".into(), "read".into())]),
         )
         .unwrap();
-        assert!(reg.find(goal).is_none());
-        let bound =
-            rewrite_python_strings(&cap.program, |v| v.replace("{p1}", "Zig's \"language\""));
-        assert!(ruff_python_parser::parse_module(&bound).is_ok(), "{bound}");
-        assert!(bound.contains("Zig's"));
-        std::fs::remove_dir_all(dir).unwrap();
+        let b = reg
+            .find("Go to https://en.wikipedia.org and search for Zig programming language, report the first sentence.")
+            .expect("match");
+        assert_eq!(b.args["p1"], "Zig programming language");
+        assert!(b
+            .program
+            .contains("\"Zig programming language\", submit=True"));
+        assert!(reg
+            .find("Go to https://en.wikipedia.org and list the main page sections")
+            .is_none());
+        assert!(reg.find("Go to https://example.com and search for Zig programming language, report the first sentence.").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn site_key() {
+        assert_eq!(
+            site_of("open https://www.GitHub.com/vercel-labs/x now").as_deref(),
+            Some("github.com")
+        );
+        assert!(site_of("no url here").is_none());
+    }
+    #[test]
+    fn template_spacing_and_requirement_labels_are_not_goal_wildcards() {
+        let regex = template_regex("{p1} {p2}").unwrap();
+        let matched = regex.captures("first second").unwrap();
+        assert_eq!(&matched["p1"], "first");
+        assert_eq!(&matched["p2"], "second");
+        let goal = "https://example.com report the information link";
+        let (template, _, params) = parameterize(goal, "require('report the information link')\nnavigate('https://example.com')\ndone(read('link Learn more'), proved={'r1':'read1'})");
+        assert_eq!(template, goal);
+        assert!(params.is_empty());
     }
 }

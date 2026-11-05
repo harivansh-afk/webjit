@@ -60,7 +60,7 @@ def compile_host(records, dest):
             # New observations extend evidence.
             for key in ('examples', 'triggered_by', 'observed_origins'):
                 values = previous.get(key, []) + e.get(key, [])
-                previous[key] = list({json.dumps(v, sort_keys=True): v for v in values}.values())
+                previous[key] = list({json.dumps(v, sort_keys=True): v for v in values}.values())[-20:]
             schema = SchemaBuilder()
             schema.add_schema(previous['response_schema'])
             schema.add_schema(e['response_schema'])
@@ -69,7 +69,7 @@ def compile_host(records, dest):
             previous['observations'] = max(previous.get('observations', 0), e['observations'])
         else:
             by_id[e['id']] = e
-    endpoints = list(by_id.values())
+    endpoints = list(by_id.values())[-512:]
     sdk = generate(endpoints)
     monty = generate(endpoints, 'monty')
     for e in endpoints:
@@ -77,7 +77,7 @@ def compile_host(records, dest):
     prior_labels = dest / 'labels.json'
     history = json.loads(prior_labels.read_text()) if prior_labels.exists() else {'answers': [], 'batches': []}
     for key in ('answers', 'batches'):
-        history[key].extend(labels[key])
+        history[key] = (history[key] + labels[key])[-100:]
     # sdk.py is the runtime's readiness marker: publish it only after all dependencies.
     atomic(dest / 'sdk.monty.py', monty)
     atomic(dest / 'labels.json', json.dumps(history, indent=2))
@@ -120,6 +120,17 @@ def ingest(recording, atlas):
             except Exception as exc:
                 report['error'] = type(exc).__name__ + ': ' + str(exc)
             reports.append(report)
-            with (dest / 'compile-runs.jsonl').open('a') as stream:
-                stream.write(json.dumps(report)+'\n')
+            decisions = dest / 'decisions'
+            if decisions.exists():
+                for old in sorted(decisions.glob('*.json'), key=lambda p: p.stat().st_mtime)[:-256]: old.unlink()
+            logs = dest / 'compile-runs.jsonl'
+            lines = logs.read_text().splitlines() if logs.exists() else []
+            atomic(logs, '\n'.join((lines + [json.dumps(report)])[-20:]) + '\n')
+            for old in sorted(recordings.glob('*.jsonl'))[:-20]: old.unlink()
+            if report['status'] == 'ok':
+                for old in recordings.glob('*.jsonl'): old.unlink()
     atomic(recording.with_name('atlas.json'), json.dumps(reports, indent=2))
+
+    if any(r['status'] != 'ok' for r in reports):
+        raise RuntimeError('ingest failed; raw recording retained for retry')
+    return reports

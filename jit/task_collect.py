@@ -143,7 +143,7 @@ async def collect_tasks(tasks_path,out,binary,only=None,timeout=300,max_calls=12
         h=urlsplit(t['website']).hostname
         if h not in seen:tasks.append(t);seen.add(h)
         if len(tasks)==12:break
-    env=dict(os.environ,WEBJIT_CDP='http://127.0.0.1:19226',WEBJIT_MODEL='claude-sonnet-5-5',WEBJIT_MODEL_FAST='claude-sonnet-5-5',ANTHROPIC_MODEL='claude-sonnet-5-5',WEBJIT_PROVIDER='anthropic',WEBJIT_NO_REGISTRY='1',WEBJIT_VIEWPORT='1280x900')
+    env=dict(os.environ,WEBJIT_CDP='http://127.0.0.1:19226',WEBJIT_MODEL='claude-sonnet-5-5',ANTHROPIC_MODEL='claude-sonnet-5-5',WEBJIT_PROVIDER='anthropic',WEBJIT_JIT='0')
     async with httpx.AsyncClient(timeout=20) as http:
         for task in tasks:
             host=urlsplit(task['website']).hostname

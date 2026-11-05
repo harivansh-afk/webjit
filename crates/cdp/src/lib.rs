@@ -361,15 +361,6 @@ impl Page {
         self.conn.send(method, params, Some(&self.session)).await
     }
 
-    /// Explicit engine choices bypass discovery; otherwise probe exactly once per attach.
-    pub async fn use_agent(&self, preference: Option<&str>) -> Result<bool> {
-        match preference {
-            Some("cdp") => Ok(false),
-            Some("agent") => Ok(true),
-            _ => self.agent_available().await,
-        }
-    }
-
     /// One harmless native wait probes registration and the opt-in switch at attach.
     pub async fn agent_available(&self) -> Result<bool> {
         match self.cmd("Agent.waitStable", json!({"timeoutMs": 1})).await {
@@ -519,6 +510,7 @@ impl Page {
             .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub async fn fetch_options(
         &self,
         url: &str,
@@ -853,7 +845,7 @@ mod tests {
             (json!({"mockError":"target crashed"}), None),
         ] {
             let page = actor_page("Agent.waitStable", json!({"timeoutMs":1}), reply).await;
-            let actual = page.use_agent(None).await;
+            let actual = page.agent_available().await;
             match expected {
                 Some(value) => assert_eq!(actual.unwrap(), value),
                 None => assert!(actual.is_err()),
@@ -861,28 +853,6 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn explicit_engine_bypasses_the_probe() {
-        // Drop the command receiver: any unexpected probe would fail.
-        let (tx, rx) = mpsc::channel(1);
-        drop(rx);
-        let (events, _) = broadcast::channel(1);
-        let page = Page {
-            conn: Arc::new(Connection {
-                recording: Default::default(),
-                tx,
-                events,
-                pending: Default::default(),
-                next_id: AtomicU64::new(1),
-                timeout: Duration::from_millis(10),
-                document_responses: Default::default(),
-            }),
-            session: "test".into(),
-            target: "test".into(),
-        };
-        assert!(!page.use_agent(Some("cdp")).await.unwrap());
-        assert!(page.use_agent(Some("agent")).await.unwrap());
-    }
     #[tokio::test]
     async fn discovery_then_repeated_native_calls_keep_the_same_session() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -919,7 +889,7 @@ mod tests {
             session: "direct-test".into(),
             target: "target-test".into(),
         };
-        assert!(page.use_agent(None).await.unwrap());
+        assert!(page.agent_available().await.unwrap());
         page.agent_invoke(42, json!({"click":{}})).await.unwrap();
         for _ in 0..2 {
             assert_eq!(

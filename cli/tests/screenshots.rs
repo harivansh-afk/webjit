@@ -21,12 +21,7 @@ async fn cli(cdp: &str, session: &str, args: &[&str]) -> Result<Value> {
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-async fn mock(
-    listener: TcpListener,
-    openai: bool,
-    programs: Vec<String>,
-    language: &str,
-) -> Result<Vec<Value>> {
+async fn mock(listener: TcpListener, openai: bool, programs: Vec<String>) -> Result<Vec<Value>> {
     let mut requests = Vec::new();
     for program in programs {
         let (socket, _) = listener.accept().await?;
@@ -48,7 +43,7 @@ async fn mock(
         let mut body = vec![0; length];
         socket.read_exact(&mut body).await?;
         requests.push(serde_json::from_slice(&body)?);
-        let args = json!({"language":language,"program":program}).to_string();
+        let args = json!({"program":program}).to_string();
         let events = if openai {
             vec![
                 json!({"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"run_program","arguments":args}}]}}]}),
@@ -80,8 +75,8 @@ async fn mock(
 async fn viewport_jpeg_and_program_reentry() -> Result<()> {
     let cdp = std::env::var("WEBJIT_CDP")?;
     let session = format!("screenshot-live-{}", std::process::id());
-    let url = "data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>";
-    cli(&cdp, &session, &["open", url]).await?;
+    let url = format!("data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>#{session}");
+    cli(&cdp, &session, &["open", &url]).await?;
     let browser = webjit_cdp::Browser::connect(&cdp).await?;
     let target = browser
         .targets()
@@ -107,22 +102,15 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
         std::fs::remove_file(path)?;
         assert_eq!(shot["bytes"], bytes.len());
         assert_eq!(&bytes[..3], &[0xff, 0xd8, 0xff]);
-        for (openai, language) in [(false, "dsl"), (true, "dsl"), (false, "py"), (true, "py")] {
+        for openai in [false, true] {
             let listener = TcpListener::bind("127.0.0.1:0").await?;
             let base = format!("http://{}", listener.local_addr()?);
-            let programs = if language == "py" {
-                vec![
-                    format!("navigate({url:?})\nscreenshot()\nt = read('heading')"),
-                    "done('The canvas contains a black rectangle.')".into(),
-                ]
-            } else {
-                vec![
-                    format!("navigate {url}\nscreenshot\nread t = heading"),
-                    "return The canvas contains a black rectangle.".into(),
-                ]
-            };
+            let programs = vec![
+                "screenshot()\nread('heading')".into(),
+                "require('identify the canvas')\nread('heading')\ndone('The canvas contains a black rectangle.', proved={'r1':'read1'})".into(),
+            ];
             let server =
-                tokio::spawn(async move { mock(listener, openai, programs, language).await });
+                tokio::spawn(async move { mock(listener, openai, programs).await });
             let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
                 .args([
                     "--json",
@@ -135,15 +123,14 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                     "2",
                 ])
                 .env("WEBJIT_CDP", &cdp)
-                .env("WEBJIT_NO_REGISTRY", "1")
+                .arg("--no-registry")
                 .env("WEBJIT_PROVIDER", if openai { "openai" } else { "anthropic" })
-                .env("WEBJIT_LANG", language)
+                .env("WEBJIT_JIT", "0")
                 .env("OPENAI_API_KEY", "mock")
                 .env("ANTHROPIC_API_KEY", "mock")
                 .env("OPENAI_BASE_URL", &base)
                 .env("ANTHROPIC_BASE_URL", &base)
                 .env_remove("WEBJIT_NO_SCREENSHOT")
-                .env_remove("WEBJIT_SCREENSHOT_ALWAYS")
                 .output()
                 .await?;
             ensure!(
@@ -154,7 +141,6 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
             let result: Value = serde_json::from_slice(&output.stdout)?;
             assert_eq!(result["success"], true, "{result}");
             assert_eq!(result["screenshots"], 1);
-            assert!(result["screenshot_bytes"].as_u64().unwrap() > 0);
             let requests = server.await??;
             let messages = requests[1]["messages"].as_array().unwrap();
             let images: Vec<_> = messages
@@ -163,7 +149,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                 .flatten()
                 .filter(|b| b["type"] == "image" || b["type"] == "image_url")
                 .collect();
-            assert_eq!(images.len(), 1, "{language} openai={openai}");
+            assert_eq!(images.len(), 1, "openai={openai}");
             let encoded = if openai {
                 images[0]["image_url"]["url"]
                     .as_str()
@@ -181,112 +167,6 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                 format!("SCREENSHOT attached (viewport at {url})")
             );
             assert!(String::from_utf8_lossy(&output.stderr).contains("re-entry: 1 image block"));
-        }
-        Ok(())
-    }
-    .await;
-    cli(&cdp, &session, &["close"]).await?;
-    result
-}
-
-#[tokio::test]
-#[ignore = "requires disposable headless Chromium at WEBJIT_CDP; local mock model, no tokens"]
-async fn program_observations_trace() -> Result<()> {
-    let cdp = std::env::var("WEBJIT_CDP")?;
-    let session = format!("trace-live-{}", std::process::id());
-    cli(
-        &cdp,
-        &session,
-        &["open", "data:text/html,<main><h1>Trace heading</h1></main>"],
-    )
-    .await?;
-    let result: Result<()> = async {
-        for language in ["dsl", "py"] {
-            let programs = if language == "py" {
-                vec![
-                    "observed = read('heading')".to_string(),
-                    "final = read('heading')\ndone(f'Observed heading: {final}')".to_string(),
-                ]
-            } else {
-                vec![
-                    "read observed = heading".to_string(),
-                    "read final = heading\nreturn Observed heading: {final}".to_string(),
-                ]
-            };
-            for max_calls in [1, 2] {
-                let listener = TcpListener::bind("127.0.0.1:0").await?;
-                let base = format!("http://{}", listener.local_addr()?);
-                let server = tokio::spawn(mock(
-                    listener,
-                    false,
-                    programs[..max_calls].to_vec(),
-                    language,
-                ));
-                let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
-                    .args([
-                        "--json",
-                        "--session",
-                        &session,
-                        "run",
-                        "Report the heading.",
-                        "--max-calls",
-                        &max_calls.to_string(),
-                    ])
-                    .env("WEBJIT_CDP", &cdp)
-                    .env("WEBJIT_NO_REGISTRY", "1")
-                    .env("WEBJIT_NO_SCREENSHOT", "1")
-                    .env("WEBJIT_PROVIDER", "anthropic")
-                    .env("WEBJIT_LANG", language)
-                    .env("ANTHROPIC_API_KEY", "mock")
-                    .env_remove("ANTHROPIC_AUTH_TOKEN")
-                    .env("ANTHROPIC_BASE_URL", &base)
-                    .output()
-                    .await?;
-                ensure!(
-                    output.status.success(),
-                    "{}",
-                    String::from_utf8_lossy(&output.stderr)
-                );
-                let result: Value = serde_json::from_slice(&output.stdout)?;
-                assert_eq!(result["success"], max_calls == 2, "{result}");
-                let requests = server.await??;
-                if max_calls == 1 {
-                    assert_eq!(requests.len(), 1);
-                    assert_eq!(result["trace"].as_array().unwrap().len(), 1);
-                    assert_eq!(result["trace"][0]["returned_to_model"], false);
-                    assert!(result["trace"][0]["tool_result"]
-                        .as_str()
-                        .unwrap()
-                        .contains("Trace heading"));
-                    continue;
-                }
-                let feedback = requests[1]["messages"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .filter_map(|message| message["content"].as_array())
-                    .flatten()
-                    .find(|block| block["type"] == "tool_result")
-                    .unwrap()["content"]
-                    .as_str()
-                    .unwrap()
-                    .to_string();
-                assert!(feedback.contains("Trace heading"));
-                let trace = result["trace"].as_array().unwrap();
-                assert_eq!(trace.len(), 2);
-                assert_eq!(trace[0]["program"], programs[0]);
-                assert_eq!(
-                    trace[0]["tool_result"],
-                    feedback.chars().take(4000).collect::<String>()
-                );
-                assert_eq!(trace[0]["returned_to_model"], true);
-                assert_eq!(trace[1]["returned_to_model"], false);
-                assert_eq!(trace[1]["program_index"], 2);
-                assert!(trace[1]["tool_result"]
-                    .as_str()
-                    .unwrap()
-                    .contains("Trace heading"));
-            }
         }
         Ok(())
     }

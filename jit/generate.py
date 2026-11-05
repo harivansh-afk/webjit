@@ -189,4 +189,3 @@ if __name__ == '__main__':
         output.write_text(generate(endpoints, args.target))
         path.write_text(json.dumps(endpoints, indent=2)+'\n')
         print(output.parent.name)
-

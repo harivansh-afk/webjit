@@ -2,11 +2,10 @@
 *.log
 .env
 /.worktrees
-bench/arms/node_modules/
-bench/.harness.lock
 
-.*.harness.lock
 /result
 /result-agent-syntax
 /result-act
 /result-agent-act-syntax
+
+/dist

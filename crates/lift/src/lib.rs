@@ -1,18 +1,11 @@
 //! Lift a page into a typed [`Tree`] and render it within a token budget.
 //!
-//! Defaults to `Accessibility.getFullAXTree`; `WEBJIT_LIFT=apc` selects the experimental
-//! annotated-page-content lifter. Both use backend DOM node ids as action refs.
-
-pub mod apc;
-mod apc_dom;
-mod apc_layout;
-
 use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, Result};
+use serde_json::{json, Value};
 use webjit_cdp::Page;
 use webjit_core::{Node, Tree};
-use serde_json::{json, Value};
 
 /// Roles with no meaning for a reader: dropped, children spliced into the parent.
 /// Chrome's layout-table roles are presentational tables used for page layout (Hacker News).
@@ -86,14 +79,10 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
 
 /// Full typed tree of the page's main frame.
 pub async fn snapshot(page: &Page) -> Result<Tree> {
-    match std::env::var("WEBJIT_LIFT").as_deref().unwrap_or("ax") {
-        "ax" => ax_snapshot(page).await,
-        "apc" => apc::snapshot(page).await,
-        other => anyhow::bail!("unknown WEBJIT_LIFT {other:?}; expected ax or apc"),
-    }
+    ax_snapshot(page).await
 }
 
-/// Explicit AX source, independent of WEBJIT_LIFT.
+/// Accessibility tree source.
 pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
     page.cmd("Accessibility.enable", json!({})).await.ok();
     let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;

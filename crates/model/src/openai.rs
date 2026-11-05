@@ -170,7 +170,7 @@ impl OpenAiStream {
         Ok(())
     }
 
-    fn finish(self, model: &str, emit: &mut impl FnMut(StreamEvent)) -> Result<Reply> {
+    fn finish(self, model: &str, _emit: &mut impl FnMut(StreamEvent)) -> Result<Reply> {
         if !self.done || self.finish_reason.is_none() {
             bail!("openai stream ended before completion");
         }
@@ -187,11 +187,7 @@ impl OpenAiStream {
             if self.program_index == Some(index) {
                 let args: Value =
                     serde_json::from_str(&call.input.json).context("openai tool arguments")?;
-                if !call.input.language_emitted {
-                    if let Some(language) = args["language"].as_str() {
-                        emit(StreamEvent::Language(language.into()));
-                    }
-                }
+
                 program = Some((
                     call.id.clone(),
                     args["program"]
@@ -238,7 +234,7 @@ mod tests {
     #[test]
     fn arbitrary_byte_boundaries_stream_lines_and_round_trip_messages() {
         let program = "navigate https://example.com\nreturn café 😀 and literal \\n";
-        let args = json!({"language": "dsl", "program": program}).to_string();
+        let args = json!({"program": program}).to_string();
         let mut events = vec![
             chunk(json!({"role": "assistant", "content": "Thinking…"})),
             chunk(
@@ -274,7 +270,6 @@ mod tests {
                 got,
                 [
                     StreamEvent::Text("Thinking…".into()),
-                    StreamEvent::Language("dsl".into()),
                     StreamEvent::Line("navigate https://example.com".into()),
                     StreamEvent::Line("return café 😀 and literal \\n".into())
                 ]
@@ -311,7 +306,7 @@ mod tests {
     }
 
     #[test]
-    fn emits_before_completion_and_preserves_trailing_language() {
+    fn emits_before_completion_and_accepts_trailing_metadata() {
         let mut parser = OpenAiStream::default();
         let mut got = Vec::new();
         parser
@@ -325,13 +320,13 @@ mod tests {
         parser
             .event(
                 chunk(json!({"tool_calls": [{"index": 0, "function": {
-            "arguments": "urn {x}\",\"language\":\"dsl\"}"}}]})),
+            "arguments": "urn {x}\",\"metadata\":\"ignored\"}"}}]})),
                 &mut |e| got.push(e),
             )
             .unwrap();
         parser.feed(b"data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\ndata: [DONE]\n\n", &mut |e| got.push(e)).unwrap();
         let reply = parser.finish("test", &mut |e| got.push(e)).unwrap();
-        assert_eq!(got.last(), Some(&StreamEvent::Language("dsl".into())));
+        assert!(matches!(got.last(), Some(StreamEvent::Line(_))));
         assert_eq!(reply.program.unwrap().1, "read x = main\nreturn {x}");
     }
 

@@ -2,10 +2,10 @@
 use crate::surface::ChromeSurface;
 use anyhow::{Context, Result};
 use base64::Engine;
-use webjit_core::Surface;
 use serde_json::{json, Value};
 use std::sync::Arc;
 use tokio::sync::Mutex;
+use webjit_core::Surface;
 
 pub struct Shot {
     pub data: String,
@@ -18,9 +18,7 @@ pub struct Shot {
 pub fn disabled() -> bool {
     std::env::var("WEBJIT_NO_SCREENSHOT").as_deref() == Ok("1")
 }
-pub fn always() -> bool {
-    std::env::var("WEBJIT_SCREENSHOT_ALWAYS").as_deref() == Ok("1")
-}
+
 pub type Pending = Arc<Mutex<Vec<Shot>>>;
 
 pub fn callback(surface: Arc<ChromeSurface>, pending: Pending) -> webjit_program::Capture {

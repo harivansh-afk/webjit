@@ -2,9 +2,9 @@
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
-use webjit_cdp::{Event, Page};
 use serde_json::{json, Value};
 use tokio::sync::{broadcast, Mutex};
+use webjit_cdp::{Event, Page};
 
 const CAP: Duration = Duration::from_secs(2);
 const QUIET: Duration = Duration::from_millis(300);

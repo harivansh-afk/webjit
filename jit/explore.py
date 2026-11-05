@@ -238,6 +238,9 @@ def explore(origin, cdp, atlas, goal=''):
         report = asyncio.run(crawl(origin,cdp,path,endpoints,goal))
         report['endpoints_before'] = len(endpoints)
         ingest(path, atlas)
+        path.unlink()
+        import shutil
+        for old in sorted((dest / "exploration").iterdir())[:-20]: shutil.rmtree(old)
         compilation = json.loads(path.with_name('atlas.json').read_text())
         report['compilation'] = compilation
         report['endpoints_after'] = len(json.loads((dest/'endpoints.json').read_text())) if (dest/'endpoints.json').exists() else len(endpoints)

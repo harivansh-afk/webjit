@@ -1,8 +1,0 @@
-{
-  "browser": "Chrome/149.0.7827.114",
-  "capabilities": {
-    "supportsFetch": true
-  },
-  "cdp_port": 19234,
-  "chromium": "/home/rathi/chromium-build/src/out/Release/chrome"
-}

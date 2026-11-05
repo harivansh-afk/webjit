@@ -1,8 +1,0 @@
-    at ms     dur ms  span
-      0.0     3001.2  total
-      0.0     3001.2    connect
-Error: no Chrome at http://127.0.0.1:19222; start it with --remote-debugging-port
-
-Caused by:
-    0: error sending request for url (http://127.0.0.1:19222/json/version)
-    1: operation timed out

@@ -1,4 +1,5 @@
 import json
+import pytest
 from unittest.mock import patch
 from jit.ingest import compile_host, ingest
 from jit.arguments import goal_values, argument_questions, argument_candidates, detail_candidates
@@ -64,7 +65,7 @@ def test_hosts_and_failed_run_recordings(tmp_path):
     other=record();other['origin']='https://second.example'
     source.write_text('\n'.join(json.dumps(r) for r in [record(),other]))
     with patch('jit.ingest.label', side_effect=fake_label):ingest(source,tmp_path/'atlas')
-    assert len(list((tmp_path/'atlas').glob('*/recordings/*.jsonl')))==2
+    assert len(list((tmp_path/'atlas').glob('*/recordings/*.jsonl')))==0
     assert all(r['status']=='ok' for r in json.loads(source.with_name('atlas.json').read_text()))
 
 
@@ -90,7 +91,9 @@ def test_failed_compile_retries_prior_recording(tmp_path):
     atlas=tmp_path/'atlas'
     first=tmp_path/'run-1'/'requests.jsonl';first.parent.mkdir()
     first.write_text(json.dumps(record('/api/items/1'))+'\n')
-    with patch('jit.ingest.label', side_effect=RuntimeError('temporary failure')):ingest(first,atlas)
+    with patch('jit.ingest.label', side_effect=RuntimeError('temporary failure')), pytest.raises(RuntimeError, match='raw recording retained'):
+        ingest(first,atlas)
+    assert first.exists()
     second=tmp_path/'run-2'/'requests.jsonl';second.parent.mkdir()
     second.write_text(json.dumps(record('/other/items/2'))+'\n')
     with patch('jit.ingest.label',side_effect=fake_label):ingest(second,atlas)

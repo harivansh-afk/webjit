@@ -1,9 +1,0 @@
-{
-  "dataset": "osunlp/Online-Mind2Web",
-  "license": "CC BY 4.0",
-  "attribution": "Tianci Xue et al., Online-Mind2Web, https://arxiv.org/abs/2504.01382",
-  "source": "https://raw.githubusercontent.com/browserbase/stagehand/06289148e4193d67371f07bd80a58e3268520260/packages/evals/datasets/onlineMind2Web/onlineMind2Web.jsonl",
-  "easy_selection": "all rows with official level Easy, sorted task_id; omw-easy.json",
-  "seed": 7,
-  "sampling": "sort task_id, random.Random(7), ten per tier in easy/medium/hard order"
-}

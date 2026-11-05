@@ -30,7 +30,7 @@ class SecondPass(unittest.TestCase):
     def test_oversized_html_replays_recorded_lift(self):
         r=record('/detail/123');r['request']['resource_type']='Document'
         lifted=lift_html('<main><h1>Fever</h1><p>Chills</p></main>','https://example.com/detail/123')
-        for format_name in ('webjit-main-v1', 'bdu-main-v1'):
+        for format_name in ('webjit-main-v1',):
             with self.subTest(format_name=format_name):
                 r['response'].update(mime='text/html',body=None,body_truncated=True,body_lifted=lifted,body_lifted_format=format_name)
                 es=labelled([r]);ns=FakeRuntime([r]).load(generate(es))

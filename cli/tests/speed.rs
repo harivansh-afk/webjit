@@ -1,7 +1,7 @@
 //! Coordinate regression; runs only on a disposable headless profile.
-use webjit_cdp::Browser;
 use serde_json::Value;
 use std::process::{Command, Output};
+use webjit_cdp::Browser;
 
 fn command(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_webjit"))

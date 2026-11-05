@@ -20,10 +20,7 @@ fn generated_sdk_compatibility() {
 #[test]
 #[ignore = "requires locally compiled user atlases"]
 fn installed_monty_preludes() {
-    let root = std::path::PathBuf::from(
-        std::env::var("WEBJIT_ATLAS_DIR")
-            .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/webjit/atlas"),
-    );
+    let root = webjit_core::atlas_dir();
     let mut count = 0;
     for dir in std::fs::read_dir(root).unwrap() {
         let path = dir.unwrap().path().join("sdk.monty.py");
@@ -31,10 +28,7 @@ fn installed_monty_preludes() {
             continue;
         }
         let source = webjit_program::sdk::Sdk::load(
-            &std::path::PathBuf::from(
-                std::env::var("WEBJIT_ATLAS_DIR")
-                    .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/webjit/atlas"),
-            ),
+            &webjit_core::atlas_dir(),
             &format!(
                 "https://{}",
                 path.parent()

@@ -54,4 +54,3 @@ def _invoke(endpoint, values, row_type, with_response=False):
     if endpoint.get('response_format')=='html-lift' and isinstance(response, str):
         response=lift_html(response,url)
     return _sdk_result(endpoint['id'], None)
-

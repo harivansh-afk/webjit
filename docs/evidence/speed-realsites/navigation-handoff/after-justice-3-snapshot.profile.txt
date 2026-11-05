@@ -1,4 +1,0 @@
-    at ms     dur ms  span
-      0.0       42.2  total
-      0.0        6.5    connect
-      6.5       35.5    lift

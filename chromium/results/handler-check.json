@@ -1,8 +1,0 @@
-{
-  "command": "nix build .#chromium-agent-syntax -L --out-link result-agent-syntax",
-  "exit_code": 0,
-  "log": "/tmp/chromium-agent-syntax.log",
-  "object_path": "/nix/store/xy2s9avh6129x68dhgbbl1nsgyxbkdij-chromium-agent-handler-check-149.0.7827.114/agent_handler.o",
-  "target": "obj/chrome/browser/devtools/devtools/agent_handler.o",
-  "completed_at": "2026-11-03T00:50:52Z"
-}
