@@ -34,6 +34,7 @@ def summarize(data):
         planner_tokens=sum(r.get('planner_tokens',0) for r in measured),
         vision_tokens=sum(r.get('vision_tokens',0) for r in measured),
         image_bytes=sum(r.get('vision_image_bytes',0) for r in measured),
+        legacy_screenshot_bytes=sum(r['bdu'].get('screenshot_bytes',0)-r.get('vision_image_bytes',0) for r in measured),
         triggered=sum(r.get('vision_triggered') is True for r in measured),
         format_errors=sum(any(term in d.get('reason','') for term in ('unsupported vision action', 'vision action must be one line', 'vision requires exactly', 'vision cannot change')) for r in measured for d in r['bdu'].get('deopts',[])),
         steps=sum(r.get('vision_steps',0) for r in measured),
@@ -71,7 +72,7 @@ def main():
     flip=complete and all(stats[f'on-r{n}']['B']>stats[f'off-r{n}']['B'] and subsets[str(n)]['delta'] is not None and abs(subsets[str(n)]['delta'])<=1 for n in (1,2))
     print('\nDefault decision: **'+('ON' if flip else 'OFF: required two-repeat gate failed or is incomplete')+'**.')
     for name,s in stats.items():
-        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} unknown usage/trigger rows; {s['vision_errors']} vision transport/capture errors; {s['unknown_usage_calls']} calls without provider usage; {s['format_errors']} rejected action formats; {s['caps']} runs reaching 12 calls; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
+        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} rows without CLI accounting; {s['vision_errors']} vision transport/capture errors; {s['unknown_usage_calls']} calls without provider usage; {s['legacy_screenshot_bytes']:,} legacy planner JPEG attachment bytes (retransmissions not counted); {s['format_errors']} rejected action formats; {s['caps']} runs reaching 12 calls; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
     (FOLDER/'summary.json').write_text(json.dumps(dict(arms=stats,subsets=subsets,default_on=flip),indent=2)+'\n')
 
 if __name__=='__main__': main()
