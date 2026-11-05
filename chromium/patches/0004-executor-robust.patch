@@ -12,7 +12,21 @@
  
 --- a/chrome/browser/devtools/protocol/agent_handler.cc
 +++ b/chrome/browser/devtools/protocol/agent_handler.cc
-@@ -239,10 +239,14 @@
+@@ -57,7 +57,12 @@
+ // A strict one-of prevents accidentally executing a different verb than
+ // requested.
+ ToolActionPtr ReadAction(const base::DictValue &action) {
+-  if (action.size() != 1) {
++  // `robust` is the only modifier; it must be a boolean beside one verb.
++  const base::Value *robust = action.Find("robust");
++  if (robust && !robust->is_bool()) {
++    return nullptr;
++  }
++  if (action.size() != (robust ? 2u : 1u)) {
+     return nullptr;
+   }
+   if (const auto *args = action.FindDict("click")) {
+@@ -239,10 +244,14 @@
      return;
    }
    auto invocation = actor::mojom::ToolInvocation::New();
@@ -27,7 +41,7 @@
    invoke_callback_ = std::move(callback);
    actor_.reset();
    frame->GetRemoteAssociatedInterfaces()->GetInterface(&actor_);
-@@ -264,9 +268,24 @@
+@@ -264,9 +273,24 @@
    if (!invoke_callback_) {
      return;
    }
@@ -52,7 +66,7 @@
    if (result->execution_end_time) {
      effect->Set("executionEndTime",
                  result->execution_end_time->since_origin().InSecondsF());
-@@ -277,11 +296,25 @@
+@@ -277,11 +301,25 @@
    actor_.reset();
  }
  
