@@ -566,9 +566,7 @@ pub async fn run(
         if vision_enabled && !r.vision_triggered {
             if let Some(reason) = vision_trigger(
                 &r.deopts,
-                find_url(goal).is_some()
-                    || exec.navigated
-                    || r.effects.iter().any(|e| e.effect.navigation_started),
+                navigation_seen(find_url(goal).is_some(), exec.navigated, &r.effects),
             ) {
                 r.vision_triggered = true;
                 r.vision_trigger_reason = Some(reason);
@@ -630,10 +628,7 @@ pub async fn run(
             match visual_result {
                 Ok(value) => value,
                 Err(error) => {
-                    r.deopts.push(
-                        json!({"call":r.model_calls,"reason":format!("vision failed: {error}")}),
-                    );
-                    r.answer = format!("Vision fallback failed: {error}");
+                    record_vision_failure(&mut r, &error);
                     break;
                 }
             }
@@ -791,10 +786,16 @@ pub async fn run(
         if outcome.brief.is_empty() {
             let t = Instant::now();
             let _s = span("brief");
-            outcome.brief = surface.verified_brief(1500).await?;
+            let observed = surface.verified_brief(1500).await;
             r.phases.brief += t.elapsed().as_secs_f64() * 1000.0;
+            let Some(brief) = after_step_observation(observed, &mut r)? else {
+                break;
+            };
+            outcome.brief = brief;
         }
-        exec.remember_brief(&outcome.brief).await?;
+        if after_step_observation(exec.remember_brief(&outcome.brief).await, &mut r)?.is_none() {
+            break;
+        }
         let newly_blocked = block_header(&outcome.brief).is_some() && !r.blocked;
         if let Some(text) = block_header(&outcome.brief) {
             r.blocked = true;
@@ -1518,6 +1519,38 @@ mod verifier_tests {
     }
 }
 
+fn navigation_seen(initial: bool, explicit: bool, effects: &[bdu_program::StepEffect]) -> bool {
+    initial
+        || explicit
+        || effects
+            .iter()
+            .any(|e| e.effect.navigation_started || e.effect.url_changed)
+}
+
+fn record_vision_failure(run: &mut RunResult, error: impl std::fmt::Display) {
+    run.deopts
+        .push(json!({"call":run.model_calls,"reason":format!("vision failed: {error}")}));
+    run.answer = format!("Vision fallback failed: {error}");
+    run.success = false;
+    run.verified = None;
+}
+
+/// Keep the ordinary planner's error behavior; a visual-step observation failure
+/// must not discard the already billed calls, image bytes, or trigger metadata.
+fn after_step_observation<T>(
+    observed: std::result::Result<T, bdu_core::SurfaceError>,
+    run: &mut RunResult,
+) -> Result<Option<T>> {
+    match observed {
+        Ok(value) => Ok(Some(value)),
+        Err(error) if run.vision_triggered => {
+            record_vision_failure(run, &error);
+            Ok(None)
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
 fn vision_trigger(deopts: &[Value], navigated: bool) -> Option<String> {
     let reason = deopts.last()?["reason"].as_str()?;
     if deopts.len() >= 2 {
@@ -1580,6 +1613,72 @@ fn vision_program(reply: &bdu_model::Reply) -> Result<bdu_core::Program, String>
 #[cfg(test)]
 mod vision_tests {
     use super::*;
+    #[test]
+    fn spa_navigation_counts_but_plain_dom_changes_do_not() {
+        let mut effects = vec![bdu_program::StepEffect {
+            step: 0,
+            effect: bdu_core::Effect {
+                dom_mutated: true,
+                ..Default::default()
+            },
+        }];
+        assert!(!navigation_seen(false, false, &effects));
+        effects[0].effect.url_changed = true;
+        assert!(navigation_seen(false, false, &effects));
+        assert!(navigation_seen(true, false, &[]));
+        assert!(navigation_seen(false, true, &[]));
+    }
+    #[test]
+    fn measured_split_always_short_circuits_on_initial_navigation() {
+        let tasks: Vec<Value> =
+            serde_json::from_str(include_str!("../../bench/omw-easy.json")).unwrap();
+        assert_eq!(tasks.len(), 83);
+        for task in tasks {
+            assert!(find_url(task["goal"].as_str().unwrap()).is_some());
+        }
+    }
+    #[test]
+    fn observation_failure_retains_vision_accounting_without_changing_planner_errors() {
+        let error = || bdu_core::SurfaceError::Other(anyhow::anyhow!("CDP Accessibility timeout"));
+        let mut planner = RunResult::default();
+        assert!(after_step_observation::<()>(Err(error()), &mut planner).is_err());
+        assert!(planner.deopts.is_empty());
+        let mut run = RunResult {
+            vision_triggered: true,
+            vision_trigger_reason: Some("second deopt".into()),
+            model_calls: 3,
+            vision_steps: 2,
+            input_tokens: 100,
+            output_tokens: 20,
+            planner_tokens: 40,
+            vision_tokens: 80,
+            vision_image_bytes: 999,
+            ..Default::default()
+        };
+        assert_eq!(
+            after_step_observation::<()>(Err(error()), &mut run).unwrap(),
+            None
+        );
+        let wire = serde_json::to_value(&run).unwrap();
+        assert_eq!(wire["model_calls"], 3);
+        assert_eq!(wire["vision_steps"], 2);
+        assert_eq!(wire["vision_triggered"], true);
+        assert_eq!(wire["input_tokens"], 100);
+        assert_eq!(wire["output_tokens"], 20);
+        assert_eq!(wire["planner_tokens"], 40);
+        assert_eq!(wire["vision_tokens"], 80);
+        assert_eq!(wire["vision_image_bytes"], 999);
+        assert!(!run.success);
+        assert!(run.deopts[0]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("Accessibility timeout"));
+        assert_eq!(
+            after_step_observation(Ok("brief"), &mut run).unwrap(),
+            Some("brief")
+        );
+    }
+
     #[test]
     fn trigger_is_exact_and_counts_all_reasons() {
         assert_eq!(vision_trigger(&[], true), None);

@@ -16,6 +16,7 @@ async fn vision_capture_visibility() -> Result<()> {
         let id = target["targetId"].as_str().unwrap();
         let result: Result<()> = async {
             let surface = ChromeSurface::attach(&browser, id, false).await?;
+            anyhow::ensure!(surface.page.agent_available().await?, "native Agent protocol unavailable");
             surface.page.cmd("Emulation.setDeviceMetricsOverride", json!({"width":1280,"height":900,"deviceScaleFactor":1,"mobile":false})).await?;
             surface.page.eval("document.body.innerHTML='<main style=\"background:#ff0000;width:100%;height:800px\"><h1>VISION RENDER CHECK 42</h1><button onclick=\"this.textContent=123\">Click me</button></main>'").await?;
             surface.settle().await?;
