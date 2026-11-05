@@ -163,6 +163,9 @@ uv run --script bench/vision_capture_probe.py --chromium /nix/store/xbxz077kh6zk
 # After measurement, commit/push the hardening before verification:
 cargo test > /tmp/bdu-vision-tests-hardened.log 2>&1
 BDU_CDP=http://127.0.0.1:19234 cargo test -p bdu vision_capture_visibility -- --ignored --nocapture > /tmp/bdu-vision/visibility-final.log 2>&1
+# After merging concurrent main changes, commit/push again, then:
+cargo test > /tmp/bdu-vision-tests-merged.log 2>&1
+BDU_CDP=http://127.0.0.1:19234 uv run --no-project --with selectolax python -m unittest discover -s bench -p 'test_*.py'
 # After validating PID 373466's profile and port, send SIGTERM:
 kill -TERM 373466
 ```
@@ -179,9 +182,11 @@ BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/visi
 
 ## Verification and outstanding work
 
-`cargo test`: **279 passed, 11 intentionally ignored, zero failures**, after
-hardening commit `8a2050c`. The separate native visibility fixture passed the
-offscreen path; other ignored live tests were not run. Harness tests: 34 passed.
+`cargo test`: **284 passed, 12 intentionally ignored, zero failures**, after
+integrating main at merge commit `a620c71` (hardening alone: 279 passed, 11 ignored). The separate native visibility fixture passed the
+offscreen path; other ignored live tests were not run. Original harness tests: 34 passed. After integration, the full Python suite had
+67 passed and one skipped (68 run). Its first invocation lacked `selectolax`;
+rerunning with `uv --with selectolax` passed.
 Tests cover exact triggers, SPA navigation versus DOM mutation, rejecting multiple
 actions, rejecting invented/image-only proof bindings, retaining host reads across
 steps, normal planner provenance resets, and retaining usage on observation errors.
@@ -197,6 +202,14 @@ branch was short-circuited. No prompt, action, cap or default changed. The harde
 failure/no-URL paths were unit tested but not remeasured across the full split;
 original lost usage was not reconstructed.
 
+Main advanced to `a46455b` while the experiment ran. PR conflicts were resolved
+by merging it into this worktree at `a620c71`, retaining both trajectory recording
+and vision accounting. Vision input events now join main's local trajectory
+recorder, which omits image payloads when persisting; call indices account for
+vision's already-incremented counter. The integrated branch passed the suites
+above but was not rebenchmarked. The manifest continues to describe the original
+measured binary, harness and judges, not these later integrated files.
+
 Literal hidden targets timed out during the original screenshot check. The final
 fixture additionally checks native Agent availability and reports it unavailable
 on hidden targets; ordinary offscreen tabs pass that check and the native click.
@@ -209,4 +222,6 @@ unresolved, and literal hidden targets remain unsupported.
 The owned scratch browser was stopped after verifying its profile and port; port
 19234 is closed. The isolated headless probe also exited. No VMs or snapshots were
 created. No merge or deployment is included. The three ungraded judge cells and
-unmeasured hardening paths are the outstanding evaluation limits.
+unmeasured hardening/integration paths are the outstanding evaluation limits.
+
+PR: [#51](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/51), targeting main.
