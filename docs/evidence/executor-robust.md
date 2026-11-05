@@ -1,6 +1,6 @@
 # Executor robustness
 
-Work in progress on `executor-robust`, based on main `f5e3344`.
+Measured on `executor-robust`, based on main `f5e3344`. **Recommendation: do not merge as is** (see Results).
 
 Historical measurement counts one terminal DEOPT per executed program, using the
 first line of host feedback rather than repeated text in subsequent briefs.
@@ -9,7 +9,6 @@ missing returns remain in total deopts only. Role mismatches require the same
 label under a different role in the returned observation. Truncated observations
 make that count a lower bound. Missing trace detail is never inferred.
 
-Commands and paired measurements will be recorded here. Not ready to merge.
 
 ## Historical target (166 attempts)
 
@@ -75,6 +74,75 @@ find exposes ref lines and `{var}` selects the first. Finding a control is not
 accepted as factual proof. Python wait supports text or URL substrings and an
 integer timeout in seconds (0..60); DSL wait is a ten-second expect alias.
 
+## Results
+
+Arms: baseline = `bdu-baseline` + build-3 Chromium (`chrome-executor-baseline`,
+same SHA-256 as `chrome-baseline`); fixed = `bdu-fixed` + Chromium rebuilt at
+`daa5258` (SHA-256 `a0884b85...`, in `binaries.json`). Main's historical
+vision-fallback `off-r1`/`off-r2` arms are a second baseline (same harness,
+model, cap and judges; different day and browser session).
+The measurement was shortened on request: baseline r2 was stopped after 34
+tasks and fixed r2 was not run. That leaves one full paired repeat.
+
+### Executor error classes (executor errors, all terminal deopts in parentheses)
+
+| Class | main off r1 | main off r2 | baseline r1 | baseline r2 (34 tasks, partial) | fixed r1 |
+|---|---:|---:|---:|---:|---:|
+| Obscured | 28 (28) | 24 (24) | 18 (18) | 11 (11) | **0 (0)** |
+| Offscreen | 26 (26) | 17 (17) | 22 (22) | 4 (4) | 17 (17) |
+| Confirmed role mismatch | 4 (4) | 5 (5) | 4 (4) | 3 (3) | 4 (4) |
+| Stale/invalid node | 6 (6) | 6 (6) | 8 (8) | 4 (4) | 2 (2) |
+| Not found | 110 (110) | 97 (97) | 101 (101) | 35 (35) | 128 (128) |
+| Timeout | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
+| Other | 18 (316) | 19 (288) | 12 (301) | 4 (121) | 33 (317) |
+| **Total** | **192 (490)** | **168 (437)** | **165 (454)** | **61 (178)** | **184 (468)** |
+
+Obscured failures are eliminated and stale-node failures drop, but total
+executor errors rise from 165 to 184 (+12%) instead of halving. The growth is
+new model behaviour around the added `find`/`wait` surface and recovered pages:
+27 `read` CSS misses (`no element matches css`), 16 `click any "..."` misses,
+5 `find by must be text or css` DSL errors, and 21 URL `expect` failures
+(8 in baseline). Tasks with any executor error: 58 baseline, 56 fixed.
+
+### Paired outcome
+
+| Arm | Tasks | Judge A | Judge B | Median wall | Mean calls | Mean input tok | Mean output tok | Cap hits | Strict-6 judge B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| main off r1 (historical) | 83 | 36 | 42 | 32.49s | 6.95 | 117,422 | 1,833 | 18 | 0/6 |
+| main off r2 (historical) | 83 | 38 | 42 | 30.24s | 6.31 | 96,155 | 1,643 | 13 | 2/6 |
+| baseline r1 | 83 | 41 | 44 | 29.22s | 6.66 | 107,137 | 1,732 | 15 | 1/6 |
+| baseline r2 (partial) | 34 | 15 | 18 | 27.55s | 6.26 | 98,225 | 1,542 | 6 | 0/3 |
+| fixed r1 | 83 | 37 | 43 | 33.02s | 6.65 | 104,735 | 1,744 | 14 | 2/6 |
+
+On the 34 tasks baseline r2 reached, judge B is 18 (baseline r1), 18
+(baseline r2), 17/21 (main off r1/r2) and 15 (fixed r1).
+
+Strict previously executor-error-capped subset (Qatar, SHEIN, Rotten
+Tomatoes, Adopt-a-Pet, Apple, StubHub), judge B: baseline r1 passes Rotten
+Tomatoes only; fixed r1 passes Rotten Tomatoes and Adopt-a-Pet. Qatar, SHEIN,
+Apple and StubHub still exhaust the 12-call cap on the fixed arm.
+
+### Merge decision
+
+The criteria were judge B not lower on both repeats and executor errors down by
+at least half. With one repeat, judge B is 43 vs 44 (lower by one, within noise
+and above both historical off arms), and executor errors rose 165 -> 184.
+The second criterion fails, so **do not merge**. Merge the obscured-activation
+recovery separately if wanted (obscured 18 -> 0 with no outcome loss). Do not
+merge the `find`/`wait` program surface as is, because it adds more lookup
+errors than recovery removes.
+
+### Invalid first fixed run (excluded)
+
+The first fixed r1 (`excluded-fixed-r1-robust-rejected.jsonl`, Chromium
+`2dabc770...`) rejected every write: the fixed CLI sends `action.robust: true`,
+but patch 0001's `ReadAction` required a one-key action dict, so `Agent.invoke`
+returned `-32602 Invalid target or action` (judge B 7/83, 66 cap hits).
+`daa5258` accepts a boolean `robust` beside exactly one verb. Chromium was
+rebuilt and verified with a raw CDP probe and an overlay fixture (fixed clicks
+through; baseline reports `kTargetNodeInteractionPointObscured`). Only the
+rerun is reported above.
+
 ## Measurement provenance
 
 The first baseline launch used the unsupported `BDU_REPLAY=0` variable. That
@@ -103,6 +171,32 @@ BDU_CDP=http://127.0.0.1:19234 BDU_SESSION=executor-robust BDU_ATLAS=0 BDU_NO_RE
 BDU_CDP=http://127.0.0.1:19234 uv run bench/executor_judge.py bench/results/executor-robust/baseline-r1.jsonl
 cargo test
 patch --dry-run -R -p1 -d /home/rathi/chromium-build/src < chromium/patches/0004-executor-robust.patch
+# after daa5258: rebuild the fixed Chromium
+CHROMIUM_BUILD_JOBS=4 ./chromium/dev-build.sh
+# per arm: fresh profile /tmp/bdu-exec/profile-<arm> on port 19234, with the arm's Chromium;
+# the judge streams beside the harness
+export BDU_CDP=http://127.0.0.1:19234 BDU_SESSION=executor-robust BDU_ATLAS=0 BDU_NO_REGISTRY=1 ANTHROPIC_MODEL=claude-sonnet-5-5
+uv run bench/executor_judge.py bench/results/executor-robust/fixed-r1.jsonl &
+uv run bench/harness.py --arms bdu --tasks-file bench/omw-easy.json --repeat-start 1 --repeats 1 --bdu /tmp/bdu-exec/bdu-fixed --results bench/results/executor-robust/fixed-r1.jsonl
+uv run bench/harness.py --arms bdu --tasks-file bench/omw-easy.json --repeat-start 2 --repeats 1 --bdu /tmp/bdu-exec/bdu-baseline --results bench/results/executor-robust/baseline-r2.jsonl  # stopped at 34
+uv run bench/executor_judge.py bench/results/executor-robust/baseline-r2-partial.jsonl --expected 34
+uv run python bench/executor_errors.py bench/results/executor-robust/{baseline-r1,baseline-r2-partial,fixed-r1}.judged.jsonl --out bench/results/executor-robust/arm-errors.json
+uv run python bench/executor_robust_report.py   # needs the vision-fallback worktree beside this one
 ```
+
+Baseline r1 resumed from 61 rows with the harness's built-in skip of present
+rows, on the same baseline browser process and profile it started with. Fixed
+r1 used a fresh profile. Baseline r1 ran 14:01-15:02 UTC and fixed r1 ran
+16:20-17:15 UTC, so wall-time differences include machine load and time of day.
+A 4-job Chromium link overlapped the start of baseline r2.
+
+## Not done
+
+- Fixed r2 was not run, and baseline r2 is partial (34/83), because the
+  measurement was shortened on request. One paired repeat cannot establish
+  the "both repeats" criterion.
+- `chromium/verify-executor.py` was not rerun on the rebuilt binary. That binary
+  was checked only with a raw CDP probe and a bdu overlay fixture.
+- Per-task `bench/results/omw/` files the harness rewrites are not committed; the JSONL rows hold the same runs.
 
 All code changes are committed and pushed before tests/build measurements.
