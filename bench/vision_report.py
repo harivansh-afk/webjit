@@ -35,7 +35,7 @@ def summarize(data):
         image_bytes=sum(r.get('vision_image_bytes',0) for r in measured),
         triggered=sum(r.get('vision_triggered') is True for r in measured),
         steps=sum(r.get('vision_steps',0) for r in measured),
-        usage_rows=len(measured), errors=sum(bool(r.get('error')) for r in data),
+        usage_rows=len(measured), unknown_usage_calls=sum(max(0,r['model_calls']-len(r['bdu'].get('call_usage',[]))) for r in measured), errors=sum(bool(r.get('error')) for r in data),
         unjudged=sum('judge_b' not in r for r in data),
         ungraded=sum(r.get('judge_'+j,{}).get('status')=='ungraded' for r in data for j in ('a','b')),
         caps=sum(r.get('model_calls',0)>=12 for r in measured),
@@ -65,11 +65,11 @@ def main():
             triggered_ids=[r['task'] for r in triggered],nontriggered_ids=[r['task'] for r in untouched])
         subsets[str(n)]=subset
         print(f"| {n} | {len(triggered)} | {subset['B_off']} | {subset['B_on']} | {len(untouched)} | {fmt(a)} | {fmt(b)} | {fmt(d)} |")
-    complete=all(s['rows']==83 and s['usage_rows']==83 and s['unjudged']==0 and s['ungraded']==0 for s in stats.values())
+    complete=all(s['rows']==83 and s['usage_rows']==83 and s['unjudged']==0 and s['ungraded']==0 and s['unknown_usage_calls']==0 for s in stats.values())
     flip=complete and all(stats[f'on-r{n}']['B']>stats[f'off-r{n}']['B'] and subsets[str(n)]['delta'] is not None and abs(subsets[str(n)]['delta'])<=1 for n in (1,2))
     print('\nDefault decision: **'+('ON' if flip else 'OFF: required two-repeat gate failed or is incomplete')+'**.')
     for name,s in stats.items():
-        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} unknown usage/trigger rows; {s['vision_errors']} vision transport/capture errors; {s['caps']} total-call caps; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
+        print(f"\n{name}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} unknown usage/trigger rows; {s['vision_errors']} vision transport/capture errors; {s['unknown_usage_calls']} calls without provider usage; {s['caps']} total-call caps; {s['step_caps']} vision-step caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; median host load {fmt(s['load'])}.")
     (FOLDER/'summary.json').write_text(json.dumps(dict(arms=stats,subsets=subsets,default_on=flip),indent=2)+'\n')
 
 if __name__=='__main__': main()
