@@ -39,5 +39,5 @@ libc = "0.2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
 webjit-verify = { path = "../crates/verify" }
-include_dir = "0.7"
+webjit-jit = { path = "../crates/jit" }
 sha2 = "0.10"

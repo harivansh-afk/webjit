@@ -382,3 +382,34 @@ mod routing_tests {
         assert!(text.contains("UI only for the rest"));
     }
 }
+
+impl Client {
+    /// Shared Decisions transport for compiler labelling and live row grading.
+    /// Return HTTP failures as data so callers can retain every attempt in their audit.
+    pub async fn decisions(&self, request: &Value) -> Result<(u16, Value)> {
+        let response = self
+            .http
+            .post(&self.endpoint)
+            .bearer_auth(&self.key)
+            .json(request)
+            .send()
+            .await?;
+        let status = response.status().as_u16();
+        let text = response.text().await?;
+        let value = serde_json::from_str(&text)
+            .unwrap_or_else(|_| json!({"error":text.chars().take(2000).collect::<String>()}));
+        Ok((status, value))
+    }
+}
+impl Client {
+    /// An explicitly configured Decisions endpoint, useful for local gateways and tests.
+    pub fn with_endpoint(endpoint: String, key: String) -> Result<Self> {
+        Ok(Self {
+            http: reqwest::Client::builder()
+                .timeout(Duration::from_secs(10))
+                .build()?,
+            endpoint,
+            key,
+        })
+    }
+}

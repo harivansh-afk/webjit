@@ -1,0 +1,180 @@
+[
+  {
+    "id": "e_4b7fa4c04537",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/api/items/{path_3}?page={page}&q={q}",
+    "method": "GET",
+    "params": [
+      {
+        "name": "path_3",
+        "location": "path",
+        "type": "int",
+        "example": "123",
+        "required": true,
+        "semantics": "query"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "type": "int",
+        "example": "1",
+        "required": true,
+        "semantics": "page"
+      },
+      {
+        "name": "q",
+        "location": "query",
+        "type": "str",
+        "example": "book",
+        "required": true,
+        "semantics": "query"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cost": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sku"
+                ]
+              }
+            },
+            "required": [
+              "cost",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "results"
+      ]
+    },
+    "semantics": "search",
+    "data": true,
+    "safe": true,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/api/items/123?q=book&page=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      },
+      {
+        "url": "https://example.com/api/items/456?page=2&q=pen",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "Book",
+            "cost": 12.5,
+            "meta": {
+              "sku": "a"
+            }
+          }
+        ]
+      },
+      {
+        "results": [
+          {
+            "name": "Pen",
+            "cost": null
+          }
+        ]
+      }
+    ],
+    "graphql": null,
+    "body": null,
+    "observations": 2,
+    "pagination_observations": [
+      {
+        "request": {
+          "url": "https://example.com/api/items/123?q=book&page=1",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "Book",
+              "cost": 12.5,
+              "meta": {
+                "sku": "a"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "url": "https://example.com/api/items/456?page=2&q=pen",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "Pen",
+              "cost": null
+            }
+          ]
+        }
+      }
+    ],
+    "safe_probability": 0.99,
+    "field_labels": [
+      {
+        "path": [
+          "results",
+          "*",
+          "name"
+        ],
+        "semantics": "title"
+      },
+      {
+        "path": [
+          "results",
+          "*",
+          "cost"
+        ],
+        "semantics": "price"
+      }
+    ]
+  }
+]

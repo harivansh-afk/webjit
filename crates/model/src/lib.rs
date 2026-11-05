@@ -893,3 +893,60 @@ mod provider_tests {
         );
     }
 }
+
+impl Client {
+    /// One text-only completion for phrasing accepted observations; no browser tools.
+    pub async fn phrase(&self, system: &str, input: &Value) -> Result<(String, Usage)> {
+        let (url, body) = if self.provider == Provider::OpenAi {
+            (
+                format!("{}/chat/completions", self.base),
+                json!({"model":self.model,"messages":[{"role":"system","content":system},{"role":"user","content":input.to_string()}]}),
+            )
+        } else {
+            (
+                format!("{}/v1/messages", self.base),
+                json!({"model":self.model,"max_tokens":1000,"system":system,"messages":[{"role":"user","content":input.to_string()}]}),
+            )
+        };
+        let response = self
+            .http
+            .post(url)
+            .header(&self.auth.0, &self.auth.1)
+            .header("anthropic-version", "2023-06-01")
+            .json(&body)
+            .send()
+            .await?
+            .error_for_status()?;
+        let value: Value = response.json().await?;
+        if self.provider == Provider::OpenAi {
+            anyhow::ensure!(
+                value["choices"][0]["finish_reason"] == "stop",
+                "Phrasing response incomplete"
+            );
+            Ok((
+                value["choices"][0]["message"]["content"]
+                    .as_str()
+                    .context("missing phrase")?
+                    .to_owned(),
+                Usage {
+                    input_tokens: value["usage"]["prompt_tokens"].as_u64().unwrap_or(0),
+                    output_tokens: value["usage"]["completion_tokens"].as_u64().unwrap_or(0),
+                    ..Usage::default()
+                },
+            ))
+        } else {
+            anyhow::ensure!(
+                value["stop_reason"] == "end_turn",
+                "Phrasing response incomplete"
+            );
+            let text = value["content"]
+                .as_array()
+                .context("missing phrase blocks")?
+                .iter()
+                .filter(|b| b["type"] == "text")
+                .filter_map(|b| b["text"].as_str())
+                .collect::<String>();
+            Ok((text, serde_json::from_value(value["usage"].clone())?))
+        }
+    }
+}

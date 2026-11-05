@@ -1,70 +1,14 @@
-//! Optional compiler, embedded at build time and extracted by content identity.
+//! Built-in compiler orchestration. Ingest is isolated from the user's task.
 use anyhow::{Context, Result};
-use include_dir::{include_dir, Dir};
-use serde_json::Value;
-use sha2::{Digest, Sha256};
+use serde_json::{json, Value};
 use std::{
     path::{Path, PathBuf},
     process::Stdio,
     time::Duration,
 };
-static SOURCE: Dir<'_> = include_dir!("$OUT_DIR/jit");
-
-pub fn project() -> Result<PathBuf> {
-    project_at(&webjit_core::data_dir())
-}
-
-fn project_at(data: &Path) -> Result<PathBuf> {
-    use std::os::fd::AsRawFd;
-    let parent = data.join("jit");
-    std::fs::create_dir_all(&parent)?;
-    let lock = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(parent.join(".extract.lock"))?;
-    anyhow::ensure!(
-        unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } == 0,
-        "cannot lock compiler extraction"
-    );
-    let mut hash = Sha256::new();
-    for file in SOURCE.files() {
-        hash.update(file.path().to_string_lossy().as_bytes());
-        hash.update(file.contents());
-    }
-    let root = parent.join(format!("{:x}", hash.finalize()));
-    if root.join(".ready").exists() {
-        return Ok(root);
-    }
-    std::fs::create_dir_all(&root)?;
-    for file in SOURCE.files() {
-        std::fs::write(root.join(file.path()), file.contents())?;
-    }
-    std::fs::write(root.join(".ready"), "")?;
-    Ok(root)
-}
-
 pub fn unavailable() -> Option<String> {
-    if std::process::Command::new("uv")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
-        return Some("uv is missing; install it from https://docs.astral.sh/uv/getting-started/installation/".into());
-    }
-    if std::env::var("OPENAI_API_KEY")
-        .unwrap_or_default()
-        .is_empty()
-    {
-        return Some(
-            "OPENAI_API_KEY is missing; set it to enable Decisions labelling and warm answers"
-                .into(),
-        );
-    }
-    None
+    std::env::var("OPENAI_API_KEY").ok().filter(|s|!s.is_empty()).is_none().then(||"no key: OPENAI_API_KEY is missing; Decisions labelling and warm answers are unavailable".into())
 }
-
 pub fn prune(root: &Path, keep: usize) -> Result<()> {
     if !root.exists() {
         return Ok(());
@@ -99,123 +43,191 @@ pub fn run_dir() -> Result<PathBuf> {
     Ok(dir)
 }
 
+fn option<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    args.windows(2)
+        .find(|w| w[0] == name)
+        .map(|w| w[1].as_str())
+}
+fn required<'a>(args: &'a [String], name: &str) -> Result<&'a str> {
+    option(args, name).with_context(|| format!("missing {name}"))
+}
 pub async fn step(args: &[String], seconds: u64) -> Result<Value> {
-    use std::os::unix::process::CommandExt;
-    let project = project()?;
-    let mut command = tokio::process::Command::new("uv");
-    command
-        .args(["run", "--project"])
-        .arg(project)
-        .arg("jit")
-        .args(args)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    command.as_std_mut().process_group(0);
-    let child = command
-        .spawn()
-        .context("cannot start uv; install uv to enable JIT")?;
-    let pid = child.id();
-    let output = tokio::time::timeout(Duration::from_secs(seconds), child.wait_with_output()).await;
-    if output.is_err() {
-        if let Some(pid) = pid {
-            unsafe {
-                libc::kill(-(pid as i32), libc::SIGKILL);
+    tokio::time::timeout(Duration::from_secs(seconds), dispatch(args))
+        .await
+        .context("JIT compiler timed out")?
+}
+async fn dispatch(args: &[String]) -> Result<Value> {
+    let atlas = option(args, "--atlas")
+        .map(PathBuf::from)
+        .unwrap_or_else(webjit_core::atlas_dir);
+    match args.first().map(String::as_str) {
+        Some("ingest") => {
+            webjit_jit::ingest::ingest(Path::new(args.get(1).context("missing recording")?), &atlas)
+                .await
+        }
+        Some("explore") => {
+            webjit_jit::explore::explore(
+                args.get(1).context("missing origin")?,
+                required(args, "--cdp")?,
+                &atlas,
+                option(args, "--goal").unwrap_or(""),
+            )
+            .await
+        }
+        Some("answer") => {
+            if let Some(reason) = unavailable() {
+                return Ok(json!({"accepted":false,"p":0,"error":reason}));
+            }
+            let site = required(args, "--site")?;
+            let goal = required(args, "--goal")?;
+            let audit = match option(args, "--audit") {
+                Some(p) => PathBuf::from(p),
+                None => run_dir()?.join("warm"),
+            };
+            webjit_jit::ingest::private_dir(&audit)?;
+            let sdk = webjit_program::sdk::Sdk::load(&atlas, site)
+                .map_err(anyhow::Error::msg)?
+                .context("no compiled site API in atlas")?;
+            let browser = webjit_cdp::Browser::connect(required(args, "--cdp")?).await?;
+            let borrowed = option(args, "--session")
+                .map(|s| crate::session::load(s).context("session not found"))
+                .transpose()?;
+            let target = if let Some(s) = &borrowed {
+                anyhow::ensure!(
+                    s.cdp == required(args, "--cdp")?,
+                    "session belongs to another CDP endpoint"
+                );
+                s.target.clone()
+            } else {
+                webjit_jit::live::open_with_timeout(browser.new_target("about:blank", true)).await?
+            };
+            let work = async {
+                let page = browser.attach(&target).await?;
+                if borrowed.is_none() {
+                    let root = url_origin(site)?;
+                    if let Err(error) = webjit_jit::live::navigate(&page, &format!("{root}/")).await
+                    {
+                        let retry = sdk
+                            .endpoints
+                            .iter()
+                            .flat_map(|e| e["examples"].as_array().into_iter().flatten())
+                            .find(|q| {
+                                q["resource_type"] == "Document"
+                                    && q["method"] == "GET"
+                                    && q["url"]
+                                        .as_str()
+                                        .is_some_and(|u| url_origin(u).is_ok_and(|o| o == root))
+                            });
+                        if let Some(q) = retry {
+                            webjit_jit::live::navigate(&page, q["url"].as_str().unwrap()).await?
+                        } else {
+                            return Err(error);
+                        }
+                    }
+                }
+                let host = webjit_jit::site_host(site)?;
+                let stored = webjit_jit::ingest::read_json(
+                    &atlas.join(host).join("answerability.json"),
+                    json!({}),
+                )?;
+                let runtime = webjit_jit::live::PageRuntime {
+                    page,
+                    sdk,
+                    audit: audit.clone(),
+                };
+                webjit_jit::live::answer(
+                    &runtime,
+                    &runtime.sdk.endpoints,
+                    stored["candidates"]
+                        .as_array()
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[]),
+                    goal,
+                    site,
+                    option(args, "--timeout").unwrap_or("40").parse()?,
+                    &audit,
+                )
+                .await
+            }
+            .await;
+            if borrowed.is_none() {
+                let _ = browser.close_target(&target).await;
+            }
+            let value = work?;
+            if args.iter().any(|a| a == "--phrase") && value["accepted"] == true {
+                webjit_jit::live::phrase_saved(&audit.join("result.json"), 30.).await
+            } else {
+                Ok(value)
             }
         }
+        Some("phrase") => {
+            webjit_jit::live::phrase_saved(
+                Path::new(required(args, "--input")?),
+                option(args, "--timeout").unwrap_or("30").parse()?,
+            )
+            .await
+        }
+        Some("compile") => {
+            webjit_jit::ingest::compile_all(
+                Path::new(args.get(1).context("missing recordings directory")?),
+                &atlas,
+                option(args, "--out").map(Path::new),
+                option(args, "--host"),
+            )
+            .await
+        }
+        _ => anyhow::bail!("expected ingest, explore, answer, phrase, or compile"),
     }
-    let output = output.context("JIT compiler timed out")??;
-    anyhow::ensure!(
-        output.status.success(),
-        "JIT failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-            .lines()
-            .last()
-            .unwrap_or("unknown compiler error")
-    );
-    serde_json::from_slice(&output.stdout).context("invalid JIT response")
 }
-
+fn url_origin(site: &str) -> Result<String> {
+    webjit_jit::site_origin(site)
+}
 pub async fn finish(conn: &webjit_cdp::Connection) {
     if !webjit_core::jit_enabled() {
         return;
     }
-    if let Some(reason) = unavailable() {
-        eprintln!("JIT skipped: {reason}; task result is unchanged.");
-        return;
-    }
     let result = async {
         let path = crate::session::persist_requests(conn).await?;
-        crate::session::compile_recording(&path).await
+        let log = std::fs::File::create(path.with_file_name("ingest.log"))?;
+        let mut command = tokio::process::Command::new(std::env::current_exe()?);
+        command
+            .arg("jit")
+            .arg("ingest")
+            .arg(&path)
+            .arg("--atlas")
+            .arg(webjit_core::atlas_dir())
+            .arg("--remove-recording")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(log);
+        unsafe {
+            command.pre_exec(|| {
+                if libc::setsid() < 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
+        command.spawn()?;
+        Ok::<_, anyhow::Error>(())
     }
     .await;
     if let Err(error) = result {
         eprintln!("JIT skipped: {error}; task result is unchanged.");
     }
 }
-
 #[cfg(test)]
 mod tests {
-    use super::*;
     #[test]
-    fn embedded_compiler_excludes_tests() {
-        assert!(SOURCE.get_file("cli.py").is_some());
-        assert!(SOURCE.get_file("uv.lock").is_some());
-        assert!(SOURCE.dirs().next().is_none());
-    }
-    #[test]
-    fn extracted_compiler_and_retention_are_complete() {
-        let data = std::env::temp_dir().join(format!("webjit-embed-test-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&data);
-        let project = project_at(&data).unwrap();
-        for file in SOURCE.files() {
-            assert_eq!(
-                std::fs::read(project.join(file.path())).unwrap(),
-                file.contents()
-            );
-        }
-        assert!(project.join(".ready").exists());
-        assert!(!project.join("tests").exists());
-        assert_eq!(project_at(&data).unwrap(), project);
-        let runs = data.join("runs");
+    fn retention() {
+        let root =
+            std::env::temp_dir().join(format!("jit-retention-{}", webjit_jit::ingest::stamp()));
         for i in 0..25 {
-            std::fs::create_dir_all(runs.join(format!("{i:02}"))).unwrap();
+            std::fs::create_dir_all(root.join(format!("{i:02}"))).unwrap();
         }
-        prune(&runs, 20).unwrap();
-        assert_eq!(std::fs::read_dir(&runs).unwrap().count(), 20);
-        assert!(!runs.join("04").exists());
-        assert!(runs.join("05").exists());
-        std::fs::remove_dir_all(data).unwrap();
-    }
-
-    #[tokio::test]
-    #[ignore = "requires uv and cached Python dependencies; exercises the extracted compiler"]
-    async fn embedded_compiler_runs_without_checkout() {
-        let data = std::env::temp_dir().join(format!("webjit-embed-live-{}", std::process::id()));
-        let project = project_at(&data).unwrap();
-        let recording = data.join("requests.jsonl");
-        std::fs::write(&recording, "").unwrap();
-        let output = tokio::process::Command::new("uv")
-            .args(["run", "--project"])
-            .arg(&project)
-            .args(["jit", "ingest"])
-            .arg(&recording)
-            .arg("--atlas")
-            .arg(data.join("atlas"))
-            .current_dir(&data)
-            .output()
-            .await
-            .unwrap();
-        assert!(
-            output.status.success(),
-            "{}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-        assert_eq!(
-            serde_json::from_slice::<Value>(&output.stdout).unwrap(),
-            serde_json::json!([])
-        );
-        std::fs::remove_dir_all(data).unwrap();
+        super::prune(&root, 20).unwrap();
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 20);
+        assert!(!root.join("04").exists());
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

@@ -61,18 +61,3 @@ pub async fn persist_requests(conn: &webjit_cdp::Connection) -> Result<PathBuf> 
     file.flush()?;
     Ok(path)
 }
-
-pub async fn compile_recording(path: &std::path::Path) -> Result<()> {
-    crate::jit::step(
-        &[
-            "ingest".into(),
-            path.to_string_lossy().into_owned(),
-            "--atlas".into(),
-            webjit_core::atlas_dir().to_string_lossy().into_owned(),
-        ],
-        90,
-    )
-    .await?;
-    std::fs::remove_file(path)?;
-    Ok(())
-}

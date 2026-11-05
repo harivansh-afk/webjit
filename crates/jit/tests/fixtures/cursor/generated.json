@@ -1,0 +1,184 @@
+[
+  {
+    "id": "e_9bcc698ba637",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/api?cursor={cursor}&size={size}",
+    "method": "GET",
+    "params": [
+      {
+        "name": "cursor",
+        "location": "query",
+        "type": "str",
+        "example": "",
+        "required": true,
+        "semantics": "query",
+        "python_name": "cursor"
+      },
+      {
+        "name": "size",
+        "location": "query",
+        "type": "int",
+        "example": "1",
+        "required": true,
+        "semantics": "query",
+        "python_name": "size"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "nextCursor",
+        "results"
+      ]
+    },
+    "semantics": "search",
+    "data": true,
+    "safe": true,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/api?cursor=&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      },
+      {
+        "url": "https://example.com/api?cursor=b&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "A"
+          }
+        ],
+        "nextCursor": "b"
+      },
+      {
+        "results": [
+          {
+            "name": "B"
+          }
+        ],
+        "nextCursor": null
+      }
+    ],
+    "graphql": null,
+    "body": null,
+    "observations": 2,
+    "pagination_observations": [
+      {
+        "request": {
+          "url": "https://example.com/api?cursor=&size=1",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "A"
+            }
+          ],
+          "nextCursor": "b"
+        }
+      },
+      {
+        "request": {
+          "url": "https://example.com/api?cursor=b&size=1",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "B"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    ],
+    "safe_probability": 0.99,
+    "field_labels": [
+      {
+        "path": [
+          "results",
+          "*",
+          "name"
+        ],
+        "semantics": "title"
+      },
+      {
+        "path": [
+          "results",
+          "*",
+          "cost"
+        ],
+        "semantics": "price"
+      }
+    ],
+    "generated": true,
+    "not_generated_reason": null,
+    "noun": "results",
+    "row_path": [
+      "results"
+    ],
+    "row_fields": [
+      {
+        "name": "title",
+        "path": [
+          "name"
+        ],
+        "type": "str | None"
+      }
+    ],
+    "function": "search_results",
+    "signature": "search_results(cursor: str, size: int) -> list[SearchResultsRow]",
+    "pagination": {
+      "mode": "cursor",
+      "param_index": 0,
+      "param_path": [],
+      "response_path": [
+        "nextCursor"
+      ],
+      "observed": true
+    },
+    "docstring": "Search results from GET /api?cursor={cursor}&size={size}.\ncursor: query (query cursor); example ''\nsize: query (query size); example '1'\nReturns SearchResultsRow rows:\n  title (str | None; raw name): 'A'\nObserved UI action: ['{\"kind\": \"search\"}']"
+  }
+]
