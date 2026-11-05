@@ -52,6 +52,14 @@ try:
         s=fixture('<div id=parent onclick="window.clicked=event.isTrusted"><button id=target>Bubbled</button></div>'+cover)
         assert act(s,method)['effect']['handler_fired']
         assert c.eval(s,'window.clicked') is True
+        s=fixture('<input id=target oninput="window.typedTrusted=event.isTrusted">'+cover)
+        r=c.call(method, {'nodeId':c.node(s,'#target'), 'action':{'type':{'text':'covered typing','mode':'replace'},'robust':True}}, s)
+        c.call('Agent.waitStable',{'timeoutMs':2000},s)
+        r.pop('content',None)
+        rows.append({'method':method,'typing_response':r})
+        assert r['result']=='kOk' and r['effect']['obscured_bypassed'],r
+        assert c.eval(s,"document.querySelector('#target').value")=='covered typing'
+        assert c.eval(s,'window.typedTrusted') is True
         s=fixture('<div id=target>Inert</div>'+cover)
         r=act(s,method)
         assert r['result']!='kOk' and 'no_effect: true' in r['message'],r
