@@ -6,7 +6,7 @@ and a single Sonnet response containing complete alternatives separated by
 `=== BDU ALTERNATIVE ===`. Fewer alternatives are accepted. Other flag values
 leave racing off; Python/explore combinations are rejected explicitly.
 
-Every candidate gets a fresh session-owned hidden Chromium target in the same
+Every candidate gets a fresh background Chromium tab in the same
 profile, its own executor, requirement IDs, reads, guards and screenshot buffer.
 The first evidence-contract return wins; remaining futures are aborted and drained
 before their targets close. Existing final-answer, block and optional verifier
@@ -23,8 +23,7 @@ input, cache-read, cache-write and output usage. There is no N-times token estim
 
 Each candidate has a 60-second setup/execution deadline. If all candidates fail
 setup or time out, usage is retained and the planner continues in the original tab.
-Owned targets are cleaned up on error as well as success; hidden target lifetime
-is also bound to the CDP connection. Same-profile cookies/cache/storage remain shared.
+Owned targets are cleaned up on error as well as success; the harness additionally verifies popup/tab cleanup. Same-profile cookies/cache/storage remain shared.
 
 `race_n`, `race_winner` (one-based, null for all-deopt), `race_outcome`, and
 `race_programs` preserve sources, selected candidate, statuses, deopt/error reasons,
@@ -89,6 +88,20 @@ uv run --script bench/judge.py bench/results/race/off-r1.jsonl
 uv run --script bench/judge.py bench/results/race/n2-r1.jsonl
 # Likewise off-r2.jsonl and n2-r2.jsonl.
 ```
+
+## Chromium visibility correction
+
+The initial model-free read/cancellation fixture passed on `hidden:true` CDP targets,
+but the first benchmark race failed native actions. A local button fixture isolated
+the cause: background targets click successfully; `hidden:true` targets consistently
+fail with `target did not become stable and visible` on build 3. Production therefore
+uses the existing background-tab mechanism (`background:true`, no foreground activation)
+in the off-screen scratch browser. These are not CDP hidden targets. Literal hidden
+target support remains unavailable with this Chromium's native action readiness rule.
+
+The short initial run and its interrupted in-flight task are diagnostic only,
+retained under `bench/results/race-hidden-diagnostic/`. Acceptance restarts from
+task one in both arms with the corrected runtime; no task-specific prompt tuning.
 
 ## Results
 

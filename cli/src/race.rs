@@ -80,7 +80,7 @@ pub async fn execute(
     let telemetry = Arc::new(std::sync::Mutex::new(Vec::new()));
     for (index, source) in sources.into_iter().enumerate() {
         records.push(json!({"program": index + 1, "source": source, "status":"cancelled"}));
-        let id = match browser.new_hidden_target("about:blank").await {
+        let id = match browser.new_target("about:blank", true).await {
             Ok(id) => id,
             Err(e) => {
                 records[index]["status"] = json!("setup-error");
@@ -352,13 +352,16 @@ mod visibility_test {
     use super::*;
     #[tokio::test]
     #[ignore = "requires scratch Chromium on 19235"]
-    async fn hidden_target_supports_native_clicks() -> Result<()> {
+    async fn background_clicks_work_and_hidden_targets_reject_native_clicks() -> Result<()> {
         let endpoint = std::env::var("BDU_CDP")?;
         anyhow::ensure!(endpoint == "http://127.0.0.1:19235", "scratch port only");
         let browser = Arc::new(Browser::connect(&endpoint).await?);
         for hidden in [false, true] {
-            let id = if hidden { browser.new_hidden_target("about:blank").await? }
-                else { browser.new_target("about:blank", true).await? };
+            let id = if hidden {
+                browser.new_hidden_target("about:blank").await?
+            } else {
+                browser.new_target("about:blank", true).await?
+            };
             let result = async {
                 let surface = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);
                 surface.navigate("data:text/html,<h1>Before</h1><button onclick=\"document.querySelector('h1').textContent='After'\">Change</button>").await?;
@@ -369,7 +372,14 @@ mod visibility_test {
             }.await;
             browser.close_target(&id).await?;
             let outcome = result?;
-            assert_eq!(outcome.status, Status::Done, "hidden={hidden}: {}", outcome.reason);
+            if hidden {
+                assert_eq!(outcome.status, Status::Deopt);
+                assert!(outcome
+                    .reason
+                    .contains("target did not become stable and visible"));
+            } else {
+                assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+            }
         }
         Ok(())
     }
