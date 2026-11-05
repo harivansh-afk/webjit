@@ -506,6 +506,9 @@ pub trait Surface: Send + Sync {
         Err(SurfaceError::Action("CSS queries unavailable".into()))
     }
 
+    async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {
+        Ok(serde_json::json!([]))
+    }
     async fn js(&self, _expression: &str) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("js unavailable".into()))
     }
@@ -520,6 +523,17 @@ pub trait Surface: Send + Sync {
         Err(SurfaceError::Action("fetch unavailable".into()))
     }
 
+    /// SDK metadata supplies browser-managed fetch options separately from headers.
+    async fn sdk_fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: serde_json::Value,
+        headers: serde_json::Value,
+        _options: serde_json::Value,
+    ) -> Result<serde_json::Value, SurfaceError> {
+        self.fetch(url, method, body, headers, true).await
+    }
     /// HTTP status of the current top-level document, when observed by the backend.
     async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
         Ok(None)
@@ -1149,4 +1163,57 @@ pub fn data_dir() -> std::path::PathBuf {
         .expect("home directory must be available")
         .data_dir()
         .join(APP_NAME)
+}
+
+pub fn sdk_brief(
+    brief: &str,
+    functions: &[(String, String)],
+    preferred: Option<&str>,
+    enabled: bool,
+) -> String {
+    if !enabled || functions.is_empty() {
+        return brief.into();
+    }
+    let mut functions = functions.to_vec();
+    functions.sort_by_key(|(name, _)| (Some(name.as_str()) != preferred, name.clone()));
+    let hint = format!(
+        "sdk: {}",
+        functions
+            .iter()
+            .map(|(_, doc)| format!("site.{doc}"))
+            .collect::<Vec<_>>()
+            .join("; ")
+    );
+    let hint: String = hint.chars().take(600).collect();
+    let mut lines: Vec<_> = brief.lines().map(str::to_owned).collect();
+    let at = lines
+        .iter()
+        .position(|s| s.starts_with("structure:"))
+        .map_or(lines.len().min(2), |i| i + 1);
+    lines.insert(at, hint);
+    lines.join("\n")
+}
+
+#[cfg(test)]
+mod sdk_brief_tests {
+    #[test]
+    fn bounded_opt_in_and_ranked() {
+        let brief = "title\nstructure: main\ne1 link";
+        let funcs = vec![
+            ("a".into(), "a(): first".into()),
+            ("b".into(), format!("b(): {}", "猫".repeat(800))),
+        ];
+        assert_eq!(super::sdk_brief(brief, &funcs, None, false), brief);
+        let text = super::sdk_brief(brief, &funcs, Some("b"), true);
+        assert!(text.contains("structure: main\nsdk: site.b():"));
+        assert_eq!(text.lines().nth(2).unwrap().chars().count(), 600);
+    }
+}
+
+/// The JIT switch controls recording, compilation and warm-first as one feature.
+pub fn jit_enabled() -> bool {
+    std::env::var("WEBJIT_JIT").as_deref() != Ok("0")
+}
+pub fn atlas_dir() -> std::path::PathBuf {
+    data_dir().join("atlas")
 }

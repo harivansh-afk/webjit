@@ -2,8 +2,9 @@
 //! request/response by id, events on a broadcast channel.
 //!
 //! Attaches to a running Chrome (`--remote-debugging-port`) and retains action-attributed
-//! navigation status. Semantic page trees live in `webjit-lift`.
+//! network recordings. Semantic page trees live in `webjit-lift`.
 
+pub mod recording;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -26,6 +27,7 @@ pub struct Event {
 type DocumentResponses = HashMap<(String, String), (String, u16)>;
 
 pub struct Connection {
+    pub recording: Arc<Mutex<recording::Recording>>,
     tx: mpsc::Sender<String>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>,
     events: broadcast::Sender<Event>,
@@ -65,7 +67,9 @@ impl Connection {
         let (events, _) = broadcast::channel::<Event>(4096);
         let pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>> = Default::default();
         let document_responses = Arc::new(Mutex::new(HashMap::new()));
+        let recording = Arc::new(Mutex::new(recording::Recording::default()));
         let conn = Arc::new(Self {
+            recording: recording.clone(),
             document_responses: document_responses.clone(),
             tx,
             pending: pending.clone(),
@@ -80,6 +84,7 @@ impl Connection {
                 }
             }
         });
+        let weak = Arc::downgrade(&conn);
         tokio::spawn(async move {
             while let Some(Ok(msg)) = stream.next().await {
                 let text = match msg {
@@ -122,6 +127,48 @@ impl Connection {
                                 .lock()
                                 .unwrap()
                                 .retain(|(s, _), _| s != session);
+                        }
+                    }
+                    if let Some(session) = v["sessionId"].as_str() {
+                        let body_row =
+                            recording
+                                .lock()
+                                .unwrap()
+                                .event(session, method, &v["params"]);
+                        if let Some(i) = body_row {
+                            let weak = weak.clone();
+                            let recording = recording.clone();
+                            let session = session.to_string();
+                            let id = v["params"]["requestId"].clone();
+                            tokio::spawn(async move {
+                                let body = if let Some(conn) = weak.upgrade() {
+                                    conn.send_with_timeout(
+                                        "Network.getResponseBody",
+                                        json!({"requestId": id}),
+                                        Some(&session),
+                                        Duration::from_secs(3),
+                                    )
+                                    .await
+                                    .ok()
+                                    .and_then(|r| {
+                                        let body = r["body"].as_str()?;
+                                        if r["base64Encoded"] == true {
+                                            use base64::Engine;
+                                            String::from_utf8(
+                                                base64::engine::general_purpose::STANDARD
+                                                    .decode(body)
+                                                    .ok()?,
+                                            )
+                                            .ok()
+                                        } else {
+                                            Some(body.to_string())
+                                        }
+                                    })
+                                } else {
+                                    None
+                                };
+                                recording.lock().unwrap().body(i, body);
+                            });
                         }
                     }
                     let _ = events.send(Event {
@@ -170,6 +217,17 @@ impl Connection {
                 bail!("CDP {method} did not answer within {:?}", timeout)
             }
         }
+    }
+
+    /// Give already-finished responses time to deliver bodies. Continuous background
+    /// traffic cannot indefinitely delay a run; late bodies retain body_truncated=true.
+    pub async fn flush_recording(&self) {
+        let _ = tokio::time::timeout(Duration::from_secs(4), async {
+            while self.recording.lock().unwrap().bodies_pending != 0 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await;
     }
 
     pub fn document_status(&self, session: &str, frame: &str, loader: &str) -> Option<u16> {
@@ -387,6 +445,37 @@ impl Page {
         Ok(r["result"]["value"].clone())
     }
 
+    pub fn json_endpoints(&self) -> Vec<String> {
+        let log = self.conn.recording.lock().unwrap();
+        let mut endpoints = std::collections::BTreeSet::new();
+        for row in &log.rows {
+            if row["session"] != self.session
+                || !recording::json_mime(row["response"]["mime"].as_str().unwrap_or(""))
+            {
+                continue;
+            }
+            if let Ok(url) = reqwest::Url::parse(row["request"]["url"].as_str().unwrap_or("")) {
+                let mut path = url.path().to_string();
+                let data: Value =
+                    serde_json::from_str(row["request"]["post_data"].as_str().unwrap_or(""))
+                        .unwrap_or(Value::Null);
+                let op = data["operationName"]
+                    .as_str()
+                    .map(str::to_string)
+                    .or_else(|| {
+                        url.query_pairs()
+                            .find(|(k, _)| k == "operationName")
+                            .map(|(_, v)| v.into_owned())
+                    });
+                if let Some(op) = op {
+                    path.push_str(&format!(" operation {op}"));
+                }
+                endpoints.insert(path.replace(['\n', '\r'], " "));
+            }
+        }
+        endpoints.into_iter().collect()
+    }
+
     pub async fn js(&self, expression: &str) -> Result<Value> {
         self.eval_data(&format!(r#"(async () => {{
             const value = await ({expression});
@@ -415,18 +504,94 @@ impl Page {
         body: Value,
         headers: Value,
         allow_write: bool,
+        allowed: Vec<String>,
+    ) -> Result<Value> {
+        self.fetch_options(url, method, body, headers, allow_write, allowed, json!({}))
+            .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn fetch_options(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow_write: bool,
+        allowed: Vec<String>,
+        options: Value,
     ) -> Result<Value> {
         let page_url = self.eval("location.href").await?;
         let base = reqwest::Url::parse(page_url.as_str().unwrap_or_default())?;
+        if let Some(origin) = options["page_origin"].as_str() {
+            if base.origin().ascii_serialization() != origin {
+                return Err(anyhow!(
+                    "SDK page not on recorded origin: {} vs {}",
+                    base,
+                    origin
+                ));
+            }
+        }
         let mut target = base.join(url)?;
         target.set_fragment(None);
-        let allowed = vec![base.origin().ascii_serialization()];
+        let mut allowed = allowed;
+        allowed.push(base.origin().ascii_serialization());
+        allowed.sort();
+        allowed.dedup();
+        if options["mode"] == "same-origin" {
+            allowed.retain(|origin| *origin == base.origin().ascii_serialization());
+        }
         if !fetch_allowed(target.as_str(), &allowed) {
             return Err(anyhow!(
                 "fetch refused {}; allowed origins: {}",
                 target,
                 allowed.join(", ")
             ));
+        }
+        // Only use the native path when it explicitly advertises this capability.
+        // An advertised command failure is an error, never a second network attempt.
+        if options["page_origin"].is_string() {
+            let native = match self.cmd("Agent.getCapabilities", json!({})).await {
+                Ok(v) => v["supportsFetch"] == true,
+                Err(e)
+                    if e.chain().any(|cause| {
+                        let message = cause.to_string();
+                        message.contains("wasn't found")
+                            || message.contains("Method not found")
+                            || message.contains("enable-agent-protocol")
+                    }) =>
+                {
+                    false
+                }
+                Err(e) => return Err(e),
+            };
+            if native {
+                if !matches!(method.to_uppercase().as_str(), "GET" | "HEAD") && !allow_write {
+                    bail!("fetch requires allow_write=True for non-GET/HEAD");
+                }
+                let mut args = json!({"url":target.as_str(), "method":method,
+                    "headers":if headers.is_null() { json!({}) } else { headers.clone() },
+                    "allowedOrigins":allowed, "pageOrigin":base.origin().ascii_serialization(),
+                    "allowWrite":allow_write, "sendOrigin":options["send_origin"].as_bool().unwrap_or(true)});
+                if !body.is_null() {
+                    args["body"] = json!(body
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| body.to_string()));
+                }
+                if let Some(referrer) = options["referrer"].as_str() {
+                    if reqwest::Url::parse(referrer).is_ok_and(|u| u.origin() == base.origin()) {
+                        args["referrer"] = json!(referrer);
+                    }
+                }
+                let mut response = self.cmd("Agent.fetch", args).await?;
+                if let Some(text) = response["body"].as_str() {
+                    if let Ok(data) = serde_json::from_str::<Value>(text) {
+                        response["body"] = data;
+                    }
+                }
+                return Ok(response);
+            }
         }
         // Pause before sending each redirect hop, not after leaking a request.
         let (mut events, session) = self.events();
@@ -458,6 +623,12 @@ impl Page {
                     chain.insert(id.to_owned());
                     if !network_id.is_empty() {
                         network.insert(network_id.to_owned());
+                        page.conn
+                            .recording
+                            .lock()
+                            .unwrap()
+                            .replay_requests
+                            .insert((session.clone(), network_id.to_owned()));
                     }
                 }
                 let (method, args) = if tracked && !fetch_allowed(url, &origins) {
@@ -476,7 +647,7 @@ impl Page {
             task,
             armed: true,
         };
-        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed});
+        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed,"options":options});
         let result = self.eval_data(&format!(r#"(async () => {{
             const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
             if (!a.allowed.includes(u.origin) || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch refused; allowed origins: '+a.allowed.join(', '));
@@ -484,7 +655,8 @@ impl Page {
             const headers = new Headers(a.headers || {{}});
             let body = a.body;
             if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
-            const opts = {{method, body, headers, credentials:'include', mode:'same-origin', redirect:'error'}};
+            const opts = {{method, body, headers, credentials:'include', mode:a.options.mode || 'cors', redirect:'follow'}};
+            if (a.options.referrer && new URL(a.options.referrer).origin === location.origin) opts.referrer = a.options.referrer;
             const r = await fetch(u.href, opts);
             const text = await r.text();
             let data = text; try {{ data = JSON.parse(text); }} catch {{}}
@@ -556,6 +728,61 @@ mod tests {
             session: "actor-test".into(),
             target: "target-test".into(),
         }
+    }
+
+    #[tokio::test]
+    async fn unavailable_body_does_not_delay_a_run_for_the_command_timeout() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            for (method, params) in [
+                (
+                    "Network.requestWillBeSent",
+                    json!({"requestId":"r", "documentURL":"https://example.com/", "type":"XHR", "request":{"url":"https://example.com/api","method":"GET"}}),
+                ),
+                (
+                    "Network.responseReceived",
+                    json!({"requestId":"r","response":{"status":200,"mimeType":"application/json"}}),
+                ),
+                (
+                    "Network.loadingFinished",
+                    json!({"requestId":"r","encodedDataLength":100}),
+                ),
+            ] {
+                ws.send(Message::Text(
+                    json!({"method":method,"params":params,"sessionId":"s"}).to_string(),
+                ))
+                .await
+                .unwrap();
+            }
+            let request = ws.next().await.unwrap().unwrap();
+            let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
+            assert_eq!(request["method"], "Network.getResponseBody");
+            // Keep the socket open but never answer the body request.
+            tokio::time::sleep(Duration::from_secs(5)).await;
+        });
+        let conn = Connection::connect_ws(&format!("ws://{address}"))
+            .await
+            .unwrap();
+        tokio::time::timeout(Duration::from_secs(1), async {
+            while conn.recording.lock().unwrap().bodies_pending == 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .unwrap();
+        let start = std::time::Instant::now();
+        conn.flush_recording().await;
+        assert!(start.elapsed() < Duration::from_secs(4));
+        assert_eq!(conn.recording.lock().unwrap().bodies_pending, 0);
+        assert_eq!(
+            conn.recording.lock().unwrap().rows[0]["response"]["body_truncated"],
+            true
+        );
+        assert!(conn.pending.lock().unwrap().is_empty());
+        server.abort();
     }
 
     #[tokio::test]

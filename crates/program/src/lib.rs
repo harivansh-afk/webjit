@@ -4,3 +4,6 @@ mod glob;
 mod parser;
 pub use executor::{parallel_groups, Capture, Executor, Outcome, Status, StepEffect};
 pub use parser::{parse, parse_target, unparse, ParseError};
+
+pub mod sdk;
+pub use executor::StatementChunks;

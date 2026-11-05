@@ -52,6 +52,24 @@ impl ChromeSurface {
         })
     }
 
+    async fn record_action(&self, kind: &str, r: Option<Ref>, fallback: &str) {
+        let target = if let Some(r) = r {
+            self.cache
+                .lock()
+                .await
+                .as_ref()
+                .and_then(|(t, _)| {
+                    t.index()
+                        .get(&r)
+                        .map(|n| format!("{} {}", n.role, webjit_core::quote(&n.name)))
+                })
+                .unwrap_or_else(|| format!("e{r}"))
+        } else {
+            fallback.to_string()
+        };
+        self.settler.record_action(kind, &target);
+    }
+
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
         *self.native_settled.lock().await = None;
@@ -322,7 +340,18 @@ impl Surface for ChromeSurface {
         Ok(refs)
     }
 
+    async fn requests(&self, filter: Option<&str>) -> Result<Value, SurfaceError> {
+        self.page.conn.flush_recording().await;
+        Ok(self
+            .page
+            .conn
+            .recording
+            .lock()
+            .unwrap()
+            .requests(&self.page.session, filter))
+    }
     async fn js(&self, expression: &str) -> Result<Value, SurfaceError> {
+        self.record_action("js", None, expression).await;
         self.invalidate().await;
         self.page.js(expression).await.map_err(err)
     }
@@ -334,9 +363,39 @@ impl Surface for ChromeSurface {
         headers: Value,
         allow_write: bool,
     ) -> Result<Value, SurfaceError> {
+        self.sdk_fetch(
+            url,
+            method,
+            body,
+            headers,
+            json!({"allow_write": allow_write}),
+        )
+        .await
+    }
+
+    async fn sdk_fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        options: Value,
+    ) -> Result<Value, SurfaceError> {
+        let allow_write = options["allow_write"].as_bool().unwrap_or(true);
+        self.record_action("fetch", None, url).await;
         self.invalidate().await;
+        let page_url = self.url().await?;
+        let mut allowed = webjit_program::sdk::Sdk::origins_from_user_dir(&page_url);
+        allowed.extend(
+            self.page
+                .conn
+                .recording
+                .lock()
+                .unwrap()
+                .observed_origins(&self.page.session),
+        );
         self.page
-            .fetch(url, method, body, headers, allow_write)
+            .fetch_options(url, method, body, headers, allow_write, allowed, options)
             .await
             .map_err(err)
     }
@@ -358,6 +417,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
+        self.record_action("navigate", None, url).await;
         let _s = span("navigate");
         self.invalidate().await;
         self.prepare_action().await;
@@ -374,6 +434,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError> {
+        self.record_action("click", Some(r), "").await;
         if self.navigation.is_some() {
             return self
                 .actor_write(r, json!({"click":{"button":"left","count":1}}), false)
@@ -408,6 +469,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError> {
+        self.record_action("fill", Some(r), "").await;
         if self.navigation.is_some() {
             return self
                 .actor_write(r, json!({"type":{"text":text,"mode":"replace"}}), submit)
@@ -461,6 +523,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
+        self.record_action("select", Some(r), "").await;
         if self.navigation.is_some() {
             return self
                 .actor_write(r, json!({"select":{"value":value}}), false)
@@ -493,6 +556,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError> {
+        self.record_action("key", None, keys).await;
         let _s = span("key");
         self.prepare_action().await;
         let mark = self.settler.mark_action(None).await.map_err(err)?;
@@ -512,6 +576,7 @@ impl Surface for ChromeSurface {
     }
 
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError> {
+        self.record_action("scroll", None, &dy.to_string()).await;
         let _s = span("scroll");
         self.prepare_action().await;
         let m = self

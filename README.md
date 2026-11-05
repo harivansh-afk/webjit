@@ -179,3 +179,11 @@ crates/registry/  Local evidence-checked program replay
 skills/webjit/       Embedded agent reference
 chromium/         Nix derivation and optional Agent protocol patches
 ```
+
+The warm path needs [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and `OPENAI_API_KEY` for Decisions labelling. The embedded compiler extracts under
+the data directory; no checkout is required. Successful ingest deletes raw
+recordings, failed recordings stay within the newest 20 runs. Compilation waits
+up to 90 seconds after a task and never changes its result on failure. Set
+`WEBJIT_JIT=0` to disable recording, compilation, and warm-first. All browser tools,
+programs, and normal provider-backed runs work without these optional dependencies.

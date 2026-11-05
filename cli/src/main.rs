@@ -1,6 +1,7 @@
 //! `webjit`: a browser for agents that pays the model once per task.
 
 mod browser;
+mod jit;
 mod mcp;
 mod ops;
 mod profile;
@@ -122,11 +123,15 @@ enum Cmd {
     },
     /// Execute a program from stdin (or a file) with no model.
     Program {
+        #[arg(long, hide = true)]
+        lang: Option<String>,
         file: Option<String>,
         /// Cache an evidence-checked success for this goal and replay matching goals.
         #[arg(long)]
         goal: Option<String>,
     },
+    /// Discover and compile the data API used by a site.
+    Explore { origin: String },
     /// Close the session tab.
     Close,
     /// Inspect, clear, or prune stored browser programs.
@@ -218,12 +223,17 @@ async fn go(cli: &Cli) -> Result<bool> {
             max_calls,
             no_registry,
         } => ops.run(name, goal, *max_calls, *no_registry).await?,
-        Cmd::Program { file, goal } => {
+        Cmd::Explore { origin } => ops.explore(name, origin).await?,
+        Cmd::Program { file, goal, lang } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            ops.program(name, &src, goal.as_deref()).await?
+            if lang.as_deref() == Some("py") {
+                ops.python(name, &src).await?
+            } else {
+                ops.program(name, &src, goal.as_deref()).await?
+            }
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { cmd } => {
@@ -292,7 +302,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             .into(),
             Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
-            Cmd::Doctor | Cmd::Browser { .. } | Cmd::Registry { .. } => {
+            Cmd::Doctor | Cmd::Browser { .. } | Cmd::Registry { .. } | Cmd::Explore { .. } => {
                 value["text"].as_str().unwrap_or_default().into()
             }
             Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),

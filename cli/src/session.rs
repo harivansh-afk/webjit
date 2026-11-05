@@ -49,3 +49,30 @@ pub fn save(name: &str, s: &Session) -> Result<()> {
 pub fn clear(name: &str) {
     let _ = std::fs::remove_file(path(name));
 }
+
+pub async fn persist_requests(conn: &webjit_cdp::Connection) -> Result<PathBuf> {
+    use std::io::Write;
+    conn.flush_recording().await;
+    let path = crate::jit::run_dir()?.join("requests.jsonl");
+    let mut file = std::io::BufWriter::new(std::fs::File::create(&path)?);
+    for row in &conn.recording.lock().unwrap().rows {
+        writeln!(file, "{}", webjit_cdp::recording::jsonl(row)?)?;
+    }
+    file.flush()?;
+    Ok(path)
+}
+
+pub async fn compile_recording(path: &std::path::Path) -> Result<()> {
+    crate::jit::step(
+        &[
+            "ingest".into(),
+            path.to_string_lossy().into_owned(),
+            "--atlas".into(),
+            webjit_core::atlas_dir().to_string_lossy().into_owned(),
+        ],
+        90,
+    )
+    .await?;
+    std::fs::remove_file(path)?;
+    Ok(())
+}

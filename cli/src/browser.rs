@@ -546,8 +546,24 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     let state = state_dir();
     let sessions = crate::session::dir();
     let registry = webjit_registry::Registry::default_root();
-    let text = format!("browser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
-        if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
+    let uv = Command::new("uv")
+        .arg("--version")
+        .output()
+        .ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .unwrap_or_else(|| {
+            "missing; install from https://docs.astral.sh/uv/getting-started/installation/".into()
+        });
+    let python = Command::new("uv")
+        .args(["python", "find", "--no-python-downloads", ">=3.12"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .unwrap_or_else(|| "Python >=3.12 missing; run uv python install 3.12".into());
+    let atlas = webjit_core::atlas_dir();
+    let text = format!("uv: {uv}\nPython >=3.12: {python}\natlas: {} ({} bytes)\nbrowser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+        atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
         json!({"browser":browser,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),

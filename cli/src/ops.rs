@@ -213,15 +213,61 @@ impl Ops {
             )
         })?;
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        Ok(serde_json::to_value(
-            run::run(b, s, goal, max_calls, self.verbose, no_registry).await?,
-        )?)
+        Ok(serde_json::to_value({
+            let endpoint = session::load(name).unwrap().cdp;
+            let result = run::run(
+                b.clone(),
+                s,
+                goal,
+                max_calls,
+                self.verbose,
+                no_registry,
+                name,
+                &endpoint,
+            )
+            .await?;
+            crate::jit::finish(&b.conn).await;
+            result
+        })?)
     }
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        Ok(serde_json::to_value(run::execute(b, s, src, goal).await?)?)
+        Ok(serde_json::to_value({
+            let result = run::execute(b.clone(), s, src, goal, false).await?;
+            crate::jit::finish(&b.conn).await;
+            result
+        })?)
     }
 
+    pub async fn python(&self, name: &str, src: &str) -> Result<Value> {
+        let (b, s) = self.open_session(name, None).await?;
+        let result = run::execute(b.clone(), s, src, None, true).await?;
+        crate::jit::finish(&b.conn).await;
+        Ok(serde_json::to_value(result)?)
+    }
+    pub async fn explore(&self, name: &str, origin: &str) -> Result<Value> {
+        let _ = self.open(name, origin).await?;
+        anyhow::ensure!(
+            webjit_core::jit_enabled(),
+            "JIT is disabled; unset WEBJIT_JIT to explore"
+        );
+        if let Some(reason) = crate::jit::unavailable() {
+            anyhow::bail!("{reason}");
+        }
+        let cdp = session::load(name).unwrap().cdp;
+        crate::jit::step(
+            &[
+                "explore".into(),
+                origin.into(),
+                "--cdp".into(),
+                cdp,
+                "--atlas".into(),
+                webjit_core::atlas_dir().to_string_lossy().into_owned(),
+            ],
+            120,
+        )
+        .await
+    }
     pub async fn close(&self, name: &str) -> Result<Value> {
         if let Some(sess) = session::load(name) {
             if self.cdp.as_ref().is_some_and(|cdp| *cdp != sess.cdp) {
