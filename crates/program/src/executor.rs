@@ -166,6 +166,7 @@ pub struct Executor {
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<bdu_core::Ref, Target>,
     brief_refs: HashMap<bdu_core::Ref, (String, String)>,
+    queried_css: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
     best_effort: bool,
@@ -205,6 +206,7 @@ impl Executor {
             expect_wait: EXPECT_WAIT,
             canon: Default::default(),
             brief_refs: Default::default(),
+            queried_css: Default::default(),
             line_targets: Default::default(),
             progress: None,
             capture: None,
@@ -523,12 +525,13 @@ impl Executor {
             .collect();
         let tree = self.surface.tree().await?;
         self.remember_hrefs(brief, &tree.url);
-        self.brief_refs = tree
-            .root
-            .walk()
-            .filter(|n| refs.contains(&n.r#ref))
-            .map(|n| (n.r#ref, (n.role.clone(), n.name.clone())))
-            .collect();
+        self.brief_refs.extend(
+            tree.root
+                .walk()
+                .filter(|n| refs.contains(&n.r#ref))
+                .map(|n| (n.r#ref, (n.role.clone(), n.name.clone())))
+                .collect::<HashMap<_, _>>(),
+        );
         Ok(())
     }
 
@@ -728,10 +731,13 @@ impl Executor {
         })?;
         if let Some((saved, r)) = self.line_targets.get(var) {
             if saved == value
-                && self
-                    .tree
-                    .as_ref()
-                    .is_some_and(|t| t.root.walk().any(|n| n.r#ref == *r))
+                && self.tree.as_ref().is_some_and(|t| {
+                    t.root.walk().any(|n| n.r#ref == *r)
+                        || self
+                            .queried_css
+                            .get(r)
+                            .is_some_and(|(url, _)| *url == t.url)
+                })
             {
                 return Ok(Target {
                     r#ref: Some(*r),
@@ -764,10 +770,131 @@ impl Executor {
         Ok(stmt)
     }
 
+    async fn find_refs(&mut self, query: &str, by: &str) -> Result<Vec<u64>, String> {
+        self.tree = None;
+        self.observe().await?;
+        let refs = match by {
+            "text" => {
+                if query.trim().is_empty() {
+                    return Err("ValueError: find text cannot be empty".into());
+                }
+                self.tree
+                    .as_ref()
+                    .unwrap()
+                    .root
+                    .walk()
+                    .filter(|n| {
+                        n.r#ref > 0
+                            && n.r#ref < bdu_core::SYNTHETIC_REF
+                            && normalize(&n.name).contains(&normalize(query))
+                    })
+                    .take(100)
+                    .map(|n| n.r#ref)
+                    .collect::<Vec<_>>()
+            }
+            "css" => self.env(self.surface.clone().find_css(query)).await?,
+            _ => return Err("ValueError: find by must be text or css".into()),
+        };
+        if by == "css" {
+            let tree = self.tree.as_ref().unwrap();
+            for r in &refs {
+                self.queried_css
+                    .insert(*r, (tree.url.clone(), query.into()));
+            }
+        }
+        for node in self
+            .tree
+            .as_ref()
+            .unwrap()
+            .root
+            .walk()
+            .filter(|n| refs.contains(&n.r#ref))
+        {
+            self.brief_refs
+                .insert(node.r#ref, (node.role.clone(), node.name.clone()));
+        }
+        Ok(refs)
+    }
+
+    fn resolve_action<'a>(
+        &self,
+        tree: &'a Tree,
+        target: &Target,
+    ) -> Result<&'a bdu_core::Node, SurfaceError> {
+        let identity = target.r#ref.and_then(|r| self.brief_refs.get(&r));
+        let direct = resolve(tree, target);
+        if let Ok(node) = &direct {
+            if identity.is_none_or(|(role, name)| node.role == *role && node.name == *name) {
+                if !target.role.is_empty() && target.role != node.role {
+                    self.audit_event(|| serde_json::json!({"kind":"role_substitution", "requested_role":target.role, "substituted_role":node.role, "label":node.name, "ref":node.r#ref}));
+                }
+                return direct;
+            }
+        }
+        let Some((role, name)) = identity else {
+            return direct;
+        };
+        if name.trim().is_empty() {
+            return Err(SurfaceError::Lookup(
+                "stale unnamed ref cannot be recovered".into(),
+            ));
+        }
+        let candidates: Vec<_> = tree
+            .root
+            .walk()
+            .filter(|n| {
+                normalize(&n.name) == normalize(name) && bdu_core::compatible_role(role, &n.role)
+            })
+            .collect();
+        // Ref recovery must not silently pick one of several same-label controls.
+        if candidates.len() != 1 {
+            return Err(SurfaceError::Lookup(format!(
+                "stale ref {:?}: {} exact role/label replacements",
+                target.r#ref,
+                candidates.len()
+            )));
+        }
+        let node = candidates[0];
+        self.audit_event(|| serde_json::json!({"kind":"ref_recovered", "old_ref":target.r#ref, "ref":node.r#ref, "requested_role":role, "substituted_role":node.role, "label":name}));
+        Ok(node)
+    }
+
     async fn act(&mut self, batch: &[Stmt], start: usize) -> Result<(), String> {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
         self.observe().await?;
+        // CSS can ground a DOM node omitted by APC. Re-query that selector on
+        // the same document before allowing a raw ref, rather than inventing a
+        // synthetic accessibility node or accepting an arbitrary numeric ID.
+        let mut raw_refs = std::collections::HashSet::new();
+        for stmt in batch {
+            if let Stmt::Click { target }
+            | Stmt::Fill { target, .. }
+            | Stmt::Select { target, .. } = stmt
+            {
+                if let Some(r) = target.r#ref {
+                    if !self
+                        .tree
+                        .as_ref()
+                        .unwrap()
+                        .root
+                        .walk()
+                        .any(|n| n.r#ref == r)
+                    {
+                        if let Some((url, css)) = self.queried_css.get(&r).cloned() {
+                            if url == self.tree.as_ref().unwrap().url
+                                && self
+                                    .env(self.surface.clone().find_css(&css))
+                                    .await?
+                                    .contains(&r)
+                            {
+                                raw_refs.insert(r);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let tree = self.tree.as_ref().unwrap();
         let previous_url = tree.url.clone();
         let refs = batch
@@ -775,9 +902,15 @@ impl Executor {
             .map(|stmt| match stmt {
                 Stmt::Click { target }
                 | Stmt::Fill { target, .. }
-                | Stmt::Select { target, .. } => resolve(tree, target)
-                    .map(|n| Some(n.r#ref))
-                    .map_err(surface_error),
+                | Stmt::Select { target, .. } => {
+                    if target.r#ref.is_some_and(|r| raw_refs.contains(&r)) {
+                        Ok(target.r#ref)
+                    } else {
+                        self.resolve_action(tree, target)
+                            .map(|n| Some(n.r#ref))
+                            .map_err(surface_error)
+                    }
+                }
                 _ => Ok(None),
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -830,30 +963,26 @@ impl Executor {
             .collect();
         self.tree = None;
         let s = self.surface.clone();
-        for (offset, (stmt, r)) in batch.iter().zip(refs).enumerate() {
+        for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
             {
-                if let Some(reference) = target.r#ref {
-                    if let Some((role, name)) = self.brief_refs.get(&reference) {
-                        let fresh = s.tree().await.map_err(surface_error)?;
-                        let node = resolve(&fresh, target).map_err(surface_error)?;
-                        if node.role != *role || node.name != *name {
-                            return Err(format!(
-                                "ref e{reference} is now <{} {}>; it was <{} {}>",
-                                node.role,
-                                bdu_core::quote(&node.name),
-                                role,
-                                bdu_core::quote(name)
-                            ));
-                        }
-                    }
+                if target
+                    .r#ref
+                    .is_some_and(|id| self.brief_refs.contains_key(&id))
+                {
+                    let fresh = s.tree().await.map_err(surface_error)?;
+                    r = Some(
+                        self.resolve_action(&fresh, target)
+                            .map_err(surface_error)?
+                            .r#ref,
+                    );
                 }
             }
             let action_started = Instant::now();
             let settle_before = s.settle_time_ms();
-            let effect = self
+            let mut effect = self
                 .env(async {
                     match stmt {
                         Stmt::Click { .. } => {
@@ -881,6 +1010,40 @@ impl Executor {
                     }
                 })
                 .await;
+            // Retry only a pre-dispatch identity failure, once. Never repeat an
+            // action merely because its effect was unobserved or a timeout fired.
+            if effect
+                .as_ref()
+                .err()
+                .is_some_and(|e| e.contains("kInvalidDomNodeId") || e.contains("DOM.resolveNode"))
+            {
+                if let Stmt::Click { target }
+                | Stmt::Fill { target, .. }
+                | Stmt::Select { target, .. } = stmt
+                {
+                    let fresh = self.env(s.fresh_tree()).await?;
+                    let recovered = self
+                        .resolve_action(&fresh, target)
+                        .map_err(surface_error)?
+                        .r#ref;
+                    self.audit_event(|| serde_json::json!({"kind":"invalid_node_retry", "old_ref":r, "ref":recovered}));
+                    r = Some(recovered);
+                    effect = self
+                        .env(async {
+                            match stmt {
+                                Stmt::Click { .. } => s.click(recovered).await.map(Some),
+                                Stmt::Fill { text, submit, .. } => {
+                                    s.fill(recovered, text, *submit).await.map(Some)
+                                }
+                                Stmt::Select { value, .. } => {
+                                    s.select(recovered, value).await.map(Some)
+                                }
+                                _ => unreachable!(),
+                            }
+                        })
+                        .await;
+                }
+            }
             self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
                 "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
                 "elapsed_ms":action_started.elapsed().as_secs_f64()*1000.,
@@ -892,7 +1055,7 @@ impl Executor {
                     step: start + offset,
                     effect,
                 });
-                if self.strict_effects && !effect.any() {
+                if (self.strict_effects || effect.obscured_bypassed) && !effect.any() {
                     if let Stmt::Click { target } = stmt {
                         return Err(format!(
                             "click had no effect on {}",
@@ -961,7 +1124,7 @@ impl Executor {
             }
         }
         if let Some(target) = target {
-            let resolved = resolve(tree, target);
+            let resolved = self.resolve_action(tree, target);
             let present = resolved.is_ok();
             if present == *absent {
                 return Err(format!(
@@ -993,14 +1156,14 @@ impl Executor {
                 for index in 0..500 {
                     let mut t = target.clone();
                     t.index = index;
-                    match resolve(tree, &t) {
+                    match self.resolve_action(tree, &t) {
                         Ok(n) => out.push(n.text()),
                         Err(_) => break,
                     }
                 }
                 return Ok(out.join("\n"));
             }
-            let node = match resolve(tree, target) {
+            let node = match self.resolve_action(tree, target) {
                 Ok(n) => n,
                 // Pages without a landmark: reading `main`/`article` means the whole page.
                 Err(_)
@@ -1268,6 +1431,17 @@ impl Executor {
                         var,
                         expr,
                     } => {
+                        if operation == "find" {
+                            let (by, query) = expr.split_once(' ').ok_or("find needs text or css and a quoted query")?;
+                            let query = crate::parser::unquote(query.trim());
+                            let refs = self.find_refs(&query, by).await?;
+                            let tree = self.tree.as_ref().unwrap();
+                            let value = refs.iter().map(|r| tree.root.walk().find(|n| n.r#ref == *r).map(|n| n.line()).unwrap_or_else(|| format!("e{r}"))).collect::<Vec<_>>().join("\n");
+                            if let Some(r) = refs.first() { self.line_targets.insert(var.clone(), (value.clone(), *r)); }
+                            // Finding a control is not evidence for the goal's factual requirements.
+                            vars.insert(var.clone(), value);
+                            return Ok(None);
+                        }
                         let s = self.surface.clone();
                         let value = match operation.as_str() {
                             "requests" => {

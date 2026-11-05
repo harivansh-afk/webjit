@@ -178,28 +178,37 @@ impl ChromeSurface {
     async fn wait(&self) -> Result<bool> {
         let started = std::time::Instant::now();
         let result = if let Some(navigation) = &self.navigation {
-            navigation.settle(5000).await.map(|r|r.stable)
+            navigation.settle(5000).await.map(|r| r.stable)
         } else {
             self.settler.settle().await
         };
-        self.settle_micros.fetch_add(started.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
+        self.settle_micros.fetch_add(
+            started.elapsed().as_micros() as u64,
+            std::sync::atomic::Ordering::Relaxed,
+        );
         result
     }
 
     async fn actor_write(
         &self,
         r: Ref,
-        action: Value,
+        mut action: Value,
         submit: bool,
     ) -> Result<Effect, SurfaceError> {
         self.prepare_action().await;
         let oid = self.object(r).await.map_err(err)?;
         let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
-        self.page.agent_invoke(r, action).await.map_err(err)?;
+        action["robust"] = json!(true);
+        let result = self.page.agent_invoke(r, action).await.map_err(err)?;
         if submit {
             self.key_event("Enter", 0).await.map_err(err)?;
         }
-        self.finish(mark).await
+        let mut effect = self.finish(mark).await?;
+        effect.obscured_bypassed = result["effect"]["obscured_bypassed"]
+            .as_bool()
+            .unwrap_or(false);
+        effect.handler_fired = result["effect"]["handler_fired"].as_bool().unwrap_or(false);
+        Ok(effect)
     }
 
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
@@ -287,6 +296,11 @@ impl Surface for ChromeSurface {
         Ok(t)
     }
 
+    async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
+        *self.cache.lock().await = None;
+        self.tree().await
+    }
+
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
         let t = self.tree().await?;
         let _s = span("compact");
@@ -302,6 +316,35 @@ impl Surface for ChromeSurface {
                 None => brief,
             },
         )
+    }
+
+    async fn find_css(&self, query: &str) -> Result<Vec<Ref>, SurfaceError> {
+        // DOM.querySelectorAll returns frontend IDs. Translate them before exposing refs.
+        let root = self
+            .page
+            .cmd("DOM.getDocument", json!({"depth":0}))
+            .await
+            .map_err(err)?;
+        let result = self
+            .page
+            .cmd(
+                "DOM.querySelectorAll",
+                json!({"nodeId":root["root"]["nodeId"], "selector":query}),
+            )
+            .await
+            .map_err(err)?;
+        let mut refs = Vec::new();
+        for id in result["nodeIds"].as_array().into_iter().flatten().take(100) {
+            let node = self
+                .page
+                .cmd("DOM.describeNode", json!({"nodeId":id}))
+                .await
+                .map_err(err)?;
+            if let Some(id) = node["node"]["backendNodeId"].as_u64() {
+                refs.push(id);
+            }
+        }
+        Ok(refs)
     }
 
     async fn requests(&self, filter: Option<&str>) -> Result<Value, SurfaceError> {
@@ -579,7 +622,11 @@ impl Surface for ChromeSurface {
     }
 
     fn settle_time_ms(&self) -> Option<f64> {
-        Some(self.settle_micros.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1000.)
+        Some(
+            self.settle_micros
+                .load(std::sync::atomic::Ordering::Relaxed) as f64
+                / 1000.,
+        )
     }
 
     async fn settle(&self) -> Result<bool, SurfaceError> {

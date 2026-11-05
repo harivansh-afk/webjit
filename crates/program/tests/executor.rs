@@ -103,6 +103,9 @@ impl Surface for MockSurface {
             trees[0].clone()
         })
     }
+    async fn find_css(&self, query: &str) -> Result<Vec<Ref>, SurfaceError> {
+        if query == "#omitted" { Ok(vec![999]) } else { Ok(vec![]) }
+    }
     async fn brief(&self, budget: usize) -> Result<String, SurfaceError> {
         assert_eq!(budget, 1500);
         self.record("brief".into())?;
@@ -1221,7 +1224,7 @@ async fn recycled_brief_ref_deopts_before_clicking() {
     assert!(
         outcome
             .reason
-            .contains("ref e1 is now <button \"Handbag Style\">; it was <button \"Save draft\">"),
+.contains("stale ref"),
         "{}",
         outcome.reason
     );
@@ -1776,4 +1779,94 @@ async fn best_effort_rejects_invented_placeholders_and_stale_proofs() {
     assert_eq!(outcome.status, Status::Done);
     assert!(outcome.answer.contains("r1: Find total"));
     assert!(exec.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn stale_named_ref_recovers_only_unique_compatible_label() {
+    for ambiguous in [false, true] {
+        let before = fixture();
+        let mut after = before.clone();
+        after.root.children[0].r#ref = 88;
+        after.root.children[0].role = "link".into();
+        if ambiguous { after.root.children.push(node(89, "button", "Save draft")); }
+        let surface = Arc::new(MockSurface::new(vec![before, after]));
+        let mut exec = Executor::new(surface.clone());
+        exec.remember_brief("e1 button \"Save draft\"").await.unwrap();
+        let result = exec.run(&parse("click e1\nreturn done").unwrap(), HashMap::new()).await;
+        assert_eq!(result.status, if ambiguous {Status::Deopt} else {Status::Done}, "{}", result.reason);
+        assert_eq!(surface.count("click"), usize::from(!ambiguous));
+        if !ambiguous { assert!(surface.calls().contains(&"click 88".into())); }
+    }
+}
+
+#[tokio::test]
+async fn python_find_and_wait_return_grounded_refs_and_timeout() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let result = exec.run_python("refs = find('Save draft')\nassert refs == ['e1']\nclick(refs[0])\nassert wait(text='Total: 42', timeout=0)\nassert wait(url='dashboard', timeout=0)\ndone('ok')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    let result = exec.run_python("wait(text='not here', timeout=0)\ndone('bad')").await;
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("wait timeout"), "{}", result.reason);
+}
+
+#[test]
+fn compatible_roles_keep_exact_labels_and_prefer_them_to_substrings() {
+    let mut tree = fixture();
+    tree.root.children.push(node(50, "textbox", "Search other things"));
+    tree.root.children.push(node(51, "searchbox", "Search"));
+    let target = bdu_core::Target {role:"textbox".into(), name:"Search".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 51);
+    let target = bdu_core::Target {role:"textbox".into(), name:"Country".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 9);
+    let target = bdu_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
+    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 7);
+}
+
+#[tokio::test]
+async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
+    let before = fixture();
+    let mut after = before.clone();
+    after.root.children.push(node(90, "text", "Ready now"));
+    let surface = Arc::new(MockSurface::new(vec![before, after]));
+    let mut exec = Executor::new(surface);
+    let result = exec.run_python("wait(text='Ready now', timeout=1)\ndone('ready')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    for program in ["wait(timeout=0)", "wait(text='x', url='y')", "wait(text='x', timeout=-1)"] {
+        assert_eq!(exec.run_python(program).await.status, Status::Deopt);
+    }
+}
+
+#[tokio::test]
+async fn dsl_find_returns_refs_and_waits_for_observed_text() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let result = Executor::new(surface.clone()).run(
+        &parse("find matches = text \"Save draft\"\nclick {matches}\nwait text \"Total: 42\"\nreturn {matches}").unwrap(), HashMap::new()).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.answer.contains("e1 button"));
+    assert!(surface.calls().contains(&"click 1".into()));
+}
+
+#[tokio::test]
+async fn css_find_can_act_on_a_grounded_node_omitted_from_the_lift() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone());
+    let result = exec.run_python("refs = find('#omitted', by='css')\nassert refs == ['e999']\nclick(refs[0])\ndone('ok')").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(surface.calls().contains(&"click 999".into()));
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let result = Executor::new(surface).run_python("click('e999')\ndone('bad')").await;
+    assert_eq!(result.status, Status::Deopt);
+}
+
+#[tokio::test]
+async fn role_substitutions_are_host_audited_for_reads_and_actions() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let mut exec = Executor::new(surface);
+    exec.audit = Some(events.clone());
+    let result = exec.run(&parse("read country = textbox \"Country\"\nselect textbox \"Country\" = \"US\"\nreturn {country}").unwrap(), HashMap::new()).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    let events = events.lock().unwrap();
+    assert!(events.iter().filter(|event| event["kind"] == "role_substitution" && event["requested_role"] == "textbox" && event["substituted_role"] == "combobox").count() >= 2);
 }

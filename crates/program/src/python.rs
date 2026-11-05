@@ -14,6 +14,8 @@ use ruff_python_parser::parse_module;
 use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
+    "find",
+    "wait",
     "require",
     "_sdk_fetch",
     "_sdk_start",
@@ -254,6 +256,8 @@ impl Executor {
         vars: &mut HashMap<String, String>,
     ) -> Result<Obj, String> {
         let names: &[&str] = match name {
+            "find" => &["query", "by"],
+            "wait" => &["text", "url", "timeout"],
             "require" => &["label"],
             "_sdk_start" => &["id", "values"],
             "_sdk_fetch" => &["id", "url", "method", "body"],
@@ -292,6 +296,60 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if name == "find" {
+            let query = s(0)?;
+            let by = arg(args, 1, "by")
+                .map(|_| s(1))
+                .transpose()?
+                .unwrap_or_else(|| "text".into());
+            let refs = self.find_refs(&query, &by).await?;
+            return Ok(json_object(&serde_json::json!(refs
+                .iter()
+                .map(|r| format!("e{r}"))
+                .collect::<Vec<_>>())));
+        }
+        if name == "wait" {
+            let text = arg(args, 0, "text").map(|_| s(0)).transpose()?;
+            let url = arg(args, 1, "url").map(|_| s(1)).transpose()?;
+            if text.is_some() == url.is_some() {
+                return Err("TypeError: wait requires exactly one of text or url".into());
+            }
+            let timeout = arg(args, 2, "timeout")
+                .map(|v| {
+                    v.as_int()
+                        .ok_or("TypeError: timeout must be integer seconds")
+                })
+                .transpose()?
+                .unwrap_or(10);
+            if !(0..=60).contains(&timeout) {
+                return Err("ValueError: timeout must be 0..60 seconds".into());
+            }
+            let deadline = Instant::now() + Duration::from_secs(timeout as u64);
+            loop {
+                let surface = self.surface.clone();
+                let value = if url.is_some() {
+                    self.env(surface.url()).await?
+                } else {
+                    self.env(surface.tree()).await?.root.text()
+                };
+                let needle = url.as_ref().or(text.as_ref()).unwrap();
+                if value.contains(needle) {
+                    self.guards.push(format!(
+                        "wait {} {:?}",
+                        if url.is_some() { "url" } else { "text" },
+                        needle
+                    ));
+                    self.tree = None;
+                    return Ok(Obj::bool(true));
+                }
+                if Instant::now() >= deadline {
+                    return Err(format!(
+                        "TimeoutError: wait timeout: condition not met after {timeout}s"
+                    ));
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        }
         if name == "require" {
             let label = s(0)?;
             if !self.requirements.contains(&label) {
@@ -548,7 +606,7 @@ impl Executor {
         if matches!(name, "exists" | "state") {
             let t = target()?;
             self.observe().await?;
-            let resolved = resolve(self.tree.as_ref().unwrap(), &t);
+            let resolved = self.resolve_action(self.tree.as_ref().unwrap(), &t);
             return if name == "exists" {
                 Ok(Obj::bool(resolved.is_ok()))
             } else {
