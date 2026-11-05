@@ -454,11 +454,16 @@ pub struct Effect {
     pub request_started: bool,
     pub navigation_started: bool,
     pub url_changed: bool,
+    #[serde(default)]
+    pub obscured_bypassed: bool,
+    #[serde(default)]
+    pub handler_fired: bool,
 }
 
 impl Effect {
     pub fn any(&self) -> bool {
-        self.focus_moved
+        self.handler_fired
+            || self.focus_moved
             || self.value_changed
             || self.dom_mutated
             || self.request_started
@@ -491,6 +496,10 @@ pub trait Surface: Send + Sync {
             Some(marker) => format!("BLOCKED: {marker}\n{body}"),
             None => body.to_string(),
         })
+    }
+    /// CSS queries return backend node IDs, the same identity space as tree refs.
+    async fn find_css(&self, _query: &str) -> Result<Vec<Ref>, SurfaceError> {
+        Err(SurfaceError::Action("CSS queries unavailable".into()))
     }
     async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {
         Ok(serde_json::json!([]))
@@ -532,7 +541,9 @@ pub trait Surface: Send + Sync {
     /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
     async fn settle(&self) -> Result<bool, SurfaceError>;
     /// Cumulative time inside existing settle waits, if the surface measures it.
-    fn settle_time_ms(&self) -> Option<f64> { None }
+    fn settle_time_ms(&self) -> Option<f64> {
+        None
+    }
     async fn url(&self) -> Result<String, SurfaceError>;
 }
 
@@ -666,6 +677,21 @@ fn name_tier(name: &str, want: &str) -> usize {
     }
 }
 
+/// Roles that can substitute only with the same accessible name.
+pub fn compatible_role(a: &str, b: &str) -> bool {
+    let a = a.to_lowercase();
+    let b = b.to_lowercase();
+    let heading = |s: &str| s == "heading" || matches!(s, "h1" | "h2" | "h3" | "h4" | "h5" | "h6");
+    a == b
+        || (heading(&a) && heading(&b))
+        || [
+            &["textbox", "searchbox", "combobox"][..],
+            &["button", "link"][..],
+        ]
+        .iter()
+        .any(|group| group.contains(&a.as_str()) && group.contains(&b.as_str()))
+}
+
 /// Resolve a target on a tree: exact name, then substring, then role only; `index` picks
 /// among matches. A ref that is no longer in the tree is an error, never the root.
 pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError> {
@@ -749,6 +775,18 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
                     hints()
                 ))
             });
+        }
+    }
+    // Cross-role recovery must keep an exact, nonempty label. Never choose an
+    // arbitrary control merely because it belongs to a related role group.
+    if !want.is_empty() {
+        let matches: Vec<_> = nodes
+            .iter()
+            .copied()
+            .filter(|n| compatible_role(&role, &n.role) && normalize(&n.name) == want)
+            .collect();
+        if let Some(node) = matches.get(t.index) {
+            return Ok(node);
         }
     }
     Err(SurfaceError::Lookup(format!(

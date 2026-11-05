@@ -1,0 +1,213 @@
+--- a/chrome/common/actor.mojom
++++ b/chrome/common/actor.mojom
+@@ -146,6 +146,9 @@
+ 
+ // All information required to invoke a tool in the renderer.
+ struct ToolInvocation {
++  // Opt-in recovery for the explicit Agent protocol only.
++  bool agent_recovery = false;
++  bool agent_consent_attempted = false;
+   // The task ID owning this invocation.
+   TaskId task_id;
+ 
+--- a/chrome/browser/devtools/protocol/agent_handler.cc
++++ b/chrome/browser/devtools/protocol/agent_handler.cc
+@@ -239,6 +239,7 @@
+     return;
+   }
+   auto invocation = actor::mojom::ToolInvocation::New();
++  invocation->agent_recovery = action->FindBool("robust").value_or(false);
+   invocation->task_id = task_id_;
+   invocation->target = std::move(target);
+   invocation->action = std::move(tool_action);
+@@ -267,6 +268,8 @@
+   invoke_timer_.Stop();
+   auto effect = std::make_unique<base::DictValue>();
+   effect->Set("requiresPageStabilization", result->requires_page_stabilization);
++  effect->Set("obscured_bypassed", result->message.find("obscured_bypassed: true") != std::string::npos);
++  effect->Set("handler_fired", result->message.find("handler_fired: true") != std::string::npos);
+   if (result->execution_end_time) {
+     effect->Set("executionEndTime",
+                 result->execution_end_time->since_origin().InSecondsF());
+--- /dev/null
++++ b/third_party/blink/public/web/web_agent_activation.h
+@@ -0,0 +1,12 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license.
++#ifndef THIRD_PARTY_BLINK_PUBLIC_WEB_WEB_AGENT_ACTIVATION_H_
++#define THIRD_PARTY_BLINK_PUBLIC_WEB_WEB_AGENT_ACTIVATION_H_
++#include "third_party/blink/public/platform/web_common.h"
++namespace blink {
++class WebElement;
++// Dispatch the element's trusted user-agent activation. Returns whether a page
++// listener actually ran, including capture/bubble listeners on ancestors.
++BLINK_EXPORT bool ActivateForAgent(const WebElement& element);
++}
++#endif
+--- /dev/null
++++ b/third_party/blink/renderer/core/dom/events/agent_click_observer.h
+@@ -0,0 +1,11 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license.
++#ifndef THIRD_PARTY_BLINK_RENDERER_CORE_DOM_EVENTS_AGENT_CLICK_OBSERVER_H_
++#define THIRD_PARTY_BLINK_RENDERER_CORE_DOM_EVENTS_AGENT_CLICK_OBSERVER_H_
++#include "third_party/blink/renderer/core/core_export.h"
++namespace blink {
++// Scoped by ActivateForAgent on the renderer thread. A nested activation shares
++// the counter; the outer action caused it. No page-visible instrumentation.
++CORE_EXPORT unsigned long long& AgentClickListenerCount();
++}
++#endif
+--- a/third_party/blink/renderer/core/dom/events/event_target.cc
++++ b/third_party/blink/renderer/core/dom/events/event_target.cc
+@@ -30,6 +30,7 @@
+  */
+ 
+ #include "third_party/blink/renderer/core/dom/events/event_target.h"
++#include "third_party/blink/renderer/core/dom/events/agent_click_observer.h"
+ 
+ #include <memory>
+ #include <optional>
+@@ -82,6 +83,11 @@
+ #include "third_party/blink/renderer/platform/wtf/vector.h"
+ 
+ namespace blink {
++unsigned long long& AgentClickListenerCount() {
++  static thread_local unsigned long long count = 0;
++  return count;
++}
++
+ namespace {
+ 
+ enum PassiveForcedListenerResultType {
+@@ -1079,6 +1085,10 @@
+     // To match Mozilla, the AT_TARGET phase fires both capturing and bubbling
+     // event listeners, even though that violates some versions of the DOM spec.
+     listener->Invoke(context, &event);
++    if (event.type() == event_type_names::kClick && event.isTrusted() &&
++        listener->IsJSBasedEventListener()) {
++      ++AgentClickListenerCount();
++    }
+     fired_listener = true;
+ 
+     // If we're about to report this event listener as blocking, make sure it
+--- a/third_party/blink/renderer/core/exported/web_element.cc
++++ b/third_party/blink/renderer/core/exported/web_element.cc
+@@ -29,6 +29,8 @@
+  */
+ 
+ #include "third_party/blink/public/web/web_element.h"
++#include "third_party/blink/public/web/web_agent_activation.h"
++#include "third_party/blink/renderer/core/dom/events/agent_click_observer.h"
+ 
+ #include "third_party/blink/public/mojom/scroll/scroll_into_view_params.mojom-blink.h"
+ #include "third_party/blink/public/web/web_label_element.h"
+@@ -221,6 +223,14 @@
+   }
+ }
+ 
++bool ActivateForAgent(const WebElement& web_element) {
++  Element* element = web_element;
++  if (!element || !element->isConnected()) return false;
++  const auto before = AgentClickListenerCount();
++  element->DispatchSimulatedClick(nullptr);
++  return AgentClickListenerCount() != before;
++}
++
+ void WebElement::Click() {
+   auto* element = Unwrap<Element>();
+   element->DispatchSimulatedClick(nullptr);
+--- a/chrome/renderer/actor/tool_executor.cc
++++ b/chrome/renderer/actor/tool_executor.cc
+@@ -6,6 +6,14 @@
+ 
+ #include <cstdint>
+ #include <memory>
++#include "base/strings/string_util.h"
++#include "base/task/single_thread_task_runner.h"
++#include "third_party/blink/public/web/web_agent_activation.h"
++#include "third_party/blink/public/web/web_document.h"
++#include "third_party/blink/public/web/web_element.h"
++#include "third_party/blink/public/web/web_form_control_element.h"
++#include "third_party/blink/public/web/web_frame_widget.h"
++#include "third_party/blink/public/web/web_hit_test_result.h"
+ 
+ #include "base/check.h"
+ #include "base/functional/callback.h"
+@@ -223,6 +231,76 @@
+   // Send the buffer now so the journal shows we received the message. This
+   // helps when debugging unresponsive renderers.
+   journal_->SendLogBuffer();
++  if (invocation->agent_recovery && !tool_ && invocation->target->is_dom_node_id()) {
++    auto node = GetNodeFromId(frame_.get(), invocation->target->get_dom_node_id());
++    // APC can point at text inside a control; its parent owns the activation.
++    while (!node.IsNull() && !node.IsElementNode()) node = node.ParentOrShadowHostNode();
++    auto element = node.DynamicTo<blink::WebElement>();
++    if (!element.IsNull()) {
++      auto control = element.DynamicTo<blink::WebFormControlElement>();
++      if (!control.IsNull() && !control.IsEnabled()) {
++        std::move(callback).Run(MakeResult(mojom::ActionResultCode::kElementDisabled));
++        return;
++      }
++      element.RevealAutoExpandableAncestors();
++      element.ScrollIntoViewIfNeeded();
++      invocation->target = mojom::ToolTarget::NewDomNodeId(element.GetDomNodeId());
++      auto* widget = frame_->GetWebFrame()->FrameWidget();
++      auto point = InteractionPointFromWebNode(widget, element);
++      if (point) {
++        auto hit = widget->HitTestResultAt(*point).GetElement();
++        if (!element.ContainsViaFlatTree(&hit) && !hit.IsNull()) {
++          const int obstruction = hit.GetDomNodeId();
++          // Only examine the hit element's ancestors, never unrelated page text.
++          blink::WebElement consent;
++          if (!invocation->agent_consent_attempted) {
++            for (blink::WebNode ancestor = hit; !ancestor.IsNull(); ancestor = ancestor.ParentOrShadowHostNode()) {
++              auto dialog = ancestor.DynamicTo<blink::WebElement>();
++              if (dialog.IsNull()) continue;
++              if (dialog.HasHTMLTagName("body") || dialog.HasHTMLTagName("html")) break;
++              const auto role = dialog.GetAttribute("role").Utf8();
++              const auto text = base::ToLowerASCII(dialog.TextContentAbridged(4096).Utf8());
++              if (role != "dialog" && role != "alertdialog" &&
++                  text.find("cookie") == std::string::npos && text.find("consent") == std::string::npos) continue;
++              auto controls = dialog.QuerySelectorAll("button, [role=button], input[type=button], input[type=submit]");
++              for (int preference = 0; preference < 2 && consent.IsNull(); ++preference) {
++                for (const auto& candidate : controls) {
++                  auto form = candidate.DynamicTo<blink::WebFormControlElement>();
++                  if ((!form.IsNull() && !form.IsEnabled()) || candidate.VisibleBoundsInWidget().IsEmpty()) continue;
++                  auto label = base::ToLowerASCII(candidate.TextContent().Utf8() + " " + candidate.GetAttribute("aria-label").Utf8() + " " + candidate.GetAttribute("value").Utf8());
++                  bool matches = preference == 0 ? (label.find("reject") != std::string::npos || label.find("decline") != std::string::npos || label.find("necessary only") != std::string::npos) : (label.find("accept") != std::string::npos || label.find("agree") != std::string::npos);
++                  if (matches) { consent = candidate; break; }
++                }
++              }
++              if (!consent.IsNull()) break;
++            }
++          }
++          if (!consent.IsNull()) {
++            blink::ActivateForAgent(consent);
++            invocation->agent_consent_attempted = true;
++            // Let the consent handler and its dismissal animation settle, then
++            // scroll and hit-test the original node again, at most once.
++            base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
++                FROM_HERE, base::BindOnce(&ToolExecutor::InvokeTool,
++                    weak_ptr_factory_.GetWeakPtr(), std::move(invocation), std::move(callback)),
++                base::Milliseconds(300));
++            return;
++          }
++          if (invocation->action->is_click() &&
++              invocation->action->get_click()->type == mojom::ClickType::kLeft &&
++              invocation->action->get_click()->count == mojom::ClickCount::kSingle) {
++            const bool fired = blink::ActivateForAgent(element);
++            auto result = MakeOkResult();
++            result->requires_page_stabilization = true;
++            result->message = "obscured_bypassed: true; handler_fired: " + std::string(fired ? "true" : "false") + "; obscuring_node: " + std::to_string(obstruction);
++            result->execution_end_time = base::TimeTicks::Now();
++            std::move(callback).Run(std::move(result));
++            return;
++          }
++        }
++      }
++    }
++  }
+   actor::TaskId task_id = invocation->task_id;
+   mojom::InitializeToolResultPtr result =
+       InitializeToolImpl(std::move(invocation));

@@ -523,12 +523,13 @@ impl Executor {
             .collect();
         let tree = self.surface.tree().await?;
         self.remember_hrefs(brief, &tree.url);
-        self.brief_refs = tree
-            .root
-            .walk()
-            .filter(|n| refs.contains(&n.r#ref))
-            .map(|n| (n.r#ref, (n.role.clone(), n.name.clone())))
-            .collect();
+        self.brief_refs.extend(
+            tree.root
+                .walk()
+                .filter(|n| refs.contains(&n.r#ref))
+                .map(|n| (n.r#ref, (n.role.clone(), n.name.clone())))
+                .collect::<HashMap<_, _>>(),
+        );
         Ok(())
     }
 
@@ -764,6 +765,49 @@ impl Executor {
         Ok(stmt)
     }
 
+    fn resolve_action<'a>(
+        &self,
+        tree: &'a Tree,
+        target: &Target,
+    ) -> Result<&'a bdu_core::Node, SurfaceError> {
+        let identity = target.r#ref.and_then(|r| self.brief_refs.get(&r));
+        let direct = resolve(tree, target);
+        if let Ok(node) = &direct {
+            if identity.is_none_or(|(role, name)| node.role == *role && node.name == *name) {
+                if !target.role.is_empty() && target.role != node.role {
+                    self.audit_event(|| serde_json::json!({"kind":"role_substitution", "requested_role":target.role, "substituted_role":node.role, "label":node.name, "ref":node.r#ref}));
+                }
+                return direct;
+            }
+        }
+        let Some((role, name)) = identity else {
+            return direct;
+        };
+        if name.trim().is_empty() {
+            return Err(SurfaceError::Lookup(
+                "stale unnamed ref cannot be recovered".into(),
+            ));
+        }
+        let candidates: Vec<_> = tree
+            .root
+            .walk()
+            .filter(|n| {
+                normalize(&n.name) == normalize(name) && bdu_core::compatible_role(role, &n.role)
+            })
+            .collect();
+        // Ref recovery must not silently pick one of several same-label controls.
+        if candidates.len() != 1 {
+            return Err(SurfaceError::Lookup(format!(
+                "stale ref {:?}: {} exact role/label replacements",
+                target.r#ref,
+                candidates.len()
+            )));
+        }
+        let node = candidates[0];
+        self.audit_event(|| serde_json::json!({"kind":"ref_recovered", "old_ref":target.r#ref, "ref":node.r#ref, "requested_role":role, "substituted_role":node.role, "label":name}));
+        Ok(node)
+    }
+
     async fn act(&mut self, batch: &[Stmt], start: usize) -> Result<(), String> {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
@@ -775,7 +819,8 @@ impl Executor {
             .map(|stmt| match stmt {
                 Stmt::Click { target }
                 | Stmt::Fill { target, .. }
-                | Stmt::Select { target, .. } => resolve(tree, target)
+                | Stmt::Select { target, .. } => self
+                    .resolve_action(tree, target)
                     .map(|n| Some(n.r#ref))
                     .map_err(surface_error),
                 _ => Ok(None),
@@ -830,26 +875,17 @@ impl Executor {
             .collect();
         self.tree = None;
         let s = self.surface.clone();
-        for (offset, (stmt, r)) in batch.iter().zip(refs).enumerate() {
+        for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
             {
-                if let Some(reference) = target.r#ref {
-                    if let Some((role, name)) = self.brief_refs.get(&reference) {
-                        let fresh = s.tree().await.map_err(surface_error)?;
-                        let node = resolve(&fresh, target).map_err(surface_error)?;
-                        if node.role != *role || node.name != *name {
-                            return Err(format!(
-                                "ref e{reference} is now <{} {}>; it was <{} {}>",
-                                node.role,
-                                bdu_core::quote(&node.name),
-                                role,
-                                bdu_core::quote(name)
-                            ));
-                        }
-                    }
-                }
+                let fresh = s.tree().await.map_err(surface_error)?;
+                r = Some(
+                    self.resolve_action(&fresh, target)
+                        .map_err(surface_error)?
+                        .r#ref,
+                );
             }
             let action_started = Instant::now();
             let settle_before = s.settle_time_ms();
@@ -892,7 +928,7 @@ impl Executor {
                     step: start + offset,
                     effect,
                 });
-                if self.strict_effects && !effect.any() {
+                if (self.strict_effects || effect.obscured_bypassed) && !effect.any() {
                     if let Stmt::Click { target } = stmt {
                         return Err(format!(
                             "click had no effect on {}",
