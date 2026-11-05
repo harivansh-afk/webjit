@@ -56,18 +56,35 @@ pub async fn execute(
 ) -> Result<RunResult> {
     let start = Instant::now();
     let registry = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
+    let key = goal.map(|goal| {
+        if find_url(goal).is_some() {
+            goal.to_string()
+        } else if let Some(url) = find_url(src) {
+            format!("{url} {goal}")
+        } else {
+            goal.to_string()
+        }
+    });
+    let key = match key {
+        Some(key) if find_url(&key).is_none() => Some(format!("{} {key}", surface.url().await?)),
+        key => key,
+    };
+    let goal = key.as_deref();
     if let Some(goal) = goal {
-        if let Some(result) = replay(&registry, browser.clone(), surface.clone(), goal).await? {
+        if let Some(mut result) = replay(&registry, browser.clone(), surface.clone(), goal).await? {
+            result.url = surface.url().await?;
             return Ok(result);
         }
     }
     let program = parse(src)?;
     let pending = crate::screenshot::Pending::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec = exec.with_capture(crate::screenshot::callback(
-        surface.clone(),
-        pending.clone(),
-    ));
+    let mut exec =
+        exec.with_evidence_required(goal.is_some())
+            .with_capture(crate::screenshot::callback(
+                surface.clone(),
+                pending.clone(),
+            ));
     let outcome = exec.run(&program, HashMap::new()).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
@@ -209,7 +226,7 @@ pub async fn run(
         let reply = match reply {
             Ok(reply) => reply,
             Err(e) => {
-                r.error = Some(e.to_string());
+                r.error = Some(format!("Provider request failed: {}. Check provider settings or use program to continue without a provider.", e.root_cause()));
                 break;
             }
         };
@@ -450,6 +467,18 @@ mod navigation_policy_tests;
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn visible_walls_stop_but_sign_in_links_do_not() {
+        for brief in [
+            "title \"Just a moment...\"",
+            "e1 heading \"Sign in to continue\"",
+            "BLOCKED: forbidden",
+        ] {
+            assert!(blocked(brief).is_some(), "{brief}");
+        }
+        assert!(blocked("url https://example.com/login\ne1 link \"Sign in to continue\" -> https://example.com/login").is_none());
+    }
+
     #[test]
     fn evidence_deopt_message_retains_unproven_requirements() {
         let text = evidence_reason("Unproven requirements:\nr2: California", "Requirements (retain these IDs):\n  r1: title\n  r2: California\nPassed guards this run:\n  g1: expect text title");

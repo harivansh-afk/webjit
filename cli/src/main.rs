@@ -10,7 +10,7 @@ mod session;
 mod surface;
 
 use crate::profile::span;
-use anyhow::{bail, Result};
+use anyhow::Result;
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
@@ -18,97 +18,101 @@ const SKILL: &str = include_str!("../../skills/bdu/SKILL.md");
 
 #[derive(Subcommand)]
 enum SkillsCmd {
+    /// Print the agent reference shipped with this binary.
     Get,
 }
 
 #[derive(Parser)]
 #[command(
-    name = "bdu",
+    name = bdu_core::APP_NAME,
     version,
-    about = "A browser for agents that pays the model once per task"
+    about = "Drive Chrome with snapshots and guarded browser programs."
 )]
 struct Cli {
-    /// Chrome DevTools HTTP endpoint
+    /// Chrome DevTools HTTP endpoint.
     #[arg(long, global = true, env = "BDU_CDP")]
     cdp: Option<String>,
-    /// Session name: one tab per session
+    /// Session name: one tab per session.
     #[arg(long, global = true, env = "BDU_SESSION", default_value = "default")]
     session: String,
-    /// JSON output
+    /// JSON output.
     #[arg(long, global = true)]
     json: bool,
-    /// Print a span tree of where the milliseconds went
+    /// Print a span tree of where the milliseconds went.
     #[arg(long, global = true)]
     profile: bool,
-    /// Print each executed program statement and elapsed milliseconds
+    /// Print each executed program statement and elapsed milliseconds.
     #[arg(long, global = true)]
     verbose: bool,
-    /// Keep the tab in the background (no bringToFront on actions)
-    #[arg(long, global = true)]
-    background: bool,
     #[command(subcommand)]
     cmd: Cmd,
 }
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Manage bdu's persistent headful Chromium
+    /// Diagnose browser discovery, connection, provider, and local storage.
+    Doctor,
+    /// Manage bdu's persistent Chromium.
     Browser {
         #[command(subcommand)]
         cmd: browser::BrowserCmd,
     },
-    /// Serve browser tools over MCP stdio
+    /// Serve browser tools over MCP stdio.
     Mcp,
-    /// Read the embedded agent reference
+    /// Read the embedded agent reference.
     Skills {
         #[command(subcommand)]
         cmd: SkillsCmd,
     },
-    /// Open a URL in the session tab (creates the tab)
+    /// Open a URL in the session tab (creates the tab).
     Open { url: String },
-    /// Typed state of the page with refs
+    /// Show typed page state with stable node refs.
     Snapshot {
-        /// Interactive elements, headings and links only
+        /// Interactive elements, headings and links only.
         #[arg(short, long)]
         interactive: bool,
-        /// Token budget
+        /// Token budget.
         #[arg(long, default_value_t = 1500)]
         budget: usize,
-        /// Full tree, no budget
+        /// Full tree, no budget.
         #[arg(long)]
         full: bool,
-        /// Raw source CDP JSON (AX also includes URL and title), for fixtures
+        /// Raw source CDP JSON (AX also includes URL and title), for fixtures.
         #[arg(long)]
         raw: bool,
     },
-    /// Capture the viewport as a JPEG
+    /// Capture the viewport as a JPEG.
     Screenshot {
         #[arg(long)]
         out: Option<String>,
     },
-    /// Click an element: a ref (e42) or `role "name"`
+    /// Click an element: a ref (e42) or `role "name"`.
     Click { target: Vec<String> },
-    /// Clear and type into an element; --submit presses Enter
+    /// Clear and type into an element; --submit presses Enter.
     Fill {
         #[arg(long)]
         submit: bool,
         target: String,
         text: String,
     },
-    /// Select an option by value or label
+    /// Select an option by value or label.
     Select { target: String, value: String },
-    /// Press a key, e.g. Enter, Tab, Control+a
+    /// Press a key such as Enter, Tab, or Control+a.
     Key { keys: String },
-    /// Scroll the page by pixels
+    /// Scroll the page by pixels.
     Scroll {
         #[arg(default_value_t = 800)]
         dy: i64,
     },
-    /// Read something: `text <target>`, `url`, `title`
-    Get { what: String, target: Vec<String> },
-    /// Wait until the page is quiet
+    /// Read something: `text <target>`, `url`, `title`.
+    Get {
+        #[arg(value_parser = ["text", "url", "title"])]
+        what: String,
+        target: Vec<String>,
+    },
+    /// Wait until the page is quiet.
     Settle,
-    /// Run a goal: one model call writes a program, the runtime executes it
+    /// Run a goal: one model call writes a program, the runtime executes it.
     Run {
         goal: String,
         #[arg(long, default_value_t = 12)]
@@ -116,19 +120,33 @@ enum Cmd {
         #[arg(long)]
         no_registry: bool,
     },
-    /// Execute a program from stdin (or a file) with no model
-    Program { file: Option<String> },
-    /// Close the session tab
-    Close,
-    /// Stored programs: `registry list [site]`, `registry clear [site]`, `registry prune [site]`
-    Registry {
-        action: String,
-        site: Option<String>,
+    /// Execute a program from stdin (or a file) with no model.
+    Program {
+        file: Option<String>,
+        /// Cache an evidence-checked success for this goal and replay matching goals.
+        #[arg(long)]
+        goal: Option<String>,
     },
+    /// Close the session tab.
+    Close,
+    /// Inspect, clear, or prune stored browser programs.
+    Registry {
+        #[command(subcommand)]
+        cmd: RegistryCmd,
+    },
+}
+#[derive(Subcommand)]
+enum RegistryCmd {
+    /// List stored programs, optionally for one site.
+    List { site: Option<String> },
+    /// Clear stored programs, optionally for one site.
+    Clear { site: Option<String> },
+    /// Remove legacy entries that lack checked evidence.
+    Prune { site: Option<String> },
 }
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
     if cli.profile {
         profile::enable();
@@ -137,29 +155,41 @@ async fn main() -> Result<()> {
     if cli.profile {
         eprintln!("{}", profile::report());
     }
-    result
+    match result {
+        Ok(true) => std::process::ExitCode::SUCCESS,
+        Ok(false) => std::process::ExitCode::FAILURE,
+        Err(error) => {
+            let message = if cli.verbose {
+                format!("{error:#}")
+            } else {
+                error.to_string().replace('\n', " ")
+            };
+            if cli.json {
+                println!("{}", json!({"ok":false,"error":message}));
+            } else {
+                eprintln!("error: {message}");
+            }
+            std::process::ExitCode::FAILURE
+        }
+    }
 }
 
-async fn go(cli: &Cli) -> Result<()> {
+async fn go(cli: &Cli) -> Result<bool> {
     let _total = span("total");
     let ops = ops::Ops {
-        cdp: match &cli.cdp {
-            Some(endpoint) => endpoint.clone(),
-            None if matches!(cli.cmd, Cmd::Browser { .. } | Cmd::Skills { .. }) => String::new(),
-            None => browser::default_endpoint().await,
-        },
-        background: cli.background,
+        cdp: cli.cdp.clone(),
         verbose: cli.verbose,
     };
     let name = &cli.session;
-    let value = match &cli.cmd {
+    let mut value = match &cli.cmd {
+        Cmd::Doctor => browser::doctor(cli.cdp.as_deref()).await?,
         Cmd::Browser { cmd } => browser::run(cmd).await?,
-        Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await,
+        Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
         Cmd::Skills {
             cmd: SkillsCmd::Get,
         } => {
             print!("{}", SKILL);
-            return Ok(());
+            return Ok(true);
         }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
@@ -188,18 +218,18 @@ async fn go(cli: &Cli) -> Result<()> {
             max_calls,
             no_registry,
         } => ops.run(name, goal, *max_calls, *no_registry).await?,
-        Cmd::Program { file } => {
+        Cmd::Program { file, goal } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            ops.program(name, &src, None).await?
+            ops.program(name, &src, goal.as_deref()).await?
         }
         Cmd::Close => ops.close(name).await?,
-        Cmd::Registry { action, site } => {
+        Cmd::Registry { cmd } => {
             let reg = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
-            match action.as_str() {
-                "list" => {
+            match cmd {
+                RegistryCmd::List { site } => {
                     let items = reg.list(site.as_deref());
                     let text = items
                         .iter()
@@ -219,12 +249,25 @@ async fn go(cli: &Cli) -> Result<()> {
                         .join("\n");
                     json!({"text": text, "items": items.iter().map(|(_, c)| c).collect::<Vec<_>>()})
                 }
-                "prune" => json!({"text": format!("pruned {}", reg.prune(site.as_deref())?)}),
-                "clear" => json!({"text": format!("cleared {}", reg.clear(site.as_deref()))}),
-                other => bail!("registry {other}: use list, prune or clear"),
+                RegistryCmd::Prune { site } => {
+                    json!({"text": format!("pruned {}", reg.prune(site.as_deref())?)})
+                }
+                RegistryCmd::Clear { site } => {
+                    json!({"text": format!("cleared {}", reg.clear(site.as_deref()))})
+                }
             }
         }
     };
+    let failed = value["success"] == false;
+    value["ok"] = json!(!failed);
+    if failed && !cli.json {
+        anyhow::bail!(
+            "{}",
+            value["error"]
+                .as_str()
+                .unwrap_or("Program did not complete; inspect a snapshot and retry")
+        );
+    }
     if cli.json || matches!(cli.cmd, Cmd::Snapshot { raw: true, .. }) {
         println!("{value}");
     } else {
@@ -249,12 +292,12 @@ async fn go(cli: &Cli) -> Result<()> {
             .into(),
             Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
-            Cmd::Browser { .. } | Cmd::Registry { .. } => {
+            Cmd::Doctor | Cmd::Browser { .. } | Cmd::Registry { .. } => {
                 value["text"].as_str().unwrap_or_default().into()
             }
             Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
     }
-    Ok(())
+    Ok(!failed)
 }

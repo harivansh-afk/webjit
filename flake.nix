@@ -35,6 +35,9 @@
           cargoLock.lockFile = ./Cargo.lock;
           nativeBuildInputs = [ pkgs.pkg-config ];
           doCheck = false;
+          env = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            BDU_CHROMIUM_DEFAULT = "${chromium-agent}/bin/chromium";
+          };
           postInstall = ''
             mkdir -p $out/share/bdu
             cp -r ${self}/skills $out/share/bdu/skills

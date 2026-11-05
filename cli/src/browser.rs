@@ -11,15 +11,119 @@ use std::{
     time::Duration,
 };
 
-const PATCHED: &str =
-    "/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium";
-const FOREIGN: &str = "http://127.0.0.1:19222";
+const DEFAULT: Option<&str> = option_env!("BDU_CHROMIUM_DEFAULT");
+const NAMES: &[&str] = &[
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "chrome",
+    "brave",
+    "brave-browser",
+    "microsoft-edge",
+];
 
 #[derive(Subcommand)]
 pub enum BrowserCmd {
-    Start,
+    /// Start the persistent browser, keeping it offscreen when a display exists.
+    Start {
+        /// Show the browser window so you can log in.
+        #[arg(long, conflicts_with = "headless")]
+        headed: bool,
+        /// Run without a window even when a display exists.
+        #[arg(long)]
+        headless: bool,
+    },
+    /// Stop the owned browser while preserving its profile.
     Stop,
+    /// Show the owned browser's status.
     Status,
+    /// Download stable Chrome for Testing into the data directory.
+    Install,
+}
+
+struct Binary {
+    path: PathBuf,
+    patched: bool,
+}
+fn executable(path: &std::path::Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.metadata()
+        .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+fn on_path(name: &std::ffi::OsStr) -> Option<PathBuf> {
+    let path = PathBuf::from(name);
+    if path.components().count() > 1 {
+        return executable(&path).then_some(path);
+    }
+    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+        .map(|d| d.join(name))
+        .find(|p| executable(p))
+}
+fn same_binary(a: &std::path::Path, b: &std::path::Path) -> bool {
+    a.canonicalize()
+        .ok()
+        .zip(b.canonicalize().ok())
+        .is_some_and(|(a, b)| a == b)
+}
+fn discover() -> Result<Binary> {
+    if let Some(value) = std::env::var_os("BDU_CHROMIUM").filter(|v| !v.is_empty()) {
+        let path = on_path(&value).with_context(|| {
+            format!(
+                "BDU_CHROMIUM={} is not executable; set it to a Chrome binary or unset it",
+                value.to_string_lossy()
+            )
+        })?;
+        let patched = DEFAULT.is_some_and(|d| same_binary(&path, std::path::Path::new(d)));
+        return Ok(Binary { path, patched });
+    }
+    if let Some(path) = DEFAULT.map(PathBuf::from).filter(|p| executable(p)) {
+        return Ok(Binary {
+            path,
+            patched: true,
+        });
+    }
+    if let Ok(path) = fs::read_to_string(bdu_core::data_dir().join("chrome/current")) {
+        let path = PathBuf::from(path.trim());
+        if executable(&path) {
+            return Ok(Binary {
+                path,
+                patched: false,
+            });
+        }
+    }
+    for name in NAMES {
+        if let Some(path) = on_path(name.as_ref()) {
+            return Ok(Binary {
+                path,
+                patched: false,
+            });
+        }
+    }
+    #[cfg(target_os = "macos")]
+    for root in [
+        PathBuf::from("/Applications"),
+        directories::BaseDirs::new()
+            .unwrap()
+            .home_dir()
+            .join("Applications"),
+    ] {
+        for app in [
+            "Google Chrome",
+            "Chromium",
+            "Brave Browser",
+            "Microsoft Edge",
+        ] {
+            let path = root.join(format!("{app}.app/Contents/MacOS/{app}"));
+            if executable(&path) {
+                return Ok(Binary {
+                    path,
+                    patched: false,
+                });
+            }
+        }
+    }
+    bail!("No browser found: searched BDU_CHROMIUM, the compiled default, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `bdu browser install` or set BDU_CHROMIUM", NAMES.join(", "))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -29,6 +133,8 @@ struct State {
     profile: PathBuf,
     /// Linux process birth time prevents signalling a recycled PID.
     start_ticks: String,
+    #[serde(default)]
+    headless: bool,
 }
 impl State {
     fn endpoint(&self) -> String {
@@ -39,17 +145,17 @@ impl State {
     }
 }
 
-fn root(var: &str, fallback: &str) -> PathBuf {
-    std::env::var_os(var)
-        .filter(|s| !s.is_empty())
+pub fn state_dir() -> PathBuf {
+    let base = directories::BaseDirs::new().expect("home directory must be available");
+    std::env::var_os("XDG_STATE_HOME")
+        .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            PathBuf::from(std::env::var_os("HOME").expect("HOME must be set")).join(fallback)
+            base.state_dir()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| base.data_local_dir().join("state"))
         })
-        .join("bdu")
-}
-fn state_dir() -> PathBuf {
-    root("XDG_STATE_HOME", ".local/state")
+        .join(bdu_core::APP_NAME)
 }
 fn state_path() -> PathBuf {
     state_dir().join("browser.json")
@@ -57,6 +163,7 @@ fn state_path() -> PathBuf {
 fn load() -> Option<State> {
     serde_json::from_slice(&fs::read(state_path()).ok()?).ok()
 }
+#[cfg(target_os = "linux")]
 fn birth(pid: u32) -> Option<String> {
     let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let fields: Vec<_> = stat.rsplit_once(") ")?.1.split_whitespace().collect();
@@ -64,6 +171,18 @@ fn birth(pid: u32) -> Option<String> {
         return None;
     }
     fields.get(19).map(|s| s.to_string())
+}
+#[cfg(not(target_os = "linux"))]
+fn birth(pid: u32) -> Option<String> {
+    if unsafe { libc::kill(pid as i32, 0) } != 0 {
+        return None;
+    }
+    let output = Command::new("ps")
+        .args(["-p", &pid.to_string(), "-o", "lstart="])
+        .output()
+        .ok()?;
+    let stamp = String::from_utf8(output.stdout).ok()?.trim().to_owned();
+    (output.status.success() && !stamp.is_empty()).then_some(stamp)
 }
 fn client() -> reqwest::Client {
     reqwest::Client::builder()
@@ -82,13 +201,28 @@ async fn version(endpoint: &str) -> Result<Value> {
         .await?)
 }
 
-pub async fn default_endpoint() -> String {
-    if let Some(s) = load() {
-        if s.alive() && version(&s.endpoint()).await.is_ok() {
-            return s.endpoint();
-        }
+/// Resolve lazily: MCP initialization and diagnostics never launch a browser.
+pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
+    if let Some(endpoint) = explicit {
+        version(endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `bdu browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
+        return Ok(endpoint.to_owned());
     }
-    FOREIGN.into()
+    if let Some(s) = load().filter(State::alive) {
+        version(&s.endpoint())
+            .await
+            .context("Owned browser is unresponsive; run `bdu browser stop` then retry")?;
+        return Ok(s.endpoint());
+    }
+    run(&BrowserCmd::Start {
+        headed: false,
+        headless: false,
+    })
+    .await?;
+    let endpoint = load()
+        .context("Browser state missing after launch; run `bdu doctor`")?
+        .endpoint();
+    eprintln!("bdu: started browser at {endpoint}");
+    Ok(endpoint)
 }
 
 pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
@@ -103,9 +237,10 @@ pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
         bail!("lock browser state");
     }
     match cmd {
-        BrowserCmd::Start => start().await,
+        BrowserCmd::Start { headed, headless } => start(*headed, *headless).await,
         BrowserCmd::Stop => stop().await,
         BrowserCmd::Status => status().await,
+        BrowserCmd::Install => install().await,
     }
 }
 async fn status() -> Result<Value> {
@@ -128,29 +263,62 @@ async fn status() -> Result<Value> {
         "text":format!("{} port={} profile={} tabs={} pid={}", v["Browser"].as_str().unwrap_or("Chromium"), s.port, s.profile.display(), count, s.pid)}),
     )
 }
-async fn start() -> Result<Value> {
-    if load().is_some_and(|s| s.alive()) {
-        return status().await;
+async fn start(headed: bool, headless: bool) -> Result<Value> {
+    let display = cfg!(target_os = "macos")
+        || std::env::var_os("WAYLAND_DISPLAY").is_some()
+        || std::env::var_os("DISPLAY").is_some();
+    if headed && !display {
+        bail!("No display is available; use --headless or attach with --cdp to a desktop browser");
+    }
+    if let Some(s) = load().filter(State::alive) {
+        if headed && !s.headless {
+            let browser = bdu_cdp::Browser::connect(&s.endpoint()).await?;
+            if let Some(tab) = browser.targets().await?.first() {
+                let window = browser
+                    .conn
+                    .send(
+                        "Browser.getWindowForTarget",
+                        json!({"targetId":tab.id}),
+                        None,
+                    )
+                    .await?;
+                browser
+                    .conn
+                    .send(
+                        "Browser.setWindowBounds",
+                        json!({"windowId":window["windowId"],"bounds":{"windowState":"normal"}}),
+                        None,
+                    )
+                    .await?;
+                browser.conn.send("Browser.setWindowBounds", json!({"windowId":window["windowId"],"bounds":{"left":80,"top":80,"width":1280,"height":900}}), None).await?;
+                browser.attach(&tab.id).await?.bring_to_front().await?;
+            }
+            return status().await;
+        }
+        if (headed && s.headless) || (headless && !s.headless) {
+            eprintln!("bdu: restarting browser to change display mode; profile is preserved, tabs will close");
+            stop().await?;
+        } else {
+            return status().await;
+        }
     }
     let port: u16 = 19223;
     // Reserve-check before launch; never adopt a foreign process already using this port.
+    // Choose another high port when a different profile or user owns the preferred port.
     let probe = std::net::TcpListener::bind(("127.0.0.1", port))
-        .context("owned browser port is already in use")?;
+        .or_else(|_| std::net::TcpListener::bind(("127.0.0.1", 0)))?;
+    let port = probe.local_addr()?.port();
     drop(probe);
-    let profile = root("XDG_DATA_HOME", ".local/share").join("profile");
+    let profile = bdu_core::data_dir().join("profile");
     fs::create_dir_all(&profile)?;
-    let binary = std::env::var_os("BDU_CHROMIUM").unwrap_or_else(|| {
-        if std::path::Path::new(PATCHED).is_file() { PATCHED.into() }
-        else { eprintln!("warning: patched Chromium unavailable; using chromium on PATH (native Agent actions may be unavailable)"); "chromium".into() }
-    });
+    let binary = discover()?;
     let log = fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(state_dir().join("browser.log"))?;
-    let mut command = Command::new(binary);
+    let mut command = Command::new(&binary.path);
     command
         .args([
-            "--ozone-platform=wayland",
             "--disable-gpu-compositing",
             "--remote-debugging-address=127.0.0.1",
             "--no-first-run",
@@ -158,9 +326,7 @@ async fn start() -> Result<Value> {
             "--disable-background-timer-throttling",
             "--disable-renderer-backgrounding",
             "--disable-backgrounding-occluded-windows",
-            "--window-position=-5000,-5000",
             "--window-size=1280,900",
-            "--enable-agent-protocol",
         ])
         .arg(format!("--user-data-dir={}", profile.display()))
         .arg(format!("--remote-debugging-port={port}"))
@@ -168,6 +334,17 @@ async fn start() -> Result<Value> {
         .stdin(Stdio::null())
         .stdout(log.try_clone()?)
         .stderr(log);
+    if headless || !display {
+        command.arg("--headless=new");
+    } else if !headed {
+        command.arg("--window-position=-5000,-5000");
+    }
+    if !headless && std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        command.arg("--ozone-platform=wayland");
+    }
+    if binary.patched {
+        command.arg("--enable-agent-protocol");
+    }
     // Detach from the invoking terminal while retaining the user's display environment.
     unsafe {
         command.pre_exec(|| {
@@ -184,6 +361,7 @@ async fn start() -> Result<Value> {
         port,
         profile,
         start_ticks: birth(pid).context("Chromium exited during launch")?,
+        headless: headless || !display,
     };
     for _ in 0..150 {
         if child.try_wait()?.is_some() {
@@ -243,6 +421,139 @@ async fn stop() -> Result<Value> {
     Ok(json!({"running":false,"text":"owned browser stopped"}))
 }
 
+fn platform() -> Result<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("linux", "x86_64") => Ok("linux64"),
+        ("linux", "aarch64") => Ok("linux-arm64"),
+        ("macos", "aarch64") => Ok("mac-arm64"),
+        ("macos", "x86_64") => Ok("mac-x64"),
+        (os, arch) => bail!("Chrome for Testing does not support {os}/{arch}; install Chromium and set BDU_CHROMIUM"),
+    }
+}
+
+async fn install() -> Result<Value> {
+    use std::io::Write;
+    let platform = platform()?;
+    let http = reqwest::Client::builder()
+        .timeout(Duration::from_secs(600))
+        .build()?;
+    let manifest: Value = http.get("https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json")
+        .send().await?.error_for_status()?.json().await?;
+    let stable = &manifest["channels"]["Stable"];
+    let version = stable["version"]
+        .as_str()
+        .context("Stable Chrome version missing; retry `bdu browser install`")?;
+    anyhow::ensure!(
+        version.bytes().all(|c| c.is_ascii_digit() || c == b'.'),
+        "Invalid Chrome version in download manifest"
+    );
+    let url = stable["downloads"]["chrome"].as_array().and_then(|a| a.iter().find(|v| v["platform"] == platform))
+        .and_then(|v| v["url"].as_str()).with_context(|| format!("Chrome for Testing has no stable {platform} build; install Chromium with your package manager and set BDU_CHROMIUM"))?;
+    let root = bdu_core::data_dir().join("chrome");
+    fs::create_dir_all(&root)?;
+    let destination = root.join(format!("{version}-{platform}"));
+    if !destination.exists() {
+        let staging = root.join("download.tmp");
+        if staging.exists() {
+            fs::remove_dir_all(&staging)?;
+        }
+        fs::create_dir(&staging)?;
+        let archive = staging.join("chrome.zip");
+        let mut file = fs::File::create(&archive)?;
+        let mut response = http.get(url).send().await?.error_for_status()?;
+        while let Some(chunk) = response.chunk().await? {
+            file.write_all(&chunk)?;
+        }
+        drop(file);
+        let unpack = staging.clone();
+        tokio::task::spawn_blocking(move || -> Result<()> {
+            zip::ZipArchive::new(fs::File::open(&archive)?)?.extract(&unpack)?;
+            fs::remove_file(archive)?;
+            Ok(())
+        })
+        .await??;
+        fs::rename(staging, &destination)?;
+    }
+    let binary =
+        destination
+            .join(format!("chrome-{platform}"))
+            .join(if cfg!(target_os = "macos") {
+                "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+            } else {
+                "chrome"
+            });
+    anyhow::ensure!(
+        executable(&binary),
+        "Downloaded Chrome is not executable; remove {} and retry `bdu browser install`",
+        destination.display()
+    );
+    fs::write(
+        root.join("current.tmp"),
+        binary.to_string_lossy().as_bytes(),
+    )?;
+    fs::rename(root.join("current.tmp"), root.join("current"))?;
+    Ok(
+        json!({"version":version,"path":binary,"text":format!("Installed Chrome for Testing {version}: {}", binary.display())}),
+    )
+}
+
+fn bytes(path: &std::path::Path) -> u64 {
+    let Ok(meta) = path.symlink_metadata() else {
+        return 0;
+    };
+    if meta.is_file() {
+        return meta.len();
+    }
+    if !meta.is_dir() {
+        return 0;
+    }
+    fs::read_dir(path)
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|e| bytes(&e.path()))
+        .sum()
+}
+
+pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
+    let binary = discover();
+    let browser = match &binary {
+        Ok(binary) => {
+            let version = Command::new(&binary.path)
+                .arg("--version")
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+                .unwrap_or_else(|| "version unavailable".into());
+            format!("{} ({version})", binary.path.display())
+        }
+        Err(e) => e.to_string(),
+    };
+    let owned = load().filter(State::alive);
+    let endpoint = explicit
+        .map(str::to_owned)
+        .or_else(|| owned.as_ref().map(State::endpoint));
+    let reachable = match &endpoint {
+        Some(url) => version(url).await.is_ok(),
+        None => false,
+    };
+    let provider = match bdu_model::Client::from_env() {
+        Ok(_) => "configured for run".to_owned(),
+        Err(e) => format!("{e}; program needs no provider key"),
+    };
+    let data = bdu_core::data_dir();
+    let state = state_dir();
+    let sessions = crate::session::dir();
+    let registry = bdu_registry::Registry::default_root();
+    let text = format!("browser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+        if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
+        registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
+    Ok(
+        json!({"browser":browser,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -254,6 +565,7 @@ mod tests {
             port: 19223,
             profile: PathBuf::from("/tmp/profile"),
             start_ticks: birth(pid).unwrap(),
+            headless: true,
         };
         assert!(s.alive());
         s.start_ticks.push('0');

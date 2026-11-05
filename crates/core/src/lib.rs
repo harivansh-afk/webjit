@@ -1141,3 +1141,12 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         variable: None,
     })
 }
+
+/// Shared application identity and persistent storage root.
+pub const APP_NAME: &str = "bdu";
+pub fn data_dir() -> std::path::PathBuf {
+    directories::BaseDirs::new()
+        .expect("home directory must be available")
+        .data_dir()
+        .join(APP_NAME)
+}

@@ -58,7 +58,7 @@ pub struct Client {
 impl Client {
     pub fn from_env() -> Result<Self> {
         Self::from_settings(
-            |key| std::env::var(key).ok(),
+            |key| std::env::var(key).ok().filter(|v| !v.trim().is_empty()),
             std::env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("ANTHROPIC_")),
         )
     }

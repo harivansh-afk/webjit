@@ -11,19 +11,23 @@ pub struct Session {
     pub cdp: String,
 }
 
-fn dir() -> PathBuf {
-    if let Ok(d) = std::env::var("XDG_RUNTIME_DIR") {
-        return PathBuf::from(d).join("bdu");
-    }
-    std::env::temp_dir().join(format!("bdu-{}", whoami()))
-}
-
-fn whoami() -> String {
-    std::env::var("USER").unwrap_or_else(|_| "user".into())
+pub fn dir() -> PathBuf {
+    use std::hash::{Hash, Hasher};
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    bdu_core::data_dir().hash(&mut hash);
+    let root = std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join(format!("bdu-{}", unsafe { libc::getuid() })));
+    root.join(format!("bdu-{:x}", hash.finish()))
 }
 
 pub fn path(name: &str) -> PathBuf {
-    dir().join(format!("{name}.json"))
+    {
+        // Encode names rather than treating client input as a filesystem path.
+        let encoded: String = name.bytes().map(|b| format!("{b:02x}")).collect();
+        dir().join(format!("{encoded}.json"))
+    }
 }
 
 pub fn load(name: &str) -> Option<Session> {
@@ -32,8 +36,12 @@ pub fn load(name: &str) -> Option<Session> {
 }
 
 pub fn save(name: &str, s: &Session) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir())?;
-    std::fs::write(path(name), serde_json::to_string(s)?).context("write session")
+    std::fs::set_permissions(dir(), std::fs::Permissions::from_mode(0o700))?;
+    let temporary = path(&format!("{name}.tmp-{}", std::process::id()));
+    std::fs::write(&temporary, serde_json::to_string(s)?).context("write session")?;
+    std::fs::rename(temporary, path(name)).context("save session")
 }
 
 pub fn clear(name: &str) {

@@ -162,7 +162,6 @@ pub struct Executor {
     queried_css: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
-    pub unproven_requirements: Vec<String>,
     requirements: Vec<String>,
     evidence_reads: std::collections::HashSet<String>,
     guards: Vec<String>,
@@ -173,7 +172,6 @@ impl Executor {
             navigation_policy: None,
             proof_summary: None,
             evidence_required: false,
-            unproven_requirements: Vec::new(),
             requirements: Vec::new(),
             evidence_reads: Default::default(),
             guards: Vec::new(),
@@ -298,21 +296,11 @@ impl Executor {
         self.evidence_required = required;
         self
     }
-    pub fn seen_hrefs(&self) -> Vec<String> {
-        let mut links: Vec<_> = self
-            .navigation_policy
-            .as_ref()
-            .map(|p| p.lock().unwrap().seen.iter().cloned().collect())
-            .unwrap_or_default();
-        links.sort();
-        links
-    }
     fn evidence_mode(&self) -> bool {
         self.evidence_required || !self.requirements.is_empty()
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
-        self.unproven_requirements.clear();
         self.evidence_reads.clear();
         self.guards.clear();
     }
@@ -338,19 +326,6 @@ impl Executor {
         format!(
             "Requirements (retain these IDs):\n{requirements}\nPassed guards this run:\n{guards}"
         )
-    }
-    /// Host-recorded evidence from this execution only, never planner proof claims.
-    pub fn verification_evidence(
-        &self,
-        vars: &HashMap<String, String>,
-    ) -> (Vec<String>, Vec<(String, String)>, Vec<String>) {
-        let mut reads: Vec<_> = self
-            .evidence_reads
-            .iter()
-            .filter_map(|k| vars.get(k).map(|v| (k.clone(), v.clone())))
-            .collect();
-        reads.sort_by(|a, b| a.0.cmp(&b.0));
-        (self.requirements.clone(), reads, self.guards.clone())
     }
     /// Present only after an evidence-checked, grounded return in this execution.
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
@@ -428,8 +403,7 @@ impl Executor {
                         .into(),
                 );
             }
-            self.unproven_requirements = unproven;
-            if self.unproven_requirements.is_empty() {
+            {
                 summary = Some(
                     self.requirements
                         .iter()

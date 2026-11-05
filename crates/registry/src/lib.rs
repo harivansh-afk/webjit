@@ -160,9 +160,7 @@ fn template_regex(template: &str) -> Result<Regex> {
 
 impl Registry {
     pub fn default_root() -> PathBuf {
-        directories::ProjectDirs::from("sh", "harivan", "bdu")
-            .map(|p| p.data_dir().join("registry"))
-            .unwrap_or_else(|| PathBuf::from(".bdu-registry"))
+        bdu_core::data_dir().join("registry")
     }
 
     pub fn open(root: PathBuf) -> Self {
@@ -252,18 +250,9 @@ impl Registry {
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
     pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
-        self.store_language(goal, program, "dsl", proof)
-    }
-
-    pub fn store_language(
-        &self,
-        goal: &str,
-        program: &str,
-        language: &str,
-        proof: &ProofSummary,
-    ) -> Result<PathBuf> {
+        let language = "dsl";
         anyhow::ensure!(
-            language == "dsl" && valid_proof(proof),
+            valid_proof(proof),
             "registry requires evidence-checked DSL proof"
         );
         let site = site_of(goal).context("goal has no URL; cannot key the capability")?;

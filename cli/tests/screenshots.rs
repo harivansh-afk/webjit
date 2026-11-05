@@ -80,8 +80,8 @@ async fn mock(
 async fn viewport_jpeg_and_program_reentry() -> Result<()> {
     let cdp = std::env::var("BDU_CDP")?;
     let session = format!("screenshot-live-{}", std::process::id());
-    let url = "data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>";
-    cli(&cdp, &session, &["open", url]).await?;
+    let url = format!("data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>#{session}");
+    cli(&cdp, &session, &["open", &url]).await?;
     let browser = bdu_cdp::Browser::connect(&cdp).await?;
     let target = browser
         .targets()
@@ -111,7 +111,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
             let listener = TcpListener::bind("127.0.0.1:0").await?;
             let base = format!("http://{}", listener.local_addr()?);
             let programs = vec![
-                format!("navigate {url}\nscreenshot\nread t = heading"),
+                "screenshot\nread t = heading".into(),
                 "require identify the canvas\nread title = heading\nreturn The canvas contains a black rectangle. proved r1=title".into(),
             ];
             let server =
@@ -145,7 +145,6 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
             let result: Value = serde_json::from_slice(&output.stdout)?;
             assert_eq!(result["success"], true, "{result}");
             assert_eq!(result["screenshots"], 1);
-            assert!(result["screenshot_bytes"].as_u64().unwrap() > 0);
             let requests = server.await??;
             let messages = requests[1]["messages"].as_array().unwrap();
             let images: Vec<_> = messages

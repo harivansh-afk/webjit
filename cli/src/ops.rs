@@ -1,6 +1,6 @@
 //! Shared one-shot browser operations for the CLI and MCP server.
 use crate::{profile::span, run, session, surface::ChromeSurface};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use bdu_cdp::Browser;
 use bdu_core::{resolve, Surface, Target};
 use serde_json::{json, Value};
@@ -8,8 +8,7 @@ use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct Ops {
-    pub cdp: String,
-    pub background: bool,
+    pub cdp: Option<String>,
     pub verbose: bool,
 }
 
@@ -24,24 +23,26 @@ impl Ops {
         create_url: Option<&str>,
     ) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
         let _s = span("connect");
-        let browser = Arc::new(Browser::connect(&self.cdp).await?);
-        let existing = session::load(name).filter(|s| s.cdp == self.cdp);
+        let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
+        let browser = Arc::new(Browser::connect(&endpoint).await?);
+        let existing = session::load(name).filter(|s| s.cdp == endpoint);
         let target = match (existing, create_url) {
             (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
-            (_, Some(url)) => {
-                let id = browser.new_target(url, self.background).await?;
+            (_, url) => {
+                let id = browser
+                    .new_target(url.unwrap_or("about:blank"), false)
+                    .await?;
                 session::save(
                     name,
                     &session::Session {
                         target: id.clone(),
-                        cdp: self.cdp.clone(),
+                        cdp: endpoint.clone(),
                     },
                 )?;
                 id
             }
-            _ => bail!("no tab for session {:?}; run `bdu open <url>` first", name),
         };
-        let surface = ChromeSurface::attach(&browser, &target, !self.background).await?;
+        let surface = ChromeSurface::attach(&browser, &target, true).await?;
         Ok((browser, Arc::new(surface)))
     }
 
@@ -79,7 +80,7 @@ impl Ops {
     pub async fn screenshot(&self, name: &str, out: Option<&str>) -> Result<Value> {
         let shot = self.capture(name).await?;
         let path = out.map(std::path::PathBuf::from).unwrap_or_else(|| {
-            std::env::temp_dir().join(format!(
+            bdu_core::data_dir().join("screenshots").join(format!(
                 "bdu-screenshot-{}-{}.jpg",
                 std::process::id(),
                 std::time::SystemTime::now()
@@ -88,6 +89,9 @@ impl Ops {
                     .as_nanos()
             ))
         });
+        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)?;
+        }
         std::fs::write(&path, &shot.bytes)?;
         Ok(json!({"path":path, "width":shot.width, "height":shot.height, "bytes":shot.bytes.len()}))
     }
@@ -110,7 +114,16 @@ impl Ops {
         } else {
             bdu_lift::compact(&t, budget, interactive)
         };
-        Ok(json!({"text": text, "nodes": t.root.walk().count()}))
+        let text = format!(
+            "url: {}\ntitle: {}\n{}",
+            t.url,
+            t.title,
+            text.lines()
+                .filter(|l| !l.starts_with("url ") && !l.starts_with("title "))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        Ok(json!({"text": text, "url":t.url,"title":t.title}))
     }
 
     pub async fn click(&self, name: &str, target: &str) -> Result<Value> {
@@ -118,9 +131,9 @@ impl Ops {
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
-        let effect = s.click(r).await.context("click")?;
+        let effect = s.click(r).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"effect": effect, "clicked": r, "quiet": quiet, "url": s.url().await?}))
+        Ok(json!({"effect":effect,"clicked": r, "quiet": quiet, "url": s.url().await?}))
     }
 
     pub async fn fill(&self, name: &str, target: &str, text: &str, submit: bool) -> Result<Value> {
@@ -130,7 +143,7 @@ impl Ops {
         let r = node.r#ref;
         let effect = s.fill(r, text, submit).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"effect": effect, "filled": r, "quiet": quiet}))
+        Ok(json!({"effect":effect,"filled": r, "quiet": quiet}))
     }
 
     pub async fn select(&self, name: &str, target: &str, value: &str) -> Result<Value> {
@@ -139,14 +152,14 @@ impl Ops {
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let effect = s.select(node.r#ref, value).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"effect": effect, "selected": node.r#ref, "quiet": quiet}))
+        Ok(json!({"effect":effect,"selected": node.r#ref, "quiet": quiet}))
     }
 
     pub async fn key(&self, name: &str, keys: &str) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         let effect = s.key(keys).await?;
         let quiet = s.settle().await?;
-        Ok(json!({"effect": effect, "key": keys, "quiet": quiet}))
+        Ok(json!({"effect":effect,"key": keys, "quiet": quiet}))
     }
 
     pub async fn scroll(&self, name: &str, dy: i64) -> Result<Value> {
@@ -194,6 +207,11 @@ impl Ops {
         max_calls: usize,
         no_registry: bool,
     ) -> Result<Value> {
+        bdu_model::Client::from_env().map_err(|e| {
+            anyhow::anyhow!(
+                "Cannot use run: {e}. Use program to execute your own DSL without a provider key."
+            )
+        })?;
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value(
             run::run(b, s, goal, max_calls, self.verbose, no_registry).await?,
@@ -206,7 +224,10 @@ impl Ops {
 
     pub async fn close(&self, name: &str) -> Result<Value> {
         if let Some(sess) = session::load(name) {
-            if let Ok(b) = Browser::connect(&self.cdp).await {
+            if self.cdp.as_ref().is_some_and(|cdp| *cdp != sess.cdp) {
+                bail!("Session belongs to another CDP endpoint; use that endpoint to close it");
+            }
+            if let Ok(b) = Browser::connect(&sess.cdp).await {
                 let _ = b.close_target(&sess.target).await;
             }
         }
