@@ -99,6 +99,13 @@ def main():
         'The measurement manifest retains every exact harness invocation and the measured revision/binary hash. The driver reads the OpenAI key from the authorized local file without printing it. The initial interrupted pilot is excluded and retained separately.', '',
         '## Limits and failures', '',
         'See `bench/results/explore-inline/summary.json` for task errors, compile failures and crawl reports. Cross-target attachment is guarded and recorded; task focus is not independently sampled, so zero detected attachment incidents is not proof that every possible shared-browser effect is absent. Standard cargo tests pass with opt-in browser tests ignored; the live experiment supplies browser coverage.']
+    lines += ['', '## Not completed', '']
+    missing=[f"{s['arm']}: {s['rows']}/83 retained tasks" for s in summaries if s['rows']<83]
+    lines.append('Full two-repeat measurement is incomplete: '+ '; '.join(missing)+'. The hard wall budget takes precedence; partial repeats do not establish the rollout gate.' if missing else 'Both requested repeats are complete. The runtime remains opt-in unless all gates pass.')
+    lines += ['', '## Runtime failures', '']
+    for s in summaries:
+        for failure in s['failures']:
+            lines.append(f"- {s['arm']}, `{failure['task']}`: {failure['error'].strip().splitlines()[-1]}")
     lines += ['', '## Inline acceptance failures', '']
     for repeat in (1,2):
         name=f'on-{repeat}'
