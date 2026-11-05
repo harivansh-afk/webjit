@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bdu decision tree</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f7f6f2; --fg: #1c1b18; --mute: #6b675c; --line: #d9d5ca; --panel: #ffffff;
+  --ok: #2f7d4f; --ok-bg: #e6f3ea; --bad: #a83a2b; --bad-bg: #f8e7e3; --park: #8a6d1f; --park-bg: #f7efd9; --live: #2d5fa6; --live-bg: #e4ecf8;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15161a; --fg: #e8e6df; --mute: #a19d92; --line: #33363d; --panel: #1d1f25;
+  --ok: #7fd49a; --ok-bg: #1d2f24; --bad: #f0907f; --bad-bg: #3a221e; --park: #e3c46a; --park-bg: #332c17; --live: #8fb4ee; --live-bg: #1b2738;
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #15161a; --fg: #e8e6df; --mute: #a19d92; --line: #33363d; --panel: #1d1f25;
+  --ok: #7fd49a; --ok-bg: #1d2f24; --bad: #f0907f; --bad-bg: #3a221e; --park: #e3c46a; --park-bg: #332c17; --live: #8fb4ee; --live-bg: #1b2738;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 80px; }
+h1 { font-size: 28px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 19px; font-weight: 600; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+p { max-width: 70ch; margin: 8px 0; }
+.sub { color: var(--mute); margin-bottom: 24px; }
+code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 4px; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mute); font-weight: 500; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.note { color: var(--mute); font-size: 13.5px; }
+
+/* pipeline */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; position: relative; }
+.step b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.step span { font-size: 12.5px; color: var(--mute); display: block; }
+.step .t { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--live); margin-top: 4px; display: block; }
+.step.fast { border-color: var(--ok); }
+.step.model { border-color: var(--park); }
+
+/* tree */
+.tree { list-style: none; padding: 0; margin: 10px 0; }
+.tree > li { margin: 0 0 10px; }
+.node { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; grid-template-columns: 84px 1fr; gap: 10px 14px; align-items: start; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.b-ok { color: var(--ok); background: var(--ok-bg); }
+.b-bad { color: var(--bad); background: var(--bad-bg); }
+.b-park { color: var(--park); background: var(--park-bg); }
+.b-live { color: var(--live); background: var(--live-bg); }
+.node .q { font-weight: 600; }
+.node .a { color: var(--fg); margin-top: 2px; }
+.node .r { color: var(--mute); font-size: 13.5px; margin-top: 2px; }
+.children { list-style: none; margin: 8px 0 0 28px; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+.children > li { margin: 8px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--mute); margin: 10px 0 0; }
+
+/* gauge */
+.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.gauge { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.gauge b { display: block; font-size: 13px; color: var(--mute); font-weight: 500; }
+.bar { height: 10px; background: var(--line); border-radius: 5px; margin: 8px 0 6px; position: relative; overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--live); border-radius: 5px; }
+.bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--bad); }
+.gauge small { color: var(--mute); font-size: 12.5px; display: block; }
+.gauge .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .node { grid-template-columns: 1fr; } .children { margin-left: 8px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>bdu: how it works, every branch we took, and the distance to SOTA</h1>
+<p class="sub">Written 2026-11-05 at the close of night 2. Every number below is from a judged run on the Online-Mind2Web Easy split (83 tasks) unless the row says otherwise. Agent Sonnet 5.5, judges Opus 5.5 (A reads the click history, B reads what the browser actually showed), 12-call cap.</p>
+
+<h2>Distance to SOTA, this morning</h2>
+<div class="gauges">
+  <div class="gauge"><b>First-visit accuracy (judge B)</b><div class="v">54%</div>
+    <div class="bar"><i style="width:54%"></i><em style="left:83%"></em></div>
+    <small>SOTA 83 to 90% (Claude Computer Use, Operator). Red mark at 83. Clean baseline: 44 and 45 of 83 on two repeats.</small></div>
+  <div class="gauge"><b>First-visit median time</b><div class="v">22 s</div>
+    <div class="bar"><i style="width:100%"></i><em style="left:100%"></em></div>
+    <small>Browser Use Cloud ultrafast median 22 s. Level. Browser is 5 s of it; the rest is 5 Sonnet calls.</small></div>
+  <div class="gauge"><b>Repeat visit, when the fast path fires</b><div class="v">7 to 13 s, 39/39 correct</div>
+    <div class="bar"><i style="width:33%"></i><em style="left:80%"></em></div>
+    <small>Fires on 21% of goals on the second visit, 33% on the third. Gate for default-on is 80%. Zero false accepts on the split and on held-out sites.</small></div>
+  <div class="gauge"><b>Tokens per task</b><div class="v">63k</div>
+    <div class="bar"><i style="width:27%"></i></div>
+    <small>About a quarter of Browser Use and Stagehand on the same tasks and model (115k, 80k on the matched 30).</small></div>
+</div>
+<p>Plain version: as fast as the fastest hosted agent and much cheaper, not as accurate. The repeat-visit path beats everyone on speed but only on a third of goals, and benchmark tasks are all first visits.</p>
+
+<h2>How a task runs today</h2>
+<div class="flow">
+  <div class="step"><b>1. Goal + site</b><span>bdu run "find the price of X on site.com"</span></div>
+  <div class="step fast"><b>2. Registry</b><span>Proven program for this exact goal? Replay, zero calls.</span><span class="t">ms</span></div>
+  <div class="step fast"><b>3. Warm path (opt-in)</b><span>Atlas for this host? Build candidate API calls from the goal, run them inside the page with live cookies, ask the decision model if the rows hold the facts. Accept at p ≥ 0.9.</span><span class="t">3 s try, 7 to 13 s answer</span></div>
+  <div class="step"><b>4. Open + brief</b><span>Hidden tab in our patched Chromium. Native settle. Compact page: title, landmarks, clickable refs, text, SDK signatures if any.</span><span class="t">~5 s browser</span></div>
+  <div class="step model"><b>5. Planner call</b><span>Sonnet writes one whole Python program: actions, guards, reads, <code>require</code> lines, <code>return … proved r1=var</code>.</span><span class="t">~3 s, 10k+ tokens</span></div>
+  <div class="step"><b>6. Execute</b><span>Sandboxed Python with host functions only (navigate, click, type, read, fetch, js). Each action waits for the browser's native stability signal.</span></div>
+  <div class="step model"><b>7. Deopt loop</b><span>Guard fails or program ends without return: re-brief at the current page, Sonnet writes a continuation. Cap 12. This is where 4 of the 5 calls go.</span><span class="t">3 s each</span></div>
+  <div class="step"><b>8. Evidence check</b><span>Every requirement must cite a read variable whose value appears in the answer. Fail: deopt with the requirement named.</span></div>
+  <div class="step fast"><b>9. Learn</b><span>Recording → incremental atlas compile for the host (10 s, ~10 cents). First contact also runs a bounded no-model crawl. Proven program → registry.</span><span class="t">background</span></div>
+</div>
+<p class="note">Steps 2, 3 and 9 are the memory. Steps 5 and 7 are the cost. Step 4 is the browser we own: trusted hidden-tab actions, native settle, fused act, and since night 2 a credentialed <code>Agent.fetch</code> that skips cross-origin enforcement for origins the page already used.</p>
+
+<h3>The four parts</h3>
+<table>
+<tr><th>part</th><th>what it is</th><th>state</th></tr>
+<tr><td>Browser</td><td>Patched Chromium 149 with an <code>Agent</code> DevTools domain: invoke, waitStable, act, fetch. Owned by bdu (<code>bdu browser start</code>), persistent profile, hidden windows, 104 s incremental rebuilds.</td><td>At the floor. ~5 s per task is the site's own load time.</td></tr>
+<tr><td>Runner</td><td>Whole-program planner on Sonnet, sandboxed Python executor, guards, deopt re-entry, evidence contract.</td><td>54% B, 22 s, 5 calls. Ceiling for a planner that writes blind.</td></tr>
+<tr><td>Recorder + compiler</td><td>Every request the page makes, attributed to the action that caused it → URL templates, schemas, decision-model labels (kind, fields, params, safety) → a typed per-site SDK, the atlas.</td><td>Works. 2,000 labelled endpoints across 70 sites. Coverage is what the first visit and the crawl touched.</td></tr>
+<tr><td>Decision model</td><td>OpenAI Decisions API: typed yes/no, choice, score questions, up to 400 per request, under 1 s, output free.</td><td>Earns its keep as labeller and as grader of candidate rows. Negative everywhere it was used to supervise the planner.</td></tr>
+</table>
+
+<h2>The decision tree</h2>
+<div class="legend"><span><span class="badge b-ok">merged</span> in main, measured positive or neutral</span><span><span class="badge b-bad">negative</span> measured, not merged</span><span><span class="badge b-park">parked</span> neutral or blocked, PR open or closed</span><span><span class="badge b-live">open</span> decision pending</span></div>
+
+<ul class="tree">
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Nov 2: What shape should a browser tool for agents have?</div><div class="a">Whole programs, not steps. One model call writes a complete program; the executor runs it with guards and re-enters the model only on failure. Rust CLI over CDP, a lifted accessibility tree as the page representation, parallel read segments, a registry of proven programs.</div><div class="r">Why: step agents pay a model call per action. Smoke set: bdu 24/30 at 5.6 s versus agent-browser 30/30 at 15.9 s. Fast, less accurate, the trade that defines everything after.</div></div>
+<ul class="children">
+
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Night 1, 04:40: Attach to the user's Chrome, or own the browser?</div><div class="a">Own it. Patched Chromium, bdu launches it, no limits on patches except fingerprint evasion for bot walls. Daily Chrome switched to the patched build.</div><div class="r">Why: trusted hidden-tab actions and a native "page settled" signal cut browser time from 9.6 s to 6.1 s and removed the headless bot-wall problem. Owned browser sees the same pages as the user's.</div></div>
+<ul class="children">
+<li><div class="node"><span class="badge b-park">parked</span><div><div class="q">Can protocol work make it faster?</div><div class="a">Fused <code>Agent.act</code> (three messages into one): 13.5 ms vs 14.7 ms. Viewport fix to 1280x900: neutral accuracy, +3 s. Tracker blocking: optional. Read-settle and readiness fences: neutral.</div><div class="r">Lesson: the browser is at its floor. Remaining time is the site loading and the model thinking.</div></div></li>
+</ul></li>
+
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Night 1: Why does the strict judge fail 80% of answers?</div><div class="a">The model asserted success without reading. Evidence-return contract: <code>require</code> lines, <code>return … proved r1=var</code>, answer composed from reads. Plus: never guess URLs, land on error page = deopt.</div><div class="r">Judge B 20% → 56 to 65%. Cost: calls 3 → 5 to 6, wall 18 → 25 s. The single biggest accuracy gain of the project, and the reason we got slower. Hari: "why did we get slower".</div></div>
+<ul class="children">
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Night 2: The contract broke exact-format answers (wiki table, checkboxes). Fix?</div><div class="a">Grounding by citation instead of placeholder: format freely as long as every cited value appears.</div><div class="r">Smoke 24 → 28/30. Gate-20 B 11 → 15. PR #44.</div></div></li>
+</ul></li>
+
+<li><div class="node"><span class="badge b-park">parked</span><div><div class="q">Night 1: Python or the custom DSL as the program language?</div><div class="a">Python on Monty (sandboxed interpreter): dataclasses and annotations yes, exceptions and generators no. Approved as the default; DSL removal and a resident <code>bdu serve</code> not started.</div><div class="r">Measured neutral on accuracy. Needed for the SDK work below.</div></div></li>
+
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Night 1: Where are we against competitors, same model, judge, browser?</div><div class="a">Matched 30 OMW tasks: bdu 6/10 easy at 26 s and 30k tokens; Browser Use 3/10 at 58 s and 115k; Stagehand 5/10 at 23 s and 80k. All three 2 to 4 of 20 on medium and hard.</div><div class="r">Better than the open-source agents on easy; nobody in our setup is good on long tasks; the screenshot agents at 83 to 90% are the real bar.</div></div></li>
+
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Night 1: Put a second model in the loop to check the first? (Decisions API)</div><div class="a">Gate mode: block returns the verifier rejects.</div><div class="r">27 tasks capped, B 50%. Bad loop: the verifier cannot supply what the planner did not read, so rejection just burns calls.</div></div>
+<ul class="children">
+<li><div class="node"><span class="badge b-park">parked</span><div><div class="q">Grade instead of gate: attach a trust label, never block?</div><div class="a">Opt-in <code>BDU_VERIFY=grade</code>. Two repeats on night 2: B 41/46 on vs 45/44 off, 7 s slower, label precision 69 to 74% (bar 75).</div><div class="r">Kept off. The label is useful for a product, not for accuracy.</div></div></li>
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Night 2: Verify every step and re-enter by cheap choice instead of Sonnet?</div><div class="a">Readiness, page identity and effect questions after each transition; a choice over ranked candidates on failure.</div><div class="r">First build: 70% false mismatches, every one escalated to Sonnet, 12-call cap hit, wall doubled. Calibrated build, paired 83: B 36 → 34, wall 34 → 48 s. 47 of 55 deopts bypassed the choice path; 17 were programs that ended without a return. PR #42 open as evidence.</div></div></li>
+</ul></li>
+
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Night 1, late: Why do agents bypass bdu for raw JS and site APIs?</div><div class="a">Because 23 of 24 Easy sites load their content through JSON endpoints and the agents can see them. Decision: record site traffic during runs and compile it into a typed per-site SDK, the JIT API compiler. Decision model labels endpoints and fields. Executed inside the page with the user's cookies.</div><div class="r">Compiler on 18 sites: 11 answerable offline. By hand on IMDb: 4.0 s, 0 calls. Pomerado (YC) does per-task AOT with Playwright; ours is per-site, network-level, verified at run time.</div></div>
+<ul class="children">
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Give the planner the SDK signatures and let it write SDK calls?</div><div class="a">Three passes of planner-driven SDK arms.</div><div class="r">Faster but less accurate every time (B 9/16 vs 11/16 on answerable tasks). The planner misuses functions it has not seen data from. Routing the SDK through the planner is the wrong seam.</div></div></li>
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Answer first without the planner, grade with the decision model, fall back?</div><div class="a">Warm-first hybrid behind <code>BDU_WARM_FIRST=1</code>. Candidates → run in page → predicate "do these rows hold the facts" → phrase with one small call.</div><div class="r">5/38 accepted, 5/5 correct, 7.8 s. 28 fetch failures. PR #40/#41.</div></div>
+<ul class="children">
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Why do 36 of the fetches fail?</div><div class="a">35 were the browser's cross-origin enforcement: the page's own scripts may call the API, an injected fetch may not. Header and origin fixes did nothing. Added <code>Agent.fetch</code> to the patched Chromium: request through the page's own session, no CORS check, bounded to origins the page already used.</div><div class="r">Zero fetch failures. 6 → 10 of 38 accepted, 10/10 correct. The first place the JIT uses the browser patch. PR #41.</div></div></li>
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Does it compound? Every run compiles its site, measure three repeats from an empty atlas.</div><div class="a">Repeat 1 cold: 0 fired, B 36. Repeat 2: 14 fired, 14/14, B 42. Repeat 3: 15 fired, 15/15, B 39. Held-out 12 sites: 2/12 fired, one false accept (a PDF link counted as reading the PDF).</div><div class="r">The thesis holds. Fire rate is the limit. PR #43.</div></div></li>
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">Why only 17%? Hand audit of all 56 rejections.</div><div class="a">Coverage 23 (fact on a page type the first visit never loaded), sequences 14, arguments 8, blocked 5, runtime 4, grader 2. Fixes: chaining, filter params, document-content rule.</div><div class="r">18 and 21 of 83 fired, 16/18 and 21/21 correct. Two thirds of misses are things the first visit did not see. PR #45.</div></div></li>
+<li><div class="node"><span class="badge b-ok">merged</span><div><div class="q">So explore the site on first contact: no model, hidden tabs, search, results, detail, filters, page 2.</div><div class="a">Bounded crawl, 25 loads, 90 s, read-only, after the task returns. 1,347 → 2,000 labelled endpoints across 70 sites for under a dollar.</div><div class="r">Second visit 21% fired, third 33%, 39/39 correct, zero false accepts including held-out. 8 brand-new sites: 5/8 cold → 7/8 warm at 10 s. Gate (80%, 12 s) still far. PR #47.</div></div></li>
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Crawl during call one so the first visit is warm by call two?</div><div class="a">Inline exploration on the same browser, warm attempt before each re-entry.</div><div class="r">First visits slower, 33 → 46 s: the crawl competes with the task's own loads. Inline accepts 6/9 correct because unlabelled endpoints were allowed. PR #48 not merged.</div></div></li>
+</ul></li>
+</ul></li>
+
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Night 2: Half the calls are "explore, then answer". Make the answer call cheap?</div><div class="a">Two-phase: when a program ends without return but has reads, a fast model (Haiku 4.5; the gateway has no Haiku 5.5) writes only the return.</div><div class="r">44 of 279 completions accepted; 218 fallbacks were the completer abstaining because the reads did not contain the answer. B 41 → 36. The reads are wrong on unseen pages; nothing after the program can fix that. PR #46 not merged.</div></div></li>
+
+<li><div class="node"><span class="badge b-bad">negative</span><div><div class="q">Night 2: Pass-both-repeats is 41%, pass-at-least-once 74%. Sample two programs and race them?</div><div class="a">One call returns two programs, run on parallel tabs, first verified return wins.</div><div class="r">B 46 → 35, wall 27 → 42 s, tokens 0.82x. 63 of 81 races had both programs deopt; 5 of 18 contract wins passed the judge. Two programs from the same blind planner are not independent tries. Hidden targets reject native clicks (a limit in our patch set). PR #49 not merged.</div></div></li>
+
+<li><div class="node"><span class="badge b-live">open</span><div><div class="q">Nov 5: Six cold-path experiments negative with one cause: the planner writes blind. What now?</div><div class="a">Two options, both Hari's call. Vision fallback: on the second deopt, drop that task into a screenshot step loop with the same model; bounded to failing tasks, a week, measurable. Policy model: save every judged trajectory, synthesize goals from the atlas, solve with Sonnet, judge, fine-tune a small local planner; months, the moat.</div><div class="r">Recommendation: vision fallback next, trajectory saving on either way. Standing items: install the fetch-capable Chromium on the owned browser and daily Chrome; keep warm-first off until held-out precision is clean across two repeats.</div></div></li>
+
+</ul></li>
+</ul>
+
+<h2>What each night changed, in numbers</h2>
+<table>
+<tr><th>point in time</th><th class="num">judge A</th><th class="num">judge B</th><th class="num">median wall</th><th class="num">calls</th><th class="num">tokens</th><th>note</th></tr>
+<tr><td>Pre-overnight main (Nov 3 morning)</td><td class="num">40%</td><td class="num">20%</td><td class="num">18.4 s</td><td class="num">3</td><td class="num">21k</td><td>fast, mostly wrong under the strict judge</td></tr>
+<tr><td>Night 1 close (evidence contract, native engine)</td><td class="num">58 / 46%</td><td class="num">56 / 59%</td><td class="num">27 to 30 s</td><td class="num">5 to 6</td><td class="num">60 to 71k</td><td>two repeats; pass-both 41%, at-least-once 74%</td></tr>
+<tr><td>Night 2 close, clean baseline (grounding job, off arm)</td><td class="num">48%</td><td class="num">54%</td><td class="num">22 s</td><td class="num">5</td><td class="num">63k</td><td>two repeats, 44 and 45 of 83</td></tr>
+<tr><td>Night 2, third visit to a site</td><td class="num">30%</td><td class="num">58%</td><td class="num">31 s*</td><td class="num">3</td><td class="num">28k</td><td>43 of 83 before budget; 33% answered with no planner. *Under three-bench load; quiet walls run ~10 s lower.</td></tr>
+<tr><td>SOTA references</td><td class="num"></td><td class="num">83 to 90%</td><td class="num">22 s</td><td class="num">many</td><td class="num"></td><td>accuracy from screenshot agents, speed from Browser Use Cloud; nobody has both</td></tr>
+</table>
+
+<h2>What we learned that we did not know two days ago</h2>
+<ul>
+<li><b>The browser is not the bottleneck.</b> Measured three ways. Five seconds per task is the web.</li>
+<li><b>Proof is what buys accuracy, and proof costs calls.</b> The evidence contract tripled judge-B pass and added two calls. Everything cheaper than Sonnet that tried to supply the proof afterwards failed.</li>
+<li><b>Checkers cannot fix a writer that has not seen the page.</b> Gate, grade, step verification, two-phase, racing: five mechanisms, one failure mode. The planner reads the wrong things on an unseen page, and every downstream fix inherits that.</li>
+<li><b>Memory compounds and is trustworthy.</b> 39 of 39 accepted warm answers correct. The atlas grows with every run and every crawl, for cents. Its limit is coverage, and coverage is a crawl problem, which we can do for free with the browser we own.</li>
+<li><b>Variance is larger than any single change.</b> 41% both repeats, 74% at least once. Any default flip needs three repeats; single runs lie.</li>
+</ul>
+
+<h2>The product shape this implies</h2>
+<p>A local runtime that owns the browser and never ships cookies or content anywhere, a per-site atlas that is local by default and shareable later as a signed package registry with no user data in it, and the atlas exposed as typed tools with explicit read or write authority so any agent can use a warm site without our planner. The expensive model becomes a once-per-site cost instead of a once-per-task cost. First visits stay at the planner's accuracy until either vision in the loop or our own trained policy moves them.</p>
+<p class="note">Sources: docs/OVERNIGHT.md, docs/BENCH.md, docs/JIT.md, docs/FUTURE.md, docs/evidence/*.md. PR numbers refer to the Forgejo repo harivansh-afk/browser-dom-use.</p>
+</main>
+</body>
+</html>
