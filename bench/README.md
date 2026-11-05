@@ -9,8 +9,8 @@ Credentials are inherited, never loaded into results. Do not commit environment 
 
 ```sh
 cargo build --release  # once; use cargo +nightly if the pinned toolchain fails
-uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 1 --tasks all --dry-run
-uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 1 --tasks dropdown,books-price
+uv run --script bench/harness.py --arms webjit,ab-step,ab-batch --repeats 1 --tasks all --dry-run
+uv run --script bench/harness.py --arms webjit,ab-step,ab-batch --repeats 1 --tasks dropdown,books-price
 uv run --script bench/report.py
 uv run ruff check bench
 ```
@@ -20,23 +20,23 @@ matrix during development. The following is the eventual full run command, not a
 validation step (270 paid runs):
 
 ```sh
-uv run --script bench/harness.py --arms bdu,ab-step,ab-batch --repeats 3 --tasks all
+uv run --script bench/harness.py --arms webjit,ab-step,ab-batch --repeats 3 --tasks all
 ```
 
 `--tasks` accepts `all` or comma-separated IDs. `--arms` accepts any subset of
-`bdu,ab-step,ab-batch,browser-use,stagehand`. The default repeat count is 3. `--dry-run` prints every
+`webjit,ab-step,ab-batch,browser-use,stagehand`. The default repeat count is 3. `--dry-run` prints every
 planned triple, including those marked `skip`, without browser or model calls.
 Results default to `bench/results/<UTC-date>.jsonl`; use `--results PATH` to choose
 another file, and `uv run --script bench/report.py PATH [PATH ...]` to report it.
 Several files merge into one table when they share the model and task definitions.
-`--bdu PATH` can select another already-built release binary.
+`--webjit PATH` can select another already-built release binary.
 
 The three arms run serially in task/repeat/arm order:
 
-- **bdu**: `BDU_SESSION=bench BDU_CDP=http://127.0.0.1:19222 bdu --json run "<goal>"`.
+- **webjit**: `WEBJIT_SESSION=bench WEBJIT_CDP=http://127.0.0.1:19222 webjit --json run "<goal>"`.
   Parses success, answer, calls, wall, tokens, env/model time and preserves the
-  original JSON under `bdu`. `BDU_MODEL_FAST` is forced to `ANTHROPIC_MODEL` so
-  formatting also uses the same model. bdu is explicitly capped at 12 model calls.
+  original JSON under `webjit`. `WEBJIT_MODEL_FAST` is forced to `ANTHROPIC_MODEL` so
+  formatting also uses the same model. webjit is explicitly capped at 12 model calls.
   Its dedicated bench tab is closed at the end; it may bring that tab forward.
 - **ab-step**: harness-written Anthropic loop with `shell(command)` and
   `done(answer)`. Exactly one command per turn, at most 25 commands and 26
@@ -57,7 +57,7 @@ Chromium and is not a valid real-site headline arm:
 
 - **browser-use**: `bench/arms/browseruse_arm.py` (uv inline metadata, pinned
   `browser-use==0.13.14`). `Agent(task, llm=ChatAnthropic(model, base_url,
-  auth_token or api_key, max_retries=0), browser=Browser(cdp_url=BDU_CDP, keep_alive=True))`,
+  auth_token or api_key, max_retries=0), browser=Browser(cdp_url=WEBJIT_CDP, keep_alive=True))`,
   `use_judge=False` (the judge is an extra grading call), `run(max_steps=25)` under a
   180 s `asyncio.wait_for`. The bench gateway rejects forced `tool_choice`, so the
   arm subclasses `ChatAnthropic` to take browser-use's existing `tool_choice: auto`
@@ -77,14 +77,14 @@ arm's own result object under `browser_use` / `stagehand`. `BENCH_CHROMIUM`
 overrides the Chromium binary (default: `chromium` on PATH), `BENCH_NODE` the node
 binary. Both arms get `--ozone-platform=headless --password-store=basic`.
 
-Both agent-browser arms attach to the same Chrome as bdu with
+Both agent-browser arms attach to the same Chrome as webjit with
 `--cdp http://127.0.0.1:19222 --pin-tab --namespace eval-omw --session <task-id>`.
 Each run creates a temporary working directory containing an empty
 `agent-browser.config.json`, passes it explicitly with `--config`, and removes
 inherited `AGENT_BROWSER_*` overrides. The session is bootstrapped with
 `open about:blank` (first contact creates its own pinned tab) or, when a session
 left over from an earlier run points at a closed tab, with `tab new about:blank`.
-`tab close` (agent-browser) or `bdu close` runs in `finally`, including on
+`tab close` (agent-browser) or `webjit close` runs in `finally`, including on
 interruption; cleanup errors are recorded and the attached Chrome's page-target
 count is stored before and after each run as `pages_before`/`pages_after`.
 Session cleanup is outside the measured time.
@@ -96,7 +96,7 @@ addresses or credentials in URLs). No model receives
 expected answers. SDK automatic retries are disabled. Tool choice is left at the API default: this
 model rejects forced `any`/`tool` choice; the prompt and response validation enforce
 one permitted tool per turn. Each command has a 60s
-subprocess timeout, model calls 180s, and bdu as a whole 900s.
+subprocess timeout, model calls 180s, and webjit as a whole 900s.
 
 ## Judging and measurements
 
@@ -115,14 +115,14 @@ excludes captcha/bot-wall tasks from pass denominators.
 
 `wall_s` starts immediately before invoking the arm (before the first command
 or model call) and ends at the final answer/failure, including model time and
-launch overhead. bdu's internal wall is also retained as `bdu_wall_s`.
-Input tokens include cache reads and cache creation, matching bdu's accounting;
+launch overhead. webjit's internal wall is also retained as `webjit_wall_s`.
+Input tokens include cache reads and cache creation, matching webjit's accounting;
 output tokens are summed directly from usage. Agent-browser `env_ms` measures
-its command subprocesses, `model_ms` measures API calls. bdu's native env time
+its command subprocesses, `model_ms` measures API calls. webjit's native env time
 covers executor actions and may exclude initial navigation; do not compare it
 as if it covered precisely the same boundary. Agent-browser traces preserve
 tool inputs, observed stdout and responses for auditing, without API headers.
-Early bdu process failures may expose no usage JSON: token/call zeroes then mean
+Early webjit process failures may expose no usage JSON: token/call zeroes then mean
 unreported usage, not proof that no billable request occurred.
 
 Each completed run is appended as one JSON line and flushed with `fsync`.
@@ -138,7 +138,7 @@ TOTAL sums the per-task medians, with aggregate success counts; missing arms
 are shown as missing. This is not the median of a whole-suite repeat.
 
 The comparison has an important caveat: **agent-browser arms use an agent loop
-and prompts written for this harness, while bdu uses its own agent loop**.
+and prompts written for this harness, while webjit uses its own agent loop**.
 Browser configuration, warm caches, fixed arm order, prompts and startup cost
 also differ. This measures these implementations, not an intrinsic tool ranking.
 Two development tasks do not establish performance across the 30-task suite.
@@ -207,7 +207,7 @@ request reproduced the same rejection to capture its diagnostic. All five
 rejected requests are retained in
 `results/2026-11-02-request-rejections.jsonl` (no reported token usage).
 After removing forced tool choice, only those four agent-browser trials were
-retried, with the same two tasks and repeat 1. The two bdu trials were retained.
+retried, with the same two tasks and repeat 1. The two webjit trials were retained.
 The dated main results file contains the corrected six-run development sample;
 the rejection log documents the setup failure separately.
 
@@ -217,9 +217,9 @@ the rejection log documents the setup failure separately.
 `bench/omw-easy.json`, selected by the dataset `level` field. The old 30-task
 reference-length sample remains a separate smoke suite.
 
-Every task in the harness acquires `flock /tmp/bdu-chrome-<port>.lock` before
+Every task in the harness acquires `flock /tmp/webjit-chrome-<port>.lock` before
 browser setup, holds it through cleanup, and releases it before the next task.
-The port comes from `BDU_CDP` (19222 by default). All other workers touching the
+The port comes from `WEBJIT_CDP` (19222 by default). All other workers touching the
 same port must use this same lock, including one-off commands. Waiting for the lock is outside task wall time. Idle MCP servers are
 exempt. Browser Use now attaches to this same Chrome with `keep_alive=True`;
 it uses the identical `ANTHROPIC_MODEL`. `--competitor browser-use` selects it.
@@ -228,12 +228,12 @@ No headless real-site accuracy results are valid for the headline run.
 Headline commands (Sonnet 5.5 agent; Opus 5.5 judge):
 
 ```sh
-ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_SESSION=bench-easy83 BDU_NO_REGISTRY=1 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms bdu --repeats 3 --results bench/results/easy83-final.jsonl
+ANTHROPIC_MODEL=claude-sonnet-5-5 WEBJIT_SESSION=bench-easy83 WEBJIT_NO_REGISTRY=1 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms webjit --repeats 3 --results bench/results/easy83-final.jsonl
 uv run bench/judge.py bench/results/easy83-final.jsonl
 uv run bench/report.py --judged bench/results/easy83-final.jsonl
 ```
 
-bdu is explicitly capped at 12 calls. Challenge reports (`blocked`, captcha/bot-wall
+webjit is explicitly capped at 12 calls. Challenge reports (`blocked`, captcha/bot-wall
 answer text, or judge-b `reached_captcha`) tag a run `ineligible` and force both
 verdicts false. The report excludes the whole task/arm pair if any repeat is
 ineligible, lists reasons, and retains ordinary execution/judge errors as failures.
@@ -243,11 +243,11 @@ one-repeat runs have no agreement estimate. The judge is the existing conservati
 text-only adaptation, not official visual WebJudge.
 
 Browser Use reports teardown duration separately; headline wall includes process
-startup and browser attachment but subtracts teardown, matching bdu's cleanup
+startup and browser attachment but subtracts teardown, matching webjit's cleanup
 boundary. Its CDP session is stopped after owned tabs close, leaving Chrome alive.
 
 Harness locking follows the selected browser and results file. The browser lock is
-`/tmp/bdu-chrome-<port>.lock`, using the port in `BDU_CDP` (including WebSocket URLs).
+`/tmp/webjit-chrome-<port>.lock`, using the port in `WEBJIT_CDP` (including WebSocket URLs).
 Each results file has a sibling `.<filename>.harness.lock`; set `HARNESS_LOCK` to
 choose a shared or custom lock. Different results files and CDP ports can run
 concurrently from one checkout. Runs targeting the same browser remain serialized.

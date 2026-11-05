@@ -1,7 +1,7 @@
 # Python programs on Monty
 
-`BDU_LANG=py bdu run "<goal>"` selects the Python prompt. The default remains DSL.
-`bdu program --lang py < program.py` executes without a model. MCP's `program`
+`WEBJIT_LANG=py webjit run "<goal>"` selects the Python prompt. The default remains DSL.
+`webjit program --lang py < program.py` executes without a model. MCP's `program`
 tool accepts `language: "py"` (omitting it keeps DSL). `run_program` includes an
 explicit `language` field; the runner routes on that field and records each
 program's language in its JSON `languages` array.
@@ -110,14 +110,14 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo build --release
 git diff --check
-BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs --json program --lang py < bench/programs/python-smoke.py
-BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs close
+WEBJIT_CDP=http://127.0.0.1:19222 target/release/webjit --session python-programs --json program --lang py < bench/programs/python-smoke.py
+WEBJIT_CDP=http://127.0.0.1:19222 target/release/webjit --session python-programs close
 uv run bench/python_compare.py
 ```
 
-The comparison script sets `BDU_NO_REGISTRY=1`, `ANTHROPIC_MODEL=claude-sonnet-5-5`,
-`BDU_MODEL_FAST=claude-sonnet-5-5`, `BDU_CDP=http://127.0.0.1:19222`, and session
-`python-programs`, alternating `BDU_LANG=dsl` and `py`. Each pair runs once; an
+The comparison script sets `WEBJIT_NO_REGISTRY=1`, `ANTHROPIC_MODEL=claude-sonnet-5-5`,
+`WEBJIT_MODEL_FAST=claude-sonnet-5-5`, `WEBJIT_CDP=http://127.0.0.1:19222`, and session
+`python-programs`, alternating `WEBJIT_LANG=dsl` and `py`. Each pair runs once; an
 existing result is skipped rather than rerun. Pass requires executor success and
 all substrings from `bench/tasks.json`, the existing benchmark's limited judge.
 The raw records preserve answers and source so a human can audit that judge.
@@ -127,7 +127,7 @@ The raw records preserve answers and source so a human can audit that judge.
 
 Model and implementation: `claude-sonnet-5-5`, source commit `803cfee` (binary
 implementation `daf3b3e`; the next commit adds only the smoke input). No registry,
-one run per task and language. Wall times below are bdu's wall time, excluding
+one run per task and language. Wall times below are webjit's wall time, excluding
 process startup and final session-tab cleanup. Raw records:
 [`bench/results/python-programs.jsonl`](../bench/results/python-programs.jsonl).
 
@@ -192,28 +192,28 @@ A model-free `while True: pass` program deopted at **60.006 s** with Monty's
 `TimeoutError: feed time limit exceeded`; its tab was closed. Reproduce with:
 
 ```sh
-printf 'while True:\n    pass\n' | BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs --json program --lang py
-BDU_CDP=http://127.0.0.1:19222 target/release/bdu --session python-programs close
-BDU_CDP=http://127.0.0.1:19222 cargo test -p bdu --test mcp -- --ignored
+printf 'while True:\n    pass\n' | WEBJIT_CDP=http://127.0.0.1:19222 target/release/webjit --session python-programs --json program --lang py
+WEBJIT_CDP=http://127.0.0.1:19222 target/release/webjit --session python-programs close
+WEBJIT_CDP=http://127.0.0.1:19222 cargo test -p webjit --test mcp -- --ignored
 ```
 
-PR: [Programs: Python subset on Monty](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/3).
-The localhost SSH remote required `tea pr create --repo harivansh-afk/browser-dom-use`
+PR: [Programs: Python subset on Monty](https://git.harivan.sh/harivansh-afk/webjit/pulls/3).
+The localhost SSH remote required `tea pr create --repo harivansh-afk/webjit`
 to identify the repository; creation succeeded with that explicit slug.
 
 After rebuilding the merged runtime, the full Chrome Python smoke passed again
 in **1.393 s**, and the live MCP smoke passed again. A seeded Python registry
 capability replayed a computed answer (`42`) with **zero model calls**,
-`BDU_LANG=dsl` and both model credential variables removed, confirming dispatch
+`WEBJIT_LANG=dsl` and both model credential variables removed, confirming dispatch
 uses the stored language tag. The temporary registry was removed and session
 `python-programs` was closed after the checks.
 
 ## Page data and request recordings
 
-Every attached page records Network requests for the current run. `bdu --json run`
-and `bdu --json program` return `requests_path`, a private JSONL file under
-`$XDG_DATA_HOME/bdu/runs/` (default `~/.local/share/bdu/runs/`).
-`bdu requests --session NAME` prints the latest run's JSONL, even after closing
+Every attached page records Network requests for the current run. `webjit --json run`
+and `webjit --json program` return `requests_path`, a private JSONL file under
+`$XDG_DATA_HOME/webjit/runs/` (default `~/.local/share/webjit/runs/`).
+`webjit requests --session NAME` prints the latest run's JSONL, even after closing
 its tab. Each row uses the [JIT recording format](JIT.md): request, response,
 relative millisecond timing and the most recent action mark (one-based index,
 kind, target). Initial load has a null action. Redirect hops have separate rows.
@@ -249,14 +249,14 @@ DSL equivalents store JSON text for `{var}` substitution:
 (GET only), and `js value = "document.title"`. Use Python for structured data,
 custom fetch methods, headers or bodies.
 
-The brief’s `data:` hint is opt-in with `BDU_BRIEF_DATA=1` (default off).
+The brief’s `data:` hint is opt-in with `WEBJIT_BRIEF_DATA=1` (default off).
 Recording and `requests()`/`fetch()`/`js()` remain available without the flag.
 The default planner prompt is unchanged.
 
 ## Compiled site SDK runtime
 
 Python goal runs load the session host's local `sdk.monty.py` when a sibling
-`sdk.py` exists in `~/.local/share/bdu/atlas/<host>/`. Regenerate without model calls:
+`sdk.py` exists in `~/.local/share/webjit/atlas/<host>/`. Regenerate without model calls:
 
 ```sh
 uv run --project jit python -m jit.generate --target monty
@@ -273,11 +273,11 @@ links, span-expanded tables and text blocks. External observed origins remain su
 to browser CORS. Replay restricts origin, endpoint path, method and request body;
 GraphQL operations remain fixed to the compiled query while variables may change.
 
-`BDU_BRIEF_SDK=1` adds up to 600 characters of SDK signatures/documentation after
+`WEBJIT_BRIEF_SDK=1` adds up to 600 characters of SDK signatures/documentation after
 `structure:`. Before planning, one Decisions choice question selects a function or
 `none`; a function with p > 0.6 is placed first and recommended for data, with UI
 reserved for the rest. Run JSON includes `routing: {function, p}` when selected and
-`sdk_invoked` (attempted SDK fetches). Routing failures abstain. `BDU_SDK=0` disables
+`sdk_invoked` (attempted SDK fetches). Routing failures abstain. `WEBJIT_SDK=0` disables
 loading for controlled comparisons. The existing default DSL prompt is unchanged;
 brief SDK hints, data hints and verification remain off by default.
 
@@ -286,7 +286,7 @@ Python programs declare `require("constraint")` and finish with
 IDs refer to host-recorded reads, successful SDK results and passed expect guards,
 numbered independently in call order. A proof is required for every declared
 requirement; empty results and evidence from earlier programs cannot prove it.
-`BDU_VERIFY=1` also requires declarations and sends Python returns through the same
+`WEBJIT_VERIFY=1` also requires declarations and sends Python returns through the same
 Decisions verifier/re-entry path as DSL. Programmatically computed answers remain
 allowed. Python navigation in goal runs uses the DSL guessed-URL rule, including
 URLs actually returned in structured reads and validated SDK results.
@@ -294,12 +294,12 @@ URLs actually returned in structured reads and validated SDK results.
 
 ### SDK repair diagnostics and frozen atlases
 
-`BDU_ATLAS_DIR` selects an atlas root (default `~/.local/share/bdu/atlas`). The
+`WEBJIT_ATLAS_DIR` selects an atlas root (default `~/.local/share/webjit/atlas`). The
 loader binds recorded endpoint metadata to a Monty-compatible `site` namespace,
 accepting pass-three `sdk_monty.py` or the earlier `sdk.monty.py` marker without
 rewriting either. CPython-only generators are not exposed.
 
-With `BDU_BRIEF_SDK=1`, the initial brief includes up to 400 characters of worked
+With `WEBJIT_BRIEF_SDK=1`, the initial brief includes up to 400 characters of worked
 examples after SDK signatures. Examples require an endpoint's `answerable.p >=
 0.9` and a matching successfully replayed call in `answerability.json`. Arguments
 and the first row come from that recording, and are labeled as recorded output.

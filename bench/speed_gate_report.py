@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """Compare a locked easy run with its same-day judged baseline, including call latency."""
+from result_compat import loads as load_result_json
 import argparse
 import csv
 import json
@@ -8,7 +9,7 @@ from statistics import median
 
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [load_result_json(line) for line in path.read_text().splitlines() if line.strip()]
 
 
 def summary(data):
@@ -37,7 +38,7 @@ def main():
     calls, tasks = [], []
     previous = {r['task']: r for r in baseline}
     for row in candidate:
-        raw = row.get('bdu', {})
+        raw = row.get('webjit', {})
         tasks.append({
             'task': row['task'], 'baseline_pass': previous[row['task']]['judge_a']['verdict'],
             'pass': row['judge_a']['verdict'], 'wall_s': row['wall_s'],

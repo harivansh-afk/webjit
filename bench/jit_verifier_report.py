@@ -1,4 +1,5 @@
 """Rebuild the verifier measurement and paired gate tables (no API calls)."""
+from result_compat import loads as load_result_json
 import json
 import statistics
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent / 'results/jit-verifier'
 
 def rows(name):
-    return [json.loads(line) for line in (ROOT / name).read_text().splitlines()]
+    return [load_result_json(line) for line in (ROOT / name).read_text().splitlines()]
 
 def decision(answers, key='name'):
     return all(v['probability'] >= .5 for v in answers if v[key] != 'loading')
@@ -30,7 +31,7 @@ for r in measure:
 if not all((ROOT / f'{arm}.judged.jsonl').exists() for arm in ['off','on']):
     raise SystemExit(0)
 arms = {arm: rows(f'{arm}.judged.jsonl') for arm in ['off','on']}
-print('\n| BDU_VERIFY | Judge A | Judge B | Median wall s | Recorded model calls (total) |')
+print('\n| WEBJIT_VERIFY | Judge A | Judge B | Median wall s | Recorded model calls (total) |')
 print('|---|---:|---:|---:|---:|')
 for arm, rs in arms.items():
     print(f'| {arm} | {sum(r["judge_a"]["verdict"] for r in rs)}/{len(rs)} | '
@@ -58,7 +59,7 @@ held = complete and sum(r['judge_b']['verdict'] for r in arms['on']) >= sum(r['j
 print(f'Gate held: {held}; wall ratio {ratio:.4f} ({(ratio-1)*100:+.2f}%).')
 
 for arm, rs in arms.items():
-    events = [t for r in rs for t in r.get('bdu', {}).get('trace', []) if t.get('kind') == 'verifier']
+    events = [t for r in rs for t in r.get('webjit', {}).get('trace', []) if t.get('kind') == 'verifier']
     scored = [t['verifier'] for t in events if isinstance(t.get('verifier'), dict)]
     errors = sum(bool(r.get('error')) for r in rs)
     exhausted = sum(r.get('model_calls', 0) == 12 and not r.get('completed') for r in rs)

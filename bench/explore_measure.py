@@ -13,13 +13,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/explore'
-SCRATCH=Path('/tmp/bdu-explore')
+SCRATCH=Path('/tmp/webjit-explore')
 ATLAS=SCRATCH/'atlas'
 
 
 def compile_timings():
     result={}
-    for path in (SCRATCH/'data/bdu/runs').glob('*/atlas.json'):
+    for path in (SCRATCH/'data/webjit/runs').glob('*/atlas.json'):
         log=path.with_name('atlas.log')
         batches=re.findall(r'batch \d+: (\d+) questions, [0-9.]+s, \$([0-9.]+)',log.read_text() if log.exists() else '')
         result[path.parent.name]=dict(completion_s=path.stat().st_mtime-path.with_name('requests.jsonl').stat().st_mtime,
@@ -35,15 +35,15 @@ def main():
         assert not ATLAS.exists(), 'Must start with an empty atlas directory'
         ATLAS.mkdir(parents=True)
     else:assert ATLAS.is_dir()
-    end_time = float(os.environ.get('BDU_EXPERIMENT_DEADLINE', time.time()+10800))
+    end_time = float(os.environ.get('WEBJIT_EXPERIMENT_DEADLINE', time.time()+10800))
     env=dict(os.environ)
-    env.update(BDU_CDP='http://127.0.0.1:19234',BDU_SESSION='explore',BDU_ENGINE='agent',
-               BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_PROMPT='whole',BDU_LANG='dsl',
-               BDU_JIT_PROJECT=str(ROOT/'jit'),BDU_WARM_FIRST='1',BDU_ATLAS='1',BDU_EXPLORE='1',
-               BDU_ATLAS_WRITE_DIR=str(ATLAS),ANTHROPIC_MODEL='claude-sonnet-5-5',
+    env.update(WEBJIT_CDP='http://127.0.0.1:19234',WEBJIT_SESSION='explore',WEBJIT_ENGINE='agent',
+               WEBJIT_NO_REGISTRY='1',WEBJIT_VERIFY='0',WEBJIT_PROMPT='whole',WEBJIT_LANG='dsl',
+               WEBJIT_JIT_PROJECT=str(ROOT/'jit'),WEBJIT_WARM_FIRST='1',WEBJIT_ATLAS='1',WEBJIT_EXPLORE='1',
+               WEBJIT_ATLAS_WRITE_DIR=str(ATLAS),ANTHROPIC_MODEL='claude-sonnet-5-5',
                WAYLAND_DISPLAY='wayland-1',XDG_RUNTIME_DIR='/run/user/1000',XDG_DATA_HOME=str(SCRATCH/'data'))
     env['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
-    binary=ROOT/'target/release/bdu'
+    binary=ROOT/'target/release/webjit'
     digest=hashlib.sha256(binary.read_bytes()).hexdigest()
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     for name in phases:
@@ -54,7 +54,7 @@ def main():
         assert digest==hashlib.sha256(binary.read_bytes()).hexdigest()
         frozen=SCRATCH/(name+'-atlas')
         shutil.copytree(ATLAS,frozen,ignore=shutil.ignore_patterns('recordings','decisions','*.lock'))
-        env['BDU_ATLAS_DIR']=str(frozen)
+        env['WEBJIT_ATLAS_DIR']=str(frozen)
         if name in ('heldout-1','novel-1'):
             hosts=[urlsplit(t['website']).hostname for t in json.loads(tasks.read_text())]
             seen={host:bool(json.loads((frozen/host/'endpoints.json').read_text())) if (frozen/host/'endpoints.json').exists() else False for host in hosts}
@@ -65,7 +65,7 @@ def main():
         with socket.socket() as sock:
             sock.settimeout(1)
             assert sock.connect_ex(('127.0.0.1',19234)) != 0, 'Scratch port occupied'
-        command=['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file',str(tasks),'--bdu',str(binary),'--results',str(output)]
+        command=['uv','run','bench/harness.py','--arms','webjit','--repeats','1','--tasks-file',str(tasks),'--webjit',str(binary),'--results',str(output)]
         manifest=dict(revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),binary_sha256=digest,command=command,atlas=str(frozen),
                       jit_manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT/'jit').glob('*.py')},
                       atlas_manifest={str(p.relative_to(frozen)):hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.glob('*/*') if p.is_file()},
@@ -80,7 +80,7 @@ def main():
                 import urllib.request
                 for _ in range(100):
                     try:
-                        with urllib.request.urlopen(env['BDU_CDP']+'/json/version',timeout=1):break
+                        with urllib.request.urlopen(env['WEBJIT_CDP']+'/json/version',timeout=1):break
                     except Exception:time.sleep(.2)
                 else:raise RuntimeError('scratch browser did not start')
                 judge=subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(output),'--expected',str(count)],cwd=ROOT,env=env,stdout=jlog,stderr=subprocess.STDOUT)
@@ -94,12 +94,12 @@ def main():
                 # Every persisted recording must finish compiling before the next snapshot.
                 deadline=time.monotonic()+min(1800,max(1,end_time-time.time()))
                 while True:
-                    pending=[p for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl') if p.with_name('atlas.log').exists() and not p.with_name('atlas.json').exists()]
+                    pending=[p for p in (SCRATCH/'data/webjit/runs').glob('*/requests.jsonl') if p.with_name('atlas.log').exists() and not p.with_name('atlas.json').exists()]
                     if not pending:break
                     if time.monotonic()>deadline:raise RuntimeError(f'{len(pending)} compilers unfinished')
                     time.sleep(2)
                 # atlas.json precedes exploration; wait for the detached worker marker too.
-                while any(p.with_name('atlas.log').exists() and not p.with_name('worker-done.json').exists() for p in (SCRATCH/'data/bdu/runs').glob('*/requests.jsonl')):
+                while any(p.with_name('atlas.log').exists() and not p.with_name('worker-done.json').exists() for p in (SCRATCH/'data/webjit/runs').glob('*/requests.jsonl')):
                     if time.monotonic()>deadline:raise RuntimeError('exploration workers unfinished')
                     time.sleep(2)
                 if judge.wait(timeout=1800):raise RuntimeError('judge failed')
@@ -110,7 +110,7 @@ def main():
                 try:browser.wait(timeout=15)
                 except subprocess.TimeoutExpired:
                     os.killpg(browser.pid,signal.SIGKILL);browser.wait()
-        reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.json')]
+        reports=[json.loads(p.read_text()) for p in (SCRATCH/'data/webjit/runs').glob('*/atlas.json')]
         (OUT/(name+'-compile.json')).write_text(json.dumps(reports,indent=2))
         timings=compile_timings()
         (OUT/(name+'-compile-timings.json')).write_text(json.dumps(timings,indent=2))

@@ -25,7 +25,7 @@ async def main():
                     entry['page_url']=await cdp.js('location.href')
                     entry['native']=[]
                     if host=='umich.edu':
-                        endpoints=json.loads((Path.home()/'.local/share/bdu/atlas'/host/'endpoints.json').read_text())
+                        endpoints=json.loads((Path.home()/'.local/share/webjit/atlas'/host/'endpoints.json').read_text())
                         for ep in endpoints:
                             if ep.get('function') not in ['detail_giving','other_content']:continue
                             q=ep['examples'][0];headers={}

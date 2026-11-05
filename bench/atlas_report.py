@@ -1,4 +1,5 @@
 """Report all assigned tasks, including failed judgments and false accepts."""
+from result_compat import loads as load_result_json
 import json
 import statistics
 from collections import Counter
@@ -8,7 +9,7 @@ OUT=ROOT/'bench/results/atlas-every-run'
 
 
 def read(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line] if path.exists() else []
+    return [load_result_json(line) for line in path.read_text().splitlines() if line] if path.exists() else []
 
 
 def summarize(rows):
@@ -22,7 +23,7 @@ def summarize(rows):
                 mean_tokens=statistics.mean(r.get('input_tokens',0)+r.get('output_tokens',0) for r in rows) if rows else None,
                 runtime_decision_tokens=sum(d.get('usage',{}).get('input_tokens',0)+d.get('usage',{}).get('output_tokens',0) for r in rows for d in (r.get('warm_decisions') or [])),
                 failures=[dict(task=r['task'],error=r.get('error')) for r in rows if r.get('error')],
-                warm_rejections=dict(Counter(r.get('warm_error') or r.get('bdu',{}).get('warm_error') or 'unspecified' for r in rows if r.get('warm_attempted') and not r.get('warm_accepted'))),
+                warm_rejections=dict(Counter(r.get('warm_error') or r.get('webjit',{}).get('warm_error') or 'unspecified' for r in rows if r.get('warm_attempted') and not r.get('warm_accepted'))),
                 false_accepts=[r for r in accepted if r.get('judge_b',{}).get('verdict') is not True])
 
 
@@ -30,7 +31,7 @@ def main():
     groups={name:read(OUT/(name+'.judged.jsonl')) for name in ['repeat-1','repeat-2','repeat-3','heldout-1','heldout-2']}
     summary={name:summarize(rows) for name,rows in groups.items()}
     lines=['# Atlas learning after every run','',
-           '`bdu run` now queues detached per-host atlas compilation after success or a returned run error. `BDU_ATLAS=0` disables compilation. Recordings are retained, new endpoint labels reuse evidence-hash caches, existing endpoints merge without changing public SDK names, and per-run reports track compile time and estimated label cost. Warm candidates add typed goal arguments, live listing-to-detail links and HTML lifts.','',
+           '`webjit run` now queues detached per-host atlas compilation after success or a returned run error. `WEBJIT_ATLAS=0` disables compilation. Recordings are retained, new endpoint labels reuse evidence-hash caches, existing endpoints merge without changing public SDK names, and per-run reports track compile time and estimated label cost. Warm candidates add typed goal arguments, live listing-to-detail links and HTML lifts.','',
            'The reader atlas is frozen at the start of each repeat; detached compilation writes to the accumulating atlas. Repeat 1 begins empty. Each repeat starts with a fresh browser profile on port 19234. The same 83 tasks run in the same order, then 12 previously unseen sites run twice. Sonnet 5.5 performs tasks; unchanged `bench/judge.py` uses Opus 5.5 for judges A and B, including observations. Failed/missing judgments count as false.','',
            'Acceptance remains p >= 0.90 after the original sufficiency predicate and best-candidate decision, followed by successful phrasing. Listing/detail joins use fresh rows; stored rows cannot become live answers.','',
            '| Repeat | Completed rows | Fire rate | Accepted B | Judge A | Judge B | Median wall s | Mean calls | Mean tokens |',
@@ -46,7 +47,7 @@ def main():
     for name in groups:
         path=OUT/(name+'-compile.json')
         if not path.exists():continue
-        records=[r for batch in json.loads(path.read_text()) for r in batch]
+        records=[r for batch in load_result_json(path.read_text()) for r in batch]
         fresh=[r for r in records if (r['run'],r['host']) not in seen]
         seen.update((r['run'],r['host']) for r in records)
         compile_rows.extend(dict(repeat=name,**r) for r in fresh)
@@ -56,7 +57,7 @@ def main():
         seconds=list(per_run.values())
         cost=sum(r.get('label_estimated_usd',0) for r in fresh)
         timing_path=OUT/(name+'-compile-timings.json')
-        timings=json.loads(timing_path.read_text()) if timing_path.exists() else {}
+        timings=load_result_json(timing_path.read_text()) if timing_path.exists() else {}
         fresh_timings={run:dict(repeat=name,**entry) for run,entry in timings.items() if run not in seen_runs}
         seen_runs.update(timings)
         run_timings.update(fresh_timings)
@@ -65,7 +66,7 @@ def main():
         if fresh_timings:cost=sum(e['label_logged_estimated_usd'] for e in fresh_timings.values())
         lines.append(f"| {name} | {runs} / {len(fresh)} | {sum(r['status']!='ok' for r in fresh)} | {statistics.median(seconds) if seconds else 0:.3f} | {lag:.3f} | {cost:.6f} | {cost/max(runs,1):.6f} |")
     (OUT/'compile-hosts.json').write_text(json.dumps(compile_rows,indent=2))
-    task_by_run={Path(r['bdu']['requests_path']).parent.name:r['task'] for rows in groups.values() for r in rows if r.get('bdu',{}).get('requests_path')}
+    task_by_run={Path(r['webjit']['requests_path']).parent.name:r['task'] for rows in groups.values() for r in rows if r.get('webjit',{}).get('requests_path')}
     by_run={}
     for r in compile_rows:
         key=(r['repeat'],r['run'])
@@ -81,12 +82,12 @@ def main():
     for entry in by_run.values():entry['task']=task_by_run.get(entry['run'])
     (OUT/'compile-per-run.json').write_text(json.dumps(list(by_run.values()),indent=2))
     lines+=['','Per-run timing, question counts, batch usage and estimates: `bench/results/atlas-every-run/compile-per-run.json`. Estimates sum worker-log batch costs, including completed label calls before a later compile failure, rounded to six decimals per batch. They use the compiler’s existing pricing formula, not a billing export. Failed API requests without usage remain unpriced. Compile wall sums sequential host compilation durations per run, excludes worker startup, recording parsing and lock queue time and is outside the run’s critical path. Completion lag measures from recording persistence to final compilation report publication, including startup and queueing.','', '## Held-out goals','']
-    for t in json.loads((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
+    for t in load_result_json((OUT/'heldout-tasks.json').read_text()):lines.append('- '+t['id']+': '+t['goal'])
     repairs_path=OUT/'compiler-repairs.json'
     if repairs_path.exists():
         lines+=['','## Compiler repairs at the cold/warm boundary','',
                 'Cold task execution finished before these fixes; all 83 cold task rows and judgments were retained unchanged. Two cold compilations failed: mixed numeric/text query values on Shein and oversized Decisions input on Macy’s. Query inference now accounts for all observations, cached labels preserve fresh metadata, and label requests bound the evidence view and total batch size while retaining full atlas schemas. Completed endpoint labels are checkpointed before later failures. The failed recordings were recompiled before freezing repeat 2; no task or judgment was retried. The extra work below is separate from the per-run compile table.']
-        for repair in json.loads(repairs_path.read_text()):
+        for repair in load_result_json(repairs_path.read_text()):
             hosts=', '.join(r['host'] for r in repair['before'] if r['status']!='ok')
             lines.append(f"- `{repair['run']}` ({hosts}): {repair['wall_s']:.2f} s; estimated labels ${repair['label_estimated_usd']:.6f}; resulting statuses: {sorted({r['status'] for r in repair['after']})}.")
     lines+=['','A preliminary seven-row cold run was stopped to fix recording-retry handling and excluded in full. The reported cold repeat restarted with an empty atlas and fresh profile. Argument helpers were finalized while that repeat was cold; it made zero warm attempts. Each warm-repeat manifest records the final Python hashes.','']
@@ -104,7 +105,7 @@ def main():
             if audit:
                 for phase in ('arguments','grade','best','result'):
                     path=audit/(phase+'.json')
-                    if path.exists():item['decisions'][phase]=json.loads(path.read_text())
+                    if path.exists():item['decisions'][phase]=load_result_json(path.read_text())
             false.append(item)
             lines.append(f"- {name}, `{row['task']}`: p={row.get('warm',{}).get('p')}; Judge B: {json.dumps(row.get('judge_b',{}))}. Full live rows and decision transcript are in `false-accepts.json`.")
     if not false:lines.append('No false accepts in the completed judgments. Counts and completeness are recorded in `verification.json`.')
@@ -127,7 +128,7 @@ def main():
             'uv run --no-project python bench/atlas_archive.py',
             'uv run --project jit python bench/atlas_format_audit.py',
             'git diff --check', '```','',
-            'The measurement driver loads the requested OpenAI key without printing it, sets `BDU_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
+            'The measurement driver loads the requested OpenAI key without printing it, sets `WEBJIT_WARM_FIRST=1`, freezes atlas read inputs, and invokes `bench/harness.py` followed by `bench/jit_judge_stream.py`. Per-repeat manifests retain exact harness commands, Git revision, binary hash, and atlas hashes. All background compiler transcripts remain with the run recordings.','',
             '## Failures and unfinished work','']
     for name,s in summary.items():
         expected=83 if name.startswith('repeat') else 12

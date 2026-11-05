@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, parse_qs
 from jit.template import response_value
 
 ROOT = Path(__file__).resolve().parent.parent
-ATLAS = Path('/tmp/bdu-atlas-every-run/atlas')
+ATLAS = Path('/tmp/webjit-atlas-every-run/atlas')
 
 
 def main():

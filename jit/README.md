@@ -5,13 +5,13 @@ Python 3.12 uv project. From `jit/`, run `uv run jit collect-tasks`,
 From the worktree root, use `uv run --project jit jit ...` and explicit recording/output paths.
 
 The collector connects **only** to loopback CDP port **19226**. Start build 3 with
-`/tmp/bdu-agent-b3/launch.sh`'s flags, replacing its profile with
-`/tmp/bdu-jit-compiler/profile` and port with 19226; use
+`/tmp/webjit-agent-b3/launch.sh`'s flags, replacing its profile with
+`/tmp/webjit-jit-compiler/profile` and port with 19226; use
 `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000`. It enforces a desktop
 1280×900 viewport. The fresh scratch profile contains no user's logged-in sessions.
 `--host HOST` retries one of the first 12 distinct Easy hosts. `collect-tasks`
 runs the task goal through a binary built from current main, with Sonnet 5.5,
-`BDU_CDP=http://127.0.0.1:19226`, `BDU_NO_REGISTRY=1`, and the desktop viewport.
+`WEBJIT_CDP=http://127.0.0.1:19226`, `WEBJIT_NO_REGISTRY=1`, and the desktop viewport.
 It attaches at the browser level to all page targets and their frames, enables
 Network per target, and records DOM action markers and navigations. The adjacent
 `.task.json` contains the exact command, planner programs/result, target count,
@@ -55,7 +55,7 @@ including redirects. This permits observed API/CDN/provider origins; it is not a
 CORS bypass or proof that an offline replay will work live. The runtime must use
 the page context and its own observed request headers/credentials. Body is a JSON string or the recorded POST string. Standard
 Python replay is supplied by `fake_runtime.py`; adapting the restricted Rust program
-interpreter is handled by the Monty target and the bdu Python runtime.
+interpreter is handled by the Monty target and the webjit Python runtime.
 
 The SDK validates every response against its inferred schema and raises `Deopt`
 on mismatches or GraphQL error payloads. It URL-encodes parameter values, rejects dot-path traversal, rejects
@@ -84,7 +84,7 @@ executes **every** generated function using recorded arguments, emits
 executed `proof.py` sequence and complete `proof.json` rows pinned to the cited
 request sequence IDs. The first-pass table stays below the new table in the report.
 
-Atlas files are written to `~/.local/share/bdu/atlas/<host>/` and copied under
+Atlas files are written to `~/.local/share/webjit/atlas/<host>/` and copied under
 `bench/results/atlas/`. The latter also contains exact Decisions audits and replay
 rows; it is the review copy for these public, anonymous scratch recordings.
 
@@ -130,7 +130,7 @@ hand assessments and all API latencies. The task runs collect training/evaluatio
 UI/jit speedup claim is made. Stop only the owned scratch browser when finished:
 
 ```sh
-pkill -f '[c]hromium.*--user-data-dir=/tmp/bdu-jit-compiler/profile'
+pkill -f '[c]hromium.*--user-data-dir=/tmp/webjit-jit-compiler/profile'
 ```
 
 Concrete successful wire exchange: [batch-0000-1793728153144627826-afda832f31d10d09.json](../bench/results/atlas/cookpad.com/decisions/batch-0000-1793728153144627826-afda832f31d10d09.json). Both full request and full response bodies are in this file.
@@ -179,15 +179,15 @@ uv run --project jit jit answer --goal "Report the top story and points" \
 40-second total deadline. It shares offline argument enumeration and recorded
 listing/detail links, chooses a goal noun with Decisions, ranks candidates by
 fixed lexical overlap with function coverage, and executes real `site` calls via
-`bdu --json program --lang py`. Recorded rows only establish the candidate graph;
+`webjit --json program --lang py`. Recorded rows only establish the candidate graph;
 only live done() output is graded or phrased. The root is opened in a bootstrap
-Python program before candidate programs, so bdu loads the correct site's prelude.
+Python program before candidate programs, so webjit loads the correct site's prelude.
 Each successful candidate receives a Decisions predicate; a choice selects among
 the top three plus abstention (the API requires at least two choices).
 
 `--phrase` makes at most one Sonnet 5.5 Messages call using ANTHROPIC_* credentials,
 without tools or browsing. OPENAI_API_KEY supplies Decisions authentication.
-`--atlas`, `--binary`, and `--audit` override the atlas root, bdu executable, and
+`--atlas`, `--binary`, and `--audit` override the atlas root, webjit executable, and
 program/API audit directory. JSON output includes live rows, p, actual SDK call
 telemetry, failed candidates, wall time, token usage and planner_calls=0.
 The 38-task arm and historical-control comparison live in `bench/jit_answer.py`

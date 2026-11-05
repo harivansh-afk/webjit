@@ -16,7 +16,7 @@ def trust_label(row, legacy_gate=False):
         return row["verified"]
     if not legacy_gate or not row.get("completed"):
         return None
-    record = row.get("verifier", row.get("bdu", {}).get("verifier"))
+    record = row.get("verifier", row.get("webjit", {}).get("verifier"))
     if not isinstance(record, dict):
         return None
     verdicts = record.get("verdicts", [])

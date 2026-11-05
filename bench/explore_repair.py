@@ -4,7 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-ATLAS=Path('/tmp/bdu-explore/atlas')
+ATLAS=Path('/tmp/webjit-explore/atlas')
 OUT=ROOT/'bench/results/explore'
 
 def main():

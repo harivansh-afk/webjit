@@ -2,7 +2,7 @@ import json, os, subprocess, sys, time
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 env=os.environ.copy()
-env.update(BDU_CDP='http://127.0.0.1:19222',BDU_NO_REGISTRY='1',ANTHROPIC_MODEL='claude-sonnet-5-5')
+env.update(WEBJIT_CDP='http://127.0.0.1:19222',WEBJIT_NO_REGISTRY='1',ANTHROPIC_MODEL='claude-sonnet-5-5')
 ids=['dropdown','checkboxes','form-multi','add-remove','httpbin-form','dynamic-loading']
 out=root/'bench/results'/('actionability-'+sys.argv[1]+'.jsonl')
 for task in json.loads((root/'bench/tasks.json').read_text()):

@@ -25,9 +25,9 @@ class FakeRuntime:
         self.responses = {}
         self.calls = []
         for r in records:
-            if 200 <= r['response'].get('status',0)<300 and (not r['response'].get('body_truncated') or r['response'].get('body_lifted_format')=='bdu-main-v1'):
+            if 200 <= r['response'].get('status',0)<300 and (not r['response'].get('body_truncated') or r['response'].get('body_lifted_format') in ('webjit-main-v1', 'bdu-main-v1')):
                 q = r['request']
-                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = RecordedHTML(r['response']['body_lifted']) if r['response'].get('body_lifted_format')=='bdu-main-v1' else r['response']['body'] if 'html' in r['response'].get('mime','') else response_value(r)
+                self.responses[request_key(q['url'],q['method'],q.get('post_data'))] = RecordedHTML(r['response']['body_lifted']) if r['response'].get('body_lifted_format') in ('webjit-main-v1', 'bdu-main-v1') else r['response']['body'] if 'html' in r['response'].get('mime','') else response_value(r)
 
     def fetch(self, url, method='GET', body=None):
         key = request_key(url,method,body)

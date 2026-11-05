@@ -40,7 +40,7 @@ def main():
                 candidates.append({k:c[k] for k in ('function','args','source','ok','error','p','fetched_document') if k in c} | evidence(c.get('rows'),limit=3000))
             from urllib.parse import urlsplit
             host=urlsplit(row['task_definition']['website']).hostname
-            atlas=Path('/tmp/bdu-explore')/(args.phase+'-atlas')/host/'endpoints.json'
+            atlas=Path('/tmp/webjit-explore')/(args.phase+'-atlas')/host/'endpoints.json'
             endpoints=json.loads(atlas.read_text()) if atlas.exists() else []
             data=dict(goal=entry['goal'],errors=result.get('errors',[]),link_errors=result.get('link_errors',[]),
                       candidates=candidates,atlas=[{k:e.get(k) for k in ('signature','template','semantics','generated')} for e in endpoints])

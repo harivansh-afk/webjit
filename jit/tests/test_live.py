@@ -105,7 +105,7 @@ class SessionReuse(unittest.IsolatedAsyncioTestCase):
             runner=Runner('goal','https://example.com','unused',Path(tmp),'unused',audit=Path(tmp),session='shared',timeout=12)
             await runner.run()
         self.assertEqual(calls,[])
-        self.assertEqual(runner.env['BDU_SESSION'],'shared')
+        self.assertEqual(runner.env['WEBJIT_SESSION'],'shared')
 
     async def test_open_uses_ten_seconds(self):
         import tempfile

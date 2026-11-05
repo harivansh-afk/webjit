@@ -88,13 +88,13 @@ impl Sdk {
         Ok(Some(Self { source, endpoints }))
     }
     pub fn from_user_dir(url: &str) -> Result<Option<Self>, String> {
-        if std::env::var("BDU_SDK").as_deref() == Ok("0") {
+        if std::env::var("WEBJIT_SDK").as_deref() == Ok("0") {
             return Ok(None);
         }
         let home = std::env::var("HOME").map_err(|e| e.to_string())?;
-        let root = std::env::var("BDU_ATLAS_DIR")
+        let root = std::env::var("WEBJIT_ATLAS_DIR")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|_| Path::new(&home).join(".local/share/bdu/atlas"));
+            .unwrap_or_else(|_| Path::new(&home).join(".local/share/webjit/atlas"));
         Self::load(&root, url)
     }
     pub fn functions(&self) -> Vec<(String, String)> {
@@ -175,10 +175,10 @@ impl Sdk {
         let Some(host) = url.host_str() else {
             return vec![];
         };
-        let root = std::env::var("BDU_ATLAS_DIR")
+        let root = std::env::var("WEBJIT_ATLAS_DIR")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|_| {
-                Path::new(&std::env::var("HOME").unwrap_or_default()).join(".local/share/bdu/atlas")
+                Path::new(&std::env::var("HOME").unwrap_or_default()).join(".local/share/webjit/atlas")
             });
         std::fs::read_to_string(root.join(host).join("endpoints.json"))
             .ok()
@@ -405,7 +405,7 @@ pub fn prelude(endpoints: &[Value]) -> Result<String, String> {
         }
         let defaults = names
             .iter()
-            .map(|n| format!(r#", {n}="__BDU_MISSING__""#))
+            .map(|n| format!(r#", {n}="__WEBJIT_MISSING__""#))
             .collect::<String>();
         let id = e["id"].to_string();
         source.push_str(&format!("    def {name}(self{defaults}):\n        {}\n        values = [{}]\n        _sdk_start({id}, values)\n        return _invoke(json.loads({}), values, None)\n", serde_json::to_string(e["docstring"].as_str().unwrap_or("")).unwrap(), names.join(", "), serde_json::to_string(&Value::Object(e.as_object().unwrap().iter().filter(|(k,_)| ["id","origin","template","method","params","body","graphql","response_format","observed_origins"].contains(&k.as_str())).map(|(k,v)| (k.clone(),v.clone())).collect()).to_string()).unwrap()));
@@ -561,7 +561,7 @@ mod tests {
     }
     #[test]
     fn host_loader_and_schema_errors() {
-        let root = std::env::temp_dir().join(format!("bdu-sdk-unit-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("webjit-sdk-unit-{}", std::process::id()));
         let dir = root.join("example.com");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("sdk.py"), "# CPython preserved").unwrap();

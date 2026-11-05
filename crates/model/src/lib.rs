@@ -13,24 +13,24 @@ pub const LANGUAGE_PY: &str = include_str!("language_py.md");
 pub const LANGUAGE_WHOLE: &str = include_str!("language_whole.md");
 pub const LANGUAGE_WHOLE_PY: &str = include_str!("language_whole_py.md");
 
-/// Prompt variant from `BDU_PROMPT`: `whole` (default: one whole-task program with
+/// Prompt variant from `WEBJIT_PROMPT`: `whole` (default: one whole-task program with
 /// guards), `whole-py` (the same guidance in Python mode) or `explore` (short programs
 /// that end without a return on unfamiliar sites). See docs/evidence/prompt-ab.md.
 pub fn variant() -> &'static str {
-    match std::env::var("BDU_PROMPT").as_deref() {
+    match std::env::var("WEBJIT_PROMPT").as_deref() {
         Ok("explore") => "explore",
         Ok("whole-py") => "whole-py",
         _ => "whole",
     }
 }
 pub fn language() -> &'static str {
-    if std::env::var("BDU_LANG").as_deref() == Ok("py") || variant() == "whole-py" {
+    if std::env::var("WEBJIT_LANG").as_deref() == Ok("py") || variant() == "whole-py" {
         "py"
     } else {
         "dsl"
     }
 }
-/// `find`/`wait` stay executable but are briefed only with `BDU_BRIEF_FIND=1`:
+/// `find`/`wait` stay executable but are briefed only with `WEBJIT_BRIEF_FIND=1`:
 /// briefing them by default added more selector misses than recovery removed
 /// (docs/evidence/executor-robust.md).
 pub const LANGUAGE_FIND: &str = "\nOptional lookup commands:\n  find <var> = text \"query\" | css \"selector\"   (live refs; click {var} uses the first)\n  wait text \"substring\" | url <glob>          (poll up to 10 seconds, fail on timeout)\n";
@@ -38,7 +38,7 @@ pub const LANGUAGE_FIND_PY: &str = "\nOptional lookup functions:\nfind(query, by
 
 fn prompt() -> &'static str {
     let base = select_prompt(variant(), language());
-    if std::env::var("BDU_BRIEF_FIND").as_deref() != Ok("1") {
+    if std::env::var("WEBJIT_BRIEF_FIND").as_deref() != Ok("1") {
         return base;
     }
     static WITH_FIND: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -112,12 +112,12 @@ impl Client {
 
     // Inject environment reads so selection tests never mutate process-wide secrets.
     fn from_settings(get: impl Fn(&str) -> Option<String>, has_anthropic: bool) -> Result<Self> {
-        let provider = match get("BDU_PROVIDER").as_deref() {
+        let provider = match get("WEBJIT_PROVIDER").as_deref() {
             Some("openai") => Provider::OpenAi,
             Some("anthropic") => Provider::Anthropic,
             None if get("OPENAI_API_KEY").is_some() && !has_anthropic => Provider::OpenAi,
             None => Provider::Anthropic,
-            Some(other) => bail!("unknown BDU_PROVIDER: {other}"),
+            Some(other) => bail!("unknown WEBJIT_PROVIDER: {other}"),
         };
         let (base, auth, default_model) = match provider {
             Provider::Anthropic => {
@@ -147,10 +147,10 @@ impl Client {
             ),
         };
         let base = base.trim_end_matches('/').to_string();
-        let model = get("BDU_MODEL")
+        let model = get("WEBJIT_MODEL")
             .or_else(|| get("ANTHROPIC_MODEL"))
             .unwrap_or_else(|| default_model.into());
-        let fast_model = get("BDU_MODEL_FAST").unwrap_or_else(|| model.clone());
+        let fast_model = get("WEBJIT_MODEL_FAST").unwrap_or_else(|| model.clone());
         Ok(Self {
             provider,
             http: reqwest::Client::builder()
@@ -961,12 +961,12 @@ mod provider_tests {
         ])
         .is_err());
         let forced = configured(&[
-            ("BDU_PROVIDER", "openai"),
+            ("WEBJIT_PROVIDER", "openai"),
             ("OPENAI_API_KEY", "test"),
             ("ANTHROPIC_API_KEY", "test"),
             ("ANTHROPIC_MODEL", "legacy"),
-            ("BDU_MODEL", "neutral"),
-            ("BDU_MODEL_FAST", "fast"),
+            ("WEBJIT_MODEL", "neutral"),
+            ("WEBJIT_MODEL_FAST", "fast"),
             ("OPENAI_BASE_URL", "http://localhost:19876/v1/"),
         ])
         .unwrap();
@@ -983,16 +983,16 @@ mod provider_tests {
         assert_eq!(
             configured(&[
                 ("OPENAI_API_KEY", "test"),
-                ("BDU_PROVIDER", "openai"),
+                ("WEBJIT_PROVIDER", "openai"),
                 ("ANTHROPIC_MODEL", "legacy")
             ])
             .unwrap()
             .model,
             "legacy"
         );
-        assert!(configured(&[("BDU_PROVIDER", "openai")]).is_err());
-        assert!(configured(&[("BDU_PROVIDER", "anthropic"), ("OPENAI_API_KEY", "test")]).is_err());
-        assert!(configured(&[("BDU_PROVIDER", "typo")]).is_err());
+        assert!(configured(&[("WEBJIT_PROVIDER", "openai")]).is_err());
+        assert!(configured(&[("WEBJIT_PROVIDER", "anthropic"), ("OPENAI_API_KEY", "test")]).is_err());
+        assert!(configured(&[("WEBJIT_PROVIDER", "typo")]).is_err());
     }
 
     #[test]

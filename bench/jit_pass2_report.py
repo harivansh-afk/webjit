@@ -1,4 +1,5 @@
 """Reproduce pass-two aggregates, routing audit, and the per-task/repeat matrix."""
+from result_compat import loads as load_result_json
 import collections
 import json
 import statistics
@@ -12,7 +13,7 @@ MARKER = '\n## Pass two: SDK plus independent verification\n'
 def load(name):
     # Page text may contain Unicode line separators inside JSON strings.
     with (RESULTS/name).open() as stream:
-        return [json.loads(line) for line in stream if line.strip()]
+        return [load_result_json(line) for line in stream if line.strip()]
 
 
 def table(groups):
@@ -69,8 +70,8 @@ def examples(warm):
 def main():
     ui = load('jit-pass2-ui.judged.jsonl')
     warm = load('jit-pass2-warm.judged.jsonl')
-    answerable = set(json.loads((RESULTS/'jit-pass2-answerable.json').read_text()))
-    tasks = json.loads((RESULTS/'jit-warm-tasks.json').read_text())
+    answerable = set(load_result_json((RESULTS/'jit-pass2-answerable.json').read_text()))
+    tasks = load_result_json((RESULTS/'jit-warm-tasks.json').read_text())
     assert len(ui)==len(warm)==64 and len(answerable)==8
     keys = {(t['id'],rep) for t in tasks for rep in (1,2)}
     assert {(r['task'],r['repeat']) for r in warm} == keys
@@ -125,7 +126,7 @@ def main():
     empty_routes = [r for r in warm if any(d['phase']=='routing' and len(d['request']['questions'][0]['choices'])==1 for d in r.get('decisions',[]))]
     section+=f'\nEmpty SDK catalogs caused {sum(len(d["attempts"]) for r in empty_routes for d in r.get("decisions",[]) if d["phase"]=="routing")} failed routing attempts across {len(empty_routes)} measured runs. The [Decisions choice schema](https://developers.openai.com/api/reference/resources/decisions/methods/create) requires at least two unique choices. A post-measurement fix resolves an empty catalog deterministically to `none` without a request; these measured rows and costs remain unchanged.\n'
     section+='\n### Actual program examples\n\n'+examples(warm)
-    section+='\n### Commands\n\nThe browser was started with `sh /tmp/bdu-jit-experiment/launch.sh > /tmp/bdu-jit-experiment/browser-pass2.log 2>&1`; the script uses the build-3 Chromium binary, private profile `/tmp/bdu-jit-experiment/profile`, port 19227 and the Wayland flags recorded in pass one.\n\n```sh\nexport OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)\nexport BDU_CDP=http://127.0.0.1:19227 BDU_SESSION=jit-experiment\nexport ANTHROPIC_MODEL=claude-sonnet-5-5\nexport JIT_ATLAS=bench/results/jit-pass2-atlas\nuv run --no-project python bench/jit_pass2_setup.py\nuv run --no-project --with selectolax python -m unittest discover -s bench -p \'test_*.py\'\nuv run --no-project python bench/jit_decisions_smoke.py\nJIT_BDU=/home/rathi/Documents/Git/browser-dom-use/target/release/bdu uv run bench/jit_smoke.py\nuv run bench/harness.py --arms jit-warm --repeats 2 --tasks-file bench/results/jit-warm-tasks.json --bdu /home/rathi/Documents/Git/browser-dom-use/target/release/bdu --results bench/results/jit-pass2-warm.jsonl\nuv run bench/jit_judge_stream.py bench/results/jit-pass2-warm.jsonl --expected 64\nuv run --no-project python bench/jit_pass2_report.py\ngit diff --check\n```\n'
+    section+='\n### Commands\n\nThe browser was started with `sh /tmp/webjit-jit-experiment/launch.sh > /tmp/webjit-jit-experiment/browser-pass2.log 2>&1`; the script uses the build-3 Chromium binary, private profile `/tmp/webjit-jit-experiment/profile`, port 19227 and the Wayland flags recorded in pass one.\n\n```sh\nexport OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)\nexport WEBJIT_CDP=http://127.0.0.1:19227 WEBJIT_SESSION=jit-experiment\nexport ANTHROPIC_MODEL=claude-sonnet-5-5\nexport JIT_ATLAS=bench/results/jit-pass2-atlas\nuv run --no-project python bench/jit_pass2_setup.py\nuv run --no-project --with selectolax python -m unittest discover -s bench -p \'test_*.py\'\nuv run --no-project python bench/jit_decisions_smoke.py\nJIT_WEBJIT=/home/rathi/Documents/Git/webjit/target/release/webjit uv run bench/jit_smoke.py\nuv run bench/harness.py --arms jit-warm --repeats 2 --tasks-file bench/results/jit-warm-tasks.json --webjit /home/rathi/Documents/Git/webjit/target/release/webjit --results bench/results/jit-pass2-warm.jsonl\nuv run bench/jit_judge_stream.py bench/results/jit-pass2-warm.jsonl --expected 64\nuv run --no-project python bench/jit_pass2_report.py\ngit diff --check\n```\n'
     section+='\nFinal validation after merging current main into the experiment branch: 63 unit tests passed; live CDP host smoke passed; live Decisions routing and wrong-answer rejection smoke passed; `git diff --check` passed. The private Chromium was stopped and `ss` confirmed no listener on TCP port 19227. All 64 measured rows and judgments are preserved unchanged.\n'
     doc=ROOT/'docs/evidence/jit-experiment.md'
     original=doc.read_text().split(MARKER)[0]

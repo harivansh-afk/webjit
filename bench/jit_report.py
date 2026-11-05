@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render the single-repeat exploratory comparison without dropping failures."""
+from result_compat import loads as load_result_json
 import argparse
 import json
 import statistics
@@ -7,7 +8,7 @@ from pathlib import Path
 
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [load_result_json(line) for line in path.read_text().splitlines() if line.strip()]
 
 
 def table(groups):

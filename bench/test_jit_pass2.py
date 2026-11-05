@@ -53,7 +53,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_text_timeout_falls_back_to_brief_with_ten_second_caps(self):
         runtime = Runtime.__new__(Runtime)
-        runtime.binary, runtime.env, runtime.metrics, runtime.page = Path('/bdu'), {}, {}, Mock()
+        runtime.binary, runtime.env, runtime.metrics, runtime.page = Path('/webjit'), {}, {}, Mock()
         ok = Mock(returncode=0, stdout='actual page brief', stderr='')
         with patch('arms.jit_arm.subprocess.run', side_effect=[subprocess.TimeoutExpired('read', 10), ok]) as run:
             value = runtime.command('get', 'text', 'document')

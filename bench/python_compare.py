@@ -1,5 +1,5 @@
 #!/usr/bin/env -S uv run --script
-"""One paired, registry-free run per task; uses only bdu and inherited credentials."""
+"""One paired, registry-free run per task; uses only webjit and inherited credentials."""
 import argparse
 import hashlib
 import json
@@ -15,10 +15,10 @@ IDS = ["hn-top", "pypi", "mdn", "wiki-table", "docs-dependencies", "books-next",
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bdu", type=Path, default=ROOT / "target/release/bdu")
+    parser.add_argument("--webjit", type=Path, default=ROOT / "target/release/webjit")
     parser.add_argument("--results", type=Path, default=ROOT / "bench/results/python-programs.jsonl")
     args = parser.parse_args()
-    binary = str(args.bdu.resolve())
+    binary = str(args.webjit.resolve())
     tasks = {t["id"]: t for t in json.loads((ROOT / "bench/tasks.json").read_text())}
     completed = set()
     if args.results.exists():
@@ -29,9 +29,9 @@ def main():
         for language in ("dsl", "py"):
             if (task_id, language) in completed:
                 continue
-            env = dict(os.environ, BDU_NO_REGISTRY="1", BDU_LANG=language,
-                       ANTHROPIC_MODEL="claude-sonnet-5-5", BDU_MODEL_FAST="claude-sonnet-5-5",
-                       BDU_CDP="http://127.0.0.1:19222", BDU_SESSION="python-programs")
+            env = dict(os.environ, WEBJIT_NO_REGISTRY="1", WEBJIT_LANG=language,
+                       ANTHROPIC_MODEL="claude-sonnet-5-5", WEBJIT_MODEL_FAST="claude-sonnet-5-5",
+                       WEBJIT_CDP="http://127.0.0.1:19222", WEBJIT_SESSION="python-programs")
             record = {"task": task_id, "language": language, "commit": commit,
                       "model": env["ANTHROPIC_MODEL"], "started_at": datetime.now(UTC).isoformat(),
                       "task_sha256": hashlib.sha256(json.dumps(task, sort_keys=True).encode()).hexdigest()}

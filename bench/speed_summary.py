@@ -1,5 +1,6 @@
 #!/usr/bin/env -S uv run --script
 """Summarize stored timings; never contacts Chrome or a model."""
+from result_compat import loads as load_result_json
 import json
 import re
 import statistics
@@ -63,7 +64,7 @@ def main():
             prefix = f"{phase}-{site}"
             path = EVIDENCE / f"{prefix}.json"
             if path.exists():
-                row = json.loads(path.read_text())
+                row = load_result_json(path.read_text())
                 sums = summaries(spans(path.with_suffix(".profile.txt")))
                 n = sums.get("actions", {}).get("count", 0) - 1  # initial navigate is a phase, not executor env
                 result["sites"][prefix] = {
@@ -77,7 +78,7 @@ def main():
                 # Failed clicks are retained as evidence, excluded from success latency medians.
                 json_path = path.with_name(path.name.replace(".profile.txt", ".json"))
                 try:
-                    json.loads(json_path.read_text())
+                    load_result_json(json_path.read_text())
                 except (ValueError, FileNotFoundError):
                     continue
                 records.extend(spans(path))
@@ -86,8 +87,8 @@ def main():
         path = ROOT / "bench/results" / filename
         if not path.exists():
             continue
-        rows = [json.loads(l) for l in path.read_text().splitlines()]
-        rows = [r for r in rows if r["arm"] == "bdu" and r["level"] == "easy"]
+        rows = [load_result_json(l) for l in path.read_text().splitlines()]
+        rows = [r for r in rows if r["arm"] == "webjit" and r["level"] == "easy"]
         ratios = []
         counts = []
         records = []
@@ -95,11 +96,11 @@ def main():
             # Same source-based denominator for old/new: authored action statements.
             # May include unexecuted suffixes after deopt; label this estimate explicitly.
             n = sum(bool(re.match(r"^(navigate|click|fill|select|key|scroll)\b", line.strip()))
-                    for program in row["bdu"]["programs"] for line in program.splitlines())
+                    for program in row["webjit"]["programs"] for line in program.splitlines())
             counts.append(n)
             if n:
                 ratios.append(row["env_ms"] / n)
-            records.extend(row["bdu"].get("profile", []))
+            records.extend(row["webjit"].get("profile", []))
         result["easy"][name] = {
             "rows": len(rows), "judge_a": sum(r["judge_a"]["verdict"] for r in rows),
             "median_wall_s": median([r["wall_s"] for r in rows]),

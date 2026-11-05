@@ -2,7 +2,7 @@
 //! request/response by id, events on a broadcast channel.
 //!
 //! Attaches to a running Chrome (`--remote-debugging-port`) and retains action-attributed
-//! network recordings. Semantic page trees live in `bdu-lift`.
+//! network recordings. Semantic page trees live in `webjit-lift`.
 
 pub mod recording;
 use std::collections::HashMap;

@@ -77,9 +77,9 @@ def main():
         run(["uv", "run", "chromium/verify.py"])
         status["stage"] = "oneShot"
         record()
-        env = dict(os.environ, BDU_ENGINE="agent", BDU_CDP=ENDPOINT,
-                   BDU_NO_REGISTRY="1", BDU_SESSION="chromium-agent-oneshot")
-        bdu = str(ROOT / "target/release/bdu")
+        env = dict(os.environ, WEBJIT_ENGINE="agent", WEBJIT_CDP=ENDPOINT,
+                   WEBJIT_NO_REGISTRY="1", WEBJIT_SESSION="chromium-agent-oneshot")
+        webjit = str(ROOT / "target/release/webjit")
         fixture = ('<button onclick="this.textContent=\'Clicked\'">Click</button>'
                    '<input aria-label="Text"><select aria-label="Choice">'
                    '<option value=a>A</option><option value=b>B</option></select>')
@@ -90,11 +90,11 @@ def main():
         outputs = []
         try:
             for command in commands:
-                proc = subprocess.run([bdu, "--json", *command], env=env,
+                proc = subprocess.run([webjit, "--json", *command], env=env,
                                       capture_output=True, text=True, timeout=60, check=True)
                 outputs.append(dict(command=command[0], result=json.loads(proc.stdout)))
         finally:
-            subprocess.run([bdu, "--json", "close"], env=env, capture_output=True, timeout=30)
+            subprocess.run([webjit, "--json", "close"], env=env, capture_output=True, timeout=30)
         (RESULTS / "agent-one-shot.json").write_text(json.dumps(outputs, indent=2) + "\n")
         status["stage"] = "latency"
         record()

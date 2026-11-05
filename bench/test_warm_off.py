@@ -12,7 +12,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
-@unittest.skipUnless(os.environ.get('BDU_BASELINE_BIN') and os.environ.get('BDU_CANDIDATE_BIN'), 'set both binaries for the isolated regression fixture')
+@unittest.skipUnless(os.environ.get('WEBJIT_BASELINE_BIN') and os.environ.get('WEBJIT_CANDIDATE_BIN'), 'set both binaries for the isolated regression fixture')
 class WarmOffRegression(unittest.TestCase):
     def test_same_planner_request_and_result_with_flag_unset_and_zero(self):
         requests=[]
@@ -36,7 +36,7 @@ class WarmOffRegression(unittest.TestCase):
         results=[]
         chrome_path='/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium'
         try:
-            with tempfile.TemporaryDirectory(prefix='bdu-warm-off-unit-') as tmp:
+            with tempfile.TemporaryDirectory(prefix='webjit-warm-off-unit-') as tmp:
                 chrome=subprocess.Popen([chrome_path,'--headless=new','--ozone-platform=headless','--no-sandbox','--disable-gpu','--no-first-run','--no-proxy-server','--enable-agent-protocol','--remote-debugging-port=0','--user-data-dir='+tmp,'about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
                 try:
                     port=Path(tmp)/'DevToolsActivePort'
@@ -45,10 +45,10 @@ class WarmOffRegression(unittest.TestCase):
                         if chrome.poll() is not None:self.fail('test Chrome exited')
                         time.sleep(.05)
                     cdp='http://127.0.0.1:'+port.read_text().splitlines()[0]
-                    for i,(binary,flag) in enumerate([(os.environ['BDU_BASELINE_BIN'],None),(os.environ['BDU_CANDIDATE_BIN'],None),(os.environ['BDU_CANDIDATE_BIN'],'0')]):
-                        env={k:v for k,v in os.environ.items() if not k.startswith(('BDU_','ANTHROPIC_','OPENAI_'))}
-                        env.update(BDU_CDP=cdp,BDU_SESSION=f'warm-off-unit-{os.getpid()}-{i}',BDU_PROVIDER='anthropic',BDU_ENGINE='agent',BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_LANG='dsl',BDU_PROMPT='whole',ANTHROPIC_MODEL='claude-sonnet-5-5',ANTHROPIC_API_KEY='mock',ANTHROPIC_BASE_URL=base)
-                        if flag is not None:env['BDU_WARM_FIRST']=flag
+                    for i,(binary,flag) in enumerate([(os.environ['WEBJIT_BASELINE_BIN'],None),(os.environ['WEBJIT_CANDIDATE_BIN'],None),(os.environ['WEBJIT_CANDIDATE_BIN'],'0')]):
+                        env={k:v for k,v in os.environ.items() if not k.startswith(('WEBJIT_','ANTHROPIC_','OPENAI_'))}
+                        env.update(WEBJIT_CDP=cdp,WEBJIT_SESSION=f'warm-off-unit-{os.getpid()}-{i}',WEBJIT_PROVIDER='anthropic',WEBJIT_ENGINE='agent',WEBJIT_NO_REGISTRY='1',WEBJIT_VERIFY='0',WEBJIT_LANG='dsl',WEBJIT_PROMPT='whole',ANTHROPIC_MODEL='claude-sonnet-5-5',ANTHROPIC_API_KEY='mock',ANTHROPIC_BASE_URL=base)
+                        if flag is not None:env['WEBJIT_WARM_FIRST']=flag
                         try:
                             proc=subprocess.run([binary,'--json','run',f'Go to {base}/ and report the heading.','--max-calls','1'],env=env,capture_output=True,text=True,timeout=30,check=True)
                             result=json.loads(proc.stdout)
@@ -64,8 +64,8 @@ class WarmOffRegression(unittest.TestCase):
                     canonical=lambda v:re.sub(r'\be\d+\b','eN',json.dumps(v,sort_keys=True))
                     self.assertEqual(canonical(requests[0]),canonical(requests[1]))
                     self.assertEqual(canonical(requests[0]),canonical(requests[2]))
-                    if os.environ.get('BDU_REGRESSION_REPORT'):
-                        Path(os.environ['BDU_REGRESSION_REPORT']).write_text(json.dumps({'identical_planner_requests':True,'reference_normalization':'DOM reference IDs only','runs':results},indent=2)+'\n')
+                    if os.environ.get('WEBJIT_REGRESSION_REPORT'):
+                        Path(os.environ['WEBJIT_REGRESSION_REPORT']).write_text(json.dumps({'identical_planner_requests':True,'reference_normalization':'DOM reference IDs only','runs':results},indent=2)+'\n')
                 finally:
                     chrome.terminate()
                     try:chrome.wait(timeout=10)

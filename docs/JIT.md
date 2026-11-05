@@ -17,15 +17,15 @@ labels endpoints and fields at compile time and checks results at run time.
 
 | piece | lives in | owner job | depends on |
 |---|---|---|---|
-| Recorder: capture requests per session, attribute to actions, `bdu requests`, `requests()` and `fetch()` and `js()` host functions | crates/cdp, crates/settle, crates/program, cli | `jit-recorder` | nothing |
+| Recorder: capture requests per session, attribute to actions, `webjit requests`, `requests()` and `fetch()` and `js()` host functions | crates/cdp, crates/settle, crates/program, cli | `jit-recorder` | nothing |
 | Compiler: recordings → templates → schemas → typed SDK, labelled by the Decisions API, stored in the atlas | new `jit/` Python package (uv project) | `jit-compiler` | recording format below (collects its own recordings with a CDP script until the recorder lands) |
 | Experiment harness: `jit` arm that gives the planner the SDK and runs its Python program | bench/ | `jit-experiment` | compiler output format below |
 | Verifier: Decisions API checks for readiness and requirement proofs at return | cli/src/run.rs, new crates/verify | `jit-verifier` | nothing |
 
 Ports: each job uses its own browser. 19223 is the owned browser (recorder). Scratch
 browsers: compiler 19226, experiment 19227, verifier 19228, each launched with the
-build-3 binary, a fresh persistent profile under /tmp/bdu-<job>/profile, Wayland, hidden
-window, `--enable-agent-protocol`; see /tmp/bdu-agent-b3/launch.sh for the exact command.
+build-3 binary, a fresh persistent profile under /tmp/webjit-<job>/profile, Wayland, hidden
+window, `--enable-agent-protocol`; see /tmp/webjit-agent-b3/launch.sh for the exact command.
 Never touch 19222.
 
 OpenAI key: `export OPENAI_API_KEY=$(cat /home/rathi/Documents/Git/computer-use/.openai-api-key)`.
@@ -51,7 +51,7 @@ the page so they are never needed outside it.
 
 ## Compiler output format
 
-Per origin, `~/.local/share/bdu/atlas/<host>/`:
+Per origin, `~/.local/share/webjit/atlas/<host>/`:
 
 - `endpoints.json`: list of `{id, template:"/api/search?q={q}&condition={condition}",
   method, params:[{name,type,example,required,semantics}], response_schema (JSON schema
@@ -72,7 +72,7 @@ template when path shape and query keys match.
 ## Experiment protocol (the only way results count)
 
 Tasks: the 83 Easy-split tasks, plus the 30 medium+hard, same files as before. Browser:
-build 3, agent protocol on, desktop viewport (BDU_VIEWPORT default). Model: Sonnet 5.5.
+build 3, agent protocol on, desktop viewport (WEBJIT_VIEWPORT default). Model: Sonnet 5.5.
 Judge: bench/judge.py with observations. Repeats: 2 minimum for any number that is
 reported; 3 for a merge decision.
 
@@ -125,7 +125,7 @@ Pagination metadata records observed cursor transitions, offsets or growing size
 limits; the compiler does not invent continuation semantics without evidence.
 
 Oversized HTML keeps `body: null` and `body_truncated: true`. The temporary collector
-may additionally retain `body_lifted_format: "bdu-main-v1"` and `body_lifted` (under
+may additionally retain `body_lifted_format: "webjit-main-v1"` and `body_lifted` (under
 1 MiB), computed directly from the response before dropping the raw bytes. This
 preserves SSR content without relaxing the raw-body recording cap. Offline replay
 uses that exact lift; a live host still fetches and lifts the actual HTML.
@@ -149,7 +149,7 @@ information sufficiency, not live replay success or a calibrated probability.
 
 ### Experimental warm-first path
 
-`BDU_WARM_FIRST=1 bdu --json run "Go to https://example.com/ and ..."` tries
+`WEBJIT_WARM_FIRST=1 webjit --json run "Go to https://example.com/ and ..."` tries
 live SDK answerability after initial navigation and registry replay, before planning,
 when the session host has generated functions. It is **off by default**. A rejected,
 failed, or timed-out attempt falls through to the existing planner. The measurement
@@ -157,7 +157,7 @@ bridge uses `uv run --project jit jit answer` against the existing session; it m
 return within 20 seconds (12 before the fire-rate experiment). An accepted candidate then receives one separate phrasing
 call, capped at 30 seconds; a failed phrasing call falls back to planning. Acceptance
 requires live rows graded at p >= 0.90 and completed phrasing. It does not use recorded
-rows as answers. `BDU_JIT_PROJECT` can override the build checkout's JIT project path.
+rows as answers. `WEBJIT_JIT_PROJECT` can override the build checkout's JIT project path.
 
 Run JSON and harness rows include `warm_attempted`, `warm_accepted`, and `warm_ms` (total candidate and phrasing time); `warm_candidate_ms` and
 `warm_phrase_ms` separate the two phases, and `warm_audit_dir` identifies their evidence;
@@ -168,7 +168,7 @@ phrasing token counters. A timed-out child may not return usage counters.
 `jit answer --session NAME` borrows an already navigated session without opening,
 navigating, or closing it. The 38-task measurement keeps one session per site and
 closes all of them at completion. Standalone answers own and close their session;
-the open phase now permits ten seconds. `bdu open` waits for DOMContentLoaded plus
+the open phase now permits ten seconds. `webjit open` waits for DOMContentLoaded plus
 300 ms, capped at ten seconds, instead of depending on a shorter caller deadline.
 
 Fetch policy includes the current page origin, the site's atlas `observed_origins`
@@ -203,8 +203,8 @@ Cause evidence, two 38-task repeats, the 83-task split, and exact commands are i
 
 ### Automatic atlas accumulation
 
-After `bdu run` returns, including a returned run error, the persisted recording
-is handed to a detached `jit ingest` process. `BDU_ATLAS=0` disables this step.
+After `webjit run` returns, including a returned run error, the persisted recording
+is handed to a detached `jit ingest` process. `WEBJIT_ATLAS=0` disables this step.
 The worker partitions by HTTP(S) page host, retains records in
 `<atlas>/<host>/recordings/`, and serializes updates with a per-host file lock.
 Previously retained recordings are retried after compilation failures. Known
@@ -219,10 +219,10 @@ questions, usage and estimated label cost. A compilation failure does not change
 the task answer. Abrupt process termination before the run returns cannot execute
 this post-run hook.
 
-The usual atlas root is `BDU_ATLAS_DIR` or `~/.local/share/bdu/atlas`.
-`BDU_ATLAS_WRITE_DIR` optionally separates compilation output from the read atlas
+The usual atlas root is `WEBJIT_ATLAS_DIR` or `~/.local/share/webjit/atlas`.
+`WEBJIT_ATLAS_WRITE_DIR` optionally separates compilation output from the read atlas
 for experiments that freeze inputs at repeat boundaries. The JIT source project
-can be supplied through `BDU_JIT_PROJECT`.
+can be supplied through `WEBJIT_JIT_PROJECT`.
 
 Warm candidates include generated HTML lifts, typed goal argument choices in one
 batched Decisions request, and detail calls linked by fresh listing identifiers
@@ -263,9 +263,9 @@ rejects. Background reading alone cannot prove that the requested page was opene
 
 ### First-contact exploration
 
-`bdu explore <origin>` learns public site coverage in an owned background target.
-After `bdu run`, the detached atlas worker also explores a site on first contact;
-`BDU_EXPLORE=0` disables this automatic step. `BDU_ATLAS=0` disables the complete
+`webjit explore <origin>` learns public site coverage in an owned background target.
+After `webjit run`, the detached atlas worker also explores a site on first contact;
+`WEBJIT_EXPLORE=0` disables this automatic step. `WEBJIT_ATLAS=0` disables the complete
 post-run worker. Neither exploration nor labelling is awaited by the task.
 The browser must remain alive for detached workers to finish. Concurrent workers
 use a nonblocking per-host lock and reuse `<atlas>/<host>/explore.json` once present.

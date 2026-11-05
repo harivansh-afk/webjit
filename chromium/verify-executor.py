@@ -17,7 +17,7 @@ p=argparse.ArgumentParser()
 p.add_argument('--binary', required=True)
 p.add_argument('--output', type=Path, default=Path('chromium/results/executor-robust.json'))
 a=p.parse_args()
-lock=open('/tmp/bdu-chrome-19234.lock','a')
+lock=open('/tmp/webjit-chrome-19234.lock','a')
 fcntl.flock(lock, fcntl.LOCK_EX)
 c=Cdp('http://127.0.0.1:19234')
 rows=[]
@@ -101,7 +101,7 @@ try:
         s=fixture('<button id=target onclick="window.clicked=true">Stale</button>')
         node=c.node(s,'#target');c.eval(s,"document.querySelector('#target').remove()")
         assert act(s,method,node=node)['result']!='kOk'
-    env=dict(os.environ,BDU_CDP='http://127.0.0.1:19234',BDU_SESSION='executor-acceptance',BDU_NO_REGISTRY='1',BDU_ATLAS='0')
+    env=dict(os.environ,WEBJIT_CDP='http://127.0.0.1:19234',WEBJIT_SESSION='executor-acceptance',WEBJIT_NO_REGISTRY='1',WEBJIT_ATLAS='0')
     url='data:text/html,'+quote('<button id=go onclick="this.textContent=\'Finished\'">Start</button>')
     subprocess.run([a.binary,'open',url],env=env,check=True,capture_output=True,text=True)
     program="refs = find('#go', by='css')\nassert len(refs) == 1\nclick(refs[0])\nwait(text='Finished', timeout=2)\ndone('Finished')"

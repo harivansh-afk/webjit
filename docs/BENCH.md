@@ -4,9 +4,9 @@ Same attached Chrome 149 on Spark, same model class (Opus 5.5 for programs, Sonn
 formatting), tasks in `/tmp/ab-bench/tasks.json` of the computer-use lab repo. agent-browser
 numbers are a Claude subagent driving `agent-browser` 0.38.1 on the same Chrome the same day.
 
-## 2026-11-02, bdu 0.1.0 (cd02dfd), release build
+## 2026-11-02, webjit 0.1.0 (cd02dfd), release build
 
-| Task | agent-browser | bdu run | calls | env | model | result |
+| Task | agent-browser | webjit run | calls | env | model | result |
 |---|---|---|---|---|---|---|
 | Log in and out through the form | 40 s, 29 cmds | **4.7 s** | 1 | 0.6 s | 3.6 s | correct |
 | Extract and sort a table | 1.7 s env only | **3.4 s** | 1 | 0 s | 3.1 s | correct |
@@ -22,7 +22,7 @@ Known: the main tab must be in the foreground; Chrome drops synthetic Enter and 
 background tabs (agent-browser fails the same way). Helper tabs for parallel reads stay in the
 background because they only navigate and read.
 
-## 2026-11-02, ten use cases, bdu at 7557f73 (prose reads, waiting guards, corpus merged)
+## 2026-11-02, ten use cases, webjit at 7557f73 (prose reads, waiting guards, corpus merged)
 
 Same Chrome, Opus 5.5 programs, Sonnet 5.5 formatting. Runs are single samples; model latency
 varies 2x between runs, so compare calls and environment time, not wall alone.
@@ -60,8 +60,8 @@ Helper results merge in source order, helper concurrency is bounded, tabs are re
 and errors report absolute statement indices. The CLI preserves full assistant content
 and the deopt/formatting conversation; formatting calls remain non-streaming.
 
-Four live `bdu run` invocations total, on the two allowed sites only, using a newly
-created `BDU_SESSION=stream` tab and read-only tasks. No existing user tabs were used.
+Four live `webjit run` invocations total, on the two allowed sites only, using a newly
+created `WEBJIT_SESSION=stream` tab and read-only tasks. No existing user tabs were used.
 All calls used the configured `claude-opus-5-5`, including formatting calls (the
 historical ledger used Sonnet for formatting). These are single samples, not a
 controlled latency comparison. No old code was rerun and no stashes were used.
@@ -95,11 +95,11 @@ and verbose logging):
 
 ```sh
 cargo build --release
-BDU_SESSION=stream target/release/bdu --json --verbose run 'Read https://the-internet.herokuapp.com/login without submitting or changing the form. Report the page heading, form field labels and submit button label. Use only this page.' --max-calls 2
-BDU_SESSION=stream target/release/bdu --json --verbose run 'On https://news.ycombinator.com read the number 1 story title, open its comments page, and report its first comment. Stay on news.ycombinator.com and do not open external story links. Read only; do not vote, reply, log in, or submit anything.' --max-calls 3
-BDU_SESSION=stream target/release/bdu --json --verbose run 'On https://news.ycombinator.com read the number 1 story title and first comment. Use click on the first story comments link to open its comments page, then read it. Stay on news.ycombinator.com; do not open external links, vote, reply, log in, or submit anything.' --max-calls 3
-BDU_SESSION=stream target/release/bdu --json --verbose run 'Execute one read-only program with these steps in order: navigate https://the-internet.herokuapp.com/login; read all fields = textbox; navigate https://news.ycombinator.com; expect url https://news.ycombinator.com/; read brand = link "Hacker News"; return Login fields: {fields}. HN brand: {brand}. Each semicolon above separates a program line. Do not change or submit forms, vote, reply, log in, or visit any other site.' --max-calls 2
-BDU_SESSION=stream target/release/bdu close
+WEBJIT_SESSION=stream target/release/webjit --json --verbose run 'Read https://the-internet.herokuapp.com/login without submitting or changing the form. Report the page heading, form field labels and submit button label. Use only this page.' --max-calls 2
+WEBJIT_SESSION=stream target/release/webjit --json --verbose run 'On https://news.ycombinator.com read the number 1 story title, open its comments page, and report its first comment. Stay on news.ycombinator.com and do not open external story links. Read only; do not vote, reply, log in, or submit anything.' --max-calls 3
+WEBJIT_SESSION=stream target/release/webjit --json --verbose run 'On https://news.ycombinator.com read the number 1 story title and first comment. Use click on the first story comments link to open its comments page, then read it. Stay on news.ycombinator.com; do not open external links, vote, reply, log in, or submit anything.' --max-calls 3
+WEBJIT_SESSION=stream target/release/webjit --json --verbose run 'Execute one read-only program with these steps in order: navigate https://the-internet.herokuapp.com/login; read all fields = textbox; navigate https://news.ycombinator.com; expect url https://news.ycombinator.com/; read brand = link "Hacker News"; return Login fields: {fields}. HN brand: {brand}. Each semicolon above separates a program line. Do not change or submit forms, vote, reply, log in, or visit any other site.' --max-calls 2
+WEBJIT_SESSION=stream target/release/webjit close
 ```
 
 Validation on the final runtime: **147 passed, 1 existing corpus-report test ignored**,
@@ -120,39 +120,39 @@ git diff --check
 
 No merge or deployment was performed. Material live latency benefit remains unproven.
 
-## 2026-11-02, head-to-head: 30 tasks, three arms, one repeat (bdu at 26d2104)
+## 2026-11-02, head-to-head: 30 tasks, three arms, one repeat (webjit at 26d2104)
 
-`bench/harness.py`, same Chrome, same model (Opus 5.5; bdu formats answers with Sonnet 5.5),
+`bench/harness.py`, same Chrome, same model (Opus 5.5; webjit formats answers with Sonnet 5.5),
 same 30 goals, judged by required substrings. `ab-step`: a harness-written agent issuing one
 agent-browser command per turn. `ab-batch`: the same agent emitting all commands as one script,
 then one call to answer. Full table: `uv run --script bench/report.py bench/results/full-r1.jsonl`.
 
 | Arm | Success | Total wall | Median wall | Model calls | Tasks in one call | Input tokens |
 |---|---|---|---|---|---|---|
-| **bdu run** | 29/30 | **187 s** | **4.1 s** | **48** | **17** | 241k |
+| **webjit run** | 29/30 | **187 s** | **4.1 s** | **48** | **17** | 241k |
 | agent-browser, step | 30/30 | 348 s | 9.1 s | 139 | 0 | 382k |
 | agent-browser, batch | 30/30 | 294 s | 8.2 s | 69 | 0 | 267k |
 
-bdu is 1.9x faster than step mode and 1.6x faster than batch mode in total, 2.2x and 2.0x at
+webjit is 1.9x faster than step mode and 1.6x faster than batch mode in total, 2.2x and 2.0x at
 the median, with a third of the model calls of step mode. Seventeen of thirty tasks finished in
-a single call. Per task, bdu wins 23 of 30 against batch and 25 of 30 against step; it loses
+a single call. Per task, webjit wins 23 of 30 against batch and 25 of 30 against step; it loses
 on add-remove (18 s, three calls), ddg-search, and gh-repo/docs-dependencies by a second or two.
 
 The one failure: books-next asked for the first book on page 2 and the program read
 `article @1`, which is the second match (indexes were zero-based). Fixed by making `@n`
 one-based in the language, the natural reading for a model.
 
-Caveats: single repeat; both agent-browser arms run a harness-written agent while bdu runs its
+Caveats: single repeat; both agent-browser arms run a harness-written agent while webjit runs its
 own loop; wall includes model latency, which varied 2x within the hour; the registry was on
-for bdu but every goal here was new, so no run replayed.
+for webjit but every goal here was new, so no run replayed.
 
 ## 2026-11-02, Haiku runtime fixes (haiku-fixes)
 
 Baseline: release build from unchanged main at `5e2eaeb`, built in the new `haiku-fixes`
 worktree before edits. Final runtime: `cc4ec9b`. Same Chrome endpoint
-`http://127.0.0.1:19222`, dedicated `BDU_SESSION=haiku-fixes`, registry disabled, program and
+`http://127.0.0.1:19222`, dedicated `WEBJIT_SESSION=haiku-fixes`, registry disabled, program and
 formatting model both `claude-haiku-4-5-20251001`, default four-call limit. Session closed
-with `bdu close` after each five-task sample and after the direct program check.
+with `webjit close` after each five-task sample and after the direct program check.
 
 Judgment uses the case-insensitive required substrings in `bench/tasks.json`, plus runtime
 success. A successful return alone does not mean the task passed. All raw outputs, programs,
@@ -205,14 +205,14 @@ these to the descriptive phases above). The driver selected these five task goal
 `bench/tasks.json` and invoked this command once per goal, serially:
 
 ```sh
-BDU_CDP=http://127.0.0.1:19222 BDU_SESSION=haiku-fixes \
-ANTHROPIC_MODEL=claude-haiku-4-5-20251001 BDU_MODEL_FAST=claude-haiku-4-5-20251001 \
-BDU_NO_REGISTRY=1 target/release/bdu --json run "$goal"
-BDU_CDP=http://127.0.0.1:19222 BDU_SESSION=haiku-fixes target/release/bdu close
+WEBJIT_CDP=http://127.0.0.1:19222 WEBJIT_SESSION=haiku-fixes \
+ANTHROPIC_MODEL=claude-haiku-4-5-20251001 WEBJIT_MODEL_FAST=claude-haiku-4-5-20251001 \
+WEBJIT_NO_REGISTRY=1 target/release/webjit --json run "$goal"
+WEBJIT_CDP=http://127.0.0.1:19222 WEBJIT_SESSION=haiku-fixes target/release/webjit close
 ```
 
-The direct check executed `target/release/bdu --json program /tmp/haiku-runtime-smoke.bdu`
-with the same CDP/session, then `bdu close`. It succeeded in 1.56 s with zero model calls
+The direct check executed `target/release/webjit --json program /tmp/haiku-runtime-smoke.webjit`
+with the same CDP/session, then `webjit close`. It succeeded in 1.56 s with zero model calls
 and no deopts. The program (also preserved with its output in the raw results):
 
 ```text
@@ -246,8 +246,8 @@ distinct starting URLs (`bench/webbench-read-tasks.json`, `bench/webbench.py`, p
 revision) is checked in but not yet run.
 
 Run 2026-11-02 on the user's Chrome 149 at `127.0.0.1:19222`, executor `claude-sonnet-5-5`
-for both arms (bdu formats with the same model, registry off), one repeat, 180 s cap per run,
-bdu built from `eval-omw` at 457a62b (main 9dbe410 merged), agent-browser 0.38.1. `ab-step`
+for both arms (webjit formats with the same model, registry off), one repeat, 180 s cap per run,
+webjit built from `eval-omw` at 457a62b (main 9dbe410 merged), agent-browser 0.38.1. `ab-step`
 was not run. `--skip-write` marked two tasks `skipped` on both arms, both matching
 `add ... to my cart` (Costco Mac Studio 2c8ef01a, Macy's e-gift card 199be0b5); the other 28
 are read, browse, filter, calculator or quiz tasks. Each run opened one tab in the attached
@@ -255,7 +255,7 @@ Chrome and closed it (`pages_before`/`pages_after` per row; no `about:blank` lef
 No run hit the 180 s cap (max 89 s); no captcha or impossible-task flags were raised.
 
 Judges: `bench/judge.py` with `claude-opus-5-5`, inputs restricted to task text, action
-history (bdu programs; agent-browser command lines) and final answer. (a) one-call Browser
+history (webjit programs; agent-browser command lines) and final answer. (a) one-call Browser
 Use-style boolean verdict; (b) WebJudge-style three stages (key points, per-step evidence,
 verdict), adapted to text only: no screenshots or observed stdout are sent, so (b) sees
 intentions, not page states, and is stricter than the paper's protocol. Both fail closed: a
@@ -263,14 +263,14 @@ run with an error, an empty answer or no actions is `ineligible` and counted as 
 
 | Level | Arm | Judge a pass | Judge b pass | Skipped | Median wall | Median calls | Median tokens (in + out) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| easy | bdu | 8/10 | 6/10 | 0 | 15.76s | 1 | 4810 |
+| easy | webjit | 8/10 | 6/10 | 0 | 15.76s | 1 | 4810 |
 | easy | ab-batch | 1/10 | 0/10 | 0 | 48.47s | 2 | 7348 |
-| medium | bdu | 0/9 | 0/9 | 1 | 18.21s | 2 | 5394 |
+| medium | webjit | 0/9 | 0/9 | 1 | 18.21s | 2 | 5394 |
 | medium | ab-batch | 0/9 | 0/9 | 1 | 38.27s | 2 | 7760 |
-| hard | bdu | 0/9 | 0/9 | 1 | 12.76s | 2 | 8720 |
+| hard | webjit | 0/9 | 0/9 | 1 | 12.76s | 2 | 8720 |
 | hard | ab-batch | 0/9 | 0/9 | 1 | 34.43s | 2 | 5395 |
 
-Totals over the 28 attempted tasks per arm: bdu 8/28 by (a), 6/28 by (b), 525 s total wall,
+Totals over the 28 attempted tasks per arm: webjit 8/28 by (a), 6/28 by (b), 525 s total wall,
 56 model calls, 375k input + 16k output tokens; ab-batch 1/28 by (a), 0/28 by (b), 1113 s,
 61 calls, 580k input + 24k output tokens. Judge agreement where both judges graded: **31/34
 (91.2%)**; the three disagreements are all (a) pass / (b) fail, two of them because (b) found
@@ -286,7 +286,7 @@ Failure modes, from the raw rows (`bench/results/omw-sonnet-5-5.jsonl`, judged s
 `bench/results/omw/<task_id>/result.json`; the top-level file is the last arm written, with
 per-arm copies under `<task_id>/<arm>/<repeat>/`):
 
-- bdu: 24 of 28 runs returned an answer; 4 (REI, Google Maps, Chronicle jobs, Kohl's)
+- webjit: 24 of 28 runs returned an answer; 4 (REI, Google Maps, Chronicle jobs, Kohl's)
   exhausted the four-call limit after 3-4 deopts. Every medium and hard run that answered
   was failed by both judges, mostly because the program could not apply the site's filters
   (price, rating, color, playtime) and the answer reported an unfiltered or partial list.
@@ -303,9 +303,9 @@ uv run bench/omw.py --mirror            # or without --mirror with an HF token
 uv run bench/omw.py --dry-run
 uv run bench/webbench.py
 export PATH=/nix/store/xizhyix8137yasasjw1jg6wk71mhmpl5-agent-browser-0.38.1/bin:$PATH
-ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1 uv run --script bench/harness.py \
-  --tasks-file bench/omw-tasks.json --arms bdu,ab-batch --repeats 1 --skip-write \
-  --timeout 180 --results bench/results/omw-sonnet-5-5.jsonl --bdu target/release/bdu
+ANTHROPIC_MODEL=claude-sonnet-5-5 WEBJIT_NO_REGISTRY=1 uv run --script bench/harness.py \
+  --tasks-file bench/omw-tasks.json --arms webjit,ab-batch --repeats 1 --skip-write \
+  --timeout 180 --results bench/results/omw-sonnet-5-5.jsonl --webjit target/release/webjit
 uv run --script bench/judge.py bench/results/omw-sonnet-5-5.jsonl
 uv run --script bench/report.py --judged bench/results/omw-sonnet-5-5.jsonl
 uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
@@ -398,16 +398,16 @@ cargo clippy --all-targets -- -D warnings
 cargo test --release
 cargo build --release
 uv run --with pytest python -m pytest bench/test_harness.py bench/test_judge.py
-export ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_NO_REGISTRY=1
-export BDU_SESSION=hard-tasks BDU_CDP=http://127.0.0.1:19222
+export ANTHROPIC_MODEL=claude-sonnet-5-5 WEBJIT_NO_REGISTRY=1
+export WEBJIT_SESSION=hard-tasks WEBJIT_CDP=http://127.0.0.1:19222
 uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
-  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks.jsonl
+  --arms webjit --repeats 1 --skip-write --results bench/results/omw-hard-tasks.jsonl
 uv run bench/harness.py --tasks-file bench/omw-tasks.json --levels medium,hard \
   --tasks b320c68bffc1f3c7f2a8dc9d5478fb27,442a450e696a96085257db6297891a4d \
-  --arms bdu --repeats 1 --skip-write --results bench/results/omw-hard-tasks-block-fix.jsonl
+  --arms webjit --repeats 1 --skip-write --results bench/results/omw-hard-tasks-block-fix.jsonl
 # Replace those two task IDs with their latest rows, retaining the original full file.
 uv run bench/judge.py bench/results/omw-hard-tasks.jsonl
-BDU_SESSION=hard-tasks target/release/bdu close
+WEBJIT_SESSION=hard-tasks target/release/webjit close
 ```
 
 All required checks passed at `cce1d1c`: 186 Rust tests passed (four live-browser/report
@@ -418,7 +418,7 @@ Two more arms in `bench/harness.py` run the two most-used open-source browser ag
 same 30 goals, judged by the same `expect` substrings, with the same per-task budget (25
 steps, 180 s) and the same model (`claude-sonnet-5-5`, through the same gateway). Each arm
 is one process per task (`bench/arms/`) launching its own headless system Chromium 149,
-never the user's Chrome on 19222. bdu / ab rows are the existing
+never the user's Chrome on 19222. webjit / ab rows are the existing
 `bench/results/matrix-claude-sonnet-5-5.jsonl`; the new rows are
 `bench/results/competitors-claude-sonnet-5-5.jsonl`. One repeat. Full per-task table:
 
@@ -428,15 +428,15 @@ uv run --script bench/report.py bench/results/matrix-claude-sonnet-5-5.jsonl ben
 
 | Arm | Pass | Sum of per-task median wall | Median wall | Model calls | Input tokens | Output tokens | Tasks in one call |
 |---|---|---|---|---|---|---|---|
-| **bdu run** | **30/30** | **202 s** | **5.4 s** | **42** | **224k** | 8.5k | **22** |
+| **webjit run** | **30/30** | **202 s** | **5.4 s** | **42** | **224k** | 8.5k | **22** |
 | ab-step (agent-browser) | 29/30 | 440 s | 13.4 s | 152 | 433k | 14.8k | 0 |
 | ab-batch (agent-browser) | 28/30 | 423 s | 11.7 s | 66 | **209k** | 17.6k | 0 |
 | browser-use 0.13.14 | 29/30 | 522 s | 11.9 s | 69 | 1,371k | 31.6k | 11 |
 | stagehand 3.7.3 | 27/30 | 420 s | 11.8 s | 171 | 1,677k | 23.7k | 0 |
 
-bdu is 2.1x faster than Stagehand and 2.6x faster than Browser Use in total, 2.2x at the
+webjit is 2.1x faster than Stagehand and 2.6x faster than Browser Use in total, 2.2x at the
 median, with a quarter of Stagehand's model calls and a sixth to an eighth of their input
-tokens (both competitors send a screenshot and a tree on most steps; bdu sends prose). Input
+tokens (both competitors send a screenshot and a tree on most steps; webjit sends prose). Input
 tokens include cache reads and cache creation for every arm.
 
 Failures: browser-use 1 (wiki-table: the live table has no release-year column and its
@@ -497,13 +497,13 @@ the 8 herokuapp tasks ran once it answered 200 again, so the two batches are an 
 apart. The substring judge is lenient and literal in both directions: ab-step "passed"
 ddg-search by naming `agent-browser` while explaining the bot wall, and Stagehand
 "failed" gh-repo with correct values and a different label. Both competitors run their
-own agent loops and prompts, as bdu does; agent-browser arms run a harness-written loop.
+own agent loops and prompts, as webjit does; agent-browser arms run a harness-written loop.
 
 ## Headline: official Online-Mind2Web Easy (2026-11-03)
 
 The pinned Stagehand mirror contains **83 official Easy tasks**, selected by `level`
 into `bench/omw-easy.json`; no reference-length sampling is used for this headline.
-Agent: `claude-sonnet-5-5`, 12-call bdu cap, registry disabled, user's Chrome on
+Agent: `claude-sonnet-5-5`, 12-call webjit cap, registry disabled, user's Chrome on
 `http://127.0.0.1:19222`. Judge: `claude-opus-5-5`, existing two text judges;
 judge b is the headline verdict. This is a text-only adaptation, not the paper's
 screenshot-based evaluation. Blocked/challenge task-arm pairs are excluded across
@@ -535,7 +535,7 @@ shared-Chrome queue intervals; lock waiting is excluded from per-task wall.
 
 | Level | Arm | Judge a pass | Judge b pass | Ineligible tasks | Skipped | Median wall | Median env | Median calls | Median tokens | Usage rows | Repeat agreement (unanimous; pairwise) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| easy | bdu | 28/74 | 15/74 | 9 | 0 | 20.86s | 7.22s | 3 | 18691 | 82/83 | n/a (one repeat) |
+| easy | webjit | 28/74 | 15/74 | 9 | 0 | 20.86s | 7.22s | 3 | 18691 | 82/83 | n/a (one repeat) |
 
 Judge b: **15/74 (20.3%)**. Judge a: 28/74. The two judges agreed on 51/61
 eligible rows where both graded. There was one 180 s execution timeout, no cleanup
@@ -570,8 +570,8 @@ Rust changes relative to `62ad4e5`):
 
 ```sh
 cargo build --release
-cp target/release/bdu /tmp/bdu-easy83-main-62ad4e5
-ANTHROPIC_MODEL=claude-sonnet-5-5 BDU_SESSION=bench-easy83 BDU_NO_REGISTRY=1 BDU_CDP=http://127.0.0.1:19222 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms bdu --repeats 1 --timeout 180 --bdu /tmp/bdu-easy83-main-62ad4e5 --results bench/results/easy83-main-r1.jsonl
+cp target/release/webjit /tmp/webjit-easy83-main-62ad4e5
+ANTHROPIC_MODEL=claude-sonnet-5-5 WEBJIT_SESSION=bench-easy83 WEBJIT_NO_REGISTRY=1 WEBJIT_CDP=http://127.0.0.1:19222 uv run bench/harness.py --tasks-file bench/omw-easy.json --arms webjit --repeats 1 --timeout 180 --webjit /tmp/webjit-easy83-main-62ad4e5 --results bench/results/easy83-main-r1.jsonl
 uv run bench/judge.py bench/results/easy83-main-r1.jsonl
 uv run bench/report.py --judged bench/results/easy83-main-r1.jsonl
 ```
@@ -584,36 +584,36 @@ Final measurements follow after the main-branch quiet-period gate.
 
 ## 2026-11-03, Online-Mind2Web matched three-arm comparison
 
-bdu no replay, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
+webjit no replay, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
 
-bdu no replay, judge B: **4/20**, above browser-use (0/20) and above stagehand (2/20).
+webjit no replay, judge B: **4/20**, above browser-use (0/20) and above stagehand (2/20).
 
-bdu default, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
+webjit default, judge A: **2/20**, below browser-use (4/20) and below stagehand (3/20).
 
-bdu default, judge B: **3/20**, above browser-use (0/20) and above stagehand (2/20).
+webjit default, judge B: **3/20**, above browser-use (0/20) and above stagehand (2/20).
 
 | Level | Arm | Pass A | Pass B | Median wall | Median calls / steps | Median tokens (in + out) | Total tokens (in / out) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| easy | bdu no replay | 6/10 | 6/10 | 26.11s | 4 / — | 30,337.0 | 477,185 / 11,922 |
-| easy | bdu default | 4/10 | 2/10 | 17.29s | 1.5 / — | 10,535.5 | 268,030 / 7,810 |
+| easy | webjit no replay | 6/10 | 6/10 | 26.11s | 4 / — | 30,337.0 | 477,185 / 11,922 |
+| easy | webjit default | 4/10 | 2/10 | 17.29s | 1.5 / — | 10,535.5 | 268,030 / 7,810 |
 | easy | browser-use | 3/10 | 0/10 | 58.46s | 5.5 / 6.5 | 114,710.5 | 1,219,062 / 39,372 |
 | easy | stagehand | 5/10 | 1/10 | 22.76s | 8 / 7 | 80,458.5 | 845,363 / 15,209 |
-| medium | bdu no replay | 1/10 | 3/10 | 74.22s | ≥8 / — | ≥93,171.5 | ≥1,411,886 / ≥23,412 |
-| medium | bdu default | 1/10 | 2/10 | 68.28s | ≥7.5 / — | ≥81,473.0 | ≥1,240,557 / ≥19,316 |
+| medium | webjit no replay | 1/10 | 3/10 | 74.22s | ≥8 / — | ≥93,171.5 | ≥1,411,886 / ≥23,412 |
+| medium | webjit default | 1/10 | 2/10 | 68.28s | ≥7.5 / — | ≥81,473.0 | ≥1,240,557 / ≥19,316 |
 | medium | browser-use | 2/10 | 0/10 | 75.46s | 9 / 10 | 202,452.0 | 1,932,746 / 43,061 |
 | medium | stagehand | 2/10 | 2/10 | 38.55s | 13 / 14 | 107,318.0 | 1,251,767 / 15,882 |
-| hard | bdu no replay | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
-| hard | bdu default | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
+| hard | webjit no replay | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
+| hard | webjit default | 1/10 | 1/10 | 70.65s | 12 / — | 189,419.0 | 1,767,519 / 33,562 |
 | hard | browser-use | 2/10 | 0/10 | 80.88s | 10 / 11 | 210,048.5 | 2,027,441 / 62,714 |
 | hard | stagehand | 1/10 | 0/10 | 48.96s | 13.5 / 18.5 | 159,323.5 | 1,761,820 / 24,380 |
 
-Same owned headful browser on 19223, Sonnet 5.5, unchanged Opus 5.5 judges, one scored trial per task/arm/variant, all 30 tasks including the two earlier skipped cart tasks. Competitors capped at 12 steps, bdu at default 12 calls. The literal default bdu includes registry replays; the extra no-replay control replaces cache-affected rows only. Judge B has additional page observations only for bdu, so the evidence is asymmetric. Calls and steps differ; Stagehand steps here are action counts. ≥ marks resource undercounts after missing bdu JSON. Full protocol, source/artifact provenance, commands, failures, default/cold distinction and task matrix: [evidence/competitors-omw.md](evidence/competitors-omw.md).
+Same owned headful browser on 19223, Sonnet 5.5, unchanged Opus 5.5 judges, one scored trial per task/arm/variant, all 30 tasks including the two earlier skipped cart tasks. Competitors capped at 12 steps, webjit at default 12 calls. The literal default webjit includes registry replays; the extra no-replay control replaces cache-affected rows only. Judge B has additional page observations only for webjit, so the evidence is asymmetric. Calls and steps differ; Stagehand steps here are action counts. ≥ marks resource undercounts after missing webjit JSON. Full protocol, source/artifact provenance, commands, failures, default/cold distinction and task matrix: [evidence/competitors-omw.md](evidence/competitors-omw.md).
 
 
 ### Tonight's runs on the owned browser (2026-11-03, one repeat each)
 
-Same 83 tasks, `bdu browser` (patched Chromium 149, fresh persistent profile), Sonnet 5.5,
-12-call cap, registry disabled, Opus 5.5 judges with bdu's exported observations attached
+Same 83 tasks, `webjit browser` (patched Chromium 149, fresh persistent profile), Sonnet 5.5,
+12-call cap, registry disabled, Opus 5.5 judges with webjit's exported observations attached
 (`judge_b_evidence_version` in the rows). Host load averaged 15-45 all night; a Chromium
 build shared the box, so wall is inflated. Files: `bench/results/easy83-owned-*.judged.jsonl`.
 
@@ -631,7 +631,7 @@ The matched competitor run on 30 tasks is in `docs/evidence/competitors-omw.md`.
 
 ### Current main, native engine on build 3, two repeats (2026-11-03 10:30-13:00 UTC)
 
-`bdu browser` restarted on build 3, main 142a0f6 (evidence contract, URL checks, registry
+`webjit browser` restarted on build 3, main 142a0f6 (evidence contract, URL checks, registry
 contract, native engine), Sonnet 5.5, 12-call cap, registry disabled, Opus 5.5 judges with
 observations. File: `bench/results/easy83-owned-main-native-r2.judged.jsonl`.
 

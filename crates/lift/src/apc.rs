@@ -1,8 +1,8 @@
 //! Experimental annotated-page-content lifter. No AX calls or silent fallback.
 use anyhow::{Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
-use bdu_cdp::Page;
-use bdu_core::{Node, Tree, SYNTHETIC_REF};
+use webjit_cdp::Page;
+use webjit_core::{Node, Tree, SYNTHETIC_REF};
 use prost::Message;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -424,9 +424,9 @@ mod tests {
         ] {
             assert!(n.states.iter().any(|s| s == state), "{state}");
         }
-        assert!(bdu_core::resolve(
+        assert!(webjit_core::resolve(
             &tree,
-            &bdu_core::Target {
+            &webjit_core::Target {
                 r#ref: Some(42),
                 ..Default::default()
             }

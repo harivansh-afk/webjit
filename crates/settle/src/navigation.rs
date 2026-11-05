@@ -2,7 +2,7 @@
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
-use bdu_cdp::{Event, Page};
+use webjit_cdp::{Event, Page};
 use serde_json::{json, Value};
 use tokio::sync::{broadcast, Mutex};
 

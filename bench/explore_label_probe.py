@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/explore'
 import argparse
 parser=argparse.ArgumentParser();parser.add_argument('--host',default='www.parkers.co.uk');args=parser.parse_args()
-paths=sorted((Path('/tmp/bdu-explore/atlas')/args.host/'decisions').glob('batch-*.json'),key=lambda p:p.stat().st_mtime)
+paths=sorted((Path('/tmp/webjit-explore/atlas')/args.host/'decisions').glob('batch-*.json'),key=lambda p:p.stat().st_mtime)
 source=next(p for p in reversed(paths) if json.loads(p.read_text()).get('status')==503)
 request=json.loads(source.read_text())['request'];questions=request['questions'];reports=[]
 key=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()

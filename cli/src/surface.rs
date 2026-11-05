@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use anyhow::{anyhow, Context, Result};
 use async_trait::async_trait;
-use bdu_cdp::{Browser, Page};
-use bdu_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
-use bdu_settle::{NavigationBarrier, Settler};
+use webjit_cdp::{Browser, Page};
+use webjit_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
+use webjit_settle::{NavigationBarrier, Settler};
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
 
@@ -34,7 +34,7 @@ impl ChromeSurface {
         )
         .await?;
         let use_agent = page
-            .use_agent(std::env::var("BDU_ENGINE").ok().as_deref())
+            .use_agent(std::env::var("WEBJIT_ENGINE").ok().as_deref())
             .await?;
         let navigation = if use_agent {
             Some(NavigationBarrier::attach(page.clone()).await?)
@@ -63,7 +63,7 @@ impl ChromeSurface {
                 .and_then(|(t, _)| {
                     t.index()
                         .get(&r)
-                        .map(|n| format!("{} {}", n.role, bdu_core::quote(&n.name)))
+                        .map(|n| format!("{} {}", n.role, webjit_core::quote(&n.name)))
                 })
                 .unwrap_or_else(|| format!("e{r}"))
         } else {
@@ -82,7 +82,7 @@ impl ChromeSurface {
             .page
             .cmd(
                 "DOM.resolveNode",
-                json!({"backendNodeId": r, "objectGroup": "bdu-write"}),
+                json!({"backendNodeId": r, "objectGroup": "webjit-write"}),
             )
             .await?;
         Ok(v["object"]["objectId"]
@@ -156,7 +156,7 @@ impl ChromeSurface {
                     "functionDeclaration": "function(target){ for(let n=this; n; n=n.assignedSlot || n.parentNode || n.host) {if(n===target) return true;} return false; }"})).await?;
                 if check["result"]["value"] == true { return Ok((x.round(), y.round(), oid)); }
                 let description = if let Some(n) = tree.index().get(&hit) {
-                    format!("{} {}", n.role, bdu_core::quote(&n.name))
+                    format!("{} {}", n.role, webjit_core::quote(&n.name))
                 } else {
                     let n = self.page.cmd("DOM.describeNode", json!({"backendNodeId": hit})).await?;
                     n["node"]["localName"].as_str().unwrap_or("unknown").to_string()
@@ -223,7 +223,7 @@ impl ChromeSurface {
             .page
             .cmd(
                 "Runtime.releaseObjectGroup",
-                json!({"objectGroup": "bdu-write"}),
+                json!({"objectGroup": "webjit-write"}),
             )
             .await;
         serde_json::from_value(effect).map_err(|e| err(e.into()))
@@ -291,7 +291,7 @@ impl Surface for ChromeSurface {
             }
         }
         let _s = span("lift");
-        let t = bdu_lift::snapshot(&self.page).await.map_err(err)?;
+        let t = webjit_lift::snapshot(&self.page).await.map_err(err)?;
         *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
         Ok(t)
     }
@@ -304,14 +304,14 @@ impl Surface for ChromeSurface {
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError> {
         let t = self.tree().await?;
         let _s = span("compact");
-        let brief = bdu_lift::compact(&t, budget_tokens, false);
-        let brief = if std::env::var("BDU_BRIEF_DATA").ok().as_deref() == Some("1") {
-            bdu_core::data_brief(&brief, &self.page.json_endpoints(), Some("1"))
+        let brief = webjit_lift::compact(&t, budget_tokens, false);
+        let brief = if std::env::var("WEBJIT_BRIEF_DATA").ok().as_deref() == Some("1") {
+            webjit_core::data_brief(&brief, &self.page.json_endpoints(), Some("1"))
         } else {
             brief
         };
         Ok(
-            match bdu_core::blocked_text(&format!("{}\n{}", t.title, t.root.text())) {
+            match webjit_core::blocked_text(&format!("{}\n{}", t.title, t.root.text())) {
                 Some(text) => format!("BLOCKED: {text}\n{brief}"),
                 None => brief,
             },
@@ -392,7 +392,7 @@ impl Surface for ChromeSurface {
         self.record_action("fetch", None, url).await;
         self.invalidate().await;
         let page_url = self.url().await?;
-        let mut allowed = bdu_program::sdk::Sdk::origins_from_user_dir(&page_url);
+        let mut allowed = webjit_program::sdk::Sdk::origins_from_user_dir(&page_url);
         allowed.extend(
             self.page
                 .conn

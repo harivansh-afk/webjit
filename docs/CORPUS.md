@@ -1,8 +1,8 @@
 # Page corpus
 
-Captured with the worktree release binary against Chrome on port 19222, in a dedicated background `BDU_SESSION=corpus` tab; the tab was closed after capture. No login or model calls. Raw fixtures contain public page content and CDP accessibility metadata. Captures are point-in-time observations, not live-site assertions. Iframe fixtures cover the main-frame iframe node; `getFullAXTree` does not recursively capture child-frame documents. Dynamic loading is captured before pressing Start.
+Captured with the worktree release binary against Chrome on port 19222, in a dedicated background `WEBJIT_SESSION=corpus` tab; the tab was closed after capture. No login or model calls. Raw fixtures contain public page content and CDP accessibility metadata. Captures are point-in-time observations, not live-site assertions. Iframe fixtures cover the main-frame iframe node; `getFullAXTree` does not recursively capture child-frame documents. Dynamic loading is captured before pressing Start.
 
-Regenerate: `cargo test -p bdu-lift -- --ignored corpus_report`
+Regenerate: `cargo test -p webjit-lift -- --ignored corpus_report`
 
 Characters are Unicode scalar values; tokens are chars/4 (rounded up). Both compact modes use a 1500 token budget. Landmarks count main/navigation/banner/contentinfo/search/form. Tables count real `table` roles; lists count `list` roles.
 
@@ -77,8 +77,8 @@ From `.worktrees/corpus`:
 cargo build --release
 uv run --no-project scripts/capture-corpus.py
 cargo fmt
-cargo test -p bdu-lift --test corpus -- --nocapture
-cargo test -p bdu-lift -- --ignored corpus_report
+cargo test -p webjit-lift --test corpus -- --nocapture
+cargo test -p webjit-lift -- --ignored corpus_report
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
 cargo fmt --check
@@ -86,15 +86,15 @@ git diff --check
 git push -u origin corpus
 ```
 
-The capture script runs `BDU_SESSION=corpus target/release/bdu --background open <url>` followed by `snapshot --raw`, validates size/content, writes the raw JSON unchanged, and closes the session in a `finally` block. The release binary was built once before capture. Initial corpus tests exposed the failures described above; after the minimal core fixes all 32 pages pass. The report test is intentionally ignored in routine tests because it rewrites this document.
+The capture script runs `WEBJIT_SESSION=corpus target/release/webjit --background open <url>` followed by `snapshot --raw`, validates size/content, writes the raw JSON unchanged, and closes the session in a `finally` block. The release binary was built once before capture. Initial corpus tests exposed the failures described above; after the minimal core fixes all 32 pages pass. The report test is intentionally ignored in routine tests because it rewrites this document.
 
 The Linux AX capture exceeded 8 MB and was discarded; no login or bot-wall pages were retained. Captured pages require no network or running browser during tests. Main-frame AX snapshots do not test child-frame document traversal, and no controls were activated during capture. Nothing was merged into main.
 
-Final validation: `cargo test --workspace` passed 132 tests with zero failures and one intentionally ignored report generator. `cargo test -p bdu-lift -- --ignored corpus_report` passed the report generator. `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, and `git diff --check` all exited 0. Capture was executed as `uv run --no-project /tmp/bdu-capture-corpus.py`; the identical script is checked in at `scripts/capture-corpus.py` for reproduction.
+Final validation: `cargo test --workspace` passed 132 tests with zero failures and one intentionally ignored report generator. `cargo test -p webjit-lift -- --ignored corpus_report` passed the report generator. `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, and `git diff --check` all exited 0. Capture was executed as `uv run --no-project /tmp/webjit-capture-corpus.py`; the identical script is checked in at `scripts/capture-corpus.py` for reproduction.
 
 ## Annotated page content source
 
-`Page.getAnnotatedPageContent` was called through `bdu_cdp::Page::cmd` against
+`Page.getAnnotatedPageContent` was called through `webjit_cdp::Page::cmd` against
 Chrome 149 on `http://127.0.0.1:19222`, with
 `{"includeActionableInformation":true}`. The exact return shape is
 `{"content":"<base64>"}`: **binary protobuf encoded as a JSON string, not a
@@ -104,21 +104,21 @@ characters / 3,189 decoded bytes. It decoded as `AnnotatedPageContent`, version
 The discovery example always creates and closes its own background tab:
 
 ```sh
-cargo run -p bdu-lift --example apc_dump
-APC_DECODE=1 cargo run -p bdu-lift --example apc_dump -- https://example.com/
+cargo run -p webjit-lift --example apc_dump
+APC_DECODE=1 cargo run -p webjit-lift --example apc_dump -- https://example.com/
 ```
 
 Schema: [Chromium common_quality_data.proto](https://chromium.googlesource.com/chromium/src/+/main/components/optimization_guide/proto/features/common_quality_data.proto).
 The exact fetched schema and Chromium BSD license are vendored in
 `crates/lift/proto/`. Generated Rust is committed; normal builds run no code
 generator and require no `protoc`. Regenerate with
-`cargo run -p bdu-lift --features regen --example regen`. The regeneration example
+`cargo run -p webjit-lift --features regen --example regen`. The regeneration example
 uses vendored protoc and converts the Editions descriptor's explicit field
 presence to equivalent proto2 optional fields for prost-build 0.14.
 
-`bdu snapshot --source apc` overrides `BDU_LIFT`; `BDU_LIFT=apc` selects APC for
+`webjit snapshot --source apc` overrides `WEBJIT_LIFT`; `WEBJIT_LIFT=apc` selects APC for
 all observations (CLI, executor and MCP). AX remains the default; unknown
-`BDU_LIFT` values fail with a descriptive error. `snapshot --raw --source apc`
+`WEBJIT_LIFT` values fail with a descriptive error. `snapshot --raw --source apc`
 returns the original command result; `apc::tree_from_raw` decodes it offline.
 Unsupported APC commands or decoding errors are returned to the caller.
 

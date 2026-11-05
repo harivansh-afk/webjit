@@ -1,11 +1,11 @@
 # Trajectories
 
-Every `bdu run` saves a local training record when it finishes, including call-cap
-exhaustion and recoverable errors. Set `BDU_TRAJECTORIES=0` to disable collection.
-Set `BDU_TRAJECTORY_DIR` to override the default root:
+Every `webjit run` saves a local training record when it finishes, including call-cap
+exhaustion and recoverable errors. Set `WEBJIT_TRAJECTORIES=0` to disable collection.
+Set `WEBJIT_TRAJECTORY_DIR` to override the default root:
 
 ```
-~/.local/share/bdu/trajectories/
+~/.local/share/webjit/trajectories/
   2026-11-05/
     <run-id>.json
     judge.json
@@ -20,7 +20,7 @@ example SIGKILL or a harness timeout) cannot guarantee an end-of-run record.
 
 Each record is one JSON object, with these top-level fields:
 
-- `schema_version`, `bdu_commit` (build-time Git HEAD), `run_id`, `date`, `goal`,
+- `schema_version`, `webjit_commit` (build-time Git HEAD), `run_id`, `date`, `goal`,
   `start_url`, `session`, `recording_id`, and `requests_path`. The recording ID is
   the parent directory of the atlas recorder's `requests.jsonl`.
 - The run result: `answer`, `success`, `blocked`, `models`, `programs`, `languages`,
@@ -71,10 +71,10 @@ judged row, without discarding the grade.
 ## Local analysis and export
 
 ```
-bdu trajectories stats
-bdu trajectories stats --since 2026-11-05
-bdu trajectories export --jsonl /tmp/training.jsonl
-bdu trajectories export --jsonl /tmp/judged-training.jsonl --judged-only
+webjit trajectories stats
+webjit trajectories stats --since 2026-11-05
+webjit trajectories export --jsonl /tmp/training.jsonl
+webjit trajectories export --jsonl /tmp/judged-training.jsonl --judged-only
 ```
 
 Stats report total and judged counts, separate A/B pass rates, mean calls and input/
@@ -90,7 +90,7 @@ Export refuses to overwrite an existing file. Neither command starts a browser.
 
 ## Privacy
 
-Trajectory files never leave the machine. No bdu trajectory command uploads or
+Trajectory files never leave the machine. No webjit trajectory command uploads or
 shares records; export only writes a local file. Existing planner requests and
 atlas processing are unchanged and are separate from trajectory storage.
 

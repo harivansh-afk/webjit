@@ -2,28 +2,28 @@
 
 ## Evening 2026-11-03: decisions and the JIT line
 
-Decided with Hari: Python becomes the program language and the DSL goes; bdu becomes a
-resident runtime (`bdu serve`) with thin CLI and MCP clients; the Decisions API verifier
+Decided with Hari: Python becomes the program language and the DSL goes; webjit becomes a
+resident runtime (`webjit serve`) with thin CLI and MCP clients; the Decisions API verifier
 goes in the loop once gated; the JIT API compiler is the line of work (spec:
 `docs/JIT.md`). Findings that drove it: a fresh agent's review
-(`docs/evidence/agent-review-1.md`), transcript evidence that agents bypass bdu for loops,
+(`docs/evidence/agent-review-1.md`), transcript evidence that agents bypass webjit for loops,
 page-context fetch and DOM queries, 23 of 24 Easy-split sites loading JSON endpoints on
-the homepage, and both browsers serving a 530 px viewport all night. The desktop-viewport run (branch `viewport`, `BDU_VIEWPORT`, 83 tasks): judge A 37/75 (49%), judge B 42/75 (56%), median wall 33.9 s, browser time 8.2 s, against 58/46% A and 56/59% B at 530 px in two repeats. Neutral on accuracy, 3 s slower from heavier pages. Hygiene, not a lever; branch parked with the flag available, not merged. Workers tonight: `jit-recorder`, `jit-compiler`,
+the homepage, and both browsers serving a 530 px viewport all night. The desktop-viewport run (branch `viewport`, `WEBJIT_VIEWPORT`, 83 tasks): judge A 37/75 (49%), judge B 42/75 (56%), median wall 33.9 s, browser time 8.2 s, against 58/46% A and 56/59% B at 530 px in two repeats. Neutral on accuracy, 3 s slower from heavier pages. Hygiene, not a lever; branch parked with the flag available, not merged. Workers tonight: `jit-recorder`, `jit-compiler`,
 `jit-experiment`, `jit-verifier`, each on its own browser port, each with a measured
 finish line from the spec's protocol.
 
 **Evening results so far**
 - Compiler (PR #31): 12 sites recorded, 33 SDK functions that replay, Decisions API at about 1 s per batched labelling call and $1.32 for 241 calls. Only 2 of 12 tasks answerable from the JSON-only SDK after a generic search; second pass (PR #32) admits first-party APIs on other origins, records during the real task, and templates server-rendered result pages as endpoints: 8 of 12 tasks answerable from the SDK alone, 63 functions replaying, 24 server-rendered endpoints. Remaining misses: Google Finance (framed RPC), StubHub and Best Buy (HTML shells), Recreation.gov (planner missed a sort). Decisions labelling across both passes: 461 calls, 1.1 s median, $3.23.
-- JIT on six sites the compiler had never seen (Hacker News, ESPN, Allrecipes, IMDb, NPR, Wikipedia), run by hand: bdu solved all six through the UI while recording (13 to 2,408 requests per site); compiler templated 6 to 1,120 endpoints each and emitted 2 to 6 SDK functions per site; labelling about 1 s and a cent per 400 questions, roughly three minutes and ten cents per site. The emitted SDKs are unusable by a planner: hash names, empty docstrings, `path_5` parameters; the 12 Easy atlases share the defect. Replay found task-relevant rows on Allrecipes (the exact recipe) and NPR. Compiler pass three: names and docstrings from the labels, answerability computed by replay plus a decision question instead of a hand check, all 18 atlases regenerated, a Monty-target variant for the runtime.
+- JIT on six sites the compiler had never seen (Hacker News, ESPN, Allrecipes, IMDb, NPR, Wikipedia), run by hand: webjit solved all six through the UI while recording (13 to 2,408 requests per site); compiler templated 6 to 1,120 endpoints each and emitted 2 to 6 SDK functions per site; labelling about 1 s and a cent per 400 questions, roughly three minutes and ten cents per site. The emitted SDKs are unusable by a planner: hash names, empty docstrings, `path_5` parameters; the 12 Easy atlases share the defect. Replay found task-relevant rows on Allrecipes (the exact recipe) and NPR. Compiler pass three: names and docstrings from the labels, answerability computed by replay plus a decision question instead of a hand check, all 18 atlases regenerated, a Monty-target variant for the runtime.
 - Compiler pass three (PR #36): semantic names and docstrings from labels, answerability by replay plus a decision predicate: 11 of 18 sites answer their task from the SDK at p >= 0.9 (5 of the 6 arbitrary ones), 89 functions replay, `sdk_monty.py` emitted for the runtime.
-- Live check by hand in bdu's Python runtime on IMDb (recorder merged): homepage load, in-page fetch of the search page, in-page fetch of the title page, regex extraction: 4.0 s wall, zero model calls, correct title id. The warm-site shape works live; what remains is the runtime loading the SDK and the planner being steered to it (`jit-runtime`, in flight).
-- SDK in bdu's runtime (PR #34, flags `BDU_BRIEF_SDK`, routing, Python URL rule and evidence contract; Monty runs dataclasses but not exception inheritance or generators): 32 atlas-host tasks, two repeats: control judge B 42/64 at 34 s, SDK arm 34/64 at 30 s; the 8 compiler-answerable tasks: control 11/16 at 34 s, SDK 9/16 at 23 s with 40% fewer tokens. Faster, slightly less accurate; failures were missing arguments, fatal schema mismatches, fetch errors, and part of the run on the old hash-named SDKs. Pass two: named atlases frozen, the known-good call from the atlas shown as a worked example in the brief, schema mismatch as a warning, argument errors that name the arguments.
+- Live check by hand in webjit's Python runtime on IMDb (recorder merged): homepage load, in-page fetch of the search page, in-page fetch of the title page, regex extraction: 4.0 s wall, zero model calls, correct title id. The warm-site shape works live; what remains is the runtime loading the SDK and the planner being steered to it (`jit-runtime`, in flight).
+- SDK in webjit's runtime (PR #34, flags `WEBJIT_BRIEF_SDK`, routing, Python URL rule and evidence contract; Monty runs dataclasses but not exception inheritance or generators): 32 atlas-host tasks, two repeats: control judge B 42/64 at 34 s, SDK arm 34/64 at 30 s; the 8 compiler-answerable tasks: control 11/16 at 34 s, SDK 9/16 at 23 s with 40% fewer tokens. Faster, slightly less accurate; failures were missing arguments, fatal schema mismatches, fetch errors, and part of the run on the old hash-named SDKs. Pass two: named atlases frozen, the known-good call from the atlas shown as a worked example in the brief, schema mismatch as a warning, argument errors that name the arguments.
 - SDK pass two in the runtime (PR #37, named atlases frozen, worked example in the brief, lenient schema): 32 tasks, two repeats, SDK arm judge B 29/64 at 27 s against control 42/64 at 34 s; answerable eight: 5/16 against 11/16 at 23 s against 34 s. 35 of 45 SDK calls returned data; the planner then answered from the first rows and skipped the goal's filters. Three measured passes, same shape: the planner takes the same shortcut with an API that it takes with a page. Decision: stop steering the planner; run the compiler's answerability procedure live (candidate calls from the atlas and the goal, executed in the page, rows graded by the decision model, planner used only to phrase) as its own arm on the 32 atlas-host tasks plus the six arbitrary ones. This is the first arm whose failure mode cannot be a planner shortcut.
-- Live answerability arm (PR #39, `jit answer`): candidate SDK calls from the atlas and the goal, executed in the page, rows graded by the decision model, one phrasing call. 38 tasks: 5 accepted at p >= 0.9 and all 5 passed judge B; 7.8 s median; zero planner calls. Precision 100%, coverage 13%, and the coverage ceiling is mechanical: 28 fetch refusals because the runtime's fetch rejects the first-party origins the atlas allows, and a 3 s session-open limit that failed ESPN and Allrecipes before any candidate ran. Judge A cannot grade this arm (no action history). Next (`warm-first`): atlas origins allowed in fetch, the open limit fixed, and warm-first inside `bdu run` behind a flag: try the live answer on a warm site, fall back to the planner on abstain. On a warm site this can only raise accuracy, and it lowers wall by the coverage.
-- Recorder (PR #30): network recording with action attribution, redaction, `requests()`, `fetch()` and `js()` host functions, 250 tests. Ten real-task recordings exported (3,677 requests, 680 JSON responses; Pelmorex observation and short-term endpoints, Thumbtack GraphQL ProList and SearchBar). Its 10-task check drifted 3 points inside the noise; merged with the brief's new `data:` line behind `BDU_BRIEF_DATA`, default path byte-identical, end-of-run persistence 5 ms median. Next job `jit-runtime`: compiled SDKs loaded into bdu's Python runtime, SDK signatures in the brief behind `BDU_BRIEF_SDK`, routing by a decision question, Python evidence contract and URL rule, measured on the 32 atlas-host tasks.
+- Live answerability arm (PR #39, `jit answer`): candidate SDK calls from the atlas and the goal, executed in the page, rows graded by the decision model, one phrasing call. 38 tasks: 5 accepted at p >= 0.9 and all 5 passed judge B; 7.8 s median; zero planner calls. Precision 100%, coverage 13%, and the coverage ceiling is mechanical: 28 fetch refusals because the runtime's fetch rejects the first-party origins the atlas allows, and a 3 s session-open limit that failed ESPN and Allrecipes before any candidate ran. Judge A cannot grade this arm (no action history). Next (`warm-first`): atlas origins allowed in fetch, the open limit fixed, and warm-first inside `webjit run` behind a flag: try the live answer on a warm site, fall back to the planner on abstain. On a warm site this can only raise accuracy, and it lowers wall by the coverage.
+- Recorder (PR #30): network recording with action attribution, redaction, `requests()`, `fetch()` and `js()` host functions, 250 tests. Ten real-task recordings exported (3,677 requests, 680 JSON responses; Pelmorex observation and short-term endpoints, Thumbtack GraphQL ProList and SearchBar). Its 10-task check drifted 3 points inside the noise; merged with the brief's new `data:` line behind `WEBJIT_BRIEF_DATA`, default path byte-identical, end-of-run persistence 5 ms median. Next job `jit-runtime`: compiled SDKs loaded into webjit's Python runtime, SDK signatures in the brief behind `WEBJIT_BRIEF_SDK`, routing by a decision question, Python evidence contract and URL rule, measured on the 32 atlas-host tasks.
 - Experiment arm (PR #33), pass one: a Python program with fetch, requests and js in a thin CPython runtime, no evidence contract. Cold: 1.5 calls, 19 s, 11k tokens, judge A 19/83 and B 12/83 against the UI arm's 42 and 40. Warm (32 tasks on atlas hosts): SDK loaded on 31, invoked on 6, judge A 11/32, B 5/32. The model wrote raw DOM JavaScript on 50 of 83 tasks and probed guessed URLs with fetch; 36 re-entries were missing `re` or `json` imports. Fast and wrong, like every unverified arm tonight. Pass two adds the evidence contract and the Decisions verifier to the arm, routes to an SDK function by a decision question before planning, forbids guessed URLs, and measures the 32 atlas-host tasks with two repeats, the 8 compiler-answerable tasks on their own line.
 - Experiment arm pass two (PR #35): warm with contract, routing and verifier on 32 atlas-host tasks, two repeats: judge A 16/64 and B 16/64 against the UI arm's 35 and 36, 50 s median against 22 s, SDK invoked on 33 runs, zero tasks answered without navigation. On the 8 compiler-answerable tasks: 3/16 against 10/16. Audit: 77 re-entries were the arm's own proof rule rejecting cited SDK results, 9 were its leftover same-origin fetch block (which alone blocked four of the eight answerable cases), 41 were terminal execution failures. A broken measurement of the arm, not a verdict on the SDK; no third pass there. The product version (`jit-runtime`, Rust contract, observed-origin fetch) is the measurement that decides.
-- Verifier (PR #29, `BDU_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on: judge A 33/72 (46%), judge B 36/72 (50%) against 56 to 59% off; median wall 40 s against 27 to 30; 8 calls; 27 tasks hit the cap and 2 of those passed. Among the 45 returns the verifier accepted, judge B passes 34 (76%). Verdict: good grader, bad loop. Next shape is verify-as-grade: one repair re-entry on rejection, then return the best answer labelled `verified: false` with the verdicts, so callers get a trust label with 76% precision instead of a cap burn. Measured (PR #38, `BDU_VERIFY=grade`, 83 tasks): judge B 56.9%, the same as off; returns labelled verified pass judge B 72.5% (29/40) against 52.2% (12/23) for unverified; median wall 36 s against 27 to 30, 7 calls. Accuracy neutral, label useful, 20 to 33% slower. Merged as opt-in; default stays off. Results: `bench/results/easy83-owned-verify-r1.judged.jsonl`.
+- Verifier (PR #29, `WEBJIT_VERIFY=1`, default off): on 20 tasks judge B 8 to 11, judge A 8 to 10, wall +8%, 224 to 387 ms per check, 80% agreement with the offline judge, about half a cent per task. The 83-task run with it on: judge A 33/72 (46%), judge B 36/72 (50%) against 56 to 59% off; median wall 40 s against 27 to 30; 8 calls; 27 tasks hit the cap and 2 of those passed. Among the 45 returns the verifier accepted, judge B passes 34 (76%). Verdict: good grader, bad loop. Next shape is verify-as-grade: one repair re-entry on rejection, then return the best answer labelled `verified: false` with the verdicts, so callers get a trust label with 76% precision instead of a cap burn. Measured (PR #38, `WEBJIT_VERIFY=grade`, 83 tasks): judge B 56.9%, the same as off; returns labelled verified pass judge B 72.5% (29/40) against 52.2% (12/23) for unverified; median wall 36 s against 27 to 30, 7 calls. Accuracy neutral, label useful, 20 to 33% slower. Merged as opt-in; default stays off. Results: `bench/results/easy83-owned-verify-r1.judged.jsonl`.
 
 ## Morning report, night 2 (2026-11-04, 08:10 local)
 
@@ -31,7 +31,7 @@ Nothing is running. Merged to main: PRs #41, #43, #44, #45. Open as evidence, no
 
 **What landed in main tonight**
 
-- JIT warm path end to end: recorder, incremental compiler after every run (`BDU_ATLAS=0` disables), warm-first hybrid behind `BDU_WARM_FIRST=1`, `Agent.fetch` in the patched Chromium (incremental tree only; build 3 falls back to in-page fetch), candidate chaining, document-link rule.
+- JIT warm path end to end: recorder, incremental compiler after every run (`WEBJIT_ATLAS=0` disables), warm-first hybrid behind `WEBJIT_WARM_FIRST=1`, `Agent.fetch` in the patched Chromium (incremental tree only; build 3 falls back to in-page fetch), candidate chaining, document-link rule.
 - Grounding by citation: the answer may be formatted freely if every cited value appears. Smoke 24 to 28 of 30; gate-20 A 10 to 13, B 11 to 15.
 - Verifier grade measured on two repeats and kept off (B 41/46 vs 45/44 off, 7 s slower, precision 69 to 74%).
 
@@ -69,11 +69,11 @@ Routing finding: 47 of 55 development deopts bypass the choice path, 17 of them 
 - Two-phase return completion on Haiku 4.5 (PR #46, not merged): judge B 41 to 36 on the full repeat; completion accepted 44 of 279, 218 of the fallbacks were the completer abstaining because the reads did not contain the answer. Fourth negative result for fixing the planner's output after the fact. The reads themselves are wrong on unseen pages; the fix has to come before the program is written (lookahead from the atlas or exploration) or from sampling (racing).
 - Explore-inline (PR #48, not merged): crawling during call one made first visits slower, 33 to 46 s, judge B 40 to 42; mid-run warm accepts fired 8% with 6 of 9 correct, because endpoints with pending labels were allowed. Lookahead on the same browser competes with the task's own loads.
 - Racing N=2 (PR #49, not merged): judge B 46 to 35 on repeat 1, 24 to 25 on repeat 2 (52 tasks); median wall 26 to 42 s; tokens 0.82x. 63 of 81 races ended with both programs deopting, and only 5 of 18 contract wins passed judge B. Consistency did not improve (B both 19/19, at least once 31/27). Hidden targets reject native clicks, so programs ran on background tabs. Sampling two programs from the same blind planner does not produce an independent second try.
-- Trajectories (PR #50, merged): every run writes a local training record with judge verdicts joined by the harness; `bdu trajectories stats|export`.
+- Trajectories (PR #50, merged): every run writes a local training record with judge verdicts joined by the harness; `webjit trajectories stats|export`.
 - Vision fallback (PR #51, not merged): screenshot step loop after the second deopt. First build triggered on 90% of tasks and lost (B 42 to 36/33). Fixed trigger and strict action schema: B 41 vs 41, wall 30 to 34 s, planner tokens down 88%, vision tokens 4.5M. Trigger still fired on 88% of tasks because almost every task deopts twice. Same model with screenshots is exactly as accurate as the same model with text. The gap is not text versus pixels.
-- Failure anatomy of the off arm (two repeats): 42 pass; 9 blocked or impossible; 16 and 12 hit the 12-call cap and return nothing; 1 and 4 crashed with "bdu returned non-JSON (exit 1)"; the rest are wrong or unproven answers. A fifth of the split spends 36 s of model time and produces no answer. That class is engineering, not planner intelligence.
+- Failure anatomy of the off arm (two repeats): 42 pass; 9 blocked or impossible; 16 and 12 hit the 12-call cap and return nothing; 1 and 4 crashed with "webjit returned non-JSON (exit 1)"; the rest are wrong or unproven answers. A fifth of the split spends 36 s of model time and produces no answer. That class is engineering, not planner intelligence.
 - Loop guard (PR #52, merged with the guard off by default): the audit of 28 capped tasks: 10 repeated executor errors (obscured clicks, offscreen targets, role mismatches, stale refs), 7 searches that never find the entity, 6 bot walls, 5 other. Only 2 were planner loops. The guard eliminated empty caps and halved wall and tokens but cut judge B 39 to 28 in both repeats: it stops productive exploration. The crash fix (DNS failures and redirect loops now return structured errors) is on.
-- Executor robustness (PR #53, merged): obscured-click recovery in the browser patch (0004), stale-node retry, role fallbacks. One run: obscured errors 18 to 0, judge B 43 vs 44, two of six historically capped tasks now pass. `find` and `wait` were briefed to the model in the measured run and caused 48 new selector misses, so they stay in the code but out of the brief (`BDU_BRIEF_FIND=1`). The merged subset was not re-benchmarked. Codex quota exhausted until Nov 10; the measurement was finished by a Claude agent. Rule from Hari: one run per experiment, reuse existing baselines, second repeat only before a default flip.
+- Executor robustness (PR #53, merged): obscured-click recovery in the browser patch (0004), stale-node retry, role fallbacks. One run: obscured errors 18 to 0, judge B 43 vs 44, two of six historically capped tasks now pass. `find` and `wait` were briefed to the model in the measured run and caused 48 new selector misses, so they stay in the code but out of the brief (`WEBJIT_BRIEF_FIND=1`). The merged subset was not re-benchmarked. Codex quota exhausted until Nov 10; the measurement was finished by a Claude agent. Rule from Hari: one run per experiment, reuse existing baselines, second repeat only before a default flip.
 - Cold-path experiments stop here: gate, grade, step verification, two-phase, explore-inline, racing were all negative. Open decisions for Hari: vision fallback on deopt, or the policy model.
 
 **What to look at first**
@@ -96,7 +96,7 @@ Status at 13:00 UTC. All workers finished; nothing is running.
 | G3 median calls | <= 2 | 3 | 3.5 | no |
 | G4 median tokens | <= 30k | 21k | 31k | no, by 1k |
 
-Accuracy moved a lot (judge B tripled), speed went backwards because accuracy costs calls, and the native engine's browser-time saving (9.6 s to 6.1 s) is real but hidden behind model calls. The honest comparison row is the matched competitor run: on the same tasks, model, judge and browser, bdu passes more easy tasks than Browser Use and Stagehand at a quarter of the tokens, and all three fail medium and hard.
+Accuracy moved a lot (judge B tripled), speed went backwards because accuracy costs calls, and the native engine's browser-time saving (9.6 s to 6.1 s) is real but hidden behind model calls. The honest comparison row is the matched competitor run: on the same tasks, model, judge and browser, webjit passes more easy tasks than Browser Use and Stagehand at a quarter of the tokens, and all three fail medium and hard.
 
 **Final: current main, native engine, two repeats (13:00 UTC)**
 
@@ -120,7 +120,7 @@ Judge-B pass in both repeats 41%, in at least one 74%, agreement 47 of 70 paired
 **Merged to main tonight**
 - Hit-test coordinate fix and per-phase timing diagnostics (from the speed branch).
 - Prompt caching confirmed through the gateway: every second call reads cached tokens; median time-to-first-token 2.3 s, total 2.9 s per call.
-- `bdu browser start|status|stop`: bdu owns a persistent headful patched Chromium on 19223; commands prefer it when running.
+- `webjit browser start|status|stop`: webjit owns a persistent headful patched Chromium on 19223; commands prefer it when running.
 
 **Merged, accuracy**
 - Evidence-return contract (PR #21): programs declare `require` lines and a `return` must cite a read or guard per requirement, or it is a deopt. Medium+hard 1/18 to 4/18 (judge B 0 to 3), held-out easy seed 31 5/10 to 6/10 (judge B 0 to 7/10). Cost: calls 22 to 47 and wall 15.5 s to 33.9 s on the easy slice. Accuracy was the gap; the Chromium path is where the time comes back.
@@ -129,15 +129,15 @@ Judge-B pass in both repeats 41%, in at least one 74%, agreement 47 of 70 paired
 
 **Competitors on the same tasks, model, judge and browser (PR #26)**
 
-| level | bdu (no replay) A / B | Browser Use A / B | Stagehand A / B | bdu wall, tokens | Browser Use wall, tokens | Stagehand wall, tokens |
+| level | webjit (no replay) A / B | Browser Use A / B | Stagehand A / B | webjit wall, tokens | Browser Use wall, tokens | Stagehand wall, tokens |
 |---|---|---|---|---|---|---|
 | easy (10) | 6 / 6 | 3 / 0 | 5 / 1 | 26 s, 30k | 58 s, 115k | 23 s, 80k |
 | medium (10) | 1 / 3 | 2 / 0 | 2 / 2 | 74 s | 75 s, 202k | 39 s, 107k |
 | hard (10) | 1 / 1 | 2 / 0 | 1 / 0 | 71 s | 81 s, 210k | 49 s, 159k |
 
-Reading: with the same model and judge, bdu is at or above both frameworks on easy at a quarter of the tokens, and every framework fails medium and hard. Judge B sees observations only for bdu, so compare on judge A across frameworks. The medium/hard gap is the model and the text-only view, not something either competitor has solved with Sonnet. Defect found: default bdu replayed seven registry entries recorded before the evidence contract and lost two easy passes to them; the registry should only hold programs that passed the contract (fix queued for the morning).
+Reading: with the same model and judge, webjit is at or above both frameworks on easy at a quarter of the tokens, and every framework fails medium and hard. Judge B sees observations only for webjit, so compare on judge A across frameworks. The medium/hard gap is the model and the text-only view, not something either competitor has solved with Sonnet. Defect found: default webjit replayed seven registry entries recorded before the evidence contract and lost two easy passes to them; the registry should only hold programs that passed the contract (fix queued for the morning).
 
-**Easy split, 83 tasks, owned browser, all four runs judged (judge B sees bdu's observations)**
+**Easy split, 83 tasks, owned browser, all four runs judged (judge B sees webjit's observations)**
 
 | main at | engine | eligible | judge A | judge B | median wall | browser time | calls | tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -152,7 +152,7 @@ Reading: the evidence contract is the accuracy gain of the night (judge B 20% to
 - Pre-change main: judge A 28/70 eligible (40%), judge B 14/70 (20%), 13 ineligible, median wall 18.4 s, median 3 calls, about 21k tokens per task. Two independent judge passes agree on judge A.
 - Second baseline from the Easy-split worker, same pre-change main, your Chrome: judge A 28/74 (38%), judge B 15/74 (20%), 9 ineligible, median wall 20.9 s, 3 calls, 18.7k tokens. Two environments, same number, so the baseline is solid.
 - Reference bar, from the Online-Mind2Web paper (human evaluation, screenshot agents): Claude Computer Use 3.7 at 90.4% and OpenAI Operator at 83.1% on Easy. Browser Use Bench's 79.6 is a rubric score on a different, encrypted set. The 80% gate in this plan is below the paper's Easy rows.
-- Evidence-return main (70fda1b), full split, owned browser: judge A 45/72 eligible (62%) versus 28/70 (40%) before; median wall 25.4 s versus 18.4 s; browser time 9.6 s versus 5.6 s; 3.5 calls versus 3; 31k tokens versus 21k. A second judge pass on the same rows with bdu's observations attached: judge A 37/72 (51%), judge B 47/72 (65%), both 35. The two judge-A passes on identical rows differ by 8 tasks, so a single judge pass carries about plus or minus 10 points of noise; the baseline's two passes agreed at 40%. Judge B at 65% against 20% before is the cleanest signal that the evidence contract works. Combined main (b8ec6cc): queued behind it on the same browser. Native-engine run on build 3: browser time per task 3.8 s versus 9.6 s on the stock path on the first 22 tasks.
+- Evidence-return main (70fda1b), full split, owned browser: judge A 45/72 eligible (62%) versus 28/70 (40%) before; median wall 25.4 s versus 18.4 s; browser time 9.6 s versus 5.6 s; 3.5 calls versus 3; 31k tokens versus 21k. A second judge pass on the same rows with webjit's observations attached: judge A 37/72 (51%), judge B 47/72 (65%), both 35. The two judge-A passes on identical rows differ by 8 tasks, so a single judge pass carries about plus or minus 10 points of noise; the baseline's two passes agreed at 40%. Judge B at 65% against 20% before is the cleanest signal that the evidence contract works. Combined main (b8ec6cc): queued behind it on the same browser. Native-engine run on build 3: browser time per task 3.8 s versus 9.6 s on the stock path on the first 22 tasks.
 - The Easy-split worker timed out at the 4 h MCP limit after completing its baseline; its infrastructure (loader, lock, ineligible tag, repeats, report, SOTA table) is being merged by a follow-up job.
 - Main before evidence-return: 12 of 83 ineligible (captcha, access denied). Judge A about 38% of eligible on a judge that could not see observations; a re-judge with observations and the run on the new main are in flight. Median wall 17.6 s, median 2 calls.
 - Failure clusters on the 32 judged failures: no observed evidence exported to the judge (about 12, partly a measurement artifact now fixed), guessed deep URLs landing on 404 or a hub page (6, worker `no-guess-urls` in flight), stopped at the landing or results page without applying the goal's filters (about 10, addressed by evidence-return), silent action failures (3), carousel content lifted as "Slide 1, Slide 2" (1).
@@ -161,12 +161,12 @@ Reading: the evidence contract is the accuracy gain of the night (judge B 20% to
 - Read-settle (wait where the program reads): slower and no more accurate on tuned or held-out slices. PR #17 unmerged.
 - Fast settle (DOMContentLoaded + 300 ms, 2 s cap): wall 23.7 s to 7.9 s but passes 6 to 4 of 10, because programs read loading shells. Follow-up `read-settle` waits where the program reads instead.
 - Prompt tuning for one-shot: no gain over main on the easy slice; the dominant deopt is programs ending without a return, often because the DSL cannot filter or compute over what it read. That points at Python, which the `python-default` worker is deciding.
-- Tracker blocking (`BDU_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.
+- Tracker blocking (`WEBJIT_BLOCK=1`, PR #18): four of eight sites settle 0.4-1.6 s sooner, three stay at the 5 s cap. Optional, default off.
 
 **Decided tonight**
 - Program language stays the DSL. Python on real Chrome: 28/30 at 37 calls vs 26/30 at 42 on the smoke set, but 0/18 vs 1/18 on medium+hard and 2/10 vs 5/10 on held-out easy (seed 31). Cheaper and faster, not more accurate. PR #20 holds the evidence; no trim PR.
 - Prompt default stays `whole`: on held-out easy (seed 31) explore and whole both 5/10, whole at 22 calls and 15.5 s vs 52+ calls and 38 s.
-- The gap is accuracy on medium and hard, not speed: both languages score about 1/18 there. A competitor run (Browser Use, Stagehand, same 30 tasks, same model, same judge, same owned browser) is in flight to tell whether that is bdu, the model, or the judge.
+- The gap is accuracy on medium and hard, not speed: both languages score about 1/18 there. A competitor run (Browser Use, Stagehand, same 30 tasks, same model, same judge, same owned browser) is in flight to tell whether that is webjit, the model, or the judge.
 
 **Findings that change the picture**
 - The 6/10 baseline was built before the default prompt flipped to `whole`; rebuilt main scores 4/10 at 26 calls on the same slice. A three-variant held-out run (explore, whole, whole-py; seed 31) is in flight to settle it.
@@ -176,7 +176,7 @@ Reading: the evidence contract is the accuracy gain of the night (judge B 20% to
 
 **Chromium**
 - Build 3 passed native acceptance (11,477 s): persistent sessions, trusted hidden-tab input, annotated content. Native wait plus navigation barrier settles a click in 0.7 s (Hacker News) and 1.0 s (justice.gov) with readyState complete 5/5, no caps. Patch 0002 (fused `Agent.act`) compile-checks; runtime verification waits for the incremental tree.
-- PR #23 merged: the owned browser defaults to build 3 with the agent protocol on, and bdu selects the native engine when the browser offers it (BDU_ENGINE=cdp forces the old path).
+- PR #23 merged: the owned browser defaults to build 3 with the agent protocol on, and webjit selects the native engine when the browser offers it (WEBJIT_ENGINE=cdp forces the old path).
 - Your daily Chrome now runs the build-3 binary with your normal profile, 41 tabs restored, `Agent.waitStable` answering on 19222. Two things to know: my first attempt signalled the wrong process (pid 93982, a Chromium child with the port in its command line; one tab may have shown a crash page), and a week-old stale headless screenshot Chromium holding [::1]:19222 was killed as part of the cleanup. To go back to stock: close Chrome and run `chromium/run-patched.sh --stock` from the chromium-agent worktree, or launch the stock wrapper by hand.
 - Easy split with the native engine on build 3 (combined main 0eee380, port 19225): judge A 38/74 (51%), judge B 36/74 (49%), median wall 25.6 s, browser time 6.1 s (from 9.6 s), 5 calls (from 3.5), 54k tokens (from 31k). The native settle saves browser time but the run deopts more, so wall is unchanged and judge B drops. Correction after the stock-path run of the same combined main finished: that run takes 35.2 s median with 6 calls, 14 capped tasks and 373 re-entries, against 25.4 s, 3.5 calls and 241 re-entries for the evidence-only main. So the URL rule (PR #22), not the native engine, doubled the re-entries, and the native engine saved about 10 s of wall on identical code. Its judged accuracy is pending. The re-entry categories across the three runs:
 
@@ -203,9 +203,9 @@ Written 2026-11-03 04:00. Workers run until the gates below hold or the morning.
 
 | arm | tasks | judge pass | median wall | median env | calls |
 |---|---|---|---|---|---|
-| bdu main, Sonnet 5.5 | OMW easy 10 | 6/10 | 23.7 s | 10.5 s | 49 |
+| webjit main, Sonnet 5.5 | OMW easy 10 | 6/10 | 23.7 s | 10.5 s | 49 |
 | Browser Use Cloud ultrafast (vendor) | OMW | ~ | 22 s | | |
-| bdu main, Sonnet 5.5 | 30-task smoke | 30/30 | 5.4 s | | 42 |
+| webjit main, Sonnet 5.5 | 30-task smoke | 30/30 | 5.4 s | | 42 |
 
 Wall on a real-site task is roughly one third model, one third browser waiting
 (settle caps, focus-throttled stability), one third first navigate + settle.
@@ -246,7 +246,7 @@ are tagged `ineligible` and reported separately, never counted as passes.
    split, Chrome lock, ineligible tag, repeats, report with the SOTA rows,
    baseline of main. Owner: `bench-easy83`.
 5. **Chromium build 3 and the native path (G2).** Callback ownership fix,
-   `BDU_ENGINE=agent` using `Agent.invoke` + `Agent.waitStable` instead of the
+   `WEBJIT_ENGINE=agent` using `Agent.invoke` + `Agent.waitStable` instead of the
    injected settle, measured per-action env on the patched binary. Then patch
    0002: a fused `Agent.act` that acts, waits for stability and returns the
    annotated-content delta in one reply. Owner: chromium thread.
@@ -256,8 +256,8 @@ are tagged `ineligible` and reported separately, never counted as passes.
 ## Chrome lock
 
 Every process that touches `http://127.0.0.1:19222` runs under
-`flock /tmp/bdu-chrome-19222.lock`, including harness runs and one-off
-`bdu` commands. Idle `bdu mcp` servers are exempt. Headless Chrome is fine for
+`flock /tmp/webjit-chrome-19222.lock`, including harness runs and one-off
+`webjit` commands. Idle `webjit mcp` servers are exempt. Headless Chrome is fine for
 mechanism tests but is blocked by Cloudflare and Akamai on real sites, so it
 never produces accuracy numbers.
 
@@ -289,7 +289,7 @@ CDP JSON over a local WebSocket costs well under a millisecond per message; the
 cost is serial round trips and waiting, not framing. Items 3 and 1 above remove
 the round trips. After that: launch Chromium from Rust over
 `--remote-debugging-pipe` (no WebSocket, no port discovery, process owned by
-bdu), keep one persistent connection per browser, decode annotated content
+webjit), keep one persistent connection per browser, decode annotated content
 zero-copy with prost. These are worth doing once the larger waits are gone;
 they are not what stands between 24 s and 12 s today.
 
@@ -326,12 +326,12 @@ now on; they are regression checks, not evidence. Each new round of fixes gets
 a new seed. A second held-out family (WebVoyager subset, then AssistantBench)
 is added once the Easy split holds, so the same sites are never the whole story.
 
-## Decision 2026-11-03 04:40: bdu owns the browser
+## Decision 2026-11-03 04:40: webjit owns the browser
 
-bdu launches its own patched Chromium (`bdu browser start|stop|status`) with a
+webjit launches its own patched Chromium (`webjit browser start|stop|status`) with a
 persistent profile under the user's data dir, headful on the user's display,
 hidden windows, loopback port (19223 by default; pipe transport once a daemon
-exists), launch flags owned by bdu. Attaching to a foreign Chrome stays
+exists), launch flags owned by webjit. Attaching to a foreign Chrome stays
 supported for the skill and for logins the user already has, but every default,
 benchmark and design assumption from now on targets the owned browser. There
 are no constraints on what the patch set may change inside Chromium; the only

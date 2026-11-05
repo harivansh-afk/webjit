@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use bdu_core::{Node, Ref, Surface, SurfaceError, Tabs, Tree};
-use bdu_program::{parallel_groups, parse, Executor, Outcome, Status};
+use webjit_core::{Node, Ref, Surface, SurfaceError, Tabs, Tree};
+use webjit_program::{parallel_groups, parse, Executor, Outcome, Status};
 use std::{
     collections::{HashMap, VecDeque},
     sync::{
@@ -116,7 +116,7 @@ impl Surface for MockSurface {
         *self.url.lock().unwrap() = url.into();
         Ok(())
     }
-    async fn click(&self, r: Ref) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn click(&self, r: Ref) -> Result<webjit_core::Effect, SurfaceError> {
         if self.no_box {
             return Err(SurfaceError::Action(format!(
                 "e{r} has no box (not rendered?)"
@@ -126,7 +126,7 @@ impl Surface for MockSurface {
         if let Some(url) = self.click_url.lock().unwrap().clone() {
             *self.url.lock().unwrap() = url;
         }
-        Ok(bdu_core::Effect {
+        Ok(webjit_core::Effect {
             dom_mutated: !self.no_effect,
             ..Default::default()
         })
@@ -136,23 +136,23 @@ impl Surface for MockSurface {
         r: Ref,
         text: &str,
         submit: bool,
-    ) -> Result<bdu_core::Effect, SurfaceError> {
+    ) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("fill {r} {text} {submit}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
     }
-    async fn select(&self, r: Ref, value: &str) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn select(&self, r: Ref, value: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
     }
-    async fn key(&self, keys: &str) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn key(&self, keys: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("key {keys}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
@@ -1480,7 +1480,7 @@ async fn evidence_stream_matches_replay_and_preserves_program() {
     drop(tx);
     let out = exec.run_stream(rx, HashMap::new()).await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
-    let stored = bdu_program::unparse(&exec.canonical_program(&p));
+    let stored = webjit_program::unparse(&exec.canonical_program(&p));
     assert_eq!(stored, src);
     let mut replay = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
     let again = replay.run(&parse(&stored).unwrap(), HashMap::new()).await;
@@ -1564,9 +1564,9 @@ async fn default_program_equivalence_trace() {
     );
 }
 
-fn sdk_fixture() -> bdu_program::sdk::Sdk {
-    bdu_program::sdk::Sdk {
-        source: bdu_program::sdk::prelude(
+fn sdk_fixture() -> webjit_program::sdk::Sdk {
+    webjit_program::sdk::Sdk {
+        source: webjit_program::sdk::prelude(
             &serde_json::from_str::<Vec<serde_json::Value>>(include_str!(
                 "fixtures/endpoints.json"
             ))
@@ -1659,7 +1659,7 @@ async fn python_sdk_missing_arguments_repair_in_one_step() {
     let mut sdk = sdk_fixture();
     sdk.endpoints[0]["params"] = serde_json::json!([{"name":"q","python_name":"q","type":"str","location":"query","example":"Heat 1995"}]);
     sdk.endpoints[0]["signature"] = serde_json::json!("search_e_test(q: str)");
-    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
+    sdk.source = webjit_program::sdk::prelude(&sdk.endpoints).unwrap();
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
     let o = exec.run_python("site.search_e_test()\ndone('bad')").await;
     assert_eq!(o.status, Status::Deopt);
@@ -1682,7 +1682,7 @@ async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
     let mut sdk = sdk_fixture();
     sdk.endpoints[0]["response_format"] = serde_json::json!("html-lift");
     sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["html_text"]);
-    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
+    sdk.source = webjit_program::sdk::prelude(&sdk.endpoints).unwrap();
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
     let result = exec
         .run_python("rows=site.search_e_test()\ndone(rows[0]['name'] + rows[0]['_schema_warning'])")
@@ -1815,12 +1815,12 @@ fn compatible_roles_keep_exact_labels_and_prefer_them_to_substrings() {
     let mut tree = fixture();
     tree.root.children.push(node(50, "textbox", "Search other things"));
     tree.root.children.push(node(51, "searchbox", "Search"));
-    let target = bdu_core::Target {role:"textbox".into(), name:"Search".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 51);
-    let target = bdu_core::Target {role:"textbox".into(), name:"Country".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 9);
-    let target = bdu_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 7);
+    let target = webjit_core::Target {role:"textbox".into(), name:"Search".into(), ..Default::default()};
+    assert_eq!(webjit_core::resolve(&tree, &target).unwrap().r#ref, 51);
+    let target = webjit_core::Target {role:"textbox".into(), name:"Country".into(), ..Default::default()};
+    assert_eq!(webjit_core::resolve(&tree, &target).unwrap().r#ref, 9);
+    let target = webjit_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
+    assert_eq!(webjit_core::resolve(&tree, &target).unwrap().r#ref, 7);
 }
 
 #[tokio::test]

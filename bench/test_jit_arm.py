@@ -13,7 +13,7 @@ from harness import _run_one
 
 class HostTests(unittest.TestCase):
     def test_wrong_endpoint_is_rejected_before_any_browser_contact(self):
-        with patch.dict('os.environ', {'BDU_CDP': 'http://127.0.0.1:19222'}), patch('harness.page_count') as count:
+        with patch.dict('os.environ', {'WEBJIT_CDP': 'http://127.0.0.1:19222'}), patch('harness.page_count') as count:
             with self.assertRaises(ValueError):
                 _run_one({}, 'jit-cold', 1, 'model', Path('/unused'))
             count.assert_not_called()
@@ -113,7 +113,7 @@ class HostTests(unittest.TestCase):
         self.assertNotIn('fetch(', signature)
 
     def test_judge_accepts_jit_host_observations(self):
-        entry = {'kind': 'bdu_program', 'program_index': 1, 'program': 'done("x")', 'tool_result': 'Values read\nx'}
+        entry = {'kind': 'webjit_program', 'program_index': 1, 'program': 'done("x")', 'tool_result': 'Values read\nx'}
         self.assertEqual(len(read_evidence({'arm': 'jit-cold', 'trace': [entry]})), 1)
         self.assertEqual(read_evidence({'arm': 'unknown', 'trace': [entry]}), [])
 

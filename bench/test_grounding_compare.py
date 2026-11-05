@@ -18,7 +18,7 @@ class GroundingPersistenceTest(unittest.TestCase):
             argv = ["grounding_compare", "grounding", "--results-dir", directory]
             targets = io.BytesIO(b'[{"id":"blank","type":"page","url":"about:blank"}]')
             with (
-                patch.dict(os.environ, {"BDU_CDP": "http://127.0.0.1:19235"}),
+                patch.dict(os.environ, {"WEBJIT_CDP": "http://127.0.0.1:19235"}),
                 patch("sys.argv", argv),
                 patch.object(grounding_compare, "urlopen", return_value=targets),
                 patch.object(grounding_compare, "close_competitor_pages", side_effect=[None, RuntimeError("timeout")]),

@@ -29,7 +29,7 @@ def main():
     target.mkdir(exist_ok=True)
     inventory = {'captured_at': datetime.now(UTC).isoformat(), 'hosts': {}}
     for host in sorted({urlsplit(t['website']).hostname for t in tasks}):
-        original = Path.home() / '.local/share/bdu/atlas' / host
+        original = Path.home() / '.local/share/webjit/atlas' / host
         sdk = (original / 'sdk.py').read_text()
         endpoints = json.loads((original / 'endpoints.json').read_text())
         policy = [{k: e[k] for k in ('id','template','method','safe','safe_probability','semantics') if k in e} for e in endpoints]

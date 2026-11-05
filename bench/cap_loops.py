@@ -14,10 +14,10 @@ import time
 from urllib.request import Request, urlopen
 
 # Set before harness import: its CDP endpoint and lock are module constants.
-os.environ.update(BDU_CDP="http://127.0.0.1:19234", BDU_SESSION="cap-loops",
-    BDU_NO_REGISTRY="1", BDU_ATLAS="0", BDU_BRIEF_SDK="0", BDU_WARM_FIRST="0",
-    BDU_VERIFY="0", BDU_STEP_VERIFY="0", BDU_LANG="dsl", BDU_PROMPT="whole",
-    BDU_PROVIDER="anthropic", BDU_VISION_FALLBACK="0", ANTHROPIC_MODEL="claude-sonnet-5-5")
+os.environ.update(WEBJIT_CDP="http://127.0.0.1:19234", WEBJIT_SESSION="cap-loops",
+    WEBJIT_NO_REGISTRY="1", WEBJIT_ATLAS="0", WEBJIT_BRIEF_SDK="0", WEBJIT_WARM_FIRST="0",
+    WEBJIT_VERIFY="0", WEBJIT_STEP_VERIFY="0", WEBJIT_LANG="dsl", WEBJIT_PROMPT="whole",
+    WEBJIT_PROVIDER="anthropic", WEBJIT_VISION_FALLBACK="0", ANTHROPIC_MODEL="claude-sonnet-5-5")
 from harness import ROOT, load_tasks, read_results, redact, run_one, close_competitor_pages, page_count
 
 
@@ -29,7 +29,7 @@ def main():
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    binary = ROOT / "target/release/bdu"
+    binary = ROOT / "target/release/webjit"
     manifest = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in
         [binary, ROOT / "bench/harness.py", ROOT / "bench/judge.py", ROOT / "bench/omw-easy.json"]}
     manifest["runtime_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -41,7 +41,7 @@ def main():
         assert {k:v for k,v in prior.items() if k != "runtime_commit"} == {k:v for k,v in manifest.items() if k != "runtime_commit"}, "measurement inputs changed"
     else:
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-    with urlopen(os.environ["BDU_CDP"] + "/json", timeout=5) as response:
+    with urlopen(os.environ["WEBJIT_CDP"] + "/json", timeout=5) as response:
         keep = {t["id"] for t in json.load(response) if t.get("type") == "page" and t.get("url") == "about:blank"}
     assert keep, "private initial blank tab missing"
     jobs = {}
@@ -52,7 +52,7 @@ def main():
         path = folder / f"{arm}-r{args.repeat}.jsonl"
         if not path.exists():
             return
-        log = open(f"/tmp/bdu-cap/{folder.name}-judge-{arm}-r{args.repeat}.log", "a")
+        log = open(f"/tmp/webjit-cap/{folder.name}-judge-{arm}-r{args.repeat}.log", "a")
         logs.append(log)
         jobs[arm] = subprocess.Popen(["uv", "run", "--script", "bench/judge.py", str(path)], stdout=log, stderr=subprocess.STDOUT)
     tasks = load_tasks(ROOT / "bench/omw-easy.json")
@@ -68,8 +68,8 @@ def main():
             if time.time() + 190 > args.deadline:
                 print("Deadline: stop starting tasks", flush=True)
                 return
-            os.environ["BDU_LOOP_GUARD"] = "1" if arm == "on" else "0"
-            row = run_one(task, "bdu", args.repeat, "claude-sonnet-5-5", binary, 180, False)
+            os.environ["WEBJIT_LOOP_GUARD"] = "1" if arm == "on" else "0"
+            row = run_one(task, "webjit", args.repeat, "claude-sonnet-5-5", binary, 180, False)
             cleanup_failed = False
             try:
                 for attempt in range(3):
@@ -90,7 +90,7 @@ def main():
                 stream.write(redact(json.dumps(row, ensure_ascii=False)) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
-            print(f"r{args.repeat} {index+1}/83 {arm}: {row['wall_s']:.2f}s calls={row['model_calls']} cap-loops={row.get('bdu', {}).get('loop_guard_triggers')} error={bool(row.get('error'))}", flush=True)
+            print(f"r{args.repeat} {index+1}/83 {arm}: {row['wall_s']:.2f}s calls={row['model_calls']} cap-loops={row.get('webjit', {}).get('loop_guard_triggers')} error={bool(row.get('error'))}", flush=True)
             if cleanup_failed:
                 raise RuntimeError("Result persisted; restore private-browser cleanup before resuming")
             judge(arm)

@@ -104,7 +104,7 @@ const result: Record<string, unknown> = {
 const started = performance.now();
 let stagehand: Stagehand | undefined;
 try {
-  // Stagehand 3 expects a WebSocket endpoint; BDU_CDP is an HTTP discovery URL.
+  // Stagehand 3 expects a WebSocket endpoint; WEBJIT_CDP is an HTTP discovery URL.
   let cdpUrl = config.cdp_url;
   if (cdpUrl?.startsWith("http")) {
     const response = await realFetch(cdpUrl.replace(/\/+$/, "") + "/json/version");

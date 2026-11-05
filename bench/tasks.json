@@ -228,10 +228,10 @@
   },
   {
     "id": "httpbin-form",
-    "goal": "Go to https://httpbin.org/forms/post, fill Customer name with BduBench and E-mail address with bench@example.com, submit the demo order form, and report the echoed custname and custemail fields.",
+    "goal": "Go to https://httpbin.org/forms/post, fill Customer name with WebjitBench and E-mail address with bench@example.com, submit the demo order form, and report the echoed custname and custemail fields.",
     "expect": [
       "custname",
-      "BduBench",
+      "WebjitBench",
       "custemail",
       "bench@example.com"
     ],

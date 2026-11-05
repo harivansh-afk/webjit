@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bdu in plain words</title>
+<title>webjit in plain words</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root { --bg:#f7f6f2; --fg:#1c1b18; --mute:#6b675c; --line:#d9d5ca; --panel:#fff; --ok:#2f7d4f; --bad:#a83a2b; --accent:#2d5fa6; color-scheme:light; }
@@ -31,7 +31,7 @@ li { margin:0 0 12px; }
 <body>
 <main>
 
-<h1>bdu, where we are, in plain words</h1>
+<h1>webjit, where we are, in plain words</h1>
 
 <p class="big">We are as fast as the best, four times cheaper, and 30 points less accurate.</p>
 
@@ -46,7 +46,7 @@ li { margin:0 0 12px; }
 
 <h2>How it works, in five lines</h2>
 <ol>
-<li><b>Our own browser.</b> A patched Chrome that bdu launches and controls. Hidden tabs, instant "page is done" signal. Fast as it will ever be.</li>
+<li><b>Our own browser.</b> A patched Chrome that webjit launches and controls. Hidden tabs, instant "page is done" signal. Fast as it will ever be.</li>
 <li><b>One model call writes a whole script.</b> Sonnet sees the page once and writes every click, read and the answer up front. If a step fails, it gets asked again. Usually 5 asks total.</li>
 <li><b>The answer must be proven.</b> Every fact in the answer has to come from something the script actually read on the page. This is what took accuracy from 20% to 54%.</li>
 <li><b>We remember how each site works.</b> While the script runs, we watch the site's own data calls. We turn them into a little API for that site and save it.</li>
@@ -57,7 +57,7 @@ li { margin:0 0 12px; }
 
 <div class="card"><b>Nov 2. Built the thing.</b><span>Rust tool, whole-script approach, benchmarks. Fast but wrong a lot under a strict judge.</span></div>
 <div class="card"><b>Night 1. Owned the browser. Forced proof.</b><span>Patched Chrome cut browser time by a third. Proof contract tripled accuracy and doubled model calls. That is why we got slower.</span></div>
-<div class="card"><b>Night 1, late. Started the memory.</b><span>Noticed agents bypass bdu to hit site APIs directly. Decided to record and compile those APIs per site. The JIT compiler.</span></div>
+<div class="card"><b>Night 1, late. Started the memory.</b><span>Noticed agents bypass webjit to hit site APIs directly. Decided to record and compile those APIs per site. The JIT compiler.</span></div>
 <div class="card"><b>Night 2. Made the memory real.</b><span>Fixed the browser so saved API calls actually work. Compile after every run. Explore each new site once. Measured: visit two fires on 21% of tasks, visit three on 33%, never wrong.</span></div>
 <div class="card"><b>Night 2. Tried six ways to fix first visits. All failed.</b><span>A second model checking the first. Checking every step. A cheap model writing the answer. Exploring during the first call. Running two scripts at once. Same result every time: the planner reads the wrong things on a page it has never seen, and nothing after it can fix that.</span></div>
 

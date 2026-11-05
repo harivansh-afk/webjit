@@ -13,9 +13,9 @@ pub struct Session {
 
 fn dir() -> PathBuf {
     if let Ok(d) = std::env::var("XDG_RUNTIME_DIR") {
-        return PathBuf::from(d).join("bdu");
+        return PathBuf::from(d).join("webjit");
     }
-    std::env::temp_dir().join(format!("bdu-{}", whoami()))
+    std::env::temp_dir().join(format!("webjit-{}", whoami()))
 }
 
 fn whoami() -> String {
@@ -47,7 +47,7 @@ pub fn requests_path(name: &str) -> Result<std::path::PathBuf> {
     ))
 }
 
-pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<String> {
+pub async fn persist_requests(name: &str, conn: &webjit_cdp::Connection) -> Result<String> {
     use std::io::Write;
     let _span = crate::profile::span("recording");
     conn.flush_recording().await;
@@ -60,7 +60,7 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
         .duration_since(std::time::UNIX_EPOCH)?
         .as_nanos();
     let output = root
-        .join("bdu/runs")
+        .join("webjit/runs")
         .join(format!("{stamp}-{}", std::process::id()));
     std::fs::create_dir_all(&output)?;
     let path = output.join("requests.jsonl");
@@ -73,7 +73,7 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
     }
     let mut file = std::io::BufWriter::new(options.open(&path)?);
     for row in &conn.recording.lock().unwrap().rows {
-        writeln!(file, "{}", bdu_cdp::recording::jsonl(row)?)?;
+        writeln!(file, "{}", webjit_cdp::recording::jsonl(row)?)?;
     }
     file.flush()?;
     std::fs::create_dir_all(dir())?;
@@ -86,13 +86,13 @@ pub async fn persist_requests(name: &str, conn: &bdu_cdp::Connection) -> Result<
 
 /// Queue post-run compilation without waiting for Python, labelling, or publication.
 pub async fn compile_recording(path: &str, goal: Option<&str>, cdp: &str) -> Result<()> {
-    if std::env::var("BDU_ATLAS").as_deref() == Ok("0") { return Ok(()); }
-    let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| {
+    if std::env::var("WEBJIT_ATLAS").as_deref() == Ok("0") { return Ok(()); }
+    let project = std::env::var("WEBJIT_JIT_PROJECT").unwrap_or_else(|_| {
         format!("{}/../jit", env!("CARGO_MANIFEST_DIR"))
     });
     let mut command = std::process::Command::new("uv");
     command.args(["run", "--project", &project, "jit", "ingest", path]);
-    if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
+    if let Ok(atlas) = std::env::var("WEBJIT_ATLAS_WRITE_DIR").or_else(|_| std::env::var("WEBJIT_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
     if let Some(goal) = goal {
         command.args(["--goal", goal, "--cdp", cdp]);
     }

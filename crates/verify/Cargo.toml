@@ -1,5 +1,5 @@
 [package]
-name = "bdu-verify"
+name = "webjit-verify"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

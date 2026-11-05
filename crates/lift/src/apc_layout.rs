@@ -123,7 +123,7 @@ mod tests {
         }]});
         let dom = document(&raw);
         assert_eq!(dom["root"]["nodeValue"], "");
-        let mut node = bdu_core::Node {
+        let mut node = webjit_core::Node {
             r#ref: 2,
             role: "link".into(),
             ..Default::default()

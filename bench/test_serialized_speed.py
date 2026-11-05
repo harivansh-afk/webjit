@@ -50,17 +50,17 @@ class SerializedSpeedTests(unittest.TestCase):
             root = Path(tmp)
             proc = root / "42"
             proc.mkdir()
-            (proc / "cmdline").write_bytes(b"/bin/bdu\0mcp\0")
-            (proc / "comm").write_text("bdu\n")
+            (proc / "cmdline").write_bytes(b"/bin/webjit\0mcp\0")
+            (proc / "comm").write_text("webjit\n")
             real_path = Path
             with (patch.object(guard, "Path", side_effect=lambda p: root if str(p) == "/proc" else real_path(p)),
                   patch.object(guard.os, "getpgid", return_value=42)):
                 guard.ancestors_cache = set()
                 self.assertEqual(guard.clients(), [])
-                for command in (b"/bin/bdu\0--profile\0run\0Goal\0", b"/bin/bdu\0--session\0speed\0program\0file\0"):
+                for command in (b"/bin/webjit\0--profile\0run\0Goal\0", b"/bin/webjit\0--session\0speed\0program\0file\0"):
                     (proc / "cmdline").write_bytes(command)
                     self.assertEqual(guard.clients()[0]["pid"], 42)
-        self.assertEqual(guard.bdu_subcommand(["bdu", "--session", "run", "mcp"]), "mcp")
+        self.assertEqual(guard.webjit_subcommand(["webjit", "--session", "run", "mcp"]), "mcp")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/fetch-fix'
 
 async def answer(repeat,env):
-    binary=ROOT/'target/release/bdu';atlas=Path.home()/'.local/share/bdu/atlas'
+    binary=ROOT/'target/release/webjit';atlas=Path.home()/'.local/share/webjit/atlas'
     tasks=json.loads((ROOT/'bench/results/warm-first/answer-tasks.json').read_text())
     assert len(tasks)==38 and len({t['id'] for t in tasks})==38
     manifest={'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),
@@ -28,7 +28,7 @@ async def answer(repeat,env):
             assert hashlib.sha256(binary.read_bytes()).hexdigest()==manifest['binary_sha256']
             for path,digest in manifest['atlas_manifest'].items():assert hashlib.sha256((atlas/path).read_bytes()).hexdigest()==digest
             host=urlsplit(task['website']).hostname
-            runner=LiveAnswer(task['goal'],task['website'],env['BDU_CDP'],atlas,binary,True,OUT/(name+'-audit')/task['id'],session=sessions.get(host),keep_session=True)
+            runner=LiveAnswer(task['goal'],task['website'],env['WEBJIT_CDP'],atlas,binary,True,OUT/(name+'-audit')/task['id'],session=sessions.get(host),keep_session=True)
             result=await runner.run()
             if not any(e.startswith('navigation:') for e in result['errors']):sessions[host]=runner.session
             else:
@@ -40,19 +40,19 @@ async def answer(repeat,env):
             print(task['id'],result['p'],round(result['wall_s'],2),result['errors'],flush=True)
     finally:
         for session in sessions.values():
-            runner.session=session;runner.env['BDU_SESSION']=session;runner.deadline=time.monotonic()+2
+            runner.session=session;runner.env['WEBJIT_SESSION']=session;runner.deadline=time.monotonic()+2
             try:await runner.command(['close'],2)
             except Exception:pass
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--phase',choices=['answer-1','answer-2','on'],required=True);a=p.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
-    env={k:v for k,v in os.environ.items() if not k.startswith('BDU_')}
-    env.update(BDU_CDP='http://127.0.0.1:19233',BDU_SESSION='fetch-fix',BDU_ENGINE='agent',BDU_NO_REGISTRY='1',BDU_VERIFY='0',BDU_PROMPT='whole',BDU_LANG='dsl',BDU_JIT_PROJECT=str(ROOT/'jit'),BDU_WARM_FIRST='1' if a.phase=='on' else '0',ANTHROPIC_MODEL='claude-sonnet-5-5',WAYLAND_DISPLAY='wayland-1',XDG_RUNTIME_DIR='/run/user/1000')
+    env={k:v for k,v in os.environ.items() if not k.startswith('WEBJIT_')}
+    env.update(WEBJIT_CDP='http://127.0.0.1:19233',WEBJIT_SESSION='fetch-fix',WEBJIT_ENGINE='agent',WEBJIT_NO_REGISTRY='1',WEBJIT_VERIFY='0',WEBJIT_PROMPT='whole',WEBJIT_LANG='dsl',WEBJIT_JIT_PROJECT=str(ROOT/'jit'),WEBJIT_WARM_FIRST='1' if a.phase=='on' else '0',ANTHROPIC_MODEL='claude-sonnet-5-5',WAYLAND_DISPLAY='wayland-1',XDG_RUNTIME_DIR='/run/user/1000')
     env['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
     os.environ.update(env)
     result=OUT/(a.phase+'.jsonl');assert not result.exists(),result
-    command=['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file','bench/omw-easy.json','--bdu',str(ROOT/'target/release/bdu'),'--results',str(result)]
+    command=['uv','run','bench/harness.py','--arms','webjit','--repeats','1','--tasks-file','bench/omw-easy.json','--webjit',str(ROOT/'target/release/webjit'),'--results',str(result)]
     with (OUT/(a.phase+'-judge.log')).open('w') as log:
         judge=subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(result),'--expected','83' if a.phase=='on' else '38'],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
         try:

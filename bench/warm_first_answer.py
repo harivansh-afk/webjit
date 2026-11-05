@@ -16,8 +16,8 @@ OUT = ROOT / 'bench/results/warm-first'
 
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    binary = ROOT / 'target/release/bdu'
-    atlas = Path.home() / '.local/share/bdu/atlas'
+    binary = ROOT / 'target/release/webjit'
+    atlas = Path.home() / '.local/share/webjit/atlas'
     tasks = json.loads((ROOT/'bench/jit-runtime-tasks.json').read_text()) + json.loads(Path('/tmp/jit-arb/tasks.json').read_text())
     assert len(tasks) == 38 and len({t['id'] for t in tasks}) == 38
     (OUT/'answer-tasks.json').write_text(json.dumps(tasks, indent=2))
@@ -48,7 +48,7 @@ async def main():
             print(task['id'],result['best_candidate'],result['p'],round(result['wall_s'],2),result['errors'],flush=True)
     finally:
         for session in sessions.values():
-            runner.session=session;runner.env['BDU_SESSION']=session;runner.deadline=time.monotonic()+2
+            runner.session=session;runner.env['WEBJIT_SESSION']=session;runner.deadline=time.monotonic()+2
             try:await runner.command(['close'],2)
             except Exception:pass
 

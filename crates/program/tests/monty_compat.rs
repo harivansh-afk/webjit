@@ -21,8 +21,8 @@ fn generated_sdk_compatibility() {
 #[ignore = "requires locally compiled user atlases"]
 fn installed_monty_preludes() {
     let root = std::path::PathBuf::from(
-        std::env::var("BDU_ATLAS_DIR")
-            .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/bdu/atlas"),
+        std::env::var("WEBJIT_ATLAS_DIR")
+            .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/webjit/atlas"),
     );
     let mut count = 0;
     for dir in std::fs::read_dir(root).unwrap() {
@@ -30,10 +30,10 @@ fn installed_monty_preludes() {
         if !path.exists() {
             continue;
         }
-        let source = bdu_program::sdk::Sdk::load(
+        let source = webjit_program::sdk::Sdk::load(
             &std::path::PathBuf::from(
-                std::env::var("BDU_ATLAS_DIR")
-                    .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/bdu/atlas"),
+                std::env::var("WEBJIT_ATLAS_DIR")
+                    .unwrap_or_else(|_| std::env::var("HOME").unwrap() + "/.local/share/webjit/atlas"),
             ),
             &format!(
                 "https://{}",

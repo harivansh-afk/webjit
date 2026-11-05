@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from fetch_causes import OUT, clean_url
 
 def main():
-    private=Path('/tmp/bdu-fetch-fix/raw-diagnostics');private.mkdir(parents=True,exist_ok=True)
+    private=Path('/tmp/webjit-fetch-fix/raw-diagnostics');private.mkdir(parents=True,exist_ok=True)
     for path in sorted(OUT.glob('*.jsonl')):
         if path.stem not in ['before','before-recorded-page','step2','native-initial','native-final']:continue
         rows=[]

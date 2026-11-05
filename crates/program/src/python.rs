@@ -210,7 +210,7 @@ fn object_json(
     })
 }
 
-fn node_dict(n: &bdu_core::Node) -> Obj {
+fn node_dict(n: &webjit_core::Node) -> Obj {
     let mut fields: Vec<_> = [
         ("role", Some(n.role.as_str())),
         ("name", Some(n.name.as_str())),
@@ -413,7 +413,7 @@ impl Executor {
                 .as_array()
                 .into_iter()
                 .flatten()
-                .any(|v| v == "__BDU_MISSING__")
+                .any(|v| v == "__WEBJIT_MISSING__")
             {
                 return Err(format!(
                     "SDK missing arguments: {}",

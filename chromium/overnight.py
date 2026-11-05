@@ -60,7 +60,7 @@ def native(build,binary):
         accepted=dt.datetime.now(dt.UTC)
         if build==4:
             run(['uv','run','chromium/verify-act.py'], '/tmp/chromium-agent-build-4-act-acceptance.log')
-        env=dict(os.environ,BDU_ENGINE='agent',BDU_CDP='http://127.0.0.1:19231',BDU_AGENT_NAVIGATION_BARRIER='1')
+        env=dict(os.environ,WEBJIT_ENGINE='agent',WEBJIT_CDP='http://127.0.0.1:19231',WEBJIT_AGENT_NAVIGATION_BARRIER='1')
         for site,url,selector in [('hn','https://news.ycombinator.com','a[href^="item?id="]'),('justice','https://www.justice.gov','button[aria-controls="gov-banner"]')]:
             path=RESULTS/f'combined-build{build}-{site}-latency.json'
             with path.open('w') as output,open(f'/tmp/chromium-agent-build-{build}-{site}-latency.log','ab') as log:

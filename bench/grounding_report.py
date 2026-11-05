@@ -4,6 +4,7 @@
 # dependencies = []
 # ///
 """Report all-task paired results; no exclusions or selective reruns."""
+from result_compat import loads as load_result_json
 import json
 import argparse
 from pathlib import Path
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parent / 'results/grounding'
 
 def rows(name):
     path = ROOT / name
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return [load_result_json(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
 def fraction(n, d):
@@ -26,7 +27,7 @@ def score(group, key):
 
 
 def stats(group):
-    usage = [r for r in group if isinstance(r.get('bdu'), dict)]
+    usage = [r for r in group if isinstance(r.get('webjit'), dict)]
     walls = [r["wall_s"] for r in group if r.get("wall_s") is not None]
     wall = f'{median(walls):.2f}s' if walls else '—'
     calls = f"{median(r['model_calls'] for r in usage):g} / {sum(r['model_calls'] for r in usage)}" if usage else '—'
@@ -69,7 +70,7 @@ def main():
         for arm in ['off', 'grade']:
             group = [r for r in rows(f'easy-{arm}.jsonl') if r['repeat'] == repeat]
             labels = [sum(r.get('verified') is value for r in group) for value in [True, False, None]]
-            checks = sum(t.get('kind') == 'verifier' for r in group for t in r.get('bdu', {}).get('trace', []))
+            checks = sum(t.get('kind') == 'verifier' for r in group for t in r.get('webjit', {}).get('trace', []))
             caps = sum((r.get('model_calls') or 0) >= 12 for r in group)
             loads = [float(r['loadavg_start'].split()[0]) for r in group if r.get('loadavg_start')]
             load = f'{median(loads):.2f}' if loads else '—'

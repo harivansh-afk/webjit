@@ -2,7 +2,7 @@ use super::*;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[tokio::test]
-#[ignore = "requires disposable headless Chromium at BDU_CDP; no model calls"]
+#[ignore = "requires disposable headless Chromium at WEBJIT_CDP; no model calls"]
 async fn navigation_policy_and_error_landings() -> Result<()> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
     let root = format!("http://{}/", listener.local_addr()?);
@@ -34,7 +34,7 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
             });
         }
     });
-    let browser = Arc::new(Browser::connect(&std::env::var("BDU_CDP")?).await?);
+    let browser = Arc::new(Browser::connect(&std::env::var("WEBJIT_CDP")?).await?);
     let id = browser.new_target("about:blank", false).await?;
     let result: Result<()> = async {
         let surface = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);

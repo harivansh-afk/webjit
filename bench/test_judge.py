@@ -34,7 +34,7 @@ class JudgeTests(unittest.TestCase):
             "action_history": ["get text h1"],
             "agent_final_answer": "Title",
             "trace": [{"response": "PRIVATE EXECUTOR REASONING"}],
-            "bdu": {"diagnostic": "PRIVATE"},
+            "webjit": {"diagnostic": "PRIVATE"},
         }
 
     def test_stages_whitelist_and_usage(self):
@@ -66,8 +66,8 @@ class JudgeTests(unittest.TestCase):
     def test_only_judge_b_gets_whitelisted_bounded_host_observations(self):
         create = Mock(side_effect=[response(verdict()), response({"key_points": ["Read title"]}),
             response({"steps": [{"step": 1, "evidence": "Observed title"}], "limitations": "Truncated"}), response(verdict())])
-        row = {**self.row(), "arm": "bdu", "trace": [
-            {"kind": "bdu_program", "program_index": 1, "program": "read title",
+        row = {**self.row(), "arm": "webjit", "trace": [
+            {"kind": "webjit_program", "program_index": 1, "program": "read title",
              "tool_result": "Observed title " + "界" * 4000, "returned_to_model": False,
              "response": "PRIVATE REASONING"}, {"response": "PRIVATE"}]}
         result = judge_row(row, SimpleNamespace(messages=SimpleNamespace(create=create)))

@@ -18,7 +18,7 @@ from harness import (
     read_results,
     redact,
     run_ab,
-    run_bdu,
+    run_webjit,
     run_competitor,
     run_one,
     skip_reason,
@@ -82,7 +82,7 @@ class HarnessTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_bdu_block_fields_reach_results(self):
+    def test_webjit_block_fields_reach_results(self):
         raw = {
             "success": True,
             "answer": "The site blocked access.",
@@ -102,13 +102,13 @@ class HarnessTests(unittest.TestCase):
         proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
         metrics = {}
         with patch("harness.subprocess.run", return_value=proc) as run:
-            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+            run_webjit({"goal": "Read"}, "model", metrics, Path("webjit"))
         self.assertEqual(metrics["trajectory_path"], "/local/trajectory.json")
         self.assertEqual(metrics["run_id"], "test-run")
         self.assertIs(metrics["verified"], False)
         self.assertTrue(metrics["blocked"])
         self.assertEqual(metrics["blocked_text"], "access denied")
-        self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
+        self.assertEqual(run.call_args.kwargs["env"]["WEBJIT_SESSION"], "hard-tasks")
 
     def test_structured_navigation_failure_is_not_a_completed_task(self):
         raw = dict(success=False, answer="Could not navigate", error="navigate: net::ERR_TOO_MANY_REDIRECTS",
@@ -116,10 +116,10 @@ class HarnessTests(unittest.TestCase):
                    env_ms=0, model_ms=0, wall_s=0.2, programs=[])
         metrics = {}
         with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
-            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+            run_webjit({"goal": "Read"}, "model", metrics, Path("webjit"))
         self.assertFalse(metrics["completed"])
         self.assertEqual(metrics["error"], raw["error"])
-        self.assertFalse(metrics["bdu"]["accounting_available"])
+        self.assertFalse(metrics["webjit"]["accounting_available"])
 
     def test_best_effort_response_retains_unverified_status_and_counters(self):
         raw = dict(success=True, answer="Observed title; date unproven", verified=False,
@@ -128,28 +128,28 @@ class HarnessTests(unittest.TestCase):
                    output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1, programs=["read title = heading"])
         metrics = {}
         with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
-            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+            run_webjit({"goal": "Read"}, "model", metrics, Path("webjit"))
         self.assertTrue(metrics["completed"])
         self.assertIs(metrics["verified"], False)
         self.assertEqual(metrics["loop_guard_triggers"], 2)
         self.assertEqual(metrics["best_effort_returns"], 1)
         self.assertEqual(metrics["unproven_requirements"], ["r2: date"])
 
-    def test_bdu_trace_records_calls_and_bounds_unicode_feedback(self):
+    def test_webjit_trace_records_calls_and_bounds_unicode_feedback(self):
         program = "é" * 4003
         feedback = "Observed heading: Example\n" + "界" * 4003
         raw = dict(success=True, answer="Example", model_calls=2, input_tokens=3,
                    output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
                    programs=[program], trace=[
-                       {"kind": "bdu_program", "call": 1, "program_index": 1,
+                       {"kind": "webjit_program", "call": 1, "program_index": 1,
                         "program": program, "tool_result": feedback,
                         "returned_to_model": False, "reasoning": "PRIVATE"},
-                       {"kind": "bdu_program", "call": 2, "program_index": None,
+                       {"kind": "webjit_program", "call": 2, "program_index": None,
                         "program": None, "tool_result": "Use run_program", "returned_to_model": True},
                        {"response": "PRIVATE"}])
         metrics = {}
         with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
-            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+            run_webjit({"goal": "Read"}, "model", metrics, Path("webjit"))
         self.assertEqual(len(metrics["trace"]), 2)
         first, missing = metrics["trace"]
         self.assertEqual(first["program"], program[:4000])
@@ -160,19 +160,19 @@ class HarnessTests(unittest.TestCase):
         self.assertIsNone(missing["program"])
         self.assertEqual(missing["call"], 2)
         self.assertEqual(missing["tool_result"], "Use run_program")
-        legacy = harness.bdu_trace({"programs": ["read x = main"]})[0]
+        legacy = harness.webjit_trace({"programs": ["read x = main"]})[0]
         self.assertIsNone(legacy["tool_result"])
         self.assertFalse(legacy["trace_available"])
 
-    def test_bdu_invocation_provenance_survives_timeout(self):
+    def test_webjit_invocation_provenance_survives_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
-            binary = Path(tmp) / "bdu"
+            binary = Path(tmp) / "webjit"
             binary.write_bytes(b"frozen control")
             metrics = {}
-            with (patch.dict("os.environ", {"BDU_PROMPT": "whole"}),
+            with (patch.dict("os.environ", {"WEBJIT_PROMPT": "whole"}),
                   patch("harness.subprocess.run", side_effect=TimeoutError("deadline")),
                   self.assertRaises(TimeoutError)):
-                run_bdu({"goal": "Read"}, "model", metrics, binary)
+                run_webjit({"goal": "Read"}, "model", metrics, binary)
             self.assertEqual(metrics["prompt_variant"], "whole")
             self.assertEqual(metrics["binary_sha256"], harness.hashlib.sha256(b"frozen control").hexdigest())
 
@@ -181,26 +181,26 @@ class HarnessTests(unittest.TestCase):
             metrics.update(answer="Title", completed=True, action_history=["read title"])
         with (patch("harness.read_loadavg", side_effect=["1 2 3 4/5 6", "7 8 9 1/2 3"]),
               patch("harness.page_count", return_value=None),
-              patch("harness.run_bdu", side_effect=complete),
+              patch("harness.run_webjit", side_effect=complete),
               patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0))):
-            row = run_one({"id": "read", "goal": "Read title"}, "bdu", 1, "model", Path("bdu"))
+            row = run_one({"id": "read", "goal": "Read title"}, "webjit", 1, "model", Path("webjit"))
         self.assertEqual(row["loadavg_start"], "1 2 3 4/5 6")
         self.assertEqual(row["loadavg_end"], "7 8 9 1/2 3")
 
-    def test_bdu_execution_and_cleanup_respect_dedicated_cdp(self):
+    def test_webjit_execution_and_cleanup_respect_dedicated_cdp(self):
         raw = dict(success=True, answer="Read title", blocked=False,
                    blocked_text=None, model_calls=1, input_tokens=3,
                    output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1,
                    programs=['return Read title'])
         proc = SimpleNamespace(stdout=json.dumps(raw), returncode=0)
-        with (patch.dict("os.environ", {"BDU_CDP": "http://127.0.0.1:19230"}),
+        with (patch.dict("os.environ", {"WEBJIT_CDP": "http://127.0.0.1:19230"}),
               patch("harness.page_count", return_value=1),
               patch("harness.subprocess.run", return_value=proc) as run):
-            run_one({"id": "read", "goal": "Read a title"}, "bdu", 1,
-                    "model", Path("bdu"))
+            run_one({"id": "read", "goal": "Read a title"}, "webjit", 1,
+                    "model", Path("webjit"))
         self.assertEqual(len(run.call_args_list), 2)
         for call in run.call_args_list:
-            self.assertEqual(call.kwargs["env"]["BDU_CDP"], "http://127.0.0.1:19230")
+            self.assertEqual(call.kwargs["env"]["WEBJIT_CDP"], "http://127.0.0.1:19230")
 
     def test_task_suite_and_commands(self):
         self.assertEqual(len(load_tasks()), 30)
@@ -263,7 +263,7 @@ class HarnessTests(unittest.TestCase):
         with patch("harness.subprocess.run") as run:
             row = run_one(
                 {"id": "cart", "goal": "Add the cheapest item to my cart"},
-                "bdu",
+                "webjit",
                 1,
                 "model",
                 Path("missing"),
@@ -281,12 +281,12 @@ class HarnessTests(unittest.TestCase):
 
         with (
             patch("harness.page_count", return_value=None),
-            patch("harness.run_bdu", side_effect=complete),
+            patch("harness.run_webjit", side_effect=complete),
             patch("harness.subprocess.run", return_value=SimpleNamespace(returncode=0)),
         ):
             row = run_one(
                 {"id": "read", "goal": "Read a title"},
-                "bdu",
+                "webjit",
                 1,
                 "model",
                 Path("binary"),
@@ -505,10 +505,10 @@ class HarnessTests(unittest.TestCase):
             paths = [harness.chrome_lock_path(f"http://127.0.0.1:{port}")
                      for port in range(19222, 19226)]
             self.assertEqual([p.name for p in paths],
-                             [f"bdu-chrome-{port}.lock" for port in range(19222, 19226)])
+                             [f"webjit-chrome-{port}.lock" for port in range(19222, 19226)])
             self.assertEqual(harness.chrome_lock_path("ws://localhost:19223/devtools/browser/id"), paths[1])
             self.assertEqual(harness.chrome_lock_path("https://localhost").name,
-                             "bdu-chrome-443.lock")
+                             "webjit-chrome-443.lock")
             # Use temporary files with the production names; never touch real browser locks.
             from contextlib import ExitStack
             with ExitStack() as stack:
@@ -566,7 +566,7 @@ class HarnessTests(unittest.TestCase):
             return {
                 "task": task,
                 "repeat": repeat,
-                "arm": "bdu",
+                "arm": "webjit",
                 "level": "easy",
                 "wall_s": 10,
                 "env_ms": 1000,
@@ -587,10 +587,10 @@ class HarnessTests(unittest.TestCase):
         output = io.StringIO()
         with redirect_stdout(output):
             judged_report(rows)
-        self.assertIn("| bdu | 1/2 | 1/2 | 1 |", output.getvalue())
+        self.assertIn("| webjit | 1/2 | 1/2 | 1 |", output.getvalue())
         self.assertIn("`captcha`", output.getvalue())
-        self.assertIn("| bdu | true | 1/1 (100.0%) | 1/1 (100.0%) |", output.getvalue())
-        self.assertIn("| bdu | false | 0/1 (0.0%) | 0/1 (0.0%) |", output.getvalue())
+        self.assertIn("| webjit | true | 1/1 (100.0%) | 1/1 (100.0%) |", output.getvalue())
+        self.assertIn("| webjit | false | 0/1 (0.0%) | 0/1 (0.0%) |", output.getvalue())
 
     def test_missing_usage_is_not_a_zero_measurement(self):
         from report import judged_report, reported_usage
@@ -599,7 +599,7 @@ class HarnessTests(unittest.TestCase):
             return {
                 "task": task,
                 "repeat": 1,
-                "arm": "bdu",
+                "arm": "webjit",
                 "level": "easy",
                 "wall_s": 10,
                 "env_ms": 1000,
@@ -619,7 +619,7 @@ class HarnessTests(unittest.TestCase):
                     "known-failure",
                     3,
                     error="budget",
-                    bdu={"model_calls": 3, "input_tokens": 300, "output_tokens": 30},
+                    webjit={"model_calls": 3, "input_tokens": 300, "output_tokens": 30},
                 )
             )
         )
@@ -715,7 +715,7 @@ class HarnessTests(unittest.TestCase):
                 self.assertEqual(config["timeout_ms"], 180_000)
                 self.assertEqual(config["goal"], "test goal")
                 self.assertEqual(config["model"], "same-model")
-                self.assertEqual(config["cdp_url"], harness.BDU_CDP)
+                self.assertEqual(config["cdp_url"], harness.WEBJIT_CDP)
                 self.assertEqual(config["chromium"], "/usr/bin/chromium")
                 self.assertTrue(kwargs["start_new_session"])
                 self.assertEqual(kwargs["env"]["ANTHROPIC_MODEL"], "same-model")
@@ -737,7 +737,7 @@ class HarnessTests(unittest.TestCase):
     def test_competitor_step_override_and_judge_history(self):
         raw = {"completed": True, "answer": "answer", "steps": 2,
                "action_history": [{"navigate": {"url": "https://example.com"}}]}
-        with patch.dict(harness.os.environ, {"BENCH_MAX_STEPS": "12", "BDU_CDP": "http://127.0.0.1:19223"}):
+        with patch.dict(harness.os.environ, {"BENCH_MAX_STEPS": "12", "WEBJIT_CDP": "http://127.0.0.1:19223"}):
             popen, calls = self.fake_popen(raw)
             metrics, _ = self.run_arm("browser-use", popen)
         config = json.loads(calls[0][0][-1])
@@ -797,11 +797,11 @@ class HarnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             first = Path(tmp) / "a.jsonl"
             second = Path(tmp) / "b.jsonl"
-            first.write_text(json.dumps(row("t", "bdu")) + "\n")
+            first.write_text(json.dumps(row("t", "webjit")) + "\n")
             second.write_text(json.dumps(row("t", "stagehand")) + "\n")
             rows = load_rows([first, second], fail)
-            self.assertEqual([r["arm"] for r in rows], ["bdu", "stagehand"])
-            second.write_text(json.dumps(row("t", "bdu")) + "\n")
+            self.assertEqual([r["arm"] for r in rows], ["webjit", "stagehand"])
+            second.write_text(json.dumps(row("t", "webjit")) + "\n")
             with self.assertRaises(SystemExit):
                 load_rows([first, second], fail)
             second.write_text(json.dumps(row("t", "stagehand", sha="other")) + "\n")

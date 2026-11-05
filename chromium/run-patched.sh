@@ -38,7 +38,7 @@ if not os.access(binary, os.X_OK):
     parser.exit(1, f"Binary unavailable: {binary}\n")
 # Serialize only preflight, never the lifetime of daily Chrome: benchmark clients
 # must be able to acquire the CDP lock once Chrome is running.
-with open("/tmp/bdu-chrome-19222.lock", "a") as lock:
+with open("/tmp/webjit-chrome-19222.lock", "a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     for family, address in ((socket.AF_INET, ("127.0.0.1", 19222)),):
         with socket.socket(family, socket.SOCK_STREAM) as probe:

@@ -1,5 +1,5 @@
 {
-  "name": "bdu-bench-arms",
+  "name": "webjit-bench-arms",
   "private": true,
   "type": "module",
   "dependencies": {

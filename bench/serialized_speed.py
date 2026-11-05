@@ -1,9 +1,9 @@
 #!/usr/bin/env -S uv run --script
-"""Measure on real Chrome only while other harness/bdu clients are idle.
+"""Measure on real Chrome only while other harness/webjit clients are idle.
 
 Foreign activity pauses our process group. Any browser trial overlapping a pause
 is retained separately and rerun, rather than counting the pause as latency.
-Idle MCP servers are exempt: only harnesses and bdu run/program processes gate execution.
+Idle MCP servers are exempt: only harnesses and webjit run/program processes gate execution.
 """
 import argparse
 import fcntl
@@ -32,7 +32,7 @@ def ancestors():
     return result
 
 
-def bdu_subcommand(argv):
+def webjit_subcommand(argv):
     skip_value = False
     for arg in argv[1:]:
         if skip_value:
@@ -58,10 +58,10 @@ def clients(own_group=None):
             argv = proc.joinpath("cmdline").read_bytes().decode(errors="replace").split("\0")
             name = proc.joinpath("comm").read_text().strip()
             harness = any(re.search(r"bench/harness[.]py", arg) for arg in argv)
-            bdu = name == "bdu" or (argv and Path(argv[0]).name == "bdu")
-            active_bdu = bdu and bdu_subcommand(argv) in {"run", "program"}
-            if harness or active_bdu:
-                blocked.append({"pid": pid, "kind": "harness" if harness else "bdu " + bdu_subcommand(argv)})
+            webjit = name == "webjit" or (argv and Path(argv[0]).name == "webjit")
+            active_webjit = webjit and webjit_subcommand(argv) in {"run", "program"}
+            if harness or active_webjit:
+                blocked.append({"pid": pid, "kind": "harness" if harness else "webjit " + webjit_subcommand(argv)})
         except (OSError, ProcessLookupError, ValueError):
             continue
     return sorted(blocked, key=lambda item: item["pid"])
@@ -152,21 +152,21 @@ def main():
     ancestors_cache = ancestors()
     audit = ROOT / ("docs/evidence/speed-realsites/safe-default-audit.jsonl" if args.safe_default
                     else "docs/evidence/speed-realsites/real-serialized-audit.jsonl")
-    env = dict(os.environ, BDU_CDP="http://127.0.0.1:19222", BDU_SESSION="speed",
-               ANTHROPIC_MODEL="claude-sonnet-5-5", BDU_NO_REGISTRY="1")
+    env = dict(os.environ, WEBJIT_CDP="http://127.0.0.1:19222", WEBJIT_SESSION="speed",
+               ANTHROPIC_MODEL="claude-sonnet-5-5", WEBJIT_NO_REGISTRY="1")
     if args.safe_default:
-        for key in ("BDU_SETTLE_FAST", "BDU_SETTLE_STRICT", "BDU_SETTLE_MAX_MS",
-                    "BDU_NAVIGATE_MAX_MS", "BDU_PROMPT", "BDU_LANG"):
+        for key in ("WEBJIT_SETTLE_FAST", "WEBJIT_SETTLE_STRICT", "WEBJIT_SETTLE_MAX_MS",
+                    "WEBJIT_NAVIGATE_MAX_MS", "WEBJIT_PROMPT", "WEBJIT_LANG"):
             env.pop(key, None)
-    with open("/tmp/bdu-cdp-19222-speed.lock", "w") as lock:
+    with open("/tmp/webjit-cdp-19222-speed.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        event("reservation", controller=os.getpid(), exempt_idle_mcp=True, guard="harness or bdu run/program")
+        event("reservation", controller=os.getpid(), exempt_idle_mcp=True, guard="harness or webjit run/program")
         plans = [
             ("omw-easy-speed-real-serialized.jsonl", ["--levels", "easy", "--repeats", "2"]),
             ("omw-diagnosis-speed-real-serialized.jsonl", ["--tasks", "636b07af4dd97c1793733db1fd1b90b8,fcf4952d2a1d80ea505c555c3c3b54e7,367d843c640637745e8fafa741cca13b", "--repeats", "1"]),
         ]
         if args.safe_default:
-            event("configuration", settle="conservative default", prompt="whole (default)", cdp=env["BDU_CDP"])
+            event("configuration", settle="conservative default", prompt="whole (default)", cdp=env["WEBJIT_CDP"])
             plans = [
                 ("omw-easy-speed-safe-default.jsonl", ["--levels", "easy", "--repeats", "1"]),
                 ("omw-diagnosis-speed-safe-default.jsonl", ["--tasks", "fcf4952d2a1d80ea505c555c3c3b54e7,367d843c640637745e8fafa741cca13b", "--repeats", "1"]),
@@ -174,7 +174,7 @@ def main():
         for filename, selection in plans:
             path = ROOT / "bench/results" / filename
             command = ["uv", "run", "bench/harness.py", "--tasks-file", "bench/omw-tasks.json",
-                       "--arms", "bdu", "--skip-write", "--results", str(path), *selection]
+                       "--arms", "webjit", "--skip-write", "--results", str(path), *selection]
             while True:
                 pauses = run_monitored(command, env)
                 if not discard_contaminated(path, pauses):

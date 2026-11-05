@@ -1,11 +1,11 @@
 //! Dump the exact experimental CDP response; always closes its own tab.
 use anyhow::Result;
-use bdu_cdp::Browser;
+use webjit_cdp::Browser;
 use serde_json::json;
 #[tokio::main]
 async fn main() -> Result<()> {
     let browser =
-        Browser::connect(&std::env::var("BDU_CDP").unwrap_or("http://127.0.0.1:19222".into()))
+        Browser::connect(&std::env::var("WEBJIT_CDP").unwrap_or("http://127.0.0.1:19222".into()))
             .await?;
     let target = browser
         .new_target(
@@ -25,7 +25,7 @@ async fn main() -> Result<()> {
             )
             .await?;
         if std::env::var_os("APC_DECODE").is_some() {
-            println!("{:#?}", bdu_lift::apc::decode(&response)?);
+            println!("{:#?}", webjit_lift::apc::decode(&response)?);
         } else {
             println!("{}", serde_json::to_string_pretty(&response)?);
         }

@@ -14,18 +14,18 @@ def main():
     parser.add_argument('--phase',choices=['answer','off','on'])
     args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
-    env={k:v for k,v in os.environ.items() if not k.startswith('BDU_')}
-    env.update(BDU_CDP='http://127.0.0.1:19232', BDU_SESSION='warm-first', BDU_ENGINE='agent',
-               BDU_NO_REGISTRY='1', BDU_VERIFY='0', BDU_PROMPT='whole', BDU_LANG='dsl',
+    env={k:v for k,v in os.environ.items() if not k.startswith('WEBJIT_')}
+    env.update(WEBJIT_CDP='http://127.0.0.1:19232', WEBJIT_SESSION='warm-first', WEBJIT_ENGINE='agent',
+               WEBJIT_NO_REGISTRY='1', WEBJIT_VERIFY='0', WEBJIT_PROMPT='whole', WEBJIT_LANG='dsl',
                ANTHROPIC_MODEL='claude-sonnet-5-5', WAYLAND_DISPLAY='wayland-1', XDG_RUNTIME_DIR='/run/user/1000')
     env['OPENAI_API_KEY']=Path('/home/rathi/Documents/Git/computer-use/.openai-api-key').read_text().strip()
     for phase,n in [('answer',38),('off',83),('on',83)]:
         if args.phase and phase!=args.phase:continue
-        env['BDU_WARM_FIRST']='1' if phase=='on' else '0'
+        env['WEBJIT_WARM_FIRST']='1' if phase=='on' else '0'
         result=OUT/(phase+'.jsonl')
         command=(['uv','run','--project','jit','python','bench/warm_first_answer.py'] if phase=='answer' else
-                 ['uv','run','bench/harness.py','--arms','bdu','--repeats','1','--tasks-file','bench/omw-easy.json',
-                  '--bdu',str(ROOT/'target/release/bdu'),'--results',str(result)])
+                 ['uv','run','bench/harness.py','--arms','webjit','--repeats','1','--tasks-file','bench/omw-easy.json',
+                  '--webjit',str(ROOT/'target/release/webjit'),'--results',str(result)])
         print('START',phase,flush=True)
         with (OUT/(phase+'.log')).open('a') as log, (OUT/(phase+'-judge.log')).open('a') as judge_log:
             judge=subprocess.Popen(['uv','run','bench/jit_judge_stream.py',str(result),'--expected',str(n)],cwd=ROOT,env=env,stdout=judge_log,stderr=subprocess.STDOUT)

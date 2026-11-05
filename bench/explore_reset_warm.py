@@ -7,13 +7,13 @@ import time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/explore'
-SCRATCH=Path('/tmp/bdu-explore')
+SCRATCH=Path('/tmp/webjit-explore')
 
 def main():
     with socket.socket() as sock:
         sock.settimeout(1)
         assert sock.connect_ex(('127.0.0.1',19234))!=0, 'owned browser must be stopped'
-    assert not any(not p.with_name('worker-done.json').exists() for p in (SCRATCH/'data/bdu/runs').glob('*/atlas.log')), 'workers must finish'
+    assert not any(not p.with_name('worker-done.json').exists() for p in (SCRATCH/'data/webjit/runs').glob('*/atlas.log')), 'workers must finish'
     manifest_path=OUT/'repeat-2-manifest.json'
     cutoff=manifest_path.stat().st_mtime_ns
     manifest=json.loads(manifest_path.read_text())
@@ -38,7 +38,7 @@ def main():
         assert hashlib.sha256((atlas/relative).read_bytes()).hexdigest()==digest,relative
     frozen.rename(backup/'read-atlas')
     moved=[];(backup/'runs').mkdir()
-    for path in (SCRATCH/'data/bdu/runs').iterdir():
+    for path in (SCRATCH/'data/webjit/runs').iterdir():
         if int(path.name.split('-')[0])>=cutoff:
             moved.append(path.name);path.rename(backup/'runs'/path.name)
     for path in list(OUT.glob('repeat-2*')):path.rename(saved/path.name)

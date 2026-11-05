@@ -16,8 +16,8 @@ pages = [
 ('internet-nested-frames','https://the-internet.herokuapp.com/nested_frames'),('internet-status','https://the-internet.herokuapp.com/status_codes'),
 ('quotes','https://quotes.toscrape.com/'),('python-docs','https://docs.python.org/3/library/itertools.html'),
 ]
-env = dict(os.environ, BDU_SESSION='corpus')
-bin = 'target/release/bdu'
+env = dict(os.environ, WEBJIT_SESSION='corpus')
+bin = 'target/release/webjit'
 results=[]
 try:
  for slug,url in pages:

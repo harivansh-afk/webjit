@@ -11,8 +11,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from arms.jit_arm import CDP, Runtime, Finished
 
-binary = Path(os.environ['JIT_BDU'])
-env = dict(os.environ, BDU_CDP=CDP, BDU_SESSION='jit-experiment')
+binary = Path(os.environ['JIT_WEBJIT'])
+env = dict(os.environ, WEBJIT_CDP=CDP, WEBJIT_SESSION='jit-experiment')
 subprocess.run([str(binary), 'open', 'about:blank'], env=env, check=True, capture_output=True)
 try:
     with sync_playwright() as pw:

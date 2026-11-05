@@ -16,9 +16,9 @@ def main():
     args = parser.parse_args()
     dest = ROOT / 'bench/results/evidence-return'
     dest.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, ANTHROPIC_MODEL='claude-sonnet-5-5', BDU_MODEL_FAST='claude-sonnet-5-5',
-               BDU_LANG='dsl', BDU_PROMPT='whole', BDU_NO_REGISTRY='1',
-               BDU_CDP='http://127.0.0.1:19222', BDU_SESSION='evidence-return')
+    env = dict(os.environ, ANTHROPIC_MODEL='claude-sonnet-5-5', WEBJIT_MODEL_FAST='claude-sonnet-5-5',
+               WEBJIT_LANG='dsl', WEBJIT_PROMPT='whole', WEBJIT_NO_REGISTRY='1',
+               WEBJIT_CDP='http://127.0.0.1:19222', WEBJIT_SESSION='evidence-return')
     for suite, source in [('mh', 'bench/omw-tasks.json'), ('easy31', 'bench/omw-easy-heldout-31.json')]:
         tasks = json.loads((ROOT / source).read_text())
         if suite == 'mh':
@@ -31,10 +31,10 @@ def main():
         if not tasks:
             continue
         result = dest / f'{suite}-{args.round}.jsonl'
-        command = ['flock', '/tmp/bdu-chrome-19222.lock', 'uv', 'run', '--script', 'bench/harness.py',
-                   '--arms', 'bdu', '--repeats', '1', '--tasks-file', source,
+        command = ['flock', '/tmp/webjit-chrome-19222.lock', 'uv', 'run', '--script', 'bench/harness.py',
+                   '--arms', 'webjit', '--repeats', '1', '--tasks-file', source,
                    '--tasks', ','.join(t['id'] for t in tasks), '--results', str(result),
-                   '--bdu', str(ROOT / 'target/release/bdu')]
+                   '--webjit', str(ROOT / 'target/release/webjit')]
         if suite == 'mh':
             command += ['--levels', 'medium,hard']
         subprocess.run(command, cwd=ROOT, env=env, check=True)

@@ -17,8 +17,8 @@ From `.worktrees/corpus`:
 cargo build --release
 uv run --no-project scripts/capture-corpus.py
 cargo fmt
-cargo test -p bdu-lift --test corpus -- --nocapture
-cargo test -p bdu-lift -- --ignored corpus_report
+cargo test -p webjit-lift --test corpus -- --nocapture
+cargo test -p webjit-lift -- --ignored corpus_report
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
 cargo fmt --check
@@ -26,8 +26,8 @@ git diff --check
 git push -u origin corpus
 ```
 
-The capture script runs `BDU_SESSION=corpus target/release/bdu --background open <url>` followed by `snapshot --raw`, validates size/content, writes the raw JSON unchanged, and closes the session in a `finally` block. The release binary was built once before capture. Initial corpus tests exposed the failures described above; after the minimal core fixes all 32 pages pass. The report test is intentionally ignored in routine tests because it rewrites this document.
+The capture script runs `WEBJIT_SESSION=corpus target/release/webjit --background open <url>` followed by `snapshot --raw`, validates size/content, writes the raw JSON unchanged, and closes the session in a `finally` block. The release binary was built once before capture. Initial corpus tests exposed the failures described above; after the minimal core fixes all 32 pages pass. The report test is intentionally ignored in routine tests because it rewrites this document.
 
 The Linux AX capture exceeded 8 MB and was discarded; no login or bot-wall pages were retained. Captured pages require no network or running browser during tests. Main-frame AX snapshots do not test child-frame document traversal, and no controls were activated during capture. Nothing was merged into main.
 
-Final validation: `cargo test --workspace` passed 132 tests with zero failures and one intentionally ignored report generator. `cargo test -p bdu-lift -- --ignored corpus_report` passed the report generator. `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, and `git diff --check` all exited 0. Capture was executed as `uv run --no-project /tmp/bdu-capture-corpus.py`; the identical script is checked in at `scripts/capture-corpus.py` for reproduction.
+Final validation: `cargo test --workspace` passed 132 tests with zero failures and one intentionally ignored report generator. `cargo test -p webjit-lift -- --ignored corpus_report` passed the report generator. `cargo clippy --workspace -- -D warnings`, `cargo fmt --check`, and `git diff --check` all exited 0. Capture was executed as `uv run --no-project /tmp/webjit-capture-corpus.py`; the identical script is checked in at `scripts/capture-corpus.py` for reproduction.

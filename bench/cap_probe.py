@@ -66,14 +66,14 @@ def probe(binary, cdp, mode, cap):
     thread.start()
     origin = f'http://127.0.0.1:{server.server_port}'
     env = dict(os.environ)
-    for key in ('ANTHROPIC_API_KEY', 'BDU_ENGINE', 'BDU_ALLOW_URL_GUESS'):
+    for key in ('ANTHROPIC_API_KEY', 'WEBJIT_ENGINE', 'WEBJIT_ALLOW_URL_GUESS'):
         env.pop(key, None)
     env.update(ANTHROPIC_BASE_URL=origin, ANTHROPIC_AUTH_TOKEN='local-fixture-only',
-               ANTHROPIC_MODEL='claude-sonnet-5-5', BDU_PROVIDER='anthropic',
-               BDU_LOOP_GUARD='0' if mode == 'off' else '1', BDU_CDP=cdp, BDU_SESSION='cap-probe',
-               BDU_NO_REGISTRY='1', BDU_ATLAS='0', BDU_BRIEF_SDK='0', BDU_WARM_FIRST='0',
-               BDU_VERIFY='0', BDU_STEP_VERIFY='0', BDU_LANG='dsl', BDU_PROMPT='whole',
-               BDU_SCREENSHOT='0')
+               ANTHROPIC_MODEL='claude-sonnet-5-5', WEBJIT_PROVIDER='anthropic',
+               WEBJIT_LOOP_GUARD='0' if mode == 'off' else '1', WEBJIT_CDP=cdp, WEBJIT_SESSION='cap-probe',
+               WEBJIT_NO_REGISTRY='1', WEBJIT_ATLAS='0', WEBJIT_BRIEF_SDK='0', WEBJIT_WARM_FIRST='0',
+               WEBJIT_VERIFY='0', WEBJIT_STEP_VERIFY='0', WEBJIT_LANG='dsl', WEBJIT_PROMPT='whole',
+               WEBJIT_SCREENSHOT='0')
     try:
         process = subprocess.run([str(binary), '--json', 'run',
                                   f'Go to {origin}/ and report the heading and shipping date.', '--max-calls', str(cap)],
@@ -115,7 +115,7 @@ def probe(binary, cdp, mode, cap):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT/'target/release/bdu')
+    parser.add_argument('--binary', type=Path, default=ROOT/'target/release/webjit')
     parser.add_argument('--cdp', default='http://127.0.0.1:19234')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()

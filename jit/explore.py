@@ -32,9 +32,9 @@ const visible=e=>!!(e.getClientRects().length)&&getComputedStyle(e).visibility!=
 const text=e=>(e.innerText||e.getAttribute('aria-label')||e.title||'').trim().slice(0,180);
 const links=[...document.querySelectorAll('a[href]')].filter(visible).map(e=>({url:e.href,text:text(e),nav:!!e.closest('nav,header,[role=navigation]'),main:!!e.closest('main,[role=main],article'),card:!!e.closest('article,[itemtype],li,[class*=result],[class*=card],[class*=product]'),image:!!e.querySelector('img'),pagination:!!e.closest('[class*=pagin],[aria-label*=agin]')}));
 const search=[...document.querySelectorAll('input')].find(e=>visible(e)&&!e.disabled&&(e.type==='search'||e.getAttribute('role')==='searchbox'||/search|query/i.test([e.name,e.placeholder,e.getAttribute('aria-label')].join(' '))));
-if(search)search.setAttribute('data-bdu-explore-search','1');
+if(search)search.setAttribute('data-webjit-explore-search','1');
 const suggestions=[...document.querySelectorAll('[role=option],datalist option')].map(e=>text(e)||e.value).filter(Boolean).slice(0,15);
-const selects=[...document.querySelectorAll('select')].filter(visible).map((e,i)=>{e.setAttribute('data-bdu-explore-select',String(i));return {index:i,name:[e.name,e.id,e.getAttribute('aria-label'),e.labels?.[0]?.innerText].filter(Boolean).join(' '),options:[...e.options].filter(o=>!o.disabled&&o.value&&o.value!==e.value).map(o=>({value:o.value,text:o.text})).slice(0,15)}});
+const selects=[...document.querySelectorAll('select')].filter(visible).map((e,i)=>{e.setAttribute('data-webjit-explore-select',String(i));return {index:i,name:[e.name,e.id,e.getAttribute('aria-label'),e.labels?.[0]?.innerText].filter(Boolean).join(' '),options:[...e.options].filter(o=>!o.disabled&&o.value&&o.value!==e.value).map(o=>({value:o.value,text:o.text})).slice(0,15)}});
 return {url:location.href,title:document.title,links:links.slice(0,350),suggestions,selects,search:search?{name:search.name,method:search.form?.method||'get',action:search.form?.action||location.href}:null};
 })()'''
 
@@ -169,7 +169,7 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                                 await action('restore-list', base, url=base)
                                 option = next((o for o in selected['options'] if not DENY.search(o['text'])), None)
                                 if option:
-                                    selector = 'select[data-bdu-explore-select="'+str(selected['index'])+'"]'
+                                    selector = 'select[data-webjit-explore-select="'+str(selected['index'])+'"]'
                                     script = '(()=>{const e=document.querySelector('+json.dumps(selector)+');if(e){e.value='+json.dumps(option['value'])+';e.dispatchEvent(new Event("change",{bubbles:true}));}})()'
                                     await action(kind, selected['name']+'='+option['value'], script=script)
                         page = next((l for l in state['links'] if (l['pagination'] or re.fullmatch(r'next(?: page)?|2|older|next ›',l['text'],re.I)) and safe_link(l['url'],l['text'],navigation_origin) and l['url'] not in visited), None)
@@ -187,10 +187,10 @@ async def crawl(origin, cdp, path, endpoints, goal='', seconds=90, loads=25):
                             search = state.get('search') if state else None
                             if not search or search['method'].lower() != 'get' or not safe_link(search['action'], '', navigation_origin): continue
                             # A search input only; no general form submission or arbitrary button.
-                            script = '(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(!e)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(e,'+json.dumps(query)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()'
+                            script = '(()=>{const e=document.querySelector("[data-webjit-explore-search]");if(!e)return;const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(e,'+json.dumps(query)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()'
                             await evaluate(script)
-                            await rec.call('Runtime.evaluate', sid, expression='document.querySelector("[data-bdu-explore-search]")?.focus()')
-                            state = await action('search', query, script='(()=>{const e=document.querySelector("[data-bdu-explore-search]");if(e?.form?.method.toLowerCase()==="get")e.form.requestSubmit();else if(e)e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));})()')
+                            await rec.call('Runtime.evaluate', sid, expression='document.querySelector("[data-webjit-explore-search]")?.focus()')
+                            state = await action('search', query, script='(()=>{const e=document.querySelector("[data-webjit-explore-search]");if(e?.form?.method.toLowerCase()==="get")e.form.requestSubmit();else if(e)e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true}));})()')
                             await listing(state)
                         for link in nav:
                             state = await visit(link['url'], 'nav')

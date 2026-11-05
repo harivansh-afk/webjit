@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bdu benchmark</title>
+<title>webjit benchmark</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root { --bg:#0b0c10; --fg:#f4f5f7; --mute:#8a8f9c; --line:#1c1f27; --me:#3b82f6; --me2:#7cb2ff; --other:#dc2626; --other2:#f87171; --other-fg:#c9cdd6; color-scheme:dark; }
@@ -49,13 +49,13 @@ footer p { margin:0; max-width:120ch; }
 <body>
 <main>
 <header>
-  <div class="brand"><i>bdu</i> browser-dom-use</div>
+  <div class="brand"><i>webjit</i> webjit</div>
   <div class="tag">Online-Mind2Web · Sonnet 5.5 · same browser, same judge</div>
 </header>
 
 <div>
 <h1>A browser agent with a <em>JIT compiler for websites.</em></h1>
-<p class="sub">Every other agent reads the page again on every task. bdu watches the data calls a site makes while an agent uses it, compiles them into a typed API for that site, and on the next visit calls the API directly inside your browser session. No model in the loop. Checked before it answers. Faster every time you come back.</p>
+<p class="sub">Every other agent reads the page again on every task. webjit watches the data calls a site makes while an agent uses it, compiles them into a typed API for that site, and on the next visit calls the API directly inside your browser session. No model in the loop. Checked before it answers. Faster every time you come back.</p>
 </div>
 
 <div class="how">
@@ -69,8 +69,8 @@ footer p { margin:0; max-width:120ch; }
   <section class="panel" data-max="60">
     <div class="metric"><b>Time per task</b><span>seconds, median, lower is better</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="7"></div></div><div class="val" data-v="7" data-unit=" s"></div></div>
-      <div class="row me"><div class="name">bdu, first visit</div><div class="track"><div class="fill" data-v="22"></div></div><div class="val" data-v="22" data-unit=" s"></div></div>
+      <div class="row me"><div class="name">webjit, second visit</div><div class="track"><div class="fill" data-v="7"></div></div><div class="val" data-v="7" data-unit=" s"></div></div>
+      <div class="row me"><div class="name">webjit, first visit</div><div class="track"><div class="fill" data-v="22"></div></div><div class="val" data-v="22" data-unit=" s"></div></div>
       <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="16"></div></div><div class="val" data-v="16" data-unit=" s"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="23"></div></div><div class="val" data-v="23" data-unit=" s"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="58"></div></div><div class="val" data-v="58" data-unit=" s"></div></div>
@@ -81,7 +81,7 @@ footer p { margin:0; max-width:120ch; }
   <section class="panel" data-max="120">
     <div class="metric"><b>Tokens per task</b><span>thousands, lower is better</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="3.4"></div></div><div class="val" data-v="3.4" data-unit="k" data-dec="1"></div></div>
+      <div class="row me"><div class="name">webjit, second visit</div><div class="track"><div class="fill" data-v="3.4"></div></div><div class="val" data-v="3.4" data-unit="k" data-dec="1"></div></div>
       <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="14"></div></div><div class="val" data-v="14" data-unit="k"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="80"></div></div><div class="val" data-v="80" data-unit="k"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="115"></div></div><div class="val" data-v="115" data-unit="k"></div></div>
@@ -92,7 +92,7 @@ footer p { margin:0; max-width:120ch; }
   <section class="panel" data-max="100">
     <div class="metric"><b>Right answers on a second visit</b><span>percent of answers the strict judge accepted</span></div>
     <div class="bars">
-      <div class="row me"><div class="name">bdu, second visit</div><div class="track"><div class="fill" data-v="100"></div></div><div class="val" data-v="100" data-unit="%"></div></div>
+      <div class="row me"><div class="name">webjit, second visit</div><div class="track"><div class="fill" data-v="100"></div></div><div class="val" data-v="100" data-unit="%"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="50"></div></div><div class="val" data-v="50" data-unit="%"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="30"></div></div><div class="val" data-v="30" data-unit="%"></div></div>
     </div>
@@ -102,7 +102,7 @@ footer p { margin:0; max-width:120ch; }
 </div>
 
 <footer>
-  <p>Second visit: any goal on a host bdu has visited once before. Stagehand 3.7 and Browser Use 0.13: same 30 Online-Mind2Web tasks, same model, judge and browser. agent-browser: step mode on the 30-task smoke set, same model; not run on Online-Mind2Web, so no accuracy row. Accuracy row counts answers the second-visit path accepted. Measured Nov 3 to 5, 2026.</p>
+  <p>Second visit: any goal on a host webjit has visited once before. Stagehand 3.7 and Browser Use 0.13: same 30 Online-Mind2Web tasks, same model, judge and browser. agent-browser: step mode on the 30-task smoke set, same model; not run on Online-Mind2Web, so no accuracy row. Accuracy row counts answers the second-visit path accepted. Measured Nov 3 to 5, 2026.</p>
 </footer>
 </main>
 

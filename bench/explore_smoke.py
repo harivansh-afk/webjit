@@ -12,7 +12,7 @@ import httpx
 from jit.explore import crawl
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'bench/results/explore'
-SCRATCH=Path('/tmp/bdu-explore/smoke')
+SCRATCH=Path('/tmp/webjit-explore/smoke')
 CDP='http://127.0.0.1:19234'
 
 class Handler(BaseHTTPRequestHandler):
@@ -61,7 +61,7 @@ async def check(origin):
     assert all('/login' not in r['request']['url'] and '/cart' not in r['request']['url'] for r in records)
     assert result['pages_loaded']<=25 and result['seconds']<50
     from jit.live import LiveAnswer
-    runner=LiveAnswer('fixture',origin,CDP,SCRATCH/'atlas',ROOT/'target/release/bdu',session='explore-parallel-smoke',audit=SCRATCH/'parallel-audit')
+    runner=LiveAnswer('fixture',origin,CDP,SCRATCH/'atlas',ROOT/'target/release/webjit',session='explore-parallel-smoke',audit=SCRATCH/'parallel-audit')
     runner.start=time.monotonic();runner.deadline=runner.start+30
     await runner.command(['open',origin],10)
     try:

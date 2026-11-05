@@ -16,12 +16,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("suite", choices=["grounding", "grade"])
     parser.add_argument("--results-dir", type=Path, default=ROOT / "bench/results/grounding")
-    parser.add_argument("--after-binary", type=Path, default=Path("/tmp/bdu-grounding/bdu-after"))
+    parser.add_argument("--after-binary", type=Path, default=Path("/tmp/webjit-grounding/webjit-after"))
     args = parser.parse_args()
-    assert os.environ["BDU_CDP"] == "http://127.0.0.1:19235"
+    assert os.environ["WEBJIT_CDP"] == "http://127.0.0.1:19235"
     # This endpoint/profile is private to this experiment. Preserve only its
     # initial blank tab; popups opened by task navigation must not accumulate.
-    with urlopen(os.environ["BDU_CDP"] + "/json", timeout=5) as response:
+    with urlopen(os.environ["WEBJIT_CDP"] + "/json", timeout=5) as response:
         keep = {t["id"] for t in json.load(response) if t.get("type") == "page" and t.get("url") == "about:blank"}
     assert keep, "private browser's initial blank tab is missing"
     close_competitor_pages(keep)
@@ -38,9 +38,9 @@ def main():
                     path = folder / f"{suite}-{arm}.jsonl"
                     if any(r["task"] == task["id"] and r["repeat"] == repeat for r in read_results(path)):
                         continue
-                    os.environ["BDU_VERIFY"] = "grade" if arm == "grade" else "0"
-                    binary = Path("/tmp/bdu-grounding/bdu-before") if arm == "before" else args.after_binary
-                    row = run_one(task, "bdu", repeat, "claude-sonnet-5-5", binary, 180, False)
+                    os.environ["WEBJIT_VERIFY"] = "grade" if arm == "grade" else "0"
+                    binary = Path("/tmp/webjit-grounding/webjit-before") if arm == "before" else args.after_binary
+                    row = run_one(task, "webjit", repeat, "claude-sonnet-5-5", binary, 180, False)
                     cleanup_failed = False
                     try:
                         close_competitor_pages(keep)

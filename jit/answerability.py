@@ -147,7 +147,7 @@ def run(root):
             e['answerable']={k:local[k] for k in ('function','args','p')} if local else dict(function=None,args=[],p=0)
         (dest/'endpoints.json').write_text(json.dumps(eps,indent=2))
         (dest/'answerability.json').write_text(json.dumps(dict(goal=goal,term=term,term_answer=term_answer,answerable=answer,candidates=results),indent=2))
-        target=Path.home()/'.local/share/bdu/atlas'/host;target.mkdir(parents=True,exist_ok=True)
+        target=Path.home()/'.local/share/webjit/atlas'/host;target.mkdir(parents=True,exist_ok=True)
         for name in ('sdk.py','sdk.monty.py','endpoints.json','labels.json','answerability.json','sdk_brief.md'):shutil.copy2(dest/name,target/name)
         row=dict(host=host,requests=len(records),endpoints=len(eps),functions=sum(e.get('generated',False) for e in eps),old_hand=old.get(host),answerable=answer,candidates=len(results),replayed=sum(c.get('replayed',False) for c in results))
         summary.append(row);print(host,answer['function'],round(answer['p'],4),flush=True)

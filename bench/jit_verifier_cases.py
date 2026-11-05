@@ -4,6 +4,7 @@ Historical traces cap the entire tool result at 4k, so this comparison cannot
 recover omitted observations. Only a completed sequential DSL program establishes
 that its expect statements passed; never infer passing guards from failed runs.
 """
+from result_compat import loads as load_result_json
 import json
 import re
 from pathlib import Path
@@ -11,8 +12,8 @@ from pathlib import Path
 source = Path('bench/results/easy83-owned-evidence-r1.judged.jsonl')
 count = 0
 for line in source.read_text().splitlines():
-    row = json.loads(line)
-    traces = [t for t in row['trace'] if t.get('kind') == 'bdu_program']
+    row = load_result_json(line)
+    traces = [t for t in row['trace'] if t.get('kind') == 'webjit_program']
     if not traces or not row.get('completed'):
         continue
     terminal = traces[-1]
