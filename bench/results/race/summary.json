@@ -1,0 +1,394 @@
+{
+  "arms": {
+    "off-r1": {
+      "rows": 83,
+      "A": 37,
+      "B": 46,
+      "wall_median": 26.61,
+      "calls_median": 6.0,
+      "calls_total": 529,
+      "tokens_median": 72891.5,
+      "tokens_total": 8684278,
+      "usage_rows": 80,
+      "errors": 3,
+      "incomplete": 15,
+      "capped": 13,
+      "judge_errors": 2,
+      "cleanup_errors": 0,
+      "load_median": 10.51,
+      "race_outcomes": {
+        "null": 80
+      },
+      "winners": {
+        "None": 80
+      },
+      "candidate_status": {},
+      "incidents": {},
+      "race_B": {
+        "won": {
+          "rows": 0,
+          "passes": 0
+        },
+        "all-deopt": {
+          "rows": 0,
+          "passes": 0
+        }
+      },
+      "candidate_deopts": {},
+      "returned_alternatives": {
+        "0": 80
+      },
+      "first_call_tokens": 432838,
+      "unjudged": 0
+    },
+    "n2-r1": {
+      "rows": 83,
+      "A": 32,
+      "B": 35,
+      "wall_median": 42.03,
+      "calls_median": 5,
+      "calls_total": 444,
+      "tokens_median": 59875,
+      "tokens_total": 7198019,
+      "usage_rows": 81,
+      "errors": 2,
+      "incomplete": 13,
+      "capped": 13,
+      "judge_errors": 0,
+      "cleanup_errors": 0,
+      "load_median": 11.51,
+      "race_outcomes": {
+        "all-deopt": 63,
+        "won": 18
+      },
+      "winners": {
+        "None": 63,
+        "2": 11,
+        "1": 7
+      },
+      "candidate_status": {
+        "deopt": 134,
+        "cancelled": 10,
+        "done": 18
+      },
+      "incidents": {
+        "shared_storage_notification": 30453
+      },
+      "race_B": {
+        "won": {
+          "rows": 18,
+          "passes": 5
+        },
+        "all-deopt": {
+          "rows": 63,
+          "passes": 30
+        }
+      },
+      "candidate_deopts": {
+        "AssertionError: expect failed: target link 'Baggage' absent; no element matches link \"Baggage\"; link on page: \"Skip to content\", \"Qatar Airways Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page\", \"one-world one world One World\", \"Flight Status This link will take you away from the Qatar Airways website to content that may not meet accessibility guidelines\", \"Help\"": 1,
+        "AssertionError: expect failed: target link 'Travel information' absent; no element matches link \"Travel information\"; link on page: \"Profile Icon Log in\", \"Skip to content\", \"Qatar Airways Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page\", \"one-world one world One World\", \"Flight Status This link will take you away from the Qatar Airways website to content that may not meet accessibility guidelines\"": 1,
+        "RuntimeError: action failed: actor kInvalidDomNodeId: ": 1,
+        "LookupError: no element matches link \"Give\"; link on page: \"Learn more about the research center \uf0a9\", \"Learn more about the exhibition \uf0a9\", \"Learn more about the Nahuatl program \uf0a9\", \"Learn more about this program \uf0a9\", \"19 schools and colleges \u2014 see complete list see complete list \uf0a9\"": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.cnbc.com&client=FINANCE_HUB&size=32&ty%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.barrons.com&client=FINANCE_HUB&size=32%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3%E2%80%A6, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/ARM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL, https://www.google.com/finance/quote/SIXC:INDEXCBOE, https://www.google.com/finance/quote/SIXE:INDEXCBOE, https://www.google.com/finance/quote/SIXM:INDEXCBOE)": 2,
+        "LookupError: no element matches option \"Las Vegas\"; option on page: \"Use my location\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element #text \"205 reviews\"]": 1,
+        "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.": 3,
+        "LookupError: no element matches link \"Daily\"; link on page: \"TONIGHT'S WEATHER WED, NOV 4 Becoming cloudy Lo: 60\u00b0 Tomorrow: Cloudy, breezy and warm; a couple of showers in the afternoon Hi: 70\u00b0\", \"AIR QUALITY SEE MORE Air Quality Poor The air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation.\", \"WEATHER FORECASTS Flood-weary Southwest to get a break from storms through mid-November 3 hours ago\", \"Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right\", \"New York City, NY 66\u00b0F\"": 2,
+        "LookupError: no element matches textbox \"Search\"; textbox on page: \"Sign up for the Healthgrades Newsletter\"": 1,
+        "LookupError: no element matches any \"Columbus\"; names on page: \"View location and map for 110 S Pantops Dr, Charlottesville, VA 22911, 1.2 miles away\", \"110 S Pantops Dr\", \"Contact Us\", \"About Us\", \"\u00a9 Copyright 2026 Healthgrades Marketplace, LLC, Patent US Nos. 7,752,060 and 8,719,052. All Rights Reserved. Healthgrades is an RVO Health company. Third Party materials included herein protected under copyright law.\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element #text \"Open-box as low as\"]": 1,
+        "AssertionError: expect failed: target link 'TVs' absent; no element matches link \"TVs\"; link on page: \"Shop now\", \"Apple Apple\", \"Exclusive Member Deals Exclusive Member Deals\", \"Holiday Appliance Deals. Save up to 50% on select major appliances. Plus and Total members earn 5% back in rewards on appliance purchases. Exclusions, terms and conditions apply. We won\u2019t be beat on appliance pricing. Backed by our Price Match Guarantee. Limitations apply. Excludes Marketplace Products. See BestBuy.com/PMG for details.\", \"The Legend of Zelda: Ocarina of Time. Late-night store openings in select stores: Thursday, 11/5, midnight ET. Limited numbers of The Legend of Zelda 40th Anniversary Nintendo Switch 2 system and Pro Controller will also be available. Find a participating store\"": 1,
+        "LookupError: no element matches search \"Search\"; search on page: (none)": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.cnbc.com&client=FINANCE_HUB&size=32&ty%E2%80%A6, https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.schwab.com&client=FINANCE_HUB&size=32&%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.barrons.com&client=FINANCE_HUB&size=32%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3%E2%80%A6, https://www.google.com/finance/earnings, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/ARM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL, https://www.google.com/finance/quote/SIXC:INDEXCBOE, https://www.google.com/finance/quote/SIXE:INDEXCBOE)": 2,
+        "LookupError: no element matches link \"Renew Vehicle Registration\"; link on page: (none)": 1,
+        "LookupError: no element matches searchbox \"Search\"; searchbox on page: (none)": 8,
+        "AssertionError: expect failed: target link 'Lost Property' absent; no element matches link \"Lost Property\"; link on page: \"Megabus Launches in Mexico Over 100 destinations available including cross-border travel between Mexico and the U.S.!\", \"Download the Megabus App Tap here to book bus tickets on our brand-new mobile app.\", \"Track Megabus NEW Track My Bus Give yourself peace of mind and track your bus in real time!\", \"Bus Routes Top bus routes Discover our most popular bus routes.\", \"Basket: 0\"": 1,
+        "LookupError: no element matches link \"Lost property\"; link on page: \"Making reservations \ue912\", \"Changing reservations \ue912\", \"Traveling on the bus \ue912\", \"Bus routes and stops \ue912\", \"Customers with special requirements \ue912\"": 1,
+        "navigate to https://www.nvidia.com/en-us/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.nvidia.com/en-us/about-nvidia/, https://www.nvidia.com/en-us/about-nvidia/accessibility/, https://www.nvidia.com/en-us/about-nvidia/careers/, https://www.nvidia.com/en-us/about-nvidia/cookie-policy/, https://www.nvidia.com/en-us/about-nvidia/partners/, https://www.nvidia.com/en-us/about-nvidia/privacy-center/, https://www.nvidia.com/en-us/about-nvidia/privacy-policy/, https://www.nvidia.com/en-us/about-nvidia/terms-of-service/, https://www.nvidia.com/en-us/about-nvidia/webinar-portal/, https://www.nvidia.com/en-us/events/, https://www.nvidia.com/en-us/executive-insights/, https://www.nvidia.com/en-us/foundation/, https://www.nvidia.com/en-us/learn/organizations/, https://www.nvidia.com/en-us/on-demand/, https://www.nvidia.com/en-us/preferences/email-signup/)": 1,
+        "navigate to https://www.nvidia.com/en-us/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.nvidia.com/en-us/about-nvidia/, https://www.nvidia.com/en-us/about-nvidia/careers/, https://www.nvidia.com/en-us/about-nvidia/cookie-policy/, https://www.nvidia.com/en-us/about-nvidia/partners/, https://www.nvidia.com/en-us/about-nvidia/privacy-center/, https://www.nvidia.com/en-us/about-nvidia/privacy-policy/, https://www.nvidia.com/en-us/about-nvidia/terms-of-service/, https://www.nvidia.com/en-us/about-nvidia/webinar-portal/, https://www.nvidia.com/en-us/events/, https://www.nvidia.com/en-us/executive-insights/, https://www.nvidia.com/en-us/foundation/, https://www.nvidia.com/en-us/learn/organizations/, https://www.nvidia.com/en-us/on-demand/, https://www.nvidia.com/en-us/preferences/email-signup/, https://www.nvidia.com/en-us/research/)": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element DIV class=\"category-recommend-dynamic__img_wrapper a11y-focus\"]": 1,
+        "LookupError: no element matches link \"Standings\"; link on page: \"We want to hear from you! Fill out a short survey and help us shape the future of the NFL website.\", \"NFLN: Eagles to start QB Milton over McKee in Week 9\", \"Lions LB Campbell says he has full movement in lower body\", \"Get the Disney+, Hulu, and ESPN Bundle with NFL+ Premium\", \"videos - Watch video: Whiteboard Wednesday: One player who needs to contribute more in the 2nd half of '26 season | 'GMFB' , November 4, 2026 3 minutes 59 seconds\"": 2,
+        "landed on an error page (Access Denied); go back and use the site's own navigation": 3,
+        "LookupError: no element matches link \"Rule 605\"; link on page: \"Rule Filings\", \"Rule Interpretations and Guidance\", \"Other Rule Filings Incorporated By Reference\", \"Initial Listings\", \"Continued Listing\"": 1,
+        "LookupError: no element matches link \"Market Center Files\"; link on page: \"Corporate Actions, Market Watch & Proxy Compliance\", \"Media Center\", \"Privacy & Security Center California Consumer Privacy Act (CCPA) Opt-Out Icon\", \"Initial Listings\", \"Continued Listing\"": 1,
+        "LookupError: no element matches button \"Accept all\"; button on page: \"Next slide\", \"Open Navigation Menu\"": 2,
+        "LookupError: no element matches link \"Diagnosis & treatment\"; link on page: \"Diagnosis and treatment\", \"When to see a doctor\", \"Fallopian tubes: Is pregnancy possible with only one?\", \"A Book: Mayo Clinic Family Health Book\", \"A Book: Mayo Clinic Guide to Fertility and Conception\"": 2,
+        "LookupError: no element matches link \"apts / housing\"; link on page: \"\ued00\", \"\u270d post\", \"\ud83d\udc64 acct\", \"ALL JOBS\", \"admin/office\"": 1,
+        "LookupError: no element matches link \"apartments / housing for rent\"; link on page: \"\ued00\", \"\u270d post\", \"\ud83d\udc64 acct\", \"ALL JOBS\", \"admin/office\"": 1,
+        "AssertionError: expect failed: url 'https://www.accuweather.com/en/us/florida-city/33034/november-weather/332389' does not match '*monthly*'": 2,
+        "navigate to https://www.theweathernetwork.com/en not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.theweathernetwork.com/en/alerts/ca?region=VA, https://www.theweathernetwork.com/en/city/ca/british-columbia/abbotsford/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/burnaby/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/richmond/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/surrey/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/vancouver/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/victoria/current, https://www.theweathernetwork.com/en/city/ca/ontario/toronto/current, https://www.theweathernetwork.com/en/city/ca/quebec/montreal/current, https://www.theweathernetwork.com/en/city/us/virginia/starr-hill/current, https://www.theweathernetwork.com/en/explore/discover-and-learn, https://www.theweathernetwork.com/en/explore/el-nino-la-nina, https://www.theweathernetwork.com/en/explore/emergency-preparedness, https://www.theweathernetwork.com/en/explore/indigenous, https://www.theweathernetwork.com/en/explore/winter-ready)": 2,
+        "LookupError: no element matches combobox \"Component\"; combobox on page: \"Sort by:\"": 1,
+        "AssertionError: expect failed: target link 'Mobile App' absent; no element matches link \"Mobile App\"; link on page: \"Download our iOS App\", \"Get our Android App\", \"Build a Trip\", \"Buy a Pass\", \"Enter a Lottery\"": 1,
+        "AssertionError: expect failed: target link 'Mobile App' absent; no element matches link \"Mobile App\"; link on page: \"Account\", \"Reservations\", \"Favorites\", \"Passes\", \"Lotteries\"": 1,
+        "LookupError: no element matches link \"Credit Cards\"; link on page: \"HVMB_Colorado_Moving Mountains_40202090 \ueac6 GATHER, SAVOR, CELEBRATE Holiday Home & Villa Rentals \ue922 Spend time cooking family recipes in a Scottsdale desert retreat, hosting Friendsgiving in a Charleston carriage house, or creating new seasonal traditions in a cozy Adirondack lodge. opens in new window\", \"Courtyard Pittsburgh Downtown \ue900 A EUROPEAN-STYLE NOEL Pittsburgh, PA \ue922 The towering tree twinkles at PPG Plaza, while chalet-style artisanal stalls in Market Square and holiday d\u00e9cor in the Nationality Rooms at the University of Pittsburgh celebrate customs from around the world.\", \"HVMB_Getty_house with a pool\", \"Marriott Bonvoy\", \"Help\"": 1,
+        "AssertionError: expect failed: text 'Credit Card' absent": 1,
+        "landed on an error page (seatgeek.com); go back and use the site's own navigation": 2,
+        "LookupError: no element matches link \"League Leaders\"; link on page: \"League Pass\", \"NBA Logo\", \"Games\", \"Schedule\", \"Watch\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"Anchor_anchor__wnmj2 NavItem_link__Sx3Df\"]": 1,
+        "LookupError: no element matches link \"Road trip planner\"; link on page: \"Puerto Rico Guide This is a collection of 'best of' since I moved to the island at the beginning of 2019. Activities/sights, restaurants/bars, shopping, and places to stay in San Jan each have their own section. Other regions each get a single section that combines all of the above. Gillian Morris 28,075 \u2022 142\", \"Japan: Video Game Guide \ud83d\udc7e Did a summer internship in Japan during 2019. Stayed in Shinagawa City, Tokyo for 3 months. Traveled around Japan in my free time! This guide contains all of the places I've personally been to and loved in a quest-like fashion \ud83c\udfae Tuyet 36,112 \u2022 691\", \"Boston Walking Tour I lived in the area for 2 years during gI lived in the area for 2 years during grad school and love how walkable the city is (...as long as you avoid November - March). I've discovered all sorts of walking routes, especially during COVID, and wanted to share some of my favorites! DX 6,488 \u2022 91\", \"Anne Frank House\", \"How to embed a map on your travel blog\"": 1,
+        "landed on an error page (429 Too Many Requests); go back and use the site's own navigation": 1,
+        "LookupError: no element matches textbox \"Quote Lookup\"; textbox on page: (none)": 1,
+        "LookupError: no element matches link \"Markets\"; link on page: \"California\u2019s billionaire tax is on the ropes\", \"GOOG\", \"Why stocks are rallying after Democrats seized power\", \"Midterms ignite rally as Dow surges for best day of 2026\", \"^IXIC\"": 1,
+        "AssertionError: expect failed: text '3023858502' absent": 2,
+        "AssertionError: expect failed: text 'Cancellation' absent": 1,
+        "LookupError: no element matches button \"SEARCH\"; button on page: \"Dismiss\"": 1,
+        "LookupError: no element matches link \"Reviews\"; link on page: \"close up view of Keto Stuffed Pepper Casserole in a glass baking dish on the stove Save Recipe VEGETABLE Keto Stuffed Pepper Casserole 7\", \"close up view of Brazilian Picadillo, with beef, tomatoes, olives and a bay leaf, in a pan Save Recipe EVERYDAY COOKING Brazilian Picadillo 93\", \"Tomato Pork Chops I Save Recipe PORK CHOP RECIPES Tomato-Smothered Pork Chops 77\", \"close up view of Spicy Beef Curry Stew for the Slow Cooker in a white bowl Save Recipe BEEF Spicy Beef Curry Stew for the Slow Cooker 300\", \"RECIPES\"": 1,
+        "AssertionError: expect failed: text 'College of Medicine and Science' absent": 2,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"link cursor-pointer font-normal font-sans headerNav font-medium! text-inherit! w-full flex flex-row items-center\"]": 1,
+        "LookupError: no element matches link \"Find a Shelter\"; link on page: \"Adopt a Pet on Facebook (opens in a new tab)\", \"Adopt a Pet on Twitter (opens in a new tab)\", \"Adopt a Pet on Pinterest (opens in a new tab)\", \"Adopt a Pet on YouTube (opens in a new tab)\", \"Adopt a Pet on Instagram (opens in a new tab)\"": 1,
+        "LookupError: no element matches link \"Agencies\"; link on page: \"Report a Crime or Submit a Complaint\", \"Locate a Prison, Inmate, or Sex Offender\", \"More Details/Submit a Tip\", \"DOJ Announces Significant Charges Related to Ghost Student Fraud\", \"Report and Identify Missing Persons\"": 1,
+        "LookupError: no element matches link \"Civil Division Forms\"; link on page: (none)": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"Box-sc-937528eb-0 jAaISZ item-link item-with-icon undefined cmc-link\" style=\"color: inherit;\"]": 2,
+        "LookupError: no element matches link \"Belo Horizonte\"; link on page: \"How 'steam fog' forms on lakes and ponds during fall 6 days ago\", \"Peru declares emergency across much of country over El Ni\u00f1o 9 hours ago\", \"Rain to wash away lengthy dry spell in the Northeast. Click for the forecast. Chevron right\", \"GET PREMIUM+\", \"Florida City, FL 76\u00b0 F\"": 2,
+        "navigate to https://www.theweathernetwork.com/en not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.theweathernetwork.com/en/alerts/ca?region=VA, https://www.theweathernetwork.com/en/city/ca/british-columbia/abbotsford/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/burnaby/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/richmond/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/surrey/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/vancouver/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/victoria/current, https://www.theweathernetwork.com/en/city/us/new-york/manhattan/current, https://www.theweathernetwork.com/en/city/us/virginia/starr-hill/current, https://www.theweathernetwork.com/en/explore/discover-and-learn, https://www.theweathernetwork.com/en/explore/el-nino-la-nina, https://www.theweathernetwork.com/en/explore/emergency-preparedness, https://www.theweathernetwork.com/en/explore/indigenous, https://www.theweathernetwork.com/en/explore/winter-ready, https://www.theweathernetwork.com/en/maps/radar?lat=38.032417480189785&lng=-78.4875180116087&zoom=9)": 2,
+        "LookupError: no element matches link \"Popular\"; link on page: \"I had 2 police officers attend my address and ask me to attend a voluntary interview later this week. They gave me a card with a date and time to arrive but said if I fail to attend then he will come and arrest me. Is this normal procedure? Is it legal? And what are my rights here? They said it was regarding an alleged communications offence.\", \"For instance it seems a lot of people moved to Texas and brought their politics with them. Without Texas, a Republican presidential candidate has no realistic path to the White House. In their attempt to make Dems a permanent minority party, did Republicans end up doing it to themselves?\", \"I turned a master bedroom into a tiny apartment for me and my kids. \ud83e\ude77\", \"I went to a Petsmart to check out fish and came out with a Kitten\", \"Weird crystal like structure appeared on my coffee table over a couple hours\"": 1,
+        "LookupError: no element matches searchbox \"Search Reddit\"; searchbox on page: (none)": 1,
+        "AssertionError: expect failed: text 'Most Popular TV' absent": 2,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element INPUT id=\"search-term\" class=\"form-control rounded border-dark search\"]": 2,
+        "LookupError: no element matches article \"\"; article on page: (none)": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element BUTTON class=\"DrawerMenu_button__PvQUu\"]": 1,
+        "landed on an error page (Just a moment...); go back and use the site's own navigation": 2,
+        "AssertionError: expect failed: text 'Nest Hello' absent": 1,
+        "landed on an error page (https://www.google.com/search?q=Nest+Hello+Video+Doorbell+reviews&sca_esv=4317535cc7d6f209&udm=28&sxsrf=AKL5yDhBuxUtD7stGGSOBeWwAglG5FWIsg%3A1793841236507&shopmd=1&ei=VNjrarmAHcehiLMPlfOvkQQ&biw=500&bih=856&ved=2ahUKEwi5-rut0--XAxXHEGIAHZX5K0IQ4dUDegQIBBAZ&oq=Nest+Hello+Video+Doorbell+reviews&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIiFOZXN0IEhlbGxvIFZpZGVvIERvb3JiZWxsIHJldmlld3MyBRAAGIAESKogUI4JWIYXcAF4AJABAJgBVaAB8wiqAQIzNLgBDMgBAPgBAZgCI6ACiwqoAgjCAgsQABiPARiwAxjqAsICBhAAGBYYHpgDMpAGCJIHAjM1oAfCY7IHAjM0uAeECsIHBDktMzXIB8veBoAIAQ&sclient=gws-wiz-modeless-shopping&sei=Wdjrasi1KcSe5NoPw7a-kA4); go back and use the site's own navigation": 1,
+        "LookupError: no element matches link \"Order Status\"; link on page: \"Visit us on Facebook - External Website. Opens in a new Window.\", \"Visit us on Instagram - External Website. Opens in a new Window.\", \"Visit us on Twitter - External Website. Opens in a new Window.\", \"Visit us on Pinterest - External Website. Opens in a new Window.\", \"Visit us on Youtube - External Website. Opens in a new Window.\"": 1,
+        "LookupError: no element matches link \"Track Order\"; link on page: \"Exclusions\"": 1,
+        "AssertionError: expect failed: text 'St. Augustine' absent": 1,
+        "LookupError: no element matches link \"Find an agent\"; link on page: \"Become an Agent\", \"Explore homes easier in the app (1.3M+)\", \"Licensed in 50 states\", \"Redfin home\", \"Open the app\"": 1,
+        "LookupError: no element matches link \"Psychology\"; link on page: \"Home\", \"Categories\", \"Academic English: Writing, offered by University of California, Irvine, SPECIALIZATION\", \"Generative AI for Educators, offered by IBM, SPECIALIZATION\", \"Generative AI and ChatGPT for K-12 Educators, offered by Vanderbilt University, SPECIALIZATION\"": 1,
+        "LookupError: no element matches any \"What do you want to learn?\"; names on page: \"What brings you to Coursera today?\", \"Displaying items #1 to #3, out of a total of 10 items.\", \"Earn a degree\", \"Displaying items #1 to #3, out of a total of 12 items.\", \"Learn without limits\"": 1,
+        "LookupError: no element matches link \"Natural Products\"; link on page: \"Natural Product Information for the Consumer\", \"Natural Product Information\", \"AI Starts Writing Acne Prescriptions Without A Doctor\u2019s Visit In One State\", \"Rafael Holdings Announces Submission of New Drug Application to FDA for Trappsol\u00ae Cyclo\u2122 (remibetadex) for the Treatment of Niemann-Pick Disease Type C\", \"5 Calisthenics Moves For A Full-Body Workout You Can Do Anywhere\"": 1,
+        "LookupError: no element matches link \"Historical Data\"; link on page: \"Mortgage rate update, jobless claims data, and COP earnings: What to Watch\", \"What Is Going On With Zoom Stock?\", \"AMC Entertainment Holdings (AMC) Just Climbed, What Is Catching Investors' Attention?\", \"Data Disclaimer\", \"Skip to navigation\"": 1,
+        "LookupError: no element matches link \"Historical Data\"; link on page: \"The Nasdaq-100 Is Outperforming Nvidia, Microsoft, Amazon, Meta Platforms, Alphabet, and Tesla This Year. Here's My Favorite Low-Cost ETF to Buy the Dip.\", \"Why a Democratic Sweep Is Crushing GE Vernova and More Industrial Stocks\", \"How Tesla and SpaceX stocks are reacting to Democrats winning Congress\", \"Tesla, SpaceX Take a Hit as Dems' Sweep Midterms; McDonald's Moves on Revenue | Stock Movers\", \"AI data center stocks dip as midterm elections shake up Wall Street\"": 1,
+        "LookupError: no element matches textbox \"Search\"; textbox on page: (none)": 3,
+        "LookupError: no element matches link \"Past Events\"; link on page: \"California\", \"April 26-30, 2027\", \"Register Starting Jan 26\", \"Pricing\", \"Cancellation Policy\"": 1,
+        "LookupError: no element matches link \"Past Conferences\"; link on page: \"Skip to yearly menu bar\", \"Skip to main content\", \"Home\", \"Our Privacy Policy \u00bb\", \"About ICLR\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element BUTTON id=\"onetrust-accept-btn-handler\"]": 2,
+        "AssertionError: expect failed: target link 'ALL SERVICES' absent; no element matches link \"ALL SERVICES\"; link on page: \"ALL JOBS\", \"customer service\", \"\ued00\", \"\u270d post\", \"\ud83d\udc64 acct\"": 1,
+        "AssertionError: expect failed: target link 'skilled trade services' absent; no element matches link \"skilled trade services\"; link on page: \"customer service\", \"skilled trades\", \"\ued00\", \"\u270d post\", \"\ud83d\udc64 acct\"": 1,
+        "LookupError: no element matches link \"Compare all models\"; link on page: \"Compare all Apple\u00a0Watch models\", \"Learn more about our approach to privacy with\u00a0Audio\u00a0Intelligence\u00a0(PDF) , opens in a new tab\", \"Explore all Apple\u00a0Watch\", \"Learn more in our Product Environmental Report\u00a0(PDF) , opens in a new tab\", \"Footnote * symbol\"": 1,
+        "LookupError: no element matches searchbox \"Search apple.com\"; searchbox on page: (none)": 2,
+        "LookupError: no element matches textbox \"Zip code\"; textbox on page: (none)": 1,
+        "AssertionError: expect failed: target searchbox 'Search' absent; no element matches searchbox \"Search\"; searchbox on page: (none)": 1,
+        "AssertionError: expect failed: text 'Interactions Checker' absent": 1,
+        "LookupError: no element matches link \"Atlanta, GA\"; link on page: \"Why are these bugs treating your house like a winter hotel? 6 hours ago\", \"Invisible Iceberg: A Chill Freezes Birds and Transforms Euro... Aug 5, 2025\", \"WEATHER FORECASTS Flood-weary Southwest to get a break from storms through mid-November 5 hours ago\", \"WEATHER NEWS New York City's skyline meets a sea of fall colors in Central Park 1 day ago\", \"GET PREMIUM+\"": 2,
+        "LookupError: no element matches link \"Event Planning\"; link on page: \"Sign in\", \"An image of New York super imposed with the text \\\"New York\\\" New York\", \"An image of San Francisco super imposed with the text \\\"San Francisco\\\" San Francisco\", \"An image of Los Angeles super imposed with the text \\\"Los Angeles\\\" Los Angeles\", \"An image of Chicago super imposed with the text \\\"Chicago\\\" Chicago\"": 1,
+        "AssertionError: expect failed: text 'Teen' absent": 1,
+        "AssertionError: expect failed: text 'Dogs' absent": 1,
+        "LookupError: no element matches textbox \"Location\"; textbox on page: \"Enter e-mail\"": 1,
+        "AssertionError: expect failed: target heading 'Locations' absent; no element matches heading \"Locations\"; heading on page: \"Find a Customer Service Center\", \"Scam Alert!\", \"Customer Service Centers\", \"Additional Services\", \"Online Options\"": 1,
+        "LookupError: no element matches link \"Richmond\"; link on page: \"Skip locations list\", \"Online Options Renew your vehicle registration (decals) online and save $1. More than 50 other transactions are available online.\", \"DMV Select Find a DMV Select partner to perform vehicle transactions. DMV Selects do not issue or renew Driver's Licenses, Learner's Permits, or ID Cards.\", \"DMV Connects You can also visit one of our mobile DMV Connect locations.\", \"Virginia Department of Motor Vehicles\"": 1,
+        "AssertionError: expect failed: text 'MacBook Air' absent": 1,
+        "LookupError: no element matches combobox \"Search\"; combobox on page: (none)": 1,
+        "AssertionError: expect failed: text 'Screen size' absent": 1,
+        "AssertionError: expect failed: text 'Smart TV' absent": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.schwab.com&client=FINANCE_HUB&size=32&%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.bloomberg.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3%E2%80%A6, https://www.google.com/finance/earnings, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/ARM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/COP:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/DOX:NASDAQ, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL)": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.schwab.com&client=FINANCE_HUB&size=32&%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.bloomberg.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.kitv.com&client=FINANCE_HUB&size=32&ty%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3%E2%80%A6, https://www.google.com/finance/earnings, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/ARM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/COP:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL)": 1,
+        "AssertionError: expect failed: text 'People' absent": 1,
+        "AssertionError: expect failed: text 'Added to cart' absent": 1,
+        "LookupError: no element matches link \"Uber\"; link on page: \"Best Buy\", \"Gift Cards\", \"Best Buy e-gift card Best Buy E-Gift Cards*\", \"Best Buy gift card Holiday Gift Cards\", \"Shop e-gift cards*\"": 1
+      },
+      "returned_alternatives": {
+        "2": 81
+      },
+      "first_call_tokens": 529235,
+      "unjudged": 0
+    },
+    "off-r2": {
+      "rows": 52,
+      "A": 27,
+      "B": 24,
+      "wall_median": 25.61,
+      "calls_median": 6.0,
+      "calls_total": 337,
+      "tokens_median": 72513.0,
+      "tokens_total": 5004875,
+      "usage_rows": 52,
+      "errors": 0,
+      "incomplete": 6,
+      "capped": 9,
+      "judge_errors": 0,
+      "cleanup_errors": 0,
+      "load_median": 5.04,
+      "race_outcomes": {
+        "null": 52
+      },
+      "winners": {
+        "None": 52
+      },
+      "candidate_status": {},
+      "incidents": {},
+      "race_B": {
+        "won": {
+          "rows": 0,
+          "passes": 0
+        },
+        "all-deopt": {
+          "rows": 0,
+          "passes": 0
+        }
+      },
+      "candidate_deopts": {},
+      "returned_alternatives": {
+        "0": 52
+      },
+      "first_call_tokens": 287689,
+      "unjudged": 0
+    },
+    "n2-r2": {
+      "rows": 52,
+      "A": 23,
+      "B": 25,
+      "wall_median": 39.19,
+      "calls_median": 4.0,
+      "calls_total": 276,
+      "tokens_median": 45164.5,
+      "tokens_total": 4321254,
+      "usage_rows": 52,
+      "errors": 0,
+      "incomplete": 7,
+      "capped": 7,
+      "judge_errors": 1,
+      "cleanup_errors": 0,
+      "load_median": 5.08,
+      "race_outcomes": {
+        "all-deopt": 42,
+        "won": 10
+      },
+      "winners": {
+        "None": 42,
+        "1": 5,
+        "2": 5
+      },
+      "candidate_status": {
+        "deopt": 90,
+        "done": 10,
+        "cancelled": 4
+      },
+      "incidents": {
+        "shared_storage_notification": 17533
+      },
+      "race_B": {
+        "won": {
+          "rows": 10,
+          "passes": 2
+        },
+        "all-deopt": {
+          "rows": 42,
+          "passes": 23
+        }
+      },
+      "candidate_deopts": {
+        "AssertionError: expect failed: target link 'Baggage' absent; no element matches link \"Baggage\"; link on page: \"Skip to content\", \"Qatar Airways Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page\", \"one-world one world One World\", \"Flight Status This link will take you away from the Qatar Airways website to content that may not meet accessibility guidelines\", \"Help\"": 1,
+        "AssertionError: expect failed: target link 'Prepare to travel' absent; no element matches link \"Prepare to travel\"; link on page: \"Skip to content\", \"Flight Status This link will take you away from the Qatar Airways website to content that may not meet accessibility guidelines\", \"Qatar Airways Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page Qatar Airways Home Page\", \"one-world one world One World\", \"Help\"": 1,
+        "RuntimeError: action failed: actor kInvalidDomNodeId: ": 2,
+        "LookupError: no element matches link \"Give\"; link on page: \"Learn more about the research center \uf0a9\", \"Learn more about the exhibition \uf0a9\", \"Learn more about the Nahuatl program \uf0a9\", \"Learn more about this program \uf0a9\", \"19 schools and colleges \u2014 see complete list see complete list \uf0a9\"": 1,
+        "LookupError: no element matches link \"Give\"; link on page: \"Undergraduate Programs\", \"Graduate Programs\", \"Certificates\", \"Learn more about CASL\", \"Facts and Figures\"": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.schwab.com&client=FINANCE_HUB&size=32&%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.kitv.com&client=FINANCE_HUB&size=32&ty%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.chartmill.com&client=FINANCE_HUB&size=%E2%80%A6, https://www.google.com/finance/earnings, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/ARM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/COP:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL, https://www.google.com/finance/quote/SIXC:INDEXCBOE)": 2,
+        "LookupError: no element matches heading \"Mojo Brookzz\"; heading on page: \"Section BALCONY6\", \"$118\", \"Section MEZZANINE4\", \"$145\", \"$150\"": 1,
+        "LookupError: no element matches search \"Search\"; search on page: (none)": 1,
+        "navigate to https://www.theweathernetwork.com/en not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.theweathernetwork.com/en/alerts/ca?region=VA, https://www.theweathernetwork.com/en/city/ca/british-columbia/abbotsford/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/burnaby/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/richmond/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/surrey/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/vancouver/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/victoria/current, https://www.theweathernetwork.com/en/city/us/new-york/manhattan/current, https://www.theweathernetwork.com/en/city/us/virginia/starr-hill/current, https://www.theweathernetwork.com/en/explore/discover-and-learn, https://www.theweathernetwork.com/en/explore/el-nino-la-nina, https://www.theweathernetwork.com/en/explore/emergency-preparedness, https://www.theweathernetwork.com/en/explore/indigenous, https://www.theweathernetwork.com/en/explore/winter-ready, https://www.theweathernetwork.com/en/maps/radar?lat=38.032417480189785&lng=-78.4875180116087&zoom=9)": 2,
+        "RuntimeError: action failed: actor kTargetNodeInteractionPointObscured: The element's interaction point is obscured by other elements.": 7,
+        "LookupError: no element matches link \"Alpine Ridge Campground\"; link on page: \"Alpine Ridge / $24 per night / 4.4 stars (opens in a new tab)\", \"Gulpha Gorge Campground / $34 per night / 4.4 stars (opens in a new tab)\", \"Ouachita National Forest (opens in a new tab)\", \"Hot Springs National Park (opens in a new tab)\", \"Arlie Moore / $24 per night / 4.1 stars (opens in a new tab)\"": 1,
+        "LookupError: no element matches option \"New York\"; option on page: (none)": 1,
+        "LookupError: no element matches textbox \"Search for a healthcare professional\"; textbox on page: \"Sign up for the Healthgrades Newsletter\"": 1,
+        "LookupError: no element matches textbox \"City, State or Zip\"; textbox on page: \"Find Optometrists Near You by State\", \"Sign up for the Healthgrades Newsletter\"": 1,
+        "RuntimeError: action failed: actor kExecutorDestroyed: The tool executor was destroyed before invocation could complete.": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A]": 1,
+        "navigate to https://www.google.com/finance/ not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.cnbc.com&client=FINANCE_HUB&size=32&ty%E2%80%A6, https://encrypted-tbn0.gstatic.com/faviconV2?url=https://www.schwab.com&client=FINANCE_HUB&size=32&%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://finance.yahoo.com&client=FINANCE_HUB&size=%E2%80%A6, https://encrypted-tbn1.gstatic.com/faviconV2?url=https://www.wsj.com&client=FINANCE_HUB&size=32&typ%E2%80%A6, https://encrypted-tbn3.gstatic.com/faviconV2?url=https://www.benzinga.com&client=FINANCE_HUB&size=3%E2%80%A6, https://www.google.com/finance/earnings, https://www.google.com/finance/quote/.DJI:INDEXDJX, https://www.google.com/finance/quote/.INX:INDEXSP, https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ, https://www.google.com/finance/quote/MCD:NYSE?tab=earnings#entity_detail, https://www.google.com/finance/quote/QCOM:NASDAQ?tab=earnings#entity_detail, https://www.google.com/finance/quote/RUT:INDEXRUSSELL, https://www.google.com/finance/quote/SIXC:INDEXCBOE, https://www.google.com/finance/quote/SIXE:INDEXCBOE, https://www.google.com/finance/quote/SIXM:INDEXCBOE)": 2,
+        "LookupError: no element matches textbox \"Title Number\"; textbox on page: (none)": 1,
+        "AssertionError: expect failed: url 'https://www.dmv.virginia.gov/' does not match '*vehicles*'": 1,
+        "AssertionError: expect failed: target link 'Lost Property' absent; no element matches link \"Lost Property\"; link on page: \"Megabus Launches in Mexico Over 100 destinations available including cross-border travel between Mexico and the U.S.!\", \"Download the Megabus App Tap here to book bus tickets on our brand-new mobile app.\", \"Track Megabus NEW Track My Bus Give yourself peace of mind and track your bus in real time!\", \"Bus Routes Top bus routes Discover our most popular bus routes.\", \"Basket: 0\"": 1,
+        "AssertionError: expect failed: target link 'Help' absent; no element matches link \"Help\"; link on page: \"Megabus Launches in Mexico Over 100 destinations available including cross-border travel between Mexico and the U.S.!\", \"Download the Megabus App Tap here to book bus tickets on our brand-new mobile app.\", \"Track Megabus NEW Track My Bus Give yourself peace of mind and track your bus in real time!\", \"Bus Routes Top bus routes Discover our most popular bus routes.\", \"Basket: 0\"": 1,
+        "AssertionError: expect failed: target link 'Perception' absent; no element matches link \"Perception\"; link on page: \"September 24, 2026 How Open Science Can Help Researchers Prepare for the Next Pandemic When COVID-19 emerged, scientists had a crucial advantage: Decades of prior research on coronaviruses meant they understood the virus\u2019 key proteins well enough to design vaccines in record time. The next pandemic may not offer the same head start.\u00a0 To help improve the odds, NVIDIA has joined a coalition of global research organizations, including Google [\u2026]\", \"July 06, 2026 How Open Models Are Driving AI Research Every year, the International Conference on Machine Learning (ICML) reveals where thousands of AI researchers have decided to put their work.\u00a0 This year\u2019s accepted papers reveal a clear direction: open frontier models and open AI infrastructure have become foundational to how modern AI science gets done. NVIDIA had 74 papers accepted at ICML 2026. Approximately [\u2026]\", \"May 28, 2026 NVIDIA Research Advances Robotics From Simulation to the Real World Robotics is entering a new phase: moving from controlled demos and scripted automation toward generalizable, reliable embodied autonomy in the real world.\u00a0 At the International Conference on Robotics and Automation (ICRA), eight of NVIDIA Research\u2019s 28 accepted papers show how simulation-to-real transfer is becoming a foundation for that shift, helping robots perceive, reason, plan and [\u2026]\", \"Watch Video\", \"Introduction\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"btn-content btncta\"]": 1,
+        "LookupError: no element matches searchbox \"Search\"; searchbox on page: (none)": 5,
+        "LookupError: no element matches link \"Standings\"; link on page: \"We want to hear from you! Fill out a short survey and help us shape the future of the NFL website.\", \"NFLN: Eagles to start QB Milton over McKee in Week 9\", \"Lions LB Campbell says he has full movement in lower body\", \"Get the Disney+, Hulu, and ESPN Bundle with NFL+ Premium\", \"videos - Watch video: Whiteboard Wednesday: One player who needs to contribute more in the 2nd half of '26 season | 'GMFB' , November 4, 2026 3 minutes 59 seconds\"": 1,
+        "LookupError: no element matches navigation \"Standings\"; navigation on page: \"Top Hat Header\", \"Site\", \"AFC\", \"NFC\", \"Download the App\"": 1,
+        "LookupError: no element matches link \"Rule 605\"; link on page: \"Rule Filings\", \"Rule Interpretations and Guidance\", \"Other Rule Filings Incorporated By Reference\", \"Initial Listings\", \"Continued Listing\"": 1,
+        "LookupError: no element matches link \"Market Center Files\"; link on page: \"Corporate Actions, Market Watch & Proxy Compliance\", \"Media Center\", \"Privacy & Security Center California Consumer Privacy Act (CCPA) Opt-Out Icon\", \"Initial Listings\", \"Continued Listing\"": 1,
+        "AssertionError: expect failed: text 'Top buys 2025' absent": 1,
+        "LookupError: no element matches link \"Diagnosis & treatment\"; link on page: \"Diagnosis and treatment\", \"When to see a doctor\", \"Fallopian tubes: Is pregnancy possible with only one?\", \"A Book: Mayo Clinic Family Health Book\", \"A Book: Mayo Clinic Guide to Fertility and Conception\"": 2,
+        "LookupError: no element matches textbox \"max price\"; textbox on page: \"search apartments / housing for rent\"": 2,
+        "LookupError: no element matches link \"Florida City\"; link on page: \"New York City, NY 64\u00b0 F\", \"Boston, MA 64\u00b0 F\", \"Atlanta, GA 69\u00b0 F\", \"9 killed in Florida plane crash as thunderstorms sweep area 1 day ago\", \"Florida trooper climbs through patrol car window amid floodi... 1 day ago\"": 2,
+        "AssertionError: expect failed: text 'New York' absent": 1,
+        "LookupError: no element matches link \"10019\"; link on page: \"Manhattan, New York\", \"city Starr Hill VA, United States Partly cloudy 18\u00b0C\", \"city Manhattan NY, United States Clear 18\u00b0C\", \"city Calgary AB, Canada Clear 2\u00b0C\", \"Read more news\"": 1,
+        "LookupError: no element matches combobox \"Component\"; combobox on page: \"Sort by:\"": 1,
+        "LookupError: no element matches link \"Credit Cards\"; link on page: \"HVMB_Colorado_Moving Mountains_40202090 \ueac6 GATHER, SAVOR, CELEBRATE Holiday Home & Villa Rentals \ue922 Spend time cooking family recipes in a Scottsdale desert retreat, hosting Friendsgiving in a Charleston carriage house, or creating new seasonal traditions in a cozy Adirondack lodge. opens in new window\", \"Marriott Bonvoy\", \"Big lamps over soft lounge furniture in hotel \ue97b CLOSE TO WHAT MATTERS MOST Fairfield by Marriott \ue922 When neighborhood gatherings, family dinners, and cherished annual traditions are the reason for the journey, thoughtfully located stays help bring those moments within reach. fi\", \"Boutiques Holiday Gifts Under 100 \ue9ef GRACIOUS GESTURES Thoughtful Gifts for Every Host \ue922 Appreciate the people who set the table, open their doors, and bring everyone together with thoughtfully chosen home d\u00e9cor, entertaining accessories, and everyday luxuries. opens in new window\", \"\ue922 associate at front desk Discover Career Opportunities EOE / Disability / Veteran\"": 1,
+        "LookupError: no element matches textbox \"Search\"; textbox on page: \"Enter your email\"": 1,
+        "LookupError: no element matches textbox \"Search\"; textbox on page: (none)": 1,
+        "landed on an error page (seatgeek.com); go back and use the site's own navigation": 2,
+        "LookupError: no element matches link \"League Leaders\"; link on page: \"League Pass\", \"NBA Logo\", \"Games\", \"Schedule\", \"Watch\"": 1,
+        "AssertionError: expect failed: text 'Blocks' absent": 1,
+        "LookupError: no element matches navigation \"button\"; navigation on page: (none)": 1,
+        "LookupError: no element matches link \"Plan road trips\"; link on page: \"Puerto Rico Guide This is a collection of 'best of' since I moved to the island at the beginning of 2019. Activities/sights, restaurants/bars, shopping, and places to stay in San Jan each have their own section. Other regions each get a single section that combines all of the above. Gillian Morris 28,075 \u2022 142\", \"Japan: Video Game Guide \ud83d\udc7e Did a summer internship in Japan during 2019. Stayed in Shinagawa City, Tokyo for 3 months. Traveled around Japan in my free time! This guide contains all of the places I've personally been to and loved in a quest-like fashion \ud83c\udfae Tuyet 36,112 \u2022 691\", \"Road trips by destination\", \"Boston Walking Tour I lived in the area for 2 years during gI lived in the area for 2 years during grad school and love how walkable the city is (...as long as you avoid November - March). I've discovered all sorts of walking routes, especially during COVID, and wanted to share some of my favorites! DX 6,488 \u2022 91\", \"How to embed a map on your travel blog\"": 1,
+        "LookupError: no element matches link \"EURUSD=X\"; link on page: \"Bitcoin USD\", \"US Private Equity\", \"California\u2019s billionaire tax is on the ropes\", \"GOOG\", \"Why stocks are rallying after Democrats seized power\"": 1,
+        "AssertionError: expect failed: text 'EURUSD=X' absent": 1,
+        "AssertionError: expect failed: text '3023858502' absent": 2,
+        "LookupError: no element matches button \"SEARCH\"; button on page: \"Dismiss\"": 1,
+        "AssertionError: expect failed: text 'Mayo Clinic College of Medicine and Science' absent": 2,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"link cursor-pointer font-normal font-sans headerNav font-medium! text-inherit! w-full flex flex-row items-center\"]": 1,
+        "LookupError: no element matches link \"Find a Shelter\"; link on page: \"Adopt a Pet on Facebook (opens in a new tab)\", \"Adopt a Pet on Twitter (opens in a new tab)\", \"Adopt a Pet on Pinterest (opens in a new tab)\", \"Adopt a Pet on YouTube (opens in a new tab)\", \"Adopt a Pet on Instagram (opens in a new tab)\"": 1,
+        "LookupError: no element matches link \"Agencies\"; link on page: \"Report a Crime or Submit a Complaint\", \"Locate a Prison, Inmate, or Sex Offender\", \"More Details/Submit a Tip\", \"DOJ Announces Significant Charges Related to Ghost Student Fraud\", \"Report and Identify Missing Persons\"": 1,
+        "LookupError: no element matches link \"Civil Division Forms\"; link on page: \"Civil Rights Division (CRT) Civil Rights Division (CRT) dl.None Civil Rights Division (Dollars in Thousands)...Thousands) Civil Rights Division Pos FTE Amount 2025 Appropriation ... www.justice.gov/jmd/media/1433151/dl?inline\", \"Civil Rights Division | U.S. Department Of Justice Civil Rights Division Accomplishments, 2009 - 2012 repeatedly has referred to the Civil Rights Division as a \u201ccrown jewel\u201d of the Department...Justice. Civil rights enforcement is a joint venture of ... www.justice.gov/crt/us-department-justice-civil-rights-division-accomplishments-...\", \"Civil Division | Documents and Forms Civil Division Enforcement Priorities Commercial Litigation Documents & Forms...Documents & Forms Office of Immigration Litigation Documents & Forms ... www.justice.gov/civil/documents-and-forms-0\", \"Civil Division | Documents and Forms Civil Division Enforcement Priorities Commercial Litigation Documents & Forms...Documents & Forms Office of Immigration Litigation Documents & Forms ... www.justice.gov/index%2ephp/civil/documents-and-forms-0\", \"Civil Rights Division | Housing And Civil Enforcement Cases Documents traditionally has offered two basic forms of homeowners insurance: repair cost...General Civil Rights Division PAUL F. HANCOCK Chief, Housing and Civi ... www.justice.gov/crt/housing-and-civil-enforcement-cases-documents-85\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element A class=\"Box-sc-937528eb-0 jAaISZ item-link item-with-icon undefined cmc-link\" style=\"color: inherit;\"]": 2,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element #text \"Wind\"]": 1,
+        "LookupError: no element matches link \"Maps\"; link on page: \"TONIGHT'S WEATHER WED, NOV 4 Partly cloudy Lo: 70\u00b0 Tomorrow: Increasing cloudiness and very warm; a couple of afternoon thunderstorms Hi: 88\u00b0\", \"AIR QUALITY SEE MORE Air Quality Poor The air has reached a high level of pollution and is unhealthy for sensitive groups. Reduce time spent outside if you are feeling symptoms such as difficulty breathing or throat irritation.\", \"WEATHER FORECASTS Flood-weary Southwest to get a break from storms through mid-November 6 hours ago\", \"Belo Horizonte, Minas Gerais 76\u00b0F\", \"GET PREMIUM+\"": 1,
+        "navigate to https://www.theweathernetwork.com/en not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: https://www.theweathernetwork.com/en/alerts/ca?region=VA, https://www.theweathernetwork.com/en/city/ca/alberta/calgary/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/abbotsford/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/burnaby/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/richmond/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/surrey/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/vancouver/current, https://www.theweathernetwork.com/en/city/ca/british-columbia/victoria/current, https://www.theweathernetwork.com/en/city/us/new-york/manhattan/current, https://www.theweathernetwork.com/en/city/us/virginia/starr-hill/current, https://www.theweathernetwork.com/en/explore/discover-and-learn, https://www.theweathernetwork.com/en/explore/el-nino-la-nina, https://www.theweathernetwork.com/en/explore/emergency-preparedness, https://www.theweathernetwork.com/en/explore/indigenous, https://www.theweathernetwork.com/en/explore/winter-ready)": 2,
+        "AssertionError: expect failed: url 'https://www.reddit.com/r/NoStupidQuestions/comments/1xntur4/why_is_elon_frantically_deleting_some_of_his/' does not match '*r/all*'": 1,
+        "LookupError: no element matches textbox \"Search Reddit\"; textbox on page: (none)": 1,
+        "LookupError: no element matches textbox \"Search\"; textbox on page: \"From\u00a0Address\u00a0or\u00a0Zip\u00a0Code*\", \"To\u00a0Address\u00a0or\u00a0Zip\u00a0Code*\", \"Length *\", \"Width *\", \"Height *\"": 1,
+        "AssertionError: expect failed: text 'Most Popular TV' absent": 1,
+        "LookupError: no element matches link \"Most Popular TV on RT\"; link on page: \"THE 5 MOST ANTICIPATED MOVIES OF NOVEMBER See what films RT users are stoked about this month!\", \"REMEMBERING PATRICK STEWART A complete list of the beloved actor's movies and TV shows, ranked by Tomatometer.\", \"<em>Ramayana</em> Interview Ramayana The cast on the challenges they faced crafting a film of this epic magnitude\", \"<em>La Bola Negra</em> Awards Tour La Bola Negra Guitarricadelafuente & Miguel Bernardeau on creativity & intimacy\", \"<em>The Hunger Games: Sunrise on the Reaping</em> Big Ticket The Hunger Games: Sunrise on the Reaping The cast discuss the physical demands of the Cornucopia scenes\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element INPUT id=\"search-term\" class=\"form-control rounded border-dark search\"]": 1,
+        "LookupError: no element matches link \"afterthought\"; link on page: \"Merriam-Webster Logo\", \"orthography\", \"neologism\", \"malformed\", \"snafus\"": 1,
+        "RuntimeError: action failed: actor kElementOffscreen: [Element BUTTON class=\"DrawerMenu_button__PvQUu\"]": 1,
+        "landed on an error page (Just a moment...); go back and use the site's own navigation": 2,
+        "AssertionError: expect failed: text 'Nest Hello' absent": 2
+      },
+      "returned_alternatives": {
+        "2": 52
+      },
+      "first_call_tokens": 345459,
+      "unjudged": 0
+    }
+  },
+  "consistency": {
+    "off": {
+      "paired_tasks": 52,
+      "judge_a": {
+        "both": 17,
+        "once": 30
+      },
+      "judge_b": {
+        "both": 19,
+        "once": 31
+      }
+    },
+    "n2": {
+      "paired_tasks": 52,
+      "judge_a": {
+        "both": 14,
+        "once": 28
+      },
+      "judge_b": {
+        "both": 19,
+        "once": 27
+      }
+    }
+  },
+  "token_ratios": {
+    "1": 0.8288563539766921,
+    "1_first_call_paired": 1.2070243370498894,
+    "1_paired": {
+      "tasks": 80,
+      "ratio": 0.8175976172112408
+    },
+    "2": 0.863408976248158,
+    "2_first_call_paired": 1.2008071215792053,
+    "2_paired": {
+      "tasks": 52,
+      "ratio": 0.863408976248158
+    }
+  },
+  "default_on": false
+}

@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "rows": {
+    "off-r1": 83,
+    "n2-r1": 83,
+    "off-r2": 52,
+    "n2-r2": 52
+  },
+  "checks": [
+    "pinned inputs",
+    "unique tasks",
+    "complete judging",
+    "Sonnet model",
+    "usage arithmetic",
+    "12-call cap",
+    "one blank page after cleanup",
+    "race configuration",
+    "credential scan"
+  ],
+  "scratch_browser_stopped": true,
+  "port": 19235,
+  "no_listener_verified_by": "ss -ltn sport = :19235",
+  "cleanup_rows": 270,
+  "extra_cleanup_rows": 269,
+  "harness_only_cleanup_rows": 1
+}
