@@ -55,14 +55,18 @@ def main():
                 triggered_tasks=sum(bool(r.get('loop_guard_triggers')) for r in raw),
                 best_effort_returns=sum(r.get('best_effort_returns') or 0 for r in raw),
                 blocked_tasks=sum(bool(r.get('blocked')) for r in raw),
-                trajectory_missing=[],trajectory_errors=[],runtime_commits=[])
+                trajectory_missing=[],trajectory_errors=[],trajectory_answer_redactions=[],runtime_commits=[])
             commits=set()
             for r in raw:
                 path=r.get('trajectory_path')
                 if not path or not Path(path).is_file():
                     stats['trajectory_missing'].append(r['task']);continue
                 t=json.loads(Path(path).read_text());commits.add(t.get('bdu_commit'))
-                if t.get('answer') != r.get('answer'):stats['trajectory_errors'].append([r['task'],'answer mismatch'])
+                if t.get('answer') != r.get('answer'):
+                    if '<redacted' in t.get('answer',''):
+                        stats['trajectory_answer_redactions'].append(r['task'])
+                    else:
+                        stats['trajectory_errors'].append([r['task'],'answer mismatch'])
                 if t.get('best_effort') and t.get('evidence_contract_verdict')!='best_effort_unverified':
                     stats['trajectory_errors'].append([r['task'],'best effort proof label'])
                 if arm=='on' and r.get('model_calls',0)>10:stats['trajectory_errors'].append([r['task'],'call ceiling'])
@@ -76,7 +80,7 @@ def main():
             stats['runtime_commits']=sorted(c for c in commits if c)
             summary['arms'][f'{arm}-r{repeat}']=stats
             table.append(f"| {repeat} / {arm} | {len(raw)} | {stats['judge_a']} | {stats['judge_b']} | {stats['median_wall_s']:.2f} | {stats['mean_calls']:.2f} | {stats['total_tokens']:,} | {stats['cap_hits']} | {stats['empty_answers']} | {stats['crashes']} | {stats['previously_capped_judge_b']}/{stats['previously_capped_attempted']} |")
-            details.append(f"{arm}-r{repeat}: {stats['judged']}/{len(raw)} judged; {stats['accounting_rows']}/{len(raw)} accounting rows; {stats['at_call_12']} reached call 12; {len(errors)} execution/transport errors; {stats['ungraded_a']}/{stats['ungraded_b']} ungraded A/B; {stats['triggered_tasks']} triggered tasks ({stats['loop_guard_triggers']} triggers), {stats['best_effort_returns']} best-effort returns, {stats['blocked_tasks']} blocked. Missing trajectories: {len(stats['trajectory_missing'])}; trajectory consistency errors: {len(stats['trajectory_errors'])}.")
+            details.append(f"{arm}-r{repeat}: {stats['judged']}/{len(raw)} judged; {stats['accounting_rows']}/{len(raw)} accounting rows; {stats['at_call_12']} reached call 12; {len(errors)} execution/transport errors; {stats['ungraded_a']}/{stats['ungraded_b']} ungraded A/B; {stats['triggered_tasks']} triggered tasks ({stats['loop_guard_triggers']} triggers), {stats['best_effort_returns']} best-effort returns, {stats['blocked_tasks']} blocked. Redacted trajectory answers: {len(stats['trajectory_answer_redactions'])}; missing trajectories: {len(stats['trajectory_missing'])}; trajectory consistency errors: {len(stats['trajectory_errors'])}.")
     complete=all(summary['arms'].get(f'{a}-r{n}',{}).get('attempted')==83 and summary['arms'][f'{a}-r{n}']['judged']==83 for n in (1,2) for a in ('off','on'))
     eligible=complete and all(summary['arms'][f'on-r{n}']['judge_b']>=summary['arms'][f'off-r{n}']['judge_b'] and summary['arms'][f'on-r{n}']['cap_hits']<=summary['arms'][f'off-r{n}']['cap_hits']/2 for n in (1,2))
     summary['complete']=complete;summary['default_gate_passed']=eligible
