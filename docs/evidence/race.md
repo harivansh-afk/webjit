@@ -69,6 +69,7 @@ Credentials are inherited and never copied into artifacts.
 git push origin race
 cargo test
 BDU_CDP=http://127.0.0.1:19235 cargo test -p bdu race_cancels_loser_and_retains_deopt_state -- --ignored
+BDU_CDP=http://127.0.0.1:19235 cargo test -p bdu background_clicks_work_and_hidden_targets_reject_native_clicks -- --ignored
 cargo build --release -p bdu
 mkdir -p /tmp/bdu-race
 cp /tmp/bdu-agent-b3/launch.sh /tmp/bdu-race/launch.sh
@@ -115,4 +116,53 @@ tests were not run. `git diff --check` passes.
 
 ## Results
 
-Measurement pending. Default remains off. No accuracy or performance claim yet.
+<!-- RACE_RESULTS -->
+**Default stays off.** The complete first repeat loses eleven judge-B passes
+(46 to 35 of 83), and median wall rises 58% (26.61 to 42.03 seconds). The default
+rule has already failed. Repeat two is running for the consistency measurement;
+its results must not be inferred from this first repeat.
+
+| Repeat / arm | Rows | Judge A | Judge B | Median wall | Calls median / recorded total | Tokens median / recorded total | Usage rows |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 / off | 83/83 | 37/83 | 46/83 | 26.61s | 6 / 529 | 72,891.5 / 8,684,278 | 80/83 |
+| 1 / N=2 | 83/83 | 32/83 | 35/83 | 42.03s | 5 / 444 | 59,875 / 7,198,019 | 81/83 |
+
+On the 80 tasks with usage in both arms, the planner-token ratio is **0.818x**
+(7,100,245 / 8,684,278); matched first-call token ratio is **1.207x**. The
+unmatched recorded-total ratio is 0.829x. Unknown usage is excluded, not treated
+as actual zero usage; recorded totals are lower bounds. Median start load is
+10.51 off and 11.51 N=2.
+
+N=2: **18 won, 63 all-deopt, 2 without CLI JSON**. All 81 available races returned
+two alternatives. Winners: candidate 1 seven times, candidate 2 eleven times.
+Candidate statuses: 18 done, 134 deopt, 10 cancelled. Only **5/18 contract wins**
+pass judge B, compared with **30/63 all-deopt continuations**. This is evidence
+about this buffered, contract-first implementation, not about independent sampling
+in general. The first response is buffered before execution, and fresh tabs reload
+the entry page; the original tab remains available for setup-error fallback.
+
+There are 30,453 recorded shared-storage notifications and no recorded target,
+frame-isolation, setup, or per-program timeout errors in available CLI results.
+Storage notifications are not confirmed collisions. Cookie/server-side effects,
+causal cross-tab navigation, and telemetry from the two missing CLI results remain
+unverified. All 166 attempted rows verified one blank page after cleanup.
+
+Failures retained in the denominator: off has three execution errors and N=2 two.
+Both fail the first Weather Network task on a redirect loop. Off additionally has
+a gateway connection timeout on the Vancouver weather task. NBA fails on CDP
+accessibility-tree timeouts off and the 180-second harness deadline N=2. Off has
+two fail-closed judge errors; N=2 has none. Incomplete runs: 15 off, 13 N=2;
+13 usage-bearing rows per arm reach the planner cap. No failed task or judge was
+rerolled.
+
+The short hidden-target diagnostic is excluded symmetrically. The browser stayed
+running through that correction, retaining cookies/cache. Live-site changes,
+shared profile state, concurrent load and judge errors remain confounds.
+
+First-repeat artifacts were committed and pushed in `df3fded` before repeat two.
+Both arms use the frozen runtime from `3579e80`; binary/harness/judge/task hashes
+are in [manifest.json](../../bench/results/race/manifest.json).
+
+**Not yet done:** repeat-two coverage and repeat consistency. N=3 is not scheduled
+within the remaining wall budget. Final cleanup and the PR follow measurement.
+<!-- END_RACE_RESULTS -->
