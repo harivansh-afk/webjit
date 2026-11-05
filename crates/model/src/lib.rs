@@ -177,13 +177,8 @@ impl Client {
 
     /// Captured once per client: re-entries change only messages, never the cached prefix.
     fn request_body(&self, model: &str, messages: &[Value]) -> Value {
-        let mut body = json!({"model": model, "max_tokens": 4096, "system": self.system,
-            "tools": self.tools, "messages": messages});
-        if self.tools[0]["name"] == "browser_action" {
-            body["tool_choice"] =
-                json!({"type":"tool", "name":"browser_action", "disable_parallel_tool_use":true});
-        }
-        body
+        json!({"model": model, "max_tokens": 4096, "system": self.system,
+            "tools": self.tools, "messages": messages})
     }
 
     pub fn prefix_fingerprint(&self) -> u64 {
