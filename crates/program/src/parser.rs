@@ -159,7 +159,7 @@ pub fn parse(text: &str) -> Result<Program, ParseError> {
                     absent,
                 }
             }
-            "find" | "requests" | "fetch" | "js" => {
+            "find" | "fetch" | "js" => {
                 let (var, expr) = rest.split_once('=').unwrap_or((rest, ""));
                 if var.trim().is_empty() {
                     return Err(ParseError("data call needs a variable".into()));

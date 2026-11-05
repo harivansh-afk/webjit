@@ -18,9 +18,7 @@ pub struct Shot {
 pub fn disabled() -> bool {
     std::env::var("BDU_NO_SCREENSHOT").as_deref() == Ok("1")
 }
-pub fn always() -> bool {
-    std::env::var("BDU_SCREENSHOT_ALWAYS").as_deref() == Ok("1")
-}
+
 pub type Pending = Arc<Mutex<Vec<Shot>>>;
 
 pub fn callback(surface: Arc<ChromeSurface>, pending: Pending) -> bdu_program::Capture {

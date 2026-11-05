@@ -132,13 +132,7 @@ async fn start() -> Result<Value> {
     if load().is_some_and(|s| s.alive()) {
         return status().await;
     }
-    let port: u16 = std::env::var("BDU_PORT")
-        .unwrap_or_else(|_| "19223".into())
-        .parse()
-        .context("BDU_PORT must be a port number")?;
-    if port == 0 || port == 19222 {
-        bail!("owned browser requires a nonzero port other than the user's 19222");
-    }
+    let port: u16 = 19223;
     // Reserve-check before launch; never adopt a foreign process already using this port.
     let probe = std::net::TcpListener::bind(("127.0.0.1", port))
         .context("owned browser port is already in use")?;

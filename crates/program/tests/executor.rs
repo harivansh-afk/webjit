@@ -104,7 +104,11 @@ impl Surface for MockSurface {
         })
     }
     async fn find_css(&self, query: &str) -> Result<Vec<Ref>, SurfaceError> {
-        if query == "#omitted" { Ok(vec![999]) } else { Ok(vec![]) }
+        if query == "#omitted" {
+            Ok(vec![999])
+        } else {
+            Ok(vec![])
+        }
     }
     async fn brief(&self, budget: usize) -> Result<String, SurfaceError> {
         assert_eq!(budget, 1500);
@@ -1097,117 +1101,6 @@ async fn variable_target_dependencies_are_sequential_across_navigations() {
 }
 
 #[tokio::test]
-async fn python_computes_over_structured_reads_in_one_session() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface);
-    let o = exec
-        .run_python(
-            r#"
-rows = read_lines('main')
-answers = []
-for row in rows:
-    if row['role'] == 'link' and row['href']:
-        answers.append(f"{row['name']}: {row['href']}")
-if len(answers) == 2:
-    done('\n'.join(answers))
-else:
-    done(f'wrong count: {len(answers)}')
-"#,
-        )
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(
-        o.answer,
-        "Save: https://example.com/save\nReceipt: https://example.com/receipts/42"
-    );
-}
-
-#[tokio::test]
-async fn python_host_errors_are_catchable_and_uncaught_errors_have_lines() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface).with_expect_wait(Duration::ZERO);
-    let o = exec
-        .run_python("try:\n    click('button missing')\nexcept LookupError as e:\n    done(str(e))")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert!(o.answer.contains("missing"), "{}", o.answer);
-    let o = exec
-        .run_python("x = 1\nif x:\n    click('button missing')\ndone('unreachable')")
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert_eq!(o.step, 3, "{}", o.reason);
-    assert!(o.reason.contains("LookupError"));
-    assert!(o.reason.contains("click('button missing')"));
-    let o = exec.run_python("x = 42").await;
-    assert_eq!(o.reason, "program ended without return");
-}
-
-#[tokio::test]
-async fn python_typed_reads_and_sandbox() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface);
-    let o = exec.run_python("assert len(read_all('button')) == 3\nassert read_all('button missing') == []\nassert '42' in read_re('Total: (\\\\d+)')\ndone(read('heading'))").await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(o.answer, "Total: 42");
-    for src in [
-        "import os\ndone('bad')",
-        "if True:\n    import time\ndone('bad')",
-        "f = exec\nf('import os')",
-        "open('/etc/passwd')",
-    ] {
-        let o = exec.run_python(src).await;
-        assert_eq!(o.status, Status::Deopt, "{src}");
-    }
-    let o = exec
-        .run_python("x = 'a' * (1024 * 1024 * 128)\ndone(x)")
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("MemoryError"), "{}", o.reason);
-}
-
-#[tokio::test]
-async fn python_executes_before_stream_closes_without_replaying_effects() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let (tx, rx) = tokio::sync::mpsc::channel(8);
-    let observed = surface.clone();
-    let running = tokio::spawn(async move { Executor::new(surface).run_python_stream(rx).await });
-    tx.send("click('button Save')".into()).await.unwrap();
-    tx.send("x = 41".into()).await.unwrap();
-    tokio::time::timeout(Duration::from_secs(2), async {
-        while observed.count("click") == 0 {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("click must run before EOF");
-    tx.send("done(f'{x + 1}')".into()).await.unwrap();
-    drop(tx);
-    let o = running.await.unwrap();
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(o.answer, "42");
-    assert_eq!(observed.count("click"), 1);
-}
-
-#[tokio::test]
-async fn python_stdlib_and_done_stops_before_later_effects() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
-    let o = exec
-        .run_python(
-            r#"import re, json, math
-assert re.search(r'\d+', 'n=42').group() == '42'
-assert math.sqrt(9) == 3
-answer = json.loads('{"count": 2}')
-done(f"{answer['count']} rows")
-click('button Save')"#,
-        )
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(o.answer, "2 rows");
-    assert_eq!(surface.count("click"), 0);
-}
-
-#[tokio::test]
 async fn recycled_brief_ref_deopts_before_clicking() {
     let before = fixture();
     let mut after = before.clone();
@@ -1221,159 +1114,8 @@ async fn recycled_brief_ref_deopts_before_clicking() {
         .run(&parse("click e1\nreturn done").unwrap(), HashMap::new())
         .await;
     assert_eq!(outcome.status, Status::Deopt);
-    assert!(
-        outcome
-            .reason
-.contains("stale ref"),
-        "{}",
-        outcome.reason
-    );
+    assert!(outcome.reason.contains("stale ref"), "{}", outcome.reason);
     assert_eq!(surface.count("click"), 0);
-}
-
-#[tokio::test]
-async fn screenshot_captures_in_place_in_both_languages_and_streaming() {
-    for language in ["dsl", "py", "stream"] {
-        let surface = Arc::new(MockSurface::new(vec![fixture()]));
-        let observed = Arc::new(Mutex::new(Vec::new()));
-        let capture_surface = surface.clone();
-        let capture_observed = observed.clone();
-        let mut exec = Executor::new(surface.clone()).with_capture(Arc::new(move || {
-            let calls = capture_surface.calls();
-            let observed = capture_observed.clone();
-            Box::pin(async move {
-                observed.lock().unwrap().push(calls);
-                Ok(())
-            })
-        }));
-        let o = match language {
-            "py" => {
-                exec.run_python(
-                    "navigate('https://example.com/chart')\nscreenshot()\nt = read('heading')",
-                )
-                .await
-            }
-            "stream" => {
-                let (tx, rx) = tokio::sync::mpsc::channel(8);
-                for line in [
-                    "navigate https://example.com/chart",
-                    "screenshot",
-                    "read t = heading",
-                ] {
-                    tx.send(line.to_owned()).await.unwrap();
-                }
-                drop(tx);
-                exec.run_stream(rx, HashMap::new()).await
-            }
-            _ => {
-                exec.run(
-                    &parse("navigate https://example.com/chart\nscreenshot\nread t = heading")
-                        .unwrap(),
-                    HashMap::new(),
-                )
-                .await
-            }
-        };
-        assert_eq!(o.status, Status::Deopt, "{language}: {o:?}");
-        assert!(o.reason.contains("without"), "{language}: {}", o.reason);
-        let observed = observed.lock().unwrap();
-        assert_eq!(observed.len(), 1);
-        assert!(
-            observed[0]
-                .iter()
-                .any(|c| c.contains("https://example.com/chart")),
-            "{observed:?}"
-        );
-        assert_eq!(
-            o.vars.get("t").map(String::as_str),
-            if language == "py" {
-                None
-            } else {
-                Some("Total: 42")
-            }
-        );
-    }
-}
-
-#[tokio::test]
-async fn python_control_reads_preserve_states_and_unnamed_controls() {
-    let mut tree = fixture();
-    tree.root.children.retain(|n| n.role != "combobox");
-    for (i, role) in ["checkbox", "radio", "combobox", "spinbutton"]
-        .iter()
-        .enumerate()
-    {
-        let mut n = node(20 + i as u64, role, "");
-        n.states = [
-            "checked", "disabled", "focused", "expanded", "selected", "required",
-        ]
-        .map(str::to_string)
-        .to_vec();
-        n.value = Some("42".into());
-        tree.root.children.push(n);
-    }
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree])));
-    let o = exec
-        .run_python(
-            r#"
-for role in ['checkbox', 'radio', 'combobox', 'spinbutton']:
-    s = state(role)
-    assert s['role'] == role and s['name'] == '' and s['value'] == '42' and s['href'] is None
-    assert s['states'] == ['checked', 'disabled', 'focused', 'expanded', 'selected', 'required']
-    assert state(role) == [r for r in read_lines('main') if r['role'] == role][0]
-    assert '[checked, disabled, focused, expanded, selected, required]' in read(role)
-assert state('link Save')['href'] == 'https://example.com/save'
-done('ok')
-"#,
-        )
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-}
-
-#[tokio::test]
-async fn python_exists_is_one_observation_without_retry_or_deopt() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
-    let o = exec
-        .run_python(
-            "assert not exists('button missing')\nassert exists('textbox Email')\ndone('ok')",
-        )
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(surface.count("tree"), 2);
-    assert_eq!(surface.count("brief"), 0);
-}
-
-#[tokio::test]
-async fn python_reads_refresh_after_fill_and_between_reads() {
-    let mut before = fixture();
-    before.root.children.push(node(20, "spinbutton", "Count"));
-    let mut after = before.clone();
-    after.root.children.last_mut().unwrap().value = Some("42".into());
-    let surface = Arc::new(MockSurface::new(vec![before, after]));
-    let mut exec = Executor::new(surface.clone());
-    let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(surface.count("fill"), 1);
-    assert_eq!(surface.count("tree"), 4);
-}
-
-#[tokio::test]
-async fn python_unnamed_unchecked_controls_and_live_script_changes() {
-    let mut before = fixture();
-    before.root.children.push(node(20, "checkbox", ""));
-    let mut after = before.clone();
-    after
-        .root
-        .children
-        .last_mut()
-        .unwrap()
-        .states
-        .push("checked".into());
-    let surface = Arc::new(MockSurface::new(vec![before, after]));
-    let mut exec = Executor::new(surface);
-    let o = exec.run_python("assert [r for r in read_lines('main') if r['role'] == 'checkbox'][0]['states'] == []\nassert state('checkbox')['states'] == ['checked']\ndone('ok')").await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
 }
 
 #[tokio::test]
@@ -1448,10 +1190,22 @@ async fn evidence_return_rejects_missing_empty_and_invalid_proofs() {
         Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_evidence_required(true);
     for (src, error) in [
         ("return plausible answer", "No requirements declared"),
-        ("require title\nread x = heading\nreturn {x}", "Unproven requirements"),
-        ("read x = heading\nreturn {missing} proved r1=x", "ungrounded answer placeholder"),
-        ("read x = heading\nreturn {x} proved r1=x, r1=g1", "duplicate proof"),
-        ("read x = heading\nreturn {x} proved r1=x, r99=x", "unknown requirement"),
+        (
+            "require title\nread x = heading\nreturn {x}",
+            "Unproven requirements",
+        ),
+        (
+            "read x = heading\nreturn {missing} proved r1=x",
+            "ungrounded answer placeholder",
+        ),
+        (
+            "read x = heading\nreturn {x} proved r1=x, r1=g1",
+            "duplicate proof",
+        ),
+        (
+            "read x = heading\nreturn {x} proved r1=x, r99=x",
+            "unknown requirement",
+        ),
     ] {
         let out = exec.run(&parse(src).unwrap(), HashMap::new()).await;
         assert_eq!(out.status, Status::Deopt, "{src}");
@@ -1550,152 +1304,13 @@ async fn streamed_registry_proof_requires_a_terminal_checked_return() {
 
 // Kept runnable unchanged against main for a byte-for-byte differential trace.
 #[tokio::test]
-async fn default_program_equivalence_trace() {
-    let (dsl, surface) = execute("fill textbox \"Email\" = \"test@example.com\"\nclick button \"Save\"\nread answer = article \"Invoice\"\nreturn {answer}").await;
-    let dsl_trace = serde_json::json!({"calls": surface.calls(), "status": format!("{:?}", dsl.status), "answer": dsl.answer, "reason": dsl.reason});
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let py = Executor::new(surface.clone()).run_python("fill('textbox Email', 'test@example.com')\nclick('button Save')\ndone(read('article Invoice'))").await;
-    let py_trace = serde_json::json!({"calls": surface.calls(), "status": format!("{:?}", py.status), "answer": py.answer, "reason": py.reason});
-    assert_eq!(dsl.status, Status::Done);
-    assert_eq!(py.status, Status::Done);
-    println!(
-        "DEFAULT_EQUIVALENCE {}",
-        serde_json::json!({"dsl": dsl_trace, "python": py_trace})
-    );
-}
-
-fn sdk_fixture() -> bdu_program::sdk::Sdk {
-    bdu_program::sdk::Sdk {
-        source: bdu_program::sdk::prelude(
-            &serde_json::from_str::<Vec<serde_json::Value>>(include_str!(
-                "fixtures/endpoints.json"
-            ))
-            .unwrap(),
-        )
-        .unwrap(),
-        endpoints: serde_json::from_str(include_str!("fixtures/endpoints.json")).unwrap(),
-    }
-}
-
-#[tokio::test]
-async fn python_evidence_is_current_nonempty_and_covers_requirements() {
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_sdk(None)
-        .with_evidence_required(true);
-    let o = exec
-        .run_python("require('total')\nx=read('heading')\ndone(x, proved={'r1':'read1'})")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert!(exec.proof_summary().is_some());
-    let (_, reads, _) = exec.verification_evidence(&o.vars);
-    assert_eq!(reads, vec![("read1".into(), "Total: 42".into())]);
-    let o = exec
-        .run_python("require('total')\ndone('invented', proved={'r1':'read1'})")
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("Unproven requirements"), "{}", o.reason);
-    let o = exec
-        .run_python(
-            "require('total')\nx=read_all('button missing')\ndone('empty', proved={'r1':'read1'})",
-        )
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    let o = exec
-        .run_python("require('total')\nexpect_text('Total: 42')\ndone('42', proved={'r1':'g1'})")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-}
-
-#[tokio::test]
-async fn python_navigation_rejects_guesses_before_browser_and_accepts_read_links() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone())
-        .with_sdk(None)
-        .with_navigation_policy(Some("https://example.com/"));
-    let o = exec
-        .run_python("navigate('https://example.com/guessed')\ndone('bad')")
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(!surface
-        .calls
-        .lock()
-        .unwrap()
-        .iter()
-        .any(|s| s.starts_with("navigate ")));
-    let o = exec
-        .run_python("rows=read_lines('article')\nnavigate(rows[-1]['href'])\ndone('ok')")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-}
-
-#[tokio::test]
-async fn python_sdk_prelude_schema_and_provenance() {
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_sdk(Some(sdk_fixture()))
-        .with_navigation_policy(Some("https://example.com/"));
-    let o=exec.run_python("require('observed name')\nrows=site.search_e_test()\nnavigate(rows[0]['url'])\ndone(rows[0]['name'], proved={'r1':'sdk1'})").await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(o.answer, "Observed");
-    assert_eq!(exec.sdk_calls, 1);
-    let o = exec
-        .run_python("_sdk_result('e_test', [{'name':'fake'}])\ndone('bad')")
-        .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("live fetch"));
-    let mut sdk = sdk_fixture();
-    sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["missing"]);
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
-    let o = exec
-        .run_python("rows=site.search_e_test()\ndone(rows[0]['_schema_warning'])")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert!(o.answer.contains("SDK schema mismatch"), "{}", o.answer);
-    assert_eq!(exec.sdk_warnings.len(), 1);
-    assert_eq!(exec.sdk_events[0]["success"], true);
-}
-
-#[tokio::test]
-async fn python_sdk_missing_arguments_repair_in_one_step() {
-    let mut sdk = sdk_fixture();
-    sdk.endpoints[0]["params"] = serde_json::json!([{"name":"q","python_name":"q","type":"str","location":"query","example":"Heat 1995"}]);
-    sdk.endpoints[0]["signature"] = serde_json::json!("search_e_test(q: str)");
-    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
-    let o = exec.run_python("site.search_e_test()\ndone('bad')").await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(
-        o.reason.contains("Heat 1995") && o.reason.contains("q: str"),
-        "{}",
-        o.reason
-    );
-    assert_eq!(exec.sdk_calls, 0);
-    let o = exec
-        .run_python("rows=site.search_e_test(q='Heat 1995')\ndone(rows[0]['name'])")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(exec.sdk_events[0]["failure_class"], "arguments");
-    assert_eq!(exec.sdk_events[1]["success"], true);
-}
-
-#[tokio::test]
-async fn python_sdk_json_replacing_recorded_html_is_a_warning() {
-    let mut sdk = sdk_fixture();
-    sdk.endpoints[0]["response_format"] = serde_json::json!("html-lift");
-    sdk.endpoints[0]["response_schema"]["required"] = serde_json::json!(["html_text"]);
-    sdk.source = bdu_program::sdk::prelude(&sdk.endpoints).unwrap();
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(Some(sdk));
-    let result = exec
-        .run_python("rows=site.search_e_test()\ndone(rows[0]['name'] + rows[0]['_schema_warning'])")
-        .await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    assert!(result.answer.starts_with("Observed"));
-    assert!(result.answer.contains("html_text"));
-    assert_eq!(exec.sdk_warnings.len(), 1);
-}
-
-#[tokio::test]
 async fn evidence_citations_allow_exact_format_and_normalized_values() {
-    for answer in ["42", "42.0", "TOTAL:   42", "The observed total is forty-two, formatted as requested rather than copied from the page."] {
+    for answer in [
+        "42",
+        "42.0",
+        "TOTAL:   42",
+        "The observed total is forty-two, formatted as requested rather than copied from the page.",
+    ] {
         let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
         let src = format!("require total\nread total = heading\nreturn {answer} proved r1=total");
         let out = exec.run(&parse(&src).unwrap(), HashMap::new()).await;
@@ -1708,165 +1323,4 @@ async fn evidence_citations_allow_exact_format_and_normalized_values() {
         assert_eq!(stale.status, Status::Deopt);
         assert!(stale.reason.contains("Unproven requirements"));
     }
-}
-
-#[tokio::test]
-async fn trajectory_captures_overwritten_reads_and_streamed_return_without_extra_actions() {
-    let source = "read x = heading\nread x = textbox \"Email\"\nreturn {x}";
-    let events = Arc::new(Mutex::new(vec![]));
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
-    exec.audit = Some(events.clone());
-    let (tx, rx) = tokio::sync::mpsc::channel(16);
-    for line in source.lines() { tx.send(line.to_owned()).await.unwrap(); }
-    drop(tx);
-    let result = exec.run_stream(rx, HashMap::new()).await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    let recorded = events.lock().unwrap().clone();
-    assert!(recorded.iter().any(|e| e["reads"]["x"].as_str().is_some_and(|s|s.contains("42"))));
-    assert!(recorded.iter().any(|e| e["reads"]["x"].as_str().is_some_and(|s|s.contains("a@b.c"))));
-    assert!(recorded.iter().any(|e| e["statement"] == "return {x}" && e["evidence_contract_verdict"] == "accepted"));
-    let plain = Arc::new(MockSurface::new(vec![fixture()]));
-    let (tx,rx) = tokio::sync::mpsc::channel(16);
-    for line in source.lines() { tx.send(line.to_owned()).await.unwrap(); }
-    drop(tx);
-    let baseline = Executor::new(plain.clone()).run_stream(rx,HashMap::new()).await;
-    assert_eq!(baseline.answer,result.answer);
-    assert_eq!(plain.calls(),surface.calls());
-}
-
-#[tokio::test]
-async fn trajectory_python_captures_failed_targets_reads_and_proofs() {
-    let events = Arc::new(Mutex::new(vec![]));
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
-    exec.audit = Some(events.clone());
-    let result = exec.run_python("try:\n    click('button missing')\nexcept LookupError:\n    pass\nx = read('heading')\ndone(x)").await;
-    assert_eq!(result.status,Status::Done,"{}",result.reason);
-    let events = events.lock().unwrap();
-    assert!(events.iter().any(|e| e["action"] == "click" && e["deopt_reason"].is_string()));
-    assert!(events.iter().any(|e| e["action"] == "read" && e["result"].as_str().is_some_and(|s|s.contains("42"))));
-    assert!(events.iter().any(|e| e["action"] == "done" && e["statement"] == "done(x)"));
-}
-
-#[tokio::test]
-async fn best_effort_is_host_gated_and_lists_missing_requirements() {
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_evidence_required(true);
-    let src = "require Find total\nrequire Find shipping date\nread total = heading \"Total: 42\"\nreturn Observed {total}; shipping date not established. proved r1=total";
-    let p = parse(src).unwrap();
-    let normal = exec.run(&p, HashMap::new()).await;
-    assert_eq!(normal.status, Status::Deopt);
-    assert!(normal.reason.contains("Unproven requirements"));
-    exec.require_best_effort("Find total and shipping date");
-    let partial = exec.run(&p, HashMap::new()).await;
-    assert_eq!(partial.status, Status::Done);
-    assert!(partial.answer.contains("Total: 42"));
-    assert!(partial.answer.contains("r2: Find shipping date"));
-    assert!(!partial.answer.contains("- r1:"));
-    assert!(exec.proof_summary().is_none());
-    assert_eq!(exec.unproven_requirements.len(), 1);
-}
-
-#[tokio::test]
-async fn best_effort_rejects_invented_placeholders_and_stale_proofs() {
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_evidence_required(true);
-    exec.require_best_effort("Find total");
-    let outcome = exec.run(&parse("return Total {invented} proved r1=invented").unwrap(), HashMap::new()).await;
-    assert_eq!(outcome.status, Status::Deopt);
-    assert!(outcome.reason.contains("ungrounded answer placeholder"));
-    let outcome = exec.run(&parse("return No current evidence. proved r1=old").unwrap(), HashMap::from([("old".into(), "42".into())])).await;
-    assert_eq!(outcome.status, Status::Done);
-    assert!(outcome.answer.contains("r1: Find total"));
-    assert!(exec.proof_summary().is_none());
-}
-
-#[tokio::test]
-async fn stale_named_ref_recovers_only_unique_compatible_label() {
-    for ambiguous in [false, true] {
-        let before = fixture();
-        let mut after = before.clone();
-        after.root.children[0].r#ref = 88;
-        after.root.children[0].role = "link".into();
-        if ambiguous { after.root.children.push(node(89, "button", "Save draft")); }
-        let surface = Arc::new(MockSurface::new(vec![before, after]));
-        let mut exec = Executor::new(surface.clone());
-        exec.remember_brief("e1 button \"Save draft\"").await.unwrap();
-        let result = exec.run(&parse("click e1\nreturn done").unwrap(), HashMap::new()).await;
-        assert_eq!(result.status, if ambiguous {Status::Deopt} else {Status::Done}, "{}", result.reason);
-        assert_eq!(surface.count("click"), usize::from(!ambiguous));
-        if !ambiguous { assert!(surface.calls().contains(&"click 88".into())); }
-    }
-}
-
-#[tokio::test]
-async fn python_find_and_wait_return_grounded_refs_and_timeout() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
-    let result = exec.run_python("refs = find('Save draft')\nassert refs == ['e1']\nclick(refs[0])\nassert wait(text='Total: 42', timeout=0)\nassert wait(url='dashboard', timeout=0)\ndone('ok')").await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    let result = exec.run_python("wait(text='not here', timeout=0)\ndone('bad')").await;
-    assert_eq!(result.status, Status::Deopt);
-    assert!(result.reason.contains("wait timeout"), "{}", result.reason);
-}
-
-#[test]
-fn compatible_roles_keep_exact_labels_and_prefer_them_to_substrings() {
-    let mut tree = fixture();
-    tree.root.children.push(node(50, "textbox", "Search other things"));
-    tree.root.children.push(node(51, "searchbox", "Search"));
-    let target = bdu_core::Target {role:"textbox".into(), name:"Search".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 51);
-    let target = bdu_core::Target {role:"textbox".into(), name:"Country".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 9);
-    let target = bdu_core::Target {role:"h2".into(), name:"Total: 42".into(), ..Default::default()};
-    assert_eq!(bdu_core::resolve(&tree, &target).unwrap().r#ref, 7);
-}
-
-#[tokio::test]
-async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
-    let before = fixture();
-    let mut after = before.clone();
-    after.root.children.push(node(90, "text", "Ready now"));
-    let surface = Arc::new(MockSurface::new(vec![before, after]));
-    let mut exec = Executor::new(surface);
-    let result = exec.run_python("wait(text='Ready now', timeout=1)\ndone('ready')").await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    for program in ["wait(timeout=0)", "wait(text='x', url='y')", "wait(text='x', timeout=-1)"] {
-        assert_eq!(exec.run_python(program).await.status, Status::Deopt);
-    }
-}
-
-#[tokio::test]
-async fn dsl_find_returns_refs_and_waits_for_observed_text() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let result = Executor::new(surface.clone()).run(
-        &parse("find matches = text \"Save draft\"\nclick {matches}\nwait text \"Total: 42\"\nreturn {matches}").unwrap(), HashMap::new()).await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    assert!(result.answer.contains("e1 button"));
-    assert!(surface.calls().contains(&"click 1".into()));
-}
-
-#[tokio::test]
-async fn css_find_can_act_on_a_grounded_node_omitted_from_the_lift() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
-    let result = exec.run_python("refs = find('#omitted', by='css')\nassert refs == ['e999']\nclick(refs[0])\ndone('ok')").await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    assert!(surface.calls().contains(&"click 999".into()));
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let result = Executor::new(surface).run_python("click('e999')\ndone('bad')").await;
-    assert_eq!(result.status, Status::Deopt);
-}
-
-#[tokio::test]
-async fn role_substitutions_are_host_audited_for_reads_and_actions() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let events = Arc::new(Mutex::new(Vec::new()));
-    let mut exec = Executor::new(surface);
-    exec.audit = Some(events.clone());
-    let result = exec.run(&parse("read country = textbox \"Country\"\nselect textbox \"Country\" = \"US\"\nreturn {country}").unwrap(), HashMap::new()).await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    let events = events.lock().unwrap();
-    assert!(events.iter().filter(|event| event["kind"] == "role_substitution" && event["requested_role"] == "textbox" && event["substituted_role"] == "combobox").count() >= 2);
 }

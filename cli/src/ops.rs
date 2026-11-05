@@ -102,12 +102,7 @@ impl Ops {
     ) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         if raw {
-            let v = if std::env::var("BDU_LIFT").as_deref() == Ok("apc") {
-                bdu_lift::apc::raw_snapshot(&s.page).await?
-            } else {
-                bdu_lift::raw_snapshot(&s.page).await?
-            };
-            return Ok(v);
+            return bdu_lift::raw_snapshot(&s.page).await;
         }
         let t = s.tree().await?;
         let text = if full {
@@ -192,80 +187,21 @@ impl Ops {
         Ok(json!({"quiet": quiet}))
     }
 
-    pub async fn run(&self, name: &str, goal: &str, max_calls: usize) -> Result<Value> {
-        let start = std::time::Instant::now();
-        let trajectory = crate::trajectories::Run::new();
-        let (b, s) = match self.open_session(name, Some("about:blank")).await {
-            Ok(session) => session,
-            Err(e) => {
-                let mut value = run_failure(&e, start.elapsed().as_secs_f64());
-                trajectory.finish(goal, "about:blank", name, &mut value);
-                return Ok(value);
-            }
-        };
-        let connect_ms = start.elapsed().as_secs_f64() * 1000.0;
-        let result = run::run(
-            b.clone(),
-            s,
-            goal,
-            max_calls,
-            self.verbose,
-            name,
-            &self.cdp,
-            trajectory.audit.clone(),
-        )
-        .await;
-        let requests_path = match session::persist_requests(name, &b.conn).await {
-            Ok(path) => path,
-            Err(e) => {
-                let mut value = result
-                    .as_ref()
-                    .ok()
-                    .and_then(|r| serde_json::to_value(r).ok())
-                    .unwrap_or_else(|| run_failure(&e, start.elapsed().as_secs_f64()));
-                value["error"] = json!(format!("persist recording: {e:#}"));
-                value["success"] = json!(false);
-                trajectory.finish(goal, "about:blank", name, &mut value);
-                let _ = self.close(name).await;
-                return Ok(value);
-            }
-        };
-        if let Err(error) = session::compile_recording(&requests_path, Some(goal), &self.cdp).await
-        {
-            eprintln!("atlas compilation could not start: {error}");
-        }
-        let mut r = match result {
-            Ok(r) => r,
-            Err(e) => {
-                let mut value = run_failure(&e, start.elapsed().as_secs_f64());
-                value["requests_path"] = json!(requests_path);
-                trajectory.finish(goal, "about:blank", name, &mut value);
-                let _ = self.close(name).await;
-                return Ok(value);
-            }
-        };
-        r.requests_path = Some(requests_path);
-        r.phases.connect = connect_ms;
-        r.wall_s = start.elapsed().as_secs_f64();
-        let accounted_ms =
-            r.env_ms as f64 + r.model_ms as f64 - r.overlap_ms as f64 + r.phases.total();
-        r.unattributed_ms = r.wall_s * 1000.0 - accounted_ms;
-        let mut value = serde_json::to_value(&r)?;
-        trajectory.finish(goal, "about:blank", name, &mut value);
-        let spans = crate::profile::records();
-        if !spans.is_empty() {
-            value["profile"] = json!(spans);
-        }
-        Ok(value)
-    }
-
-    pub async fn program_language(&self, name: &str, src: &str, language: &str) -> Result<Value> {
+    pub async fn run(
+        &self,
+        name: &str,
+        goal: &str,
+        max_calls: usize,
+        no_registry: bool,
+    ) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        let result = run::execute(b.clone(), s, src, language).await;
-        let requests_path = session::persist_requests(name, &b.conn).await?;
-        let mut r = result?;
-        r.requests_path = Some(requests_path);
-        Ok(serde_json::to_value(&r)?)
+        Ok(serde_json::to_value(
+            run::run(b, s, goal, max_calls, self.verbose, no_registry).await?,
+        )?)
+    }
+    pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
+        let (b, s) = self.open_session(name, Some("about:blank")).await?;
+        Ok(serde_json::to_value(run::execute(b, s, src, goal).await?)?)
     }
 
     pub async fn close(&self, name: &str) -> Result<Value> {
@@ -276,37 +212,5 @@ impl Ops {
         }
         session::clear(name);
         Ok(json!({"closed": true}))
-    }
-}
-
-/// Failed goal runs still obey the JSON result protocol. Unknown accounting is
-/// explicitly marked, rather than treating a discarded partial run as zero work.
-fn run_failure(error: &anyhow::Error, wall_s: f64) -> Value {
-    let detail = format!("{error:#}");
-    let mut value = serde_json::to_value(run::RunResult {
-        answer: format!("Could not complete the task: {detail}"),
-        error: Some(detail),
-        wall_s,
-        ..Default::default()
-    })
-    .expect("serializable run result");
-    value["accounting_available"] = json!(false);
-    value
-}
-
-#[cfg(test)]
-mod run_failure_tests {
-    #[test]
-    fn navigation_cause_survives_json_result() {
-        let error = anyhow::anyhow!("net::ERR_NAME_NOT_RESOLVED").context("navigate");
-        let value = super::run_failure(&error, 25.0);
-        let decoded: serde_json::Value = serde_json::from_str(&value.to_string()).unwrap();
-        assert_eq!(decoded["success"], false);
-        assert_eq!(decoded["accounting_available"], false);
-        assert!(decoded["error"]
-            .as_str()
-            .unwrap()
-            .contains("net::ERR_NAME_NOT_RESOLVED"));
-        assert!(!decoded["answer"].as_str().unwrap().is_empty());
     }
 }

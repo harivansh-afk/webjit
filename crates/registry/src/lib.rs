@@ -99,9 +99,6 @@ fn squash(s: &str) -> String {
 /// Literals the model typed (fill/select values, navigate query values) that also appear in
 /// the goal become parameters. Returns (template goal, template program, params).
 pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    if ruff_python_parser::parse_module(program).is_ok() {
-        return parameterize_python(goal, program);
-    }
     let quoted = Regex::new(r#""((?:[^"\\]|\\.)+)""#).unwrap();
     let mut literals: Vec<String> = Vec::new();
     for line in program.lines() {
@@ -163,9 +160,6 @@ fn template_regex(template: &str) -> Result<Regex> {
 
 impl Registry {
     pub fn default_root() -> PathBuf {
-        if let Ok(d) = std::env::var("BDU_REGISTRY") {
-            return PathBuf::from(d);
-        }
         directories::ProjectDirs::from("sh", "harivan", "bdu")
             .map(|p| p.data_dir().join("registry"))
             .unwrap_or_else(|| PathBuf::from(".bdu-registry"))
@@ -232,21 +226,13 @@ impl Registry {
                     .map(|x| x.as_str().trim().to_string())
                     .unwrap_or_default();
                 let head = v.split_whitespace().next().unwrap_or_default().to_string();
-                if cap.language != "py" {
+                {
                     program = program.replace(&format!("{{{name}.head}}"), &head);
                     program = program.replace(&format!("{{{name}}}"), &v);
                 }
                 args.insert(name.to_string(), v);
             }
-            if cap.language == "py" {
-                program = rewrite_python_strings(&program, |value| {
-                    let mut value = value.to_string();
-                    for (name, v) in &args {
-                        value = value.replace(&format!("{{{name}}}"), v);
-                    }
-                    value
-                });
-            }
+
             let cand = Bound {
                 capability: cap,
                 args,
@@ -441,120 +427,5 @@ mod tests {
             Some("github.com")
         );
         assert!(site_of("no url here").is_none());
-    }
-}
-
-/// Parse real Python literals, so quote escapes and string contents cannot turn
-/// bound goal arguments into executable source. Never substitute into f-strings.
-fn rewrite_python_strings(source: &str, mut replace: impl FnMut(&str) -> String) -> String {
-    use ruff_python_ast::{
-        self as ast,
-        visitor::{walk_expr, Visitor},
-    };
-    use ruff_text_size::Ranged;
-    struct Literals(Vec<(std::ops::Range<usize>, String)>);
-    impl<'a> Visitor<'a> for Literals {
-        fn visit_expr(&mut self, expr: &'a ast::Expr) {
-            if let ast::Expr::StringLiteral(s) = expr {
-                self.0
-                    .push((s.range().into(), s.value.to_str().to_string()));
-            } else if !matches!(expr, ast::Expr::FString(_)) {
-                walk_expr(self, expr);
-            }
-        }
-    }
-    let Ok(parsed) = ruff_python_parser::parse_module(source) else {
-        return source.to_string();
-    };
-    let mut literals = Literals(Vec::new());
-    literals.visit_body(&parsed.syntax().body);
-    literals.0.sort_by_key(|(r, _)| r.start);
-    let mut out = source.to_string();
-    for (range, value) in literals.0.into_iter().rev() {
-        let next = replace(&value);
-        if next != value {
-            out.replace_range(range, &serde_json::to_string(&next).unwrap());
-        }
-    }
-    out
-}
-
-fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    let mut literals = Vec::new();
-    rewrite_python_strings(program, |value| {
-        literals.push(value.to_string());
-        value.to_string()
-    });
-    literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
-    literals.dedup();
-    let mut goal_t = goal.to_string();
-    let mut params = BTreeMap::new();
-    for literal in literals {
-        if literal.len() < 2 {
-            continue;
-        }
-        let Ok(re) = Regex::new(&format!("(?i){}", regex::escape(&literal))) else {
-            continue;
-        };
-        let Some(found) = re.find(&goal_t) else {
-            continue;
-        };
-        let slot = format!("p{}", params.len() + 1);
-        goal_t.replace_range(found.range(), &format!("{{{slot}}}"));
-        params.insert(slot, literal);
-    }
-    let prog_t = rewrite_python_strings(program, |value| {
-        params
-            .iter()
-            .find(|(_, literal)| literal.as_str() == value)
-            .map(|(slot, _)| format!("{{{slot}}}"))
-            .unwrap_or_else(|| value.to_string())
-    });
-    (goal_t, prog_t, params)
-}
-
-#[cfg(test)]
-mod python_tests {
-    use super::*;
-    #[test]
-    fn python_literals_bind_with_safe_escaping_and_language_tag() {
-        let dir = std::env::temp_dir().join(format!("bdu-reg-py-{}", std::process::id()));
-        let reg = Registry::open(dir.clone());
-        let goal = "Go to https://example.com and search Rust programming language.";
-        let program = "fill('searchbox', 'Rust programming language', submit=True)\ndone('ok')";
-        let (g, p, params) = parameterize(goal, program);
-        assert!(g.contains("{p1}"));
-        assert!(p.contains("\"{p1}\""));
-        assert_eq!(params["p1"], "Rust programming language");
-        // Python has no evidence contract; parameter binding remains independently supported.
-        assert!(reg
-            .store_language(goal, program, "py", &BTreeMap::new())
-            .is_err());
-        let (template, program, params) = parameterize(goal, program);
-        let site = reg.site_dir("example.com");
-        std::fs::create_dir_all(&site).unwrap();
-        let cap = Capability {
-            language: "py".into(),
-            contract_version: 0,
-            proof_summary: None,
-            site: "example.com".into(),
-            goal_template: template,
-            program,
-            params,
-            created: chrono_now(),
-            ok: 0,
-            fail: 0,
-        };
-        std::fs::write(
-            site.join("legacy.json"),
-            serde_json::to_string(&cap).unwrap(),
-        )
-        .unwrap();
-        assert!(reg.find(goal).is_none());
-        let bound =
-            rewrite_python_strings(&cap.program, |v| v.replace("{p1}", "Zig's \"language\""));
-        assert!(ruff_python_parser::parse_module(&bound).is_ok(), "{bound}");
-        assert!(bound.contains("Zig's"));
-        std::fs::remove_dir_all(dir).unwrap();
     }
 }

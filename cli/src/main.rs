@@ -5,8 +5,6 @@ mod mcp;
 mod ops;
 mod profile;
 mod run;
-mod loop_guard;
-mod trajectories;
 mod screenshot;
 mod session;
 mod surface;
@@ -54,8 +52,6 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Inspect and export local training records without connecting to a browser
-    Trajectories { #[command(subcommand)] cmd: trajectories::Command },
     /// Manage bdu's persistent headful Chromium
     Browser {
         #[command(subcommand)]
@@ -68,15 +64,10 @@ enum Cmd {
         #[command(subcommand)]
         cmd: SkillsCmd,
     },
-    /// Learn read-only site coverage in an owned background tab
-    Explore { origin: String },
     /// Open a URL in the session tab (creates the tab)
     Open { url: String },
     /// Typed state of the page with refs
     Snapshot {
-        /// Observation source (overrides BDU_LIFT)
-        #[arg(long, value_parser = ["ax", "apc"])]
-        source: Option<String>,
         /// Interactive elements, headings and links only
         #[arg(short, long)]
         interactive: bool,
@@ -122,15 +113,11 @@ enum Cmd {
         goal: String,
         #[arg(long, default_value_t = 12)]
         max_calls: usize,
+        #[arg(long)]
+        no_registry: bool,
     },
     /// Execute a program from stdin (or a file) with no model
-    Program {
-        #[arg(long, default_value = "dsl", value_parser = ["dsl", "py"])]
-        lang: String,
-        file: Option<String>,
-    },
-    /// Print the latest run recording as JSONL (works after closing the tab)
-    Requests,
+    Program { file: Option<String> },
     /// Close the session tab
     Close,
     /// Stored programs: `registry list [site]`, `registry clear [site]`, `registry prune [site]`
@@ -158,13 +145,7 @@ async fn go(cli: &Cli) -> Result<()> {
     let ops = ops::Ops {
         cdp: match &cli.cdp {
             Some(endpoint) => endpoint.clone(),
-            None if matches!(
-                cli.cmd,
-                Cmd::Browser { .. } | Cmd::Skills { .. } | Cmd::Requests | Cmd::Trajectories { .. }
-            ) =>
-            {
-                String::new()
-            }
+            None if matches!(cli.cmd, Cmd::Browser { .. } | Cmd::Skills { .. }) => String::new(),
             None => browser::default_endpoint().await,
         },
         background: cli.background,
@@ -172,7 +153,6 @@ async fn go(cli: &Cli) -> Result<()> {
     };
     let name = &cli.session;
     let value = match &cli.cmd {
-        Cmd::Trajectories { cmd } => trajectories::run(cmd)?,
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await,
         Cmd::Skills {
@@ -181,33 +161,13 @@ async fn go(cli: &Cli) -> Result<()> {
             print!("{}", SKILL);
             return Ok(());
         }
-        Cmd::Requests => {
-            print!(
-                "{}",
-                std::fs::read_to_string(session::requests_path(name)?)?
-            );
-            return Ok(());
-        }
-        Cmd::Explore { origin } => {
-            let project = std::env::var("BDU_JIT_PROJECT").unwrap_or_else(|_| format!("{}/../jit", env!("CARGO_MANIFEST_DIR")));
-            let mut command = tokio::process::Command::new("uv");
-            command.args(["run", "--project", &project, "jit", "explore", origin, "--cdp", &ops.cdp]);
-            if let Ok(atlas) = std::env::var("BDU_ATLAS_WRITE_DIR").or_else(|_| std::env::var("BDU_ATLAS_DIR")) { command.args(["--atlas", &atlas]); }
-            let output = command.output().await?;
-            if !output.status.success() { bail!("exploration failed: {}", String::from_utf8_lossy(&output.stderr)); }
-            serde_json::from_slice(&output.stdout)?
-        }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
-            source,
             interactive,
             budget,
             full,
             raw,
         } => {
-            if let Some(source) = source {
-                std::env::set_var("BDU_LIFT", source);
-            }
             ops.snapshot(name, *interactive, *budget, *full, *raw)
                 .await?
         }
@@ -223,13 +183,17 @@ async fn go(cli: &Cli) -> Result<()> {
         Cmd::Scroll { dy } => ops.scroll(name, *dy).await?,
         Cmd::Get { what, target } => ops.get(name, what, &target.join(" ")).await?,
         Cmd::Settle => ops.settle(name).await?,
-        Cmd::Run { goal, max_calls } => ops.run(name, goal, *max_calls).await?,
-        Cmd::Program { file, lang } => {
+        Cmd::Run {
+            goal,
+            max_calls,
+            no_registry,
+        } => ops.run(name, goal, *max_calls, *no_registry).await?,
+        Cmd::Program { file } => {
             let src = match file {
                 Some(f) => std::fs::read_to_string(f)?,
                 None => std::io::read_to_string(std::io::stdin())?,
             };
-            ops.program_language(name, &src, lang).await?
+            ops.program(name, &src, None).await?
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { action, site } => {
@@ -270,8 +234,6 @@ async fn go(cli: &Cli) -> Result<()> {
                 value["title"].as_str().unwrap(),
                 value["url"].as_str().unwrap()
             ),
-            Cmd::Trajectories { .. } => serde_json::to_string_pretty(&value)?,
-            Cmd::Explore { .. } => serde_json::to_string_pretty(&value)?,
             Cmd::Screenshot { .. } => value["path"].as_str().unwrap().into(),
             Cmd::Snapshot { .. } => value["text"].as_str().unwrap().into(),
             Cmd::Click { .. } => format!("clicked e{}", value["clicked"]),
@@ -290,12 +252,9 @@ async fn go(cli: &Cli) -> Result<()> {
             Cmd::Browser { .. } | Cmd::Registry { .. } => {
                 value["text"].as_str().unwrap_or_default().into()
             }
-            Cmd::Mcp | Cmd::Skills { .. } | Cmd::Requests => unreachable!(),
+            Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
     }
     Ok(())
 }
-
-#[cfg(test)]
-mod recorder_tests;

@@ -1,5 +1,0 @@
-    at ms     dur ms  span
-      0.0      141.5  total
-      0.0       20.2    connect
-     20.2      121.0    lift
-Error: no element matches link "Shop boots"; link on page: (none)

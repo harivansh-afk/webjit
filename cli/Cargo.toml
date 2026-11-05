@@ -33,6 +33,4 @@ base64 = "0.22"
 reqwest.workspace = true
 libc = "0.2"
 
-bdu-verify = { path = "../crates/verify" }
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
 regex.workspace = true

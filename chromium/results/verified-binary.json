@@ -1,6 +1,0 @@
-{
-  "build": 3,
-  "binary": "/nix/store/xbxz077kh6zk5hkxi0qalnba3b2bv8zv-chromium-149.0.7827.114/bin/chromium",
-  "accepted_at": "2026-11-03T07:15:17.477659+00:00",
-  "native_acceptance": "chromium/results/build-3-native-acceptance.json"
-}

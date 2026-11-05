@@ -505,9 +505,7 @@ pub trait Surface: Send + Sync {
     async fn find_css(&self, _query: &str) -> Result<Vec<Ref>, SurfaceError> {
         Err(SurfaceError::Action("CSS queries unavailable".into()))
     }
-    async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {
-        Ok(serde_json::json!([]))
-    }
+
     async fn js(&self, _expression: &str) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("js unavailable".into()))
     }
@@ -521,17 +519,7 @@ pub trait Surface: Send + Sync {
     ) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("fetch unavailable".into()))
     }
-    /// SDK metadata supplies browser-managed fetch options separately from headers.
-    async fn sdk_fetch(
-        &self,
-        url: &str,
-        method: &str,
-        body: serde_json::Value,
-        headers: serde_json::Value,
-        _options: serde_json::Value,
-    ) -> Result<serde_json::Value, SurfaceError> {
-        self.fetch(url, method, body, headers, true).await
-    }
+
     /// HTTP status of the current top-level document, when observed by the backend.
     async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {
         Ok(None)
@@ -1152,120 +1140,4 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
         r#ref: None,
         variable: None,
     })
-}
-
-/// Insert the bounded data hint immediately after the structural summary.
-pub fn data_brief(brief: &str, endpoints: &[String], flag: Option<&str>) -> String {
-    if flag != Some("1") || endpoints.is_empty() {
-        return brief.into();
-    }
-    let hint = format!(
-        "data: {} json endpoints (e.g. {})",
-        endpoints.len(),
-        endpoints
-            .iter()
-            .take(2)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    let hint: String = hint.chars().take(120).collect();
-    let mut lines: Vec<_> = brief.lines().map(str::to_string).collect();
-    let at = lines
-        .iter()
-        .position(|s| s.starts_with("structure:"))
-        .map_or(lines.len().min(2), |i| i + 1);
-    lines.insert(at, hint);
-    lines.join("\n")
-}
-
-#[cfg(test)]
-mod data_brief_tests {
-    use super::*;
-    #[test]
-    fn brief_data_flag_changes_only_the_hint_line() {
-        let brief = "title\nstructure: main\ne1 button Search";
-        let endpoints = vec!["/api/search".into()];
-        for flag in [None, Some(""), Some("0"), Some("true")] {
-            assert_eq!(
-                data_brief(brief, &endpoints, flag).as_bytes(),
-                brief.as_bytes()
-            );
-        }
-        let enabled = data_brief(brief, &endpoints, Some("1"));
-        assert_eq!(
-            enabled,
-            "title\nstructure: main\ndata: 1 json endpoints (e.g. /api/search)\ne1 button Search"
-        );
-        assert_eq!(
-            enabled
-                .replace("data: 1 json endpoints (e.g. /api/search)\n", "")
-                .as_bytes(),
-            brief.as_bytes()
-        );
-    }
-    #[test]
-    fn data_hint_is_optional_bounded_and_follows_structure() {
-        let brief = "title
-structure: main
-e1 button Search";
-        assert_eq!(data_brief(brief, &[], Some("1")), brief);
-        let result = data_brief(
-            brief,
-            &["/api/search".into(), "/graphql operation Search".into()],
-            Some("1"),
-        );
-        assert_eq!(
-            result.lines().nth(2),
-            Some("data: 2 json endpoints (e.g. /api/search, /graphql operation Search)")
-        );
-        let result = data_brief(brief, &["é".repeat(200)], Some("1"));
-        assert_eq!(result.lines().nth(2).unwrap().chars().count(), 120);
-    }
-}
-
-/// Opt-in, character-bounded SDK hint. Routed function precedes lexical fallbacks.
-pub fn sdk_brief(
-    brief: &str,
-    functions: &[(String, String)],
-    preferred: Option<&str>,
-    enabled: bool,
-) -> String {
-    if !enabled || functions.is_empty() {
-        return brief.into();
-    }
-    let mut functions = functions.to_vec();
-    functions.sort_by_key(|(name, _)| (Some(name.as_str()) != preferred, name.clone()));
-    let hint = format!(
-        "sdk: {}",
-        functions
-            .iter()
-            .map(|(_, doc)| format!("site.{doc}"))
-            .collect::<Vec<_>>()
-            .join("; ")
-    );
-    let hint: String = hint.chars().take(600).collect();
-    let mut lines: Vec<_> = brief.lines().map(str::to_owned).collect();
-    let at = lines
-        .iter()
-        .position(|s| s.starts_with("structure:"))
-        .map_or(lines.len().min(2), |i| i + 1);
-    lines.insert(at, hint);
-    lines.join("\n")
-}
-
-#[cfg(test)]
-mod sdk_brief_tests {
-    #[test]
-    fn bounded_opt_in_and_ranked() {
-        let brief = "title\nstructure: main\ne1 link";
-        let funcs = vec![
-            ("a".into(), "a(): first".into()),
-            ("b".into(), format!("b(): {}", "猫".repeat(800))),
-        ];
-        assert_eq!(super::sdk_brief(brief, &funcs, None, false), brief);
-        let text = super::sdk_brief(brief, &funcs, Some("b"), true);
-        assert!(text.contains("structure: main\nsdk: site.b():"));
-        assert_eq!(text.lines().nth(2).unwrap().chars().count(), 600);
-    }
 }

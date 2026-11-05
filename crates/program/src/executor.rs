@@ -140,13 +140,6 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
-    pub audit: Option<Arc<std::sync::Mutex<Vec<serde_json::Value>>>>,
-    sdk: Option<crate::sdk::Sdk>,
-    sdk_loaded: bool,
-    sdk_responses: HashMap<String, (String, serde_json::Value)>,
-    pub sdk_calls: usize,
-    pub sdk_events: Vec<serde_json::Value>,
-    pub sdk_warnings: Vec<String>,
     navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
     strict_effects: bool,
@@ -169,7 +162,6 @@ pub struct Executor {
     queried_css: HashMap<bdu_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
-    best_effort: bool,
     pub unproven_requirements: Vec<String>,
     requirements: Vec<String>,
     evidence_reads: std::collections::HashSet<String>,
@@ -178,21 +170,13 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
-            sdk: None,
-            sdk_loaded: false,
-            sdk_responses: HashMap::new(),
-            sdk_calls: 0,
-            sdk_events: Vec::new(),
-            sdk_warnings: Vec::new(),
             navigation_policy: None,
             proof_summary: None,
             evidence_required: false,
-            best_effort: false,
             unproven_requirements: Vec::new(),
             requirements: Vec::new(),
             evidence_reads: Default::default(),
             guards: Vec::new(),
-            audit: None,
             effects: Vec::new(),
             strict_effects: true,
             surface,
@@ -212,14 +196,10 @@ impl Executor {
             capture: None,
         }
     }
-    pub fn with_sdk(mut self, sdk: Option<crate::sdk::Sdk>) -> Self {
-        self.sdk = sdk;
-        self.sdk_loaded = true;
-        self
-    }
+
     /// Enable the goal-run URL policy; standalone program execution remains unrestricted.
     pub fn with_navigation_policy(mut self, goal_url: Option<&str>) -> Self {
-        if std::env::var("BDU_ALLOW_URL_GUESS").as_deref() != Ok("1") {
+        {
             self.navigation_policy = Some(Arc::new(std::sync::Mutex::new(NavigationPolicy {
                 origin: goal_url.and_then(|u| address(u, "")).map(|u| u.origin()),
                 ..Default::default()
@@ -317,15 +297,6 @@ impl Executor {
     pub fn with_evidence_required(mut self, required: bool) -> Self {
         self.evidence_required = required;
         self
-    }
-    /// Only the host loop can permit a partial terminal answer. Normal returns
-    /// still require every citation; a partial answer never supplies registry proof.
-    pub fn require_best_effort(&mut self, goal: &str) {
-        self.best_effort = true;
-        self.evidence_required = true;
-        if self.requirements.is_empty() {
-            self.requirements.push(goal.to_owned());
-        }
     }
     pub fn seen_hrefs(&self) -> Vec<String> {
         let mut links: Vec<_> = self
@@ -428,7 +399,7 @@ impl Executor {
             if self.requirements.is_empty() {
                 return Err("No requirements declared. Start with require lines for every goal constraint, fact and destination.".into());
             }
-            if !unproven.is_empty() && !self.best_effort {
+            if !unproven.is_empty() {
                 return Err(format!("Unproven requirements:\n{}\nContinue from this tab; apply missing filters/sorts and open required detail pages. Cite non-empty reads or passed gN guards from this run.", unproven.join("\n")));
             }
             if cited.keys().any(|id| {
@@ -500,16 +471,7 @@ impl Executor {
             rest = tail;
         }
         answer.push_str(rest);
-        if self.best_effort && !self.unproven_requirements.is_empty() {
-            answer = format!(
-                "Best-effort answer (incomplete):\n{answer}\n\nUnproven requirements:\n{}",
-                self.unproven_requirements
-                    .iter()
-                    .map(|r| format!("- {r}"))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            );
-        }
+
         self.proof_summary = summary;
         Ok(answer)
     }
@@ -541,12 +503,6 @@ impl Executor {
         self
     }
     /// Called immediately before each statement executes (including batched actions).
-    pub fn audit_event(&self, value: impl FnOnce() -> serde_json::Value) {
-        if let Some(events) = &self.audit {
-            events.lock().unwrap().push(value());
-        }
-    }
-
     pub fn with_progress(
         mut self,
         progress: impl Fn(usize, &Stmt) + Send + Sync + 'static,
@@ -825,9 +781,6 @@ impl Executor {
         let direct = resolve(tree, target);
         if let Ok(node) = &direct {
             if identity.is_none_or(|(role, name)| node.role == *role && node.name == *name) {
-                if !target.role.is_empty() && target.role != node.role {
-                    self.audit_event(|| serde_json::json!({"kind":"role_substitution", "requested_role":target.role, "substituted_role":node.role, "label":node.name, "ref":node.r#ref}));
-                }
                 return direct;
             }
         }
@@ -855,7 +808,7 @@ impl Executor {
             )));
         }
         let node = candidates[0];
-        self.audit_event(|| serde_json::json!({"kind":"ref_recovered", "old_ref":target.r#ref, "ref":node.r#ref, "requested_role":role, "substituted_role":node.role, "label":name}));
+
         Ok(node)
     }
 
@@ -980,8 +933,6 @@ impl Executor {
                     );
                 }
             }
-            let action_started = Instant::now();
-            let settle_before = s.settle_time_ms();
             let mut effect = self
                 .env(async {
                     match stmt {
@@ -1026,8 +977,7 @@ impl Executor {
                         .resolve_action(&fresh, target)
                         .map_err(surface_error)?
                         .r#ref;
-                    self.audit_event(|| serde_json::json!({"kind":"invalid_node_retry", "old_ref":r, "ref":recovered}));
-                    r = Some(recovered);
+
                     effect = self
                         .env(async {
                             match stmt {
@@ -1044,11 +994,7 @@ impl Executor {
                         .await;
                 }
             }
-            self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":start+offset,
-                "statement":crate::unparse(&Program {steps:vec![stmt.clone()]}), "target":r,
-                "elapsed_ms":action_started.elapsed().as_secs_f64()*1000.,
-                "settle_ms":s.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
-                "status":if effect.is_ok() {"ok"} else {"error"}, "result":effect.as_ref().ok(), "deopt_reason":effect.as_ref().err()}));
+
             let effect = effect?;
             if let Some(effect) = effect {
                 self.effects.push(StepEffect {
@@ -1069,18 +1015,13 @@ impl Executor {
                 }
             }
         }
-        let settle_started = Instant::now();
         let settled = self
             .env(async {
                 s.settle().await?;
                 Ok(())
             })
             .await;
-        self.audit_event(|| {
-            serde_json::json!({"kind":"batch_settle", "start_step":start,
-            "statements":batch.len(), "settle_ms":settle_started.elapsed().as_secs_f64()*1000.,
-            "deopt_reason":settled.as_ref().err()})
-        });
+
         settled?;
         if batch.iter().any(|stmt| matches!(stmt, Stmt::Click { .. }))
             && self.env(s.url()).await? != previous_url
@@ -1214,19 +1155,16 @@ impl Executor {
         let wait = self.expect_wait;
         let strict = self.strict_effects;
         let policy = self.navigation_policy.clone();
-        let audit = self.audit.clone();
         let results = join_all(group.iter().map(|&(a, b)| {
             let sem = &sem;
             let free = &free;
             let policy = policy.clone();
-            let audit = audit.clone();
             async move {
                 let _permit = sem.acquire().await.expect("semaphore remains open");
                 let surface = free.lock().await.pop().unwrap();
                 let mut sub = Executor::new(surface.clone())
                     .with_expect_wait(wait)
                     .with_strict_effects(strict);
-                sub.audit = audit;
                 sub.navigation_policy = policy.clone();
                 let mut program = Program {
                     steps: steps[a..b].to_vec(),
@@ -1294,210 +1232,213 @@ impl Executor {
                 if !program.steps[i].is_action() {
                     self.progress(i, &program.steps[i]);
                 }
-                let audit_step = i;
-                let audit_start = Instant::now();
-                let settle_before = self.surface.settle_time_ms();
+                let previous_step = i;
                 let step_result: Result<Option<String>, String> = async {
-                match &program.steps[i] {
-                    Stmt::Require { label } => {
-                        if !self.requirements.contains(label) {
-                            self.requirements.push(label.clone());
-                        }
-                    }
-                    Stmt::Navigate { url } => {
-                        let s = self.surface.clone();
-                        let base = self.env(s.url()).await?;
-                        self.allow_navigation(url, &base)?;
-                        self.line_targets.clear();
-                        self.tree = None;
-                        let s = self.surface.clone();
-                        self.env(async {
-                            s.navigate(url).await?;
-                            s.settle().await?;
-                            Ok(())
-                        })
-                        .await?;
-                        self.check_landing().await?;
-                    }
-                    stmt if stmt.is_action() => {
-                        let mut j = i;
-                        while j < program.steps.len() && program.steps[j].is_action() {
-                            j += 1;
-                            if matches!(
-                                program.steps[j - 1],
-                                Stmt::Click { .. } | Stmt::Fill { submit: true, .. }
-                            ) {
-                                break;
+                    match &program.steps[i] {
+                        Stmt::Require { label } => {
+                            if !self.requirements.contains(label) {
+                                self.requirements.push(label.clone());
                             }
                         }
-                        for (offset, stmt) in program.steps[i..j].iter().enumerate() {
-                            self.progress(i + offset, stmt);
+                        Stmt::Navigate { url } => {
+                            let s = self.surface.clone();
+                            let base = self.env(s.url()).await?;
+                            self.allow_navigation(url, &base)?;
+                            self.line_targets.clear();
+                            self.tree = None;
+                            let s = self.surface.clone();
+                            self.env(async {
+                                s.navigate(url).await?;
+                                s.settle().await?;
+                                Ok(())
+                            })
+                            .await?;
+                            self.check_landing().await?;
                         }
-                        self.observe().await?;
-                        let batch = program.steps[i..j]
-                            .iter()
-                            .map(|s| self.bind_targets(s, &vars))
-                            .collect::<Result<Vec<_>, _>>()?;
-                        if let Err(e) = self.act(&batch, i).await {
-                            if e.starts_with("click had no effect")
-                                || e.starts_with("ref e")
-                                || e.starts_with("landed on an error page (")
-                            {
-                                if let Some(last) = self.effects.last() {
-                                    i = last.step;
+                        stmt if stmt.is_action() => {
+                            let mut j = i;
+                            while j < program.steps.len() && program.steps[j].is_action() {
+                                j += 1;
+                                if matches!(
+                                    program.steps[j - 1],
+                                    Stmt::Click { .. } | Stmt::Fill { submit: true, .. }
+                                ) {
+                                    break;
                                 }
-                                return Err(e);
                             }
-                            if self.dismiss_dialog().await {
-                                self.act(&batch, i).await?;
-                            } else {
-                                return Err(e);
+                            for (offset, stmt) in program.steps[i..j].iter().enumerate() {
+                                self.progress(i + offset, stmt);
                             }
-                        }
-                        i = j;
-                        return Ok(None);
-                    }
-                    stmt @ Stmt::Expect { .. } => {
-                        self.observe().await?;
-                        let bound = self.bind_targets(stmt, &vars)?;
-                        let stmt = &bound;
-                        // A guard waits: dynamic content that arrives on a timer, with no
-                        // network or mutation to settle on, gets up to ten seconds.
-                        let deadline = std::time::Instant::now() + self.expect_wait;
-                        loop {
                             self.observe().await?;
-                            match self.check(stmt).await {
-                                Ok(()) => break,
-                                Err(e) if std::time::Instant::now() < deadline => {
-                                    let _ = e;
-                                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
-                                    // Settle invalidates the surface's cached tree, so the
-                                    // next observe sees content that arrived on a timer.
-                                    let s = self.surface.clone();
-                                    let _ = self.env(s.settle()).await;
-                                    self.tree = None;
-                                }
-                                Err(e) => {
-                                    if self.dismiss_dialog().await {
-                                        self.observe().await?;
-                                        self.check(stmt).await?;
-                                        break;
+                            let batch = program.steps[i..j]
+                                .iter()
+                                .map(|s| self.bind_targets(s, &vars))
+                                .collect::<Result<Vec<_>, _>>()?;
+                            if let Err(e) = self.act(&batch, i).await {
+                                if e.starts_with("click had no effect")
+                                    || e.starts_with("ref e")
+                                    || e.starts_with("landed on an error page (")
+                                {
+                                    if let Some(last) = self.effects.last() {
+                                        i = last.step;
                                     }
                                     return Err(e);
                                 }
-                            }
-                        }
-                        self.guards.push(crate::unparse(&Program {
-                            steps: vec![stmt.clone()],
-                        }));
-                    }
-                    stmt @ Stmt::Read { var, .. } => {
-                        self.observe().await?;
-                        let bound = self.bind_targets(stmt, &vars)?;
-                        let stmt = &bound;
-                        let value = match self.read(stmt) {
-                            Ok(v) => v,
-                            Err(e) => {
                                 if self.dismiss_dialog().await {
-                                    self.observe().await?;
-                                    self.read(stmt)?
+                                    self.act(&batch, i).await?;
                                 } else {
                                     return Err(e);
                                 }
                             }
-                        };
-                        self.remember_hrefs(&value, &self.tree.as_ref().unwrap().url);
-                        self.line_targets.remove(var);
-                        if let Stmt::Read {
-                            target: Some(target),
-                            lines: true,
-                            ..
-                        } = stmt
-                        {
-                            if let Ok(node) = resolve(self.tree.as_ref().unwrap(), target) {
-                                if let Some(first) = node.walk().find(|n| {
-                                    !n.name.is_empty() || n.value.is_some() || n.href.is_some()
-                                }) {
-                                    self.line_targets
-                                        .insert(var.clone(), (value.clone(), first.r#ref));
-                                }
-                            }
-                        }
-                        self.evidence_reads.insert(var.clone());
-                        vars.insert(var.clone(), value);
-                    }
-                    Stmt::Data {
-                        operation,
-                        var,
-                        expr,
-                    } => {
-                        if operation == "find" {
-                            let (by, query) = expr.split_once(' ').ok_or("find needs text or css and a quoted query")?;
-                            let query = crate::parser::unquote(query.trim());
-                            let refs = self.find_refs(&query, by).await?;
-                            let tree = self.tree.as_ref().unwrap();
-                            let value = refs.iter().map(|r| tree.root.walk().find(|n| n.r#ref == *r).map(|n| n.line()).unwrap_or_else(|| format!("e{r}"))).collect::<Vec<_>>().join("\n");
-                            if let Some(r) = refs.first() { self.line_targets.insert(var.clone(), (value.clone(), *r)); }
-                            // Finding a control is not evidence for the goal's factual requirements.
-                            vars.insert(var.clone(), value);
+                            i = j;
                             return Ok(None);
                         }
-                        let s = self.surface.clone();
-                        let value = match operation.as_str() {
-                            "requests" => {
-                                self.env(s.requests((!expr.is_empty()).then_some(expr.as_str())))
+                        stmt @ Stmt::Expect { .. } => {
+                            self.observe().await?;
+                            let bound = self.bind_targets(stmt, &vars)?;
+                            let stmt = &bound;
+                            // A guard waits: dynamic content that arrives on a timer, with no
+                            // network or mutation to settle on, gets up to ten seconds.
+                            let deadline = std::time::Instant::now() + self.expect_wait;
+                            loop {
+                                self.observe().await?;
+                                match self.check(stmt).await {
+                                    Ok(()) => break,
+                                    Err(e) if std::time::Instant::now() < deadline => {
+                                        let _ = e;
+                                        tokio::time::sleep(std::time::Duration::from_millis(250))
+                                            .await;
+                                        // Settle invalidates the surface's cached tree, so the
+                                        // next observe sees content that arrived on a timer.
+                                        let s = self.surface.clone();
+                                        let _ = self.env(s.settle()).await;
+                                        self.tree = None;
+                                    }
+                                    Err(e) => {
+                                        if self.dismiss_dialog().await {
+                                            self.observe().await?;
+                                            self.check(stmt).await?;
+                                            break;
+                                        }
+                                        return Err(e);
+                                    }
+                                }
+                            }
+                            self.guards.push(crate::unparse(&Program {
+                                steps: vec![stmt.clone()],
+                            }));
+                        }
+                        stmt @ Stmt::Read { var, .. } => {
+                            self.observe().await?;
+                            let bound = self.bind_targets(stmt, &vars)?;
+                            let stmt = &bound;
+                            let value = match self.read(stmt) {
+                                Ok(v) => v,
+                                Err(e) => {
+                                    if self.dismiss_dialog().await {
+                                        self.observe().await?;
+                                        self.read(stmt)?
+                                    } else {
+                                        return Err(e);
+                                    }
+                                }
+                            };
+                            self.remember_hrefs(&value, &self.tree.as_ref().unwrap().url);
+                            self.line_targets.remove(var);
+                            if let Stmt::Read {
+                                target: Some(target),
+                                lines: true,
+                                ..
+                            } = stmt
+                            {
+                                if let Ok(node) = resolve(self.tree.as_ref().unwrap(), target) {
+                                    if let Some(first) = node.walk().find(|n| {
+                                        !n.name.is_empty() || n.value.is_some() || n.href.is_some()
+                                    }) {
+                                        self.line_targets
+                                            .insert(var.clone(), (value.clone(), first.r#ref));
+                                    }
+                                }
+                            }
+                            self.evidence_reads.insert(var.clone());
+                            vars.insert(var.clone(), value);
+                        }
+                        Stmt::Data {
+                            operation,
+                            var,
+                            expr,
+                        } => {
+                            if operation == "find" {
+                                let (by, query) = expr
+                                    .split_once(' ')
+                                    .ok_or("find needs text or css and a quoted query")?;
+                                let query = crate::parser::unquote(query.trim());
+                                let refs = self.find_refs(&query, by).await?;
+                                let tree = self.tree.as_ref().unwrap();
+                                let value = refs
+                                    .iter()
+                                    .map(|r| {
+                                        tree.root
+                                            .walk()
+                                            .find(|n| n.r#ref == *r)
+                                            .map(|n| n.line())
+                                            .unwrap_or_else(|| format!("e{r}"))
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .join("\n");
+                                if let Some(r) = refs.first() {
+                                    self.line_targets.insert(var.clone(), (value.clone(), *r));
+                                }
+                                // Finding a control is not evidence for the goal's factual requirements.
+                                vars.insert(var.clone(), value);
+                                return Ok(None);
+                            }
+                            let s = self.surface.clone();
+                            let value = match operation.as_str() {
+                                "fetch" => {
+                                    self.env(s.fetch(
+                                        expr,
+                                        "GET",
+                                        serde_json::Value::Null,
+                                        serde_json::Value::Null,
+                                        false,
+                                    ))
                                     .await?
-                            }
-                            "fetch" => {
-                                self.env(s.fetch(
-                                    expr,
-                                    "GET",
-                                    serde_json::Value::Null,
-                                    serde_json::Value::Null,
-                                    false,
-                                ))
-                                .await?
-                            }
-                            "js" => {
-                                self.tree = None;
-                                self.env(s.js(expr)).await?
-                            }
-                            _ => return Err("unknown data operation".into()),
-                        };
-                        self.evidence_reads.insert(var.clone());
-                        vars.insert(var.clone(), value.to_string());
+                                }
+                                "js" => {
+                                    self.tree = None;
+                                    self.env(s.js(expr)).await?
+                                }
+                                _ => return Err("unknown data operation".into()),
+                            };
+                            self.evidence_reads.insert(var.clone());
+                            vars.insert(var.clone(), value.to_string());
+                        }
+                        Stmt::Screenshot => {
+                            let capture = self
+                                .capture
+                                .as_ref()
+                                .ok_or("screenshot capture unavailable")?;
+                            capture().await?;
+                        }
+                        Stmt::Return { answer } => {
+                            return if failure_brief {
+                                self.checked_answer(answer, &vars).map(Some)
+                            } else {
+                                Ok(Some(String::new()))
+                            };
+                        }
+                        _ => unreachable!("all statement variants handled"),
                     }
-                    Stmt::Screenshot => {
-                        let capture = self
-                            .capture
-                            .as_ref()
-                            .ok_or("screenshot capture unavailable")?;
-                        capture().await?;
-                    }
-                    Stmt::Return { answer } => {
-                        return if failure_brief {
-                            self.checked_answer(answer, &vars).map(Some)
-                        } else {
-                            Ok(Some(String::new()))
-                        };
-                    }
-                    _ => unreachable!("all statement variants handled"),
+                    Ok(None)
                 }
-                Ok(None)
-                }.await;
-                if !program.steps[audit_step].is_action() || step_result.is_err() {
-                    self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl",
-                        "step":audit_step, "synthetic": !failure_brief && matches!(program.steps[audit_step], Stmt::Return {..}), "statement":crate::unparse(&Program { steps:vec![program.steps[audit_step].clone()] }),
-                        "elapsed_ms":audit_start.elapsed().as_secs_f64()*1000.,
-                        "settle_ms":self.surface.settle_time_ms().zip(settle_before).map(|(end,start)|end-start),
-                        "reads":vars, "status":if step_result.is_ok() {"ok"} else {"error"}, "result":step_result.as_ref().ok(), "deopt_reason":step_result.as_ref().err(),
-                        "proofs":self.proof_summary(), "evidence_required":self.evidence_mode(), "evidence_contract_verdict":
-                            if matches!(program.steps[audit_step], Stmt::Return {..}) {
-                                Some(if step_result.is_ok() {"accepted"} else {"rejected"})
-                            } else {None}}));
+                .await;
+                if let Some(answer) = step_result? {
+                    return Ok(answer);
                 }
-                if let Some(answer) = step_result? { return Ok(answer); }
-                if i == audit_step { i += 1; }
+                if i == previous_step {
+                    i += 1;
+                }
             }
             Err("program ended without return".into())
         }
@@ -1676,7 +1617,6 @@ impl Executor {
                     let strict = self.strict_effects;
                     let start = pending_start;
                     let progress = self.progress.clone();
-                    let audit = self.audit.clone();
                     let policy = self.navigation_policy.clone();
                     let task = tokio::spawn(async move {
                         let _permit = sem.acquire().await.expect("stream semaphore open");
@@ -1710,7 +1650,6 @@ impl Executor {
                         })
                         .with_expect_wait(wait)
                         .with_strict_effects(strict);
-                        sub.audit = audit;
                         sub.navigation_policy = policy;
                         let count = steps.len();
                         if let Some(p) = progress {
@@ -1776,11 +1715,7 @@ impl Executor {
                         }
                         answer = answer.trim().into();
                         let checked = self.checked_answer(&answer, &vars);
-                        self.audit_event(|| serde_json::json!({"kind":"statement", "language":"dsl", "step":step,
-                            "statement":format!("return {answer}"), "result":checked.as_ref().ok(),
-                            "deopt_reason":checked.as_ref().err(), "proofs":self.proof_summary(), "evidence_required":self.evidence_mode(),
-                            "evidence_contract_verdict":if checked.is_ok() {"accepted"} else {"rejected"},
-                            "settle_ms":0}));
+
                         return checked.map_err(|e| (step, e));
                     }
                     self.stream_chunk(&[stmt], step, &mut vars).await?;
@@ -1824,7 +1759,3 @@ impl Executor {
         }
     }
 }
-
-#[path = "python.rs"]
-mod python;
-pub use python::StatementChunks;

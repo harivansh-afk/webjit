@@ -1,61 +1,15 @@
 //! Anthropic and OpenAI-compatible clients sharing the `run_program` streaming interface.
 
 mod openai;
+fn prompt() -> &'static str {
+    include_str!("prompt.md")
+}
 
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-
-pub const LANGUAGE: &str = include_str!("language.md");
-pub const LANGUAGE_PY: &str = include_str!("language_py.md");
-pub const LANGUAGE_WHOLE: &str = include_str!("language_whole.md");
-pub const LANGUAGE_WHOLE_PY: &str = include_str!("language_whole_py.md");
-
-/// Prompt variant from `BDU_PROMPT`: `whole` (default: one whole-task program with
-/// guards), `whole-py` (the same guidance in Python mode) or `explore` (short programs
-/// that end without a return on unfamiliar sites). See docs/evidence/prompt-ab.md.
-pub fn variant() -> &'static str {
-    match std::env::var("BDU_PROMPT").as_deref() {
-        Ok("explore") => "explore",
-        Ok("whole-py") => "whole-py",
-        _ => "whole",
-    }
-}
-pub fn language() -> &'static str {
-    if std::env::var("BDU_LANG").as_deref() == Ok("py") || variant() == "whole-py" {
-        "py"
-    } else {
-        "dsl"
-    }
-}
-/// `find`/`wait` stay executable but are briefed only with `BDU_BRIEF_FIND=1`:
-/// briefing them by default added more selector misses than recovery removed
-/// (docs/evidence/executor-robust.md).
-pub const LANGUAGE_FIND: &str = "\nOptional lookup commands:\n  find <var> = text \"query\" | css \"selector\"   (live refs; click {var} uses the first)\n  wait text \"substring\" | url <glob>          (poll up to 10 seconds, fail on timeout)\n";
-pub const LANGUAGE_FIND_PY: &str = "\nOptional lookup functions:\nfind(query, by=\"text\"|\"css\") -> list[str] # live refs for text or CSS, max 100\nwait(text=\"...\"|url=\"...\", timeout=10) -> bool # wait for substring, seconds; raises on timeout\n";
-
-fn prompt() -> &'static str {
-    let base = select_prompt(variant(), language());
-    if std::env::var("BDU_BRIEF_FIND").as_deref() != Ok("1") {
-        return base;
-    }
-    static WITH_FIND: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    WITH_FIND.get_or_init(|| with_find(base, language()))
-}
-fn with_find(base: &str, language: &str) -> String {
-    let extra = if language == "py" { LANGUAGE_FIND_PY } else { LANGUAGE_FIND };
-    format!("{base}{extra}")
-}
-fn select_prompt(variant: &str, language: &str) -> &'static str {
-    match (variant, language) {
-        ("explore", "py") => LANGUAGE_PY,
-        ("explore", _) => LANGUAGE,
-        (_, "py") => LANGUAGE_WHOLE_PY,
-        _ => LANGUAGE_WHOLE,
-    }
-}
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Usage {
@@ -97,7 +51,6 @@ pub struct Client {
     base: String,
     auth: (String, String),
     pub model: String,
-    pub fast_model: String,
     system: Value,
     tools: Value,
 }
@@ -150,7 +103,6 @@ impl Client {
         let model = get("BDU_MODEL")
             .or_else(|| get("ANTHROPIC_MODEL"))
             .unwrap_or_else(|| default_model.into());
-        let fast_model = get("BDU_MODEL_FAST").unwrap_or_else(|| model.clone());
         Ok(Self {
             provider,
             http: reqwest::Client::builder()
@@ -159,7 +111,6 @@ impl Client {
             base,
             auth,
             model,
-            fast_model,
             system: json!([{"type": "text", "text": prompt(), "cache_control": {"type": "ephemeral"}}]),
             tools: json!([Self::tool()]),
         })
@@ -170,7 +121,7 @@ impl Client {
             "name": "run_program",
             "description": "Run a complete browser program against the current page.",
             "input_schema": {"type": "object",
-                "properties": {"language": {"type": "string", "enum": [language()]},
+                "properties": {"language": {"type": "string", "enum": ["dsl"]},
                     "program": {"type": "string", "description": "Complete program source"}},
                 "required": ["language", "program"]}
         })
@@ -681,24 +632,6 @@ mod stream_tests {
     use super::*;
 
     #[test]
-    fn prompt_variants_select_whole_program_text() {
-        assert_eq!(select_prompt("explore", "dsl"), LANGUAGE);
-        assert_eq!(select_prompt("explore", "py"), LANGUAGE_PY);
-        assert_eq!(select_prompt("whole", "dsl"), LANGUAGE_WHOLE);
-        assert_eq!(select_prompt("whole", "py"), LANGUAGE_WHOLE_PY);
-        assert_eq!(select_prompt("whole-py", "py"), LANGUAGE_WHOLE_PY);
-        assert!(LANGUAGE.contains("ENDS WITHOUT return"));
-        assert!(!LANGUAGE_WHOLE.contains("ENDS WITHOUT return"));
-        assert!(LANGUAGE_WHOLE.contains("Prefer ONE program"));
-        assert!(LANGUAGE_WHOLE_PY.contains("read_all"));
-        for base in [LANGUAGE, LANGUAGE_PY, LANGUAGE_WHOLE, LANGUAGE_WHOLE_PY] {
-            assert!(!base.contains("find <var>") && !base.contains("find(query"));
-        }
-        assert!(with_find(LANGUAGE_WHOLE, "dsl").contains("find <var> = text"));
-        assert!(with_find(LANGUAGE_WHOLE_PY, "py").contains("wait(text="));
-    }
-
-    #[test]
     fn string_lines_split_three_ways_and_escapes() {
         let program = "fill textbox = \"say \\\"hi\\\"\"\nreturn café 😀\nnext";
         let encoded = json!({"program": program}).to_string();
@@ -907,8 +840,7 @@ mod prefix_tests {
             base: String::new(),
             auth: (String::new(), String::new()),
             model: "test".into(),
-            fast_model: "test".into(),
-            system: json!([{"type":"text", "text":LANGUAGE, "cache_control":{"type":"ephemeral"}}]),
+            system: json!([{"type":"text", "text":include_str!("prompt.md"), "cache_control":{"type":"ephemeral"}}]),
             tools: json!([Client::tool()]),
         };
         let first =
@@ -948,7 +880,6 @@ mod provider_tests {
         assert_eq!(openai.provider, Provider::OpenAi);
         assert_eq!(openai.base, "https://api.openai.com/v1");
         assert_eq!(openai.model, "gpt-5-mini");
-        assert_eq!(openai.fast_model, openai.model);
         for auth in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"] {
             let client = configured(&[(auth, "test"), ("OPENAI_API_KEY", "test")]).unwrap();
             assert_eq!(client.provider, Provider::Anthropic);
@@ -966,14 +897,12 @@ mod provider_tests {
             ("ANTHROPIC_API_KEY", "test"),
             ("ANTHROPIC_MODEL", "legacy"),
             ("BDU_MODEL", "neutral"),
-            ("BDU_MODEL_FAST", "fast"),
             ("OPENAI_BASE_URL", "http://localhost:19876/v1/"),
         ])
         .unwrap();
         assert_eq!(forced.provider, Provider::OpenAi);
         assert_eq!(forced.base, "http://localhost:19876/v1");
         assert_eq!(forced.model, "neutral");
-        assert_eq!(forced.fast_model, "fast");
         assert_eq!(
             configured(&[("ANTHROPIC_API_KEY", "test"), ("ANTHROPIC_MODEL", "legacy")])
                 .unwrap()

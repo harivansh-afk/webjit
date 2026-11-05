@@ -21,7 +21,6 @@ pub struct Run {
 #[serde(deny_unknown_fields)]
 pub struct Program {
     session: Option<String>,
-    language: Option<String>,
     program: String,
 }
 
@@ -115,22 +114,14 @@ impl Mcp {
         let session = p.session.as_deref().unwrap_or(&self.default_session);
         result(
             self.ops
-                .run(session, &p.goal, p.max_calls.unwrap_or(12))
+                .run(session, &p.goal, p.max_calls.unwrap_or(12), false)
                 .await,
         )
     }
     #[tool(description = "Execute a program with no model.")]
     async fn program(&self, Parameters(p): Parameters<Program>) -> CallToolResult {
         let session = p.session.as_deref().unwrap_or(&self.default_session);
-        let language = p.language.as_deref().unwrap_or("dsl");
-        if !matches!(language, "py" | "dsl") {
-            return result(Err(anyhow::anyhow!("language must be dsl or py")));
-        }
-        result(
-            self.ops
-                .program_language(session, &p.program, language)
-                .await,
-        )
+        result(self.ops.program(session, &p.program, None).await)
     }
     #[tool(description = "Creates the session tab, settles.")]
     async fn open(&self, Parameters(p): Parameters<Open>) -> CallToolResult {

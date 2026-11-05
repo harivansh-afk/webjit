@@ -11,15 +11,3 @@ serde_json.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
 tokio.workspace = true
-prost = "0.14"
-base64 = "0.22"
-prost-build = { version = "0.14", optional = true }
-protoc-bin-vendored = { version = "3", optional = true }
-
-[features]
-regen = ["dep:prost-build", "dep:protoc-bin-vendored"]
-
-
-[[example]]
-name = "regen"
-required-features = ["regen"]
