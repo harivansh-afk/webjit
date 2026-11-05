@@ -1,0 +1,168 @@
+{
+  "previously_capped_task_ids": [
+    "005be9dd91c95669d6ddde9ae667125c",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "26a0e5c21c145dd8448aa92f35bec5ea",
+    "29b7372d5a3884a2ba831af2d117af3c",
+    "3dca7cbe7d086619d837ff9f5312cebc",
+    "461ab9b0c7b20ac5f912704480979c65",
+    "5e1b8254c123c80178cc28e0afdb14f0",
+    "662ae0f2d3ac851dbcdd245f908277e3",
+    "95cad96f2e43f3c0d8efad1331c77c8c",
+    "99daaed9a83c266341d28aa40067d376",
+    "9bb63ad0e38d5691a618932a8b31c05a",
+    "9f1cba613830ca1c6a58f9498c06e679",
+    "bb314cb80f0f8489135cbf59074d11e2",
+    "bbbc243b4f18a7a897f0bc84e11d293f",
+    "c2153fc053112e89c2f103869c4d6890",
+    "cad62d2be0c53f08a416457486b3db23",
+    "d71be72aa25c3eab8eea47a0e60382e2",
+    "db1ffb5e60578597d1c3aa3c389ac7b1",
+    "e24662008c3be5d56f986f232fcec447"
+  ],
+  "arms": {
+    "off-r1": {
+      "attempted": 83,
+      "judged": 83,
+      "judge_a": 41,
+      "judge_b": 39,
+      "median_wall_s": 31.61514389887452,
+      "mean_calls": 6.604938271604938,
+      "total_tokens": 7791486,
+      "total_calls": 535,
+      "accounting_rows": 81,
+      "cap_hits": 10,
+      "at_call_12": 13,
+      "empty_answers": 11,
+      "crashes": 0,
+      "errors": [
+        {
+          "task": "2207bb4f21786690cfed20b37253fb8b",
+          "error": "navigate: action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS"
+        },
+        {
+          "task": "c2153fc053112e89c2f103869c4d6890",
+          "error": "TimeoutError: task exceeded wall-clock limit"
+        }
+      ],
+      "previously_capped_judge_b": 4,
+      "previously_capped_attempted": 19,
+      "previously_capped_judged": 19,
+      "ungraded_a": 0,
+      "ungraded_b": 2,
+      "loop_guard_triggers": 0,
+      "triggered_tasks": 0,
+      "best_effort_returns": 0,
+      "blocked_tasks": 11,
+      "trajectory_missing": [
+        "c2153fc053112e89c2f103869c4d6890"
+      ],
+      "trajectory_errors": [],
+      "trajectory_answer_redactions": [
+        "0632e496d37badee0350dad358f047c5"
+      ],
+      "runtime_commits": [
+        "ca34436ec26d2cb37223c13217698b6ec3fae530"
+      ]
+    },
+    "on-r1": {
+      "attempted": 83,
+      "judged": 83,
+      "judge_a": 22,
+      "judge_b": 28,
+      "median_wall_s": 17.219062455929816,
+      "mean_calls": 3.902439024390244,
+      "total_tokens": 3921943,
+      "total_calls": 320,
+      "accounting_rows": 82,
+      "cap_hits": 0,
+      "at_call_12": 0,
+      "empty_answers": 0,
+      "crashes": 0,
+      "errors": [
+        {
+          "task": "2207bb4f21786690cfed20b37253fb8b",
+          "error": "navigate: action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS"
+        }
+      ],
+      "previously_capped_judge_b": 2,
+      "previously_capped_attempted": 19,
+      "previously_capped_judged": 19,
+      "ungraded_a": 0,
+      "ungraded_b": 0,
+      "loop_guard_triggers": 93,
+      "triggered_tasks": 53,
+      "best_effort_returns": 40,
+      "blocked_tasks": 13,
+      "trajectory_missing": [],
+      "trajectory_errors": [],
+      "trajectory_answer_redactions": [],
+      "runtime_commits": [
+        "ca34436ec26d2cb37223c13217698b6ec3fae530"
+      ]
+    }
+  },
+  "paired": {
+    "1": {
+      "matched": 83,
+      "b_gains": [
+        "1fc28d91d25ccd1c6ba268101326a654",
+        "2532fd402d3c741b79894e6ff2269f53",
+        "26810ed9c123a62992e3eed31db3c5ee",
+        "871e7771cecb989972f138ecc373107b",
+        "9f1cba613830ca1c6a58f9498c06e679"
+      ],
+      "b_losses": [
+        "180ed2ec377ef3a4af9035a21522091a",
+        "26a0e5c21c145dd8448aa92f35bec5ea",
+        "3621b099326c7aebd2e2dac6be3b52d1",
+        "662ae0f2d3ac851dbcdd245f908277e3",
+        "6b5be1764692d1dc8f17dc4375b2daa8",
+        "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+        "853afd530c72f4b00ffc32ae854efaf8",
+        "9c97bab9c2abfb90a426cbe9addae8d0",
+        "b6d10e9bd19b4009a02dea0e98f4e1ae",
+        "bb518416a786fdb9b9bbf0c78515595e",
+        "bf3b311cc8dce16d3de844f4b5875dfd",
+        "c3307a70bb12ebf56cc9ec926b368f15",
+        "c521933dad9c0ef9f1dfa2f38b8e4405",
+        "c698ff3fc0f6cbce39947c597ab5749b",
+        "cad62d2be0c53f08a416457486b3db23",
+        "e7f6cca9a8875f98fee3b711ead3a444"
+      ],
+      "both_pass": [
+        "16200f51d63f0a47a58fa17acd49e368",
+        "34992feb69eb8e788faa06868b365c49",
+        "34ccd15a8ea8fd3895af83f5ccf62369",
+        "4091bdd3fa64a5b0d912bc08eaf9c824",
+        "47b93b9e649eadeb8d96a6e3df715c2d",
+        "4e0f5561a76478da87995dee00b09572",
+        "4e3f6a538cc1f7321cfc50260db9545d",
+        "4f903626f632586fe4728d6664947bab",
+        "52efbab520734ef9bf7c09ba0f62cdc8",
+        "5c00e9561eae94789443f405525a5869",
+        "6db4a0e346976f2729ba9afcd3208941",
+        "7b182a5087347d494b48a29dbc0f1d3e",
+        "92160852a6bbbc165cee4e14ab0b1d59",
+        "95cad96f2e43f3c0d8efad1331c77c8c",
+        "a11ecdff735b51372d536c866011af6f",
+        "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+        "bd1e3770b7181f6fce9c35e18caa9785",
+        "c09721cc937d4dcfb391a0bc2c574b28",
+        "c8d7f2aa7eb5dd074c48c9f76f8659ad",
+        "d5c34bf39eb6096ae5d439325cde4d32",
+        "e3ab665e01e7632ce33ac1aeca14aff6",
+        "f00e7accfb4a5e09680bdb326e6274ad",
+        "f389398d2eeb29e5571e00439c57eb76"
+      ]
+    },
+    "2": {
+      "matched": 0,
+      "b_gains": [],
+      "b_losses": [],
+      "both_pass": []
+    }
+  },
+  "complete": false,
+  "default_gate_passed": false
+}

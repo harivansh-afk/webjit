@@ -1,7 +1,8 @@
 # Capped planner loops
 
 Worktree `.worktrees/cap-loops`, branch `cap-loops`, based on main `52a667f`.
-Default is OFF pending two complete paired repeats. No merge or deployment.
+Default is **OFF**: the first full pair fails the accuracy gate. A second repeat
+is running to complete the requested measurement. No merge or deployment.
 
 ## Historical audit
 
@@ -113,7 +114,29 @@ label terminal best-effort responses separately from accepted evidence proofs.
 
 ## Paired measurement
 
-Pending: full 83-task on/off pair, then second repeat within the 3.5-hour budget.
+First full pair completed, including both judges: off **A 41, B 39**, on **A 22,
+B 28**, out of 83. Empty cap exhaustions fell **10 -> 0**, but B fell by 11,
+so the default remains OFF. The second repeat uses the same fixed binary.
+
+| Repeat / arm | N | Judge A | Judge B | Median wall s | Mean calls | Total tokens | Empty cap hits | Empty answers | Crashes | B on prior caps |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 / off | 83 | 41 | 39 | 31.62 | 6.60 | 7,791,486 | 10 | 11 | 0 | 4/19 |
+| 1 / on | 83 | 22 | 28 | 17.22 | 3.90 | 3,921,943 | 0 | 0 | 0 | 2/19 |
+
+Off has one redirect failure and one 180-second Thumbtack timeout; on has one
+redirect failure. No non-JSON failures. Off has two ungraded B JSON cells, retained
+as failures. Usage is available for 81/83 off and 82/83 on; unknown usage is not
+zero. The timeout has no completed trajectory. Other trajectories and judge joins
+passed consistency checks; one Cookpad answer is over-redacted by the existing
+privacy filter. The current guard also trusts existing BLOCKED headers; Parkers'
+captcha header accompanied normal content that control later navigated through.
+
+Measured runtime: `ca34436ec26d2cb37223c13217698b6ec3fae530`, pinned by the binary
+hash in [manifest.json](../../bench/results/cap-loops/manifest.json) and read back
+from every available trajectory. Subsequent edits affect reporting/docs/tests,
+not the measured runtime, harness or judges. Browser provenance is in
+[browser.json](../../bench/results/cap-loops/browser.json).
+
 Same scratch build-3 Chromium/profile/port 19234; Sonnet 5.5 agent, Opus 5.5 judges
 A/B, unchanged observations protocol, twelve-call cap. Off/on order alternates by
 task and reverses in repeat two. Registry, warm-first, atlas writes, SDK hints and
@@ -123,7 +146,7 @@ ungraded judge cells stay in the denominator; missing usage is not measured zero
 ## Validation and commands
 
 Every code/probe revision was committed and pushed before testing or measurement.
-`cargo test` passes; the initial compile attempt lacked a URL-type import and was
+`cargo test` passes (285 passed, 11 ignored); 36 Python harness tests pass; the initial compile attempt lacked a URL-type import and was
 fixed before tests passed. Five live model-free cases passed: partial cited return,
 ignored final-return request, flag-off cap, zero-call bot wall and redirect error.
 
@@ -136,7 +159,12 @@ export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-cap/launch.sh > /tmp/bdu-cap/browser.log 2>&1
 uv run --script bench/cap_probe.py --output /tmp/bdu-cap/probe.json
 uv run --script bench/cap_audit.py
+BDU_CDP=http://127.0.0.1:19234 uv run --no-project --with selectolax python -m unittest discover -s bench -p 'test_harness.py'
+env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/cap_loops.py --repeat 1 --deadline 1793887200 --output bench/results/cap-loops > /tmp/bdu-cap/pair-r1.log 2>&1
+uv run --script bench/cap_report.py
+# After the full first pair was judged, committed and pushed:
+env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/cap_loops.py --repeat 2 --deadline 1793887200 --output bench/results/cap-loops > /tmp/bdu-cap/pair-r2.log 2>&1
 ```
 
-Outstanding: paired results/default decision, final trajectory inspection, PR,
+Outstanding: second repeat and final trajectory inspection, PR,
 and scratch-browser cleanup. No other browser port has been contacted.
