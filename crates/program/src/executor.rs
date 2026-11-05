@@ -149,6 +149,7 @@ pub struct Executor {
     navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
     strict_effects: bool,
+    pub navigated: bool,
     surface: Arc<dyn Surface>,
     tabs: Option<Arc<dyn Tabs>>,
     max_parallel: usize,
@@ -188,6 +189,7 @@ impl Executor {
             guards: Vec::new(),
             effects: Vec::new(),
             strict_effects: true,
+            navigated: false,
             surface,
             tabs: None,
             max_parallel: 6,
@@ -1045,7 +1047,9 @@ impl Executor {
     pub fn begin_steps(&mut self, goal: &str) {
         self.begin_evidence_run();
         self.evidence_required = true;
-        if self.requirements.is_empty() { self.requirements.push(goal.to_string()); }
+        if self.requirements.is_empty() {
+            self.requirements.push(goal.to_string());
+        }
     }
 
     /// Continue a single interactive program without resetting host read provenance.
@@ -1104,6 +1108,7 @@ impl Executor {
                             Ok(())
                         })
                         .await?;
+                        self.navigated = true;
                         self.check_landing().await?;
                     }
                     stmt if stmt.is_action() => {

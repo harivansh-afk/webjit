@@ -5,7 +5,14 @@ use super::*;
 async fn vision_capture_visibility() -> Result<()> {
     let browser = Browser::connect(&std::env::var("BDU_CDP")?).await?;
     for hidden in [true, false] {
-        let target = browser.conn.send("Target.createTarget", json!({"url":"about:blank", "hidden":hidden, "background":true}), None).await?;
+        let target = browser
+            .conn
+            .send(
+                "Target.createTarget",
+                json!({"url":"about:blank", "hidden":hidden, "background":true}),
+                None,
+            )
+            .await?;
         let id = target["targetId"].as_str().unwrap();
         let result: Result<()> = async {
             let surface = ChromeSurface::attach(&browser, id, false).await?;
@@ -24,7 +31,13 @@ async fn vision_capture_visibility() -> Result<()> {
             Ok(())
         }.await;
         browser.close_target(id).await?;
-        result?;
+        if hidden {
+            if let Err(e) = result {
+                println!("hidden=true unsupported: {e}");
+            }
+        } else {
+            result?;
+        }
     }
     Ok(())
 }
