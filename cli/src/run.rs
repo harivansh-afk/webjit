@@ -565,11 +565,12 @@ pub async fn run(
     while (r.model_calls as usize) < max_calls {
         if vision_enabled && !r.vision_triggered {
             if let Some(reason) =
-                vision_trigger(&r.deopts, find_url(goal).is_some() || !r.effects.is_empty())
+                vision_trigger(&r.deopts, find_url(goal).is_some() || r.effects.iter().any(|e| e.effect.navigation_started))
             {
                 r.vision_triggered = true;
                 r.vision_trigger_reason = Some(reason);
                 vision_client = Some(Client::vision()?);
+                exec.begin_steps(goal);
             }
         }
         if r.vision_triggered && r.vision_steps >= 10 {
@@ -1526,6 +1527,9 @@ fn vision_program(reply: &bdu_model::Reply) -> Result<bdu_core::Program, String>
     }
     let src = &reply.program.as_ref().ok_or("missing vision action")?.1;
     let program = parse(src).map_err(|e| e.to_string())?;
+    if program.steps.iter().any(|s| matches!(s, Stmt::Require {..})) {
+        return Err("vision cannot change the established requirements".into());
+    }
     let actions: Vec<_> = program
         .steps
         .iter()
@@ -1545,4 +1549,36 @@ fn vision_program(reply: &bdu_model::Reply) -> Result<bdu_core::Program, String>
         return Err("unsupported vision action; use a current ref and one action".into());
     }
     Ok(program)
+}
+
+#[cfg(test)]
+mod vision_tests {
+    use super::*;
+    #[test]
+    fn trigger_is_exact_and_counts_all_reasons() {
+        assert_eq!(vision_trigger(&[], true), None);
+        let eof = vec![json!({"reason":"program ended without return"})];
+        assert_eq!(vision_trigger(&eof, false), None);
+        assert!(vision_trigger(&eof, true).is_some());
+        let other = vec![json!({"reason":"missing run_program"})];
+        assert_eq!(vision_trigger(&other, true), None);
+        assert!(vision_trigger(&[other[0].clone(), json!({"reason":"anything"})], false).is_some());
+    }
+    fn reply(src: &str) -> bdu_model::Reply {
+        bdu_model::Reply { content:json!([{"type":"tool_use","name":"run_program","input":{"language":"dsl","program":src}}]),
+            program:Some(("a".into(),src.into())), text:String::new(), usage:Default::default(), model:"test".into() }
+    }
+    #[test]
+    fn reject_multiple_actions_and_proof_fabrication_before_execution() {
+        for src in ["click e12", "fill e2 = hello", "key Enter", "scroll 700", "navigate https://example.com", "read p = heading", "return {p} proved r1=p"] {
+            assert!(vision_program(&reply(src)).is_ok(), "{src}");
+        }
+        for src in ["click e12\nclick e13", "fill e12 = hello submit", "click button", "require invented\nread p = heading", "screenshot", "return bare", "data x = 42", "expect text x"] {
+            assert!(vision_program(&reply(src)).is_err(), "{src}");
+        }
+        let mut r = reply("click e12");
+        let duplicate = r.content[0].clone();
+        r.content.as_array_mut().unwrap().push(duplicate);
+        assert!(vision_program(&r).is_err());
+    }
 }

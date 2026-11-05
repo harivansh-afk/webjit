@@ -1040,6 +1040,14 @@ impl Executor {
         self.begin_evidence_run();
         self.run_impl(program, vars, true).await
     }
+    /// Begin a new interactive evidence scope. Screenshots and planner variables
+    /// do not become read provenance merely by being present in its context.
+    pub fn begin_steps(&mut self, goal: &str) {
+        self.begin_evidence_run();
+        self.evidence_required = true;
+        if self.requirements.is_empty() { self.requirements.push(goal.to_string()); }
+    }
+
     /// Continue a single interactive program without resetting host read provenance.
     /// The caller validates one action before invoking this entry point.
     pub async fn run_step(&mut self, program: &Program, vars: HashMap<String, String>) -> Outcome {
