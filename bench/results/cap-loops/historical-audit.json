@@ -3298,8 +3298,8 @@
       "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
       "completed": false,
       "empty_answer": true,
-      "category": "executor",
-      "assessment": "Qatar: missing Baggage/list selector, obscured Help, Economy guard on Help; repeated baggage-link reads, root reset at 9, animals page at 10, offscreen breadcrumb.",
+      "category": "no_reads",
+      "assessment": "Qatar: missing-return loop; calls 9/10 reread baggage/allowance links and add only empty values after root/animals navigation. Calls 1/2/4/6/11 also fail selectors/actions/guards; final navigation read at 12 again omits return.",
       "calls": [
         {
           "call": 1,

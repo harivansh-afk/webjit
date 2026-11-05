@@ -1,12 +1,12 @@
 | Primary classification | R1 empty caps | R2 empty caps | All 12-call rows |
 |---|---:|---:|---:|
 | Same guard on same page | 1 | 0 | 1 |
-| Missing return with no new reads | 0 | 0 | 0 |
+| Missing return with no new reads | 0 | 1 | 1 |
 | Alternating two pages | 0 | 0 | 0 |
 | Bot wall or login | 3 | 3 | 6 |
 | Root navigation every call | 0 | 0 | 0 |
 | Search never finds entity | 4 | 3 | 7 |
-| Repeated executor errors | 5 | 4 | 11 |
+| Repeated executor errors | 5 | 3 | 10 |
 | Other (see per-row notes) | 3 | 2 | 6 |
 | **Total** | **16** | **12** | **31** |
 
@@ -30,7 +30,7 @@
 | 1 / `d71be72aa25c3eab8eea47a0e60382e2` | Repeated executor errors | Apple: offscreen global/local navigation and missing Tech Specs link repeat; scroll/read detours never expose requested page. |
 | 1 / `db1ffb5e60578597d1c3aa3c389ac7b1` | Bot wall or login | Google Shopping: search -> /sorry traffic wall; root retries at 3/6/8 and category navigation still end at /sorry. Repeated missing tool calls. |
 | 1 / `e24662008c3be5d56f986f232fcec447` | Search never finds entity | Google Finance: obsolete search labels; moves into #research; root navigation refused, Home obscured, asks new chat UI for WWE without extracting stock history. |
-| 2 / `005be9dd91c95669d6ddde9ae667125c` | Repeated executor errors | Qatar: missing Baggage/list selector, obscured Help, Economy guard on Help; repeated baggage-link reads, root reset at 9, animals page at 10, offscreen breadcrumb. |
+| 2 / `005be9dd91c95669d6ddde9ae667125c` | Missing return with no new reads | Qatar: missing-return loop; calls 9/10 reread baggage/allowance links and add only empty values after root/animals navigation. Calls 1/2/4/6/11 also fail selectors/actions/guards; final navigation read at 12 again omits return. |
 | 2 / `20a460a8fe1971b84411c5b1e6ac4186` | Repeated executor errors | StubHub: Edit/searchbox/textbox/combobox absent; search/location controls obscured and Charlottesville text offscreen. Cannot set Las Vegas. |
 | 2 / `271b36efd4346721b5542488ff997042` | Repeated executor errors | Best Buy: three obscured search attempts, menu route, bad checked-state guards. Recovers and returns at 12; both judges pass. Not an empty cap. |
 | 2 / `29b7372d5a3884a2ba831af2d117af3c` | Search never finds entity | Google Finance Microsoft: legacy search labels and MSFT URL guard fail; #research reads, denied root reset, obscured Home. Eventually clicks option on call 12 but omits return. |

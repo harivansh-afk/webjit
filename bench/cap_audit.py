@@ -31,7 +31,7 @@ CLASS = {
  (1,'d71'): ('executor', 'Apple: offscreen global/local navigation and missing Tech Specs link repeat; scroll/read detours never expose requested page.'),
  (1,'db1'): ('blocked', 'Google Shopping: search -> /sorry traffic wall; root retries at 3/6/8 and category navigation still end at /sorry. Repeated missing tool calls.'),
  (1,'e24'): ('search', 'Google Finance: obsolete search labels; moves into #research; root navigation refused, Home obscured, asks new chat UI for WWE without extracting stock history.'),
- (2,'005'): ('executor', 'Qatar: missing Baggage/list selector, obscured Help, Economy guard on Help; repeated baggage-link reads, root reset at 9, animals page at 10, offscreen breadcrumb.'),
+ (2,'005'): ('no_reads', 'Qatar: missing-return loop; calls 9/10 reread baggage/allowance links and add only empty values after root/animals navigation. Calls 1/2/4/6/11 also fail selectors/actions/guards; final navigation read at 12 again omits return.'),
  (2,'20a'): ('executor', 'StubHub: Edit/searchbox/textbox/combobox absent; search/location controls obscured and Charlottesville text offscreen. Cannot set Las Vegas.'),
  (2,'271'): ('executor', 'Best Buy: three obscured search attempts, menu route, bad checked-state guards. Recovers and returns at 12; both judges pass. Not an empty cap.'),
  (2,'29b'): ('search', 'Google Finance Microsoft: legacy search labels and MSFT URL guard fail; #research reads, denied root reset, obscured Home. Eventually clicks option on call 12 but omits return.'),
