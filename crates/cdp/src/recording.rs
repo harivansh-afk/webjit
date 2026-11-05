@@ -91,7 +91,7 @@ impl Recording {
     }
     /// Returns the row to populate with getResponseBody after loadingFinished.
     pub fn event(&mut self, session: &str, method: &str, p: &Value) -> Option<usize> {
-        if !self.enabled || self.rows.len() >= 2048 {
+        if !self.enabled || (self.rows.len() >= 2048 && method == "Network.requestWillBeSent") {
             return None;
         }
         let id = p["requestId"].as_str().unwrap_or_default();
@@ -190,6 +190,32 @@ impl Recording {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn disabled_recording_never_captures_or_requests_bodies() {
+        let mut recorder = Recording {
+            enabled: false,
+            ..Default::default()
+        };
+        assert!(recorder
+            .mark("s", "navigate", "https://example.com")
+            .is_null());
+        for method in [
+            "Network.requestWillBeSent",
+            "Network.responseReceived",
+            "Network.loadingFinished",
+        ] {
+            assert!(recorder
+                .event(
+                    "s",
+                    method,
+                    &json!({"requestId":"1", "request":{"url":"https://example.com"}})
+                )
+                .is_none());
+        }
+        assert!(recorder.rows.is_empty());
+        assert_eq!(recorder.bodies_pending, 0);
+    }
+
     #[test]
     fn unicode_separators_stay_on_one_jsonl_line() {
         let row = json!({"body":"a\u{0085}b\u{2028}c\u{2029}d\n"});

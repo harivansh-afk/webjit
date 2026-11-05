@@ -141,6 +141,7 @@ Anthropic is the default. OpenAI-compatible Chat Completions is selected with `W
 | `WEBJIT_CHROMIUM` | Browser executable; overrides all discovery. |
 | `WEBJIT_MODEL` | Provider model; otherwise uses the provider default. |
 | `WEBJIT_PROVIDER` | `anthropic` or `openai`. |
+| `WEBJIT_JIT` | `0` disables recording, compilation, and warm-first together; enabled by default. |
 | `WEBJIT_NO_SCREENSHOT` | `1` disables automatic/program screenshot attachments. |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` | Anthropic authentication. |
 | `ANTHROPIC_BASE_URL` / `ANTHROPIC_MODEL` | Optional endpoint and fallback model. |
@@ -148,7 +149,7 @@ Anthropic is the default. OpenAI-compatible Chat Completions is selected with `W
 
 `WEBJIT_CHROMIUM_DEFAULT` is a **build-time** setting used by the Linux Nix package, not a runtime override. Discovery order is explicit executable, compiled default, downloaded Chrome, PATH, then macOS application folders.
 
-Data lives under `~/.local/share/webjit` on Linux (`XDG_DATA_HOME`) or `~/Library/Application Support/webjit` on macOS. Browser state and its diagnostic log use the state directory; session mappings use the runtime directory, with a private temporary-directory fallback. `doctor` prints exact paths and sizes. Normal runs create no recordings or per-run logs: only successful registry entries and explicitly saved screenshots persist, alongside the browser profile/state.
+Data lives under `~/.local/share/webjit` on Linux (`XDG_DATA_HOME`) or `~/Library/Application Support/webjit` on macOS. Browser state and its diagnostic log use the state directory; session mappings use the runtime directory, with a private temporary-directory fallback. `doctor` prints exact paths and sizes. With JIT enabled, runs record data calls and compile them into the atlas. Successful ingest deletes raw recordings; failed ingest and warm diagnostics share a newest-20 runs bound. Registry entries, requested screenshots, and the browser profile/state also persist.
 
 ## Layout
 
@@ -161,6 +162,8 @@ crates/settle/    Quiescence and native navigation settling
 crates/program/   Python sandbox and guarded host primitives
 crates/model/     One system prompt and streaming provider clients
 crates/registry/  Local evidence-checked program replay
+crates/verify/    OpenAI Decisions routing and verification
+jit/              Embedded recorder compiler, typed site APIs, live row checks
 skills/webjit/       Embedded agent reference
 chromium/         Nix derivation and optional Agent protocol patches
 ```

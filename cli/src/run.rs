@@ -170,6 +170,7 @@ pub async fn run(
     let mut warm = warm_attempt(goal, session, cdp).await;
     if warm.success {
         warm.url = surface.url().await?;
+        warm.wall_s = start.elapsed().as_secs_f64();
         return Ok(warm);
     }
     let registry = (!no_registry)

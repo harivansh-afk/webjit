@@ -11,14 +11,29 @@ use std::{
 static SOURCE: Dir<'_> = include_dir!("$OUT_DIR/jit");
 
 pub fn project() -> Result<PathBuf> {
+    project_at(&webjit_core::data_dir())
+}
+
+fn project_at(data: &Path) -> Result<PathBuf> {
+    use std::os::fd::AsRawFd;
+    let parent = data.join("jit");
+    std::fs::create_dir_all(&parent)?;
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(parent.join(".extract.lock"))?;
+    anyhow::ensure!(
+        unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } == 0,
+        "cannot lock compiler extraction"
+    );
     let mut hash = Sha256::new();
     for file in SOURCE.files() {
         hash.update(file.path().to_string_lossy().as_bytes());
         hash.update(file.contents());
     }
-    let root = webjit_core::data_dir()
-        .join("jit")
-        .join(format!("{:x}", hash.finalize()));
+    let root = parent.join(format!("{:x}", hash.finalize()));
     if root.join(".ready").exists() {
         return Ok(root);
     }
@@ -148,5 +163,59 @@ mod tests {
         assert!(SOURCE.get_file("cli.py").is_some());
         assert!(SOURCE.get_file("uv.lock").is_some());
         assert!(SOURCE.dirs().next().is_none());
+    }
+    #[test]
+    fn extracted_compiler_and_retention_are_complete() {
+        let data = std::env::temp_dir().join(format!("webjit-embed-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&data);
+        let project = project_at(&data).unwrap();
+        for file in SOURCE.files() {
+            assert_eq!(
+                std::fs::read(project.join(file.path())).unwrap(),
+                file.contents()
+            );
+        }
+        assert!(project.join(".ready").exists());
+        assert!(!project.join("tests").exists());
+        assert_eq!(project_at(&data).unwrap(), project);
+        let runs = data.join("runs");
+        for i in 0..25 {
+            std::fs::create_dir_all(runs.join(format!("{i:02}"))).unwrap();
+        }
+        prune(&runs, 20).unwrap();
+        assert_eq!(std::fs::read_dir(&runs).unwrap().count(), 20);
+        assert!(!runs.join("04").exists());
+        assert!(runs.join("05").exists());
+        std::fs::remove_dir_all(data).unwrap();
+    }
+
+    #[tokio::test]
+    #[ignore = "requires uv and cached Python dependencies; exercises the extracted compiler"]
+    async fn embedded_compiler_runs_without_checkout() {
+        let data = std::env::temp_dir().join(format!("webjit-embed-live-{}", std::process::id()));
+        let project = project_at(&data).unwrap();
+        let recording = data.join("requests.jsonl");
+        std::fs::write(&recording, "").unwrap();
+        let output = tokio::process::Command::new("uv")
+            .args(["run", "--project"])
+            .arg(&project)
+            .args(["jit", "ingest"])
+            .arg(&recording)
+            .arg("--atlas")
+            .arg(data.join("atlas"))
+            .current_dir(&data)
+            .output()
+            .await
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&output.stdout).unwrap(),
+            serde_json::json!([])
+        );
+        std::fs::remove_dir_all(data).unwrap();
     }
 }

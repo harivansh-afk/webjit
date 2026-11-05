@@ -29,7 +29,7 @@ impl Drop for Close {
 }
 
 #[tokio::test]
-#[ignore = "requires Chrome at WEBJIT_CDP (default http://127.0.0.1:19222)"]
+#[ignore = "requires disposable Chrome at WEBJIT_CDP"]
 async fn actionability_and_effects() {
     let _close = Close;
     let html = r#"<!doctype html><title>WEBJIT actionability acceptance</title>
@@ -60,7 +60,7 @@ async fn actionability_and_effects() {
     let url = format!("data:text/html,{encoded}");
     ok(&["open", &url]);
     let browser = Browser::connect(
-        &std::env::var("WEBJIT_CDP").unwrap_or_else(|_| "http://127.0.0.1:19222".into()),
+        &std::env::var("WEBJIT_CDP").expect("set WEBJIT_CDP to a disposable browser"),
     )
     .await
     .unwrap();
@@ -129,7 +129,7 @@ async fn actionability_and_effects() {
         "webjit-actionability-{}.webjit",
         std::process::id()
     ));
-    std::fs::write(&path, "click('button No effect')\ndone('done')\n").unwrap();
+    std::fs::write(&path, "click('button \"No effect\"')\ndone('done')\n").unwrap();
     let output = command(&["program", path.to_str().unwrap()]);
     assert!(!output.status.success());
     let strict: Value = serde_json::from_slice(&output.stdout).unwrap();

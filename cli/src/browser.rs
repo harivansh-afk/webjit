@@ -559,14 +559,28 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         .output()
         .ok()
         .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .and_then(|o| {
+            let path = String::from_utf8_lossy(&o.stdout).trim().to_owned();
+            Command::new(&path)
+                .arg("--version")
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| format!("{} ({path})", String::from_utf8_lossy(&o.stdout).trim()))
+        })
         .unwrap_or_else(|| "Python >=3.12 missing; run uv python install 3.12".into());
+    let jit = if !webjit_core::jit_enabled() {
+        "disabled".into()
+    } else {
+        crate::jit::unavailable()
+            .unwrap_or_else(|| "ready; cold runs compile, warm runs check live rows".into())
+    };
     let atlas = webjit_core::atlas_dir();
-    let text = format!("uv: {uv}\nPython >=3.12: {python}\natlas: {} ({} bytes)\nbrowser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+    let text = format!("JIT: {jit}\nuv: {uv}\nPython >=3.12: {python}\natlas: {} ({} bytes)\nbrowser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"browser":browser,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"uv":uv,"python":python,"atlas":atlas,"browser":browser,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 

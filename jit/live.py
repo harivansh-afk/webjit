@@ -216,14 +216,15 @@ class LiveAnswer:
                      messages=[{'role':'user','content':json.dumps(dict(goal=self.goal,observation=evidence(self.result['rows'])),ensure_ascii=False)}])
         self.result['model_calls']=1
         (self.audit/'phrase-request.json').write_text(json.dumps(request,indent=2))
-        if os.environ.get('WEBJIT_PROVIDER') in ('openai', 'openai-compatible') or not (os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('ANTHROPIC_AUTH_TOKEN')):
-            body = dict(model=os.environ.get('WEBJIT_MODEL') or os.environ.get('OPENAI_MODEL') or 'gpt-5-mini', instructions=request['system'], input=request['messages'][0]['content'])
+        if os.environ.get('WEBJIT_PROVIDER') == 'openai' or not (os.environ.get('ANTHROPIC_API_KEY') or os.environ.get('ANTHROPIC_AUTH_TOKEN')):
+            body = dict(model=os.environ.get('WEBJIT_MODEL') or os.environ.get('ANTHROPIC_MODEL') or 'gpt-5-mini', messages=[{'role':'system','content':request['system']}, *request['messages']])
             async with httpx.AsyncClient(timeout=self.remaining()) as client:
-                reply = await client.post(os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')+'/responses', headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']}, json=body)
+                reply = await client.post(os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')+'/chat/completions', headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']}, json=body)
                 reply.raise_for_status()
                 value = reply.json()
-            if value.get('status') != 'completed': raise ValueError('Phrasing response incomplete')
-            self.result['answer'] = ''.join(c.get('text','') for item in value.get('output',[]) for c in item.get('content',[]) if c.get('type') == 'output_text')
+            choice = value['choices'][0]
+            if choice.get('finish_reason') != 'stop': raise ValueError('Phrasing response incomplete')
+            self.result['answer'] = choice['message']['content']
             return
         async with asyncio.timeout(self.remaining()):
             async with anthropic.AsyncAnthropic(**auth,max_retries=0,timeout=self.remaining()) as client:

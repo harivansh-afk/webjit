@@ -702,7 +702,7 @@ impl Executor {
             vars.keys().filter(|k| k.starts_with("read")).count() + 1
         );
         self.evidence_reads.insert(key.clone());
-        vars.insert(key, value.clone());
+        vars.insert(key.clone(), value.clone());
         if name == "read_all" {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
@@ -739,7 +739,7 @@ impl Executor {
                     self.remember_hrefs(&format!("link -> {href}"), &tree.url);
                 }
             }
-            return Ok(Obj::list(
+            let rows = Obj::list(
                 node.walk()
                     .filter(|n| {
                         !n.name.is_empty()
@@ -749,7 +749,9 @@ impl Executor {
                             || !n.states.is_empty()
                     })
                     .map(node_dict),
-            ));
+            );
+            vars.insert(key, object_json(rows.as_ref(), 0)?.to_string());
+            return Ok(rows);
         }
         Ok(Obj::string(value))
     }

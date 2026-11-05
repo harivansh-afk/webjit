@@ -103,16 +103,17 @@ pub fn parameterize(goal: &str, program: &str) -> (String, String, BTreeMap<Stri
 }
 
 fn template_regex(template: &str) -> Result<Regex> {
+    let template = squash(template);
     let mut pat = String::from("^");
     let slot = Regex::new(r"\{p\d+\}").unwrap();
     let mut last = 0;
-    for m in slot.find_iter(template) {
-        pat.push_str(&regex::escape(&squash(&template[last..m.start()])));
+    for m in slot.find_iter(&template) {
+        pat.push_str(&regex::escape(&template[last..m.start()]));
         let name = &template[m.start() + 1..m.end() - 1];
         pat.push_str(&format!("(?P<{name}>.+?)"));
         last = m.end();
     }
-    pat.push_str(&regex::escape(&squash(&template[last..])));
+    pat.push_str(&regex::escape(&template[last..]));
     pat.push('$');
     Regex::new(&format!("(?is){pat}")).context("template regex")
 }
@@ -334,11 +335,60 @@ fn rewrite_python_strings(source: &str, mut replace: impl FnMut(&str) -> String)
 }
 
 fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<String, String>) {
-    let mut literals = Vec::new();
-    rewrite_python_strings(program, |value| {
-        literals.push(value.to_string());
-        value.to_string()
-    });
+    use ruff_python_ast::{
+        self as ast,
+        visitor::{walk_expr, Visitor},
+    };
+    // Only goal inputs become slots; requirement labels must not wildcard a task.
+    struct Inputs(Vec<String>);
+    impl<'a> Visitor<'a> for Inputs {
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            if let ast::Expr::Call(call) = expr {
+                if let ast::Expr::Name(name) = call.func.as_ref() {
+                    let input = match name.id.as_str() {
+                        "fill" => Some((1, "text")),
+                        "select" => Some((1, "value")),
+                        "find" => Some((0, "query")),
+                        _ => None,
+                    };
+                    if let Some((index, keyword)) = input {
+                        if let Some(ast::Expr::StringLiteral(value)) =
+                            call.arguments.args.get(index).or_else(|| {
+                                call.arguments
+                                    .keywords
+                                    .iter()
+                                    .find(|k| k.arg.as_ref().is_some_and(|a| a.as_str() == keyword))
+                                    .map(|k| &k.value)
+                            })
+                        {
+                            self.0.push(value.value.to_str().to_owned());
+                        }
+                    }
+                }
+                if let ast::Expr::Attribute(attr) = call.func.as_ref() {
+                    if matches!(attr.value.as_ref(), ast::Expr::Name(name) if name.id.as_str() == "site")
+                    {
+                        for value in call
+                            .arguments
+                            .args
+                            .iter()
+                            .chain(call.arguments.keywords.iter().map(|k| &k.value))
+                        {
+                            if let ast::Expr::StringLiteral(value) = value {
+                                self.0.push(value.value.to_str().to_owned());
+                            }
+                        }
+                    }
+                }
+            }
+            walk_expr(self, expr);
+        }
+    }
+    let mut inputs = Inputs(Vec::new());
+    if let Ok(parsed) = ruff_python_parser::parse_module(program) {
+        inputs.visit_body(&parsed.syntax().body);
+    }
+    let mut literals = inputs.0;
     literals.sort_by_key(|s| std::cmp::Reverse(s.len()));
     literals.dedup();
     let mut goal_t = goal.to_string();
@@ -447,5 +497,16 @@ mod tests {
             Some("github.com")
         );
         assert!(site_of("no url here").is_none());
+    }
+    #[test]
+    fn template_spacing_and_requirement_labels_are_not_goal_wildcards() {
+        let regex = template_regex("{p1} {p2}").unwrap();
+        let matched = regex.captures("first second").unwrap();
+        assert_eq!(&matched["p1"], "first");
+        assert_eq!(&matched["p2"], "second");
+        let goal = "https://example.com report the information link";
+        let (template, _, params) = parameterize(goal, "require('report the information link')\nnavigate('https://example.com')\ndone(read('link Learn more'), proved={'r1':'read1'})");
+        assert_eq!(template, goal);
+        assert!(params.is_empty());
     }
 }
