@@ -1346,7 +1346,7 @@ impl Executor {
                             if let Some(r) = refs.first() { self.line_targets.insert(var.clone(), (value.clone(), *r)); }
                             // Finding a control is not evidence for the goal's factual requirements.
                             vars.insert(var.clone(), value);
-                            continue;
+                            return Ok(None);
                         }
                         let s = self.surface.clone();
                         let value = match operation.as_str() {
