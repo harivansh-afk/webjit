@@ -139,7 +139,7 @@ pub fn alternatives(goal: &str, brief: &str, hrefs: &[String], url: &str) -> Str
         out.push_str(&format!("Seen href: {href}\n"));
     }
     // Read metadata only; no SDK loading, model calls, or mutation of the atlas.
-    if let Ok(page) = url::Url::parse(url) {
+    if let Ok(page) = reqwest::Url::parse(url) {
         if let Some(host) = page.host_str() {
             let root = std::env::var_os("BDU_ATLAS_DIR")
                 .map(std::path::PathBuf::from)
