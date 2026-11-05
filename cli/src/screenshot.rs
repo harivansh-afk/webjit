@@ -44,6 +44,12 @@ fn screenshot_params(x: f64, y: f64, width: f64, height: f64, density: f64) -> V
 }
 
 pub async fn capture(surface: &ChromeSurface) -> Result<Shot> {
+    capture_quality(surface, 60).await
+}
+pub async fn capture_vision(surface: &ChromeSurface) -> Result<Shot> {
+    capture_quality(surface, 70).await
+}
+async fn capture_quality(surface: &ChromeSurface, quality: u8) -> Result<Shot> {
     let metrics = surface.page.cmd("Page.getLayoutMetrics", json!({})).await?;
     let viewport = &metrics["cssVisualViewport"];
     let width = viewport["clientWidth"].as_f64().context("viewport width")?;
@@ -59,16 +65,17 @@ pub async fn capture(surface: &ChromeSurface) -> Result<Shot> {
         .unwrap_or(1.0);
     let image = surface
         .page
-        .cmd(
-            "Page.captureScreenshot",
-            screenshot_params(
+        .cmd("Page.captureScreenshot", {
+            let mut params = screenshot_params(
                 viewport["pageX"].as_f64().unwrap_or(0.0),
                 viewport["pageY"].as_f64().unwrap_or(0.0),
                 width,
                 height,
                 density,
-            ),
-        )
+            );
+            params["quality"] = json!(quality);
+            params
+        })
         .await?;
     let data = image["data"]
         .as_str()

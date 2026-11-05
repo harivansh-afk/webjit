@@ -425,7 +425,10 @@ impl Executor {
                 rest = tail;
             }
             if answer.trim().is_empty() {
-                return Err("Ungrounded answer: return an answer supported by the cited reads or guards.".into());
+                return Err(
+                    "Ungrounded answer: return an answer supported by the cited reads or guards."
+                        .into(),
+                );
             }
             summary = Some(
                 self.requirements
@@ -1037,6 +1040,15 @@ impl Executor {
         self.begin_evidence_run();
         self.run_impl(program, vars, true).await
     }
+    /// Continue a single interactive program without resetting host read provenance.
+    /// The caller validates one action before invoking this entry point.
+    pub async fn run_step(&mut self, program: &Program, vars: HashMap<String, String>) -> Outcome {
+        self.evidence_required = true;
+        self.proof_summary = None;
+        self.tree = None;
+        self.run_impl(program, vars, true).await
+    }
+
     async fn run_impl(
         &mut self,
         program: &Program,

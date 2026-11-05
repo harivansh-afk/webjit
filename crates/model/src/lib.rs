@@ -95,6 +95,22 @@ impl Client {
         )
     }
 
+    /// A separate immutable prompt for bounded visual steps; planner prefix is untouched.
+    pub fn vision() -> Result<Self> {
+        let mut client = Self::from_env()?;
+        anyhow::ensure!(
+            client.provider == Provider::Anthropic,
+            "vision fallback requires Anthropic"
+        );
+        client.system = json!([{"type":"text", "text":include_str!("vision.md"),
+            "cache_control":{"type":"ephemeral"}}]);
+        client.tools = json!([{"name":"run_program", "description":"Execute exactly one browser action",
+            "input_schema":{"type":"object", "properties":{
+                "language":{"type":"string","enum":["dsl"]},
+                "program":{"type":"string"}}, "required":["language","program"]}}]);
+        Ok(client)
+    }
+
     // Inject environment reads so selection tests never mutate process-wide secrets.
     fn from_settings(get: impl Fn(&str) -> Option<String>, has_anthropic: bool) -> Result<Self> {
         let provider = match get("BDU_PROVIDER").as_deref() {

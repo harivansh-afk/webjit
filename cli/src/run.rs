@@ -88,6 +88,12 @@ pub struct RunResult {
     /// Assessment of the terminal return; absent when disabled or unavailable.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verified: Option<bool>,
+    pub vision_triggered: bool,
+    pub vision_steps: u32,
+    pub vision_trigger_reason: Option<String>,
+    pub vision_image_bytes: u64,
+    pub planner_tokens: u64,
+    pub vision_tokens: u64,
     pub screenshots: u32,
     pub screenshot_bytes: u64,
 }
@@ -554,87 +560,146 @@ pub async fn run(
     let mut verification = Verification::new(VerifyMode::from_env());
     let mut previous_brief = brief;
     let mut vars: HashMap<String, String> = HashMap::new();
+    let vision_enabled = std::env::var("BDU_VISION_FALLBACK").as_deref() == Ok("1");
+    let mut vision_client = None;
     while (r.model_calls as usize) < max_calls {
+        if vision_enabled && !r.vision_triggered {
+            if let Some(reason) =
+                vision_trigger(&r.deopts, find_url(goal).is_some() || !r.effects.is_empty())
+            {
+                r.vision_triggered = true;
+                r.vision_trigger_reason = Some(reason);
+                vision_client = Some(Client::vision()?);
+            }
+        }
+        if r.vision_triggered && r.vision_steps >= 10 {
+            break;
+        }
+
         let model = client.model.clone();
         let phase_start = Instant::now();
-        let (tx, rx) = tokio::sync::mpsc::channel(64);
-        let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
-        let model_client = client.clone();
-        let call_model = model.clone();
-        let call_messages = messages.clone();
-        let generation = tokio::spawn(async move {
-            let reply = model_client
-                .call_stream(&call_model, &call_messages, |event| {
-                    let _ = line_tx.send(event);
-                })
-                .await;
-            let model_ms = phase_start.elapsed().as_millis() as u64;
-            if verbose {
-                eprintln!(
-                    "[{} ms] model complete ({model_ms} ms)",
-                    start.elapsed().as_millis()
-                );
-            }
-            drop(line_tx);
-            (reply, model_ms)
-        });
-        let (lang_tx, lang_rx) = tokio::sync::oneshot::channel();
-        let forward = async move {
-            let mut lang_tx = Some(lang_tx);
-            let mut buffered = Vec::new();
-            let mut selected = language.to_string();
-            while let Some(event) = line_rx.recv().await {
-                match event {
-                    StreamEvent::Language(tag) if lang_tx.is_some() => {
-                        selected = tag;
-                        let _ = lang_tx.take().unwrap().send(selected.clone());
-                        for line in buffered.drain(..) {
-                            let _ = tx.send(line).await;
+        let (reply, mut outcome, executed_language, model_ms) = if let Some(vc) = &vision_client {
+            surface
+                .page
+                .cmd(
+                    "Emulation.setDeviceMetricsOverride",
+                    json!({
+                        "width":1280,"height":900,"deviceScaleFactor":1,"mobile":false
+                    }),
+                )
+                .await?;
+            surface.settle().await?;
+            let brief = surface.verified_brief(3000).await?;
+            exec.remember_brief(&brief).await?;
+            let shot = crate::screenshot::capture_vision(&surface).await?;
+            let (requirements, reads, guards) = exec.verification_evidence(&vars);
+            let context = format!("GOAL: {goal}\nRequirements: {requirements:?}\nHost reads: {reads:?}\nPassed guards: {guards:?}\nAlready proven at last return: {:?}\nAction history: {:?}\nLast feedback: {:?}\nBRIEF now:\n{brief}", exec.proof_summary(), r.programs, r.deopts.last());
+            let input = vec![json!({"role":"user","content":[
+                {"type":"text","text":context}, bdu_model::image_block(&shot.data, false)]})];
+            r.vision_steps += 1;
+            r.vision_image_bytes += shot.bytes.len() as u64;
+            r.screenshots += 1;
+            r.screenshot_bytes += shot.bytes.len() as u64;
+            let t = Instant::now();
+            let reply = vc.call_stream("claude-sonnet-5-5", &input, |_| {}).await?;
+            let ms = t.elapsed().as_millis() as u64;
+            let outcome = match vision_program(&reply) {
+                Ok(program) => exec.run_step(&program, vars.clone()).await,
+                Err(reason) => bdu_program::Outcome {
+                    status: Status::Deopt,
+                    answer: String::new(),
+                    step: 0,
+                    reason,
+                    vars: vars.clone(),
+                    brief,
+                    env_ms: previous_env_ms,
+                    observations: 0,
+                    parallel_segments: previous_segments,
+                    effects: r.effects.clone(),
+                },
+            };
+            (reply, outcome, "dsl".to_string(), ms)
+        } else {
+            let (tx, rx) = tokio::sync::mpsc::channel(64);
+            let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel();
+            let model_client = client.clone();
+            let call_model = model.clone();
+            let call_messages = messages.clone();
+            let generation = tokio::spawn(async move {
+                let reply = model_client
+                    .call_stream(&call_model, &call_messages, |event| {
+                        let _ = line_tx.send(event);
+                    })
+                    .await;
+                let model_ms = phase_start.elapsed().as_millis() as u64;
+                if verbose {
+                    eprintln!(
+                        "[{} ms] model complete ({model_ms} ms)",
+                        start.elapsed().as_millis()
+                    );
+                }
+                drop(line_tx);
+                (reply, model_ms)
+            });
+            let (lang_tx, lang_rx) = tokio::sync::oneshot::channel();
+            let forward = async move {
+                let mut lang_tx = Some(lang_tx);
+                let mut buffered = Vec::new();
+                let mut selected = language.to_string();
+                while let Some(event) = line_rx.recv().await {
+                    match event {
+                        StreamEvent::Language(tag) if lang_tx.is_some() => {
+                            selected = tag;
+                            let _ = lang_tx.take().unwrap().send(selected.clone());
+                            for line in buffered.drain(..) {
+                                let _ = tx.send(line).await;
+                            }
                         }
+                        StreamEvent::Line(line) => {
+                            if lang_tx.is_some() {
+                                buffered.push(line);
+                            } else if tx.send(line).await.is_err() {
+                                break;
+                            }
+                        }
+                        _ => {}
                     }
-                    StreamEvent::Line(line) => {
-                        if lang_tx.is_some() {
-                            buffered.push(line);
-                        } else if tx.send(line).await.is_err() {
+                }
+                // Older tool clients omitted the tag; retain the prompt-selected default.
+                if let Some(lang_tx) = lang_tx {
+                    let _ = lang_tx.send(selected.clone());
+                    for line in buffered {
+                        if tx.send(line).await.is_err() {
                             break;
                         }
                     }
-                    _ => {}
                 }
-            }
-            // Older tool clients omitted the tag; retain the prompt-selected default.
-            if let Some(lang_tx) = lang_tx {
-                let _ = lang_tx.send(selected.clone());
-                for line in buffered {
-                    if tx.send(line).await.is_err() {
-                        break;
-                    }
+                selected
+            };
+            let execute = async {
+                let tag = lang_rx.await.unwrap_or_else(|_| language.to_string());
+                if tag == "py" {
+                    exec.run_python_stream(rx).await
+                } else if tag == "dsl" {
+                    exec.run_stream(rx, vars.clone()).await
+                } else {
+                    exec.run_python("raise ValueError('language must be dsl or py')")
+                        .await
                 }
-            }
-            selected
-        };
-        let execute = async {
-            let tag = lang_rx.await.unwrap_or_else(|_| language.to_string());
-            if tag == "py" {
-                exec.run_python_stream(rx).await
-            } else if tag == "dsl" {
-                exec.run_stream(rx, vars.clone()).await
-            } else {
-                exec.run_python("raise ValueError('language must be dsl or py')")
-                    .await
-            }
-        };
-        let (generated, mut outcome, executed_language) =
-            tokio::join!(generation, execute, forward);
-        let generated = generated
-            .map_err(anyhow::Error::from)
-            .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
-        let (reply, model_ms) = match generated {
-            Ok(value) => value,
-            Err(e) => {
-                tabs.close_all().await;
-                return Err(e);
-            }
+            };
+            let (generated, mut outcome, executed_language) =
+                tokio::join!(generation, execute, forward);
+            let generated = generated
+                .map_err(anyhow::Error::from)
+                .and_then(|(reply, ms)| reply.map(|r| (r, ms)));
+            let (reply, model_ms) = match generated {
+                Ok(value) => value,
+                Err(e) => {
+                    tabs.close_all().await;
+                    return Err(e);
+                }
+            };
+            (reply, outcome, executed_language, model_ms)
         };
         r.effects = outcome.effects.clone();
         let env_ms = outcome.env_ms.saturating_sub(previous_env_ms);
@@ -651,6 +716,16 @@ pub async fn run(
             + reply.usage.cache_read_input_tokens
             + reply.usage.cache_creation_input_tokens;
         r.output_tokens += reply.usage.output_tokens;
+        let tokens = reply.usage.input_tokens
+            + reply.usage.output_tokens
+            + reply.usage.cache_read_input_tokens
+            + reply.usage.cache_creation_input_tokens;
+        if r.vision_triggered {
+            r.vision_tokens += tokens;
+        } else {
+            r.planner_tokens += tokens;
+        }
+
         r.cache_read_input_tokens += reply.usage.cache_read_input_tokens;
         r.cache_creation_input_tokens += reply.usage.cache_creation_input_tokens;
         if verbose {
@@ -749,6 +824,9 @@ pub async fn run(
             }
         }
         let repeated = failures.observe(outcome.step, &outcome.reason);
+        if r.vision_triggered {
+            pending.lock().await.clear();
+        }
         let explicit_shots = !pending.lock().await.is_empty();
         if let Some(answer) =
             returned_answer(&reply, &outcome).filter(|_| graded_return || !explicit_shots)
@@ -784,7 +862,8 @@ pub async fn run(
             outcome.reason =
                 "Screenshot captured. Inspect the image before returning the final answer.".into();
         }
-        if !crate::screenshot::disabled()
+        if !r.vision_triggered
+            && !crate::screenshot::disabled()
             && (repeated || crate::screenshot::always())
             && !explicit_shots
         {
@@ -1417,4 +1496,53 @@ mod verifier_tests {
         assert_eq!(row, "unavailable");
         assert!(reason.is_none());
     }
+}
+
+fn vision_trigger(deopts: &[Value], navigated: bool) -> Option<String> {
+    let reason = deopts.last()?["reason"].as_str()?;
+    if deopts.len() >= 2 {
+        Some(format!("second deopt: {reason}"))
+    } else if navigated && reason == "program ended without return" {
+        Some("program ended without return after navigation".into())
+    } else {
+        None
+    }
+}
+
+fn vision_program(reply: &bdu_model::Reply) -> Result<bdu_core::Program, String> {
+    use bdu_core::Stmt;
+    let calls: Vec<_> = reply
+        .content
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|b| b["type"] == "tool_use")
+        .collect();
+    if calls.len() != 1
+        || calls[0]["name"] != "run_program"
+        || calls[0]["input"]["language"] != "dsl"
+    {
+        return Err("vision requires exactly one DSL action tool call".into());
+    }
+    let src = &reply.program.as_ref().ok_or("missing vision action")?.1;
+    let program = parse(src).map_err(|e| e.to_string())?;
+    let actions: Vec<_> = program
+        .steps
+        .iter()
+        .filter(|s| !matches!(s, Stmt::Require { .. }))
+        .collect();
+    if actions.len() != 1 {
+        return Err("vision requires exactly one action".into());
+    }
+    let valid = match actions[0] {
+        Stmt::Click { target } => target.r#ref.is_some(),
+        Stmt::Fill { target, submit, .. } => target.r#ref.is_some() && !submit,
+        Stmt::Navigate { .. } | Stmt::Key { .. } | Stmt::Scroll { .. } | Stmt::Read { .. } => true,
+        Stmt::Return { answer } => answer.contains(" proved "),
+        _ => false,
+    };
+    if !valid {
+        return Err("unsupported vision action; use a current ref and one action".into());
+    }
+    Ok(program)
 }
