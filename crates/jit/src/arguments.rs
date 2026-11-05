@@ -183,7 +183,7 @@ pub fn argument_questions(endpoints: &[Value], goal: &str) -> (Vec<Value>, Value
             let choices = std::iter::once("KEEP".into())
                 .chain(options.as_object().unwrap().keys().cloned())
                 .collect::<Vec<_>>();
-            qs.push(label::question(&name,&format!("Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Use observed wire codes for filters and sort. Map all constraints, bounds, location and dates to their labelled parameters. Never substitute a different entity. Function: {}; parameter: {}; observed actions: {}",string(&e["function"]),crate::python_json(p),crate::python_json(&e["triggered_by"]).chars().take(1600).collect::<String>()),&choices));
+            qs.push(label::question(&name,&format!("Choose the exact goal value for this parameter, or KEEP when the goal does not specify it. Use observed wire codes when they mean the requested filter/sort (e.g. cat=apa means apartments). Do not replace opaque category IDs or enums with English phrases. Map every goal constraint to its labelled filter: price under X is an upper bound, between X and Y uses both bounds, condition must use its observed code, location must match the named place, and dates must preserve the observed encoding. Set sort separately from rating or condition.  Never use a different entity, place, number or date. Function: {}; parameter: {}; observed actions: {}",string(&e["function"]),crate::python_json(p),crate::python_json(&e["triggered_by"]).chars().take(1600).collect::<String>()),&choices));
             bindings[&name] = json!([e["id"], i, options]);
             if qs.len() == 400 {
                 return (qs, bindings);

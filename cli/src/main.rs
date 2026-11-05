@@ -192,6 +192,14 @@ async fn go(cli: &Cli) -> Result<bool> {
     let name = &cli.session;
     let mut value = match &cli.cmd {
         Cmd::Jit { args } => {
+            if args.first().is_some_and(|s| s == "ingest")
+                && args.iter().any(|s| s == "--remove-recording")
+            {
+                // A hard deadline also bounds synchronous parsing and schema inference.
+                unsafe {
+                    libc::alarm(90);
+                }
+            }
             let value = jit::step(
                 args,
                 if args.first().is_some_and(|s| s == "explore") {

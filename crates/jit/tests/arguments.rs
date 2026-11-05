@@ -289,7 +289,7 @@ fn login_aliases_are_excluded_even_with_generic_link_text() {
     }
 }
 fn html_endpoint() -> serde_json::Value {
-    json!({"id":"detail","response_format":"html-lift","semantics":"detail","method":"GET","origin":"https://example.com","template":"/item/{id}?lang={lang}","params":[{"name":"id","location":"path","type":"str"},{"name":"lang","location":"query","type":"str"}]})
+    json!({"id":"detail","response_format":"html-lift","semantics":"detail","method":"GET","origin":"https://example.com","template":"/item/{id}?lang={lang}","params":[{"name":"id","location":"path"},{"name":"lang","location":"query"}]})
 }
 #[test]
 fn html_sdk_document_proof_uses_exact_live_arguments() {
