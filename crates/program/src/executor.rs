@@ -859,10 +859,10 @@ impl Executor {
             .map(|stmt| match stmt {
                 Stmt::Click { target }
                 | Stmt::Fill { target, .. }
-                | Stmt::Select { target, .. } => self
-                    .resolve_action(tree, target)
-                    .map(|n| Some(n.r#ref))
-                    .map_err(surface_error),
+                | Stmt::Select { target, .. } => {
+                    if target.r#ref.is_some_and(|r| raw_refs.contains(&r)) { Ok(target.r#ref) }
+                    else { self.resolve_action(tree, target).map(|n| Some(n.r#ref)).map_err(surface_error) }
+                },
                 _ => Ok(None),
             })
             .collect::<Result<Vec<_>, _>>()?;
