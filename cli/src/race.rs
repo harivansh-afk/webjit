@@ -346,3 +346,31 @@ mod live_tests {
         result
     }
 }
+
+#[cfg(test)]
+mod visibility_test {
+    use super::*;
+    #[tokio::test]
+    #[ignore = "requires scratch Chromium on 19235"]
+    async fn hidden_target_supports_native_clicks() -> Result<()> {
+        let endpoint = std::env::var("BDU_CDP")?;
+        anyhow::ensure!(endpoint == "http://127.0.0.1:19235", "scratch port only");
+        let browser = Arc::new(Browser::connect(&endpoint).await?);
+        for hidden in [false, true] {
+            let id = if hidden { browser.new_hidden_target("about:blank").await? }
+                else { browser.new_target("about:blank", true).await? };
+            let result = async {
+                let surface = Arc::new(ChromeSurface::attach(&browser, &id, false).await?);
+                surface.navigate("data:text/html,<h1>Before</h1><button onclick=\"document.querySelector('h1').textContent='After'\">Change</button>").await?;
+                surface.settle().await?;
+                let mut exec = Executor::new(surface as Arc<dyn Surface>).with_evidence_required(true);
+                let program = bdu_program::parse("require changed\nclick button \"Change\"\nexpect text \"After\"\nread title = heading\nreturn {title} proved r1=title").unwrap();
+                Ok::<_, anyhow::Error>(exec.run(&program, HashMap::new()).await)
+            }.await;
+            browser.close_target(&id).await?;
+            let outcome = result?;
+            assert_eq!(outcome.status, Status::Done, "hidden={hidden}: {}", outcome.reason);
+        }
+        Ok(())
+    }
+}
