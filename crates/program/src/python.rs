@@ -606,7 +606,7 @@ impl Executor {
         if matches!(name, "exists" | "state") {
             let t = target()?;
             self.observe().await?;
-            let resolved = resolve(self.tree.as_ref().unwrap(), &t);
+            let resolved = self.resolve_action(self.tree.as_ref().unwrap(), &t);
             return if name == "exists" {
                 Ok(Obj::bool(resolved.is_ok()))
             } else {

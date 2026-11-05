@@ -479,7 +479,9 @@ impl Effect {
 pub trait Surface: Send + Sync {
     /// Fresh full typed tree of the page.
     async fn tree(&self) -> Result<Tree, SurfaceError>;
-    async fn fresh_tree(&self) -> Result<Tree, SurfaceError> { self.tree().await }
+    async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
+        self.tree().await
+    }
 
     /// Compact rendering of the page within a token budget: what the model reads.
     async fn brief(&self, budget_tokens: usize) -> Result<String, SurfaceError>;

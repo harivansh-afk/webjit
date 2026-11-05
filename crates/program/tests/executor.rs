@@ -1858,3 +1858,15 @@ async fn css_find_can_act_on_a_grounded_node_omitted_from_the_lift() {
     let result = Executor::new(surface).run_python("click('e999')\ndone('bad')").await;
     assert_eq!(result.status, Status::Deopt);
 }
+
+#[tokio::test]
+async fn role_substitutions_are_host_audited_for_reads_and_actions() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let mut exec = Executor::new(surface);
+    exec.audit = Some(events.clone());
+    let result = exec.run(&parse("read country = textbox \"Country\"\nselect textbox \"Country\" = \"US\"\nreturn {country}").unwrap(), HashMap::new()).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    let events = events.lock().unwrap();
+    assert!(events.iter().filter(|event| event["kind"] == "role_substitution" && event["requested_role"] == "textbox" && event["substituted_role"] == "combobox").count() >= 2);
+}
