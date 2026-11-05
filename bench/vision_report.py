@@ -68,7 +68,7 @@ def main():
             triggered_ids=[r['task'] for r in triggered],nontriggered_ids=[r['task'] for r in untouched])
         subsets[str(n)]=subset
         print(f"| {n} | {len(triggered)} | {subset['B_off']} | {subset['B_on']} | {len(untouched)} | {fmt(a)} | {fmt(b)} | {fmt(d)} |")
-    complete=all(s['rows']==83 and s['unjudged']==0 for s in stats.values())
+    complete=all(s['rows']==83 and s['unjudged']==0 and s['ungraded']==0 for s in stats.values())
     flip=complete and all(stats[f'on-r{n}']['B']>stats[f'off-r{n}']['B'] and subsets[str(n)]['delta'] is not None and abs(subsets[str(n)]['delta'])<=1 for n in (1,2))
     print('\nDefault decision: **'+('ON' if flip else 'OFF: required two-repeat gate failed or is incomplete')+'**.')
     for name,s in stats.items():
