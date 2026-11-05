@@ -163,18 +163,24 @@ crates/program/   Python sandbox and guarded host primitives
 crates/model/     One system prompt and streaming provider clients
 crates/registry/  Local evidence-checked program replay
 crates/verify/    OpenAI Decisions routing and verification
-jit/              Embedded recorder compiler, typed site APIs, live row checks
+crates/jit/       Built-in recording compiler, typed site APIs, live row checks
 skills/webjit/       Embedded agent reference
 chromium/         Nix derivation and optional Agent protocol patches
 ```
 
-The warm path needs [uv](https://docs.astral.sh/uv/getting-started/installation/)
-and `OPENAI_API_KEY` for Decisions labelling. The embedded compiler extracts under
-the data directory; no checkout is required. Successful ingest deletes raw
-recordings, failed recordings stay within the newest 20 runs. Compilation waits
-up to 90 seconds after a task and never changes its result on failure. Set
-`WEBJIT_JIT=0` to disable recording, compilation, and warm-first. All browser tools,
-programs, and normal provider-backed runs work without these optional dependencies.
+The compiler is built into the executable. Ingest runs in a detached instance of
+`webjit jit ingest` with a 90-second deadline and never changes the task result.
+Without `OPENAI_API_KEY`, it saves an unlabelled atlas; warm answers abstain with a
+no-key reason. Later ingest with a key labels those endpoints. Warm answers use
+Decisions to check fresh rows and the configured provider to phrase accepted rows.
+Successful ingest deletes raw recordings; failures stay within the newest 20 runs.
+Set `WEBJIT_JIT=0` to disable recording, compilation, and warm-first.
+
+The built-in compiler commands are `webjit jit ingest RECORDING --atlas DIR`,
+`webjit jit compile RECORDINGS --atlas DIR [--out DIR] [--host HOST]`,
+`webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR`,
+`webjit jit answer --goal GOAL --site URL --cdp ENDPOINT --atlas DIR`, and
+`webjit jit phrase --input RESULT_JSON`.
 
 ## CLI commands
 
