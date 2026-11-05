@@ -1,0 +1,24 @@
+   Compiling bdu v0.1.0 (/home/rathi/Documents/Git/browser-dom-use/.worktrees/race/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.03s
+     Running unittests src/main.rs (target/debug/deps/bdu-59dcd172cc5cfe97)
+
+running 1 test
+test race::visibility_test::hidden_target_supports_native_clicks ... FAILED
+
+failures:
+
+---- race::visibility_test::hidden_target_supports_native_clicks stdout ----
+
+thread 'race::visibility_test::hidden_target_supports_native_clicks' (2948337) panicked at cli/src/race.rs:372:13:
+assertion `left == right` failed: hidden=true: RuntimeError: action failed: target did not become stable and visible
+  left: Deopt
+ right: Done
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    race::visibility_test::hidden_target_supports_native_clicks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 6.23s
+
+error: test failed, to rerun pass `-p bdu --bin bdu`
