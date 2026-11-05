@@ -127,7 +127,7 @@ Apple and StubHub still exhaust the 12-call cap on the fixed arm.
 The criteria were judge B not lower on both repeats and executor errors down by
 at least half. With one repeat, judge B is 43 vs 44 (lower by one, within noise
 and above both historical off arms), and executor errors rose 165 -> 184.
-The second criterion fails, so **do not merge**. Merge the obscured-activation
+The second criterion fails, so the measured configuration was **not merged**. Merge the obscured-activation
 recovery separately if wanted (obscured 18 -> 0 with no outcome loss). Do not
 merge the `find`/`wait` program surface as is, because it adds more lookup
 errors than recovery removes.
