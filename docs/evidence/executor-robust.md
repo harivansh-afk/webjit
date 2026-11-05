@@ -1,6 +1,6 @@
 # Executor robustness
 
-Measured on `executor-robust`, based on main `f5e3344`. **Recommendation: do not merge as is** (see Results).
+Measured on `executor-robust`, based on main `f5e3344`. Merged in reduced form; see "What is merged".
 
 Historical measurement counts one terminal DEOPT per executed program, using the
 first line of host feedback rather than repeated text in subsequent briefs.
@@ -67,7 +67,7 @@ timeouts and no-effect actions are not replayed. Role substitutions, recovered
 refs and retries are host-audited. Role groups are textbox/searchbox/combobox,
 button/link, and headings; cross-role substitution requires an exact label.
 
-Both Python and the default DSL document `find` and `wait`. Python find returns
+Both Python and the DSL implement `find` and `wait`; they are briefed only with `BDU_BRIEF_FIND=1`. Python find returns
 up to 100 live refs; CSS uses CDP backend IDs, including nodes omitted by APC.
 An omitted node's original CSS selector is checked again before action. DSL
 find exposes ref lines and `{var}` selects the first. Finding a control is not
@@ -131,6 +131,20 @@ The second criterion fails, so **do not merge**. Merge the obscured-activation
 recovery separately if wanted (obscured 18 -> 0 with no outcome loss). Do not
 merge the `find`/`wait` program surface as is, because it adds more lookup
 errors than recovery removes.
+
+### What is merged
+
+This merges the Chromium obscured-click recovery (patch 0004 plus the
+`action.robust` fix in `daa5258`), the one-shot stale/invalid-node retry, and
+the label-preserving role fallbacks. Together they took obscured errors from
+18 to 0 and stale-node errors from 8 to 2 with no judge loss beyond noise.
+`find` and `wait` are removed from the default program brief because briefing
+them caused 48 new selector misses in fixed r1: 27 `read` CSS misses, 16
+`click any "..."` misses and 5 `find by must be text or css` errors. Those
+misses outweighed what recovery removed, so total executor errors went from
+165 to 184. The host functions still parse and execute, and `BDU_BRIEF_FIND=1`
+appends them to the brief so they can be revisited. No benchmark was rerun
+for this reduced configuration.
 
 ### Invalid first fixed run (excluded)
 

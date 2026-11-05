@@ -16,8 +16,6 @@ fill(target, text, submit=False)
 select(target, value)
 key(name)                       # Enter, Tab, Control+a, ...
 scroll(dy)                      # signed pixels
-find(query, by="text"|"css") -> list[str] # live refs for text or CSS, max 100
-wait(text="..."|url="...", timeout=10) -> bool # wait for substring, seconds; raises on timeout
 expect_url(glob)                # * and ** supported
 expect_text(s, present=True)
 expect(target, present=True)    # expects wait up to 10 seconds, then raise

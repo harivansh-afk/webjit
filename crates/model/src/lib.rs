@@ -30,8 +30,23 @@ pub fn language() -> &'static str {
         "dsl"
     }
 }
+/// `find`/`wait` stay executable but are briefed only with `BDU_BRIEF_FIND=1`:
+/// briefing them by default added more selector misses than recovery removed
+/// (docs/evidence/executor-robust.md).
+pub const LANGUAGE_FIND: &str = "\nOptional lookup commands:\n  find <var> = text \"query\" | css \"selector\"   (live refs; click {var} uses the first)\n  wait text \"substring\" | url <glob>          (poll up to 10 seconds, fail on timeout)\n";
+pub const LANGUAGE_FIND_PY: &str = "\nOptional lookup functions:\nfind(query, by=\"text\"|\"css\") -> list[str] # live refs for text or CSS, max 100\nwait(text=\"...\"|url=\"...\", timeout=10) -> bool # wait for substring, seconds; raises on timeout\n";
+
 fn prompt() -> &'static str {
-    select_prompt(variant(), language())
+    let base = select_prompt(variant(), language());
+    if std::env::var("BDU_BRIEF_FIND").as_deref() != Ok("1") {
+        return base;
+    }
+    static WITH_FIND: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    WITH_FIND.get_or_init(|| with_find(base, language()))
+}
+fn with_find(base: &str, language: &str) -> String {
+    let extra = if language == "py" { LANGUAGE_FIND_PY } else { LANGUAGE_FIND };
+    format!("{base}{extra}")
 }
 fn select_prompt(variant: &str, language: &str) -> &'static str {
     match (variant, language) {
@@ -676,6 +691,11 @@ mod stream_tests {
         assert!(!LANGUAGE_WHOLE.contains("ENDS WITHOUT return"));
         assert!(LANGUAGE_WHOLE.contains("Prefer ONE program"));
         assert!(LANGUAGE_WHOLE_PY.contains("read_all"));
+        for base in [LANGUAGE, LANGUAGE_PY, LANGUAGE_WHOLE, LANGUAGE_WHOLE_PY] {
+            assert!(!base.contains("find <var>") && !base.contains("find(query"));
+        }
+        assert!(with_find(LANGUAGE_WHOLE, "dsl").contains("find <var> = text"));
+        assert!(with_find(LANGUAGE_WHOLE_PY, "py").contains("wait(text="));
     }
 
     #[test]

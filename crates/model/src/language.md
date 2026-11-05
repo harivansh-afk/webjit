@@ -15,8 +15,6 @@ per line, nothing else:
   fill <target> = "text"            fill <target> = "text" submit
   select <target> = "value"
   key Enter                         scroll 800
-  find <var> = text "query" | css "selector"   (live refs; click {var} uses the first)
-  wait text "substring" | url <glob>          (poll up to 10 seconds, fail on timeout)
   expect url <glob>                 expect text "substring"      expect <target>
   expect !text "substring"          expect !<target>              (must be absent)
   read <var> = <target>             read all <var> = <target>     read <var> = /regex/
@@ -29,7 +27,7 @@ A <target> is `role "name"`, optionally `@n` for the n-th match (`@2` = second; 
 nothing = first), or just `"name"`, or a ref
 like e12. Names are matched exactly, then as a case-insensitive substring. Use refs only for
 elements on the CURRENT page before any navigation; after a navigation, name elements you
-expect to exist. Actions settle; use wait only for delayed text or URL conditions.
+expect to exist. Every action waits for the page to settle; never add waits.
 
 A target may also be `{var}` from an earlier read; `read lines` targets use the first line's ref.
 Use `select combobox = "Option 1"` for native dropdowns; their options are not clickable.
