@@ -6,44 +6,39 @@
 <title>bdu benchmark</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root { --bg:#0b0b0f; --fg:#f4f4f5; --mute:#8b8b96; --line:#1f1f27; --bdu:#f5c518; --bdu2:#ffe27a; --other:#2a2a35; --other-fg:#b9b9c4; color-scheme:dark; }
+:root { --bg:#0b0c10; --fg:#f4f5f7; --mute:#8a8f9c; --line:#1c1f27; --me:#3b82f6; --me2:#7cb2ff; --other:#262a34; --other-fg:#b6bbc7; color-scheme:dark; }
 * { box-sizing:border-box; }
-html, body { height:100%; }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 Inter, system-ui, sans-serif; overflow:hidden; }
-main { height:100vh; display:grid; grid-template-rows:auto 1fr auto; padding:40px 56px 28px; max-width:1240px; margin:0 auto; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 Inter, system-ui, sans-serif; }
+main { min-height:100vh; display:grid; grid-template-rows:auto auto 1fr auto; gap:0; padding:32px 52px 22px; max-width:1180px; margin:0 auto; }
 header { display:flex; align-items:baseline; justify-content:space-between; gap:24px; }
-.brand { font-weight:800; font-size:22px; letter-spacing:-0.02em; }
-.brand i { font-style:normal; color:var(--bdu); }
-.tag { color:var(--mute); font-size:14px; }
-h1 { font-size:clamp(34px,5vw,64px); line-height:1.02; letter-spacing:-0.035em; font-weight:800; margin:28px 0 6px; max-width:16ch; }
-h1 em { font-style:normal; color:var(--bdu); }
-.sub { color:var(--mute); font-size:clamp(15px,1.6vw,19px); margin:0 0 28px; max-width:60ch; }
+.brand { font-weight:800; font-size:21px; letter-spacing:-0.02em; }
+.brand i { font-style:normal; color:var(--me); }
+.tag { color:var(--mute); font-size:13.5px; }
+h1 { font-size:clamp(30px,4.2vw,52px); line-height:1.02; letter-spacing:-0.035em; font-weight:800; margin:22px 0 4px; }
+h1 em { font-style:normal; color:var(--me); }
+.sub { color:var(--mute); font-size:clamp(14px,1.4vw,17px); margin:0 0 18px; max-width:70ch; }
 
-.stage { position:relative; }
-.panel { position:absolute; inset:0; opacity:0; transition:opacity .45s ease; pointer-events:none; }
-.panel.on { opacity:1; pointer-events:auto; }
-.metric { display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
-.metric b { font-size:22px; font-weight:800; letter-spacing:-0.02em; }
-.metric span { color:var(--mute); font-size:14px; }
-.bars { display:grid; gap:12px; }
-.row { display:grid; grid-template-columns:150px 1fr 150px; align-items:center; gap:16px; }
-.name { font-weight:600; font-size:17px; color:var(--other-fg); }
-.row.me .name { color:var(--bdu); }
-.track { height:34px; background:var(--line); border-radius:7px; overflow:hidden; position:relative; }
-.fill { height:100%; width:0; background:var(--other); border-radius:7px; transition:width 1.25s cubic-bezier(.2,.8,.2,1); }
-.row.me .fill { background:linear-gradient(90deg,var(--bdu),var(--bdu2)); box-shadow:0 0 28px rgba(245,197,24,.25); }
-.val { font-family:"JetBrains Mono", monospace; font-weight:700; font-size:22px; text-align:right; font-variant-numeric:tabular-nums; }
-.row.me .val { color:var(--bdu); }
-.win { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
-.chip { border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; color:var(--other-fg); }
-.chip b { color:var(--bdu); font-family:"JetBrains Mono", monospace; }
+.panels { display:grid; gap:18px; align-content:start; }
+.panel { border-top:1px solid var(--line); padding-top:12px; }
+.metric { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+.metric b { font-size:17px; font-weight:800; letter-spacing:-0.01em; }
+.metric span { color:var(--mute); font-size:13px; }
+.bars { display:grid; gap:7px; }
+.row { display:grid; grid-template-columns:170px 1fr 110px; align-items:center; gap:14px; }
+.name { font-weight:600; font-size:14.5px; color:var(--other-fg); }
+.row.me .name { color:var(--me2); }
+.track { height:24px; background:var(--line); border-radius:6px; overflow:hidden; }
+.fill { height:100%; width:0; background:var(--other); border-radius:6px; transition:width 1.3s cubic-bezier(.2,.8,.2,1); }
+.row.me .fill { background:linear-gradient(90deg,var(--me),var(--me2)); box-shadow:0 0 22px rgba(59,130,246,.3); }
+.val { font-family:"JetBrains Mono", monospace; font-weight:700; font-size:18px; text-align:right; font-variant-numeric:tabular-nums; }
+.row.me .val { color:var(--me2); }
+.win { margin-top:9px; display:flex; gap:8px; flex-wrap:wrap; }
+.chip { border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:12.5px; color:var(--other-fg); }
+.chip b { color:var(--me2); font-family:"JetBrains Mono", monospace; }
 
-footer { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; color:var(--mute); font-size:12.5px; line-height:1.45; }
-footer p { margin:0; max-width:90ch; }
-.dots { display:flex; gap:8px; }
-.dots i { width:28px; height:4px; border-radius:2px; background:var(--line); display:block; transition:background .3s; }
-.dots i.on { background:var(--bdu); }
-@media (max-width:720px) { main { padding:24px 20px; } .row { grid-template-columns:90px 1fr 84px; } .val { font-size:17px; } .name { font-size:14px; } footer { flex-direction:column; align-items:flex-start; } }
+footer { color:var(--mute); font-size:11.5px; line-height:1.45; padding-top:16px; }
+footer p { margin:0; max-width:120ch; }
+@media (max-width:720px) { main { padding:22px 18px; } .row { grid-template-columns:110px 1fr 70px; } .val { font-size:15px; } .name { font-size:13px; } }
 </style>
 </head>
 <body>
@@ -56,18 +51,20 @@ footer p { margin:0; max-width:90ch; }
 <div>
 <h1>The browser agent that <em>remembers the web.</em></h1>
 <p class="sub">Visit a site once. Every visit after that skips the model, calls the site's own API with your session, and answers in seconds.</p>
+</div>
 
-<div class="stage" id="stage">
+<div class="panels">
 
-  <section class="panel on" data-max="60">
+  <section class="panel" data-max="60">
     <div class="metric"><b>Time per task</b><span>seconds, median, lower is better</span></div>
     <div class="bars">
       <div class="row me"><div class="name">bdu, seen site</div><div class="track"><div class="fill" data-v="7"></div></div><div class="val" data-v="7" data-unit=" s"></div></div>
       <div class="row me"><div class="name">bdu, first visit</div><div class="track"><div class="fill" data-v="22"></div></div><div class="val" data-v="22" data-unit=" s"></div></div>
+      <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="16"></div></div><div class="val" data-v="16" data-unit=" s"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="23"></div></div><div class="val" data-v="23" data-unit=" s"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="58"></div></div><div class="val" data-v="58" data-unit=" s"></div></div>
     </div>
-    <div class="win"><span class="chip"><b>8×</b> faster than Browser Use</span><span class="chip"><b>3×</b> faster than Stagehand</span><span class="chip"><b>0</b> planner calls on a seen site</span></div>
+    <div class="win"><span class="chip"><b>8×</b> faster than Browser Use</span><span class="chip"><b>3×</b> faster than Stagehand</span><span class="chip"><b>2×</b> faster than agent-browser</span><span class="chip"><b>0</b> planner calls on a seen site</span></div>
   </section>
 
   <section class="panel" data-max="120">
@@ -75,10 +72,11 @@ footer p { margin:0; max-width:90ch; }
     <div class="bars">
       <div class="row me"><div class="name">bdu, seen site</div><div class="track"><div class="fill" data-v="3.4"></div></div><div class="val" data-v="3.4" data-unit="k" data-dec="1"></div></div>
       <div class="row me"><div class="name">bdu, first visit</div><div class="track"><div class="fill" data-v="30"></div></div><div class="val" data-v="30" data-unit="k"></div></div>
+      <div class="row"><div class="name">agent-browser</div><div class="track"><div class="fill" data-v="14"></div></div><div class="val" data-v="14" data-unit="k"></div></div>
       <div class="row"><div class="name">Stagehand</div><div class="track"><div class="fill" data-v="80"></div></div><div class="val" data-v="80" data-unit="k"></div></div>
       <div class="row"><div class="name">Browser Use</div><div class="track"><div class="fill" data-v="115"></div></div><div class="val" data-v="115" data-unit="k"></div></div>
     </div>
-    <div class="win"><span class="chip"><b>34×</b> fewer tokens than Browser Use</span><span class="chip"><b>24×</b> fewer than Stagehand</span><span class="chip"><b>4×</b> fewer even on a first visit</span></div>
+    <div class="win"><span class="chip"><b>34×</b> fewer tokens than Browser Use</span><span class="chip"><b>24×</b> fewer than Stagehand</span><span class="chip"><b>4×</b> fewer than agent-browser</span></div>
   </section>
 
   <section class="panel" data-max="100">
@@ -92,34 +90,25 @@ footer p { margin:0; max-width:90ch; }
   </section>
 
 </div>
-</div>
 
 <footer>
-  <p>Seen site: a host bdu has visited once; its data calls are recorded, compiled and replayed inside the page with the user's own session, then checked before answering. Competitor rows: same 30 Online-Mind2Web tasks, same model, judge and browser (Browser Use 0.13, Stagehand 3.7). Accuracy row counts accepted warm answers; first-visit accuracy is a planner problem and is not shown here. Measured Nov 3 to 5, 2026.</p>
-  <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+  <p>Seen site: a host bdu has visited once; its data calls are recorded, compiled and replayed inside the page with the user's own session, then checked before answering. Stagehand 3.7 and Browser Use 0.13: same 30 Online-Mind2Web tasks, same model, judge and browser. agent-browser: step mode on the 30-task smoke set, same model; not run on Online-Mind2Web, so it has no accuracy row here. Accuracy row counts accepted warm answers; first-visit accuracy is not shown. Measured Nov 3 to 5, 2026.</p>
 </footer>
 </main>
 
 <script>
-const panels=[...document.querySelectorAll('.panel')], dots=[...document.querySelectorAll('#dots i')];
-let idx=0, timer;
 function fmt(v,dec){ return dec? v.toFixed(dec) : Math.round(v); }
-function animate(p){
-  const max=+p.dataset.max;
-  p.querySelectorAll('.fill').forEach(f=>{ f.style.width='0%'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.width=(100*+f.dataset.v/max)+'%'; })); });
-  p.querySelectorAll('.val').forEach(el=>{
-    const target=+el.dataset.v, unit=el.dataset.unit||'', dec=+(el.dataset.dec||0), t0=performance.now(), dur=1250;
-    function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=fmt(target*e,dec)+unit; if(k<1) requestAnimationFrame(step); }
-    requestAnimationFrame(step);
-  });
-}
-function show(i){
-  idx=i; panels.forEach((p,j)=>p.classList.toggle('on',j===i)); dots.forEach((d,j)=>d.classList.toggle('on',j===i));
-  animate(panels[i]);
-}
-function loop(){ timer=setTimeout(()=>{ show((idx+1)%panels.length); loop(); }, 4600); }
-dots.forEach((d,j)=>d.addEventListener('click',()=>{ clearTimeout(timer); show(j); loop(); }));
-show(0); loop();
+document.querySelectorAll('.panel').forEach((p,i)=>{
+  const max=+p.dataset.max, delay=i*220;
+  setTimeout(()=>{
+    p.querySelectorAll('.fill').forEach(f=>{ f.style.width=(100*+f.dataset.v/max)+'%'; });
+    p.querySelectorAll('.val').forEach(el=>{
+      const target=+el.dataset.v, unit=el.dataset.unit||'', dec=+(el.dataset.dec||0), t0=performance.now(), dur=1300;
+      function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=fmt(target*e,dec)+unit; if(k<1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    });
+  }, 150+delay);
+});
 </script>
 </body>
 </html>
