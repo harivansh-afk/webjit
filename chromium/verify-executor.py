@@ -60,6 +60,17 @@ try:
         assert r['result']=='kOk' and r['effect']['obscured_bypassed'],r
         assert c.eval(s,"document.querySelector('#target').value")=='covered typing'
         assert c.eval(s,'window.typedTrusted') is True
+        s=fixture('<a id=target href="#destination">Link</a>'+cover)
+        assert act(s,method)['result']=='kOk'
+        assert c.eval(s,'location.hash')=='#destination'
+        s=fixture('<input id=target type=checkbox>'+cover)
+        assert act(s,method)['result']=='kOk'
+        assert c.eval(s,"document.querySelector('#target').checked") is True
+        s=fixture('<button id=target onclick="window.clicked=event.isTrusted">Text node</button>')
+        element=c.node(s,'#target')
+        node=c.call('DOM.describeNode',{'backendNodeId':element,'depth':1},s)['node']['children'][0]['backendNodeId']
+        assert act(s,method,node=node)['result']=='kOk'
+        assert c.eval(s,'window.clicked') is True
         s=fixture('<div id=target>Inert</div>'+cover)
         r=act(s,method)
         assert r['result']!='kOk' and 'no_effect: true' in r['message'],r
@@ -77,6 +88,10 @@ try:
         s=fixture('<button id=target onclick="window.clicked=event.isTrusted">Behind consent</button><div role=dialog style="position:fixed;inset:0;background:white;z-index:10">Cookies<button onclick="window.attempts=(window.attempts||0)+1">Reject all</button></div>')
         assert act(s,method)['effect']['obscured_bypassed']
         assert c.eval(s,'window.attempts')==1
+        s=fixture('<button id=target onclick="window.clicked=event.isTrusted">Behind banner</button><div style="position:fixed;inset:0;background:white;z-index:10">Privacy<button onclick="window.choice=\'accept\';this.parentNode.remove()">Accept all</button></div>')
+        assert act(s,method)['result']=='kOk'
+        assert c.eval(s,'window.choice')=='accept'
+        assert c.eval(s,'window.clicked') is True
         s=fixture('<button id=target onclick="window.clicked=true">Stale</button>')
         node=c.node(s,'#target');c.eval(s,"document.querySelector('#target').remove()")
         assert act(s,method,node=node)['result']!='kOk'

@@ -216,7 +216,7 @@
    if (tool_->EnsureTargetInView()) {
      performed_scroll_into_view_ = true;
    }
-@@ -223,6 +232,72 @@
+@@ -223,6 +232,73 @@
    // Send the buffer now so the journal shows we received the message. This
    // helps when debugging unresponsive renderers.
    journal_->SendLogBuffer();
@@ -250,7 +250,8 @@
 +              const auto role = dialog.GetAttribute("role").Utf8();
 +              const auto text = base::ToLowerASCII(dialog.TextContentAbridged(4096).Utf8());
 +              if (role != "dialog" && role != "alertdialog" &&
-+                  text.find("cookie") == std::string::npos && text.find("consent") == std::string::npos) continue;
++                  text.find("cookie") == std::string::npos && text.find("consent") == std::string::npos &&
++                  text.find("accept") == std::string::npos && text.find("reject") == std::string::npos && text.find("agree") == std::string::npos) continue;
 +              auto controls = dialog.QuerySelectorAll("button, [role=button], input[type=button], input[type=submit]");
 +              for (int preference = 0; preference < 2 && consent.IsNull(); ++preference) {
 +                for (const auto& candidate : controls) {
@@ -289,7 +290,7 @@
    actor::TaskId task_id = invocation->task_id;
    mojom::InitializeToolResultPtr result =
        InitializeToolImpl(std::move(invocation));
-@@ -282,6 +357,10 @@
+@@ -282,6 +358,10 @@
    execute_journal_entry_.reset();
    invoke_journal_entry_.reset();
    result->execution_end_time = base::TimeTicks::Now();
