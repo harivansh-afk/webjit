@@ -60,6 +60,12 @@ try:
         assert r['result']=='kOk' and r['effect']['obscured_bypassed'],r
         assert c.eval(s,"document.querySelector('#target').value")=='covered typing'
         assert c.eval(s,'window.typedTrusted') is True
+        s=fixture('<input id=target onfocus="document.querySelector(\'#other\').focus()"><input id=other>'+cover)
+        r=c.call(method, {'nodeId':c.node(s,'#target'), 'action':{'type':{'text':'must not leak','mode':'replace'},'robust':True}}, s)
+        r.pop('content',None)
+        rows.append({'method':method,'redirected_focus_response':r})
+        assert r['result']!='kOk',r
+        assert c.eval(s,"document.querySelector('#other').value")==''
         s=fixture('<a id=target href="#destination">Link</a>'+cover)
         assert act(s,method)['result']=='kOk'
         assert c.eval(s,'location.hash')=='#destination'

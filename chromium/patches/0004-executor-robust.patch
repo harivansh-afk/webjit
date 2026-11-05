@@ -160,7 +160,7 @@
  
  #include "third_party/blink/public/mojom/scroll/scroll_into_view_params.mojom-blink.h"
  #include "third_party/blink/public/web/web_label_element.h"
-@@ -221,6 +225,23 @@
+@@ -221,6 +225,24 @@
    }
  }
  
@@ -172,13 +172,14 @@
 +  const auto version = document.DomTreeVersion();
 +  const auto url = document.Url();
 +  const auto* focus = document.FocusedElement();
++  const bool navigation_pending = document.GetFrame() && document.GetFrame()->Loader().HasProvisionalNavigation();
 +  auto* input = DynamicTo<HTMLInputElement>(element);
 +  const bool checked = input && input->Checked();
 +  element->DispatchSimulatedClick(nullptr);
 +  return {AgentClickListenerCount() != before,
 +          document.DomTreeVersion() != version || (input && input->Checked() != checked),
 +          document.FocusedElement() != focus,
-+          document.Url() != url || (document.GetFrame() && document.GetFrame()->Loader().HasProvisionalNavigation())};
++          document.Url() != url || (!navigation_pending && document.GetFrame() && document.GetFrame()->Loader().HasProvisionalNavigation())};
 +}
 +
  void WebElement::Click() {
@@ -360,13 +361,20 @@
              /*requires_page_stabilization=*/false,
 --- a/chrome/renderer/actor/type_tool.cc
 +++ b/chrome/renderer/actor/type_tool.cc
-@@ -485,6 +485,14 @@
+@@ -485,6 +485,21 @@
  void TypeTool::Execute(ToolFinishedCallback callback) {
    CHECK(resolved_target_.has_value())
        << "Execute tool was called before validation";
 +  if (AgentObscuredBypassed()) {
 +    auto element = resolved_target_->node.DynamicTo<blink::WebElement>();
++    base::WeakPtr<TypeTool> weak_this = weak_ptr_factory_.GetWeakPtr();
 +    if (!element.IsNull()) element.Focus();
++    if (!weak_this) return;
++    if (element.IsNull() || !element.Focused()) {
++      std::move(callback).Run(MakeResult(mojom::ActionResultCode::kTypeTargetNotFocusable,
++          /*requires_page_stabilization=*/true, "Target did not retain focus"));
++      return;
++    }
 +    // Preserve the normal editable/focus checks and trusted key/composition
 +    // dispatch. Never send the focusing click to the overlay's coordinates.
 +    OnFocusingClickComplete(std::move(callback), MakeOkResult());
