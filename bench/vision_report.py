@@ -30,6 +30,7 @@ def summarize(data):
         wall=med([r.get('wall_s') for r in data]),
         calls_median=med([r['model_calls'] for r in measured]), calls=sum(r['model_calls'] for r in measured),
         tokens=sum(r['input_tokens']+r['output_tokens'] for r in measured),
+        tokens_median=med([r['input_tokens']+r['output_tokens'] for r in measured]),
         planner_tokens=sum(r.get('planner_tokens',0) for r in measured),
         vision_tokens=sum(r.get('vision_tokens',0) for r in measured),
         image_bytes=sum(r.get('vision_image_bytes',0) for r in measured),
@@ -47,10 +48,10 @@ def summarize(data):
 def main():
     data = {(a,n):load(a,n) for n in (1,2) for a in ('off','on')}
     stats = {f'{a}-r{n}':summarize(v) for (a,n),v in data.items()}
-    print('| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Total tokens | Planner tokens | Vision tokens | Vision JPEG bytes | Triggered | Usage rows |')
+    print('| Repeat / arm | Rows /83 | Judge A | Judge B | Median wall s | Calls median / total | Tokens median / total | Planner tokens | Vision tokens | Vision JPEG bytes | Triggered | Usage rows |')
     print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for name,s in stats.items():
-        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {s['tokens']:,} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['rows']} | {s['usage_rows']}/{s['rows']} |")
+        print(f"| {name} | {s['rows']} | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {fmt(s['wall'])} | {fmt(s['calls_median'])} / {s['calls']} | {fmt(s['tokens_median'])} / {s['tokens']:,} | {s['planner_tokens']:,} | {s['vision_tokens']:,} | {s['image_bytes']:,} | {s['triggered']}/{s['rows']} | {s['usage_rows']}/{s['rows']} |")
     subsets={}
     print('\nSubsets are selected by **on-arm** trigger state, then paired to the same task IDs off. Unknown trigger state is excluded from subsets; the overall trigger fraction is a lower bound when state is unknown. All attempted tasks, including blocks/errors, stay in the main denominator. Tokens include cached input and output; usage totals are lower bounds where CLI JSON is missing.')
     print('\n| Repeat | Triggered pairs | B off | B on | Non-triggered pairs | Median wall off | Median wall on | Delta s |')
