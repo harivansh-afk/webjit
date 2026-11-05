@@ -1,4 +1,4 @@
-//! Explicit live check: BDU_CDP must point to a disposable headless Chromium.
+//! Explicit live check: WEBJIT_CDP must point to a disposable headless Chromium.
 use anyhow::{ensure, Result};
 use base64::Engine;
 use serde_json::{json, Value};
@@ -7,10 +7,10 @@ use tokio::net::TcpListener;
 use tokio::process::Command;
 
 async fn cli(cdp: &str, session: &str, args: &[&str]) -> Result<Value> {
-    let output = Command::new(env!("CARGO_BIN_EXE_bdu"))
+    let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
         .args(["--json", "--session", session])
         .args(args)
-        .env("BDU_CDP", cdp)
+        .env("WEBJIT_CDP", cdp)
         .output()
         .await?;
     ensure!(
@@ -76,13 +76,13 @@ async fn mock(
 }
 
 #[tokio::test]
-#[ignore = "requires disposable headless Chromium at BDU_CDP; uses a local mock model, no tokens"]
+#[ignore = "requires disposable headless Chromium at WEBJIT_CDP; uses a local mock model, no tokens"]
 async fn viewport_jpeg_and_program_reentry() -> Result<()> {
-    let cdp = std::env::var("BDU_CDP")?;
+    let cdp = std::env::var("WEBJIT_CDP")?;
     let session = format!("screenshot-live-{}", std::process::id());
     let url = format!("data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>#{session}");
     cli(&cdp, &session, &["open", &url]).await?;
-    let browser = bdu_cdp::Browser::connect(&cdp).await?;
+    let browser = webjit_cdp::Browser::connect(&cdp).await?;
     let target = browser
         .targets()
         .await?
@@ -116,7 +116,7 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
             ];
             let server =
                 tokio::spawn(async move { mock(listener, openai, programs, language).await });
-            let output = Command::new(env!("CARGO_BIN_EXE_bdu"))
+            let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
                 .args([
                     "--json",
                     "--verbose",
@@ -127,14 +127,14 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
                     "--max-calls",
                     "2",
                 ])
-                .env("BDU_CDP", &cdp)
+                .env("WEBJIT_CDP", &cdp)
                 .arg("--no-registry")
-                .env("BDU_PROVIDER", if openai { "openai" } else { "anthropic" })
+                .env("WEBJIT_PROVIDER", if openai { "openai" } else { "anthropic" })
                 .env("OPENAI_API_KEY", "mock")
                 .env("ANTHROPIC_API_KEY", "mock")
                 .env("OPENAI_BASE_URL", &base)
                 .env("ANTHROPIC_BASE_URL", &base)
-                .env_remove("BDU_NO_SCREENSHOT")
+                .env_remove("WEBJIT_NO_SCREENSHOT")
                 .output()
                 .await?;
             ensure!(

@@ -1,4 +1,4 @@
-//! `bdu`: a browser for agents that pays the model once per task.
+//! `webjit`: a browser for agents that pays the model once per task.
 
 mod browser;
 mod mcp;
@@ -14,7 +14,7 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
-const SKILL: &str = include_str!("../../skills/bdu/SKILL.md");
+const SKILL: &str = include_str!("../../skills/webjit/SKILL.md");
 
 #[derive(Subcommand)]
 enum SkillsCmd {
@@ -24,16 +24,16 @@ enum SkillsCmd {
 
 #[derive(Parser)]
 #[command(
-    name = bdu_core::APP_NAME,
+    name = webjit_core::APP_NAME,
     version,
     about = "Drive Chrome with snapshots and guarded browser programs."
 )]
 struct Cli {
     /// Chrome DevTools HTTP endpoint.
-    #[arg(long, global = true, env = "BDU_CDP")]
+    #[arg(long, global = true, env = "WEBJIT_CDP")]
     cdp: Option<String>,
     /// Session name: one tab per session.
-    #[arg(long, global = true, env = "BDU_SESSION", default_value = "default")]
+    #[arg(long, global = true, env = "WEBJIT_SESSION", default_value = "default")]
     session: String,
     /// JSON output.
     #[arg(long, global = true)]
@@ -52,7 +52,7 @@ struct Cli {
 enum Cmd {
     /// Diagnose browser discovery, connection, provider, and local storage.
     Doctor,
-    /// Manage bdu's persistent Chromium.
+    /// Manage webjit's persistent Chromium.
     Browser {
         #[command(subcommand)]
         cmd: browser::BrowserCmd,
@@ -227,7 +227,7 @@ async fn go(cli: &Cli) -> Result<bool> {
         }
         Cmd::Close => ops.close(name).await?,
         Cmd::Registry { cmd } => {
-            let reg = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
+            let reg = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
             match cmd {
                 RegistryCmd::List { site } => {
                     let items = reg.list(site.as_deref());

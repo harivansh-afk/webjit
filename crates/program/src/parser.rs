@@ -1,6 +1,6 @@
-use bdu_core::{Program, Stmt, Target};
 use regex::Regex;
 use std::sync::LazyLock;
+use webjit_core::{Program, Stmt, Target};
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("{0}")]
@@ -245,7 +245,7 @@ fn fmt_target(t: &Target) -> String {
         if !s.is_empty() {
             s.push(' ');
         }
-        s.push_str(&bdu_core::quote(&t.name));
+        s.push_str(&webjit_core::quote(&t.name));
     }
     if t.index > 0 {
         s.push_str(&format!(" @{}", t.index + 1));
@@ -269,11 +269,15 @@ pub fn unparse(p: &Program) -> String {
             } => format!(
                 "fill {} = {}{}",
                 fmt_target(target),
-                bdu_core::quote(text),
+                webjit_core::quote(text),
                 if *submit { " submit" } else { "" }
             ),
             Stmt::Select { target, value } => {
-                format!("select {} = {}", fmt_target(target), bdu_core::quote(value))
+                format!(
+                    "select {} = {}",
+                    fmt_target(target),
+                    webjit_core::quote(value)
+                )
             }
             Stmt::Key { keys } => format!("key {keys}"),
             Stmt::Scroll { dy } => format!("scroll {dy}"),
@@ -287,7 +291,7 @@ pub fn unparse(p: &Program) -> String {
                 if let Some(u) = url {
                     format!("expect {bang}url {u}")
                 } else if let Some(t) = text {
-                    format!("expect {bang}text {}", bdu_core::quote(t))
+                    format!("expect {bang}text {}", webjit_core::quote(t))
                 } else if let Some(t) = target {
                     format!("expect {bang}{}", fmt_target(t))
                 } else {
@@ -298,7 +302,7 @@ pub fn unparse(p: &Program) -> String {
                 operation,
                 var,
                 expr,
-            } => format!("{operation} {var} = {}", bdu_core::quote(expr)),
+            } => format!("{operation} {var} = {}", webjit_core::quote(expr)),
             Stmt::Read {
                 var,
                 target,

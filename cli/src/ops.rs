@@ -1,10 +1,10 @@
 //! Shared one-shot browser operations for the CLI and MCP server.
 use crate::{profile::span, run, session, surface::ChromeSurface};
 use anyhow::{bail, Result};
-use bdu_cdp::Browser;
-use bdu_core::{resolve, Surface, Target};
 use serde_json::{json, Value};
 use std::sync::Arc;
+use webjit_cdp::Browser;
+use webjit_core::{resolve, Surface, Target};
 
 #[derive(Clone)]
 pub struct Ops {
@@ -13,7 +13,7 @@ pub struct Ops {
 }
 
 fn parse_target(text: &str) -> Result<Target> {
-    bdu_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
+    webjit_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
 }
 
 impl Ops {
@@ -80,8 +80,8 @@ impl Ops {
     pub async fn screenshot(&self, name: &str, out: Option<&str>) -> Result<Value> {
         let shot = self.capture(name).await?;
         let path = out.map(std::path::PathBuf::from).unwrap_or_else(|| {
-            bdu_core::data_dir().join("screenshots").join(format!(
-                "bdu-screenshot-{}-{}.jpg",
+            webjit_core::data_dir().join("screenshots").join(format!(
+                "webjit-screenshot-{}-{}.jpg",
                 std::process::id(),
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
@@ -106,13 +106,13 @@ impl Ops {
     ) -> Result<Value> {
         let (_b, s) = self.open_session(name, None).await?;
         if raw {
-            return bdu_lift::raw_snapshot(&s.page).await;
+            return webjit_lift::raw_snapshot(&s.page).await;
         }
         let t = s.tree().await?;
         let text = if full {
             t.render()
         } else {
-            bdu_lift::compact(&t, budget, interactive)
+            webjit_lift::compact(&t, budget, interactive)
         };
         let text = format!(
             "url: {}\ntitle: {}\n{}",
@@ -207,7 +207,7 @@ impl Ops {
         max_calls: usize,
         no_registry: bool,
     ) -> Result<Value> {
-        bdu_model::Client::from_env().map_err(|e| {
+        webjit_model::Client::from_env().map_err(|e| {
             anyhow::anyhow!(
                 "Cannot use run: {e}. Use program to execute your own DSL without a provider key."
             )

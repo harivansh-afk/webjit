@@ -1,5 +1,5 @@
 {
-  description = "bdu: a browser for agents that pays the model once per task";
+  description = "webjit: a browser for agents that pays the model once per task";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -17,7 +17,7 @@
     in
     {
       packages = forAll (pkgs: rec {
-        default = bdu;
+        default = webjit;
         chromium-agent = import ./chromium {
           pkgs = chromium-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
         };
@@ -28,23 +28,23 @@
         chromium-agent-syntax = import ./chromium/syntax-check.nix {
           browser = chromium-agent-act.browser;
         };
-        bdu = pkgs.rustPlatform.buildRustPackage {
-          pname = "browser-dom-use";
+        webjit = pkgs.rustPlatform.buildRustPackage {
+          pname = "webjit";
           version = "0.1.0";
           src = self;
           cargoLock.lockFile = ./Cargo.lock;
           nativeBuildInputs = [ pkgs.pkg-config ];
           doCheck = false;
           env = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-            BDU_CHROMIUM_DEFAULT = "${chromium-agent}/bin/chromium";
+            WEBJIT_CHROMIUM_DEFAULT = "${chromium-agent}/bin/chromium";
           };
           postInstall = ''
-            mkdir -p $out/share/bdu
-            cp -r ${self}/skills $out/share/bdu/skills
+            mkdir -p $out/share/webjit
+            cp -r ${self}/skills $out/share/webjit/skills
           '';
           meta = {
             description = "A browser for agents that pays the model once per task";
-            mainProgram = "bdu";
+            mainProgram = "webjit";
             license = pkgs.lib.licenses.mit;
           };
         };

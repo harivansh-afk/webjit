@@ -2,7 +2,7 @@
 //! request/response by id, events on a broadcast channel.
 //!
 //! Attaches to a running Chrome (`--remote-debugging-port`) and retains action-attributed
-//! navigation status. Semantic page trees live in `bdu-lift`.
+//! navigation status. Semantic page trees live in `webjit-lift`.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};

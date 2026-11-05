@@ -7,7 +7,7 @@ use rmcp::{
 };
 use serde::Deserialize;
 
-const INSTRUCTIONS: &str = r#"bdu drives Chrome and starts its owned browser on first use. Sessions persist across calls; actions settle automatically.
+const INSTRUCTIONS: &str = r#"webjit drives Chrome and starts its owned browser on first use. Sessions persist across calls; actions settle automatically.
 
 For whole tasks use program: you are the model, so write the guarded DSL yourself. No provider key is needed. For step-by-step work use open, snapshot, then actions and reads. run is optional autonomous mode with a provider key.
 
@@ -26,7 +26,7 @@ return answer with {VAR} proved r1=VAR, r2=g1
 
 require/proved enables evidence-checked registry replay when program has a goal (include its URL). Each passing expect is g1, g2, etc.; ordinary programs can omit require/proved.
 
-DEOPT: use the supplied brief and continue from the current state. No browser found: run bdu browser install or set BDU_CHROMIUM. Access blocked: ask the user to resolve login/challenge using bdu browser start --headed, then retry. Full reference: bdu skills get."#;
+DEOPT: use the supplied brief and continue from the current state. No browser found: run webjit browser install or set WEBJIT_CHROMIUM. Access blocked: ask the user to resolve login/challenge using webjit browser start --headed, then retry. Full reference: webjit skills get."#;
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -306,7 +306,7 @@ impl ServerHandler for Mcp {
         let mut config = ServerConfig::default().with_instructions(INSTRUCTIONS);
         config.capabilities = ServerCapabilities::builder().enable_tools().build();
         config.server_info =
-            rmcp::model::Implementation::new(bdu_core::APP_NAME, env!("CARGO_PKG_VERSION"));
+            rmcp::model::Implementation::new(webjit_core::APP_NAME, env!("CARGO_PKG_VERSION"));
         config
     }
 }

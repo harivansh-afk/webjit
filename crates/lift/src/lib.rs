@@ -3,9 +3,9 @@
 use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, Result};
-use bdu_cdp::Page;
-use bdu_core::{Node, Tree};
 use serde_json::{json, Value};
+use webjit_cdp::Page;
+use webjit_core::{Node, Tree};
 
 /// Roles with no meaning for a reader: dropped, children spliced into the parent.
 /// Chrome's layout-table roles are presentational tables used for page layout (Hacker News).
@@ -266,7 +266,7 @@ pub fn structure(tree: &Tree) -> String {
                     .walk()
                     .filter(|c| INTERACTIVE.contains(&c.role.as_str()))
                     .take(6)
-                    .map(|c| format!("{} {}", c.role, bdu_core::quote(&c.name)))
+                    .map(|c| format!("{} {}", c.role, webjit_core::quote(&c.name)))
                     .collect();
                 forms.push(fields.join(", "));
             }
@@ -282,7 +282,7 @@ pub fn structure(tree: &Tree) -> String {
         parts.push(format!(
             "{} {}",
             dialog.role,
-            bdu_core::quote(&clip(&dialog.name, 120))
+            webjit_core::quote(&clip(&dialog.name, 120))
         ));
     }
     if !landmarks.is_empty() {
@@ -371,7 +371,7 @@ pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> Str
     let head = format!(
         "url {}\ntitle {}\n{}",
         clip(&tree.url, 100),
-        bdu_core::quote(&clip(&tree.title, 120)),
+        webjit_core::quote(&clip(&tree.title, 120)),
         clip(&structure(tree), 600) + "\n"
     );
     for text_cap in [200usize, 80, 40, 0] {

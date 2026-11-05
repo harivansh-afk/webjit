@@ -1,6 +1,6 @@
-use bdu_core::{Stmt, Target};
-use bdu_program::parse;
 use serde_json::{json, Value};
+use webjit_core::{Stmt, Target};
+use webjit_program::parse;
 
 fn statement(source: &str, expected: Value) {
     let p = parse(source).unwrap();
@@ -86,15 +86,17 @@ fn variable_targets_round_trip_in_every_target_position() {
     let source = "click {next_button}\nfill {field} = value\nselect {menu} = Option\nexpect {next_button}\nread x = {next_button}";
     let p = parse(source).unwrap();
     assert_eq!(
-        bdu_program::parse_target("{next_button}")
+        webjit_program::parse_target("{next_button}")
             .unwrap()
             .variable
             .as_deref(),
         Some("next_button")
     );
-    assert_eq!(parse(&bdu_program::unparse(&p)).unwrap(), p);
+    assert_eq!(parse(&webjit_program::unparse(&p)).unwrap(), p);
     assert_eq!(
-        bdu_program::parse_target("\"{literal}\"").unwrap().variable,
+        webjit_program::parse_target("\"{literal}\"")
+            .unwrap()
+            .variable,
         None
     );
 }
@@ -103,7 +105,7 @@ fn variable_targets_round_trip_in_every_target_position() {
 fn screenshot_roundtrip_and_arguments() {
     let p = parse("screenshot").unwrap();
     assert_eq!(p.steps, [Stmt::Screenshot]);
-    assert_eq!(bdu_program::unparse(&p), "screenshot");
+    assert_eq!(webjit_program::unparse(&p), "screenshot");
     assert!(parse("screenshot extra").is_err());
 }
 
@@ -111,6 +113,6 @@ fn screenshot_roundtrip_and_arguments() {
 fn requirements_and_proofs_roundtrip() {
     let src = "require filter \"GORE-TEX\"\nrequire price 100-199.99\nrequire rating >= 4\nread price = heading\nreturn Price: {price} proved r1=g1, r2=price, r3=g2";
     let p = parse(src).unwrap();
-    assert_eq!(bdu_program::unparse(&p), src);
+    assert_eq!(webjit_program::unparse(&p), src);
     assert!(parse("require").is_err());
 }

@@ -1,6 +1,4 @@
 use async_trait::async_trait;
-use bdu_core::{Node, Ref, Surface, SurfaceError, Tabs, Tree};
-use bdu_program::{parallel_groups, parse, Executor, Outcome, Status};
 use std::{
     collections::{HashMap, VecDeque},
     sync::{
@@ -9,6 +7,8 @@ use std::{
     },
     time::Duration,
 };
+use webjit_core::{Node, Ref, Surface, SurfaceError, Tabs, Tree};
+use webjit_program::{parallel_groups, parse, Executor, Outcome, Status};
 
 fn node(r: Ref, role: &str, name: &str) -> Node {
     Node {
@@ -120,7 +120,7 @@ impl Surface for MockSurface {
         *self.url.lock().unwrap() = url.into();
         Ok(())
     }
-    async fn click(&self, r: Ref) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn click(&self, r: Ref) -> Result<webjit_core::Effect, SurfaceError> {
         if self.no_box {
             return Err(SurfaceError::Action(format!(
                 "e{r} has no box (not rendered?)"
@@ -130,7 +130,7 @@ impl Surface for MockSurface {
         if let Some(url) = self.click_url.lock().unwrap().clone() {
             *self.url.lock().unwrap() = url;
         }
-        Ok(bdu_core::Effect {
+        Ok(webjit_core::Effect {
             dom_mutated: !self.no_effect,
             ..Default::default()
         })
@@ -140,23 +140,23 @@ impl Surface for MockSurface {
         r: Ref,
         text: &str,
         submit: bool,
-    ) -> Result<bdu_core::Effect, SurfaceError> {
+    ) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("fill {r} {text} {submit}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
     }
-    async fn select(&self, r: Ref, value: &str) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn select(&self, r: Ref, value: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
     }
-    async fn key(&self, keys: &str) -> Result<bdu_core::Effect, SurfaceError> {
+    async fn key(&self, keys: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("key {keys}"))
-            .map(|_| bdu_core::Effect {
+            .map(|_| webjit_core::Effect {
                 value_changed: true,
                 ..Default::default()
             })
@@ -1234,7 +1234,7 @@ async fn evidence_stream_matches_replay_and_preserves_program() {
     drop(tx);
     let out = exec.run_stream(rx, HashMap::new()).await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
-    let stored = bdu_program::unparse(&exec.canonical_program(&p));
+    let stored = webjit_program::unparse(&exec.canonical_program(&p));
     assert_eq!(stored, src);
     let mut replay = Executor::new(Arc::new(MockSurface::new(vec![fixture()])));
     let again = replay.run(&parse(&stored).unwrap(), HashMap::new()).await;

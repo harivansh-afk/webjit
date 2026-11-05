@@ -15,12 +15,12 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use bdu_cdp::Page;
 use serde_json::{json, Value};
+use webjit_cdp::Page;
 
 pub const QUIET_SCRIPT: &str = r#"(() => {
-  if (window.__bduQuiet) return;
-  const q = window.__bduQuiet = {pending: 0, frames: 0, mutations: 0, requests: 0, idle: performance.now()};
+  if (window.__webjitQuiet) return;
+  const q = window.__webjitQuiet = {pending: 0, frames: 0, mutations: 0, requests: 0, idle: performance.now()};
   const touch = () => { q.frames = 0; q.idle = performance.now(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
@@ -40,7 +40,7 @@ pub const QUIET_SCRIPT: &str = r#"(() => {
 })();"#;
 
 const QUIET_CHECK: &str = r#"(() => {
-  const q = window.__bduQuiet;
+  const q = window.__webjitQuiet;
   if (!q) return {installed: false};
   const framed = q.frames >= 2 || document.hidden === true;
   return {installed: true, complete: document.readyState === 'complete', framed,
@@ -144,7 +144,7 @@ impl Settler {
     pub async fn mark_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {
         self.page.eval(QUIET_SCRIPT).await?;
         let function = r#"function() {
-            const q = window.__bduQuiet;
+            const q = window.__webjitQuiet;
             q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
                         url: location.href};
             const t = q.action.target;
@@ -176,7 +176,7 @@ impl Settler {
 
     pub async fn effect(&self, mark: (u64, u64, String)) -> Result<Value> {
         let mut v = self.page.eval(r#"(() => {
-            const q = window.__bduQuiet, a = q && q.action;
+            const q = window.__webjitQuiet, a = q && q.action;
             const t = a && a.target;
             return {focus_moved: !a || a.focus !== document.activeElement,
                 value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),

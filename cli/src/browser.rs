@@ -11,7 +11,7 @@ use std::{
     time::Duration,
 };
 
-const DEFAULT: Option<&str> = option_env!("BDU_CHROMIUM_DEFAULT");
+const DEFAULT: Option<&str> = option_env!("WEBJIT_CHROMIUM_DEFAULT");
 const NAMES: &[&str] = &[
     "chromium",
     "chromium-browser",
@@ -67,10 +67,10 @@ fn same_binary(a: &std::path::Path, b: &std::path::Path) -> bool {
         .is_some_and(|(a, b)| a == b)
 }
 fn discover() -> Result<Binary> {
-    if let Some(value) = std::env::var_os("BDU_CHROMIUM").filter(|v| !v.is_empty()) {
+    if let Some(value) = std::env::var_os("WEBJIT_CHROMIUM").filter(|v| !v.is_empty()) {
         let path = on_path(&value).with_context(|| {
             format!(
-                "BDU_CHROMIUM={} is not executable; set it to a Chrome binary or unset it",
+                "WEBJIT_CHROMIUM={} is not executable; set it to a Chrome binary or unset it",
                 value.to_string_lossy()
             )
         })?;
@@ -83,7 +83,7 @@ fn discover() -> Result<Binary> {
             patched: true,
         });
     }
-    if let Ok(path) = fs::read_to_string(bdu_core::data_dir().join("chrome/current")) {
+    if let Ok(path) = fs::read_to_string(webjit_core::data_dir().join("chrome/current")) {
         let path = PathBuf::from(path.trim());
         if executable(&path) {
             return Ok(Binary {
@@ -123,7 +123,7 @@ fn discover() -> Result<Binary> {
             }
         }
     }
-    bail!("No browser found: searched BDU_CHROMIUM, the compiled default, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `bdu browser install` or set BDU_CHROMIUM", NAMES.join(", "))
+    bail!("No browser found: searched WEBJIT_CHROMIUM, the compiled default, installed Chrome for Testing, PATH ({}) and macOS Applications folders; run `webjit browser install` or set WEBJIT_CHROMIUM", NAMES.join(", "))
 }
 
 #[derive(Serialize, Deserialize)]
@@ -155,7 +155,7 @@ pub fn state_dir() -> PathBuf {
                 .map(PathBuf::from)
                 .unwrap_or_else(|| base.data_local_dir().join("state"))
         })
-        .join(bdu_core::APP_NAME)
+        .join(webjit_core::APP_NAME)
 }
 fn state_path() -> PathBuf {
     state_dir().join("browser.json")
@@ -204,13 +204,13 @@ async fn version(endpoint: &str) -> Result<Value> {
 /// Resolve lazily: MCP initialization and diagnostics never launch a browser.
 pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
     if let Some(endpoint) = explicit {
-        version(endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `bdu browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
+        version(endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `webjit browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
         return Ok(endpoint.to_owned());
     }
     if let Some(s) = load().filter(State::alive) {
         version(&s.endpoint())
             .await
-            .context("Owned browser is unresponsive; run `bdu browser stop` then retry")?;
+            .context("Owned browser is unresponsive; run `webjit browser stop` then retry")?;
         return Ok(s.endpoint());
     }
     run(&BrowserCmd::Start {
@@ -219,9 +219,9 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
     })
     .await?;
     let endpoint = load()
-        .context("Browser state missing after launch; run `bdu doctor`")?
+        .context("Browser state missing after launch; run `webjit doctor`")?
         .endpoint();
-    eprintln!("bdu: started browser at {endpoint}");
+    eprintln!("webjit: started browser at {endpoint}");
     Ok(endpoint)
 }
 
@@ -272,7 +272,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     }
     if let Some(s) = load().filter(State::alive) {
         if headed && !s.headless {
-            let browser = bdu_cdp::Browser::connect(&s.endpoint()).await?;
+            let browser = webjit_cdp::Browser::connect(&s.endpoint()).await?;
             if let Some(tab) = browser.targets().await?.first() {
                 let window = browser
                     .conn
@@ -296,7 +296,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
             return status().await;
         }
         if (headed && s.headless) || (headless && !s.headless) {
-            eprintln!("bdu: restarting browser to change display mode; profile is preserved, tabs will close");
+            eprintln!("webjit: restarting browser to change display mode; profile is preserved, tabs will close");
             stop().await?;
         } else {
             return status().await;
@@ -309,7 +309,7 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         .or_else(|_| std::net::TcpListener::bind(("127.0.0.1", 0)))?;
     let port = probe.local_addr()?.port();
     drop(probe);
-    let profile = bdu_core::data_dir().join("profile");
+    let profile = webjit_core::data_dir().join("profile");
     fs::create_dir_all(&profile)?;
     let binary = discover()?;
     let log = fs::OpenOptions::new()
@@ -427,7 +427,7 @@ fn platform() -> Result<&'static str> {
         ("linux", "aarch64") => Ok("linux-arm64"),
         ("macos", "aarch64") => Ok("mac-arm64"),
         ("macos", "x86_64") => Ok("mac-x64"),
-        (os, arch) => bail!("Chrome for Testing does not support {os}/{arch}; install Chromium and set BDU_CHROMIUM"),
+        (os, arch) => bail!("Chrome for Testing does not support {os}/{arch}; install Chromium and set WEBJIT_CHROMIUM"),
     }
 }
 
@@ -442,14 +442,14 @@ async fn install() -> Result<Value> {
     let stable = &manifest["channels"]["Stable"];
     let version = stable["version"]
         .as_str()
-        .context("Stable Chrome version missing; retry `bdu browser install`")?;
+        .context("Stable Chrome version missing; retry `webjit browser install`")?;
     anyhow::ensure!(
         version.bytes().all(|c| c.is_ascii_digit() || c == b'.'),
         "Invalid Chrome version in download manifest"
     );
     let url = stable["downloads"]["chrome"].as_array().and_then(|a| a.iter().find(|v| v["platform"] == platform))
-        .and_then(|v| v["url"].as_str()).with_context(|| format!("Chrome for Testing has no stable {platform} build; install Chromium with your package manager and set BDU_CHROMIUM"))?;
-    let root = bdu_core::data_dir().join("chrome");
+        .and_then(|v| v["url"].as_str()).with_context(|| format!("Chrome for Testing has no stable {platform} build; install Chromium with your package manager and set WEBJIT_CHROMIUM"))?;
+    let root = webjit_core::data_dir().join("chrome");
     fs::create_dir_all(&root)?;
     let destination = root.join(format!("{version}-{platform}"));
     if !destination.exists() {
@@ -484,7 +484,7 @@ async fn install() -> Result<Value> {
             });
     anyhow::ensure!(
         executable(&binary),
-        "Downloaded Chrome is not executable; remove {} and retry `bdu browser install`",
+        "Downloaded Chrome is not executable; remove {} and retry `webjit browser install`",
         destination.display()
     );
     fs::write(
@@ -538,14 +538,14 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         Some(url) => version(url).await.is_ok(),
         None => false,
     };
-    let provider = match bdu_model::Client::from_env() {
+    let provider = match webjit_model::Client::from_env() {
         Ok(_) => "configured for run".to_owned(),
         Err(e) => format!("{e}; program needs no provider key"),
     };
-    let data = bdu_core::data_dir();
+    let data = webjit_core::data_dir();
     let state = state_dir();
     let sessions = crate::session::dir();
-    let registry = bdu_registry::Registry::default_root();
+    let registry = webjit_registry::Registry::default_root();
     let text = format!("browser: {browser}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));

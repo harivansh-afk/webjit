@@ -1,11 +1,11 @@
-use bdu_core::{
-    normalize, resolve, Effect, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree,
-};
 use futures_util::future::join_all;
 use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, future::Future, sync::Arc, time::Instant};
 use tokio::sync::{Mutex, Semaphore};
+use webjit_core::{
+    normalize, resolve, Effect, Program, Stmt, Surface, SurfaceError, Tabs, Target, Tree,
+};
 
 /// How long an `expect` keeps re-checking before it fails.
 pub const EXPECT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -155,11 +155,11 @@ pub struct Executor {
     progress: Option<Progress>,
     capture: Option<Capture>,
     /// First emitted node of a structured read, paired with the value to reject stale bindings.
-    line_targets: HashMap<String, (String, bdu_core::Ref)>,
+    line_targets: HashMap<String, (String, webjit_core::Ref)>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
-    canon: std::collections::HashMap<bdu_core::Ref, Target>,
-    brief_refs: HashMap<bdu_core::Ref, (String, String)>,
-    queried_css: HashMap<bdu_core::Ref, (String, String)>,
+    canon: std::collections::HashMap<webjit_core::Ref, Target>,
+    brief_refs: HashMap<webjit_core::Ref, (String, String)>,
+    queried_css: HashMap<webjit_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     evidence_required: bool,
     requirements: Vec<String>,
@@ -715,7 +715,7 @@ impl Executor {
                     .walk()
                     .filter(|n| {
                         n.r#ref > 0
-                            && n.r#ref < bdu_core::SYNTHETIC_REF
+                            && n.r#ref < webjit_core::SYNTHETIC_REF
                             && normalize(&n.name).contains(&normalize(query))
                     })
                     .take(100)
@@ -750,7 +750,7 @@ impl Executor {
         &self,
         tree: &'a Tree,
         target: &Target,
-    ) -> Result<&'a bdu_core::Node, SurfaceError> {
+    ) -> Result<&'a webjit_core::Node, SurfaceError> {
         let identity = target.r#ref.and_then(|r| self.brief_refs.get(&r));
         let direct = resolve(tree, target);
         if let Ok(node) = &direct {
@@ -770,7 +770,7 @@ impl Executor {
             .root
             .walk()
             .filter(|n| {
-                normalize(&n.name) == normalize(name) && bdu_core::compatible_role(role, &n.role)
+                normalize(&n.name) == normalize(name) && webjit_core::compatible_role(role, &n.role)
             })
             .collect();
         // Ref recovery must not silently pick one of several same-label controls.
@@ -848,7 +848,7 @@ impl Executor {
             ) = (r, stmt)
             {
                 if target.r#ref.is_some() {
-                    if let Some(c) = bdu_core::canonical(tree, *r) {
+                    if let Some(c) = webjit_core::canonical(tree, *r) {
                         self.canon.insert(*r, c);
                     }
                 }
@@ -982,7 +982,7 @@ impl Executor {
                             if let Some(r) = target.r#ref {
                                 format!("e{r}")
                             } else {
-                                format!("{} {}", target.role, bdu_core::quote(&target.name))
+                                format!("{} {}", target.role, webjit_core::quote(&target.name))
                             }
                         ));
                     }

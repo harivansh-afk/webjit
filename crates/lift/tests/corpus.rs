@@ -1,8 +1,8 @@
 use std::{fs, path::PathBuf};
 
-use bdu_core::{Node, Tree};
-use bdu_lift::{compact, tree_from_raw};
 use serde_json::Value;
+use webjit_core::{Node, Tree};
+use webjit_lift::{compact, tree_from_raw};
 
 fn fixtures() -> Vec<(String, Value, Tree)> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures");
@@ -47,7 +47,7 @@ fn check_lines(slug: &str, output: &str, compact: bool) {
             && first[1..].chars().all(|c| c.is_ascii_digit())
         {
             assert!(
-                first[1..].parse::<u64>().unwrap() < bdu_core::SYNTHETIC_REF,
+                first[1..].parse::<u64>().unwrap() < webjit_core::SYNTHETIC_REF,
                 "{slug}: {line}"
             );
             fields.next().unwrap_or("")
@@ -114,7 +114,11 @@ fn table_rows<'a>(node: &'a Node, in_table: bool, out: &mut Vec<&'a Node>) {
 fn corpus_invariants() {
     let mut failures = Vec::new();
     for (slug, _raw, tree) in fixtures() {
-        let header = format!("url {}\ntitle {}\n", tree.url, bdu_core::quote(&tree.title));
+        let header = format!(
+            "url {}\ntitle {}\n",
+            tree.url,
+            webjit_core::quote(&tree.title)
+        );
         for interactive in [false, true] {
             let output = compact(&tree, 1500, interactive);
             assert!(!output.trim().is_empty(), "{slug}");

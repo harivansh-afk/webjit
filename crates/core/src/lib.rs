@@ -342,7 +342,7 @@ pub struct Target {
     pub variable: Option<String>,
 }
 
-/// One statement of a program. Parsed from the terse line syntax by `bdu-program`.
+/// One statement of a program. Parsed from the terse line syntax by `webjit-program`.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "lowercase")]
 pub enum Stmt {
@@ -1143,7 +1143,7 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
 }
 
 /// Shared application identity and persistent storage root.
-pub const APP_NAME: &str = "bdu";
+pub const APP_NAME: &str = "webjit";
 pub fn data_dir() -> std::path::PathBuf {
     directories::BaseDirs::new()
         .expect("home directory must be available")

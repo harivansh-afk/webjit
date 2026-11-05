@@ -14,12 +14,14 @@ pub struct Session {
 pub fn dir() -> PathBuf {
     use std::hash::{Hash, Hasher};
     let mut hash = std::collections::hash_map::DefaultHasher::new();
-    bdu_core::data_dir().hash(&mut hash);
+    webjit_core::data_dir().hash(&mut hash);
     let root = std::env::var_os("XDG_RUNTIME_DIR")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join(format!("bdu-{}", unsafe { libc::getuid() })));
-    root.join(format!("bdu-{:x}", hash.finish()))
+        .unwrap_or_else(|| {
+            std::env::temp_dir().join(format!("webjit-{}", unsafe { libc::getuid() }))
+        });
+    root.join(format!("webjit-{:x}", hash.finish()))
 }
 
 pub fn path(name: &str) -> PathBuf {

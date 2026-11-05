@@ -2,15 +2,15 @@
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
-use bdu_cdp::Browser;
 use serde_json::Value;
+use webjit_cdp::Browser;
 
 fn command(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_bdu"))
+    Command::new(env!("CARGO_BIN_EXE_webjit"))
         .args(["--session", "actionability", "--json"])
         .args(args)
         .output()
-        .expect("run bdu")
+        .expect("run webjit")
 }
 fn ok(args: &[&str]) -> Value {
     let output = command(args);
@@ -29,10 +29,10 @@ impl Drop for Close {
 }
 
 #[tokio::test]
-#[ignore = "requires Chrome at BDU_CDP (default http://127.0.0.1:19222)"]
+#[ignore = "requires Chrome at WEBJIT_CDP (default http://127.0.0.1:19222)"]
 async fn actionability_and_effects() {
     let _close = Close;
-    let html = r#"<!doctype html><title>BDU actionability acceptance</title>
+    let html = r#"<!doctype html><title>WEBJIT actionability acceptance</title>
       <style>
         #covered {position:fixed;left:10px;top:10px;width:120px;height:40px}
         #overlay {position:fixed;left:0;top:0;width:160px;height:70px;z-index:99;background:#ddd}
@@ -60,7 +60,7 @@ async fn actionability_and_effects() {
     let url = format!("data:text/html,{encoded}");
     ok(&["open", &url]);
     let browser = Browser::connect(
-        &std::env::var("BDU_CDP").unwrap_or_else(|_| "http://127.0.0.1:19222".into()),
+        &std::env::var("WEBJIT_CDP").unwrap_or_else(|_| "http://127.0.0.1:19222".into()),
     )
     .await
     .unwrap();
@@ -125,7 +125,10 @@ async fn actionability_and_effects() {
         .values()
         .all(|v| v == false));
     // One-shot remains permissive; strict program execution rejects the same target.
-    let path = std::env::temp_dir().join(format!("bdu-actionability-{}.bdu", std::process::id()));
+    let path = std::env::temp_dir().join(format!(
+        "webjit-actionability-{}.webjit",
+        std::process::id()
+    ));
     std::fs::write(&path, "click button \"No effect\"\nreturn done\n").unwrap();
     let output = command(&["program", path.to_str().unwrap()]);
     assert!(!output.status.success());

@@ -52,14 +52,14 @@ impl Client {
 }
 
 #[tokio::test]
-#[ignore = "requires BDU_CDP and cargo build --release; run explicitly with --ignored"]
+#[ignore = "requires WEBJIT_CDP and cargo build --release; run explicitly with --ignored"]
 async fn mcp_stdio_smoke() -> anyhow::Result<()> {
-    let cdp = std::env::var("BDU_CDP")?;
-    let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release/bdu");
-    let data = std::env::temp_dir().join(format!("bdu-mcp-data-{}", std::process::id()));
+    let cdp = std::env::var("WEBJIT_CDP")?;
+    let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release/webjit");
+    let data = std::env::temp_dir().join(format!("webjit-mcp-data-{}", std::process::id()));
     let mut child = Command::new(binary)
         .arg("mcp")
-        .env("BDU_CDP", cdp)
+        .env("WEBJIT_CDP", cdp)
         .env("XDG_DATA_HOME", &data)
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("ANTHROPIC_AUTH_TOKEN")
@@ -80,12 +80,12 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
             "initialize",
             json!({
                 "protocolVersion":"2025-11-25", "capabilities":{},
-                "clientInfo":{"name":"bdu-smoke", "version":"1"}
+                "clientInfo":{"name":"webjit-smoke", "version":"1"}
             }),
         )
         .await?;
     assert!(init["protocolVersion"].is_string());
-    assert_eq!(init["serverInfo"]["name"], "bdu");
+    assert_eq!(init["serverInfo"]["name"], "webjit");
     assert!(init["capabilities"]["tools"].is_object());
     assert!(init["instructions"]
         .as_str()

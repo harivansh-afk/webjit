@@ -127,118 +127,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
-name = "bdu"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64 0.22.1",
- "bdu-cdp",
- "bdu-core",
- "bdu-lift",
- "bdu-model",
- "bdu-program",
- "bdu-registry",
- "bdu-settle",
- "clap",
- "directories",
- "libc",
- "reqwest",
- "rmcp",
- "serde",
- "serde_json",
- "tokio",
- "zip",
-]
-
-[[package]]
-name = "bdu-cdp"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "futures-util",
- "reqwest",
- "serde",
- "serde_json",
- "tokio",
- "tokio-tungstenite",
- "tracing",
-]
-
-[[package]]
-name = "bdu-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "directories",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "bdu-lift"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bdu-cdp",
- "bdu-core",
- "serde_json",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "bdu-model"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "futures-util",
- "reqwest",
- "serde",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "bdu-program"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "bdu-core",
- "futures-util",
- "regex",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tokio",
- "url",
-]
-
-[[package]]
-name = "bdu-registry"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bdu-core",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "bdu-settle"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bdu-cdp",
- "serde_json",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2026,6 +1914,118 @@ checksum = "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb"
 dependencies = [
  "js-sys",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "webjit"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "clap",
+ "directories",
+ "libc",
+ "reqwest",
+ "rmcp",
+ "serde",
+ "serde_json",
+ "tokio",
+ "webjit-cdp",
+ "webjit-core",
+ "webjit-lift",
+ "webjit-model",
+ "webjit-program",
+ "webjit-registry",
+ "webjit-settle",
+ "zip",
+]
+
+[[package]]
+name = "webjit-cdp"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "futures-util",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+]
+
+[[package]]
+name = "webjit-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "directories",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "webjit-lift"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "webjit-cdp",
+ "webjit-core",
+]
+
+[[package]]
+name = "webjit-model"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "futures-util",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "webjit-program"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "futures-util",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "url",
+ "webjit-core",
+]
+
+[[package]]
+name = "webjit-registry"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "regex",
+ "serde",
+ "serde_json",
+ "webjit-core",
+]
+
+[[package]]
+name = "webjit-settle"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "webjit-cdp",
 ]
 
 [[package]]

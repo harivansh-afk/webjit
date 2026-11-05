@@ -1,14 +1,14 @@
 //! Brief, streamed guarded program, and bounded re-entry on failure.
 use crate::surface::{ChromeSurface, ChromeTabs};
 use anyhow::Result;
-use bdu_cdp::Browser;
-use bdu_core::Surface;
-use bdu_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
-use bdu_program::{parse, Executor, Status};
 use serde::Serialize;
 use serde_json::Value;
 use std::{collections::HashMap, sync::Arc, time::Instant};
 use tokio::sync::Mutex;
+use webjit_cdp::Browser;
+use webjit_core::Surface;
+use webjit_model::{assistant_reply, tool_result, user_text, Client, StreamEvent};
+use webjit_program::{parse, Executor, Status};
 
 #[derive(Serialize, Default)]
 pub struct RunResult {
@@ -55,7 +55,7 @@ pub async fn execute(
     goal: Option<&str>,
 ) -> Result<RunResult> {
     let start = Instant::now();
-    let registry = bdu_registry::Registry::open(bdu_registry::Registry::default_root());
+    let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
     let key = goal.map(|goal| {
         if find_url(goal).is_some() {
             goal.to_string()
@@ -114,7 +114,7 @@ pub async fn execute(
 }
 
 async fn replay(
-    registry: &bdu_registry::Registry,
+    registry: &webjit_registry::Registry,
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     goal: &str,
@@ -162,7 +162,7 @@ pub async fn run(
 ) -> Result<RunResult> {
     let start = Instant::now();
     let registry = (!no_registry)
-        .then(|| bdu_registry::Registry::open(bdu_registry::Registry::default_root()));
+        .then(|| webjit_registry::Registry::open(webjit_registry::Registry::default_root()));
     if let Some(registry) = &registry {
         if let Some(mut result) = replay(registry, browser.clone(), surface.clone(), goal).await? {
             result.url = surface.url().await?;
@@ -197,7 +197,7 @@ pub async fn run(
     let mut r = RunResult::default();
     while (r.model_calls as usize) < max_calls {
         if let Some(reason) = blocked(&previous_brief) {
-            r.error = Some(format!("Access blocked: {reason}. Ask the user to sign in with `bdu browser start --headed` or resolve the challenge, then retry."));
+            r.error = Some(format!("Access blocked: {reason}. Ask the user to sign in with `webjit browser start --headed` or resolve the challenge, then retry."));
             break;
         }
         let (tx, rx) = tokio::sync::mpsc::channel(64);
@@ -312,7 +312,9 @@ async fn attach_pending(
     }
     for shot in shots.drain(..) {
         r.screenshots += 1;
-        messages.push(bdu_model::screenshot_message(&shot.data, &shot.url, openai));
+        messages.push(webjit_model::screenshot_message(
+            &shot.data, &shot.url, openai,
+        ));
         if verbose {
             eprintln!(
                 "[screenshot] re-entry: 1 image block ({} bytes)",
@@ -420,7 +422,10 @@ fn evidence_reason(reason: &str, evidence: &str) -> String {
 }
 
 // Only a completed program can supply an executed answer.
-fn returned_answer(reply: &bdu_model::Reply, outcome: &bdu_program::Outcome) -> Option<String> {
+fn returned_answer(
+    reply: &webjit_model::Reply,
+    outcome: &webjit_program::Outcome,
+) -> Option<String> {
     (reply.program.is_some() && outcome.status == Status::Done).then(|| outcome.answer.clone())
 }
 
@@ -549,12 +554,12 @@ mod tests {
     #[test]
     fn program_return_excludes_assistant_prose() {
         // Exercise the selection used by the run loop, including empty returns.
-        let mut outcome: bdu_program::Outcome = serde_json::from_value(json!({
+        let mut outcome: webjit_program::Outcome = serde_json::from_value(json!({
             "status": "done", "answer": "Option 1", "step": 0, "reason": "",
             "vars": {}, "brief": "", "env_ms": 0, "observations": 0, "parallel_segments": 0
         }))
         .unwrap();
-        let mut reply = bdu_model::Reply {
+        let mut reply = webjit_model::Reply {
             content: json!([]),
             text: "I'll help you select an option.".into(),
             program: Some(("tool".into(), "return Option 1".into())),
