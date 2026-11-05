@@ -15,6 +15,7 @@ def summarize(rows):
         format_responses=sum(r.get('vision_format_responses', 0) for r in known),
         format_rejections=sum(r.get('vision_format_rejections', 0) for r in known),
         format_retries=sum(r.get('vision_format_retries', 0) for r in known),
+        second_eof_triggers=sum(r.get('vision_trigger_reason') == 'second deopt: program ended without return' for r in known),
     )
     stats['format_rejection_rate'] = (stats['format_rejections'] / stats['format_responses']
                                     if stats['format_responses'] else None)
@@ -44,6 +45,7 @@ def main():
     share = 100*s['triggered']/s['rows'] if s['rows'] else 0
     rate = 100*s['format_rejection_rate'] if s['format_rejection_rate'] is not None else None
     print(f"\nOn-arm trigger share: **{share:.1f}%** (lower bound if CLI accounting is missing). JSON format rejections: **{s['format_rejections']}/{s['format_responses']} ({report.fmt(rate)}%)**; **{s['format_retries']} correction calls**. Every correction counts toward the 12-call/10-vision-call caps. Denominator is received vision replies, including correction replies; transport failures without a reply are separate.")
+    print(f"\nSecond-deopt trigger reasons: {stats['on']['second_eof_triggers']} missing-return deopts, {stats['on']['triggered']-stats['on']['second_eof_triggers']} other deopts.")
     print(f"\nNon-triggered matched tasks: {fast['count']}; median wall off {report.fmt(fast['wall_off'])} s, on {report.fmt(fast['wall_on'])} s, delta {report.fmt(fast['delta'])} s. This is a selected stochastic subset, not an isolated overhead measurement.")
     for arm,s in stats.items():
         print(f"\n{arm}: {s['errors']} execution errors; {s['rows']-s['usage_rows']} rows without CLI accounting; {s['vision_errors']} vision capture/transport/observation failures; {s['unknown_usage_calls']} calls without provider usage; {s['caps']} tasks reaching 12 calls; {s['step_caps']} incomplete ten-vision-call caps; {s['unjudged']} unjudged rows; {s['ungraded']} ungraded judge cells; {s['legacy_screenshot_bytes']:,} legacy planner JPEG attachment bytes (retransmissions not counted).")
