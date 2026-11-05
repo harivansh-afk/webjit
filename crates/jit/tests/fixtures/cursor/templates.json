@@ -1,0 +1,136 @@
+[
+  {
+    "id": "e_9bcc698ba637",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/api?cursor={cursor}&size={size}",
+    "method": "GET",
+    "params": [
+      {
+        "name": "cursor",
+        "location": "query",
+        "type": "str",
+        "example": "",
+        "required": true,
+        "semantics": "other"
+      },
+      {
+        "name": "size",
+        "location": "query",
+        "type": "int",
+        "example": "1",
+        "required": true,
+        "semantics": "other"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "nextCursor",
+        "results"
+      ]
+    },
+    "semantics": "other",
+    "data": false,
+    "safe": false,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/api?cursor=&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      },
+      {
+        "url": "https://example.com/api?cursor=b&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "A"
+          }
+        ],
+        "nextCursor": "b"
+      },
+      {
+        "results": [
+          {
+            "name": "B"
+          }
+        ],
+        "nextCursor": null
+      }
+    ],
+    "graphql": null,
+    "body": null,
+    "observations": 2,
+    "pagination_observations": [
+      {
+        "request": {
+          "url": "https://example.com/api?cursor=&size=1",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "A"
+            }
+          ],
+          "nextCursor": "b"
+        }
+      },
+      {
+        "request": {
+          "url": "https://example.com/api?cursor=b&size=1",
+          "method": "GET",
+          "post_data": null,
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "B"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    ]
+  }
+]

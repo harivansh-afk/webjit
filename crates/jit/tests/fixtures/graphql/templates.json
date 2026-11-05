@@ -1,0 +1,119 @@
+[
+  {
+    "id": "e_5a9649f22e47",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/graphql",
+    "method": "POST",
+    "params": [
+      {
+        "name": "q",
+        "location": "body",
+        "type": "str",
+        "example": "123",
+        "required": true,
+        "semantics": "other"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "number"
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sku"
+                ]
+              }
+            },
+            "required": [
+              "cost",
+              "meta",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "results"
+      ]
+    },
+    "semantics": "other",
+    "data": false,
+    "safe": false,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/graphql",
+        "method": "POST",
+        "post_data": "{\"operationName\": \"Search\", \"query\": \"query Search($q:String){items(q:$q){id}}\", \"variables\": {\"q\": \"123\"}}",
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "Book",
+            "cost": 12.5,
+            "meta": {
+              "sku": "a"
+            }
+          }
+        ]
+      }
+    ],
+    "graphql": {
+      "operationName": "Search",
+      "query": "query Search($q:String){items(q:$q){id}}",
+      "variables": {
+        "q": "123"
+      }
+    },
+    "body": "{\"operationName\": \"Search\", \"query\": \"query Search($q:String){items(q:$q){id}}\", \"variables\": {\"q\": \"123\"}}",
+    "observations": 1,
+    "pagination_observations": [
+      {
+        "request": {
+          "url": "https://example.com/graphql",
+          "method": "POST",
+          "post_data": "{\"operationName\": \"Search\", \"query\": \"query Search($q:String){items(q:$q){id}}\", \"variables\": {\"q\": \"123\"}}",
+          "headers": {}
+        },
+        "response": {
+          "results": [
+            {
+              "name": "Book",
+              "cost": 12.5,
+              "meta": {
+                "sku": "a"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

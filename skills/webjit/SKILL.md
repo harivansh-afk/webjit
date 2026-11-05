@@ -92,8 +92,8 @@ abstains from replay. Never claim a write happened from a read-only SDK result.
 - No browser found: `webjit browser install`, or set `WEBJIT_CHROMIUM` to Chromium.
 - Access blocked/login: ask the user to resolve it with `webjit browser start --headed`, then retry.
 - Provider key missing: use `program`; only autonomous `run` needs a provider.
-- Optional JIT skipped: the task result is unchanged. Warm-first needs uv and `OPENAI_API_KEY` for Decisions labelling. `WEBJIT_JIT=0` disables recording, ingest and warm-first.
-- `webjit doctor` reports browser/provider/uv/Python status and all storage paths.
+- Optional JIT skipped: the task result is unchanged. The compiler is built in; `OPENAI_API_KEY` enables Decisions labelling and warm answers. Without it, ingest saves an unlabelled atlas. `WEBJIT_JIT=0` disables recording, ingest and warm-first.
+- `webjit doctor` reports browser/provider/compiler status and all storage paths.
 
 The atlas learns safe typed site APIs from cold runs. Warm visits execute them
 in-page using session cookies and grade fresh rows before answering. Ingest errors

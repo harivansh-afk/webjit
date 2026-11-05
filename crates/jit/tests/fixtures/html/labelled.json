@@ -1,0 +1,170 @@
+[
+  {
+    "id": "e_472ff89df41d",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "html-lift",
+    "template": "/article",
+    "method": "GET",
+    "params": [],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "headings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "href",
+              "text"
+            ]
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "text_blocks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "headings",
+        "links",
+        "tables",
+        "text_blocks",
+        "title"
+      ]
+    },
+    "semantics": "search",
+    "data": true,
+    "safe": true,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/article",
+        "method": "GET",
+        "post_data": null,
+        "headers": {},
+        "resource_type": "Document"
+      }
+    ],
+    "response_samples": [
+      {
+        "title": "Fever",
+        "headings": [
+          "Symptoms"
+        ],
+        "links": [
+          {
+            "text": "Causes",
+            "href": "https://example.com/causes"
+          }
+        ],
+        "tables": [
+          [
+            [
+              "23kg",
+              "23kg"
+            ]
+          ]
+        ],
+        "text_blocks": [
+          "Chills",
+          "Symptoms Chills Causes 23kg"
+        ]
+      }
+    ],
+    "graphql": null,
+    "body": null,
+    "observations": 1,
+    "pagination_observations": [
+      {
+        "request": {
+          "url": "https://example.com/article",
+          "method": "GET",
+          "post_data": null,
+          "headers": {},
+          "resource_type": "Document"
+        },
+        "response": {
+          "title": "Fever",
+          "headings": [
+            "Symptoms"
+          ],
+          "links": [
+            {
+              "text": "Causes",
+              "href": "https://example.com/causes"
+            }
+          ],
+          "tables": [
+            [
+              [
+                "23kg",
+                "23kg"
+              ]
+            ]
+          ],
+          "text_blocks": [
+            "Chills",
+            "Symptoms Chills Causes 23kg"
+          ]
+        }
+      }
+    ],
+    "safe_probability": 0.99,
+    "field_labels": [
+      {
+        "path": [
+          "results",
+          "*",
+          "name"
+        ],
+        "semantics": "title"
+      },
+      {
+        "path": [
+          "results",
+          "*",
+          "cost"
+        ],
+        "semantics": "price"
+      }
+    ]
+  }
+]

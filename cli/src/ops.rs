@@ -245,9 +245,6 @@ impl Ops {
             webjit_core::jit_enabled(),
             "JIT is disabled; unset WEBJIT_JIT to explore"
         );
-        if let Some(reason) = crate::jit::unavailable() {
-            anyhow::bail!("{reason}");
-        }
         let cdp = session::load(name).unwrap().cdp;
         crate::jit::step(
             &[

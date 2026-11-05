@@ -28,7 +28,7 @@
         chromium-agent-syntax = import ./chromium/syntax-check.nix {
           browser = chromium-agent-act.browser;
         };
-        webjit = pkgs.rustPlatform.buildRustPackage {
+        webjit = (if pkgs.stdenv.hostPlatform.isLinux then pkgs.pkgsStatic else pkgs).rustPlatform.buildRustPackage {
           pname = "webjit";
           version = "0.1.0";
           src = self;

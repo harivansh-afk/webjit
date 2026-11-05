@@ -12,7 +12,7 @@ mod session;
 mod surface;
 
 use crate::profile::span;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
@@ -52,6 +52,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Built-in site compiler: ingest, explore, answer, phrase, compile.
+    Jit {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
     /// Diagnose browser discovery, connection, provider, and local storage.
     Doctor,
     /// Manage webjit's persistent Chromium.
@@ -186,6 +191,31 @@ async fn go(cli: &Cli) -> Result<bool> {
     };
     let name = &cli.session;
     let mut value = match &cli.cmd {
+        Cmd::Jit { args } => {
+            if args.first().is_some_and(|s| s == "ingest")
+                && args.iter().any(|s| s == "--remove-recording")
+            {
+                // A hard deadline also bounds synchronous parsing and schema inference.
+                unsafe {
+                    libc::alarm(90);
+                }
+            }
+            let value = jit::step(
+                args,
+                if args.first().is_some_and(|s| s == "explore") {
+                    120
+                } else {
+                    90
+                },
+            )
+            .await?;
+            if args.first().is_some_and(|s| s == "ingest")
+                && args.iter().any(|s| s == "--remove-recording")
+            {
+                std::fs::remove_file(args.get(1).context("missing recording")?)?;
+            }
+            value
+        }
         Cmd::Doctor => browser::doctor(cli.cdp.as_deref()).await?,
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
@@ -263,6 +293,10 @@ async fn go(cli: &Cli) -> Result<bool> {
             }
         }
     };
+    if matches!(cli.cmd, Cmd::Jit { .. }) {
+        println!("{value}");
+        return Ok(true);
+    }
     let failed = value["success"] == false;
     value["ok"] = json!(!failed);
     if failed && !cli.json {
@@ -297,9 +331,11 @@ async fn go(cli: &Cli) -> Result<bool> {
             .into(),
             Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
-            Cmd::Doctor | Cmd::Browser { .. } | Cmd::Registry { .. } | Cmd::Explore { .. } => {
-                value["text"].as_str().unwrap_or_default().into()
-            }
+            Cmd::Jit { .. }
+            | Cmd::Doctor
+            | Cmd::Browser { .. }
+            | Cmd::Registry { .. }
+            | Cmd::Explore { .. } => value["text"].as_str().unwrap_or_default().into(),
             Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");

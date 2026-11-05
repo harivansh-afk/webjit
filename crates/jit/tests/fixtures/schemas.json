@@ -1,0 +1,2336 @@
+[
+  {
+    "samples": [
+      []
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array"
+    }
+  },
+  {
+    "samples": [
+      {},
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "object"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      {},
+      "hello \u00e9\u732b",
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "integer",
+        "null",
+        "object",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        null,
+        1.5
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "type": [
+          "null",
+          "number"
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "null"
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "string"
+    }
+  },
+  {
+    "samples": [
+      1,
+      [
+        "hello \u00e9\u732b",
+        "hello \u00e9\u732b"
+      ],
+      1,
+      [
+        1.5,
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      false,
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      [],
+      [
+        null,
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1,
+      false,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        false
+      ],
+      null,
+      [
+        1
+      ],
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "integer"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      null,
+      1.5,
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "number",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        null
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "type": "null"
+      }
+    }
+  },
+  {
+    "samples": [
+      1,
+      false,
+      {
+        "y": null
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "integer"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "y"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      null,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      {},
+      1,
+      [
+        1.5,
+        false
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "integer",
+            "object",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "number"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      {
+        "z": {
+          "z": "hello \u00e9\u732b",
+          "x": [
+            1
+          ]
+        },
+        "y": {
+          "x": {
+            "y": 1.5,
+            "x": null
+          },
+          "y": null
+        }
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "z": {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "string"
+            },
+            "x": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ]
+        },
+        "y": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "object",
+              "properties": {
+                "y": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ]
+            },
+            "y": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ]
+        }
+      },
+      "required": [
+        "y",
+        "z"
+      ]
+    }
+  },
+  {
+    "samples": [
+      false,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [],
+      1.5,
+      null,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "array",
+        "boolean",
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        {
+          "z": false
+        },
+        "hello \u00e9\u732b",
+        {}
+      ],
+      []
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "z": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      [
+        1,
+        null,
+        {}
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "null",
+          "object"
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "null"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      false,
+      "hello \u00e9\u732b",
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "string"
+    }
+  },
+  {
+    "samples": [
+      1,
+      1.5,
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "number",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      {},
+      1.5,
+      {
+        "z": 1.5
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      false,
+      null,
+      null,
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "null",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      false,
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      false,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      false,
+      {
+        "y": false,
+        "x": false,
+        "z": null
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "boolean"
+            },
+            "z": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "null"
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      [],
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "string"
+    }
+  },
+  {
+    "samples": [
+      1,
+      null,
+      1,
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      [
+        {},
+        "hello \u00e9\u732b",
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "object",
+              "string"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "null"
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      "hello \u00e9\u732b",
+      null,
+      {
+        "z": 1.5,
+        "x": "hello \u00e9\u732b"
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "number"
+            },
+            "x": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        [
+          1,
+          1
+        ]
+      ],
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      null,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      1.5,
+      [
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      false,
+      [
+        [
+          1.5
+        ]
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      1.5,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      {
+        "z": [
+          false,
+          false
+        ]
+      },
+      1.5,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "number"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            }
+          },
+          "required": [
+            "z"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        [
+          "hello \u00e9\u732b"
+        ],
+        [
+          false,
+          null,
+          false
+        ]
+      ],
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "boolean",
+                "null",
+                "string"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "string"
+    }
+  },
+  {
+    "samples": [
+      null,
+      1.5,
+      [],
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "array",
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      "hello \u00e9\u732b",
+      {
+        "z": {
+          "x": 1.5,
+          "z": "hello \u00e9\u732b",
+          "y": null
+        },
+        "y": 1,
+        "x": "hello \u00e9\u732b"
+      },
+      {
+        "z": "hello \u00e9\u732b",
+        "y": [
+          1,
+          false
+        ],
+        "x": null
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "z": {
+                      "type": "string"
+                    },
+                    "y": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "z"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  }
+                }
+              ]
+            },
+            "x": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "boolean"
+    }
+  },
+  {
+    "samples": [
+      []
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      {}
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "number",
+        "object"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "null"
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      1,
+      [
+        "hello \u00e9\u732b"
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        1,
+        null
+      ],
+      {
+        "y": [
+          1.5,
+          1
+        ]
+      },
+      [
+        {
+          "x": [
+            1.5,
+            "hello \u00e9\u732b"
+          ],
+          "y": [
+            null,
+            1.5
+          ]
+        }
+      ],
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "number",
+                        "string"
+                      ]
+                    }
+                  },
+                  "y": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "null",
+                        "number"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "y"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      null,
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      null,
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      false,
+      false,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "boolean"
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      1,
+      "hello \u00e9\u732b",
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "number",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      false,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "null",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b",
+      null,
+      [
+        "hello \u00e9\u732b",
+        null,
+        false
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null",
+              "string"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      null,
+      {
+        "z": false,
+        "x": "hello \u00e9\u732b",
+        "y": "hello \u00e9\u732b"
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "string"
+            },
+            "y": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "boolean"
+    }
+  },
+  {
+    "samples": [
+      false,
+      {
+        "y": 1
+      },
+      {
+        "z": 1.5,
+        "y": false,
+        "x": {}
+      }
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": [
+                "boolean",
+                "integer"
+              ]
+            },
+            "z": {
+              "type": "number"
+            },
+            "x": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "y"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      null,
+      false,
+      {
+        "y": null,
+        "z": 1.5,
+        "x": 1.5
+      },
+      [
+        [
+          1.5,
+          1
+        ]
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "null"
+            },
+            "z": {
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      [],
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "array",
+        "string"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      [
+        1.5,
+        [],
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "type": [
+          "array",
+          "number"
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      [
+        null
+      ],
+      [
+        {
+          "x": 1.5,
+          "y": {
+            "z": false,
+            "x": "hello \u00e9\u732b",
+            "y": false
+          }
+        },
+        "hello \u00e9\u732b"
+      ],
+      false,
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "object",
+                    "properties": {
+                      "z": {
+                        "type": "boolean"
+                      },
+                      "x": {
+                        "type": "string"
+                      },
+                      "y": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "string"
+    }
+  },
+  {
+    "samples": [
+      false,
+      null,
+      [
+        {
+          "z": [
+            null
+          ],
+          "x": {
+            "x": "hello \u00e9\u732b",
+            "z": false
+          }
+        },
+        1.5
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "z": {
+                    "type": "array",
+                    "items": {
+                      "type": "null"
+                    }
+                  },
+                  "x": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "string"
+                      },
+                      "z": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "integer"
+    }
+  },
+  {
+    "samples": [
+      null,
+      {
+        "z": null,
+        "x": 1
+      },
+      [
+        false,
+        "hello \u00e9\u732b",
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "z": {
+              "type": "null"
+            },
+            "x": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "integer",
+              "string"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1,
+      [
+        1.5,
+        null,
+        {
+          "y": 1.5,
+          "x": null
+        }
+      ],
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "y": {
+                    "type": "number"
+                  },
+                  "x": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      "hello \u00e9\u732b",
+      [
+        null,
+        [
+          1.5,
+          {
+            "z": 1,
+            "x": false
+          },
+          1.5
+        ],
+        1.5
+      ],
+      "hello \u00e9\u732b"
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "z": {
+                          "type": "integer"
+                        },
+                        "x": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "z"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      {
+        "x": "hello \u00e9\u732b"
+      },
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "x"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        false,
+        null,
+        {
+          "y": false,
+          "x": "hello \u00e9\u732b"
+        }
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "y": {
+                "type": "boolean"
+              },
+              "x": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      [
+        {
+          "x": 1.5
+        },
+        "hello \u00e9\u732b"
+      ],
+      1,
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        {
+          "x": false
+        }
+      ],
+      {
+        "y": {
+          "z": 1,
+          "y": "hello \u00e9\u732b"
+        }
+      },
+      null,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "object",
+              "properties": {
+                "z": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "y",
+                "z"
+              ]
+            }
+          },
+          "required": [
+            "y"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      false,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "boolean"
+    }
+  },
+  {
+    "samples": [
+      null,
+      1,
+      1,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      null,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  {
+    "samples": [
+      1,
+      1.5,
+      null
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "null",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      {
+        "y": 1.5,
+        "x": "hello \u00e9\u732b",
+        "z": [
+          {
+            "y": null
+          },
+          []
+        ]
+      },
+      1,
+      null,
+      [
+        null,
+        []
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "y": {
+              "type": "number"
+            },
+            "x": {
+              "type": "string"
+            },
+            "z": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "array"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "y": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "y"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "samples": [
+      1.5,
+      1.5,
+      false
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": [
+        "boolean",
+        "number"
+      ]
+    }
+  },
+  {
+    "samples": [
+      [
+        {},
+        {
+          "x": null
+        },
+        1
+      ]
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "samples": [
+      1.5
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "number"
+    }
+  },
+  {
+    "samples": [
+      {
+        "x": [
+          null
+        ]
+      },
+      {
+        "z": 1.5,
+        "x": {}
+      },
+      1
+    ],
+    "schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "null"
+                  }
+                }
+              ]
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x"
+          ]
+        }
+      ]
+    }
+  }
+]
