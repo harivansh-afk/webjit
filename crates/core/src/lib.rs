@@ -531,6 +531,8 @@ pub trait Surface: Send + Sync {
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError>;
     /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
     async fn settle(&self) -> Result<bool, SurfaceError>;
+    /// Cumulative time inside existing settle waits, if the surface measures it.
+    fn settle_time_ms(&self) -> Option<f64> { None }
     async fn url(&self) -> Result<String, SurfaceError>;
 }
 

@@ -22,6 +22,7 @@ impl Drop for Chrome {
 }
 
 #[tokio::test]
+#[ignore = "requires a disposable headless Chromium; run explicitly with --ignored"]
 async fn recorder_headless_chrome() -> Result<()> {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
