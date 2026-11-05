@@ -19,8 +19,15 @@
       "stale/invalid node": 6,
       "not found": 110,
       "timeout": 0,
-      "other": 17
+      "other": 18
     },
+    "task_errors": [
+      {
+        "task": "2207bb4f21786690cfed20b37253fb8b",
+        "category": "other",
+        "reason": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0      240.2  total\n      0.0       34.2    connect\n     34.2      202.9    first navigate\n     34.2      202.9      navigate\n    237.2        1.7    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS\n"
+      }
+    ],
     "events": [
       {
         "task": "005be9dd91c95669d6ddde9ae667125c",
@@ -3290,7 +3297,7 @@
         "task": "c3307a70bb12ebf56cc9ec926b368f15",
         "call": 6,
         "category": "other",
-        "executor_error": false,
+        "executor_error": true,
         "reason": "DEOPT at step 4 (read): RegexError: regex parse error:",
         "observation_truncated": true
       },
@@ -3964,8 +3971,35 @@
       "stale/invalid node": 6,
       "not found": 97,
       "timeout": 0,
-      "other": 18
+      "other": 19
     },
+    "task_errors": [
+      {
+        "task": "c2153fc053112e89c2f103869c4d6890",
+        "category": "timeout",
+        "reason": "TimeoutError: task exceeded wall-clock limit"
+      },
+      {
+        "task": "e7f6cca9a8875f98fee3b711ead3a444",
+        "category": "other",
+        "reason": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    25059.5  total\n      0.0       27.7    connect\n     27.7    25031.6    first navigate\n     27.7    25031.6      navigate\n  25059.3        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.reddit.com/: net::ERR_NAME_NOT_RESOLVED\n"
+      },
+      {
+        "task": "f00e7accfb4a5e09680bdb326e6274ad",
+        "category": "other",
+        "reason": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20043.4  total\n      0.0       19.2    connect\n     19.3    20023.8    first navigate\n     19.3    20023.8      navigate\n  20043.1        0.3    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.accuweather.com/: net::ERR_NAME_NOT_RESOLVED\n"
+      },
+      {
+        "task": "f2097f92a10d42a842c14179f422311e",
+        "category": "other",
+        "reason": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20051.0  total\n      0.0       23.6    connect\n     23.7    20027.0    first navigate\n     23.7    20027.0      navigate\n  20050.8        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.bestbuy.com/: net::ERR_NAME_NOT_RESOLVED\n"
+      },
+      {
+        "task": "f389398d2eeb29e5571e00439c57eb76",
+        "category": "other",
+        "reason": "ValueError: bdu returned non-JSON (exit 1):     at ms     dur ms  span\n      0.0    20038.6  total\n      0.0       14.3    connect\n     14.3    20024.1    first navigate\n     14.3    20024.1      navigate\n  20038.4        0.2    recording\nError: navigate\n\nCaused by:\n    action failed: navigate https://www.theweathernetwork.com/: net::ERR_NAME_NOT_RESOLVED\n"
+      }
+    ],
     "events": [
       {
         "task": "005be9dd91c95669d6ddde9ae667125c",
@@ -4675,7 +4709,7 @@
         "task": "34ccd15a8ea8fd3895af83f5ccf62369",
         "call": 4,
         "category": "other",
-        "executor_error": false,
+        "executor_error": true,
         "reason": "DEOPT at step 2 (read): RegexError: regex parse error:",
         "observation_truncated": false
       },
