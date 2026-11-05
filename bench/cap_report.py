@@ -81,6 +81,15 @@ def main():
             summary['arms'][f'{arm}-r{repeat}']=stats
             table.append(f"| {repeat} / {arm} | {len(raw)} | {stats['judge_a']} | {stats['judge_b']} | {stats['median_wall_s']:.2f} | {stats['mean_calls']:.2f} | {stats['total_tokens']:,} | {stats['cap_hits']} | {stats['empty_answers']} | {stats['crashes']} | {stats['previously_capped_judge_b']}/{stats['previously_capped_attempted']} |")
             details.append(f"{arm}-r{repeat}: {stats['judged']}/{len(raw)} judged; {stats['accounting_rows']}/{len(raw)} accounting rows; {stats['at_call_12']} reached call 12; {len(errors)} execution/transport errors; {stats['ungraded_a']}/{stats['ungraded_b']} ungraded A/B; {stats['triggered_tasks']} triggered tasks ({stats['loop_guard_triggers']} triggers), {stats['best_effort_returns']} best-effort returns, {stats['blocked_tasks']} blocked. Redacted trajectory answers: {len(stats['trajectory_answer_redactions'])}; missing trajectories: {len(stats['trajectory_missing'])}; trajectory consistency errors: {len(stats['trajectory_errors'])}.")
+    summary['paired'] = {}
+    for repeat in (1,2):
+        off={r['task']:r for r in rows(folder/f'off-r{repeat}.judged.jsonl')}
+        on={r['task']:r for r in rows(folder/f'on-r{repeat}.judged.jsonl')}
+        common=sorted(off.keys() & on.keys())
+        summary['paired'][str(repeat)] = dict(matched=len(common),
+            b_gains=[k for k in common if on[k]['judge_b']['verdict'] and not off[k]['judge_b']['verdict']],
+            b_losses=[k for k in common if off[k]['judge_b']['verdict'] and not on[k]['judge_b']['verdict']],
+            both_pass=[k for k in common if off[k]['judge_b']['verdict'] and on[k]['judge_b']['verdict']])
     complete=all(summary['arms'].get(f'{a}-r{n}',{}).get('attempted')==83 and summary['arms'][f'{a}-r{n}']['judged']==83 for n in (1,2) for a in ('off','on'))
     eligible=complete and all(summary['arms'][f'on-r{n}']['judge_b']>=summary['arms'][f'off-r{n}']['judge_b'] and summary['arms'][f'on-r{n}']['cap_hits']<=summary['arms'][f'off-r{n}']['cap_hits']/2 for n in (1,2))
     summary['complete']=complete;summary['default_gate_passed']=eligible
