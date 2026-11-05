@@ -1,0 +1,8 @@
+{
+  "task": "16200f51d63f0a47a58fa17acd49e368",
+  "arm": "off",
+  "repeat": 1,
+  "status": "interrupted-before-result",
+  "usage": "unknown",
+  "reason": "Confirmed hidden-target native click incompatibility; entire diagnostic excluded and both corrected arms restart from task one."
+}
