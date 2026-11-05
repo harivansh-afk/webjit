@@ -49,7 +49,7 @@ def main():
         path = folder / f"{arm}-r{args.repeat}.jsonl"
         if not path.exists():
             return
-        log = open(f"/tmp/bdu-vision-fallback/judge-{arm}-r{args.repeat}.log", "a")
+        log = open(f"/tmp/bdu-vision/judge-{arm}-r{args.repeat}.log", "a")
         logs.append(log)
         jobs[arm] = subprocess.Popen(["uv", "run", "--script", "bench/judge.py", str(path)], stdout=log, stderr=subprocess.STDOUT)
     tasks = load_tasks(ROOT / "bench/omw-easy.json")

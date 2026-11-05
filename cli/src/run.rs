@@ -1582,3 +1582,7 @@ mod vision_tests {
         assert!(vision_program(&r).is_err());
     }
 }
+
+#[cfg(test)]
+#[path = "vision_browser_tests.rs"]
+mod vision_browser_tests;
