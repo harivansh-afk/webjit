@@ -1,8 +1,9 @@
 # Capped planner loops
 
 Worktree `.worktrees/cap-loops`, branch `cap-loops`, based on main `52a667f`.
-Default is **OFF**: the first full pair fails the accuracy gate. A second repeat
-is running to complete the requested measurement. No merge or deployment.
+Default remains **OFF**: the two full paired repeats are complete, and the
+accuracy gate fails. [PR #52](https://git.harivan.sh/harivansh-afk/browser-dom-use/pulls/52)
+is open against main. No merge or deployment.
 
 ## Historical audit
 
@@ -114,57 +115,125 @@ label terminal best-effort responses separately from accepted evidence proofs.
 
 ## Paired measurement
 
-First full pair completed, including both judges: off **A 41, B 39**, on **A 22,
-B 28**, out of 83. Empty cap exhaustions fell **10 -> 0**, but B fell by 11,
-so the default remains OFF. The second repeat uses the same fixed binary.
+All **332 attempts** completed (83 tasks x two arms x two repeats), with A/B
+results attached to all rows. All failures and ungraded cells remain in the
+83-task denominator. No task or valid judgment was rerolled. The unchanged
+`bench/judge.py` uses Opus 5.5 A/B with observations; `bench/harness.py::run_one`
+uses Sonnet 5.5 and the twelve-call cap. The guard's terminal mode bounds its
+planner at ten calls. Arm order alternates by task and reverses in repeat two.
 
 | Repeat / arm | N | Judge A | Judge B | Median wall s | Mean calls | Total tokens | Empty cap hits | Empty answers | Crashes | B on prior caps |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 / off | 83 | 41 | 39 | 31.62 | 6.60 | 7,791,486 | 10 | 11 | 0 | 4/19 |
 | 1 / on | 83 | 22 | 28 | 17.22 | 3.90 | 3,921,943 | 0 | 0 | 0 | 2/19 |
+| 2 / off | 83 | 41 | 39 | 33.13 | 6.70 | 9,271,354 | 13 | 13 | 0 | 3/19 |
+| 2 / on | 83 | 24 | 29 | 20.09 | 3.84 | 3,428,975 | 0 | 0 | 0 | 1/19 |
 
-Off has one redirect failure and one 180-second Thumbtack timeout; on has one
-redirect failure. No non-JSON failures. Off has two ungraded B JSON cells, retained
-as failures. Usage is available for 81/83 off and 82/83 on; unknown usage is not
-zero. The timeout has no completed trajectory. Other trajectories and judge joins
-passed consistency checks; one Cookpad answer is over-redacted by the existing
-privacy filter. The current guard also trusts existing BLOCKED headers; Parkers'
-captcha header accompanied normal content that control later navigated through.
+Previously capped subset: **19 unique task IDs**, the union of historical empty-cap tasks; fixed before new measurement. Counts use all attempted tasks; ungraded cells fail closed. Calls and tokens exclude unavailable accounting, so token totals are lower bounds if accounting is missing. Empty cap hits exclude call-12 terminal returns. Crashes means non-JSON process failures; structured errors are retained separately below.
 
-Measured runtime: `ca34436ec26d2cb37223c13217698b6ec3fae530`, pinned by the binary
-hash in [manifest.json](../../bench/results/cap-loops/manifest.json) and read back
-from every available trajectory. Subsequent edits affect reporting/docs/tests,
-not the measured runtime, harness or judges. Browser provenance is in
-[browser.json](../../bench/results/cap-loops/browser.json).
+off-r1: 83/83 judged; 81/83 accounting rows; 13 reached call 12; 2 execution/transport errors; 0/2 ungraded A/B; 0 triggered tasks (0 triggers), 0 best-effort returns, 11 blocked. Redacted trajectory answers: 1; missing trajectories: 1; trajectory consistency errors: 0.
 
-Same scratch build-3 Chromium/profile/port 19234; Sonnet 5.5 agent, Opus 5.5 judges
-A/B, unchanged observations protocol, twelve-call cap. Off/on order alternates by
-task and reverses in repeat two. Registry, warm-first, atlas writes, SDK hints and
-optional verifiers are disabled in both arms. All attempted tasks, errors and
-ungraded judge cells stay in the denominator; missing usage is not measured zero.
+on-r1: 83/83 judged; 82/83 accounting rows; 0 reached call 12; 1 execution/transport errors; 0/0 ungraded A/B; 53 triggered tasks (93 triggers), 40 best-effort returns, 13 blocked. Redacted trajectory answers: 0; missing trajectories: 0; trajectory consistency errors: 0.
 
-## Validation and commands
+off-r2: 83/83 judged; 83/83 accounting rows; 16 reached call 12; 0 execution/transport errors; 0/3 ungraded A/B; 0 triggered tasks (0 triggers), 0 best-effort returns, 11 blocked. Redacted trajectory answers: 0; missing trajectories: 0; trajectory consistency errors: 0.
 
-Every code/probe revision was committed and pushed before testing or measurement.
-`cargo test` passes (285 passed, 11 ignored); 36 Python harness tests pass; the initial compile attempt lacked a URL-type import and was
-fixed before tests passed. Five live model-free cases passed: partial cited return,
-ignored final-return request, flag-off cap, zero-call bot wall and redirect error.
+on-r2: 83/83 judged; 82/83 accounting rows; 0 reached call 12; 1 execution/transport errors; 0/0 ungraded A/B; 52 triggered tasks (89 triggers), 37 best-effort returns, 11 blocked. Redacted trajectory answers: 2; missing trajectories: 0; trajectory consistency errors: 0.
+
+
+**Decision: keep the default OFF.** The gate requires on-arm B at least equal to
+control in each repeat and at least half as many empty cap exhaustions in each.
+R1 B fell from 39 to 28, so the gate fails regardless of R2. Cap elimination is a
+real improvement in termination, but it does not establish completed tasks.
+
+Repeat 1: 5 B gains and 16 B losses among 83 matched tasks. Repeat 2: 4 B gains and 14 B losses among 83 matched tasks.
+
+The losses cluster in forced early returns before reaching the required page.
+For example, R1 Wanderlog (`662ae0f2d3ac851dbcdd245f908277e3`) stopped incomplete
+at four calls while control passed B at eleven; Mayo Clinic
+(`783ce6a3499fa7cf25bc12f8f0ecbbbb`) stopped at five while control passed at eleven.
+The exact same missing-return reason on the same URL also occurs during useful
+menu/search exploration. The requested repeat rule does not distinguish this
+from a stalled loop. The host's incomplete fallback guarantees a response but
+cannot supply facts the planner never reached. Partial answers stay unverified.
+
+The immediate-wall rule also trusts existing BLOCKED headers. Parkers' initial
+`BLOCKED: captcha` coexisted with normal content; control later navigated the
+site. This may be a conservative false positive or a transient wall. No wall
+classifier tuning was mixed into the measurement.
+
+## Provenance and limitations
+
+The same build-3 Chromium, private profile `/tmp/bdu-cap/profile` and port 19234
+served all four arms. Browser/version/launcher provenance is in
+[browser.json](../../bench/results/cap-loops/browser.json). Runtime
+`ca34436ec26d2cb37223c13217698b6ec3fae530` was read back from trajectories; binary,
+harness, judge and task hashes match [manifest.json](../../bench/results/cap-loops/manifest.json).
+No runtime, harness or judge changes were made between pairs. Off and on include
+the same unconditional JSON error fix. Registry, warm-first, atlas writes, SDK
+hints and additional verifiers were disabled; local existing atlas metadata could
+supply search-template hints on a repeat. Shared cookies/cache, live content and
+provider/host load remain sources of variation.
+
+The 19-task prior-cap subset is fixed from the union of the two historical empty
+cap ID sets, not selected from the new outcomes. No blocked/impossible/error rows
+are removed from scoring. Calls/tokens use available CLI accounting; unknown
+usage is excluded, not imputed as zero. A harness timeout kills the process before
+its end-of-run trajectory can be saved. Existing trajectory privacy rules also
+redact cookie-recipe prose containing a colon; the harness judge evidence remains
+available. Available trajectories were checked for call bounds, final-return
+instructions, response consistency (allowing privacy redaction), runtime commit
+and attached judge records. All 83 expected IDs, result hashes, and one remaining
+private blank tab after cleanup were verified in every arm.
+
+## Remaining failures
+
+- **off-r1**: `2207bb4f21786690cfed20b37253fb8b`: navigate: action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS; `c2153fc053112e89c2f103869c4d6890`: TimeoutError: task exceeded wall-clock limit Ungraded cells: B: judge error: JSONDecodeError (2).
+- **on-r1**: `2207bb4f21786690cfed20b37253fb8b`: navigate: action failed: navigate https://www.theweathernetwork.com/: net::ERR_TOO_MANY_REDIRECTS Ungraded cells: none.
+- **off-r2**: No execution/transport errors. Ungraded cells: B: judge error: JSONDecodeError (3).
+- **on-r2**: `9829f3087ab1f9c8eba6b6dd2b831d25`: no Chrome at http://127.0.0.1:19234; start it with --remote-debugging-port: error sending request for url (http://127.0.0.1:19234/json/version): operation timed out Ungraded cells: none.
+
+External DNS/redirect failures, the Thumbtack timeout, broad block detection,
+and the guard's accuracy regression are not repaired by this experiment. Judge
+parse/schema failures remain failed closed; no valid judgment was rerolled.
+Eleven ignored live Rust tests were not run. No main merge or deployment was
+performed. The scratch browser was stopped and port 19234 was verified closed.
+
+## Validation and exact commands
+
+`cargo test`: **285 passed, 11 ignored**. Python harness tests: **36 passed**.
+Five model-free live probes passed: partial cited return, ignored final-return
+request, flag-off cap, zero-call wall, and redirect-error JSON/cleanup. The initial
+compile failed on a missing URL import; it was fixed before the passing tests and
+fixed release build. Every code/probe revision was committed and pushed before
+tests or measurement. First-pair results were committed/pushed before repeat two.
+
+Run from `/home/rathi/Documents/Git/browser-dom-use/.worktrees/cap-loops`:
 
 ```sh
 git push origin cap-loops
 cargo test > /tmp/bdu-cap-tests.log 2>&1
 cargo build --release -p bdu > /tmp/bdu-cap-build.log 2>&1
-# Copy /tmp/bdu-agent-b3/launch.sh; change profile to /tmp/bdu-cap/profile and port to 19234.
+cp /tmp/bdu-agent-b3/launch.sh /tmp/bdu-cap/launch.sh
+sed -i 's@/tmp/bdu-agent-b3/profile@/tmp/bdu-cap/profile@g; s/19225/19234/g' /tmp/bdu-cap/launch.sh
 export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000
 /tmp/bdu-cap/launch.sh > /tmp/bdu-cap/browser.log 2>&1
 uv run --script bench/cap_probe.py --output /tmp/bdu-cap/probe.json
 uv run --script bench/cap_audit.py
 BDU_CDP=http://127.0.0.1:19234 uv run --no-project --with selectolax python -m unittest discover -s bench -p 'test_harness.py'
 env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/cap_loops.py --repeat 1 --deadline 1793887200 --output bench/results/cap-loops > /tmp/bdu-cap/pair-r1.log 2>&1
-uv run --script bench/cap_report.py
-# After the full first pair was judged, committed and pushed:
+# After first pair + both judges completed, commit/push the evidence, then:
 env -u HARNESS_LOCK -u BDU_ENGINE -u BDU_ALLOW_URL_GUESS -u ANTHROPIC_API_KEY uv run --script bench/cap_loops.py --repeat 2 --deadline 1793887200 --output bench/results/cap-loops > /tmp/bdu-cap/pair-r2.log 2>&1
+uv run --script bench/cap_report.py
+# Runner invokes these incrementally for each arm/repeat, retaining completed judgments:
+BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/cap-loops/off-r1.jsonl
+BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/cap-loops/on-r1.jsonl
+BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/cap-loops/off-r2.jsonl
+BDU_CDP=http://127.0.0.1:19234 uv run --script bench/judge.py bench/results/cap-loops/on-r2.jsonl
+# Verify exact PID/profile/port before stopping the owned browser:
+kill -TERM 714328
+ss -ltnp 'sport = :19234'
 ```
 
-Outstanding: second repeat and final trajectory inspection, PR,
-and scratch-browser cleanup. No other browser port has been contacted.
+Credentials were inherited, never printed or stored. No forbidden browser port
+was contacted. The measurement deadline was 14:00 UTC on 2026-11-05, reserving
+cleanup/report time within the 3.5-hour budget.
