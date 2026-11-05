@@ -110,6 +110,31 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(metrics["blocked_text"], "access denied")
         self.assertEqual(run.call_args.kwargs["env"]["BDU_SESSION"], "hard-tasks")
 
+    def test_structured_navigation_failure_is_not_a_completed_task(self):
+        raw = dict(success=False, answer="Could not navigate", error="navigate: net::ERR_TOO_MANY_REDIRECTS",
+                   accounting_available=False, model_calls=0, input_tokens=0, output_tokens=0,
+                   env_ms=0, model_ms=0, wall_s=0.2, programs=[])
+        metrics = {}
+        with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
+            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertFalse(metrics["completed"])
+        self.assertEqual(metrics["error"], raw["error"])
+        self.assertFalse(metrics["bdu"]["accounting_available"])
+
+    def test_best_effort_response_retains_unverified_status_and_counters(self):
+        raw = dict(success=True, answer="Observed title; date unproven", verified=False,
+                   best_effort=True, loop_guard_triggers=2, best_effort_returns=1,
+                   unproven_requirements=["r2: date"], model_calls=4, input_tokens=3,
+                   output_tokens=4, env_ms=1, model_ms=2, wall_s=0.1, programs=["read title = heading"])
+        metrics = {}
+        with patch("harness.subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(raw), returncode=0)):
+            run_bdu({"goal": "Read"}, "model", metrics, Path("bdu"))
+        self.assertTrue(metrics["completed"])
+        self.assertIs(metrics["verified"], False)
+        self.assertEqual(metrics["loop_guard_triggers"], 2)
+        self.assertEqual(metrics["best_effort_returns"], 1)
+        self.assertEqual(metrics["unproven_requirements"], ["r2: date"])
+
     def test_bdu_trace_records_calls_and_bounds_unicode_feedback(self):
         program = "é" * 4003
         feedback = "Observed heading: Example\n" + "界" * 4003
