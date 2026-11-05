@@ -63,14 +63,15 @@ def main():
     print('|---|---:|---:|---:|---:|---:|---:|---:|')
     for name, s in summary.items():
         print(f"| {name} | {s['rows']}/83 | {s['A']}/{s['rows']} | {s['B']}/{s['rows']} | {s['wall_median']} | {s['calls_median']} / {s['calls_total']} | {s['tokens_median']} / {s['tokens_total']} | {s['usage_rows']}/{s['rows']} |")
-    print('\nConsistency uses only tasks measured in both repeats; missing judgments fail closed.\n')
+    print('\nConsistency uses the same tasks present in all four arm/repeat datasets; missing judgments fail closed.\n')
     print('| Arm | Paired tasks | A both / at least once | B both / at least once |')
     print('|---|---:|---:|---:|')
     consistency = {}
+    four_way = set.intersection(*(set(r['task'] for r in rows) for rows in datasets.values()))
     for arm in ('off','n2'):
         a = {r['task']: r for r in datasets[f'{arm}-r1']}
         b = {r['task']: r for r in datasets[f'{arm}-r2']}
-        ids = a.keys() & b.keys()
+        ids = four_way
         pairs = {}
         for j in ('judge_a','judge_b'):
             pairs[j] = {'both':sum(passed(a[t],j) and passed(b[t],j) for t in ids), 'once':sum(passed(a[t],j) or passed(b[t],j) for t in ids)}
