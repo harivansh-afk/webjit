@@ -861,6 +861,7 @@ def main():
     parser.add_argument("--competitor", choices=tuple(COMPETITORS))
     parser.add_argument("--arms", default=",".join(ARMS))
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeat-start", type=int, default=1, help="first repeat index for independently stored paired arms")
     parser.add_argument(
         "--tasks", default="all", help="all or comma-separated task IDs"
     )
@@ -885,6 +886,8 @@ def main():
         parser.error("--arms must be unique names from " + ",".join(ARMS))
     if args.timeout < 1:
         parser.error("--timeout must be positive")
+    if args.repeat_start < 1:
+        parser.error("--repeat-start must be positive")
     if args.repeats < 1:
         parser.error("--repeats must be positive")
     if args.tasks != "all":
@@ -920,7 +923,7 @@ def main():
     plan = [
         (task, arm, repeat)
         for task in tasks
-        for repeat in range(1, args.repeats + 1)
+        for repeat in range(args.repeat_start, args.repeat_start + args.repeats)
         for arm in arms
     ]
     pending = sum((task["id"], arm, repeat) not in seen for task, arm, repeat in plan)
