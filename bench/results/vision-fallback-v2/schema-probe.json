@@ -1,0 +1,36 @@
+{
+  "model": "claude-sonnet-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1340,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1340
+    },
+    "output_tokens": 78,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "toolu_01D7BHUBxzxa89ja7GpTqjK1",
+      "name": "browser_action",
+      "input": {
+        "action": {
+          "type": "scroll",
+          "pixels": 700
+        }
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "corrected",
+    "cap": 12,
+    "passed": true,
+    "model_calls": 5,
+    "vision_steps": 3,
+    "vision_format_retries": 1,
+    "vision_format_rejections": 1,
+    "vision_format_responses": 3,
+    "planner_tokens": 30,
+    "vision_tokens": 45,
+    "vision_image_bytes": 32112,
+    "success": true
+  },
+  {
+    "mode": "twice_invalid",
+    "cap": 12,
+    "passed": true,
+    "model_calls": 4,
+    "vision_steps": 2,
+    "vision_format_retries": 1,
+    "vision_format_rejections": 2,
+    "vision_format_responses": 2,
+    "planner_tokens": 30,
+    "vision_tokens": 30,
+    "vision_image_bytes": 21408,
+    "success": false
+  },
+  {
+    "mode": "cap_exhausted",
+    "cap": 3,
+    "passed": true,
+    "model_calls": 3,
+    "vision_steps": 1,
+    "vision_format_retries": 0,
+    "vision_format_rejections": 1,
+    "vision_format_responses": 1,
+    "planner_tokens": 30,
+    "vision_tokens": 15,
+    "vision_image_bytes": 10704,
+    "success": false
+  }
+]
