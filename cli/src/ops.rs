@@ -29,6 +29,11 @@ fn normalize_url(raw: &str) -> Result<String> {
     Ok(url.to_string())
 }
 
+fn action_failure(kind: &str, target: &str, error: webjit_core::SurfaceError) -> Value {
+    let reason = error.to_string();
+    json!({"success":false,"error":reason,"outcome":"no_effect","action_outcomes":[{"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":webjit_core::Effect::default()}]})
+}
+
 impl Ops {
     pub fn new(cdp: Option<String>) -> Self {
         Self {
@@ -201,8 +206,11 @@ impl Ops {
         raw: bool,
     ) -> Result<Value> {
         let (_b, s, _lock) = self.open_session(name, None).await?;
+        s.settle().await?;
         if raw {
-            return webjit_lift::raw_snapshot(&s.page).await;
+            let mut snapshot = webjit_lift::raw_snapshot(&s.page).await?;
+            snapshot["completeness"] = webjit_lift::completeness(&s.tree().await?, None);
+            return Ok(snapshot);
         }
         let t = s.tree().await?;
         let text = if full {
@@ -210,6 +218,7 @@ impl Ops {
         } else {
             webjit_lift::compact(&t, budget, interactive)
         };
+        let completeness = webjit_lift::completeness(&t, if full { None } else { Some(&text) });
         let text = format!(
             "url: {}\ntitle: {}\n{}",
             t.url,
@@ -219,7 +228,7 @@ impl Ops {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
-        Ok(json!({"text": text, "url":t.url,"title":t.title}))
+        Ok(json!({"text": text, "url":t.url,"title":t.title,"completeness":completeness}))
     }
 
     pub async fn click(&self, name: &str, target: &str) -> Result<Value> {
@@ -227,9 +236,15 @@ impl Ops {
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
-        let effect = s.click(r).await?;
+        let effect = match s.click(r).await {
+            Ok(effect) => effect,
+            Err(error) => return Ok(action_failure("click", target, error)),
+        };
+        let action = webjit_program::effect_report("click", target, effect);
         let quiet = s.settle().await?;
-        Ok(json!({"effect":effect,"clicked": r, "quiet": quiet, "url": s.url().await?}))
+        Ok(
+            json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"clicked": r, "quiet": quiet, "url": s.url().await?}),
+        )
     }
 
     pub async fn fill(&self, name: &str, target: &str, text: &str, submit: bool) -> Result<Value> {
@@ -237,32 +252,51 @@ impl Ops {
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
-        let effect = s.fill(r, text, submit).await?;
+        let effect = match s.fill(r, text, submit).await {
+            Ok(effect) => effect,
+            Err(error) => return Ok(action_failure("fill", target, error)),
+        };
+        let action = webjit_program::effect_report("fill", target, effect);
         let quiet = s.settle().await?;
-        Ok(json!({"effect":effect,"filled": r, "quiet": quiet}))
+        Ok(
+            json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"filled": r, "quiet": quiet}),
+        )
     }
 
     pub async fn select(&self, name: &str, target: &str, value: &str) -> Result<Value> {
         let (_b, s, _lock) = self.open_session(name, None).await?;
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
-        let effect = s.select(node.r#ref, value).await?;
+        let effect = match s.select(node.r#ref, value).await {
+            Ok(effect) => effect,
+            Err(error) => return Ok(action_failure("select", target, error)),
+        };
+        let action = webjit_program::effect_report("select", target, effect);
         let quiet = s.settle().await?;
-        Ok(json!({"effect":effect,"selected": node.r#ref, "quiet": quiet}))
+        Ok(
+            json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"selected": node.r#ref, "quiet": quiet}),
+        )
     }
 
     pub async fn key(&self, name: &str, keys: &str) -> Result<Value> {
         let (_b, s, _lock) = self.open_session(name, None).await?;
-        let effect = s.key(keys).await?;
+        let effect = match s.key(keys).await {
+            Ok(effect) => effect,
+            Err(error) => return Ok(action_failure("key", keys, error)),
+        };
+        let action = webjit_program::effect_report("key", keys, effect);
         let quiet = s.settle().await?;
-        Ok(json!({"effect":effect,"key": keys, "quiet": quiet}))
+        Ok(
+            json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"key": keys, "quiet": quiet}),
+        )
     }
 
     pub async fn scroll(&self, name: &str, dy: i64) -> Result<Value> {
         let (_b, s, _lock) = self.open_session(name, None).await?;
-        s.scroll(dy).await?;
-        let quiet = s.settle().await?;
-        Ok(json!({"scrolled": dy, "quiet": quiet}))
+        let action = s.scroll_report(dy).await?;
+        Ok(
+            json!({"scrolled": dy, "outcome":action["outcome"], "effect":action["effect"], "action_outcomes":[action]}),
+        )
     }
 
     pub async fn get(&self, name: &str, what: &str, target: &str) -> Result<Value> {
@@ -277,14 +311,22 @@ impl Ops {
                 Ok(json!({"title": t.title}))
             }
             "text" => {
-                let t = s.tree().await?;
+                let t = s
+                    .read_tree(if target.is_empty() {
+                        None
+                    } else {
+                        Some(parse_target(target)?)
+                    })
+                    .await?;
                 let node = if target.is_empty() {
                     &t.root
                 } else {
                     resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?
                 };
                 let text = node.lines();
-                Ok(json!({"text": text}))
+                Ok(
+                    json!({"text": text,"completeness":webjit_lift::completeness(&t,None),"ready":true}),
+                )
             }
             other => bail!("get {other}: use text, url or title"),
         }

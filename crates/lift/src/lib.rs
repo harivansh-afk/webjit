@@ -60,7 +60,14 @@ const STATE_PROPS: &[&str] = &[
 /// Raw CDP material for a fixture: `{url, title, ax: Accessibility.getFullAXTree result}`.
 pub async fn raw_snapshot(page: &Page) -> Result<Value> {
     let (ax, meta) = ax_material(page).await?;
-    Ok(json!({"url": meta["url"], "title": meta["title"], "ax": ax}))
+    let tree = build_tree(
+        &ax,
+        meta["url"].as_str().unwrap_or_default(),
+        meta["title"].as_str().unwrap_or_default(),
+    )?;
+    Ok(
+        json!({"url": meta["url"], "title": meta["title"], "completeness":completeness(&tree,None), "ax": ax}),
+    )
 }
 
 /// Build a tree from fixture material produced by [`raw_snapshot`].
@@ -72,7 +79,7 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
     )
 }
 
-/// Full typed tree of the page's main frame.
+/// Typed overview, explicitly marked partial on very large documents.
 pub async fn snapshot(page: &Page) -> Result<Tree> {
     ax_snapshot(page).await
 }
@@ -80,11 +87,86 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
 /// Accessibility tree source.
 pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
     let (ax, meta) = ax_material(page).await?;
-    build_tree(
+    let mut tree = build_tree(
         &ax,
         meta["url"].as_str().unwrap_or_default(),
         meta["title"].as_str().unwrap_or_default(),
-    )
+    )?;
+    append_frames(page, &mut tree).await?;
+    Ok(tree)
+}
+
+/// Complete document material for program reads. No overview or token budget.
+pub async fn complete_snapshot(page: &Page) -> Result<Tree> {
+    page.enable_accessibility().await?;
+    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
+    let meta = page
+        .eval("({url:location.href,title:document.title})")
+        .await?;
+    let mut tree = build_tree(
+        &ax,
+        meta["url"].as_str().unwrap_or_default(),
+        meta["title"].as_str().unwrap_or_default(),
+    )?;
+    append_frames(page, &mut tree).await?;
+    Ok(tree)
+}
+
+async fn append_frames(page: &Page, tree: &mut Tree) -> Result<()> {
+    let frames = page.cmd("Page.getFrameTree", json!({})).await?;
+    let origin = frames["frameTree"]["frame"]["securityOrigin"].as_str();
+    let mut pending: Vec<&Value> = frames["frameTree"]["childFrames"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .collect();
+    while let Some(frame) = pending.pop() {
+        let id = &frame["frame"]["id"];
+        let owner = page.cmd("DOM.getFrameOwner", json!({"frameId":id})).await?;
+        let object = page
+            .cmd(
+                "DOM.resolveNode",
+                json!({"backendNodeId":owner["backendNodeId"]}),
+            )
+            .await?;
+        let oid = object["object"]["objectId"]
+            .as_str()
+            .context("frame owner detached; retry the read")?;
+        let visible = page.cmd("Runtime.callFunctionOn", json!({"objectId":oid,"returnByValue":true,
+            "functionDeclaration":"function(){return this.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !this.closest('[aria-hidden=true],[inert]')}"})).await?;
+        page.cmd("Runtime.releaseObject", json!({"objectId":oid}))
+            .await?;
+        if visible["result"]["value"] != true {
+            continue;
+        }
+        // Cross-origin content cannot be certified as part of this document.
+        if frame["frame"]["securityOrigin"].as_str() != origin {
+            if !tree.root.states.iter().any(|s| s == "partial") {
+                tree.root.states.push("partial".into());
+            }
+            continue;
+        }
+        let ax = page
+            .cmd("Accessibility.getFullAXTree", json!({"frameId":id}))
+            .await?;
+        let child = build_tree(&ax, &tree.url, "")?;
+        fn attach(node: &mut Node, owner: u64, child: &Node) -> bool {
+            if node.r#ref == owner {
+                node.children.push(child.clone());
+                return true;
+            }
+            node.children.iter_mut().any(|n| attach(n, owner, child))
+        }
+        if !attach(
+            &mut tree.root,
+            owner["backendNodeId"].as_u64().unwrap_or(0),
+            &child.root,
+        ) {
+            tree.root.children.push(child.root);
+        }
+        pending.extend(frame["childFrames"].as_array().into_iter().flatten());
+    }
+    Ok(())
 }
 
 async fn ax_material(page: &Page) -> Result<(Value, Value)> {
@@ -107,16 +189,12 @@ async fn ax_material(page: &Page) -> Result<(Value, Value)> {
 }
 
 /// Read a selected subtree without materializing the document's full AX tree.
-/// A subtree read fails closed at its budget; callers can select a smaller container.
+/// Program subtree reads have no node or token budget.
 pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
     let (ax, meta) = tokio::try_join!(
-        bounded_ax(page, Some(backend), 4096),
+        bounded_ax(page, Some(backend), usize::MAX),
         page.eval("({url:location.href,title:document.title})"),
     )?;
-    anyhow::ensure!(
-        ax["partial"] != true,
-        "selected subtree exceeds 4096 DOM nodes; select a smaller container and retry"
-    );
     let mut tree = build_tree(
         &ax,
         meta["url"].as_str().unwrap_or_default(),
@@ -133,6 +211,11 @@ pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
         tree.root = Node {
             r#ref: backend,
             role: "generic".into(),
+            states: if ax["partial"] == true {
+                vec!["partial".into()]
+            } else {
+                vec![]
+            },
             children,
             ..Default::default()
         };
@@ -155,21 +238,23 @@ async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<
     let function = format!(
         r#"function() {{
         const root = this === window ? document : this;
-        const nodes = [], parents = [], indexes = new Map();
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
-          {{acceptNode(n) {{
-            if(n.nodeType === 1 && /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(n.tagName)) return NodeFilter.FILTER_REJECT;
-            if(n.nodeType === 3 && !n.textContent.trim()) return NodeFilter.FILTER_SKIP;
-            return NodeFilter.FILTER_ACCEPT;
-          }}}});
-        let n = root;
-        while(n && nodes.length < {budget}) {{
-          let p = n.parentNode;
-          while(p && !indexes.has(p)) p = p.parentNode;
-          parents.push(p ? indexes.get(p) : -1);
-          indexes.set(n,nodes.length); nodes.push(n); n = walker.nextNode();
+        const nodes = [], parents = [], pending = [{{node:root,parent:-1}}];
+        let inaccessible = false;
+        while(pending.length && nodes.length < {budget}) {{
+          const {{node:n,parent}} = pending.pop();
+          if(n.nodeType === 1 && /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(n.tagName)) continue;
+          if(n.nodeType === 3 && !n.textContent.trim()) continue;
+          const index = nodes.length;
+          nodes.push(n); parents.push(parent);
+          let children = Array.from(n.childNodes);
+          if(n.shadowRoot) children = Array.from(n.shadowRoot.childNodes);
+          if(n.tagName === 'IFRAME') {{
+            try {{ if(n.contentDocument) children.push(n.contentDocument); else inaccessible = true; }}
+            catch(_) {{ inaccessible = true; }}
+          }}
+          for(let i=children.length-1;i>=0;i--) pending.push({{node:children[i],parent:index}});
         }}
-        nodes.parents = parents; nodes.partial = !!n;
+        nodes.parents = parents; nodes.partial = pending.length > 0 || inaccessible;
         return nodes;
     }}"#
     );
@@ -516,6 +601,51 @@ pub fn structure(tree: &Tree) -> String {
 /// folds runs of same-role siblings, then truncates with a count of omitted lines.
 /// `interactive_only` keeps controls, headings and their ancestors.
 pub fn compact(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> String {
+    let text = compact_body(tree, budget_tokens.saturating_sub(45), interactive_only);
+    let status = completeness(tree, Some(&text));
+    let marker = if status["complete"] == true {
+        "completeness=complete".to_owned()
+    } else {
+        format!(
+            "completeness=partial reason={} continuation={}",
+            status["reason"].as_str().unwrap_or("budget"),
+            status["continuation"]["command"]
+        )
+    };
+    format!("{text}\n{marker}")
+}
+
+/// Completeness is about the represented content, including folded/filtered nodes.
+pub fn completeness(tree: &Tree, brief: Option<&str>) -> Value {
+    let partial = tree.root.states.iter().any(|s| s == "partial");
+    let omitted = brief.is_some_and(|text| {
+        text.contains('…')
+            || text.lines().any(|l| l.trim_start().starts_with("..."))
+            || tree
+                .root
+                .walk()
+                .filter(|n| !(n.role == "image" && n.name.is_empty()))
+                .any(|n| {
+                    !text
+                        .lines()
+                        .any(|l| l.trim_start().starts_with(&format!("e{} ", n.r#ref)))
+                        || (!n.name.is_empty() && !text.contains(&webjit_core::quote(&n.name)))
+                })
+    });
+    let reason = if tree.root.states.iter().any(|s| s == "pending_render") {
+        Some("pending_render")
+    } else if partial {
+        Some("partial_tree")
+    } else if omitted {
+        Some("budget")
+    } else {
+        None
+    };
+    json!({"complete":reason.is_none(), "reason":reason,
+        "continuation":reason.map(|_| json!({"command":["get","text"]}))})
+}
+
+fn compact_body(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> String {
     let budget = budget_tokens * 4;
     let mut keep: Option<HashSet<u64>> = None;
     if interactive_only {

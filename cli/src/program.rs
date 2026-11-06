@@ -29,6 +29,9 @@ pub struct ProgramResult {
     pub wall_s: f64,
     pub replayed: bool,
     pub unverified: Vec<String>,
+    pub unverified_tokens: Vec<String>,
+    pub observations: Vec<Value>,
+    pub action_outcomes: Vec<Value>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sdk_events: Vec<Value>,
     pub programs: Vec<String>,
@@ -61,14 +64,51 @@ pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<Stri
 
 impl ProgramResult {
     pub fn text(&self) -> String {
-        if let Some(error) = &self.error {
-            return error.clone();
+        let mut text = self.error.clone().unwrap_or_default();
+        if !text.is_empty() {
+            for action in &self.action_outcomes {
+                if action["outcome"] == "no_effect" {
+                    text.push_str(&format!(
+                        "\naction: {} {}: no_effect ({})",
+                        action["kind"].as_str().unwrap_or("action"),
+                        action["target"].as_str().unwrap_or(""),
+                        action["reason"].as_str().unwrap_or("nothing changed")
+                    ));
+                }
+            }
+            return text;
         }
-        let mut text = String::new();
         if self.replayed {
             text.push_str(&format!("replayed ({:.3}s)\n", self.wall_s));
         }
         text.push_str(&self.answer);
+        for action in &self.action_outcomes {
+            let effects = [
+                ("dom_mutated", "DOM changed"),
+                ("navigation_started", "navigation"),
+                ("value_changed", "value changed"),
+                ("focus_moved", "focus moved"),
+                ("scroll_changed", "scrolled"),
+            ];
+            let flags = effects
+                .iter()
+                .filter(|(key, _)| action["effect"][*key] == true)
+                .map(|(_, label)| *label)
+                .collect::<Vec<_>>()
+                .join(", ");
+            text.push_str(&format!(
+                "\naction: {} {}: {}",
+                action["kind"].as_str().unwrap_or("action"),
+                action["target"].as_str().unwrap_or(""),
+                if action["outcome"] == "no_effect" {
+                    action["reason"].as_str().unwrap_or("no_effect")
+                } else if flags.is_empty() {
+                    action["outcome"].as_str().unwrap_or("unverified")
+                } else {
+                    &flags
+                }
+            ));
+        }
         text.push_str(&format!("\nurl: {}", self.url));
         if !self.unverified.is_empty() {
             text.push_str(&format!("\nunverified: {}", self.unverified.join(", ")));
@@ -82,12 +122,24 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         browser,
         opened: Mutex::new(vec![]),
     });
+    let read_surface = surface.clone();
+    let read_tree: webjit_program::ReadTree = Arc::new(move |target| {
+        let surface = read_surface.clone();
+        Box::pin(async move { surface.read_tree(target).await })
+    });
+    let scroll_surface = surface.clone();
+    let scroll: webjit_program::ScrollAction = Arc::new(move |dy| {
+        let surface = scroll_surface.clone();
+        Box::pin(async move { surface.scroll_report(dy).await })
+    });
     (
         Executor::new(surface as Arc<dyn Surface>)
             .with_reuse(Arc::new(webjit_registry::Registry::open(
                 webjit_registry::Registry::default_root(),
             )))
-            .with_tabs(tabs.clone(), 6),
+            .with_tabs(tabs.clone(), 6)
+            .with_read_tree(read_tree)
+            .with_scroll_action(scroll),
         tabs,
     )
 }
@@ -267,6 +319,9 @@ pub async fn execute(
         success,
         answer: outcome.answer,
         unverified: exec.unverified.clone(),
+        unverified_tokens: exec.unverified.clone(),
+        observations: exec.evidence_log.clone(),
+        action_outcomes: exec.action_outcomes.clone(),
         error,
         url: surface.url().await?,
         wall_s: start.elapsed().as_secs_f64(),
@@ -334,6 +389,10 @@ async fn replay_bound(
                 },
                 outcome.brief
             )),
+            unverified: exec.unverified.clone(),
+            unverified_tokens: exec.unverified.clone(),
+            observations: exec.evidence_log.clone(),
+            action_outcomes: exec.action_outcomes.clone(),
             url,
             deopts: 1,
             ..Default::default()
@@ -343,6 +402,10 @@ async fn replay_bound(
         success: true,
         answer: outcome.answer,
         replayed: true,
+        unverified: exec.unverified.clone(),
+        unverified_tokens: exec.unverified.clone(),
+        observations: exec.evidence_log.clone(),
+        action_outcomes: exec.action_outcomes.clone(),
         programs: vec![bound.program],
         wall_s: start.elapsed().as_secs_f64(),
         url,
