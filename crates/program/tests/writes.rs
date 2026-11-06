@@ -175,7 +175,8 @@ async fn changed_status_deopts_after_one_dispatch_without_continuation() {
     assert_eq!(r.status, Status::Deopt);
     assert!(r.reason.contains("post-write effect contract failed"));
     assert!(r.replay_prefix.is_none());
-    assert_eq!(r.brief, "fixture");
+    // Deopts return a bounded context excerpt, not the surface's full brief.
+    assert!(r.brief.contains("url https://example.test/"), "{}", r.brief);
     assert_eq!(page.writes.load(Ordering::SeqCst), 2);
 }
 #[tokio::test]
