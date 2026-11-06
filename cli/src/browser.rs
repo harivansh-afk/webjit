@@ -38,9 +38,9 @@ pub enum BrowserCmd {
     Stop,
     /// Show the owned browser's status.
     Status,
-    /// Install patched Chromium, falling back to stable Chrome for Testing.
+    /// Install stable Chrome for Testing, or a patched browser from --manifest.
     Install {
-        /// Override the release manifest with an HTTPS or file URL.
+        /// Install patched Chromium from an HTTPS or file manifest URL.
         #[arg(long)]
         manifest: Option<String>,
     },

@@ -11,7 +11,6 @@ use std::{
     time::Duration,
 };
 
-pub const CHROMIUM_VERSION: &str = include_str!("../../chromium/version");
 #[derive(Debug, Deserialize)]
 pub struct Manifest {
     pub chromium: String,
@@ -101,26 +100,15 @@ async fn manifest(http: &reqwest::Client, url: &str) -> Result<Manifest> {
 }
 
 pub async fn install(override_url: Option<&str>) -> Result<Option<Installed>> {
-    let url = override_url.map(str::to_owned).unwrap_or_else(|| {
-        format!(
-            "https://github.com/harivansh-afk/webjit/releases/download/chromium-{}/manifest.json",
-            CHROMIUM_VERSION.trim()
-        )
-    });
+    let Some(url) = override_url else {
+        return Ok(None);
+    };
     let http = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(20))
         .timeout(Duration::from_secs(900))
         .build()?;
-    let manifest = match tokio::time::timeout(Duration::from_secs(30), manifest(&http, &url)).await
-    {
+    let manifest = match tokio::time::timeout(Duration::from_secs(30), manifest(&http, url)).await {
         Ok(Ok(m)) => m,
-        error if override_url.is_none() => {
-            let _ = error;
-            eprintln!(
-                "webjit: patched release manifest unavailable; falling back to Chrome for Testing"
-            );
-            return Ok(None);
-        }
         Ok(Err(e)) => return Err(e.context("cannot read patched browser manifest")),
         Err(_) => bail!("patched browser manifest timed out; retry browser install"),
     };
@@ -221,6 +209,11 @@ async fn install_asset(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[tokio::test]
+    async fn default_install_skips_patched_manifest() {
+        assert!(install(None).await.unwrap().is_none());
+    }
+
     #[tokio::test]
     async fn local_asset_is_verified_and_failed_replacement_preserves_installation() {
         let root =

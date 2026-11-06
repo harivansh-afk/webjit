@@ -27,7 +27,7 @@ enum SkillsCmd {
 #[derive(Parser)]
 #[command(
     name = webjit_core::APP_NAME,
-    version,
+    version = env!("WEBJIT_BUILD_VERSION"),
     about = "Drive Chrome with snapshots and guarded browser programs."
 )]
 struct Cli {
