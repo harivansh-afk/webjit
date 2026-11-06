@@ -43,17 +43,28 @@ impl Ops {
     ) -> Result<(Arc<Browser>, Arc<ChromeSurface>, std::fs::File)> {
         let _s = span("connect");
         let creation_lock = session::lock(name).await?;
-        if let Some((browser, surface)) = self.sessions.lock().await.get(name).cloned() {
-            return Ok((browser, surface, creation_lock));
-        }
         let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
+        if let Some((browser, surface)) = self.sessions.lock().await.get(name).cloned() {
+            if session::load(name).is_some_and(|s| s.cdp == endpoint)
+                && browser
+                    .targets()
+                    .await?
+                    .iter()
+                    .any(|t| t.id == surface.page.target)
+            {
+                return Ok((browser, surface, creation_lock));
+            }
+        }
         let browser = Arc::new(Browser::connect(&endpoint).await?);
         let existing = session::load(name).filter(|s| s.cdp == endpoint);
         let target = match (existing, create_url) {
             (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
             (_, url) => {
                 let id = browser
-                    .new_target(url.unwrap_or("about:blank"), false)
+                    .new_target(
+                        url.unwrap_or("about:blank"),
+                        crate::browser::attached(&endpoint),
+                    )
                     .await?;
                 session::save(
                     name,
@@ -65,7 +76,7 @@ impl Ops {
                 id
             }
         };
-        let surface = Arc::new(ChromeSurface::attach(&browser, &target, true).await?);
+        let surface = Arc::new(session::attach(&browser, &target, &endpoint).await?);
         self.sessions
             .lock()
             .await

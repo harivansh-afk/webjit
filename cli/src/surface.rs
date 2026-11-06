@@ -129,7 +129,12 @@ impl ChromeSurface {
             self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
             let mut previous = Value::Null;
             loop {
-                self.page.eval("new Promise(resolve => requestAnimationFrame(() => resolve(true)))").await?;
+                self.page.eval(r#"new Promise(resolve => {
+                    let frame, timer;
+                    const done = () => { cancelAnimationFrame(frame); clearTimeout(timer); resolve(true); };
+                    frame = requestAnimationFrame(done);
+                    timer = setTimeout(done, 50);
+                })"#).await?;
                 let quads = self.page.cmd("DOM.getContentQuads", json!({"backendNodeId": r})).await?;
                 if previous != quads || quads["quads"].as_array().is_none_or(|q| q.is_empty()) {
                     previous = quads;
