@@ -4,7 +4,6 @@ use clap::Subcommand;
 use serde_json::{json, Value};
 use std::{io::Read, path::PathBuf, process::Stdio, time::Instant};
 use tokio::io::AsyncBufReadExt;
-use webjit_core::Surface;
 
 #[derive(Subcommand)]
 pub enum HookCmd {
@@ -118,6 +117,7 @@ async fn prompt(cdp: Option<&str>, session: &str) -> Result<Option<String>> {
     let Some(bound) = registry.find(&key) else {
         // Wait only for lock ownership, never for Chrome startup or navigation.
         // This handshake prevents the first do from overtaking a new helper.
+        let previous = crate::prefetch::note();
         let mut prefetch = command();
         prefetch
             .args(["prefetch", &url, "--notify-ready"])
@@ -147,7 +147,7 @@ async fn prompt(cdp: Option<&str>, session: &str) -> Result<Option<String>> {
         if !acknowledged {
             return Ok(None);
         }
-        return Ok(Some(format!("webjit is opening {url} in session {session}; use do() directly on that page without navigate. Prefetch settles under the session lock. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.")));
+        return Ok(Some(format!("webjit is opening {url} in session {session}; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: {previous}. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.")));
     };
     if webjit_registry::first_navigation_url(&bound.program)
         .and_then(|u| reqwest::Url::parse(&u).ok())
@@ -177,49 +177,6 @@ async fn prompt(cdp: Option<&str>, session: &str) -> Result<Option<String>> {
         text.trim_end(),
         start.elapsed().as_secs_f64(),
     )))
-}
-
-/// Hold the same session lock as Ops from readiness through navigation/settle.
-/// Ops::open would reacquire this lock, so attach using its existing primitives.
-pub async fn prefetch(cdp: Option<&str>, name: &str, url: &str, notify_ready: bool) -> Result<()> {
-    let url = reqwest::Url::parse(&if url.contains("://") {
-        url.to_owned()
-    } else {
-        format!("https://{url}")
-    })?;
-    anyhow::ensure!(
-        matches!(url.scheme(), "http" | "https"),
-        "Prefetch requires an HTTP(S) URL; pass an http:// or https:// URL"
-    );
-    let _lock = crate::session::lock(name).await?;
-    if notify_ready {
-        use std::io::Write;
-        let mut stdout = std::io::stdout().lock();
-        stdout.write_all(b"ready\n")?;
-        stdout.flush()?;
-    }
-    let endpoint = crate::browser::endpoint(cdp).await?;
-    let browser = webjit_cdp::Browser::connect(&endpoint).await?;
-    let existing = crate::session::load(name).filter(|s| s.cdp == endpoint);
-    let target = match existing {
-        Some(s) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
-        _ => {
-            let target = browser.new_target("about:blank", false).await?;
-            crate::session::save(
-                name,
-                &crate::session::Session {
-                    target: target.clone(),
-                    cdp: endpoint,
-                },
-            )?;
-            target
-        }
-    };
-    let surface = crate::surface::ChromeSurface::attach(&browser, &target, true).await?;
-    surface.navigate(url.as_str()).await?;
-    surface.settle().await?;
-    crate::jit::finish(&browser.conn).await;
-    Ok(())
 }
 
 fn context(url: &str, text: &str, wall: f64) -> String {

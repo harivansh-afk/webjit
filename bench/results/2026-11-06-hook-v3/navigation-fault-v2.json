@@ -1,0 +1,14 @@
+{
+  "hook": "webjit is opening http://127.0.0.1:36907/page in session default; use do() directly on that page without navigate. Prefetch settles under the session lock. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+  "do_wall": 30.06813747691922,
+  "stdout": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-0>\", line 1, in <module>\n    done(read('heading @1'))\n         ~~~~~~~~~~~~~~~~~~\nLookupError: no element matches heading \"\"; heading on page: (none)\nstatement:\ndone(read('heading @1'))\n\nurl: about:blank\ntitle: \nstructure: document\n\ne1 document -> about:blank [focused]\ndata: none\nsdk: none\n",
+  "stderr": "",
+  "exit": 1,
+  "injected_fault": [
+    {
+      "method": "Page.navigate",
+      "url": "http://127.0.0.1:36907/page",
+      "time": 1793994339.498242
+    }
+  ]
+}

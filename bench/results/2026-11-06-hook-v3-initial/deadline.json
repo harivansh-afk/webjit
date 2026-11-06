@@ -1,0 +1,24 @@
+{
+  "deadline_wall": 7.832055371021852,
+  "injected_fault": [
+    {
+      "method": "Page.navigate",
+      "url": "http://127.0.0.1:37327/page",
+      "time": 1793994682.5688388
+    }
+  ],
+  "diagnostic": {
+    "id": "1793994682489542880-3759727",
+    "url": "http://127.0.0.1:37327/page",
+    "session": "default",
+    "outcome": "timeout",
+    "ms": 7803,
+    "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-deadline/state/webjit/prefetch/1793994682489542880-3759727.log",
+    "cdp": "http://127.0.0.1:37327",
+    "target": "11434933106A05D246B1A0B7B870FE75",
+    "error": "eight-second prefetch deadline"
+  },
+  "logs": [
+    "prefetch 1793994682489542880-3759727: browser endpoint\nprefetch 1793994682489542880-3759727: connect http://127.0.0.1:37327\nprefetch 1793994682489542880-3759727: create unpublished tab\nprefetch 1793994682489542880-3759727: attach 11434933106A05D246B1A0B7B870FE75\nprefetch 1793994682489542880-3759727: navigate http://127.0.0.1:37327/page\nprefetch outcome: {\"id\":\"1793994682489542880-3759727\",\"url\":\"http://127.0.0.1:37327/page\",\"session\":\"default\",\"outcome\":\"timeout\",\"ms\":7803,\"log\":\"/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-deadline/state/webjit/prefetch/1793994682489542880-3759727.log\",\"cdp\":\"http://127.0.0.1:37327\",\"target\":\"11434933106A05D246B1A0B7B870FE75\",\"error\":\"eight-second prefetch deadline\"}\n"
+  ]
+}

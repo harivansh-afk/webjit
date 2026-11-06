@@ -1,0 +1,314 @@
+[
+  {
+    "trial": 0,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 42.709,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 2.4383,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994794507168794-3783353",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "error",
+      "ms": 2027,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/0/state/webjit/prefetch/1793994794507168794-3783353.log",
+      "cdp": "http://127.0.0.1:41241",
+      "target": "A11CE518472A597FAA2B1F2E2B75BFEA",
+      "error": "consumer took over after two-second wait"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 1,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 44.497,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 2.557,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994799265669969-3784441",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "error",
+      "ms": 2023,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/1/state/webjit/prefetch/1793994799265669969-3784441.log",
+      "cdp": "http://127.0.0.1:42479",
+      "target": "096BEDB2E8442ECE7A752D9E15E42FBD",
+      "error": "consumer took over after two-second wait"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 2,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 46.101,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.8063,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994804248281640-3786821",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1687,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/2/state/webjit/prefetch/1793994804248281640-3786821.log",
+      "cdp": "http://127.0.0.1:41313",
+      "target": "5BE2BCC2A4C1198D7A78D0AAD4F238A7"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 3,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 46.381,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.6848,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994808455195820-3788413",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1599,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/3/state/webjit/prefetch/1793994808455195820-3788413.log",
+      "cdp": "http://127.0.0.1:42241",
+      "target": "EDA5123BFEC646F6E811C4B734A4313B"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 4,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 7.554,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.6065,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994812436635195-3789495",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1504,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/4/state/webjit/prefetch/1793994812436635195-3789495.log",
+      "cdp": "http://127.0.0.1:45475",
+      "target": "EA38033958DA2B5EB17CF53310FE3332"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 5,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 10.599,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.6165,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994816315954748-3790229",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1496,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/5/state/webjit/prefetch/1793994816315954748-3790229.log",
+      "cdp": "http://127.0.0.1:38383",
+      "target": "EB7D8353965E8A3609F178B0FCB6D432"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 6,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 8.816,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.6078,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994820199012564-3790682",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1500,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/6/state/webjit/prefetch/1793994820199012564-3790682.log",
+      "cdp": "http://127.0.0.1:36269",
+      "target": "D5DE84A6F96FAFE7B8F377F739109B37"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 7,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 9.808,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.62,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994824075037020-3791656",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1490,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/7/state/webjit/prefetch/1793994824075037020-3791656.log",
+      "cdp": "http://127.0.0.1:46157",
+      "target": "98220FC5C3FBF0C3C2F5A3A23D4ABF80"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 8,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 11.037,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5841,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994827956944708-3792993",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1469,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/8/state/webjit/prefetch/1793994827956944708-3792993.log",
+      "cdp": "http://127.0.0.1:45111",
+      "target": "8FD250240F3EB1170A13D56514E96144"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 9,
+    "url": "https://the-internet.herokuapp.com/dropdown",
+    "hook_and_initialize_ms": 22.617,
+    "note": "webjit is opening https://the-internet.herokuapp.com/dropdown in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.643,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: DOM changed, value changed\nurl: https://the-internet.herokuapp.com/dropdown"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994831808661702-3793995",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1544,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/external/9/state/webjit/prefetch/1793994831808661702-3793995.log",
+      "cdp": "http://127.0.0.1:39513",
+      "target": "83F09D809DB8CA02B3EE53AFA79EE33A"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  }
+]

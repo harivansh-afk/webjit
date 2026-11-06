@@ -1,0 +1,14 @@
+{
+  "retained_logs": 8,
+  "max_bytes": 510,
+  "doctor": {
+    "id": "1793994467411089326-3722445",
+    "url": "https://example.com/next",
+    "session": "default",
+    "outcome": "error",
+    "ms": 1007,
+    "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-logs/state/webjit/prefetch/1793994467411089326-3722445.log",
+    "error": "No Chrome answers at http://127.0.0.1:56905; run `webjit browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"
+  },
+  "next_hook_note": "webjit is opening https://example.com/note-check in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: error / 1007 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n"
+}

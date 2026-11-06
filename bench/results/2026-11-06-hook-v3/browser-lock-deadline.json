@@ -1,0 +1,12 @@
+{
+  "id": "1793994930214356501-3829053",
+  "url": "http://127.0.0.1:54321/page",
+  "session": "default",
+  "outcome": "timeout",
+  "ms": 7803,
+  "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-browser-lock/state/webjit/prefetch/1793994930214356501-3829053.log",
+  "error": "eight-second prefetch deadline",
+  "process_wall": 7.831424048868939,
+  "stdout": "",
+  "stderr": ""
+}

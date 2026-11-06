@@ -38,7 +38,27 @@ pub fn load(name: &str) -> Option<Session> {
 }
 
 pub async fn lock(name: &str) -> Result<std::fs::File> {
-    crate::browser::lock(path(name).with_extension("lock")).await
+    use std::os::fd::AsRawFd;
+    std::fs::create_dir_all(dir())?;
+    let lock = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path(name).with_extension("lock"))?;
+    loop {
+        if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+            return Ok(lock);
+        }
+        let error = std::io::Error::last_os_error();
+        if !matches!(
+            error.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+        ) {
+            return Err(error.into());
+        }
+        // Cancellation must not leave a spawn_blocking flock waiter alive.
+        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+    }
 }
 
 pub fn save(name: &str, s: &Session) -> Result<()> {

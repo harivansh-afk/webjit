@@ -1,0 +1,28 @@
+{
+  "hook": "webjit is opening http://127.0.0.1:34875/page in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+  "do_wall": 2.254193400964141,
+  "stdout": "Ready after takeover\nurl: http://127.0.0.1:34875/page\n",
+  "stderr": "",
+  "exit": 0,
+  "injected_fault": [
+    {
+      "method": "Page.navigate",
+      "url": "http://127.0.0.1:34875/page",
+      "time": 1793994676.4613647
+    }
+  ],
+  "diagnostic": {
+    "id": "1793994676396288149-3758243",
+    "url": "http://127.0.0.1:34875/page",
+    "session": "default",
+    "outcome": "error",
+    "ms": 2051,
+    "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-fault/state/webjit/prefetch/1793994676396288149-3758243.log",
+    "cdp": "http://127.0.0.1:34875",
+    "target": "F39026F63F3C2255C408644504B8B34B",
+    "error": "consumer took over after two-second wait"
+  },
+  "logs": [
+    "prefetch 1793994676396288149-3758243: browser endpoint\nprefetch 1793994676396288149-3758243: connect http://127.0.0.1:34875\nprefetch 1793994676396288149-3758243: create unpublished tab\nprefetch 1793994676396288149-3758243: attach F39026F63F3C2255C408644504B8B34B\nprefetch 1793994676396288149-3758243: navigate http://127.0.0.1:34875/page\nprefetch outcome: {\"id\":\"1793994676396288149-3758243\",\"url\":\"http://127.0.0.1:34875/page\",\"session\":\"default\",\"outcome\":\"error\",\"ms\":2051,\"log\":\"/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-fault/state/webjit/prefetch/1793994676396288149-3758243.log\",\"cdp\":\"http://127.0.0.1:34875\",\"target\":\"F39026F63F3C2255C408644504B8B34B\",\"error\":\"consumer took over after two-second wait\"}\n"
+  ]
+}
