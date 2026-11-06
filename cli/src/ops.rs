@@ -121,6 +121,7 @@ impl Ops {
                     source: String::new(),
                     url: s.url().await?,
                     cacheable: false,
+                    navigation_urls: result.navigation_urls.clone(),
                 };
                 std::fs::write(
                     session::path(name).with_extension("task.json"),
@@ -159,8 +160,30 @@ impl Ops {
         let prior: Option<program::Continuation> = std::fs::read(&pending_path)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok());
-        let result =
-            program::execute(b.clone(), s.clone(), src, Some(task), prior.as_ref()).await?;
+        // Navigation evidence belongs to the task, including successful intermediate do calls.
+        let navigation_path = session::path(name).with_extension("navigation.json");
+        let mut navigation_urls = std::fs::read(&navigation_path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<(String, Vec<String>)>(&bytes).ok())
+            .filter(|(saved_task, _)| saved_task == task)
+            .map(|(_, urls)| urls)
+            .unwrap_or_default();
+        let result = program::execute(
+            b.clone(),
+            s.clone(),
+            src,
+            Some(task),
+            prior.as_ref(),
+            &navigation_urls,
+        )
+        .await?;
+        navigation_urls.extend(result.navigation_urls.iter().cloned());
+        navigation_urls.sort();
+        navigation_urls.dedup();
+        std::fs::write(
+            &navigation_path,
+            serde_json::to_vec(&(task, navigation_urls))?,
+        )?;
         if let Some(pending) = &result.continuation {
             std::fs::write(&pending_path, serde_json::to_vec(pending)?)?;
         } else {
@@ -338,7 +361,7 @@ impl Ops {
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s, _lock) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
-            let result = program::execute(b.clone(), s, src, goal, None).await?;
+            let result = program::execute(b.clone(), s, src, goal, None, &[]).await?;
             crate::jit::finish(&b.conn).await;
             result
         })?)

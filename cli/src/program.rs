@@ -15,12 +15,16 @@ pub struct Continuation {
     pub source: String,
     pub url: String,
     pub cacheable: bool,
+    #[serde(default)]
+    pub navigation_urls: Vec<String>,
 }
 
 #[derive(Serialize, Default)]
 pub struct ProgramResult {
     #[serde(skip)]
     pub continuation: Option<Continuation>,
+    #[serde(skip)]
+    pub navigation_urls: Vec<String>,
     pub success: bool,
     pub answer: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -63,15 +67,99 @@ pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<Stri
 }
 
 impl ProgramResult {
+    fn evidence_trailer(&self) -> String {
+        fn compact(text: &str, limit: usize) -> String {
+            let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            if text.chars().count() > limit {
+                format!("{}…", text.chars().take(limit - 1).collect::<String>())
+            } else {
+                text
+            }
+        }
+        let mut entries = Vec::new();
+        for action in &self.action_outcomes {
+            if matches!(action["kind"].as_str(), Some("write_contract" | "read")) {
+                continue;
+            }
+            let effect = &action["effect"];
+            let kinds = [
+                ("navigation_started", "navigation"),
+                ("url_changed", "navigation"),
+                ("dom_mutated", "dom"),
+                ("value_changed", "value"),
+                ("focus_moved", "focus"),
+            ];
+            let mut flags = Vec::new();
+            for (key, label) in kinds {
+                if effect[key] == true && !flags.contains(&label) {
+                    flags.push(label);
+                }
+            }
+            let state = &action["state"];
+            let state = if state.is_object() {
+                format!("states={} value={}", state["states"], state["value"])
+            } else {
+                "state=unavailable".into()
+            };
+            entries.push((
+                action["sequence"].as_u64().unwrap_or(0),
+                format!(
+                    "{} {} kind={} {}",
+                    action["kind"].as_str().unwrap_or("action"),
+                    compact(
+                        action["resolved_target"]
+                            .as_str()
+                            .or_else(|| action["target"].as_str())
+                            .unwrap_or(""),
+                        100
+                    ),
+                    if flags.is_empty() {
+                        "none".into()
+                    } else {
+                        flags.join("+")
+                    },
+                    compact(&state, 180)
+                ),
+            ));
+        }
+        for read in &self.observations {
+            entries.push((
+                read["sequence"].as_u64().unwrap_or(0),
+                format!(
+                    "read {} completeness={} excerpt={}",
+                    compact(read["target"].as_str().unwrap_or(""), 100),
+                    if read["completeness"]["complete"] == true {
+                        "complete"
+                    } else {
+                        "partial"
+                    },
+                    compact(read["text"].as_str().unwrap_or(""), 120)
+                ),
+            ));
+        }
+        entries.sort_by_key(|(sequence, _)| std::cmp::Reverse(*sequence));
+        let mut trailer = String::from("\nevidence:");
+        for (_, entry) in entries {
+            if trailer.chars().count() + entry.chars().count() + 1 > 1174 {
+                trailer.push_str("\n… older evidence omitted");
+                break;
+            }
+            trailer.push('\n');
+            trailer.push_str(&entry);
+        }
+        trailer
+    }
+
     pub fn text(&self) -> String {
         let mut text = self.error.clone().unwrap_or_default();
         if !text.is_empty() {
+            text.push_str(&self.evidence_trailer());
             return text;
         }
-        if self.replayed {
-            text.push_str(&format!("replayed ({:.3}s)\n", self.wall_s));
-        }
         text.push_str(&self.answer);
+        if self.replayed {
+            text.push_str(&format!("\nreplayed ({:.3}s)", self.wall_s));
+        }
         for action in &self.action_outcomes {
             if action["kind"] == "write_contract" {
                 text.push_str(&format!(
@@ -117,6 +205,7 @@ impl ProgramResult {
         if !self.unverified.is_empty() {
             text.push_str(&format!("\nunverified: {}", self.unverified.join(", ")));
         }
+        text.push_str(&self.evidence_trailer());
         text
     }
 }
@@ -190,6 +279,7 @@ pub async fn execute(
     src: &str,
     task: Option<&str>,
     prior: Option<&Continuation>,
+    navigation_urls: &[String],
 ) -> Result<ProgramResult> {
     let (src, options) = if let Some(request) = src.strip_prefix("# webjit-do: ") {
         let (header, source) = request.split_once('\n').unwrap_or((request, ""));
@@ -230,6 +320,7 @@ pub async fn execute(
                 source: String::new(),
                 url: initial_url,
                 cacheable: false,
+                navigation_urls: result.navigation_urls.clone(),
             });
         }
         return Ok(result);
@@ -241,6 +332,10 @@ pub async fn execute(
             "base requires a replacement program"
         );
     }
+    let remembered = prior
+        .filter(|p| task == Some(p.task.as_str()))
+        .map(|p| p.navigation_urls.as_slice())
+        .unwrap_or_default();
     let prior = prior.filter(|_| options.base.is_none());
     let repairing = prior.is_some_and(|p| task == Some(p.task.as_str()));
     let prior = prior.filter(|p| {
@@ -268,6 +363,7 @@ pub async fn execute(
                     source: String::new(),
                     url: initial_url,
                     cacheable: false,
+                    navigation_urls: result.navigation_urls.clone(),
                 });
             }
             return Ok(result);
@@ -283,6 +379,8 @@ pub async fn execute(
     if task.is_some() {
         exec = exec.with_navigation_policy(Some(&policy_url));
     }
+    exec.remember_navigation_urls(remembered);
+    exec.remember_navigation_urls(navigation_urls);
     exec = exec
         .with_task(goal.unwrap_or_default())
         .with_capture(crate::screenshot::callback(
@@ -335,6 +433,7 @@ pub async fn execute(
                 .unwrap_or_else(|| prefix.clone().unwrap_or_default()),
             url: bootstrap.to_owned(),
             cacheable: cacheable && prefix.is_some(),
+            navigation_urls: exec.navigation_urls(),
         }
     });
     let error = (!success).then(|| {
@@ -346,6 +445,7 @@ pub async fn execute(
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
         continuation,
+        navigation_urls: exec.navigation_urls(),
         success,
         answer: outcome.answer,
         unverified: exec.unverified.clone(),
@@ -423,6 +523,7 @@ async fn replay_bound(
             outcome.brief
         };
         return Ok(Some(ProgramResult {
+            navigation_urls: exec.navigation_urls(),
             error: Some(format!(
                 "DEOPT at step {}: replay stopped: {}\n{}",
                 outcome.step,
@@ -443,6 +544,7 @@ async fn replay_bound(
         }));
     }
     Ok(accepted.then(|| ProgramResult {
+        navigation_urls: exec.navigation_urls(),
         success: true,
         answer: outcome.answer,
         replayed: true,
@@ -503,6 +605,37 @@ mod reuse_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn evidence_is_ordered_bounded_and_present_on_deopt() {
+        let mut result = ProgramResult {
+            answer: "Answer first".into(),
+            action_outcomes: vec![
+                serde_json::json!({"sequence":0,"kind":"click","target":"button 5D","effect":{"dom_mutated":true},"state":{"states":["pressed"],"value":null}}),
+            ],
+            observations: vec![
+                serde_json::json!({"sequence":1,"target":"main","text":"é".repeat(200),"completeness":{"complete":false}}),
+            ],
+            ..Default::default()
+        };
+        let text = result.text();
+        assert!(text.starts_with("Answer first"));
+        let trailer = text.split_once("evidence:").unwrap().1;
+        assert!(trailer.find("read main").unwrap() < trailer.find("click button 5D").unwrap());
+        assert!(trailer.contains("kind=dom states=[\"pressed\"]"));
+        assert!(trailer.contains("completeness=partial"));
+        assert!(!trailer.contains(&"é".repeat(121)));
+        for i in 2..50 {
+            result.observations.push(serde_json::json!({"sequence":i,"target":"main","text":"x".repeat(200),"completeness":{"complete":true}}));
+        }
+        assert!(result.evidence_trailer().chars().count() <= 1200);
+        assert!(result
+            .evidence_trailer()
+            .ends_with("older evidence omitted"));
+        result.error = Some("DEOPT at step 4: failed".into());
+        assert!(result.text().starts_with("DEOPT at step 4"));
+        assert!(result.text().contains("evidence:"));
+    }
+
     #[test]
     fn inferred_site_keys_use_chromes_url_normalization() {
         let source = "navigate('https://example.test')\ndone(read('main'))";

@@ -33,7 +33,15 @@ async fn books_price_reuse_with_a_different_title() -> Result<()> {
             serde_json::to_string(&root)?
         );
         let task = format!("At {root} get Dune price");
-        let first = execute(browser.clone(), surface.clone(), &source, Some(&task), None).await?;
+        let first = execute(
+            browser.clone(),
+            surface.clone(),
+            &source,
+            Some(&task),
+            None,
+            &[],
+        )
+        .await?;
         assert!(first.success, "{}", first.text());
         assert!(first.answer.contains("£10.00"), "{}", first.text());
         let reg = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
@@ -63,6 +71,7 @@ async fn books_price_reuse_with_a_different_title() -> Result<()> {
             &request,
             Some(&task),
             None,
+            &[],
         )
         .await?;
         println!(
@@ -95,6 +104,7 @@ async fn books_price_reuse_with_a_different_title() -> Result<()> {
             &request,
             Some(&edited_task),
             None,
+            &[],
         )
         .await?;
         assert!(edited.success && !edited.replayed, "{}", edited.text());

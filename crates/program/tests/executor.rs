@@ -365,7 +365,7 @@ async fn python_reads_refresh_after_fill_and_between_reads() {
     let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(surface.count("fill"), 1);
-    assert_eq!(surface.count("tree"), 6);
+    assert_eq!(surface.count("tree"), 7); // Includes the post-action evidence snapshot.
 }
 
 #[tokio::test]
@@ -416,7 +416,7 @@ async fn python_navigation_rejects_guesses_before_browser_and_accepts_read_links
         .with_sdk(None)
         .with_navigation_policy(Some("https://example.com/"));
     let o = exec
-        .run_python("navigate('https://example.com/guessed')\ndone('bad')")
+        .run_python("navigate('https://unseen.invalid/guessed')\ndone('bad')")
         .await;
     assert_eq!(o.status, Status::Deopt);
     assert!(!surface
@@ -1197,4 +1197,99 @@ async fn pending_targets_and_reads_retry_within_the_readiness_budget() {
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(attempts.load(Ordering::SeqCst), 2);
     assert_eq!(surface.count("click"), 0);
+}
+
+#[tokio::test]
+async fn navigation_domain_policy_preserves_cross_site_boundary() {
+    for (goal, destination, allowed) in [
+        (
+            "https://shop.example.co.uk/",
+            "https://help.example.co.uk/guessed?q=1",
+            true,
+        ),
+        (
+            "https://shop.example.co.uk/",
+            "https://evil.co.uk/guessed",
+            false,
+        ),
+        ("https://alice.github.io/", "https://bob.github.io/", false),
+        (
+            "https://example.com/",
+            "https://example.com.evil.test/",
+            false,
+        ),
+        ("http://127.0.0.1/", "http://10.0.0.1/", false),
+        ("https://example.com/", "javascript:alert(1)", false),
+    ] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let mut exec = Executor::new(surface.clone())
+            .with_sdk(None)
+            .with_navigation_policy(Some(goal));
+        let out = exec
+            .run_python(&format!("navigate({destination:?})\ndone('ok')"))
+            .await;
+        assert_eq!(
+            out.status == Status::Done,
+            allowed,
+            "{goal} -> {destination}: {}",
+            out.reason
+        );
+        if !allowed {
+            assert_eq!(surface.count("navigate"), 0);
+            assert!(out.reason.contains("allowed hosts:"));
+        }
+    }
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface)
+        .with_sdk(None)
+        .with_navigation_policy(Some("https://example.com/"));
+    exec.remember_brief("e1 link Partner -> https://shop.partner.co.uk/known")
+        .await
+        .unwrap();
+    let out = exec
+        .run_python("navigate('https://help.partner.co.uk/new')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    let memory = exec.navigation_urls();
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut continued = Executor::new(surface)
+        .with_sdk(None)
+        .with_navigation_policy(Some("https://example.com/"));
+    continued.remember_navigation_urls(&memory);
+    continued
+        .remember_brief("Contact: https://contact.another.test/help.")
+        .await
+        .unwrap();
+    for url in [
+        "https://help.partner.co.uk/newer",
+        "https://contact.another.test/new",
+    ] {
+        let out = continued
+            .run_python(&format!("navigate({url:?})\ndone('ok')"))
+            .await;
+        assert_eq!(out.status, Status::Done, "{}", out.reason);
+    }
+}
+
+#[tokio::test]
+async fn action_evidence_records_observed_state_not_requested_value() {
+    let mut after = fixture();
+    after.root.children.last_mut().unwrap().value = Some("actual browser value".into());
+    after.root.children.last_mut().unwrap().states = vec!["focused".into()];
+    let surface = Arc::new(MockSurface::new(vec![fixture(), after]));
+    let mut exec = Executor::new(surface).with_sdk(None);
+    let out = exec
+        .run_python("select('combobox Country','requested')\nread('main')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(
+        exec.action_outcomes[0]["state"]["value"],
+        "actual browser value"
+    );
+    assert!(
+        exec.action_outcomes[0]["sequence"].as_u64().unwrap()
+            < exec.evidence_log.last().unwrap()["sequence"]
+                .as_u64()
+                .unwrap()
+    );
 }
