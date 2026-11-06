@@ -1,0 +1,4 @@
+MCP early EOF: 0.010s, exit 1 (error: connection closed: initialize request)
+Browser ready without tools: pid=3572720, port=19223; blank tab ready
+MCP restart preserved browser PID and port
+Lifecycle browser stopped

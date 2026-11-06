@@ -94,6 +94,13 @@ enum Cmd {
         #[command(subcommand)]
         cmd: hook::HookCmd,
     },
+    /// Open and settle a URL, ordering subsequent calls in this session.
+    Prefetch {
+        url: String,
+        /// Internal readiness handshake for the prompt hook.
+        #[arg(long, hide = true)]
+        notify_ready: bool,
+    },
     /// Read the embedded agent reference.
     Skills {
         #[command(subcommand)]
@@ -243,6 +250,10 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
         Cmd::Hook { cmd } => {
             hook::run(cmd, cli.cdp.as_deref(), name).await?;
+            return Ok(true);
+        }
+        Cmd::Prefetch { url, notify_ready } => {
+            hook::prefetch(cli.cdp.as_deref(), name, url, *notify_ready).await?;
             return Ok(true);
         }
         Cmd::Skills {
@@ -416,6 +427,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             | Cmd::Do { .. }
             | Cmd::Mcp
             | Cmd::Hook { .. }
+            | Cmd::Prefetch { .. }
             | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
