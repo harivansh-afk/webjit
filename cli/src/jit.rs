@@ -56,8 +56,11 @@ async fn dispatch(args: &[String]) -> Result<Value> {
         .unwrap_or_else(webjit_core::atlas_dir);
     match args.first().map(String::as_str) {
         Some("ingest") => {
-            webjit_jit::ingest::ingest(Path::new(args.get(1).context("missing recording")?), &atlas)
-                .await
+            let path = Path::new(args.get(1).context("missing recording")?);
+            let result = webjit_jit::ingest::ingest(path, &atlas).await?;
+            let records = webjit_jit::ingest::records(path)?;
+            graph::Store::open(&atlas).refresh(&records)?;
+            Ok(result)
         }
         Some("explore") => {
             webjit_jit::explore::explore(

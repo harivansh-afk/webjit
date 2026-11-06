@@ -3,6 +3,7 @@
 mod brief;
 mod browser;
 mod browser_install;
+mod graph;
 mod hook;
 mod jit;
 mod mcp;
@@ -80,6 +81,11 @@ enum Cmd {
     Jit {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
+    },
+    /// Learn and retrieve page-transition routes without a model.
+    Graph {
+        #[command(subcommand)]
+        cmd: graph::GraphCmd,
     },
     /// Diagnose browser discovery, connection, and local storage.
     Doctor,
@@ -221,6 +227,7 @@ async fn go(cli: &Cli) -> Result<bool> {
     let ops = ops::Ops::new(cli.cdp.clone());
     let name = &cli.session;
     let mut value = match &cli.cmd {
+        Cmd::Graph { cmd } => graph::run(cmd).await?,
         Cmd::Jit { args } => {
             if args.first().is_some_and(|s| s == "ingest")
                 && args.iter().any(|s| s == "--remove-recording")
@@ -429,6 +436,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
             Cmd::Jit { .. }
+            | Cmd::Graph { .. }
             | Cmd::Doctor
             | Cmd::Browser { .. }
             | Cmd::Registry { .. }

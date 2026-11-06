@@ -212,6 +212,23 @@ impl ProgramResult {
 }
 
 fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Arc<ChromeTabs>) {
+    let graph_surface = surface.clone();
+    let graph_store = graph::Store::open(webjit_core::atlas_dir());
+    let graph_observer: webjit_program::TransitionObserver =
+        Arc::new(move |before, report, after| {
+            let surface = graph_surface.clone();
+            let store = graph_store.clone();
+            Box::pin(async move {
+                surface.page.conn.flush_recording().await;
+                let records = surface.page.conn.recording.lock().unwrap().rows.clone();
+                store
+                    .record_report(&before, &report, &after, &records)
+                    .and_then(|_| tag_graph_page(&surface, &after, &store, &records))
+                    .map_err(|e| {
+                        format!("graph recording failed: {e}; check the atlas file and permissions")
+                    })
+            })
+        });
     let tabs = Arc::new(ChromeTabs {
         browser,
         opened: Mutex::new(vec![]),
@@ -243,6 +260,7 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
     });
     (
         Executor::new(surface.clone() as Arc<dyn Surface>)
+            .with_transition_observer(graph_observer)
             .with_ref_memory(surface.ref_memory.clone())
             .with_reuse(Arc::new(webjit_registry::Registry::open(
                 webjit_registry::Registry::default_root(),
@@ -253,6 +271,44 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
             .with_reveal_target(reveal),
         tabs,
     )
+}
+
+fn tag_graph_page(
+    surface: &ChromeSurface,
+    tree: &webjit_core::Tree,
+    store: &graph::Store,
+    records: &[Value],
+) -> Result<()> {
+    let platform = store.platform(&tree.url, records)?;
+    let id = graph::page_type(tree, platform.as_deref()).id;
+    let mut recording = surface.page.conn.recording.lock().unwrap();
+    for row in recording
+        .rows
+        .iter_mut()
+        .filter(|r| r["page_url"] == tree.url)
+    {
+        row["graph_page_type"] = serde_json::json!(id);
+    }
+    Ok(())
+}
+
+async fn finish_graph(surface: &ChromeSurface) {
+    let result = async {
+        let tree = surface.tree().await?;
+        if !tree.url.starts_with("http://") && !tree.url.starts_with("https://") {
+            return Ok(());
+        }
+        surface.page.conn.flush_recording().await;
+        let records = surface.page.conn.recording.lock().unwrap().rows.clone();
+        let store = graph::Store::open(webjit_core::atlas_dir());
+        let platform = store.platform(&tree.url, &records)?;
+        store.observe(&tree, platform.as_deref(), &records)?;
+        tag_graph_page(surface, &tree, &store, &records)
+    }
+    .await;
+    if let Err(error) = result {
+        eprintln!("graph observation skipped: {error}");
+    }
 }
 
 /// Options for the do reuse/edit fast paths. MCP callers can pass these through request_source.
@@ -397,6 +453,7 @@ pub async fn execute(
         let _profile = crate::profile::span("program");
         exec.run_python(src).await
     };
+    finish_graph(&surface).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
     let canonical = exec.canonical_python(src);
@@ -503,6 +560,7 @@ async fn replay_bound(
         .with_sdk_url(landing.as_deref())
         .with_task(goal);
     let outcome = exec.run_python(&bound.program).await;
+    finish_graph(&surface).await;
     tabs.close_all().await;
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())

@@ -8,7 +8,7 @@ mod target;
 pub use executor::reuse::{ReuseProgram, ReuseRegistry};
 pub use executor::{
     effect_report, Capture, Executor, Outcome, ReadTree, RefMemory, RevealTarget, ScrollAction,
-    Status, StepEffect,
+    Status, StepEffect, TransitionObserver,
 };
 pub use target::{parse_target, ParseError};
 

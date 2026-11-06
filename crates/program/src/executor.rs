@@ -41,6 +41,18 @@ pub struct Outcome {
 
 pub type RefMemory = Arc<std::sync::Mutex<HashMap<webjit_core::Ref, (String, String)>>>;
 
+/// Optional recorder at the settled action boundary. The observer never executes
+/// actions; a storage failure is reported without retrying the browser action.
+pub type TransitionObserver = Arc<
+    dyn Fn(
+            Tree,
+            serde_json::Value,
+            Tree,
+        ) -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>>
+        + Send
+        + Sync,
+>;
+
 pub type Capture = Arc<
     dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync,
 >;
@@ -169,6 +181,7 @@ fn resolve_read<'a>(
 mod write_contract;
 
 pub struct Executor {
+    transition_observer: Option<TransitionObserver>,
     writes: write_contract::Writes,
     reuse: reuse::ReuseState,
     sdk: Option<crate::sdk::Sdk>,
@@ -228,6 +241,7 @@ impl Executor {
             sdk_events: Vec::new(),
             sdk_warnings: Vec::new(),
             navigation_policy: None,
+            transition_observer: None,
             proof_summary: None,
             task: String::new(),
             evidence: Vec::new(),
@@ -289,6 +303,30 @@ impl Executor {
         report["sequence"] =
             serde_json::json!(self.evidence_log.len() + self.action_outcomes.len());
         self.action_outcomes.push(report);
+    }
+
+    pub fn with_transition_observer(mut self, observer: TransitionObserver) -> Self {
+        self.transition_observer = Some(observer);
+        self
+    }
+
+    async fn record_transition(&self, before: Option<Tree>, report: &mut serde_json::Value) {
+        if report["outcome"] != "effect" {
+            return;
+        }
+        let (Some(observer), Some(before)) = (&self.transition_observer, before) else {
+            return;
+        };
+        let result = async {
+            if !self.surface.settle().await.map_err(surface_error)? {
+                return Err("graph not recorded: page is still rendering; retry observation after it settles".into());
+            }
+            let after = self.surface.fresh_tree().await.map_err(surface_error)?;
+            observer(before, report.clone(), after).await
+        }.await;
+        if let Err(error) = result {
+            report["graph_error"] = serde_json::json!(error);
+        }
     }
 
     async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
@@ -1159,6 +1197,11 @@ impl Executor {
         self.tree = None;
         let s = self.surface.clone();
         for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
+            let graph_before = if self.transition_observer.is_some() {
+                s.fresh_tree().await.ok()
+            } else {
+                None
+            };
             let mut was_repaired = repaired[offset];
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
@@ -1305,6 +1348,22 @@ impl Executor {
                     repaired: repaired.clone(),
                 });
                 let mut report = effect_report(kind, &target, effect);
+                if let Some((role, name)) = &identities[offset] {
+                    let index = match stmt {
+                        Stmt::Click { target }
+                        | Stmt::Fill { target, .. }
+                        | Stmt::Select { target, .. } => target.index,
+                        _ => 0,
+                    };
+                    report["graph_target"] =
+                        serde_json::json!({"role":role,"name":name,"index":index});
+                }
+                if let Stmt::Fill { submit, .. } = stmt {
+                    report["submit"] = serde_json::json!(submit);
+                }
+                if let Stmt::Key { keys } = stmt {
+                    report["keys"] = serde_json::json!(keys);
+                }
                 if let (Some((role, name)), Some(id)) = (&identities[offset], r) {
                     report["resolved_target"] =
                         serde_json::json!(format!("{role} {} (e{id})", webjit_core::quote(name)));
@@ -1332,6 +1391,7 @@ impl Executor {
                     report["repaired"] = serde_json::json!(repaired);
                 }
                 let reason = report["reason"].as_str().map(str::to_owned);
+                self.record_transition(graph_before, &mut report).await;
                 self.record_action(report);
                 if let Some(reason) = reason {
                     return Err(reason);
@@ -1467,6 +1527,11 @@ impl Executor {
         match stmt {
             Stmt::Navigate { url } => {
                 let surface = self.surface.clone();
+                let graph_before = if self.transition_observer.is_some() {
+                    surface.tree().await.ok()
+                } else {
+                    None
+                };
                 let base = self.env(surface.url()).await?;
                 self.allow_navigation(url, &base)?;
                 if self.first_navigation.is_none() {
@@ -1479,9 +1544,15 @@ impl Executor {
                     Ok(())
                 })
                 .await?;
-                self.record_action(serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}}));
+                let mut report = serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}});
+                self.record_action(report.clone());
                 self.ready("navigate", url).await?;
                 self.check_landing().await?;
+                self.record_transition(graph_before, &mut report).await;
+                if let Some(recorded) = self.action_outcomes.last_mut() {
+                    report["sequence"] = recorded["sequence"].clone();
+                    *recorded = report;
+                }
             }
             stmt if stmt.is_action() => {
                 self.observe().await?;
@@ -1567,17 +1638,20 @@ impl Executor {
         let sem = Semaphore::new(self.pool.len());
         let free = Mutex::new(self.pool.clone());
         let policy = self.navigation_policy.clone();
+        let transition_observer = self.transition_observer.clone();
         let wait = self.expect_wait;
         let start = Instant::now();
         let results = join_all(urls.iter().map(|url| {
             let sem = &sem;
             let free = &free;
             let policy = policy.clone();
+            let transition_observer = transition_observer.clone();
             async move {
                 let _permit = sem.acquire().await.unwrap();
                 let surface = free.lock().await.pop().unwrap();
                 let mut sub = Executor::new(surface.clone()).with_expect_wait(wait);
                 sub.navigation_policy = policy;
+                sub.transition_observer = transition_observer;
                 let result = async {
                     sub.primitive(&Stmt::Navigate { url: url.clone() }).await?;
                     sub.primitive(&Stmt::Read {
