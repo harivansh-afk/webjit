@@ -37,6 +37,10 @@ pub fn load(name: &str) -> Option<Session> {
     serde_json::from_str(&s).ok()
 }
 
+pub async fn lock(name: &str) -> Result<std::fs::File> {
+    crate::browser::lock(path(name).with_extension("lock")).await
+}
+
 pub fn save(name: &str, s: &Session) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir())?;

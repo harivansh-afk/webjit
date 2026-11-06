@@ -1121,9 +1121,13 @@ pub fn canonical(tree: &Tree, r: Ref) -> Option<Target> {
 /// Shared application identity and persistent storage root.
 pub const APP_NAME: &str = "webjit";
 pub fn data_dir() -> std::path::PathBuf {
-    directories::BaseDirs::new()
-        .expect("home directory must be available")
-        .data_dir()
+    std::env::var_os("XDG_DATA_HOME")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| directories::BaseDirs::new().map(|base| base.data_dir().to_owned()))
+        .unwrap_or_else(|| {
+            std::env::temp_dir().join(format!("webjit-{}", unsafe { libc::getuid() }))
+        })
         .join(APP_NAME)
 }
 

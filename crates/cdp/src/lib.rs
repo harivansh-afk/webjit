@@ -15,7 +15,34 @@ use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio::sync::{broadcast, mpsc, oneshot};
-use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::tungstenite::{protocol::WebSocketConfig, Message};
+
+// Large accessibility trees can exceed tungstenite's 16 MiB frame limit.
+const MAX_CDP_BYTES: usize = 256 * 1024 * 1024;
+
+pub fn navigation_url(url: &str) -> String {
+    let url = url.trim();
+    if url.starts_with("//") {
+        return format!("https:{url}");
+    }
+    let scheme = url.split_once(':').is_some_and(|(prefix, rest)| {
+        !prefix.is_empty()
+            && prefix.starts_with(|c: char| c.is_ascii_alphabetic())
+            && prefix
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"+-.".contains(&c))
+            && !prefix.contains('.')
+            && !(rest
+                .split('/')
+                .next()
+                .is_some_and(|port| !port.is_empty() && port.bytes().all(|c| c.is_ascii_digit())))
+    });
+    if url.contains("://") || scheme {
+        url.to_owned()
+    } else {
+        format!("https://{url}")
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct Event {
@@ -47,7 +74,9 @@ impl Connection {
     /// `http_base` like `http://127.0.0.1:19222`.
     pub async fn connect(http_base: &str) -> Result<Arc<Self>> {
         let base = http_base.trim_end_matches('/');
-        let v: Version = reqwest::Client::new()
+        let v: Version = reqwest::Client::builder()
+            .no_proxy()
+            .build()?
             .get(format!("{base}/json/version"))
             .timeout(Duration::from_secs(3))
             .send()
@@ -59,7 +88,12 @@ impl Connection {
     }
 
     pub async fn connect_ws(ws_url: &str) -> Result<Arc<Self>> {
-        let (ws, _) = tokio_tungstenite::connect_async(ws_url)
+        let config = WebSocketConfig {
+            max_message_size: Some(MAX_CDP_BYTES),
+            max_frame_size: Some(MAX_CDP_BYTES),
+            ..Default::default()
+        };
+        let (ws, _) = tokio_tungstenite::connect_async_with_config(ws_url, Some(config), false)
             .await
             .context("websocket")?;
         let (mut sink, mut stream) = ws.split();
@@ -86,14 +120,30 @@ impl Connection {
         });
         let weak = Arc::downgrade(&conn);
         tokio::spawn(async move {
-            while let Some(Ok(msg)) = stream.next().await {
+            let mut closed =
+                "Chrome closed the CDP connection; run `webjit browser status`, then retry"
+                    .to_owned();
+            while let Some(message) = stream.next().await {
+                let msg = match message {
+                    Ok(msg) => msg,
+                    Err(error) => {
+                        closed = match error {
+                            tokio_tungstenite::tungstenite::Error::Capacity(_) => format!("CDP reply exceeded the {} MiB frame/message limit: {error}; use a smaller page or snapshot", MAX_CDP_BYTES / (1024 * 1024)),
+                            _ => format!("CDP websocket failed: {error}; run `webjit browser status`, then retry"),
+                        };
+                        break;
+                    }
+                };
                 let text = match msg {
                     Message::Text(t) => t.to_string(),
                     _ => continue,
                 };
                 let v: Value = match serde_json::from_str(&text) {
                     Ok(v) => v,
-                    Err(_) => continue,
+                    Err(error) => {
+                        closed = format!("Cannot decode Chrome's CDP reply ({} bytes): {error}; use a smaller page or snapshot", text.len());
+                        break;
+                    }
                 };
                 if let Some(id) = v.get("id").and_then(Value::as_u64) {
                     if let Some(tx) = pending.lock().unwrap().remove(&id) {
@@ -181,7 +231,9 @@ impl Connection {
                     });
                 }
             }
-            pending.lock().unwrap().clear();
+            for (_, tx) in pending.lock().unwrap().drain() {
+                let _ = tx.send(Err(anyhow!(closed.clone())));
+            }
         });
         Ok(conn)
     }
@@ -210,11 +262,11 @@ impl Connection {
             .await
             .map_err(|_| anyhow!("connection closed"))?;
         match tokio::time::timeout(timeout, rx).await {
-            Ok(Ok(r)) => r.with_context(|| method.to_string()),
+            Ok(Ok(r)) => r.map_err(|error| anyhow!("CDP {method} failed: {error:#}; {}", if method == "Page.navigate" || method == "Target.createTarget" { "check the URL and network connection, then retry" } else { "refresh the page and retry; if Chrome disconnected, run `webjit browser stop` first" })),
             Ok(Err(_)) => bail!("connection closed during {method}"),
             Err(_) => {
                 self.pending.lock().unwrap().remove(&id);
-                bail!("CDP {method} did not answer within {:?}", timeout)
+                bail!("CDP {method} did not answer within {:?}; wait for the page to finish loading or use a smaller page, then retry", timeout)
             }
         }
     }
@@ -287,7 +339,7 @@ impl Browser {
             .conn
             .send(
                 "Target.createTarget",
-                json!({"url": url, "background": background}),
+                json!({"url": navigation_url(url), "background": background}),
                 None,
             )
             .await?;
@@ -703,6 +755,24 @@ fn fetch_allowed(raw: &str, allowed: &[String]) -> bool {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn navigation_accepts_hosts_and_preserves_explicit_schemes() {
+        for (input, expected) in [
+            ("example.com", "https://example.com"),
+            (" example.com/path ", "https://example.com/path"),
+            ("localhost:8080/path", "https://localhost:8080/path"),
+            ("127.0.0.1:8080", "https://127.0.0.1:8080"),
+            ("//example.com", "https://example.com"),
+            ("http://example.com", "http://example.com"),
+            ("about:blank", "about:blank"),
+            ("data:text/html,hello", "data:text/html,hello"),
+            ("file:///tmp/test.html", "file:///tmp/test.html"),
+            ("https://[", "https://["),
+        ] {
+            assert_eq!(super::navigation_url(input), expected);
+        }
+    }
+
+    #[test]
     fn fetch_origin_policy() {
         let allowed = vec!["https://site.test".into(), "https://api.site.test".into()];
         assert!(super::fetch_allowed(
@@ -739,6 +809,8 @@ mod tests {
                 json!({"id": request["id"], "result": result})
             };
             ws.send(Message::Text(response.to_string())).await.unwrap();
+            // Keep the peer alive while the client drains a large response.
+            let _ = ws.next().await;
         });
         Page {
             conn: Connection::connect_ws(&format!("ws://{address}"))
@@ -747,6 +819,65 @@ mod tests {
             session: "actor-test".into(),
             target: "target-test".into(),
         }
+    }
+
+    #[tokio::test]
+    async fn cdp_errors_keep_chromes_reason_and_next_step() {
+        let page = actor_page(
+            "Page.navigate",
+            json!({"url":"https://["}),
+            json!({"mockError":"Cannot navigate to invalid URL"}),
+        )
+        .await;
+        let error = page
+            .cmd("Page.navigate", json!({"url":"https://["}))
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("Page.navigate"), "{error}");
+        assert!(error.contains("Cannot navigate to invalid URL"), "{error}");
+        assert!(error.contains("check the URL"), "{error}");
+    }
+
+    #[tokio::test]
+    async fn replies_larger_than_default_frame_limit_work() {
+        let text = "x".repeat(17 * 1024 * 1024);
+        let page = actor_page(
+            "Accessibility.getFullAXTree",
+            json!({}),
+            json!({"text": text}),
+        )
+        .await;
+        let reply = page
+            .cmd("Accessibility.getFullAXTree", json!({}))
+            .await
+            .unwrap();
+        assert_eq!(reply["text"].as_str().unwrap().len(), 17 * 1024 * 1024);
+    }
+
+    #[tokio::test]
+    async fn oversized_frame_reports_size_instead_of_connection_closed() {
+        use tokio::io::AsyncWriteExt;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            let _ = ws.next().await.unwrap().unwrap();
+            let mut header = vec![0x81, 127];
+            header.extend_from_slice(&((MAX_CDP_BYTES + 1) as u64).to_be_bytes());
+            ws.get_mut().write_all(&header).await.unwrap();
+        });
+        let conn = Connection::connect_ws(&format!("ws://{address}"))
+            .await
+            .unwrap();
+        let error = conn
+            .send("Accessibility.getFullAXTree", json!({}), None)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("256 MiB frame/message limit"), "{error}");
+        assert!(error.contains("smaller page"), "{error}");
     }
 
     #[tokio::test]

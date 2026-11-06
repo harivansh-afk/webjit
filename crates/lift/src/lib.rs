@@ -59,12 +59,7 @@ const STATE_PROPS: &[&str] = &[
 
 /// Raw CDP material for a fixture: `{url, title, ax: Accessibility.getFullAXTree result}`.
 pub async fn raw_snapshot(page: &Page) -> Result<Value> {
-    page.cmd("Accessibility.enable", json!({})).await.ok();
-    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
-    let meta = page
-        .eval("({url: location.href, title: document.title})")
-        .await
-        .unwrap_or(Value::Null);
+    let (ax, meta) = ax_material(page).await?;
     Ok(json!({"url": meta["url"], "title": meta["title"], "ax": ax}))
 }
 
@@ -84,17 +79,28 @@ pub async fn snapshot(page: &Page) -> Result<Tree> {
 
 /// Accessibility tree source.
 pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
-    page.cmd("Accessibility.enable", json!({})).await.ok();
-    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await?;
-    let meta = page
-        .eval("({url: location.href, title: document.title})")
-        .await
-        .unwrap_or(Value::Null);
+    let (ax, meta) = ax_material(page).await?;
     build_tree(
         &ax,
         meta["url"].as_str().unwrap_or_default(),
         meta["title"].as_str().unwrap_or_default(),
     )
+}
+
+async fn ax_material(page: &Page) -> Result<(Value, Value)> {
+    page.cmd("Accessibility.enable", json!({})).await.ok();
+    // Measure before AX work, which can stall Chrome on very large documents.
+    let meta = page
+        .eval("({url: location.href, title: document.title, elements: document.querySelectorAll('*').length})")
+        .await
+        .unwrap_or(Value::Null);
+    let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await.map_err(|error| {
+        match meta["elements"].as_u64().filter(|size| *size >= 100_000) {
+            Some(size) => error.context(format!("Cannot snapshot this large page ({size} DOM elements); use a smaller page, then retry")),
+            None => error,
+        }
+    })?;
+    Ok((ax, meta))
 }
 
 fn build_tree(ax: &Value, url: &str, title: &str) -> Result<Tree> {

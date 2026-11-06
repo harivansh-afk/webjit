@@ -23,6 +23,8 @@ pub struct ChromeSurface {
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
     pub foreground: bool,
+    /// Keep same-session calls ordered through attachment and navigation too.
+    pub(crate) _session_lock: Option<std::fs::File>,
 }
 
 impl ChromeSurface {
@@ -49,6 +51,7 @@ impl ChromeSurface {
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
             foreground,
+            _session_lock: None,
         })
     }
 
@@ -276,7 +279,7 @@ fn key_info(key: &str) -> (&'static str, u64, Option<&'static str>) {
 }
 
 fn err(e: anyhow::Error) -> SurfaceError {
-    SurfaceError::Action(e.to_string())
+    SurfaceError::Action(format!("{e:#}"))
 }
 
 #[async_trait]
@@ -417,6 +420,8 @@ impl Surface for ChromeSurface {
     }
 
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError> {
+        let url = webjit_cdp::navigation_url(url);
+        let url = url.as_str();
         self.record_action("navigate", None, url).await;
         let _s = span("navigate");
         self.invalidate().await;
@@ -428,7 +433,9 @@ impl Surface for ChromeSurface {
             .await
             .map_err(err)?;
         if let Some(e) = r.get("errorText").and_then(Value::as_str) {
-            return Err(SurfaceError::Action(format!("navigate {url}: {e}")));
+            return Err(SurfaceError::Action(format!(
+                "navigate {url}: {e}; check the URL and network connection, then retry"
+            )));
         }
         Ok(())
     }
