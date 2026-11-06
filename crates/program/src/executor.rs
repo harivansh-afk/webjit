@@ -119,7 +119,7 @@ fn repr(s: &str) -> String {
 /// Shared across parallel navigation segments in a single program.
 #[derive(Default)]
 struct NavigationPolicy {
-    origin: Option<url::Origin>,
+    hosts: std::collections::BTreeSet<String>,
     seen: std::collections::HashSet<String>,
 }
 type SharedNavigationPolicy = Arc<std::sync::Mutex<NavigationPolicy>>;
@@ -278,9 +278,15 @@ impl Executor {
 
     fn record_observation(&mut self, kind: &str, target: &str, text: &str, reason: Option<&str>) {
         self.evidence_log.push(
-            serde_json::json!({"kind":kind, "target":target, "text":text,
+            serde_json::json!({"sequence":self.evidence_log.len() + self.action_outcomes.len(), "kind":kind, "target":target, "text":text,
             "ready":reason != Some("pending_render"), "completeness":completeness(reason)}),
         );
+    }
+
+    fn record_action(&mut self, mut report: serde_json::Value) {
+        report["sequence"] =
+            serde_json::json!(self.evidence_log.len() + self.action_outcomes.len());
+        self.action_outcomes.push(report);
     }
 
     async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
@@ -408,7 +414,11 @@ impl Executor {
     pub fn with_navigation_policy(mut self, goal_url: Option<&str>) -> Self {
         {
             self.navigation_policy = Some(Arc::new(std::sync::Mutex::new(NavigationPolicy {
-                origin: goal_url.and_then(|u| address(u, "")).map(|u| u.origin()),
+                hosts: goal_url
+                    .and_then(|u| address(u, ""))
+                    .and_then(|u| u.host_str().map(str::to_owned))
+                    .into_iter()
+                    .collect(),
                 seen: goal_url
                     .and_then(|u| address(u, ""))
                     .map(|u| std::collections::HashSet::from([u.to_string()]))
@@ -418,11 +428,47 @@ impl Executor {
         self
     }
 
+    /// Observed addresses for the host's continuation of this task.
+    pub fn navigation_urls(&self) -> Vec<String> {
+        let Some(policy) = &self.navigation_policy else {
+            return vec![];
+        };
+        let policy = policy.lock().unwrap();
+        let mut urls: Vec<_> = policy.seen.iter().cloned().collect();
+        urls.extend(policy.hosts.iter().map(|host| format!("https://{host}/")));
+        urls.sort();
+        urls.dedup();
+        urls
+    }
+
+    pub fn remember_navigation_urls(&self, urls: &[String]) {
+        for url in urls {
+            self.remember_hrefs(&format!("link -> {url}"), "");
+        }
+    }
+
     fn remember_hrefs(&self, text: &str, base: &str) {
         let Some(policy) = &self.navigation_policy else {
             return;
         };
         let mut policy = policy.lock().unwrap();
+        if let Some(url) = address(base, "") {
+            if let Some(host) = url.host_str() {
+                policy.hosts.insert(host.to_owned());
+            }
+        }
+        // Plain page prose and JSON reads can expose addresses without a link arrow.
+        static URLS: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r#"https?://[^\s<>"']+"#).unwrap());
+        for found in URLS.find_iter(text) {
+            if let Some(url) = address(found.as_str().trim_end_matches([')', ',', ';', '.']), base)
+            {
+                if let Some(host) = url.host_str() {
+                    policy.hosts.insert(host.to_owned());
+                }
+                policy.seen.insert(url.to_string());
+            }
+        }
         for line in text.lines() {
             if let Some((_, href)) = line.split_once(" -> ") {
                 if let Some(url) = href
@@ -430,6 +476,9 @@ impl Executor {
                     .next()
                     .and_then(|h| address(h, base))
                 {
+                    if let Some(host) = url.host_str() {
+                        policy.hosts.insert(host.to_owned());
+                    }
                     policy.seen.insert(url.to_string());
                 }
             }
@@ -441,37 +490,36 @@ impl Executor {
             return Ok(());
         };
         let policy = policy.lock().unwrap();
-        if let Some(url) = address(value, base) {
-            if (policy.origin.as_ref() == Some(&url.origin()) && url.path() == "/")
-                || policy.seen.contains(url.as_str())
-                || address(base, "").is_some_and(|base| base == url)
+        let domain = |host: &str| {
+            if host.parse::<std::net::IpAddr>().is_ok() {
+                host.to_owned()
+            } else {
+                psl::domain_str(host).unwrap_or(host).to_owned()
+            }
+        };
+        let url = address(value, base);
+        if let Some(url) = &url {
+            if policy.seen.contains(url.as_str())
+                || url.host_str().is_some_and(|host| {
+                    policy
+                        .hosts
+                        .iter()
+                        .any(|allowed| domain(host) == domain(allowed))
+                })
+                || address(base, "").is_some_and(|base| base == *url)
             {
                 return Ok(());
             }
         }
-        // Stable ranking by shared URL components, then lexical order, bounded for error messages.
-        let words: std::collections::HashSet<_> = value
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|s| !s.is_empty())
-            .collect();
-        let mut seen: Vec<_> = policy.seen.iter().collect();
-        seen.sort_by_key(|href| {
-            (
-                std::cmp::Reverse(
-                    href.split(|c: char| !c.is_alphanumeric())
-                        .filter(|s| words.contains(s))
-                        .count(),
-                ),
-                *href,
-            )
-        });
-        let seen = seen
-            .into_iter()
-            .take(3)
-            .map(|href| href.chars().take(180).collect::<String>())
-            .collect::<Vec<_>>()
-            .join(", ");
-        Err(format!("navigate to {value} not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: {seen})"))
+        let rule = if url.is_none() {
+            "only valid HTTP(S) URLs are allowed"
+        } else {
+            "cross-site URL was not observed in a read/brief and its registrable domain is not allowed; never guess cross-site URLs"
+        };
+        Err(format!(
+            "navigate to {value} not allowed: {rule}; allowed hosts: {}",
+            policy.hosts.iter().cloned().collect::<Vec<_>>().join(", ")
+        ))
     }
 
     async fn check_landing(&mut self) -> Result<(), String> {
@@ -512,8 +560,8 @@ impl Executor {
             for word in task.split_whitespace() {
                 let raw = word.trim_matches(['"', '\'', '(', ')', ',', ';', '.']);
                 if let Some(url) = address(raw, "") {
-                    if policy.origin.is_none() {
-                        policy.origin = Some(url.origin());
+                    if let Some(host) = url.host_str() {
+                        policy.hosts.insert(host.to_owned());
                     }
                     policy.seen.insert(url.to_string());
                 }
@@ -720,6 +768,7 @@ impl Executor {
             let s = self.surface.clone();
             self.tree = Some(self.env(s.tree()).await?);
             self.observations += 1;
+            self.remember_hrefs("", &self.tree.as_ref().unwrap().url);
         }
         Ok(())
     }
@@ -1040,6 +1089,15 @@ impl Executor {
                     .any(|n| Some(n.r#ref) == *r && n.role == "option")
             })
             .collect();
+        let identities: Vec<_> = refs
+            .iter()
+            .map(|r| {
+                tree.root
+                    .walk()
+                    .find(|n| Some(n.r#ref) == *r)
+                    .map(|n| (n.role.clone(), n.name.clone()))
+            })
+            .collect();
         self.tree = None;
         let s = self.surface.clone();
         for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
@@ -1064,7 +1122,7 @@ impl Executor {
             if let (Stmt::Scroll { dy }, Some(scroll)) = (stmt, self.scroll_action.clone()) {
                 let report = self.env(scroll(*dy)).await?;
                 let reason = report["reason"].as_str().map(str::to_owned);
-                self.action_outcomes.push(report);
+                self.record_action(report);
                 if let Some(reason) = reason {
                     return Err(reason);
                 }
@@ -1172,7 +1230,7 @@ impl Executor {
             let effect = match effect {
                 Ok(effect) => effect,
                 Err(reason) => {
-                    self.action_outcomes.push(serde_json::json!({"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":Effect::default()}));
+                    self.record_action(serde_json::json!({"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":Effect::default()}));
                     return Err(reason);
                 }
             };
@@ -1185,16 +1243,39 @@ impl Executor {
                     repaired: repaired.clone(),
                 });
                 let mut report = effect_report(kind, &target, effect);
+                if let (Some((role, name)), Some(id)) = (&identities[offset], r) {
+                    report["resolved_target"] =
+                        serde_json::json!(format!("{role} {} (e{id})", webjit_core::quote(name)));
+                }
+                // Capture the actual post-action node, never infer state from requested input.
+                report["state"] = serde_json::json!("unavailable");
+                if !effect.navigation_started && !effect.url_changed {
+                    if let Ok(fresh) = s.fresh_tree().await {
+                        let node = fresh.root.walk().find(|n| Some(n.r#ref) == r).or_else(|| {
+                            let (role, name) = identities[offset].as_ref()?;
+                            let mut matches = fresh
+                                .root
+                                .walk()
+                                .filter(|n| &n.role == role && &n.name == name);
+                            let first = matches.next()?;
+                            matches.next().is_none().then_some(first)
+                        });
+                        if let Some(node) = node {
+                            report["state"] =
+                                serde_json::json!({"states":node.states,"value":node.value});
+                        }
+                    }
+                }
                 if let Some(repaired) = repaired {
                     report["repaired"] = serde_json::json!(repaired);
                 }
                 let reason = report["reason"].as_str().map(str::to_owned);
-                self.action_outcomes.push(report);
+                self.record_action(report);
                 if let Some(reason) = reason {
                     return Err(reason);
                 }
             } else {
-                self.action_outcomes.push(serde_json::json!({"kind":kind,"target":target,"outcome":"effect","reason":null}));
+                self.record_action(serde_json::json!({"kind":kind,"target":target,"outcome":"effect","reason":null}));
             }
         }
         let settled = self
@@ -1342,9 +1423,9 @@ impl Executor {
                     Ok(())
                 })
                 .await?;
+                self.record_action(serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}}));
                 self.ready("navigate", url).await?;
                 self.check_landing().await?;
-                self.action_outcomes.push(serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}}));
             }
             stmt if stmt.is_action() => {
                 self.observe().await?;

@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 url = "2"
+psl = "2"
 webjit-core = { path = "../core" }
 tokio.workspace = true
 serde.workspace = true

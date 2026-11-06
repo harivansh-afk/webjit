@@ -41,21 +41,15 @@ async fn navigation_policy_and_error_landings() -> Result<()> {
         surface.navigate(&root).await?;
         surface.settle().await?;
         let mut exec = Executor::new(surface.clone()).with_navigation_policy(Some(&root));
-        // Only links emitted in the brief are allowed, not all nodes in its backing tree.
+        // Same-site paths are allowed; unobserved cross-site addresses are not.
         exec.remember_brief(&format!("url {root}\ne1 link Known -> /known"))
             .await?;
-        for url in [
-            format!("{root}read-only"),
-            "https://other.invalid/".into(),
-            format!("{root}guessed"),
-        ] {
-            let o = exec
-                .run_python(&format!("navigate('{url}')\ndone('bad')"))
-                .await;
-            assert_eq!(o.status, Status::Deopt);
-            assert!(o.reason.contains("that address was not seen on the site"));
-            assert_eq!(surface.url().await?, root);
-        }
+        let o = exec
+            .run_python("navigate('https://other.invalid/')\ndone('bad')")
+            .await;
+        assert_eq!(o.status, Status::Deopt);
+        assert!(o.reason.contains("cross-site URL was not observed"));
+        assert_eq!(surface.url().await?, root);
         let o = exec
             .run_python(&format!("navigate('{root}x/../known')\ndone('known')"))
             .await;
