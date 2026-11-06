@@ -1,9 +1,6 @@
 //! Explicit live check: WEBJIT_CDP must point to a disposable headless Chromium.
 use anyhow::{ensure, Result};
-use base64::Engine;
 use serde_json::{json, Value};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
-use tokio::net::TcpListener;
 use tokio::process::Command;
 
 async fn cli(cdp: &str, session: &str, args: &[&str]) -> Result<Value> {
@@ -21,58 +18,9 @@ async fn cli(cdp: &str, session: &str, args: &[&str]) -> Result<Value> {
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-async fn mock(listener: TcpListener, openai: bool, programs: Vec<String>) -> Result<Vec<Value>> {
-    let mut requests = Vec::new();
-    for program in programs {
-        let (socket, _) = listener.accept().await?;
-        let mut socket = BufReader::new(socket);
-        let mut length = 0;
-        loop {
-            let mut line = String::new();
-            ensure!(
-                socket.read_line(&mut line).await? > 0,
-                "closed HTTP request"
-            );
-            if line == "\r\n" {
-                break;
-            }
-            if let Some(n) = line.to_lowercase().strip_prefix("content-length:") {
-                length = n.trim().parse()?;
-            }
-        }
-        let mut body = vec![0; length];
-        socket.read_exact(&mut body).await?;
-        requests.push(serde_json::from_slice(&body)?);
-        let args = json!({"program":program}).to_string();
-        let events = if openai {
-            vec![
-                json!({"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"run_program","arguments":args}}]}}]}),
-                json!({"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}),
-            ]
-        } else {
-            vec![
-                json!({"type":"message_start","message":{"usage":{"input_tokens":0}}}),
-                json!({"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"call_1","name":"run_program","input":{}}}),
-                json!({"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":args}}),
-                json!({"type":"content_block_stop","index":0}),
-                json!({"type":"message_stop"}),
-            ]
-        };
-        let mut wire = events
-            .iter()
-            .map(|v| format!("data: {v}\n\n"))
-            .collect::<String>();
-        if openai {
-            wire.push_str("data: [DONE]\n\n");
-        }
-        socket.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{wire}", wire.len()).as_bytes()).await?;
-    }
-    Ok(requests)
-}
-
 #[tokio::test]
-#[ignore = "requires disposable headless Chromium at WEBJIT_CDP; uses a local mock model, no tokens"]
-async fn viewport_jpeg_and_program_reentry() -> Result<()> {
+#[ignore = "requires disposable headless Chromium at WEBJIT_CDP"]
+async fn viewport_jpeg_and_program_capture() -> Result<()> {
     let cdp = std::env::var("WEBJIT_CDP")?;
     let session = format!("screenshot-live-{}", std::process::id());
     let url = format!("data:text/html,<h1>Canvas chart</h1><canvas id='c' width='400' height='200'></canvas><script>c.getContext('2d').fillRect(10,10,200,100)</script>#{session}");
@@ -102,72 +50,14 @@ async fn viewport_jpeg_and_program_reentry() -> Result<()> {
         std::fs::remove_file(path)?;
         assert_eq!(shot["bytes"], bytes.len());
         assert_eq!(&bytes[..3], &[0xff, 0xd8, 0xff]);
-        for openai in [false, true] {
-            let listener = TcpListener::bind("127.0.0.1:0").await?;
-            let base = format!("http://{}", listener.local_addr()?);
-            let programs = vec![
-                "screenshot()\nread('heading')".into(),
-                "require('identify the canvas')\nread('heading')\ndone('The canvas contains a black rectangle.', proved={'r1':'read1'})".into(),
-            ];
-            let server =
-                tokio::spawn(async move { mock(listener, openai, programs).await });
-            let output = Command::new(env!("CARGO_BIN_EXE_webjit"))
-                .args([
-                    "--json",
-                    "--verbose",
-                    "--session",
-                    &session,
-                    "run",
-                    "Describe the canvas chart",
-                    "--max-calls",
-                    "2",
-                ])
-                .env("WEBJIT_CDP", &cdp)
-                .arg("--no-registry")
-                .env("WEBJIT_PROVIDER", if openai { "openai" } else { "anthropic" })
-                .env("WEBJIT_JIT", "0")
-                .env("OPENAI_API_KEY", "mock")
-                .env("ANTHROPIC_API_KEY", "mock")
-                .env("OPENAI_BASE_URL", &base)
-                .env("ANTHROPIC_BASE_URL", &base)
-                .env_remove("WEBJIT_NO_SCREENSHOT")
-                .output()
-                .await?;
-            ensure!(
-                output.status.success(),
-                "{}",
-                String::from_utf8_lossy(&output.stderr)
-            );
-            let result: Value = serde_json::from_slice(&output.stdout)?;
-            assert_eq!(result["success"], true, "{result}");
-            assert_eq!(result["screenshots"], 1);
-            let requests = server.await??;
-            let messages = requests[1]["messages"].as_array().unwrap();
-            let images: Vec<_> = messages
-                .iter()
-                .filter_map(|m| m["content"].as_array())
-                .flatten()
-                .filter(|b| b["type"] == "image" || b["type"] == "image_url")
-                .collect();
-            assert_eq!(images.len(), 1, "openai={openai}");
-            let encoded = if openai {
-                images[0]["image_url"]["url"]
-                    .as_str()
-                    .unwrap()
-                    .strip_prefix("data:image/jpeg;base64,")
-                    .unwrap()
-            } else {
-                images[0]["source"]["data"].as_str().unwrap()
-            };
-            assert!(base64::engine::general_purpose::STANDARD
-                .decode(encoded)?
-                .starts_with(&[0xff, 0xd8, 0xff]));
-            assert_eq!(
-                messages.last().unwrap()["content"][0]["text"],
-                format!("SCREENSHOT attached (viewport at {url})")
-            );
-            assert!(String::from_utf8_lossy(&output.stderr).contains("re-entry: 1 image block"));
-        }
+        let program = "screenshot()\nread('heading')\ndone('Captured the canvas')";
+        let source = std::env::temp_dir().join(format!("{session}.py"));
+        std::fs::write(&source, program)?;
+        let captured = cli(&cdp, &session, &["program", source.to_str().unwrap()]).await;
+        std::fs::remove_file(source)?;
+        let captured = captured?;
+        assert_eq!(captured["success"], true, "{captured}");
+        assert_eq!(captured["screenshots"], 1);
         Ok(())
     }
     .await;

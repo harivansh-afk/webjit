@@ -67,99 +67,12 @@ impl Sdk {
         for e in &mut endpoints {
             e["observed_origins"] = serde_json::json!(origins);
         }
-        if let Ok(recording) = std::fs::read_to_string(dir.join("answerability.json")) {
-            let recording: Value = serde_json::from_str(&recording).map_err(|e| e.to_string())?;
-            for e in &mut endpoints {
-                if let Some(c) = recording["candidates"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .find(|c| {
-                        c["function"] == e["answerable"]["function"]
-                            && c["args"] == e["answerable"]["args"]
-                            && c["replayed"] == true
-                    })
-                {
-                    e["recorded_first_row"] = c["rows"][0].clone();
-                }
-            }
-        }
         let source = prelude(&endpoints)?;
         Ok(Some(Self { source, endpoints }))
     }
     pub fn from_user_dir(url: &str) -> Result<Option<Self>, String> {
         let root = webjit_core::atlas_dir();
         Self::load(&root, url)
-    }
-    pub fn functions(&self) -> Vec<(String, String)> {
-        self.endpoints
-            .iter()
-            .filter(|e| e["generated"] == true)
-            .filter_map(|e| {
-                Some((
-                    e["function"].as_str()?.into(),
-                    format!(
-                        "{} -> list[dict]; {}; {}; {}",
-                        e["signature"].as_str()?.split(" -> ").next()?,
-                        e["semantics"].as_str().unwrap_or("data"),
-                        e["template"].as_str()?,
-                        e["params"]
-                            .as_array()
-                            .into_iter()
-                            .flatten()
-                            .map(|p| format!(
-                                "{}: {}; example {}",
-                                p["python_name"].as_str().unwrap_or(""),
-                                p["semantics"].as_str().unwrap_or(""),
-                                p["example"]
-                            ))
-                            .collect::<Vec<_>>()
-                            .join("; ")
-                    ),
-                ))
-            })
-            .collect()
-    }
-    pub fn examples(&self, preferred: Option<&str>) -> String {
-        let mut examples: Vec<_> = self
-            .endpoints
-            .iter()
-            .filter(|e| {
-                e["generated"] == true
-                    && e["answerable"]["p"].as_f64().unwrap_or(0.0) >= 0.9
-                    && e["answerable"]["function"] == e["function"]
-                    && !e["recorded_first_row"].is_null()
-            })
-            .collect();
-        examples.sort_by_key(|e| e["function"].as_str() != preferred);
-        examples
-            .iter()
-            .map(|e| {
-                let args = e["params"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .zip(e["answerable"]["args"].as_array().into_iter().flatten())
-                    .map(|(p, v)| {
-                        format!(
-                            "{}={}",
-                            p["python_name"].as_str().unwrap_or(""),
-                            python_literal(v)
-                        )
-                    })
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                format!(
-                    "example: rows = site.{}({args})  # recording -> [{}]",
-                    e["function"].as_str().unwrap_or(""),
-                    e["recorded_first_row"]
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("\n")
-            .chars()
-            .take(400)
-            .collect()
     }
     /// Origin policy is independent of whether SDK execution is enabled.
     pub fn origins_from_user_dir(url: &str) -> Vec<String> {
@@ -533,22 +446,6 @@ mod tests {
     }
 
     use super::*;
-    #[test]
-    fn worked_examples_use_recording_arguments_and_threshold() {
-        let mut e = serde_json::json!({"generated":true,"function":"search_titles","params":[{"python_name":"q"}],"answerable":{"function":"search_titles","args":["Heat 1995"],"p":0.9},"recorded_first_row":{"title":"Heat","year":"1995"}});
-        let mut sdk = Sdk {
-            source: String::new(),
-            endpoints: vec![e.clone()],
-        };
-        let text = sdk.examples(None);
-        assert!(text.contains("site.search_titles(q=\"Heat 1995\")"));
-        assert!(text.contains("1995") && text.contains("recording"));
-        e["recorded_first_row"]["title"] = serde_json::json!("猫".repeat(800));
-        sdk.endpoints = vec![e];
-        assert!(sdk.examples(None).chars().count() <= 400);
-        sdk.endpoints[0]["answerable"]["p"] = serde_json::json!(0.89);
-        assert!(sdk.examples(None).is_empty());
-    }
     #[test]
     fn host_loader_and_schema_errors() {
         let root = std::env::temp_dir().join(format!("webjit-sdk-unit-{}", std::process::id()));

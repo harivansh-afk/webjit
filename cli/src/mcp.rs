@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 const INSTRUCTIONS: &str = r#"webjit drives Chrome, starts its owned browser on first use, and settles after actions. Sessions persist across calls.
 
-For whole tasks use program: you are the model, so write Python yourself without another model or provider key. For step-by-step work use open, snapshot, actions and reads. run is optional autonomous mode requiring a provider key.
+For whole tasks use program: you are the model, so write Python yourself. For step-by-step work use open, snapshot, actions and reads.
 
 Targets are strings: 'e42' (an observed Chrome node ID), 'role "name"', or 'role "name" @2'. Snapshot after navigation. Never guess refs or site URLs.
 
@@ -27,17 +27,6 @@ done(answer, proved={'r1':'read1'})  # ends task immediately; guards fail closed
 A program goal enables registry replay. Declare every goal requirement and cite fresh non-empty readN/sdkN or passing gN evidence in done; ordinary programs can omit require/proved. Python supports variables, loops, functions and re/json/math imports, without filesystem or shell access.
 
 DEOPT: use the returned brief and continue in the current tab. No browser found: run webjit browser install or set WEBJIT_CHROMIUM. Access blocked: ask the user to resolve login/challenge with webjit browser start --headed, then retry. Full reference: webjit skills get."#;
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Run {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// Task goal, including its site URL for registry replay.
-    goal: String,
-    /// Maximum autonomous model calls; defaults to 12.
-    max_calls: Option<usize>,
-}
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -156,18 +145,7 @@ impl Mcp {
         }
     }
     #[tool(
-        description = "Run a goal autonomously using a configured provider key. If no key is available, use program and write Python yourself."
-    )]
-    async fn run(&self, Parameters(p): Parameters<Run>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(
-            self.ops
-                .run(session, &p.goal, p.max_calls.unwrap_or(12), false)
-                .await,
-        )
-    }
-    #[tool(
-        description = "Execute a whole-task Python program written by you, the host agent, without another model or provider key. Guards fail closed; done(answer, proved={...}) ends the task, while Python return only exits its function.\nHost functions: navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy); expect_url(glob); expect_text(text,present=True); expect(target,present=True); read(target); read_all(target); read_lines(target); read_re(pattern); exists(target); state(target); find(query,by='text'); wait(text=None,url=None,timeout=10); requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False); js(expr); screenshot(); brief(); parallel_read(urls,target); require(label); done(answer,proved=None)."
+        description = "Execute a whole-task Python program written by you, the host agent. Guards fail closed; done(answer, proved={...}) ends the task, while Python return only exits its function.\nHost functions: navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy); expect_url(glob); expect_text(text,present=True); expect(target,present=True); read(target); read_all(target); read_lines(target); read_re(pattern); exists(target); state(target); find(query,by='text'); wait(text=None,url=None,timeout=10); requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False); js(expr); screenshot(); brief(); parallel_read(urls,target); require(label); done(answer,proved=None)."
     )]
     async fn program(&self, Parameters(p): Parameters<Program>) -> CallToolResult {
         let session = p.session.as_deref().unwrap_or(&self.default_session);

@@ -52,13 +52,13 @@ const MAX_SOURCE: usize = 1024 * 1024;
 /// Ruff decides lexical/syntactic completeness, including brackets, triple-quoted
 /// strings, f-strings and explicit backslash continuations. Blank lines never end a suite.
 #[derive(Default)]
-pub struct StatementChunks {
+struct StatementChunks {
     pending: String,
     start: usize,
     lines: usize,
 }
 impl StatementChunks {
-    pub fn push(&mut self, line: &str) -> Option<(usize, String)> {
+    fn push(&mut self, line: &str) -> Option<(usize, String)> {
         let trimmed = line.trim();
         let keyword = trimmed
             .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -80,7 +80,7 @@ impl StatementChunks {
         self.lines += 1;
         ready
     }
-    pub fn finish(&mut self) -> Option<(usize, String)> {
+    fn finish(&mut self) -> Option<(usize, String)> {
         (!self.pending.trim().is_empty()).then(|| (self.start, std::mem::take(&mut self.pending)))
     }
 }
@@ -757,10 +757,8 @@ impl Executor {
     }
 
     /// Python statements execute in one persistent session with a total wall deadline.
-    pub async fn run_python_stream(
-        &mut self,
-        mut lines: tokio::sync::mpsc::Receiver<String>,
-    ) -> Outcome {
+    pub async fn run_python(&mut self, source: &str) -> Outcome {
+        let mut lines = source.lines();
         self.begin_evidence_run();
         self.sdk_responses.clear();
         let deadline = Instant::now() + LIMIT;
@@ -801,16 +799,17 @@ impl Executor {
                 }
             }
             loop {
-                let line = tokio::time::timeout_at(deadline.into(), lines.recv())
-                    .await
-                    .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
+                if Instant::now() >= deadline {
+                    return Err("TimeoutError: program exceeded 60 s".into());
+                }
+                let line = lines.next();
                 let end = line.is_none();
                 let chunk = if let Some(line) = line {
                     bytes += line.len() + 1;
                     if bytes > MAX_SOURCE {
                         return Err("MemoryError: program source exceeds 1 MiB".into());
                     }
-                    chunks.push(&line)
+                    chunks.push(line)
                 } else {
                     chunks.finish()
                 };
@@ -937,19 +936,6 @@ impl Executor {
             parallel_segments: self.parallel_segments,
             effects: std::mem::take(&mut self.effects),
         }
-    }
-    pub async fn run_python(&mut self, source: &str) -> Outcome {
-        let (tx, rx) = tokio::sync::mpsc::channel(64);
-        let send = async {
-            for line in source.lines() {
-                if tx.send(line.to_string()).await.is_err() {
-                    break;
-                }
-            }
-            drop(tx);
-        };
-        let (outcome, ()) = tokio::join!(self.run_python_stream(rx), send);
-        outcome
     }
 }
 

@@ -1,5 +1,5 @@
 //! Shared one-shot browser operations for the CLI and MCP server.
-use crate::{profile::span, run, session, surface::ChromeSurface};
+use crate::{profile::span, program, session, surface::ChromeSurface};
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -9,7 +9,6 @@ use webjit_core::{resolve, Surface, Target};
 #[derive(Clone)]
 pub struct Ops {
     pub cdp: Option<String>,
-    pub verbose: bool,
 }
 
 fn parse_target(text: &str) -> Result<Target> {
@@ -200,40 +199,10 @@ impl Ops {
         Ok(json!({"quiet": quiet}))
     }
 
-    pub async fn run(
-        &self,
-        name: &str,
-        goal: &str,
-        max_calls: usize,
-        no_registry: bool,
-    ) -> Result<Value> {
-        webjit_model::Client::from_env().map_err(|e| {
-            anyhow::anyhow!(
-                "Cannot use run: {e}. Use program to execute your own Python without a provider key."
-            )
-        })?;
-        let (b, s) = self.open_session(name, Some("about:blank")).await?;
-        Ok(serde_json::to_value({
-            let endpoint = session::load(name).unwrap().cdp;
-            let result = run::run(
-                b.clone(),
-                s,
-                goal,
-                max_calls,
-                self.verbose,
-                no_registry,
-                name,
-                &endpoint,
-            )
-            .await?;
-            crate::jit::finish(&b.conn).await;
-            result
-        })?)
-    }
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
-            let result = run::execute(b.clone(), s, src, goal).await?;
+            let result = program::execute(b.clone(), s, src, goal).await?;
             crate::jit::finish(&b.conn).await;
             result
         })?)

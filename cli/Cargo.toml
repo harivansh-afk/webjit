@@ -18,7 +18,6 @@ webjit-cdp = { path = "../crates/cdp" }
 webjit-lift = { path = "../crates/lift" }
 webjit-settle = { path = "../crates/settle" }
 webjit-program = { path = "../crates/program" }
-webjit-model = { path = "../crates/model" }
 webjit-registry = { path = "../crates/registry" }
 tokio.workspace = true
 serde.workspace = true
@@ -38,6 +37,5 @@ libc = "0.2"
 
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
-webjit-verify = { path = "../crates/verify" }
 webjit-jit = { path = "../crates/jit" }
 sha2 = "0.10"

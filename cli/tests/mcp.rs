@@ -61,9 +61,6 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .arg("mcp")
         .env("WEBJIT_CDP", cdp)
         .env("XDG_DATA_HOME", &data)
-        .env_remove("ANTHROPIC_API_KEY")
-        .env_remove("ANTHROPIC_AUTH_TOKEN")
-        .env_remove("OPENAI_API_KEY")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -96,7 +93,6 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     let list = client.request(2, "tools/list", json!({})).await?;
     let tools = list["tools"].as_array().unwrap();
     let names = [
-        "run",
         "program",
         "open",
         "snapshot",
@@ -113,6 +109,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         "close",
     ];
     assert_eq!(tools.len(), names.len());
+    assert!(tools.iter().all(|t| t["name"] != "run"));
     for name in names {
         let tool = tools.iter().find(|t| t["name"] == name).unwrap();
         assert!(tool["description"].as_str().is_some_and(|s| !s.is_empty()));
@@ -145,18 +142,6 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         .call(30, "get_url", json!({"session":session}))
         .await?;
     assert_eq!(blank["structuredContent"]["url"], "about:blank");
-    let no_key = client
-        .call(
-            31,
-            "run",
-            json!({"session":session,"goal":"Read this page"}),
-        )
-        .await?;
-    assert_eq!(no_key["isError"], true);
-    assert!(no_key["structuredContent"]["error"]
-        .as_str()
-        .unwrap()
-        .contains("Use program"));
     // Always close our own tab before inspecting browser results, even if open failed.
     let opened = client
         .call(
@@ -216,7 +201,7 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
     let result = &program["structuredContent"];
     assert_eq!(result["success"], true, "{program}");
     assert_eq!(result["answer"], "smoke");
-    assert_eq!(result["model_calls"], 0);
+    assert!(result.get("model_calls").is_none());
     for name in ["wall_s", "deopts"] {
         assert!(result[name].is_number());
     }
@@ -229,5 +214,52 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
             .success()
     );
     std::fs::remove_dir_all(data)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn mcp_lists_host_program_without_autonomous_run() -> anyhow::Result<()> {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
+        .arg("mcp")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut client = Client {
+        input: child.stdin.take(),
+        output: BufReader::new(child.stdout.take().unwrap()),
+        child,
+    };
+    let init = client
+        .request(
+            1,
+            "initialize",
+            json!({
+                "protocolVersion":"2025-11-25", "capabilities":{},
+                "clientInfo":{"name":"webjit-discovery-test", "version":"1"}
+            }),
+        )
+        .await?;
+    assert_eq!(init["serverInfo"]["name"], "webjit");
+    client
+        .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
+        .await?;
+    let list = client.request(2, "tools/list", json!({})).await?;
+    let names: Vec<_> = list["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap())
+        .collect();
+    assert!(names.contains(&"program"));
+    assert!(!names.contains(&"run"));
+    println!("MCP initialize succeeded; tools/list: {}", names.join(", "));
+    drop(client.input.take());
+    assert!(
+        tokio::time::timeout(Duration::from_secs(10), client.child.wait())
+            .await??
+            .success()
+    );
     Ok(())
 }

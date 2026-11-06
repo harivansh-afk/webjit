@@ -3749,11 +3749,9 @@ dependencies = [
  "webjit-core",
  "webjit-jit",
  "webjit-lift",
- "webjit-model",
  "webjit-program",
  "webjit-registry",
  "webjit-settle",
- "webjit-verify",
  "zip",
 ]
 

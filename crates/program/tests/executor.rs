@@ -263,29 +263,6 @@ async fn python_typed_reads_and_sandbox() {
 }
 
 #[tokio::test]
-async fn python_executes_before_stream_closes_without_replaying_effects() {
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let (tx, rx) = tokio::sync::mpsc::channel(8);
-    let observed = surface.clone();
-    let running = tokio::spawn(async move { Executor::new(surface).run_python_stream(rx).await });
-    tx.send("click('button Save')".into()).await.unwrap();
-    tx.send("x = 41".into()).await.unwrap();
-    tokio::time::timeout(Duration::from_secs(2), async {
-        while observed.count("click") == 0 {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("click must run before EOF");
-    tx.send("done(f'{x + 1}')".into()).await.unwrap();
-    drop(tx);
-    let o = running.await.unwrap();
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
-    assert_eq!(o.answer, "42");
-    assert_eq!(observed.count("click"), 1);
-}
-
-#[tokio::test]
 async fn python_stdlib_and_done_stops_before_later_effects() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
     let mut exec = Executor::new(surface.clone());

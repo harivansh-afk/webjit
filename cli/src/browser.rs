@@ -660,10 +660,6 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     } else {
         None
     };
-    let provider = match webjit_model::Client::from_env() {
-        Ok(_) => "configured for run".to_owned(),
-        Err(e) => format!("{e}; program needs no provider key"),
-    };
     let data = webjit_core::data_dir();
     let state = state_dir();
     let sessions = crate::session::dir();
@@ -677,11 +673,11 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         )
     };
     let atlas = webjit_core::atlas_dir();
-    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\nAgent engine probe: {agent:?}\nowned browser: {}\nCDP: {} ({})\nprovider: {provider}\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\nAgent engine probe: {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"provider":provider,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 
