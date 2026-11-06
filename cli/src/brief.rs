@@ -15,6 +15,10 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
             .collect::<Vec<_>>()
             .join("\n")
     );
+    if !text.lines().any(|line| line.starts_with("structure:")) {
+        let prefix = format!("url: {}\ntitle: {}\n", tree.url, tree.title);
+        text = text.replacen(&prefix, &format!("{prefix}structure: document\n"), 1);
+    }
     text.push_str("\ndata:");
     let requests = surface.requests(None).await?;
     let current_page = {
