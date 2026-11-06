@@ -151,6 +151,7 @@ impl ProgramResult {
     }
 
     pub fn text(&self) -> String {
+        let _profile = crate::profile::span("trailer");
         let mut text = self.error.clone().unwrap_or_default();
         if !text.is_empty() {
             text.push_str(&self.evidence_trailer());
@@ -391,7 +392,10 @@ pub async fn execute(
         exec.remember_brief(&surface.verified_brief(1500).await?)
             .await?;
     }
-    let outcome = exec.run_python(src).await;
+    let outcome = {
+        let _profile = crate::profile::span("program");
+        exec.run_python(src).await
+    };
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
     let canonical = exec.canonical_python(src);

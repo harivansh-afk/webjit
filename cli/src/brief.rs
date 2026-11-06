@@ -4,8 +4,12 @@ use sources as webjit_sources;
 use webjit_core::Surface;
 
 pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<String> {
+    let _profile = crate::profile::span("brief");
     let tree = surface.tree().await?;
-    let compact = webjit_lift::compact(&tree, 1500, false);
+    let compact = {
+        let _profile = crate::profile::span("compact");
+        webjit_lift::compact(&tree, 1500, false)
+    };
     let mut text = format!(
         "url: {}\ntitle: {}\n{}",
         tree.url,
@@ -21,6 +25,7 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
         text = text.replacen(&prefix, &format!("{prefix}structure: document\n"), 1);
     }
     text.push_str("\ndata:");
+    let _data_profile = crate::profile::span("brief.data");
     let requests = surface.requests(None).await?;
     let current_page = {
         let recording = surface.page.conn.recording.lock().unwrap();
@@ -57,6 +62,8 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
             .cloned()
             .collect::<Vec<_>>()
     };
+    drop(_data_profile);
+    let _sources_profile = crate::profile::span("brief.sources");
     let sdk = webjit_jit::brief_section(&tree.url, &records, 500);
     let atlas = webjit_program::sdk::atlas_root();
     let ranked = if tree.url.starts_with("https://") || tree.url.starts_with("http://") {

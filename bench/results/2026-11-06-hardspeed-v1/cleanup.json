@@ -1,0 +1,10 @@
+{
+  "remaining_owned_processes": [],
+  "cleanup_warnings": [],
+  "benchmark_browsers": 24,
+  "reserved_port_used": false,
+  "checked_process_metadata": [
+    "browser/runtime cmdline",
+    "browser/display XDG paths"
+  ]
+}

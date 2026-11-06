@@ -3,6 +3,7 @@
 //! Deliberately not `tracing`: a 60-line collector that any command can print is worth more
 //! than a subscriber stack, and the output is the product's first honest number.
 
+use std::io::Write;
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
@@ -27,7 +28,7 @@ fn state() -> &'static Mutex<State> {
             t0: Instant::now(),
             depth: 0,
             recs: vec![],
-            enabled: false,
+            enabled: std::env::var_os("WEBJIT_PROFILE_JSON").is_some(),
         })
     })
 }
@@ -68,7 +69,20 @@ impl Drop for Span {
     fn drop(&mut self) {
         if let Some(i) = self.idx {
             let mut s = state().lock().unwrap();
-            s.recs[i].dur_ms = Some(self.start.elapsed().as_secs_f64() * 1000.0);
+            let duration_ms = self.start.elapsed().as_secs_f64() * 1000.0;
+            s.recs[i].dur_ms = Some(duration_ms);
+            if let Some(path) = std::env::var_os("WEBJIT_PROFILE_JSON") {
+                let r = &s.recs[i];
+                let record = serde_json::json!({"pid":std::process::id(), "id":i,
+                    "name":r.name,"depth":r.depth,"start_ms":r.start_ms,"duration_ms":duration_ms});
+                if let Ok(mut file) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(path)
+                {
+                    let _ = file.write_all(format!("{record}\n").as_bytes());
+                }
+            }
             s.depth = s.depth.saturating_sub(1);
         }
     }

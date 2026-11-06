@@ -3740,6 +3740,7 @@ dependencies = [
  "webjit-cdp",
  "webjit-core",
  "webjit-registry",
+ "webjit-settle",
 ]
 
 [[package]]

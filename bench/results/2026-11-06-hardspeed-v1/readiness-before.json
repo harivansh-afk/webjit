@@ -1,0 +1,117 @@
+[
+  {
+    "task": "26810ed9c123a62992e3eed31db3c5ee",
+    "time": 1794001308.6069028,
+    "value": {
+      "result": {
+        "type": "object",
+        "value": {
+          "url": "https://www.accuweather.com/",
+          "pending": 0,
+          "idle": 31368.5,
+          "busy": true,
+          "mutations": 39,
+          "ready": "complete",
+          "indicators": [
+            [
+              "DIV",
+              "header-placeholder has-alerts has-AFB-menu ",
+              ""
+            ]
+          ]
+        }
+      }
+    },
+    "run_label": "hardspeed-before"
+  },
+  {
+    "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "time": 1794001452.3839417,
+    "value": {
+      "result": {
+        "type": "object",
+        "value": {
+          "url": "https://www.merriam-webster.com/rhymes/adv/thought",
+          "pending": 0,
+          "idle": 7516.700000047684,
+          "busy": true,
+          "mutations": 10461,
+          "ready": "complete",
+          "indicators": [
+            [
+              "DIV",
+              "header-placeholder",
+              "\n  \n      \n          Est. 1828\n      \n  \n"
+            ],
+            [
+              "LI",
+              "pagination-ellipsis-placeholder d-none d-lg-block",
+              "..."
+            ]
+          ]
+        }
+      }
+    },
+    "run_label": "hardspeed-before"
+  },
+  {
+    "task": "3dca7cbe7d086619d837ff9f5312cebc",
+    "time": 1794001156.0420895,
+    "value": {
+      "result": {
+        "type": "object",
+        "value": {
+          "url": "https://us.shein.com/",
+          "pending": 0,
+          "idle": 854.0999999046326,
+          "busy": true,
+          "mutations": 3265,
+          "ready": "complete",
+          "indicators": [
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ],
+            [
+              "IMG",
+              "base-img__cover fsp__category-recommend-placeholder base-img__inner fsp-element",
+              ""
+            ]
+          ]
+        }
+      }
+    },
+    "run_label": "hardspeed-before"
+  }
+]

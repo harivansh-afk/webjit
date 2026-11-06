@@ -8,6 +8,7 @@ license.workspace = true
 url = "2"
 psl = "2"
 webjit-core = { path = "../core" }
+webjit-settle = { path = "../settle" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

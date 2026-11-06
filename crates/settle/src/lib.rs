@@ -34,7 +34,9 @@ pub const QUIET_SCRIPT: &str = r#"(() => {
   q.busy = (root = document) => {
     const visible = n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
       !n.closest('[aria-hidden="true"],[inert]') && Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0);
-    const indicators = '[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading,[class*="skeleton" i],[class*="spinner" i],[class*="placeholder" i]';
+    // "placeholder" also names permanent header spacing and decorative icons.
+    // Loading text, semantic busy flags, skeletons and empty collections remain guards.
+    const indicators = '[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading,[class*="skeleton" i],[class*="spinner" i]';
     if (Array.from(root.querySelectorAll(indicators)).some(n => visible(n) && !n.matches('input,textarea'))) return true;
     // Literal loading/redirect shells also occur without ARIA or CSS conventions.
     if (Array.from(root.querySelectorAll('p,li,div,span,button,article,[role="status"]')).some(n =>
@@ -91,10 +93,10 @@ const QUIET_WAIT: &str = r#"(timeout => new Promise(resolve => {
   };
   const check = () => {
     clearTimeout(timer);
-    if (document.readyState === 'loading' || q.pending || q.busy()) return;
+    if (document.readyState === 'loading' || q.pending) return;
     const remaining = 50 - (performance.now() - q.idle);
     if (remaining > 0) timer = setTimeout(check, remaining + 1);
-    else finish(true);
+    else if (!q.busy()) finish(true);
   };
   const cap = setTimeout(() => finish(false), timeout);
   q.listeners.add(check);
@@ -110,6 +112,11 @@ const BACKGROUND_TYPES: &[&str] = &[
     "WebSocket",
     "CSPViolationReport",
     "Preflight",
+    // These affect pixels/layout, not rendered text readiness. Input has its own
+    // geometry stability check; late images must not restart every read's fence.
+    "Image",
+    "Media",
+    "Font",
 ];
 const STALE: Duration = Duration::from_secs(2);
 
@@ -119,6 +126,19 @@ struct NetState {
     last_activity: Option<Instant>,
     requests: u64,
     navigations: u64,
+}
+
+impl NetState {
+    fn quiet(&self, now: Instant) -> bool {
+        let blocking = self.pending.values().any(|(t, kind)| {
+            !BACKGROUND_TYPES.contains(&kind.as_str()) && now.duration_since(*t) < STALE
+        });
+        let idle = self
+            .last_activity
+            .map(|t| now.duration_since(t) >= Duration::from_millis(50))
+            .unwrap_or(true);
+        !blocking && idle
+    }
 }
 
 /// Tracks network activity for one page and answers `settle`.
@@ -165,12 +185,16 @@ impl Settler {
                     "Network.requestWillBeSent" => {
                         s.requests += 1;
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
+                        if !BACKGROUND_TYPES.contains(&kind.as_str()) {
+                            s.last_activity = Some(Instant::now());
+                        }
                         s.pending.insert(id, (Instant::now(), kind));
-                        s.last_activity = Some(Instant::now());
                     }
                     "Network.loadingFinished" | "Network.loadingFailed" => {
-                        if s.pending.remove(&id).is_some() {
-                            s.last_activity = Some(Instant::now());
+                        if let Some((_, kind)) = s.pending.remove(&id) {
+                            if !BACKGROUND_TYPES.contains(&kind.as_str()) {
+                                s.last_activity = Some(Instant::now());
+                            }
                         }
                     }
                     "Page.frameStartedNavigating"
@@ -269,20 +293,12 @@ impl Settler {
     }
 
     fn network_quiet(&self, now: Instant) -> bool {
-        let s = self.net.lock().unwrap();
-        let blocking = s.pending.values().any(|(t, kind)| {
-            !BACKGROUND_TYPES.contains(&kind.as_str()) && now.duration_since(*t) < STALE
-        });
-        let idle = s
-            .last_activity
-            .map(|t| now.duration_since(t) >= Duration::from_millis(50))
-            .unwrap_or(true);
-        !blocking && idle
+        self.net.lock().unwrap().quiet(now)
     }
 
     /// Nonblocking readiness metadata for bounded observations.
     pub async fn content_ready(&self) -> Result<bool> {
-        Ok(self.page.eval("document.readyState !== 'loading' && !!window.__webjitQuiet && !__webjitQuiet.pending && !__webjitQuiet.busy() && performance.now()-__webjitQuiet.idle >= 50").await? == true)
+        Ok(self.page.eval("document.readyState !== 'loading' && !!window.__webjitQuiet && !__webjitQuiet.pending && performance.now()-__webjitQuiet.idle >= 50 && !__webjitQuiet.busy()").await? == true)
     }
 
     /// Returns true when quiet, false on timeout. Elapsed is reported by the caller's span.
@@ -299,6 +315,7 @@ impl Settler {
             }
             let left = self.timeout.saturating_sub(start.elapsed());
             let expression = format!("{QUIET_WAIT}({})", left.as_millis());
+            let renderer_span = profile::span("readiness.renderer");
             let ready = match tokio::time::timeout(left, self.page.eval(&expression)).await {
                 Ok(Ok(v)) => v == true,
                 Err(_) => return Ok(false),
@@ -309,6 +326,7 @@ impl Settler {
                     continue;
                 }
             };
+            drop(renderer_span);
             if !ready {
                 return Ok(false);
             }
@@ -332,10 +350,34 @@ impl Settler {
                     .max(idle)
             }
             .min(self.timeout.saturating_sub(start.elapsed()));
+            let _network_span = profile::span("readiness.network");
             tokio::select! {
                 _ = self.changed.notified() => {},
                 _ = tokio::time::sleep(delay) => {},
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pixel_resources_do_not_block_text_but_scripts_and_data_do() {
+        let now = Instant::now();
+        let mut state = NetState::default();
+        for kind in ["Image", "Font", "Media", "Ping", "Beacon"] {
+            state.pending.insert(kind.into(), (now, kind.into()));
+        }
+        assert!(state.quiet(now));
+        for kind in ["Document", "Stylesheet", "Script", "Fetch", "XHR"] {
+            state.pending.insert("content".into(), (now, kind.into()));
+            assert!(!state.quiet(now), "{kind} must retain its readiness fence");
+            state.pending.remove("content");
+        }
+        state.last_activity = Some(now);
+        assert!(!state.quiet(now));
+        assert!(state.quiet(now + Duration::from_millis(50)));
     }
 }
