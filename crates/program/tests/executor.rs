@@ -144,6 +144,18 @@ impl Surface for MockSurface {
             ..Default::default()
         })
     }
+    async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
+        let trees = self.trees.lock().unwrap();
+        let n = trees[0].root.walk().find(|n| n.r#ref == r).unwrap();
+        if n.role == "label" {
+            n.children
+                .first()
+                .map(|n| n.r#ref)
+                .ok_or_else(|| SurfaceError::Lookup("label has no control".into()))
+        } else {
+            Ok(r)
+        }
+    }
     async fn fill(
         &self,
         r: Ref,
@@ -208,7 +220,11 @@ impl Surface for MockSurface {
             serde_json::json!({"status":200,"body":{"items":[{"name":"Observed","url":"https://example.com/detail"}]}}),
         )
     }
-    async fn js(&self, _expr: &str) -> Result<serde_json::Value, SurfaceError> {
+    async fn js(&self, expr: &str) -> Result<serde_json::Value, SurfaceError> {
+        self.record(format!("js {expr}"))?;
+        if expr.contains("?.getAttribute(") {
+            return Ok(serde_json::Value::Null);
+        }
         Ok(serde_json::json!({"items":[{"name":"Observed","url":"https://example.com/detail"}]}))
     }
     async fn url(&self) -> Result<String, SurfaceError> {
@@ -267,7 +283,7 @@ async fn python_host_errors_are_catchable_and_uncaught_errors_have_lines() {
 async fn python_typed_reads_and_sandbox() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
     let mut exec = Executor::new(surface);
-    let o = exec.run_python("assert len(read_all('button')) == 3\nassert read_all('button missing') == []\nassert '42' in read_re('Total: (\\\\d+)')\ndone(read('heading'))").await;
+    let o = exec.run_python("assert len(read_all('button')) == 3\nassert '42' in read_re('Total: (\\\\d+)')\ndone(read('heading'))").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(o.answer, "Total: 42");
     for src in [
@@ -403,7 +419,9 @@ async fn python_grounding_is_automatic_and_fresh() {
     assert!(exec.unverified.is_empty());
     assert!(exec.proof_summary().is_some());
     let o = exec
-        .run_python("read_all('button missing')\ndone('999')")
+        .run_python(
+            "try:\n    read_all('button missing')\nexcept LookupError:\n    pass\ndone('999')",
+        )
         .await;
     assert_eq!(o.status, Status::Done);
     assert!(exec.proof_summary().is_none());
@@ -522,11 +540,7 @@ async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
         .run_python("wait(text='Ready now', timeout=1)\ndone('ready')")
         .await;
     assert_eq!(result.status, Status::Done, "{}", result.reason);
-    for program in [
-        "wait(timeout=0)",
-        "wait(text='x', url='y')",
-        "wait(text='x', timeout=-1)",
-    ] {
+    for program in ["wait(text='x', url='y')", "wait(text='x', timeout=-1)"] {
         assert_eq!(exec.run_python(program).await.status, Status::Deopt);
     }
 }
@@ -1293,4 +1307,265 @@ async fn action_evidence_records_observed_state_not_requested_value() {
                 .as_u64()
                 .unwrap()
     );
+}
+
+#[tokio::test]
+async fn common_modules_are_preimported_and_explicit_imports_still_work() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let out = exec
+        .run_python(
+            r#"
+assert re.search(r'42', read('heading')).group(0) == '42'
+assert json.loads('{"v":4}')['v'] == math.sqrt(16)
+import re, json, math
+import re as regex
+from math import floor
+assert regex.search('ok', 'ok').group(0) == 'ok'
+assert floor(4.9) == 4
+done(read('heading'))
+"#,
+        )
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(exec.unverified.is_empty());
+    assert_eq!(
+        exec.run_python("done(re.search('42', '42').group(0))")
+            .await
+            .status,
+        Status::Done
+    );
+}
+
+#[tokio::test]
+async fn wait_accepts_common_forms_and_caps_work_at_readiness_budget() {
+    for source in [
+        "wait()",
+        "wait(5)",
+        "wait(0.5)",
+        "wait(timeout=5)",
+        "wait(ms=500)",
+        "wait(text=None,url=None,timeout=0)",
+        "wait('heading')",
+        "wait('e7')",
+        "wait('#omitted')",
+        "wait('Total: 42')",
+        "wait(text='Total: 42')",
+        "wait(url='**dashboard*')",
+        "wait('heading', None, 5)",
+    ] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let out = Executor::new(surface)
+            .with_sdk(None)
+            .run_python(&format!("{source}\ndone('ok')"))
+            .await;
+        assert_eq!(out.status, Status::Done, "{source}: {}", out.reason);
+    }
+    for source in [
+        "wait(-1)",
+        "wait(ms=-2)",
+        "wait(float('inf'))",
+        "wait(text='x',url='y')",
+        "wait(1,timeout=2)",
+        "wait(timeout=2,ms=100)",
+        "wait(text='x',timeout=-1)",
+    ] {
+        let out = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_sdk(None)
+            .run_python(source)
+            .await;
+        assert_eq!(out.status, Status::Deopt, "{source}");
+    }
+    let mut surface = MockSurface::new(vec![fixture()]);
+    surface.ready = false;
+    surface.delay = Duration::from_secs(1);
+    let start = std::time::Instant::now();
+    let out = Executor::new(Arc::new(surface))
+        .with_sdk(None)
+        .with_expect_wait(Duration::from_millis(5))
+        .run_python("wait(timeout=500)\ndone('bad')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("readiness budget"), "{}", out.reason);
+    assert!(start.elapsed() < Duration::from_millis(500));
+}
+
+#[tokio::test]
+async fn key_aliases_and_scroll_directions_dispatch_canonical_actions() {
+    for (source, expected) in [
+        ("press('Return')", "key Enter"),
+        ("key('enter')", "key Enter"),
+        ("press('ctrl+a')", "key Control+a"),
+        ("press('Control+a')", "key Control+a"),
+        ("key('cmd+return')", "key Meta+Enter"),
+        ("scroll('down')", "scroll 600"),
+        ("scroll('UP')", "scroll -600"),
+        ("scroll(42)", "scroll 42"),
+    ] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let out = Executor::new(surface.clone())
+            .with_sdk(None)
+            .run_python(&format!("{source}\ndone('ok')"))
+            .await;
+        assert_eq!(out.status, Status::Done, "{source}: {}", out.reason);
+        assert!(
+            surface.calls().contains(&expected.to_owned()),
+            "{:?}",
+            surface.calls()
+        );
+    }
+}
+
+#[tokio::test]
+async fn fill_resolves_label_control_and_link_punctuation_repairs_are_reported() {
+    let mut tree = fixture();
+    tree.root.children.push(Node {
+        children: vec![node(91, "textbox", "Message")],
+        ..node(90, "label", "Message")
+    });
+    tree.root.children[3].name = "Save...".into();
+    let surface = Arc::new(MockSurface::new(vec![tree]));
+    let mut exec = Executor::new(surface.clone()).with_sdk(None);
+    exec.remember_brief("e90 label Message").await.unwrap();
+    let out = exec
+        .run_python("fill('e90','hello')\nclick('link Save!')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(surface.calls().contains(&"fill 91 hello false".into()));
+    assert!(surface.calls().contains(&"click 4".into()));
+    assert!(out.effects.iter().all(|e| e.repaired.is_some()));
+}
+
+#[tokio::test]
+async fn select_accepts_visible_text_and_value() {
+    for value in ["United States", "US"] {
+        let surface = Arc::new(MockSurface::new(vec![fixture()]));
+        let out = Executor::new(surface.clone())
+            .with_sdk(None)
+            .run_python(&format!("select('combobox Country',{value:?})\ndone('ok')"))
+            .await;
+        assert_eq!(out.status, Status::Done, "{}", out.reason);
+        assert!(surface.calls().contains(&format!("select 9 {value}")));
+    }
+}
+
+#[tokio::test]
+async fn session_ref_memory_repairs_reads_and_writes_after_navigation() {
+    let memory: webjit_program::RefMemory = Default::default();
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut first = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_ref_memory(memory.clone());
+    first.remember_brief("e1 button Save draft").await.unwrap();
+    // A second executor shares the same session identities, like a later do call.
+    let mut tree = fixture();
+    tree.url = "https://example.com/next".into();
+    tree.root.children[0].r#ref = 91;
+    surface.trees.lock().unwrap()[0] = tree;
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_ref_memory(memory.clone());
+    let out = exec.run_python("navigate('https://example.com/next')\nassert read('e1') == 'Save draft'\nassert read_all('e1') == ['Save draft']\nclick('e1')\ndone('ok')").await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(surface.calls().contains(&"click 91".into()));
+    assert!(
+        exec.action_outcomes
+            .iter()
+            .filter(|o| o["repaired"]
+                .as_str()
+                .is_some_and(|s| s.contains("e1") && s.contains("e91")))
+            .count()
+            >= 3
+    );
+    let mut tree = fixture();
+    tree.root.children[0].r#ref = 91;
+    tree.root.children.push(node(92, "button", "Save draft"));
+    surface.trees.lock().unwrap()[0] = tree;
+    let clicks = surface.count("click");
+    for program in ["click('e1')", "read('e1')", "read_all('e1')"] {
+        let out = Executor::new(surface.clone())
+            .with_sdk(None)
+            .with_ref_memory(memory.clone())
+            .run_python(program)
+            .await;
+        assert_eq!(out.status, Status::Deopt);
+        assert!(
+            out.reason.contains("2 exact role/label replacements"),
+            "{}",
+            out.reason
+        );
+    }
+    assert_eq!(surface.count("click"), clicks);
+}
+
+#[tokio::test]
+async fn missing_reads_include_candidates_but_find_and_regex_misses_are_soft() {
+    for source in [
+        "read('heading unavailable')",
+        "read_all('heading unavailable')",
+    ] {
+        let out = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_sdk(None)
+            .run_python(source)
+            .await;
+        assert_eq!(out.status, Status::Deopt);
+        assert!(
+            out.reason.contains("LookupError") && out.reason.contains("Total: 42"),
+            "{}",
+            out.reason
+        );
+        assert!(out.brief.contains("candidate:") && out.brief.contains("Total: 42"));
+    }
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let out = exec.run_python("assert find('unavailable') == []\nassert find('#unavailable',by='css') == []\nx=read_re('unavailable')\nassert x is None\ndone({'result': x, 'claim': 'UNOBSERVED-992'})").await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(exec.sdk_warnings.iter().any(|s| s.contains("no match")));
+    assert!(!exec.unverified.is_empty());
+    assert!(exec
+        .evidence_log
+        .iter()
+        .any(|o| o["kind"] == "read_re" && o["text"] == ""));
+    let out = exec
+        .run_python("assert read_re('(absent)?Total') is None\ndone(read('heading'))")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+}
+
+#[tokio::test]
+async fn empty_done_always_deopts_concisely() {
+    for source in [
+        "done()",
+        "done(None)",
+        "done('')",
+        "done('  ')",
+        "try:\n    done(None)\nexcept Exception:\n    done('bypass')",
+    ] {
+        let out = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_sdk(None)
+            .run_python(source)
+            .await;
+        assert_eq!(out.status, Status::Deopt, "{source}");
+        assert_eq!(out.reason.lines().count(), 1, "{}", out.reason);
+        assert!(out.reason.contains("non-empty answer"));
+    }
+}
+
+#[tokio::test]
+async fn missing_js_attribute_read_returns_none_without_retry_or_guessed_data() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut exec = Executor::new(surface.clone()).with_sdk(None);
+    let out = exec
+        .run_python(
+            r#"value=js("document.querySelector('.absent time').getAttribute('datetime')")
+assert value is None
+done(read('heading'))"#,
+        )
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    let calls: Vec<_> = surface
+        .calls()
+        .into_iter()
+        .filter(|s| s.starts_with("js "))
+        .collect();
+    assert_eq!(calls.len(), 1);
+    assert!(calls[0].contains("?.getAttribute"));
 }

@@ -616,3 +616,66 @@ fn hardspeed_decorative_placeholder_is_ready() {
     assert_eq!(result["answer"], "READY-PLACEHOLDER-51");
     assert_eq!(result["observations"][0]["ready"], true);
 }
+
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn lenient_dom_reads_controls_and_session_refs() {
+    let run = Run::new("lenient_dom_reads_controls_and_session_refs");
+    run.start();
+    let program = run.root.join("program.py");
+    fs::write(
+        &program,
+        format!(
+            r#"navigate('{}/lenient/index.html')
+labels = find('label', by='css')
+fill(labels[0], 'hello')
+assert state('textbox Message')['value'] == 'hello'
+press('ctrl+a')
+press('Backspace')
+assert js("document.getElementById('message').value") == ''
+fill('textbox Message', 'hello again')
+select('combobox Country', 'United States')
+assert js("document.querySelector('select').value") == 'US'
+select('combobox Country', 'CA')
+assert js("document.querySelector('select').value") == 'CA'
+assert read(find('.quote',by='css')[0]) == 'CSS-READ-73'
+assert js("document.querySelector('.absent time').getAttribute('datetime')") is None
+done(read('main'))"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+    assert!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["kind"] == "fill" && o["repaired"].is_string()),
+        "{result}"
+    );
+    // Find exposes the ref and records its role/name; use it in another process after navigation.
+    fs::write(&program, "done(find('Next'))").unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    let refs: Vec<String> = serde_json::from_str(result["answer"].as_str().unwrap()).unwrap();
+    let old_ref = &refs[0];
+    fs::write(
+        &program,
+        format!(
+            "navigate('{}/lenient/index.html?next=1')\nclick('{old_ref}')\ndone(read('main'))",
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+    assert!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["repaired"].as_str().is_some_and(|s| s.contains(old_ref))),
+        "{result}"
+    );
+}

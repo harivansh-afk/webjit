@@ -39,6 +39,8 @@ pub struct Outcome {
     pub parallel_segments: u32,
 }
 
+pub type RefMemory = Arc<std::sync::Mutex<HashMap<webjit_core::Ref, (String, String)>>>;
+
 pub type Capture = Arc<
     dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync,
 >;
@@ -200,7 +202,7 @@ pub struct Executor {
     line_targets: HashMap<String, (String, webjit_core::Ref)>,
     /// Ref targets that resolved, as role-and-name targets, so the program can be stored.
     canon: std::collections::HashMap<webjit_core::Ref, Target>,
-    brief_refs: HashMap<webjit_core::Ref, (String, String)>,
+    brief_refs: RefMemory,
     queried_css: HashMap<webjit_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
     task: String,
@@ -591,6 +593,35 @@ impl Executor {
         self.capture = Some(capture);
         self
     }
+    pub fn with_ref_memory(mut self, memory: RefMemory) -> Self {
+        self.brief_refs = memory;
+        self
+    }
+
+    fn resolve_read_target<'a>(
+        &self,
+        tree: &'a Tree,
+        target: &Target,
+    ) -> Result<&'a webjit_core::Node, SurfaceError> {
+        if target.r#ref.is_some() {
+            self.resolve_action(tree, target)
+        } else {
+            resolve_read(tree, target).or_else(|error| {
+                let key = |s: &str| {
+                    s.chars()
+                        .filter(|c| c.is_alphanumeric())
+                        .flat_map(char::to_lowercase)
+                        .collect::<String>()
+                };
+                webjit_core::resolve_write(tree, target)
+                    .ok()
+                    .filter(|(n, _)| !target.name.is_empty() && key(&n.name) == key(&target.name))
+                    .map(|(n, _)| n)
+                    .ok_or(error)
+            })
+        }
+    }
+
     /// Cache identities only for refs actually shown to the model, using full names.
     pub async fn remember_brief(&mut self, brief: &str) -> Result<(), SurfaceError> {
         let refs: std::collections::HashSet<u64> = brief
@@ -599,7 +630,7 @@ impl Executor {
             .collect();
         let tree = self.surface.tree().await?;
         self.remember_hrefs(brief, &tree.url);
-        self.brief_refs.extend(
+        self.brief_refs.lock().unwrap().extend(
             tree.root
                 .walk()
                 .filter(|n| refs.contains(&n.r#ref))
@@ -819,6 +850,16 @@ impl Executor {
                     .take(5)
                     .collect()
             });
+        for node in &candidates {
+            self.brief_refs
+                .lock()
+                .unwrap()
+                .insert(node.r#ref, (node.role.clone(), node.name.clone()));
+            text.push_str(&format!(
+                "\ncandidate: {}",
+                node.line().chars().take(220).collect::<String>()
+            ));
+        }
         let refs: std::collections::HashSet<_> = candidates.iter().map(|n| n.r#ref).collect();
         // Show each candidate with its parent and immediate neighbors. A huge
         // container must not expand the payload back into the entire document.
@@ -927,6 +968,8 @@ impl Executor {
             .filter(|n| refs.contains(&n.r#ref))
         {
             self.brief_refs
+                .lock()
+                .unwrap()
                 .insert(node.r#ref, (node.role.clone(), node.name.clone()));
         }
         Ok(refs)
@@ -937,10 +980,15 @@ impl Executor {
         tree: &'a Tree,
         target: &Target,
     ) -> Result<&'a webjit_core::Node, SurfaceError> {
-        let identity = target.r#ref.and_then(|r| self.brief_refs.get(&r));
+        let identity = target
+            .r#ref
+            .and_then(|r| self.brief_refs.lock().unwrap().get(&r).cloned());
         let direct = resolve(tree, target);
         if let Ok(node) = &direct {
-            if identity.is_none_or(|(role, name)| node.role == *role && node.name == *name) {
+            if identity
+                .as_ref()
+                .is_none_or(|(role, name)| node.role == *role && node.name == *name)
+            {
                 return direct;
             }
         }
@@ -956,7 +1004,8 @@ impl Executor {
             .root
             .walk()
             .filter(|n| {
-                normalize(&n.name) == normalize(name) && webjit_core::compatible_role(role, &n.role)
+                normalize(&n.name) == normalize(&name)
+                    && webjit_core::compatible_role(&role, &n.role)
             })
             .collect();
         // Ref recovery must not silently pick one of several same-label controls.
@@ -1036,7 +1085,16 @@ impl Executor {
                 _ => Ok((None, false)),
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let (refs, repaired): (Vec<_>, Vec<_>) = refs.into_iter().unzip();
+        let (mut refs, mut repaired): (Vec<_>, Vec<_>) = refs.into_iter().unzip();
+        for ((stmt, r), repaired) in batch.iter().zip(&mut refs).zip(&mut repaired) {
+            if matches!(stmt, Stmt::Fill { .. }) {
+                let id = r.unwrap();
+                let control = self.env(self.surface.clone().fill_control(id)).await?;
+                *r = Some(control);
+                *repaired |= control != id;
+            }
+        }
+        let tree = self.tree.as_ref().unwrap();
         for (stmt, (r, repaired)) in batch.iter().zip(refs.iter().zip(&repaired)) {
             if let (
                 Some(r),
@@ -1108,15 +1166,19 @@ impl Executor {
             {
                 if target
                     .r#ref
-                    .is_some_and(|id| self.brief_refs.contains_key(&id))
+                    .is_some_and(|id| self.brief_refs.lock().unwrap().contains_key(&id))
                 {
                     let fresh = s.tree().await.map_err(surface_error)?;
-                    r = Some(
-                        self.resolve_write(&fresh, target)
-                            .map_err(surface_error)?
-                            .0
-                            .r#ref,
-                    );
+                    let (node, repaired) =
+                        self.resolve_write(&fresh, target).map_err(surface_error)?;
+                    let id = node.r#ref;
+                    let id = if matches!(stmt, Stmt::Fill { .. }) {
+                        self.env(s.fill_control(id)).await?
+                    } else {
+                        id
+                    };
+                    was_repaired |= repaired || r != Some(id);
+                    r = Some(id);
                 }
             }
             if let (Stmt::Scroll { dy }, Some(scroll)) = (stmt, self.scroll_action.clone()) {
@@ -1363,26 +1425,20 @@ impl Executor {
                     }
                     let mut t = target.clone();
                     t.index = index;
-                    match resolve_read(tree, &t) {
+                    match self.resolve_read_target(tree, &t) {
                         Ok(n) => out.push(n.text()),
                         Err(_) => break,
                     }
                 }
+                if out.is_empty() {
+                    self.resolve_read_target(tree, target)
+                        .map_err(surface_error)?;
+                }
                 return Ok(out.join("\n"));
             }
-            let node = match resolve_read(tree, target) {
-                Ok(n) => n,
-                Err(error) => {
-                    let (node, _) = webjit_core::resolve_write(tree, target)
-                        .map_err(|_| surface_error(error))?;
-                    if let Some(canonical) = webjit_core::canonical(tree, node.r#ref) {
-                        self.repaired_targets.insert(self.call_position, canonical);
-                    }
-                    self.action_outcomes.push(serde_json::json!({"kind":"read","target":target_text(target),
-                        "outcome":"observed", "repaired":format!("{} -> e{}", repr(&target_text(target)), node.r#ref)}));
-                    node
-                }
-            };
+            let node = self
+                .resolve_read_target(tree, target)
+                .map_err(surface_error)?;
             return Ok(if *lines { node.lines() } else { node.prose() });
         }
         if let Some(pattern) = pattern {

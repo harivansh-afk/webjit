@@ -25,6 +25,7 @@ pub struct ChromeSurface {
     /// Explicitly queried containers are expanded even on a budgeted huge page.
     subtrees: Mutex<Vec<Ref>>,
     pub foreground: bool,
+    pub ref_memory: webjit_program::RefMemory,
     /// Keep same-session calls ordered through attachment and navigation too.
     pub(crate) _session_lock: Option<std::fs::File>,
 }
@@ -54,6 +55,7 @@ impl ChromeSurface {
             cache: Mutex::new(None),
             subtrees: Mutex::new(Vec::new()),
             foreground,
+            ref_memory: Default::default(),
             _session_lock: None,
         })
     }
@@ -68,7 +70,11 @@ impl ChromeSurface {
         if tree.root.states.iter().any(|s| s == "pending_render") {
             return Err(SurfaceError::Action("incomplete pending_render: content changed during the read; retry after it settles".into()));
         }
-        if !tree.root.states.iter().any(|s| s == "partial") {
+        let omitted_ref = target
+            .as_ref()
+            .and_then(|t| t.r#ref)
+            .is_some_and(|r| !tree.root.walk().any(|n| n.r#ref == r));
+        if !omitted_ref && !tree.root.states.iter().any(|s| s == "partial") {
             return Ok(tree);
         }
         if let Some(target) = target {
@@ -317,6 +323,19 @@ impl ChromeSurface {
 
     async fn key_event(&self, key: &str, modifiers: u64) -> Result<()> {
         let (code, vk, text) = key_info(key);
+        let (code, vk) = if key.len() == 1 && key.as_bytes()[0].is_ascii_alphanumeric() {
+            let ch = key.as_bytes()[0].to_ascii_uppercase();
+            (
+                format!(
+                    "{}{}",
+                    if ch.is_ascii_digit() { "Digit" } else { "Key" },
+                    char::from(ch)
+                ),
+                u64::from(ch),
+            )
+        } else {
+            (code.to_owned(), vk)
+        };
         for t in ["keyDown", "keyUp"] {
             let mut p = json!({"type": t, "key": key, "code": code, "windowsVirtualKeyCode": vk, "modifiers": modifiers});
             if t == "keyDown" {
@@ -594,6 +613,26 @@ impl Surface for ChromeSurface {
         .await
         .map_err(err)?;
         self.finish(mark).await
+    }
+
+    async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
+        let oid = self.object(r).await.map_err(err)?;
+        let result = self.page.cmd("Runtime.callFunctionOn", json!({"objectId":oid,
+            "functionDeclaration":"function(){return this instanceof HTMLLabelElement ? this.control : this}",
+            "objectGroup":"webjit-write"})).await.map_err(err)?;
+        let control = result["result"]["objectId"].as_str().ok_or_else(|| {
+            SurfaceError::Lookup(format!(
+                "label e{r} has no associated control; inspect the field"
+            ))
+        })?;
+        let node = self
+            .page
+            .cmd("DOM.describeNode", json!({"objectId":control}))
+            .await
+            .map_err(err)?;
+        node["node"]["backendNodeId"].as_u64().ok_or_else(|| {
+            SurfaceError::Lookup("fill control is detached; inspect the field".into())
+        })
     }
 
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError> {

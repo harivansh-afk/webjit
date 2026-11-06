@@ -84,6 +84,22 @@ impl Ops {
             }
         };
         let surface = Arc::new(session::attach(&browser, &target, &endpoint).await?);
+        if let Some((saved_target, saved_cdp, memory)) =
+            std::fs::read(session::path(name).with_extension("refs.json"))
+                .ok()
+                .and_then(|bytes| {
+                    serde_json::from_slice::<(
+                        String,
+                        String,
+                        std::collections::HashMap<u64, (String, String)>,
+                    )>(&bytes)
+                    .ok()
+                })
+        {
+            if saved_target == target && saved_cdp == endpoint {
+                *surface.ref_memory.lock().unwrap() = memory;
+            }
+        }
         if let Some(url) = fallback {
             surface.navigate(&url).await?;
             surface.settle().await?;
@@ -93,6 +109,32 @@ impl Ops {
             .await
             .insert(name.to_owned(), (browser.clone(), surface.clone()));
         Ok((browser, surface, creation_lock))
+    }
+
+    async fn remember_refs(
+        &self,
+        name: &str,
+        surface: &ChromeSurface,
+        brief: Option<&str>,
+    ) -> Result<()> {
+        if let Some(brief) = brief {
+            let saved_surface = self.sessions.lock().await.get(name).unwrap().1.clone();
+            webjit_program::Executor::new(saved_surface)
+                .with_ref_memory(surface.ref_memory.clone())
+                .remember_brief(brief)
+                .await?;
+        }
+        let current = session::load(name)
+            .ok_or_else(|| anyhow::anyhow!("session disappeared; reopen the page"))?;
+        std::fs::write(
+            session::path(name).with_extension("refs.json"),
+            serde_json::to_vec(&(
+                current.target,
+                current.cdp,
+                &*surface.ref_memory.lock().unwrap(),
+            ))?,
+        )?;
+        Ok(())
     }
 
     pub async fn open(&self, name: &str, url: &str) -> Result<Value> {
@@ -113,6 +155,7 @@ impl Ops {
                 webjit_registry::Registry::open(webjit_registry::Registry::default_root());
             if let Some(result) = program::replay(&registry, b.clone(), s.clone(), &key).await? {
                 crate::jit::finish(&b.conn).await;
+                self.remember_refs(name, &s, None).await?;
                 if result.success {
                     return Ok(result.text());
                 }
@@ -141,6 +184,7 @@ impl Ops {
                 brief.push_str(&section);
             }
         }
+        self.remember_refs(name, &s, Some(&brief)).await?;
         crate::jit::finish(&b.conn).await;
         Ok(brief)
     }
@@ -177,6 +221,7 @@ impl Ops {
             &navigation_urls,
         )
         .await?;
+        self.remember_refs(name, &s, None).await?;
         navigation_urls.extend(result.navigation_urls.iter().cloned());
         navigation_urls.sort();
         navigation_urls.dedup();
@@ -361,7 +406,8 @@ impl Ops {
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
         let (b, s, _lock) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
-            let result = program::execute(b.clone(), s, src, goal, None, &[]).await?;
+            let result = program::execute(b.clone(), s.clone(), src, goal, None, &[]).await?;
+            self.remember_refs(name, &s, None).await?;
             crate::jit::finish(&b.conn).await;
             result
         })?)

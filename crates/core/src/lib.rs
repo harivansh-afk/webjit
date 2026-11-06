@@ -503,6 +503,10 @@ pub trait Surface: Send + Sync {
     }
     async fn navigate(&self, url: &str) -> Result<(), SurfaceError>;
     async fn click(&self, r: Ref) -> Result<Effect, SurfaceError>;
+    /// Resolve an HTML label to its associated control; other nodes retain their identity.
+    async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
+        Ok(r)
+    }
     async fn fill(&self, r: Ref, text: &str, submit: bool) -> Result<Effect, SurfaceError>;
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError>;
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError>;

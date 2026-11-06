@@ -144,6 +144,94 @@ fn boolean(args: &CallArgs, index: usize, name: &str, default: bool) -> Result<b
             .ok_or_else(|| format!("TypeError: {name} must be a bool")),
     }
 }
+/// Only a literal document.querySelector(...).getAttribute(...) read can be softened.
+/// Do not swallow exceptions from arbitrary JS: it may already have performed a write.
+fn optional_attribute_read(expr: &str) -> Option<String> {
+    fn literal(input: &str) -> Option<(&str, &str)> {
+        let input = input.trim_start();
+        let quote = input.chars().next()?;
+        if !matches!(quote, '\'' | '"') {
+            return None;
+        }
+        let mut escaped = false;
+        for (i, ch) in input.char_indices().skip(1) {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == quote {
+                return Some((&input[..=i], &input[i + 1..]));
+            }
+        }
+        None
+    }
+    let tail = expr.trim().strip_prefix("document.querySelector(")?;
+    let (selector, tail) = literal(tail)?;
+    let tail = tail.trim_start().strip_prefix(").getAttribute(")?;
+    let (attribute, tail) = literal(tail)?;
+    if tail.trim() != ")" {
+        return None;
+    }
+    Some(format!(
+        "document.querySelector({selector})?.getAttribute({attribute}) ?? null"
+    ))
+}
+
+fn number(value: monty_types::ObjectRef<'_>) -> Result<f64, String> {
+    let n = value
+        .as_int()
+        .map(|v| v as f64)
+        .or_else(|| value.as_float())
+        .ok_or("TypeError: wait duration must be numeric")?;
+    if !n.is_finite() || n < 0.0 {
+        return Err("ValueError: wait duration must be finite and non-negative".into());
+    }
+    Ok(n)
+}
+
+fn normalize_keys(keys: &str) -> String {
+    keys.split('+')
+        .map(|part| match part.trim().to_ascii_lowercase().as_str() {
+            "enter" | "return" => "Enter".into(),
+            "ctrl" | "control" => "Control".into(),
+            "cmd" | "command" | "meta" => "Meta".into(),
+            "alt" | "option" => "Alt".into(),
+            "shift" => "Shift".into(),
+            "esc" | "escape" => "Escape".into(),
+            "tab" => "Tab".into(),
+            "backspace" => "Backspace".into(),
+            "delete" | "del" => "Delete".into(),
+            "up" | "arrowup" => "ArrowUp".into(),
+            "down" | "arrowdown" => "ArrowDown".into(),
+            "left" | "arrowleft" => "ArrowLeft".into(),
+            "right" | "arrowright" => "ArrowRight".into(),
+            "space" | "spacebar" => " ".into(),
+            "home" => "Home".into(),
+            "end" => "End".into(),
+            "pageup" => "PageUp".into(),
+            "pagedown" => "PageDown".into(),
+            _ => part.trim().to_owned(),
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
+fn scroll_delta(value: Option<monty_types::ObjectRef<'_>>) -> Result<i64, String> {
+    let value = value.ok_or("TypeError: scroll requires pixels or up/down")?;
+    if let Some(n) = value.as_int() {
+        return Ok(n);
+    }
+    match value
+        .as_str()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("down") => Ok(600),
+        Some("up") => Ok(-600),
+        _ => Err("TypeError: scroll requires integer pixels or up/down".into()),
+    }
+}
+
 fn exception(message: String) -> MontyException {
     let (kind, text) = message
         .split_once(": ")
@@ -232,6 +320,155 @@ fn node_dict(n: &webjit_core::Node) -> Obj {
 }
 
 impl Executor {
+    async fn wait_host(&mut self, args: &CallArgs) -> Result<Obj, String> {
+        // Positional strings can be text, accessibility targets or CSS selectors.
+        // Keyword text/url retain their documented meanings.
+        let text_arg = arg(args, 0, "text").filter(|v| v.type_name() != "NoneType");
+        let url = arg(args, 1, "url")
+            .filter(|v| v.type_name() != "NoneType")
+            .map(|v| {
+                v.as_str()
+                    .map(str::to_owned)
+                    .ok_or("TypeError: url must be a string")
+            })
+            .transpose()?;
+        let numeric = text_arg
+            .filter(|v| v.as_str().is_none())
+            .map(number)
+            .transpose()?;
+        let text = text_arg.and_then(|v| v.as_str().map(str::to_owned));
+        if text.is_some() && url.is_some() {
+            return Err("TypeError: wait accepts one text, target or url condition".into());
+        }
+        let seconds = arg(args, 2, "timeout")
+            .filter(|v| v.type_name() != "NoneType")
+            .map(number)
+            .transpose()?;
+        let ms = args
+            .kwarg("ms")
+            .filter(|v| v.type_name() != "NoneType")
+            .map(number)
+            .transpose()?;
+        if numeric.is_some() as u8 + seconds.is_some() as u8 + ms.is_some() as u8 > 1 {
+            return Err("TypeError: specify one wait duration: seconds, timeout or ms".into());
+        }
+        let duration = numeric
+            .or(seconds)
+            .or(ms.map(|n| n / 1000.0))
+            .unwrap_or(self.expect_wait.as_secs_f64())
+            .min(self.expect_wait.as_secs_f64());
+        let budget = Duration::from_secs_f64(duration);
+        let deadline = Instant::now() + budget;
+        if text.is_none() && url.is_none() {
+            // A bare wait is readiness, never evidence of text, absence or a count.
+            if budget.is_zero() {
+                return Ok(Obj::bool(true));
+            }
+            tokio::time::timeout_at(deadline.into(), self.ready("wait", "page"))
+                .await
+                .map_err(|_| "TimeoutError: wait exceeded the readiness budget".to_string())??;
+            self.tree = None;
+            return Ok(Obj::bool(true));
+        }
+        let target = if args.arg(0).is_some() {
+            text.as_deref()
+                .and_then(|t| crate::parse_target(t).ok())
+                .filter(|t| {
+                    t.r#ref.is_some()
+                        || matches!(
+                            t.role.as_str(),
+                            "button"
+                                | "link"
+                                | "textbox"
+                                | "heading"
+                                | "combobox"
+                                | "checkbox"
+                                | "radio"
+                                | "main"
+                                | "form"
+                                | "article"
+                                | "dialog"
+                                | "list"
+                                | "listitem"
+                                | "table"
+                                | "row"
+                                | "cell"
+                                | "paragraph"
+                                | "status"
+                        )
+                })
+        } else {
+            None
+        };
+        let css = args.arg(0).is_some()
+            && target.is_none()
+            && text.as_ref().is_some_and(|t| {
+                t.starts_with(['#', '.', '['])
+                    || t.contains('>')
+                    || t.contains('[')
+                    || matches!(
+                        t.as_str(),
+                        "input"
+                            | "textarea"
+                            | "select"
+                            | "time"
+                            | "body"
+                            | "div"
+                            | "span"
+                            | "h1"
+                            | "h2"
+                            | "a"
+                    )
+            });
+        loop {
+            let surface = self.surface.clone();
+            let needle = url.as_ref().or(text.as_ref()).unwrap();
+            let check = async {
+                if url.is_some() {
+                    let value = self.env(surface.url()).await?;
+                    Ok(if needle.contains('*') {
+                        crate::glob::matches(needle, &value)
+                    } else {
+                        value.contains(needle)
+                    })
+                } else if css {
+                    Ok(!self.env(surface.find_css(needle)).await?.is_empty())
+                } else {
+                    let tree = self.env(surface.tree()).await?;
+                    Ok(if let Some(t) = &target {
+                        self.resolve_action(&tree, t).is_ok()
+                    } else {
+                        tree.root.text().contains(needle)
+                    })
+                }
+            };
+            let met: Result<bool, String> = if budget.is_zero() {
+                check.await
+            } else {
+                tokio::time::timeout_at(deadline.into(), check)
+                    .await
+                    .map_err(|_| "TimeoutError: wait exceeded the readiness budget".to_string())?
+            };
+            if met? {
+                self.guards.push(format!(
+                    "wait {} {needle:?}",
+                    if url.is_some() { "url" } else { "text/target" }
+                ));
+                self.tree = None;
+                return Ok(Obj::bool(true));
+            }
+            if Instant::now() >= deadline {
+                return Err(format!(
+                    "TimeoutError: wait timeout: condition not met after {duration}s"
+                ));
+            }
+            tokio::time::sleep(
+                Duration::from_millis(50).min(deadline.saturating_duration_since(Instant::now())),
+            )
+            .await;
+        }
+    }
+
     fn remember_json_urls(&self, value: &serde_json::Value, base: &str) {
         match value {
             serde_json::Value::String(s)
@@ -280,10 +517,18 @@ impl Executor {
             let raw = arg(args, 0, "target")
                 .and_then(|v| v.as_str().map(str::to_owned))
                 .unwrap_or_default();
-            let target = crate::parse_target(&raw)
+            let resolved = crate::parse_target(&raw)
                 .ok()
-                .and_then(|t| webjit_core::resolve(&tree, &t).ok())
-                .and_then(|n| webjit_core::canonical(&tree, n.r#ref));
+                .and_then(|t| self.resolve_write(&tree, &t).ok().map(|(n, _)| n.r#ref));
+            let resolved = if name == "fill" {
+                match resolved {
+                    Some(r) => Some(self.env(self.surface.clone().fill_control(r)).await?),
+                    None => None,
+                }
+            } else {
+                resolved
+            };
+            let target = resolved.and_then(|r| webjit_core::canonical(&tree, r));
             if target.is_none() && !matches!(name, "key" | "press") {
                 if self.writes.expected.is_some() {
                     let reason = "write target cannot be resolved on the live page; inspect the brief and repair the program".to_owned();
@@ -456,7 +701,7 @@ impl Executor {
         }
         let names: &[&str] = match name {
             "find" => &["query", "by"],
-            "wait" => &["text", "url", "timeout"],
+            "wait" => &["text", "url", "timeout", "ms"],
             "_sdk_start" => &["id", "values"],
             "_sdk_fetch" => &["id", "url", "method", "body"],
             "_sdk_result" => &["id", "rows"],
@@ -498,12 +743,12 @@ impl Executor {
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
         if matches!(
             name,
-            "click" | "fill" | "select" | "read" | "read_lines" | "state" | "expect"
+            "click" | "fill" | "select" | "read" | "read_all" | "read_lines" | "state" | "expect"
         ) {
             self.failure_target = target().ok().map(|target| {
                 target
                     .r#ref
-                    .and_then(|id| self.brief_refs.get(&id))
+                    .and_then(|id| self.brief_refs.lock().unwrap().get(&id).cloned())
                     .map(|(role, name)| Target {
                         role: role.clone(),
                         name: name.clone(),
@@ -545,50 +790,7 @@ impl Executor {
                 .collect::<Vec<_>>())));
         }
         if name == "wait" {
-            let text = arg(args, 0, "text").map(|_| s(0)).transpose()?;
-            let url = arg(args, 1, "url").map(|_| s(1)).transpose()?;
-            if text.is_some() == url.is_some() {
-                return Err("TypeError: wait requires exactly one of text or url".into());
-            }
-            let timeout = arg(args, 2, "timeout")
-                .map(|v| {
-                    v.as_int()
-                        .ok_or("TypeError: timeout must be integer seconds")
-                })
-                .transpose()?
-                .unwrap_or(10);
-            if !(0..=60).contains(&timeout) {
-                return Err("ValueError: timeout must be 0..60 seconds".into());
-            }
-            let deadline = Instant::now() + Duration::from_secs(timeout as u64);
-            loop {
-                let surface = self.surface.clone();
-                let value = if url.is_some() {
-                    self.env(surface.url()).await?
-                } else {
-                    self.env(surface.tree()).await?.root.text()
-                };
-                let needle = url.as_ref().or(text.as_ref()).unwrap();
-                if if url.is_some() && needle.contains('*') {
-                    crate::glob::matches(needle, &value)
-                } else {
-                    value.contains(needle)
-                } {
-                    self.guards.push(format!(
-                        "wait {} {:?}",
-                        if url.is_some() { "url" } else { "text" },
-                        needle
-                    ));
-                    self.tree = None;
-                    return Ok(Obj::bool(true));
-                }
-                if Instant::now() >= deadline {
-                    return Err(format!(
-                        "TimeoutError: wait timeout: condition not met after {timeout}s"
-                    ));
-                }
-                tokio::time::sleep(Duration::from_millis(100)).await;
-            }
+            return self.wait_host(args).await;
         }
         if name == "require" {
             // Legacy declarations are context, never proof of a fact.
@@ -600,13 +802,23 @@ impl Executor {
             if let Some(error) = &self.pending_action_error {
                 return Err(error.clone());
             }
-            let value = object_json(arg(args, 0, "answer").ok_or("done requires an answer")?, 0)?;
+            let value = arg(args, 0, "answer")
+                .map(|v| object_json(v, 0))
+                .transpose()?
+                .unwrap_or_default();
+            if value.is_null() {
+                return Err(
+                    "done requires a non-empty answer; provide the result from live reads".into(),
+                );
+            }
             let answer = value
                 .as_str()
                 .map(str::to_owned)
                 .unwrap_or_else(|| value.to_string());
             if answer.trim().is_empty() {
-                return Err("done requires a non-empty answer".into());
+                return Err(
+                    "done requires a non-empty answer; provide the result from live reads".into(),
+                );
             }
             self.count_evidence(&answer)?;
             self.unverified =
@@ -769,7 +981,14 @@ impl Executor {
                 }
                 "js" => {
                     self.tree = None;
-                    self.env(surface.js(&s(0)?)).await?
+                    let expr = s(0)?;
+                    let safe_expr = optional_attribute_read(&expr).unwrap_or_else(|| expr.clone());
+                    let value = self.env(surface.js(&safe_expr)).await?;
+                    if value.is_null() {
+                        self.sdk_warnings
+                            .push("js read returned None (missing node or value)".into());
+                    }
+                    value
                 }
                 _ => {
                     let method = if arg(args, 1, "method").is_some() {
@@ -883,8 +1102,18 @@ impl Executor {
         }
         if matches!(name, "read" | "read_all" | "read_lines" | "read_re") {
             if let Some(read_tree) = self.read_tree.clone() {
-                let selected = if matches!(name, "read" | "read_lines") {
-                    Some(target()?)
+                let selected = if matches!(name, "read" | "read_lines")
+                    || (name == "read_all" && target()?.r#ref.is_some())
+                {
+                    let mut t = target()?;
+                    if t.r#ref
+                        .is_some_and(|r| self.brief_refs.lock().unwrap().contains_key(&r))
+                    {
+                        let tree = self.env(self.surface.clone().tree()).await?;
+                        let node = self.resolve_action(&tree, &t).map_err(surface_error)?;
+                        t.r#ref = Some(node.r#ref);
+                    }
+                    Some(t)
                 } else {
                     None
                 };
@@ -967,11 +1196,11 @@ impl Executor {
                 target: target()?,
                 value: s(1)?,
             },
-            "key" | "press" => Stmt::Key { keys: s(0)? },
+            "key" | "press" => Stmt::Key {
+                keys: normalize_keys(&s(0)?),
+            },
             "scroll" => Stmt::Scroll {
-                dy: arg(args, 0, "dy")
-                    .and_then(|v| v.as_int())
-                    .ok_or("TypeError: dy must be an integer")?,
+                dy: scroll_delta(arg(args, 0, "dy"))?,
             },
             "expect_url" | "expect_text" | "expect" => Stmt::Expect {
                 url: if name == "expect_url" {
@@ -1009,7 +1238,40 @@ impl Executor {
             "done" => return Ok(Obj::string(s(0)?)),
             _ => unreachable!(),
         };
+        if name == "read_re" {
+            let pattern = s(0)?;
+            let re = regex::RegexBuilder::new(&pattern)
+                .case_insensitive(true)
+                .dot_matches_new_line(true)
+                .build()
+                .map_err(|e| format!("RegexError: {e}"))?;
+            let prose = self.tree.as_ref().unwrap().root.prose();
+            if re
+                .captures(&prose)
+                .and_then(|m| m.get(if re.captures_len() > 1 { 1 } else { 0 }))
+                .is_none()
+            {
+                self.record_observation(name, &pattern, "", None);
+                self.sdk_warnings
+                    .push(format!("read_re {pattern:?}: no match; returned None"));
+                return Ok(Obj::none());
+            }
+        }
         let value = self.primitive(&stmt).await?.unwrap_or_default();
+        if matches!(name, "read" | "read_all" | "read_lines") {
+            let t = target()?;
+            let tree = self.tree.as_ref().unwrap();
+            let node = self.resolve_read_target(tree, &t).map_err(surface_error)?;
+            if t.r#ref.is_some_and(|r| r != node.r#ref) {
+                let id = node.r#ref;
+                if let Some(c) = webjit_core::canonical(tree, id) {
+                    self.repaired_targets.insert(self.call_position, c);
+                }
+                self.action_outcomes
+                    .push(serde_json::json!({"kind":name,"target":target_text(&t),
+                    "outcome":"observed","repaired":format!("{} -> e{id}", target_text(&t))}));
+            }
+        }
         if read {
             if let Stmt::Read {
                 target: Some(t), ..
@@ -1050,7 +1312,7 @@ impl Executor {
                     index: i,
                     ..t.clone()
                 };
-                match resolve_read(tree, &t) {
+                match self.resolve_read_target(tree, &t) {
                     Ok(n) => values.push(Obj::string(n.text())),
                     Err(_) => break,
                 }
@@ -1060,13 +1322,7 @@ impl Executor {
         if name == "read_lines" {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
-            let node = resolve_read(tree, &t)
-                .or_else(|error| {
-                    webjit_core::resolve_write(tree, &t)
-                        .map(|(n, _)| n)
-                        .map_err(|_| error)
-                })
-                .map_err(surface_error)?;
+            let node = self.resolve_read_target(tree, &t).map_err(surface_error)?;
             for n in node.walk() {
                 if let Some(href) = &n.href {
                     self.remember_hrefs(&format!("link -> {href}"), &tree.url);
@@ -1135,6 +1391,16 @@ impl Executor {
                 return Err(error);
             }
             let plan = super::validation::ValidationPlan::collect(&parsed.syntax().body, source);
+            match repl
+                .take()
+                .unwrap()
+                .feed_start("import re, json, math", vec![], PrintWriter::Disabled)
+                .map_err(|e| format!("Python prelude: {}", e.error))?
+            {
+                ReplProgress::Complete { repl: next, .. } => repl = Some(next),
+                _ => return Err("Python prelude did not complete".into()),
+            }
+            feed_index += 1;
             if !self.sdk_loaded {
                 let url = match self.sdk_url.clone() {
                     Some(url) => url,
@@ -1263,9 +1529,9 @@ impl Executor {
                                 .await
                                 .map_err(|_| "TimeoutError: program exceeded 60 s".to_string())?;
                                 if call.function_name == "done" {
-                                    if let Ok(answer) = &result {
-                                        return Ok(answer.as_ref().as_str().unwrap().to_string());
-                                    }
+                                    return result.map(|answer| {
+                                        answer.as_ref().as_str().unwrap().to_string()
+                                    });
                                 }
                                 let result = match result {
                                     Ok(v) => ExtFunctionResult::Return(v),
@@ -1365,6 +1631,25 @@ mod tests {
         out.extend(c.finish());
         out
     }
+    #[test]
+    fn optional_attribute_reads_are_literal_and_read_only() {
+        assert_eq!(
+            optional_attribute_read(
+                "document.querySelector('.date time').getAttribute('datetime')"
+            ),
+            Some("document.querySelector('.date time')?.getAttribute('datetime') ?? null".into())
+        );
+        for source in [
+            "document.querySelector(selector).getAttribute('date')",
+            "document.querySelector('a').getAttribute(write())",
+            "(write(), document.querySelector('a').getAttribute('b'))",
+            "document.querySelector('a').getAttribute('b'); write()",
+            "document.querySelector('a').click()",
+        ] {
+            assert_eq!(optional_attribute_read(source), None, "{source}");
+        }
+    }
+
     #[test]
     fn chunks_blocks_and_tails() {
         let src = "x = []\nfor i in range(3):\n    if i:\n        x.append(i)\n    else:\n        pass\nelse:\n    x.append(4)\ndone(str(x))";
