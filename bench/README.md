@@ -1,7 +1,8 @@
-# Claude Code browser smoke benchmark
+# Claude Code browser benchmark
 
 One real headless `claude -p` process per task/arm/phase/repeat. No model SDK,
-synthetic agent loop, or model judge. Requires `uv`, authenticated `claude`, stock
+synthetic agent loop. Smoke uses substring checks; Online-Mind2Web uses a strict
+Claude Code evidence judge. Requires `uv`, authenticated `claude`, stock
 `chromium`, and this checkout's `target/release/webjit`:
 
 ```sh
@@ -53,7 +54,7 @@ tool inputs/results. Browser/tool errors recovered by Claude remain in those
 transcripts; `error` covers process, JSON parsing, isolation validation and
 cleanup failures. Each invocation has a 600-second timeout.
 
-The judge reproduces `0b42c15:bench/harness.py`: a completed, error-free run
+The smoke judge reproduces `0b42c15:bench/harness.py`: a completed, error-free run
 passes only if **every** `expect` string is a case-insensitive substring of the
 final answer. This is a weak smoke check: it cannot prove an action occurred,
 validate changing counts, or distinguish a correct result from an answer that
@@ -126,3 +127,79 @@ and `books-price`: 12/12 passed, zero harness errors, default model
 webjit program results reported `replayed: false`; these warm measurements
 show second visits, not demonstrated registry replay speedups. The initial
 socket-path setup failure was corrected before this recorded matrix.
+
+## Online-Mind2Web Easy
+
+`--suite smoke|omw-easy` defaults to `smoke`; its prompts and substring scoring
+are unchanged. `omw-easy` uses all **83** official Easy tasks recovered verbatim
+from `0b42c15:bench/omw-easy.json`. There are no expected answers. Each arm gets
+the task goal verbatim, with the same arm guidance, isolation, phase handling,
+model selection and 600-second timeout as smoke. The default label is the suite
+name. OMW freezes a hash-checked copy of the current release executable under
+its label's state directory so concurrent rebuilds cannot mix binaries within a
+sample; guidance, MCP and cleanup all use that copy. No tasks are skipped because of their wording or website.
+
+```sh
+# 83 tasks × 2 arms × 2 phases × 1 repeat = 332 planned invocations:
+uv run --script bench/measure.py run --suite omw-easy --dry-run
+# Three repeats for consistency (996 agent invocations plus judging):
+uv run --script bench/measure.py run --suite omw-easy --repeats 3 --label omw-full
+# Resume missing/error judgments without running any browser agents:
+uv run --script bench/measure.py judge bench/results/2026-11-06-omw-verified-release.jsonl
+# Explicitly replace all judgments, including valid verdicts:
+uv run --script bench/measure.py judge bench/results/2026-11-06-omw-verified-release.jsonl --force
+uv run --script bench/measure.py report bench/results/2026-11-06-omw-verified-release.jsonl
+```
+
+OMW runs append agent rows before judging, then automatically judge all saved
+rows once agent execution finishes. The row's initial `pass: false` is pending;
+`report` resolves its current saved judgment. A crash during judging does not
+lose agent runs. `judge` skips valid, unchanged judgments, retries judge errors,
+and invalidates judgments when the row, raw transcript, judge implementation/prompt, model or
+observation limit changes. `--force` re-judges all rows. Running a changed agent
+plan still requires a new run label. Run and judge share the results lock.
+
+The strict text judge is `claude -p --model claude-opus-5-5`, with bare mode,
+empty user/project settings sources, no skills, no tools, strict empty MCP,
+no Chrome integration, no session persistence, and a temporary private HOME,
+working directory and XDG directories. Its actual model, absence of available
+or called tools, and absence of MCP connections are checked from the transcript.
+Managed Claude policy and inherited provider credentials still apply. Judge
+input is sent through stdin; it never enters an agent/browser session.
+
+For **both** arms, the judge receives the task, final answer, execution status,
+and every assistant `tool_use` in chronological order from the saved verbose
+Claude JSON. Tool inputs are complete; each matching tool result is limited to
+12,000 characters with an explicit truncation marker. Missing results remain
+explicitly empty. Image data is omitted and marked; this is not a visual judge.
+The judge must identify every task requirement and cite observed evidence that
+it was met: filters applied, pages opened, requested values read. Attempted
+commands, plausible answers and success claims alone cannot pass. Missing or
+ambiguous evidence fails. The five-field JSON verdict is validated strictly:
+`verdict`, `reasoning`, `failure_reason`, `reached_captcha`, `impossible_task`.
+Malformed responses and judge execution/isolation errors fail closed, are
+reported as missing/errored judgments, and can be retried. Each judgment has a
+300-second timeout. A successful judgment cannot override an agent error.
+
+Beside each `<run>.json` transcript are `<run>.judge.json` (validated verdict,
+source hash, status, model, argv, judge metrics), `.judge.input.json` (exact
+bounded evidence), `.judge.stdout.json` and `.judge.stderr`. Verdict writes are
+atomic. Judge cost/usage/wall are stored separately from agent metrics.
+
+OMW reports include **every recorded attempt** in pass denominators; CAPTCHA,
+bot walls, unavailable sites, impossible tasks and agent/judge failures are
+never excluded. CAPTCHA/blocked and impossible flags are also counted separately
+by arm/phase; unknown flags on missing/error judgments remain unknown, with their
+count shown. Medians include failures and omit absent measurements, as for smoke.
+Consistency is the share of selected tasks passing **every** planned repeat;
+missing repeats fail consistency, and one-repeat runs show `—`.
+
+The recovered historical [judge](reference/0b42c15/judge.py),
+[protocol](reference/0b42c15/README.md) and
+[competitor evidence](reference/0b42c15/competitors-omw.md) are reference material,
+not the active implementation. Their shared-browser/exclusion rules do not apply.
+This harness is a conservative text-only WebJudge-style adaptation, not the
+official screenshot-based WebJudge protocol or a calibrated leaderboard score.
+The [four-task development sample](results/2026-11-06-omw-verified-release/validation.md)
+does not establish frontier performance;
+that requires the full public split, repeats, and an explicitly comparable protocol.
