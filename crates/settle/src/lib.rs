@@ -1,7 +1,7 @@
 //! Quiescence: "the page has finished reacting to what we just did".
 //!
-//! Main frame decides. Quiet means: document complete, no in-page fetch or XHR pending, no
-//! DOM mutation for 200 ms, two animation frames (waived when the document is hidden), and no
+//! Main frame decides. Quiet means: parsed document, no in-page fetch or XHR pending, no
+//! DOM mutation for 50 ms, no visible loading indicator, and no
 //! blocking network request younger than two seconds. Child frames are not consulted: hidden
 //! and offscreen iframes never get animation frames and long polls never end, and on
 //! canvas.its.virginia.edu that made every step wait the full timeout.
@@ -16,17 +16,18 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use serde_json::{json, Value};
+use tokio::sync::Notify;
 use webjit_cdp::Page;
 
 pub const QUIET_SCRIPT: &str = r#"(() => {
   if (window.__webjitQuiet) return;
-  const q = window.__webjitQuiet = {pending: 0, frames: 0, mutations: 0, requests: 0, idle: performance.now()};
-  const touch = () => { q.frames = 0; q.idle = performance.now(); };
+  const q = window.__webjitQuiet = {pending: 0, mutations: 0, requests: 0, idle: performance.now(), listeners: new Set()};
+  const touch = () => { q.idle = performance.now(); for (const f of q.listeners) f(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
   new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
-  const start = () => { q.pending++; q.requests++; q.idle = performance.now(); };
-  const end = () => { q.pending--; q.idle = performance.now(); };
+  const start = () => { q.pending++; q.requests++; touch(); };
+  const end = () => { q.pending--; touch(); };
   const f = window.fetch;
   window.fetch = function(...a) { start(); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
   const send = XMLHttpRequest.prototype.send;
@@ -35,17 +36,44 @@ pub const QUIET_SCRIPT: &str = r#"(() => {
     this.addEventListener('loadend', fin, {once: true});
     try { return send.apply(this, a); } catch (e) { fin(); throw e; }
   };
-  const tick = () => { q.frames++; requestAnimationFrame(tick); };
+  // Retain the renderer's frame pump for the input stability checks. Readiness
+  // never waits on it: background/emulated-focus targets may suspend callbacks.
+  const tick = () => requestAnimationFrame(tick);
   requestAnimationFrame(tick);
 })();"#;
 
-const QUIET_CHECK: &str = r#"(() => {
+// A renderer timer is armed for the actual quiet deadline and reset by mutations,
+// requests and lifecycle events. No host readyState polling or unconditional sleep.
+// AX reads flush layout without requiring a paint. Background tabs can suspend
+// rAF even with emulated focus; visual stability frames belong to actionability.
+const QUIET_WAIT: &str = r#"(timeout => new Promise(resolve => {
   const q = window.__webjitQuiet;
-  if (!q) return {installed: false};
-  const framed = q.frames >= 2 || document.hidden === true;
-  return {installed: true, complete: document.readyState === 'complete', framed,
-          pending: q.pending, idle_ms: performance.now() - q.idle};
-})()"#;
+  if (!q) { resolve(false); return; }
+  let timer, done = false;
+  const finish = ready => {
+    if (done) return;
+    done = true; clearTimeout(timer); clearTimeout(cap);
+    q.listeners.delete(check);
+    removeEventListener('DOMContentLoaded', check); removeEventListener('load', check);
+    removeEventListener('transitionend', check, true); removeEventListener('animationend', check, true);
+    resolve(ready);
+  };
+  const busy = () => Array.from(document.querySelectorAll('[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading'))
+    .some(n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+      Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0));
+  const check = () => {
+    clearTimeout(timer);
+    if (document.readyState === 'loading' || q.pending || busy()) return;
+    const remaining = 50 - (performance.now() - q.idle);
+    if (remaining > 0) timer = setTimeout(check, remaining + 1);
+    else finish(true);
+  };
+  const cap = setTimeout(() => finish(false), timeout);
+  q.listeners.add(check);
+  addEventListener('DOMContentLoaded', check); addEventListener('load', check);
+  addEventListener('transitionend', check, true); addEventListener('animationend', check, true);
+  check();
+}))"#;
 
 const BACKGROUND_TYPES: &[&str] = &[
     "Ping",
@@ -63,12 +91,14 @@ struct NetState {
     last_activity: Option<Instant>,
     requests: u64,
     navigations: u64,
+    revision: u64,
 }
 
 /// Tracks network activity for one page and answers `settle`.
 pub struct Settler {
     page: Page,
     net: Arc<Mutex<NetState>>,
+    changed: Arc<Notify>,
     pub timeout: Duration,
 }
 
@@ -85,6 +115,8 @@ impl Settler {
             .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
             .await;
         let net: Arc<Mutex<NetState>> = Default::default();
+        let changed = Arc::new(Notify::new());
+        let changed2 = changed.clone();
         let (mut rx, session) = page.events();
         let net2 = net.clone();
         tokio::spawn(async move {
@@ -98,6 +130,9 @@ impl Settler {
                     continue;
                 }
                 let mut s = net2.lock().unwrap();
+                if ev.method.starts_with("Network.") || ev.method == "Page.frameNavigated" {
+                    s.revision += 1;
+                }
                 let id = ev.params["requestId"]
                     .as_str()
                     .unwrap_or_default()
@@ -109,9 +144,7 @@ impl Settler {
                         s.pending.insert(id, (Instant::now(), kind));
                         s.last_activity = Some(Instant::now());
                     }
-                    "Network.loadingFinished"
-                    | "Network.loadingFailed"
-                    | "Network.requestServedFromCache" => {
+                    "Network.loadingFinished" | "Network.loadingFailed" => {
                         if s.pending.remove(&id).is_some() {
                             s.last_activity = Some(Instant::now());
                         }
@@ -124,19 +157,27 @@ impl Settler {
                     }
                     _ => {}
                 }
+                changed2.notify_one();
             }
         });
         Ok(Self {
             page,
             net,
+            changed,
             timeout: Duration::from_secs(5),
         })
     }
 
     /// Call right after dispatching input or a navigation: the quiet window restarts here, so
-    /// settle cannot return before the page has had 200 ms to react.
+    /// settle cannot return before the page has had a quiet window to react.
     pub fn restart_quiet_window(&self) {
         self.net.lock().unwrap().last_activity = Some(Instant::now());
+    }
+
+    /// A speculative lift is reusable only if no resource/lifecycle activity
+    /// occurred while it ran. DOM identity/mutations are checked by the caller too.
+    pub fn revision(&self) -> u64 {
+        self.net.lock().unwrap().revision
     }
 
     /// Recorder attribution uses the same action boundary on both browser engines.
@@ -216,7 +257,7 @@ impl Settler {
         });
         let idle = s
             .last_activity
-            .map(|t| now.duration_since(t) >= Duration::from_millis(200))
+            .map(|t| now.duration_since(t) >= Duration::from_millis(50))
             .unwrap_or(true);
         !blocking && idle
     }
@@ -233,28 +274,45 @@ impl Settler {
                 );
                 return Ok(false);
             }
-            let v: Value = match self.page.eval(QUIET_CHECK).await {
-                Ok(v) => v,
-                Err(_) => {
+            let left = self.timeout.saturating_sub(start.elapsed());
+            let expression = format!("{QUIET_WAIT}({})", left.as_millis());
+            let ready = match tokio::time::timeout(left, self.page.eval(&expression)).await {
+                Ok(Ok(v)) => v == true,
+                Err(_) => return Ok(false),
+                Ok(Err(_)) => {
                     // Context gone: a navigation is in flight.
-                    tokio::time::sleep(Duration::from_millis(25)).await;
+                    let _ = tokio::time::timeout(left, self.changed.notified()).await;
+                    let _ = self.page.eval(QUIET_SCRIPT).await;
                     continue;
                 }
             };
-            if v["installed"].as_bool() != Some(true) {
-                let _ = self
-                    .page
-                    .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
-                    .await;
-            } else if v["complete"].as_bool() == Some(true)
-                && v["framed"].as_bool() == Some(true)
-                && v["pending"].as_i64() == Some(0)
-                && v["idle_ms"].as_f64().unwrap_or(0.0) >= 200.0
-                && self.network_quiet(now)
-            {
+            if !ready {
+                return Ok(false);
+            }
+            if self.network_quiet(Instant::now()) {
                 return Ok(true);
             }
-            tokio::time::sleep(Duration::from_millis(25)).await;
+            let delay = {
+                let s = self.net.lock().unwrap();
+                let now = Instant::now();
+                let idle = s
+                    .last_activity
+                    .map(|t| Duration::from_millis(50).saturating_sub(now.duration_since(t)))
+                    .unwrap_or_default();
+                s.pending
+                    .values()
+                    .filter(|(_, k)| !BACKGROUND_TYPES.contains(&k.as_str()))
+                    .map(|(t, _)| STALE.saturating_sub(now.duration_since(*t)))
+                    .filter(|d| !d.is_zero())
+                    .min()
+                    .unwrap_or(idle)
+                    .max(idle)
+            }
+            .min(self.timeout.saturating_sub(start.elapsed()));
+            tokio::select! {
+                _ = self.changed.notified() => {},
+                _ = tokio::time::sleep(delay) => {},
+            }
         }
     }
 }

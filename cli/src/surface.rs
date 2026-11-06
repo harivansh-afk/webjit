@@ -22,6 +22,8 @@ pub struct ChromeSurface {
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, std::time::Instant)>>,
+    /// Explicitly queried containers are expanded even on a budgeted huge page.
+    subtrees: Mutex<Vec<Ref>>,
     pub foreground: bool,
     /// Keep same-session calls ordered through attachment and navigation too.
     pub(crate) _session_lock: Option<std::fs::File>,
@@ -50,6 +52,7 @@ impl ChromeSurface {
             native_settled: Mutex::new(None),
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
+            subtrees: Mutex::new(Vec::new()),
             foreground,
             _session_lock: None,
         })
@@ -76,6 +79,7 @@ impl ChromeSurface {
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
         *self.native_settled.lock().await = None;
+        self.subtrees.lock().await.clear();
     }
 
     async fn object(&self, r: Ref) -> Result<String> {
@@ -181,7 +185,26 @@ impl ChromeSurface {
         let result = if let Some(navigation) = &self.navigation {
             navigation.settle(5000).await.map(|r| r.stable)
         } else {
-            self.settler.settle().await
+            const STAMP: &str = "document.readyState === 'loading' || !window.__webjitQuiet ? null : [performance.timeOrigin,location.href,__webjitQuiet.mutations]";
+            let before = self.page.eval(STAMP).await.unwrap_or(Value::Null);
+            if before.is_null() {
+                self.settler.settle().await
+            } else {
+                let revision = self.settler.revision();
+                let (quiet, tree) = tokio::join!(
+                    self.settler.settle(),
+                    tokio::time::timeout(self.settler.timeout, webjit_lift::snapshot(&self.page)),
+                );
+                if matches!(quiet, Ok(true))
+                    && self.page.eval(STAMP).await.unwrap_or(Value::Null) == before
+                    && revision == self.settler.revision()
+                {
+                    if let Ok(Ok(tree)) = tree {
+                        *self.cache.lock().await = Some((tree, std::time::Instant::now()));
+                    }
+                }
+                quiet
+            }
         };
         self.settle_micros.fetch_add(
             started.elapsed().as_micros() as u64,
@@ -216,9 +239,7 @@ impl ChromeSurface {
         self.invalidate().await;
         self.settler.restart_quiet_window();
         let quiet = self.wait().await.map_err(err)?;
-        if self.navigation.is_some() {
-            *self.native_settled.lock().await = Some(quiet);
-        }
+        *self.native_settled.lock().await = Some(quiet);
         let effect = self.settler.effect(mark).await.map_err(err)?;
         let _ = self
             .page
@@ -293,6 +314,28 @@ impl Surface for ChromeSurface {
         }
         let _s = span("lift");
         let t = webjit_lift::snapshot(&self.page).await.map_err(err)?;
+        let mut t = t;
+        if t.root.states.iter().any(|s| s == "partial") {
+            for r in self.subtrees.lock().await.clone() {
+                let subtree = webjit_lift::snapshot_subtree(&self.page, r)
+                    .await
+                    .map_err(err)?;
+                fn replace(
+                    node: &mut webjit_core::Node,
+                    r: Ref,
+                    subtree: &webjit_core::Node,
+                ) -> bool {
+                    if node.r#ref == r {
+                        *node = subtree.clone();
+                        return true;
+                    }
+                    node.children.iter_mut().any(|n| replace(n, r, subtree))
+                }
+                if !replace(&mut t.root, r, &subtree.root) {
+                    t.root.children.push(subtree.root);
+                }
+            }
+        }
         *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
         Ok(t)
     }
@@ -339,6 +382,21 @@ impl Surface for ChromeSurface {
             if let Some(id) = node["node"]["backendNodeId"].as_u64() {
                 refs.push(id);
             }
+        }
+        if self
+            .cache
+            .lock()
+            .await
+            .as_ref()
+            .is_some_and(|(t, _)| t.root.states.iter().any(|s| s == "partial"))
+        {
+            let mut subtrees = self.subtrees.lock().await;
+            for r in &refs {
+                if !subtrees.contains(r) {
+                    subtrees.push(*r);
+                }
+            }
+            *self.cache.lock().await = None;
         }
         Ok(refs)
     }
@@ -709,5 +767,84 @@ mod hit_test_tests {
     #[test]
     fn missing_offsets_fail_instead_of_testing_the_wrong_point() {
         assert!(document_hit_point(10.0, 20.0, &json!({})).is_err());
+    }
+
+    #[tokio::test]
+    #[ignore = "requires disposable stock Chromium at WEBJIT_CDP and network"]
+    async fn delayed_content_is_read_through_guards() -> Result<()> {
+        let browser = Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        let target = browser.new_target("about:blank", true).await?;
+        let result = async {
+            let s = Arc::new(ChromeSurface::attach(&browser, &target, true).await?);
+            s.navigate("data:text/html,<div role=progressbar aria-valuenow=50 style='width:100px;height:8px'>Chart</div><div role=progressbar style='opacity:0;width:100px;height:8px'></div>").await?;
+            let start = std::time::Instant::now();
+            anyhow::ensure!(s.settle().await?,"static charts and transparent indicators are not loading shells");
+            anyhow::ensure!(start.elapsed() < std::time::Duration::from_secs(1),"static progress chart delayed settle");
+            s.navigate("https://the-internet.herokuapp.com/dynamic_loading/2").await?;
+            s.settle().await?;
+            let out = webjit_program::Executor::new(s).run_python(
+                "click('button Start')\nexpect_text('Hello World!')\ndone(read('heading Hello World!'))"
+            ).await;
+            anyhow::ensure!(out.status == webjit_program::Status::Done, "{}",out.reason);
+            anyhow::ensure!(out.answer.contains("Hello World!"), "{}",out.answer);
+            Ok(())
+        }.await;
+        browser.close_target(&target).await?;
+        result
+    }
+
+    #[tokio::test]
+    #[ignore = "requires disposable stock Chromium at WEBJIT_CDP and network"]
+    async fn huge_page_brief_and_selected_subtree() -> Result<()> {
+        let browser = Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        let target = browser.new_target("about:blank", true).await?;
+        let result = async {
+            let s = Arc::new(ChromeSurface::attach(&browser, &target, false).await?);
+            s.navigate("https://html.spec.whatwg.org/").await?;
+            s.settle().await?;
+            let start = std::time::Instant::now();
+            let brief = s.brief(1200).await?;
+            println!(
+                "HTML spec brief: {:?}, {} bytes",
+                start.elapsed(),
+                brief.len()
+            );
+            anyhow::ensure!(brief.contains("HTML"), "missing document content");
+            anyhow::ensure!(
+                s.tree().await?.root.states.contains(&"partial".into()),
+                "expected bounded tree"
+            );
+            anyhow::ensure!(
+                s.tree()
+                    .await?
+                    .root
+                    .walk()
+                    .any(|n| n.role == "text" && !n.name.is_empty()),
+                "overview must contain visible document text"
+            );
+            let refs = s.find_css("#syntax").await?;
+            anyhow::ensure!(refs.len() == 1, "missing syntax heading");
+            let tree = s.tree().await?;
+            let index = tree.index();
+            let node = index
+                .get(&refs[0])
+                .context("selected subtree absent from tree")?;
+            anyhow::ensure!(node.text().contains("HTML syntax"), "{}", node.text());
+            let out = webjit_program::Executor::new(s.clone())
+                .run_python("nodes = find('#syntax', by='css')\ndone(read(nodes[0]))")
+                .await;
+            anyhow::ensure!(out.status == webjit_program::Status::Done, "{}", out.reason);
+            anyhow::ensure!(out.answer.contains("HTML syntax"), "{}", out.answer);
+            s.page.eval("{const n=document.createElement('div');n.id='webjit-subtree-test';n.innerHTML='<p>Scoped subtree text</p>';document.body.append(n)}").await?;
+            let out = webjit_program::Executor::new(s)
+                .run_python("nodes = find('#webjit-subtree-test', by='css')\ndone(read(nodes[0]))")
+                .await;
+            anyhow::ensure!(out.status == webjit_program::Status::Done,"{}",out.reason);
+            anyhow::ensure!(out.answer.contains("Scoped subtree text"),"{}",out.answer);
+            Ok(())
+        }
+        .await;
+        browser.close_target(&target).await?;
+        result
     }
 }
