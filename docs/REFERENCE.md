@@ -126,6 +126,10 @@ Focus emulation keeps the page active without selecting its browser tab; the pag
 therefore reports `visibilityState=visible`. The pre-action geometry check races
 animation frames against a 50 ms timer so hidden-tab frame suspension cannot stall it.
 
+`webjit browser foreground on|off` records the foreground policy (default off),
+but the policy is not yet enforced. Automatic foreground retry and restoration
+are not implemented; attached actions run in background tabs regardless of this setting.
+
 ## Python programs
 
 ```sh
