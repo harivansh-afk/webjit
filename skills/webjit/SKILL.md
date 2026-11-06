@@ -13,8 +13,8 @@ it in done; use that returned answer in your final response.
 For repeat requests, or when the server reports saved programs, start with
 `look(url, task)`.
 Also use look when you need a brief before writing Python. After look,
-continue the current page without navigating again. Both tools automatically
-replay matching successes live; a replayed answer completes the task. Never close.
+continue the current page without navigating again. look replays matching successes live; do always honors new code.
+A replayed answer completes the task. Never close.
 Optional screenshot returns an image for visual questions.
 
 ```python

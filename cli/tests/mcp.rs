@@ -116,6 +116,10 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         let done = client.call(3, "do", json!({"program":"done(read('main'))","task":task,"session":session})).await?;
         let text = done["content"][0]["text"].as_str().unwrap();
         assert!(text.contains("42") && !text.contains("unverified:"), "{text}");
+        // New code for a saved task must run rather than replay the old answer.
+        let changed = client.call(40, "do", json!({"program":"read('main')\ndone('999')","task":task,"session":session})).await?;
+        let changed_text = changed["content"][0]["text"].as_str().unwrap();
+        assert!(changed_text.contains("unverified: 999") && !changed_text.starts_with("replayed"), "{changed_text}");
         let replay = client.call(4, "look", json!({"url":url,"task":task,"session":session})).await?;
         assert!(replay["content"][0]["text"].as_str().unwrap().starts_with("replayed ("), "{replay}");
         let fetched = client.call(5, "do", json!({"program":format!("done(str(fetch('{url}/api')))"),"task":format!("Read JSON at {url}"),"session":session})).await?;
@@ -139,6 +143,37 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         let replay = client.call(12, "look", json!({"url":url,"task":repair_task,"session":session})).await?;
         let text = replay["content"][0]["text"].as_str().unwrap();
         assert!(text.starts_with("replayed (") && text.contains("Clicked 17"), "{text}");
+        // Compiled functions must load for first-navigate programs and fresh-tab replay.
+        let sdk_data = data.with_extension("sdk");
+        let atlas = sdk_data.join("webjit/atlas/127.0.0.1");
+        std::fs::create_dir_all(&atlas)?;
+        let mut metadata: Value = serde_json::from_str(include_str!("../../crates/program/tests/fixtures/endpoints.json"))?;
+        metadata[0]["origin"] = json!(url);
+        metadata[0]["page_origin"] = json!(url);
+        metadata[0]["observed_origins"] = json!([url]);
+        metadata[0]["template"] = json!("/api");
+        metadata[0]["response_schema"] = json!({"type":"object","required":["items"],"properties":{"items":{"type":"array","items":{"type":"object","required":["name","price"],"properties":{"name":{"type":"string"},"price":{"type":"integer"}}}}}});
+        metadata[0]["row_fields"] = json!([{"name":"name","path":["name"],"type":"str"},{"name":"price","path":["price"],"type":"int"}]);
+        std::fs::write(atlas.join("endpoints.json"), serde_json::to_vec(&metadata)?)?;
+        std::fs::write(atlas.join("sdk.py"), "# fixture")?;
+        std::fs::write(atlas.join("sdk.monty.py"), "# runtime builds from metadata")?;
+        let sdk_program = sdk_data.join("task.py");
+        std::fs::write(&sdk_program, format!("navigate('{url}')\nrows=site.search_e_test()\ndone(rows)"))?;
+        let sdk_goal = format!("Read live API rows from {url}");
+        let sdk_first = format!("{session}-sdk-first");
+        let sdk_replay = format!("{session}-sdk-replay");
+        let run = Command::new(&binary).args(["--cdp", &cdp, "--session", &sdk_first, "do", sdk_program.to_str().unwrap(), "--task", &sdk_goal])
+            .env("XDG_DATA_HOME", &sdk_data).env("WEBJIT_JIT", "0").output().await?;
+        let answer = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && answer.contains("Marie Curie") && answer.contains("42") && !answer.contains("unverified:"), "{answer} {:?}", run.stderr);
+        let run = Command::new(&binary).args(["--cdp", &cdp, "--session", &sdk_replay, "look", &url, "--task", &sdk_goal])
+            .env("XDG_DATA_HOME", &sdk_data).env("WEBJIT_JIT", "0").output().await?;
+        let answer = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && answer.starts_with("replayed (") && answer.contains("Marie Curie"), "{answer} {:?}", run.stderr);
+        for name in [&sdk_first, &sdk_replay] {
+            Command::new(&binary).args(["--cdp", &cdp, "--session", name, "close"]).env("XDG_DATA_HOME", &sdk_data).output().await?;
+        }
+        std::fs::remove_dir_all(sdk_data)?;
         Ok(())
     }.await;
     drop(client.input.take());

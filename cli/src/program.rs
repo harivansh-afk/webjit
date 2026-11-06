@@ -110,7 +110,12 @@ pub async fn execute(
     });
     let key = task_key(task, src, &initial_url);
     let goal = key.as_deref();
-    if let Some(goal) = goal.filter(|_| !repairing) {
+    if let Some(goal) = goal.filter(|goal| {
+        !repairing
+            && registry
+                .find(goal)
+                .is_some_and(|bound| bound.program.trim() == src.trim())
+    }) {
         if let Some(mut result) = replay(&registry, browser.clone(), surface.clone(), goal).await? {
             result.url = surface.url().await?;
             if !result.success {
@@ -126,12 +131,14 @@ pub async fn execute(
     }
     let captures = crate::screenshot::Captures::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec =
-        exec.with_task(goal.unwrap_or_default())
-            .with_capture(crate::screenshot::callback(
-                surface.clone(),
-                captures.clone(),
-            ));
+    let sdk_url = webjit_registry::first_navigation_url(src).or_else(|| task.and_then(find_url));
+    let mut exec = exec.with_sdk_url(sdk_url.as_deref());
+    exec = exec
+        .with_task(goal.unwrap_or_default())
+        .with_capture(crate::screenshot::callback(
+            surface.clone(),
+            captures.clone(),
+        ));
     let outcome = exec.run_python(src).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
@@ -213,6 +220,7 @@ pub async fn replay(
     let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
     let mut exec = exec
         .with_navigation_policy(landing.as_deref())
+        .with_sdk_url(landing.as_deref())
         .with_task(goal);
     let outcome = exec.run_python(&bound.program).await;
     tabs.close_all().await;

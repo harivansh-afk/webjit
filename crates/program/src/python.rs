@@ -791,7 +791,10 @@ impl Executor {
         let mut chunk_actions = self.action_serial;
         let result: Result<String, String> = async {
             if !self.sdk_loaded {
-                let url = self.env(self.surface.clone().url()).await?;
+                let url = match self.sdk_url.clone() {
+                    Some(url) => url,
+                    None => self.env(self.surface.clone().url()).await?,
+                };
                 self.sdk = crate::sdk::Sdk::from_user_dir(&url)?;
                 self.sdk_loaded = true;
             }

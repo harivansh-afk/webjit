@@ -114,6 +114,7 @@ fn resolve_read<'a>(
 pub struct Executor {
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
+    sdk_url: Option<String>,
     sdk_responses: HashMap<String, (String, serde_json::Value)>,
     pub sdk_calls: usize,
     pub sdk_events: Vec<serde_json::Value>,
@@ -151,6 +152,7 @@ impl Executor {
         Self {
             sdk: None,
             sdk_loaded: false,
+            sdk_url: None,
             sdk_responses: HashMap::new(),
             sdk_calls: 0,
             sdk_events: Vec::new(),
@@ -182,6 +184,11 @@ impl Executor {
         }
     }
 
+    /// Load a known destination's SDK before a program navigates there from a blank tab.
+    pub fn with_sdk_url(mut self, url: Option<&str>) -> Self {
+        self.sdk_url = url.map(str::to_owned);
+        self
+    }
     pub fn with_sdk(mut self, sdk: Option<crate::sdk::Sdk>) -> Self {
         self.sdk = sdk;
         self.sdk_loaded = true;
