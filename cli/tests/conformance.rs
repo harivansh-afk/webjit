@@ -166,6 +166,10 @@ impl Run {
     }
 
     fn cli(&self, args: &[&str]) -> Value {
+        self.cli_jit(args, false)
+    }
+
+    fn cli_jit(&self, args: &[&str], jit: bool) -> Value {
         let id = COMMAND_ID.fetch_add(1, Ordering::Relaxed);
         let output_path = self.root.join(format!("command-{id}.json"));
         let error_path = self.root.join(format!("command-{id}.stderr"));
@@ -175,7 +179,7 @@ impl Run {
             .env_remove("WEBJIT_CDP")
             .env_remove("WEBJIT_SESSION")
             .env("WEBJIT_CHROMIUM", "chromium")
-            .env("WEBJIT_JIT", "0")
+            .env("WEBJIT_JIT", if jit { "1" } else { "0" })
             .env("XDG_DATA_HOME", self.root.join("data"))
             .env("XDG_STATE_HOME", self.root.join("state"))
             .env("XDG_RUNTIME_DIR", self.root.join("run"))
@@ -200,6 +204,9 @@ impl Run {
             thread::sleep(Duration::from_millis(5));
         }
         let bytes = fs::read(&output_path).unwrap();
+        if args.first() == Some(&"look") {
+            return json!({"text":String::from_utf8_lossy(&bytes)});
+        }
         serde_json::from_slice(&bytes).unwrap_or_else(|e| {
             panic!(
                 "CLI {args:?} returned invalid JSON: {e}; stdout {}; stderr {}",
@@ -678,4 +685,147 @@ done(read('main'))"#,
             .any(|o| o["repaired"].as_str().is_some_and(|s| s.contains(old_ref))),
         "{result}"
     );
+}
+
+fn typed_program(run: &Run, source: &str) -> Value {
+    let program = run.root.join("typed.py");
+    fs::write(
+        &program,
+        format!("navigate('{}/typed/index.html')\n{source}", run.server.base),
+    )
+    .unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+    result
+}
+
+#[test]
+#[ignore = "typed conformance: needs disposable stock Chromium"]
+fn typed_cells_and_native_aria_div_tables() {
+    let run = Run::new("typed_cells_and_native_aria_div_tables");
+    run.start();
+    let result = typed_program(
+        &run,
+        r#"
+a=table(find('#seasons',by='css')[0])
+assert len(a)==2
+assert a[1]['Player']['raw']=='Alice'
+assert a[1]['2025–26 / Assists']['typed']['value']==13
+assert a[0]['2025–26 / Points']['raw']=='24'
+b=table(find('#aria',by='css')[0])
+assert b[0]['Date']['typed']['value']=='2026-11-06'
+assert b[0]['Price']['typed']['amount']==1234.5
+c=table(find('#divgrid',by='css')[0])
+assert c[0]['Rating']['typed']['max']==5
+assert c[1]['Count']['typed']['value']==20
+lines=read_lines(find('#divgrid',by='css')[0])
+assert any(r['raw']=='12 reviews' and r['typed']['unit']=='reviews' for r in lines)
+done('Alice 13 24')
+"#,
+    );
+    assert!(result["observations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|o| o["kind"] == "table" && o["completeness"]["complete"] == true));
+}
+
+#[test]
+#[ignore = "typed conformance: needs disposable stock Chromium"]
+fn typed_pure_helpers_use_live_cells() {
+    let run = Run::new("typed_pure_helpers_use_live_cells");
+    run.start();
+    typed_program(
+        &run,
+        r#"
+rows=table(find('#dates',by='css')[0])
+assert latest(rows,'Date')['Title']['raw']=='Latest'
+assert earliest(rows,'Date')['Title']['raw']=='First'
+assert sort_by(rows,'Price')[0]['Price']['typed']['amount']==3
+assert pick(where(rows,Title='Latest'),'Title')==[{'Title':rows[1]['Title']}]
+assert parse_date('06/11/2026','en-GB')=='2026-11-06'
+assert parse_money('1.234,50 €','de-DE')['amount']==1234.5
+done(latest(rows,'Date')['Title']['raw'])
+"#,
+    );
+}
+
+#[test]
+#[ignore = "typed conformance: needs disposable stock Chromium"]
+fn typed_control_brief_state_and_effect_evidence() {
+    let run = Run::new("typed_control_brief_state_and_effect_evidence");
+    run.start();
+    let result = typed_program(
+        &run,
+        r#"
+b=brief()
+assert 'checked=false' in b and 'pressed=false' in b and 'expanded=false' in b
+assert 'checked=false' in state('checkbox Pink')['states']
+click('checkbox Pink')
+assert 'checked' in state('checkbox Pink')['states']
+click('button Theatre')
+assert 'pressed' in state('button Theatre')['states']
+assert 'expanded' in state('button Theatre')['states']
+select('combobox Season','2025–26')
+assert state('combobox Season')['value']=='2025–26'
+done(read('paragraph'))
+"#,
+    );
+    let actions = result["action_outcomes"].as_array().unwrap();
+    let checkbox = actions
+        .iter()
+        .find(|a| a["target"].as_str().is_some_and(|t| t.contains("Pink")))
+        .unwrap();
+    assert!(
+        checkbox["before"]["states"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("checked=false")),
+        "{checkbox}"
+    );
+    assert!(
+        checkbox["after"]["states"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("checked")),
+        "{checkbox}"
+    );
+    assert_eq!(checkbox["state"], checkbox["after"]);
+}
+
+#[test]
+#[ignore = "typed conformance: needs disposable stock Chromium"]
+fn typed_platform_functions_on_first_look() {
+    let run = Run::new("typed_platform_functions_on_first_look");
+    run.start();
+    let atlas = run.root.join("data/webjit/atlas");
+    let record = json!({"origin":"https://seed.test","request":{"url":"https://seed.test/wp-json/wp/v2/posts?search=book","method":"GET","headers":{}},"response":{"status":200,"mime":"application/json","headers":{"X-Powered-By":"WordPress"},"body":"[{\"id\":1,\"title\":\"Book\"}]"}});
+    tokio::runtime::Runtime::new()
+        .unwrap()
+        .block_on(webjit_jit::ingest::compile_host(
+            &[record],
+            &atlas.join("seed.test"),
+        ))
+        .unwrap();
+    let shared = fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap();
+    let url = format!("{}/typed/index.html", run.server.base);
+    assert!(!atlas.join("127.0.0.1").exists());
+    let brief = run.cli_jit(&["look", &url], true);
+    let text = brief["text"].as_str().unwrap();
+    assert!(text.contains("sdk:") && text.contains("site."), "{text}");
+    let section = text
+        .split("sdk:")
+        .nth(1)
+        .unwrap()
+        .split("sources:")
+        .next()
+        .unwrap();
+    assert!(section.chars().count() <= 500, "{section}");
+    assert_eq!(
+        fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap(),
+        shared
+    );
+    let identities: Value =
+        serde_json::from_slice(&fs::read(atlas.join("127.0.0.1/platform.json")).unwrap()).unwrap();
+    assert_eq!(identities[&run.server.base]["id"], "wordpress");
 }

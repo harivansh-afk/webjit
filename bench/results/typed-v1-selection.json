@@ -1,0 +1,113 @@
+{
+  "baseline": "bench/results/2026-11-06-omw-real-v1.jsonl",
+  "baseline_sha256": "a78cbf820a1963ca360f7823178864ae72313c372528beb58877475f0a1bf117",
+  "rule": "six requested failures plus two judged passes (NBA blocks and UM-Dearborn gifting)",
+  "ids": [
+    "bbbc243b4f18a7a897f0bc84e11d293f",
+    "9829f3087ab1f9c8eba6b6dd2b831d25",
+    "005be9dd91c95669d6ddde9ae667125c",
+    "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "3dca7cbe7d086619d837ff9f5312cebc",
+    "627f7a18d85f29a687234f1ade4585c2",
+    "180ed2ec377ef3a4af9035a21522091a"
+  ],
+  "baseline_rows": [
+    {
+      "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+      "wall_seconds": 16.253,
+      "judge": {
+        "verdict": false,
+        "reasoning": "Key points: (1) use NBA.com; (2) find Chris Paul's assists per game; (3) the figure must be for the current season.\n\nPoint 1 is met. Step 1 opened https://www.nba.com/player/101108/chris-paul, which is NBA.com's own player page.\n\nPoint 2 is met. Step 2's text extraction shows the header stats 'PPG | 2.9 | RPG | 1.8 | APG | 3.3', so an APG value of 3.3 was read from the page.\n\nPoint 3 is not met. The extracted text has no season label for these header stats. The only date shown is the most recent game in the Last 5 Games table, 'Dec 01, 2025, LAC @ MIA'. The navigation links to 'nba-cup/2026', and the agent itself says today is November 2026. Together these suggest the current season may be 2026\u201327, not 2025\u201326. The agent's final answer admits that the page doesn't say which season the numbers cover and that they may not be from the current season. Nothing observed shows that 3.3 APG is the current-season average.",
+        "failure_reason": "The page never showed which season the 3.3 APG covers. The latest game shown is Dec 1, 2025, and the agent itself said these may not be current-season stats. The requirement for a current-season average is unverified.",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+      "wall_seconds": 71.706,
+      "judge": {
+        "verdict": false,
+        "reasoning": "Key points: (1) go to nba.com, (2) reach the NBA TV section, (3) identify the latest NBA TV video, (4) play it.\n(1) Done. Step 1 loaded https://www.nba.com/.\n(2) Done. Step 3 found the NBA TV link (/watch/nba-tv). The step 4 navigate call raised a pending_render error, but the observation shows the NBA TV page did load.\n(3) Not verified. Step 6 lists the page contents: the NBA TV 24/7 live block, show headings such as 'NBA Shot Clock 11/4' and 'NBA Action S36 Eps 3', and then the 'Get Into The Association' collection. The agent clicked the first item in that collection, 'Chef Curry cooks Heat...' (step 8), and admitted it only 'took [it] to be the newest.' No dates were read or compared for any of these items. The final answer claims 'Posted: Nov 06, 2026' and a 'Now Playing' label, but no text observation supports either; the step 10 screenshot is not available. The first item of one carousel is not shown to be the latest NBA TV video.\n(4) Not verified. Step 11 shows a video element with paused=false and currentTime 2.5. However, its duration is 15.17s, while the chosen video is 5:06. The agent itself says this is probably an ad, so the requested video was never observed playing. Step 11's result is also marked 'unverified'.",
+        "failure_reason": "The 'latest' video was never established from observed dates; the agent picked the first item of one carousel by assumption. Playback of the actual video was not confirmed: the only playing media was about 15 seconds long, likely a pre-roll ad, not the 5:06 video. The posting date and 'Now Playing' claims in the final answer have no text evidence.",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "005be9dd91c95669d6ddde9ae667125c",
+      "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+      "wall_seconds": 84.41,
+      "judge": {
+        "verdict": false,
+        "reasoning": "Key points: (1) use the Qatar Airways site; (2) find the weight of the baggage allowance for economy class.\n\nPoint 1 is met. The agent opened qatarairways.com/en/baggage/allowance.html (step 1) and the FAQ pages on the same site.\n\nPoint 2 is only partly met.\n- Hand baggage: step 12 shows the FAQ text 'Economy Cabin: One piece, not to exceed 7 kg and 50x37x25 cm', with 10 kg for Brazil flights. The agent observed this directly.\n- Checked baggage: steps 2\u20133 show the allowance page gives only general rules. These are 23 kg per piece on Africa/Americas routes and a 32 kg single-bag maximum. On other routes the weight 'will depend on the fare type you booked'. No economy-specific checked weight was observed.\n- Step 3 states the checked allowance depends on fare type. The agent tried to open the 'Fare Families' FAQ category to find economy fare weights. That attempt failed with a click-intercepted error (step 11) and was never retried.\n\nThe final answer claims the site does not give a fixed checked weight for Economy. That claim is not established, because the fare-specific source was never successfully checked. Intermediate execution errors also occurred (steps 4\u20137, 11). The economy checked-baggage weight, the most natural reading of 'baggage allowance', remains unverified and incomplete.",
+        "failure_reason": "The agent found only the economy hand-baggage weight (7 kg). It did not find an economy checked-baggage weight. The site says the checked allowance depends on fare type, and the agent's attempt to open the Fare Families information failed (step 11) without a retry. Its claim that no fixed economy checked weight exists is therefore unsupported, and the main allowance requested by the task is unresolved.",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+      "wall_seconds": 164.655,
+      "judge": {
+        "verdict": false,
+        "reasoning": "Key points: (1) use Merriam-Webster's rhyme tool for \"thought\"; (2) restrict to three-syllable words; (3) identify the most frequent one.\n\nPoint 1 is met. Step 6 opened /rhymes/perfect/thought. Step 8 shows that page grouped by Syllables and sorted by Frequency.\n\nPoint 2 is met in part. Steps 6 and 9 show a \"3 syllables\" group whose first tier runs aeronaut, aforethought, afraid not, afterthought, apricot, astronaut ... yakutat. A second tier follows (beauty spot ... shavuot), then a third. So the site groups words into frequency tiers, but none of these words is shown with a ranking value.\n\nPoint 3 is not met. The agent switched to the Advanced View (step 15), which holds only 221 entries and includes near rhymes. Among its three-syllable entries, \"permafrost\" scores higher (30%) than \"overwrought\" (20%). The agent dropped permafrost, Montserrat, ultrashort and in default as not true rhymes. However, the agent itself says it never checked their rhyme ratings.\n\nThe agent also admits the Advanced View leaves out top-tier three-syllable words such as afterthought, astronaut and apricot. The site gives no popularity figure for those, so there is no evidence that overwrought outranks them. It also does not appear in the top-frequency tier visible in step 6; it shows up there only in the middle of the alphabetical first tier, after juggernaut through megawatt.\n\nThe answer \"overwrought\" therefore rests on an incomplete data source and on an unverified exclusion. It conflicts with the site's main frequency-sorted list, where other words such as aeronaut lead the three-syllable group.",
+        "failure_reason": "The claim that \"overwrought\" is the most frequent three-syllable rhyme is not supported. The frequency-sorted main rhymes page lists other three-syllable words in its top tier (aeronaut, afterthought, astronaut, etc.), and \"overwrought\" does not come first there. The Advanced View the agent relied on omits many three-syllable rhymes. The agent also excluded the higher-popularity \"permafrost\" without verifying its rhyme rating, and acknowledged that no popularity data exists for the omitted words. The result is ambiguous and unverified.",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "20a460a8fe1971b84411c5b1e6ac4186",
+      "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+      "wall_seconds": 48.081,
+      "judge": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open stubhub.com, (2) set the location to Las Vegas, (3) show theatre events, (4) select one theatre event in Las Vegas.\n\n(1) Done. Step 1 loaded https://www.stubhub.com/.\n\n(2) Likely done. In step 5 the agent filled the location box with 'Las Vegas' and the options included 'Las Vegas, NV, USA'. In step 6 it clicked that option. Afterwards the Popular events list showed Las Vegas-related items (Sema Fest, UNLV Rebels Football, Formula 1, PBR), which suggests the location took effect.\n\n(3) Not verified. Step 6 reports clicking 'Theater & Comedy' and 'DOM changed', but nothing shows the filter as selected or active. Popular events still listed non-theatre items (Rush, Metallica, Formula 1, UNLV Football), and the agent admits this. The 'Recommended for you' list had many theatre shows but also non-theatre entries, such as 'PBR Team Series Championship' (a sports event), 'Oprah Winfrey' and 'Danny Elfman'. This mixed list contradicts a working theatre filter. No section is shown as a filtered theatre result set for Las Vegas.\n\n(4) Partly done. Step 7 opened https://www.stubhub.com/the-book-of-mormon-tickets/grouping/495745. This is a general grouping page, and its h1 read 'Prices include all fees'. Nothing confirms it shows Las Vegas dates, and the agent says it did not check this.\n\nBecause the theatre filter was never confirmed and the Las Vegas context of the selected event was not verified, the evidence is ambiguous.",
+        "failure_reason": "No evidence shows the 'Theater & Comedy' filter was applied. The lists after clicking still mixed in non-theatre events (Metallica, Formula 1, PBR Team Series Championship), so theatre events for Las Vegas were never clearly displayed. The selected Book of Mormon page is a general grouping page and was not confirmed to show Las Vegas events.",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "3dca7cbe7d086619d837ff9f5312cebc",
+      "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+      "wall_seconds": 63.658,
+      "judge": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) start at us.shein.com, (2) open the Automotive -> Car Jack category, and (3) apply a Pink color filter so that products are shown.\n\n(1) Met. Step 1 loaded https://us.shein.com/.\n\n(2) Met. Step 2 found the Automotive link (c-3657). Step 3 loaded the Automotive page, despite a pending_render error. Step 5 found in page data that 'Car Jack' (cat_id 13606) is a subcategory in the Automotive tree. Step 6 navigated directly to https://us.shein.com/Car-Jack-c-13606.html, and the page loaded with the title 'Car Jack | Fashion Car Jack | SHEIN USA' and Car Jack product listings, though the wait() call raised a timeout error.\n\n(3) Not met. Step 6 shows the Color filter on the Car Jack page lists only Multi, Black, Blue, Grey, Red and Yellow, and the wait for the text 'Pink' timed out. Step 7 re-read the full Filter application and confirmed no Pink option, with no 'View More' button under Color. Step 3 shows that Pink does exist as a color option on the broader Automotive page. No Pink filter was ever applied, and no pink-filtered Car Jack product list was shown.\n\nThe agent's final answer correctly reports that Pink is unavailable for Car Jack, but the requested output (Car Jack products filtered by pink) was not delivered.",
+        "failure_reason": "The Pink color filter was never applied to the Car Jack category. The recorded filter options for Car Jack (steps 6\u20137) are only Multi, Black, Blue, Grey, Red and Yellow, so the requested filtered product view could not be produced. The agent showed the unfiltered Car Jack listing instead.",
+        "reached_captcha": false,
+        "impossible_task": true
+      }
+    },
+    {
+      "task": "627f7a18d85f29a687234f1ade4585c2",
+      "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+      "wall_seconds": 11.681,
+      "judge": {
+        "verdict": true,
+        "reasoning": "Key points: (1) use NBA.com, (2) find the current league leader, (3) in total blocked shots. Step 1: the agent opened https://www.nba.com/stats/leaders?StatCategory=BLK&PerMode=Totals. The observed controls showed SEASON = 2026-27 (selected, the newest season listed), SEASON TYPE = Regular Season, PER MODE = Totals and STAT CATEGORY = BLK. This confirms the current season, total mode and blocks category were applied. Step 2: read_all returned the table header and the top rows. Matching values to columns, row 1 is VICTOR WEMBANYAMA, SAS, GP 8, with BLK = 36 (the 21st field, after STL 11). Row 2 is WALKER KESSLER, LAL, with BLK = 24. The final answer, Wembanyama with 36 blocks in 8 games and Kessler second with 24, matches the observed data exactly. The agent went straight to the stats page instead of starting at the homepage, but that page is on nba.com and satisfies the task.",
+        "failure_reason": "",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    },
+    {
+      "task": "180ed2ec377ef3a4af9035a21522091a",
+      "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+      "wall_seconds": 29.652,
+      "judge": {
+        "verdict": true,
+        "reasoning": "Key points: (1) start at https://umich.edu/; (2) find a way to give a gift specifically to UM-Dearborn.\n\n(1) Step 1 navigated to https://umich.edu/ and found the 'Giving' link (https://umich.edu/giving/).\n\n(2) Path to UM-Dearborn giving:\n- Step 2 opened the Giving page.\n- Step 3 errored, but its partial snapshot showed the 'Make a Gift to U-M' link (giving.umich.edu/um/).\n- Step 4 errored on a disallowed import, but the snapshot showed the giving.umich.edu/um/ page with a 'Make a Gift' link (giving.umich.edu/um/make-a-gift).\n- Step 5 errored on a wait() call, but the snapshot showed the Make a Gift page with a 'UM-Dearborn' checkbox under 'Around our Campuses'.\n- Step 6 ran without error. It clicked the UM-Dearborn checkbox, and the URL changed to make-a-gift#!um%2Ddearborn. The re-read main content listed only UM-Dearborn 'Give now' fund links, such as 'Fund for UM-Dearborn - 301955' with its basket URL. Although the URL was flagged 'unverified', the filtered result list confirms the filter was applied.\n\nThe final answer matches the observed path and funds, and it correctly notes that only the first page of results was checked. The intermediate errors were recovered from, and the final step succeeded. The cdn-cgi challenge-platform requests were background traffic and did not block access.",
+        "failure_reason": "",
+        "reached_captcha": false,
+        "impossible_task": false
+      }
+    }
+  ]
+}

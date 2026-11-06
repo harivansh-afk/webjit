@@ -1,0 +1,88 @@
+{
+  "tasks": [
+    {
+      "id": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "task_id": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "task_id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "005be9dd91c95669d6ddde9ae667125c",
+      "task_id": "005be9dd91c95669d6ddde9ae667125c",
+      "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+      "website": "https://www.qatarairways.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "task_id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+      "website": "https://www.merriam-webster.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "20a460a8fe1971b84411c5b1e6ac4186",
+      "task_id": "20a460a8fe1971b84411c5b1e6ac4186",
+      "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+      "website": "https://www.stubhub.com/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "task_id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+      "website": "https://us.shein.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "627f7a18d85f29a687234f1ade4585c2",
+      "task_id": "627f7a18d85f29a687234f1ade4585c2",
+      "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+      "website": "https://www.nba.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "180ed2ec377ef3a4af9035a21522091a",
+      "task_id": "180ed2ec377ef3a4af9035a21522091a",
+      "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+      "website": "https://umich.edu/",
+      "level": "easy",
+      "reference_length": 5
+    }
+  ],
+  "arms": [
+    "webjit-real"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "git_commit": "00914d81f68223ec45eddb038e3acebf3a324803",
+  "webjit_sha256": "f5978d175b5965e758dba5dae4d0d571923a20d7974c05f0d18eb811da9d1d4b",
+  "harness_sha256": "7307dcde60bae3b68c0f81285343f5aa4d0a58ac54c67162c18ce6cd60348313",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit-real": "fecc4b28e9d994685eb89ec59878030b982ca8a783e71b0f486cd080e2250fb8"
+  },
+  "display_method": "xvfb",
+  "xvfb": "/nix/store/axv9b538bhvs2mi14i3k0b1g6xcci6js-xvfb-21.1.22/bin/Xvfb",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/typed/.local/bench/2026-11-06-typed-v1/webjit",
+  "suite": "omw-easy"
+}

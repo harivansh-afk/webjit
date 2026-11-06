@@ -97,7 +97,12 @@ impl ProgramResult {
             }
             let state = &action["state"];
             let state = if state.is_object() {
-                format!("states={} value={}", state["states"], state["value"])
+                let current = format!("states={} value={}", state["states"], state["value"]);
+                if action["before"].is_object() {
+                    format!("before={} after={current}", action["before"])
+                } else {
+                    current
+                }
             } else {
                 "state=unavailable".into()
             };

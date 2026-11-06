@@ -296,6 +296,38 @@ impl Ops {
         Ok(json!({"text": text, "url":t.url,"title":t.title,"completeness":completeness}))
     }
 
+    async fn control_report(
+        &self,
+        surface: &ChromeSurface,
+        kind: &str,
+        target: &str,
+        effect: webjit_core::Effect,
+        before: &webjit_core::Node,
+    ) -> Value {
+        let mut report = webjit_program::effect_report(kind, target, effect);
+        report["before"] = json!({"states":before.states,"value":before.value});
+        report["state"] = json!("unavailable");
+        if !effect.navigation_started && !effect.url_changed {
+            if let Ok(tree) = surface.fresh_tree().await {
+                let mut same = tree
+                    .root
+                    .walk()
+                    .filter(|n| n.role == before.role && n.name == before.name);
+                let first = same.next();
+                let node = tree
+                    .root
+                    .walk()
+                    .find(|n| n.r#ref == before.r#ref)
+                    .or_else(|| same.next().is_none().then_some(first).flatten());
+                if let Some(node) = node {
+                    report["state"] = json!({"states":node.states,"value":node.value});
+                }
+            }
+        }
+        report["after"] = report["state"].clone();
+        report
+    }
+
     pub async fn click(&self, name: &str, target: &str) -> Result<Value> {
         let (_b, s, _lock) = self.open_session(name, None).await?;
         let t = s.tree().await?;
@@ -305,7 +337,7 @@ impl Ops {
             Ok(effect) => effect,
             Err(error) => return Ok(action_failure("click", target, error)),
         };
-        let action = webjit_program::effect_report("click", target, effect);
+        let action = self.control_report(&s, "click", target, effect, node).await;
         let quiet = s.settle().await?;
         Ok(
             json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"clicked": r, "quiet": quiet, "url": s.url().await?}),
@@ -321,7 +353,7 @@ impl Ops {
             Ok(effect) => effect,
             Err(error) => return Ok(action_failure("fill", target, error)),
         };
-        let action = webjit_program::effect_report("fill", target, effect);
+        let action = self.control_report(&s, "fill", target, effect, node).await;
         let quiet = s.settle().await?;
         Ok(
             json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"filled": r, "quiet": quiet}),
@@ -336,7 +368,9 @@ impl Ops {
             Ok(effect) => effect,
             Err(error) => return Ok(action_failure("select", target, error)),
         };
-        let action = webjit_program::effect_report("select", target, effect);
+        let action = self
+            .control_report(&s, "select", target, effect, node)
+            .await;
         let quiet = s.settle().await?;
         Ok(
             json!({"effect":effect,"outcome":action["outcome"],"action_outcomes":[action],"selected": node.r#ref, "quiet": quiet}),

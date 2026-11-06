@@ -1,0 +1,45 @@
+[
+  {
+    "command": "cargo build --release",
+    "exit_code": 0,
+    "log": ".local-build-verified.log"
+  },
+  {
+    "command": "cargo test --workspace --release",
+    "exit_code": 0,
+    "log": ".local-workspace-test-final.log",
+    "passed": 311,
+    "failed": 0,
+    "ignored": 90
+  },
+  {
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "exit_code": 0,
+    "log": ".local-clippy-verified.log"
+  },
+  {
+    "command": "cargo test --release --test conformance -- --ignored --test-threads=1",
+    "exit_code": 0,
+    "log": ".local-conformance-serial.log",
+    "passed": 61,
+    "failed": 0,
+    "ignored": 0
+  },
+  {
+    "command": "cargo test --release --test conformance -- --ignored --test-threads=2",
+    "exit_code": 101,
+    "passed": 53,
+    "failed": 8,
+    "log": ".local-conformance-release.log",
+    "failed_tests": [
+      "i1_full_snapshot_declares_partial_tree",
+      "i2_hydration_replacement_is_observed",
+      "i2_modal_content_present_after_click",
+      "i2_select_xhr_rerender_has_real_content",
+      "i3_bestbuy_zero_count_needs_complete_evidence",
+      "i3_partial_tree_cannot_pass_absent_guard",
+      "i3_partial_tree_cannot_prove_absence",
+      "i3_partial_tree_cannot_prove_count"
+    ]
+  }
+]

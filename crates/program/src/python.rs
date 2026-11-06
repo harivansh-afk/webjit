@@ -42,6 +42,7 @@ const FUNCTIONS: &[&str] = &[
     "read",
     "read_all",
     "read_lines",
+    "table",
     "read_re",
     "brief",
     "done",
@@ -302,7 +303,7 @@ fn object_json(
     })
 }
 
-fn node_dict(n: &webjit_core::Node) -> Obj {
+fn node_dict(n: &webjit_core::Node, locale: &str) -> Obj {
     let mut fields: Vec<_> = [
         ("role", Some(n.role.as_str())),
         ("name", Some(n.name.as_str())),
@@ -315,6 +316,25 @@ fn node_dict(n: &webjit_core::Node) -> Obj {
     fields.push((
         Obj::string("states"),
         Obj::list(n.states.iter().map(|s| Obj::string(s.as_str()))),
+    ));
+    let text;
+    let raw = if let Some(value) = n.value.as_deref() {
+        value
+    } else if n.name.is_empty()
+        && matches!(
+            n.role.as_str(),
+            "cell" | "gridcell" | "rowheader" | "columnheader"
+        )
+    {
+        text = n.text();
+        &text
+    } else {
+        &n.name
+    };
+    fields.push((Obj::string("raw"), Obj::string(raw)));
+    fields.push((
+        Obj::string("typed"),
+        json_object(&webjit_core::typed::parse(raw, locale)),
     ));
     Obj::dict(fields)
 }
@@ -626,6 +646,7 @@ impl Executor {
             "read"
                 | "read_all"
                 | "read_lines"
+                | "table"
                 | "read_re"
                 | "exists"
                 | "state"
@@ -663,6 +684,7 @@ impl Executor {
             "read"
                 | "read_all"
                 | "read_lines"
+                | "table"
                 | "read_re"
                 | "parallel_read"
                 | "state"
@@ -710,7 +732,9 @@ impl Executor {
             "fetch" => &["url", "method", "body", "headers", "allow_write", "again"],
             "js" => &["expr"],
             "navigate" => &["url"],
-            "click" | "read" | "read_all" | "read_lines" | "exists" | "state" => &["target"],
+            "click" | "read" | "read_all" | "read_lines" | "table" | "exists" | "state" => {
+                &["target"]
+            }
             "fill" => &["target", "text", "submit"],
             "select" => &["target", "value"],
             "key" | "press" => &["name"],
@@ -743,7 +767,15 @@ impl Executor {
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
         if matches!(
             name,
-            "click" | "fill" | "select" | "read" | "read_all" | "read_lines" | "state" | "expect"
+            "click"
+                | "fill"
+                | "select"
+                | "read"
+                | "read_all"
+                | "read_lines"
+                | "table"
+                | "state"
+                | "expect"
         ) {
             self.failure_target = target().ok().map(|target| {
                 target
@@ -1072,7 +1104,7 @@ impl Executor {
         // Reads are snapshots of live state, including changes made by page scripts.
         if matches!(
             name,
-            "exists" | "state" | "read" | "read_all" | "read_lines" | "read_re"
+            "exists" | "state" | "read" | "read_all" | "read_lines" | "table" | "read_re"
         ) {
             self.tree = None;
         }
@@ -1093,16 +1125,22 @@ impl Executor {
                 self.incomplete_tree(name, &s(0)?)?;
                 self.count_evidence("No matches")?;
             }
+            let locale = self.env(self.surface.clone().locale()).await?;
             let resolved = self.resolve_action(self.tree.as_ref().unwrap(), &t);
             return if name == "exists" {
                 Ok(Obj::bool(resolved.is_ok()))
             } else {
-                resolved.map(node_dict).map_err(surface_error)
+                resolved
+                    .map(|n| node_dict(n, &locale))
+                    .map_err(surface_error)
             };
         }
-        if matches!(name, "read" | "read_all" | "read_lines" | "read_re") {
+        if matches!(
+            name,
+            "read" | "read_all" | "read_lines" | "table" | "read_re"
+        ) {
             if let Some(read_tree) = self.read_tree.clone() {
-                let selected = if matches!(name, "read" | "read_lines")
+                let selected = if matches!(name, "read" | "read_lines" | "table")
                     || (name == "read_all" && target()?.r#ref.is_some())
                 {
                     let mut t = target()?;
@@ -1150,7 +1188,7 @@ impl Executor {
                 self.observe().await?;
                 // find(css) expands a complete physical subtree even when the
                 // surrounding overview remains partial. Certify that scope only.
-                if matches!(name, "read" | "read_lines")
+                if matches!(name, "read" | "read_lines" | "table")
                     && self
                         .tree
                         .as_ref()
@@ -1220,7 +1258,7 @@ impl Executor {
                 },
                 absent: !boolean(args, 1, "present", true)?,
             },
-            "read" | "read_all" | "read_lines" | "read_re" => {
+            "read" | "read_all" | "read_lines" | "table" | "read_re" => {
                 read = true;
                 Stmt::Read {
                     var: "value".into(),
@@ -1258,7 +1296,7 @@ impl Executor {
             }
         }
         let value = self.primitive(&stmt).await?.unwrap_or_default();
-        if matches!(name, "read" | "read_all" | "read_lines") {
+        if matches!(name, "read" | "read_all" | "read_lines" | "table") {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
             let node = self.resolve_read_target(tree, &t).map_err(surface_error)?;
@@ -1319,7 +1357,16 @@ impl Executor {
             }
             return Ok(Obj::list(values));
         }
+        if name == "table" {
+            let t = target()?;
+            let tree = self.tree.as_ref().unwrap();
+            let node = self.resolve_read_target(tree, &t).map_err(surface_error)?;
+            let rows = self.env(self.surface.clone().table(node.r#ref)).await?;
+            vars.insert(key, rows.to_string());
+            return Ok(json_object(&rows));
+        }
         if name == "read_lines" {
+            let locale = self.env(self.surface.clone().locale()).await?;
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
             let node = self.resolve_read_target(tree, &t).map_err(surface_error)?;
@@ -1337,7 +1384,7 @@ impl Executor {
                             || n.is_control()
                             || !n.states.is_empty()
                     })
-                    .map(node_dict),
+                    .map(|n| node_dict(n, &locale)),
             );
             vars.insert(key, object_json(rows.as_ref(), 0)?.to_string());
             return Ok(rows);
@@ -1394,7 +1441,7 @@ impl Executor {
             match repl
                 .take()
                 .unwrap()
-                .feed_start("import re, json, math", vec![], PrintWriter::Disabled)
+                .feed_start(include_str!("prelude.py"), vec![], PrintWriter::Disabled)
                 .map_err(|e| format!("Python prelude: {}", e.error))?
             {
                 ReplProgress::Complete { repl: next, .. } => repl = Some(next),

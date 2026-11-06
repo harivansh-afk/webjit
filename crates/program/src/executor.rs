@@ -338,7 +338,7 @@ impl Executor {
             let last = self.evidence_log.iter().rposition(|o| {
                 matches!(
                     o["kind"].as_str(),
-                    Some("read" | "read_all" | "read_lines" | "read_re")
+                    Some("read" | "read_all" | "read_lines" | "table" | "read_re")
                 )
             });
             let brief = self
@@ -666,6 +666,7 @@ impl Executor {
                                 | "read"
                                 | "read_all"
                                 | "read_lines"
+                                | "table"
                                 | "exists"
                                 | "state"
                         ) {
@@ -1082,6 +1083,13 @@ impl Executor {
                             .map_err(surface_error)
                     }
                 }
+                Stmt::Key { .. } => Ok((
+                    tree.root
+                        .walk()
+                        .find(|n| n.has_state("focused"))
+                        .map(|n| n.r#ref),
+                    false,
+                )),
                 _ => Ok((None, false)),
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -1156,10 +1164,20 @@ impl Executor {
                     .map(|n| (n.role.clone(), n.name.clone()))
             })
             .collect();
+        let before_states: Vec<_> = refs
+            .iter()
+            .map(|r| {
+                tree.root
+                    .walk()
+                    .find(|n| Some(n.r#ref) == *r)
+                    .map(|n| serde_json::json!({"states":n.states,"value":n.value}))
+            })
+            .collect();
         self.tree = None;
         let s = self.surface.clone();
         for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
             let mut was_repaired = repaired[offset];
+            let mut before = before_states[offset].clone();
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
@@ -1171,6 +1189,7 @@ impl Executor {
                     let fresh = s.tree().await.map_err(surface_error)?;
                     let (node, repaired) =
                         self.resolve_write(&fresh, target).map_err(surface_error)?;
+                    before = Some(serde_json::json!({"states":node.states,"value":node.value}));
                     let id = node.r#ref;
                     let id = if matches!(stmt, Stmt::Fill { .. }) {
                         self.env(s.fill_control(id)).await?
@@ -1292,7 +1311,7 @@ impl Executor {
             let effect = match effect {
                 Ok(effect) => effect,
                 Err(reason) => {
-                    self.record_action(serde_json::json!({"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":Effect::default()}));
+                    self.record_action(serde_json::json!({"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":Effect::default(),"before":before,"after":"unavailable","state":"unavailable"}));
                     return Err(reason);
                 }
             };
@@ -1328,6 +1347,8 @@ impl Executor {
                         }
                     }
                 }
+                report["before"] = before.unwrap_or(serde_json::json!("unavailable"));
+                report["after"] = report["state"].clone();
                 if let Some(repaired) = repaired {
                     report["repaired"] = serde_json::json!(repaired);
                 }

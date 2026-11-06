@@ -183,3 +183,32 @@ fn first_visit_accepts_a_large_complete_document_within_total_budget() {
     assert!(brief.starts_with("sdk:"), "{brief}");
     assert!(brief.chars().count() <= 500);
 }
+
+#[tokio::test]
+async fn document_platform_binding_precedes_ingestion_even_without_a_body() {
+    let tmp = Temp::new();
+    let mut source = record("/api/items", data());
+    source["response"]["headers"] = json!({"X-Powered-By":"WordPress"});
+    webjit_jit::ingest::compile_host(&[source], &tmp.0.join("example.com"))
+        .await
+        .unwrap();
+    let shared = std::fs::read(tmp.0.join(".platforms/wordpress/endpoints.json")).unwrap();
+    let mut doc = record("/", Value::Null);
+    doc["origin"] = json!("https://never.test");
+    doc["request"]["url"] = json!("https://never.test/");
+    doc["response"]["headers"] = json!({"X-Generator":"WordPress 6.0"});
+    doc["response"]["body"] = Value::Null;
+    assert!(!tmp.0.join("never.test").exists());
+    let identity = webjit_jit::platform::observe_at(&tmp.0, "https://never.test/", &[doc])
+        .await
+        .unwrap();
+    assert_eq!(identity["id"], "wordpress");
+    let brief = brief_section_at(&tmp.0, "https://never.test/", &[], 500);
+    assert!(brief.contains("site.list_items"), "{brief}");
+    assert!(brief.chars().count() <= 500);
+    assert!(!tmp.0.join("never.test/sdk.py").exists());
+    assert_eq!(
+        std::fs::read(tmp.0.join(".platforms/wordpress/endpoints.json")).unwrap(),
+        shared
+    );
+}

@@ -8,6 +8,9 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+pub mod table;
+pub mod typed;
+
 pub type Ref = u64;
 
 /// Quote for the model: only `\` and `"` are escaped, so non-ASCII text stays readable.
@@ -467,6 +470,16 @@ pub trait Surface: Send + Sync {
     /// CSS queries return backend node IDs, the same identity space as tree refs.
     async fn find_css(&self, _query: &str) -> Result<Vec<Ref>, SurfaceError> {
         Err(SurfaceError::Action("CSS queries unavailable".into()))
+    }
+
+    /// Complete structured rows for a physical table/grid container.
+    async fn table(&self, _target: Ref) -> Result<serde_json::Value, SurfaceError> {
+        Err(SurfaceError::Action(
+            "table extraction unavailable; use read_lines instead".into(),
+        ))
+    }
+    async fn locale(&self) -> Result<String, SurfaceError> {
+        Ok("en-US".into())
     }
 
     async fn requests(&self, _filter: Option<&str>) -> Result<serde_json::Value, SurfaceError> {

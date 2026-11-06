@@ -53,7 +53,7 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
     let data = data_summary(&requests);
     text.push_str(if data.is_empty() { " none" } else { "\n" });
     text.push_str(&data);
-    let records = {
+    let mut records = {
         let recording = surface.page.conn.recording.lock().unwrap();
         recording
             .rows
@@ -64,8 +64,17 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
     };
     drop(_data_profile);
     let _sources_profile = crate::profile::span("brief.sources");
-    let sdk = webjit_jit::brief_section(&tree.url, &records, 500);
     let atlas = webjit_program::sdk::atlas_root();
+    if tree.url.starts_with("https://") || tree.url.starts_with("http://") {
+        // A cached/large document may not have a recorded response body yet.
+        // Inspect only generator metadata and script sources, never article text.
+        let tags = surface.page.eval(r#"Array.from(document.querySelectorAll('meta[name="generator"],script[src]')).slice(0,128).map(e=>e.cloneNode(false).outerHTML).join('\n').slice(0,65536)"#).await?;
+        records.push(serde_json::json!({"origin":tree.url,"page_url":tree.url,
+            "request":{"url":tree.url,"method":"GET"},
+            "response":{"status":surface.document_status().await?.unwrap_or(0),"mime":"text/html","body":tags}}));
+        webjit_jit::platform::observe_at(&atlas, &tree.url, &records).await?;
+    }
+    let sdk = webjit_jit::brief_section(&tree.url, &records, 500);
     let ranked = if tree.url.starts_with("https://") || tree.url.starts_with("http://") {
         let sources =
             webjit_sources::collect(&surface.page, false, webjit_jit::schema::build).await;
