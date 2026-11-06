@@ -7,7 +7,7 @@ use rmcp::{
 };
 use serde::Deserialize;
 
-const INSTRUCTIONS: &str = r#"Prefer one do(program, task) starting with navigate(url); inspect and complete the whole task inside Python. Use look(url, task) first when you need a page brief before writing the program. Copy the user's full browser task unchanged into task. After look, continue the current page without another navigate. Return only the requested answer from done. look and do automatically replay matching successful programs live. A look replay answer needs no do. Sessions persist; never close.
+const INSTRUCTIONS: &str = r#"Prefer one do(program, task) starting with navigate(url); inspect and complete the whole task inside Python. Use look(url, task) first when you need a page brief before writing the program. Copy the user's full browser task unchanged into task. After look, continue the current page without another navigate. Compute every requested field from live reads and include it in done; use that returned answer in your final response. look and do automatically replay matching successful programs live. A look replay answer needs no do. Sessions persist; never close.
 
 Host functions:
 navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy)

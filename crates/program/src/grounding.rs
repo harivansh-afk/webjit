@@ -63,6 +63,61 @@ fn normalize(s: &str) -> String {
         .join(" ")
 }
 
+/// Consume each quote pair once, including empty strings and escaped delimiters.
+/// Regex alternation can otherwise mistake the space between adjacent JSON strings for a fact.
+fn quoted(s: &str) -> Vec<String> {
+    let mut values = Vec::new();
+    let mut chars = s.char_indices().peekable();
+    while let Some((i, open)) = chars.next() {
+        if !matches!(open, '"' | '\'' | '“' | '‘') {
+            continue;
+        }
+        if matches!(open, '\'' | '‘')
+            && s[..i]
+                .chars()
+                .next_back()
+                .is_some_and(char::is_alphanumeric)
+        {
+            continue;
+        }
+        let close = match open {
+            '“' => '”',
+            '‘' => '’',
+            c => c,
+        };
+        let mut value = String::new();
+        let mut closed = false;
+        let mut end = i;
+        while let Some((j, c)) = chars.next() {
+            if c == '\\' {
+                if let Some((_, next)) = chars.next() {
+                    value.push(match next {
+                        'n' => '\n',
+                        'r' => '\r',
+                        't' => '\t',
+                        c => c,
+                    });
+                }
+            } else if c == close {
+                closed = true;
+                end = j + c.len_utf8();
+                break;
+            } else {
+                value.push(c);
+            }
+        }
+        if closed && !value.trim().is_empty() {
+            let value = if open == '"' {
+                serde_json::from_str::<String>(&s[i..end]).unwrap_or(value)
+            } else {
+                value
+            };
+            values.push(value);
+        }
+    }
+    values
+}
+
 pub(crate) fn unverified(
     answer: &str,
     task: &str,
@@ -70,7 +125,7 @@ pub(crate) fn unverified(
     guards: &[String],
 ) -> Vec<String> {
     static SALIENT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r#"https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|["“]([^"“”\n]+)["”]|(?:^|[^\p{L}\p{N}])'([^'\n]+)'|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
+        Regex::new(r#"https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
     });
     let corpus = std::iter::once(task.to_owned())
         .chain(evidence.iter().cloned())
@@ -79,13 +134,12 @@ pub(crate) fn unverified(
         .collect::<Vec<_>>();
     let mut missing = Vec::new();
     let answer = dates(answer);
-    for capture in SALIENT.captures_iter(&answer) {
-        let token = capture
-            .get(1)
-            .or_else(|| capture.get(2))
-            .unwrap_or_else(|| capture.get(0).unwrap())
-            .as_str()
-            .trim_end_matches(['.', ',', ';', ')']);
+    let tokens = SALIENT
+        .find_iter(&answer)
+        .map(|m| m.as_str().to_owned())
+        .chain(quoted(&answer));
+    for token in tokens {
+        let token = token.trim_end_matches(['.', ',', ';', ')']);
         let normalized = normalize(token);
         if normalized.is_empty() {
             continue;
@@ -123,6 +177,21 @@ pub(crate) fn unverified(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn adjacent_empty_json_strings_are_not_syntax_evidence() {
+        let value = serde_json::json!({"role":"combobox", "name":"", "value":"Option 2", "href":null, "states":["hasPopup=menu"]});
+        assert!(unverified(&value.to_string(), "select Option 2", &[text(&value)], &[]).is_empty());
+        assert_eq!(
+            quoted(r#"{"name":"","href":null,"value":"He said \"hello\""}"#),
+            ["name", "href", "value", "He said \"hello\""]
+        );
+        let multiline = serde_json::json!({"text":"Hello\nWorld\nHe said \"yes\""});
+        assert!(unverified(&multiline.to_string(), "", &[text(&multiline)], &[]).is_empty());
+        assert_eq!(
+            unverified("‘fabricated value’", "", &[], &[]),
+            ["fabricated value"]
+        );
+    }
     #[test]
     fn checks_facts_with_boundaries_and_light_normalization() {
         let evidence = vec!["A Light in the Attic costs £51.77. Albert Einstein. Total: 1,234. https://example.com/a".into()];

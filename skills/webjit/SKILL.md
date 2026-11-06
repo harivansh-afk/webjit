@@ -7,7 +7,8 @@ description: Complete browser tasks with persistent Chrome and whole-task Python
 
 Prefer ONE `do(program, task)`: start with navigate(url), inspect and complete the
 whole task inside Python, then done(answer). Copy the user's full browser task
-unchanged into task. Compute and return only the requested answer.
+unchanged into task. Compute every requested field from live reads and include
+it in done; use that returned answer in your final response.
 
 Use `look(url, task)` when you need a brief before writing Python. After look,
 continue the current page without navigating again. Both tools automatically
