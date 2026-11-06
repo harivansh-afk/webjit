@@ -1,0 +1,5 @@
+
+== webjit-hook cold: wall 4.131 s, setup+model 3.60 s, tools 0.26 s, turns 2, pass True
+    0.00   2.39  2.39s setup+model do
+    2.39   2.65  0.26s tool  do {"program": "click('link \"A Light in the Attic\"')\ntitle = read('heading @1')\nprice = r -> 128 chars
+    2.65   3.85  1.21s model final answer

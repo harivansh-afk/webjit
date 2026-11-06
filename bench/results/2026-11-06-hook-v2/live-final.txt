@@ -1,0 +1,31 @@
+Trial 0: cold hook returned 8.039 ms, exit 0; page response deliberately delayed 2 s
+$ webjit hook prompt <<<{"prompt": "Read the heading at http://127.0.0.1:44265/page."}
+webjit is opening http://127.0.0.1:44265/page in session default; use do() directly on that page without navigate. Prefetch settles under the session lock. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.
+
+Immediate MCP do waited and read Ready v2; one page fetch, one session, browser pid=3473986, port=33107
+Busy session: 87.174 ms, empty context; queued helper canceled
+$ webjit hook prompt <<<{"prompt": "Read the heading at http://127.0.0.1:44265/page."}
+webjit replayed this task: Ready v2 (http://127.0.0.1:44265/page, 2.092s). Reply with this answer unless the user asked for something else.
+wall=2.096s, exit=0
+Matching slow replay: 4.006s, stdout empty, exit 0
+Trial 1: cold hook returned 7.137 ms, exit 0; page response deliberately delayed 2 s
+Immediate MCP do waited and read Ready v2; one page fetch, one session, browser pid=3474947, port=41037
+Trial 2: cold hook returned 7.073 ms, exit 0; page response deliberately delayed 2 s
+Immediate MCP do waited and read Ready v2; one page fetch, one session, browser pid=3476047, port=19223
+Reproduced original: DEOPT at step 3: line 3: Traceback (most recent call last):
+  File "<python-input-2>", line 3, in <module>
+    title = read('heading @1') if False else read('main heading')
+                                             ~~~~~~~~~~~~~~~~~~~~
+LookupError: no element matches main "heading"; main on page: (none)
+statement:
+title = read('heading @1') if False else read('main heading')
+
+Corrected role target on the same session/page:
+{"title":"A Light in the Attic","price":"£51.77"}
+url: https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
+
+CSS list indexing: A Light in the Attic
+url: https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
+
+Cold hook milliseconds: [8.039, 7.137, 7.073]
+All owned validation browsers stopped

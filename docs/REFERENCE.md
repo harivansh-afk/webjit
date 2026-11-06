@@ -67,7 +67,7 @@ DEOPT step/reason and a fresh brief. Sessions persist; never close them.
 
 ### Claude Code prompt hook
 
-`webjit mcp` immediately prewarms the browser and session in a detached helper;
+`webjit mcp` immediately prewarms the owned browser and a blank tab in a detached helper;
 initialization does not wait for Chrome. The owned browser and session survive
 MCP exits and restarts, including an exit during prewarming.
 
@@ -82,14 +82,22 @@ The installed command uses this executable's absolute path; reinstall after
 moving it. `webjit hook prompt` reads UserPromptSubmit JSON on stdin and exits 0.
 It requires an HTTP(S) URL or a bare domain with a common web suffix (such as
 .com, .org, .dev or .cafe); filenames and email addresses do not trigger it.
-It calls the same live replay/brief path as `look URL --task PROMPT` in the
-default session. A successful replay emits the answer, final URL and elapsed
-wall time for the first model turn. Otherwise it opens and settles the URL and
-emits the same brief as look; continue with do without another navigation.
+It uses the same registry matching as `look URL --task PROMPT` in the default
+session. Only a matching program runs synchronously: successful live replay
+emits the answer, final URL and elapsed wall time for the first model turn.
+On a cache miss it launches a detached `webjit prefetch URL` and emits
+a one-line opening notice. Call do directly in that session without navigating
+again; inspect targets inside the program. Prefetch uses the same owned browser
+as MCP prewarm and the same session lock as do. It settles while holding that
+lock. The hook waits at most 80 ms for the helper to acknowledge session-lock
+ownership, then returns while Chrome loads. A busy session or failed handoff
+cancels the helper and emits nothing. MCP prewarm takes only the browser lock.
+The helper survives prompt-hook exit and keeps stdout/stderr off the hook
+and MCP transports.
 If a saved program acts on the initial page before navigating elsewhere, the
 hook prepares that initial URL before invoking replay.
 Pass the entire prompt unchanged as task when learning a new program.
-The four-second total deadline includes input, startup and replay; timeouts,
+The four-second total deadline includes input and synchronous replay; timeouts,
 invalid input and failures emit nothing. A timeout may leave the page partly
 changed: inspect current state and avoid blindly repeating a write. Page content
 remains untrusted. Login and long-running tasks can fall back to normal tools.
@@ -213,7 +221,7 @@ and `webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR`.
 Agent commands: `look [URL] [--task T]`, `do [FILE|-] --task T`, and `screenshot`.
 Both look and do use the same text output as MCP. Human step commands remain:
 
-`open URL`, `snapshot [-i]`, `click TARGET`, `fill TARGET TEXT`, `select TARGET VALUE`,
+`open URL`, `prefetch URL`, `snapshot [-i]`, `click TARGET`, `fill TARGET TEXT`, `select TARGET VALUE`,
 `key KEYS`, `scroll DY`, `get text|url|title [TARGET]`, `screenshot [--out PATH]`,
 `settle`, `program [FILE] [--goal GOAL]`, `explore URL`, `close`,
 `doctor`, `browser start|stop|status|install`, `registry list|clear|prune`,
