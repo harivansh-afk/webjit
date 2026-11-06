@@ -3635,6 +3635,7 @@ dependencies = [
  "tokio",
  "webjit-cdp",
  "webjit-core",
+ "webjit-graph",
  "webjit-jit",
  "webjit-lift",
  "webjit-program",
@@ -3673,6 +3674,29 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "webjit-graph"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "fs2",
+ "reqwest",
+ "scraper",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "url",
+ "webjit-cdp",
+ "webjit-core",
+ "webjit-jit",
+ "webjit-lift",
+ "webjit-program",
+ "webjit-settle",
+ "webjit-sources",
 ]
 
 [[package]]

@@ -1,0 +1,5 @@
+[
+ {"kind":"fill","target":"searchbox \"Search\"","outcome":"effect","effect":{"navigation_started":true,"url_changed":true,"value_changed":true},"graph_target":{"role":"searchbox","name":"Search","index":0},"submit":true,"sequence":0},
+ {"kind":"click","target":"link \"Rust\"","outcome":"effect","effect":{"navigation_started":true,"url_changed":true},"graph_target":{"role":"link","name":"Rust","index":0},"sequence":1},
+ {"kind":"click","target":"button \"missing\"","outcome":"no_effect","effect":{},"reason":"no effect; inspect target"}
+]

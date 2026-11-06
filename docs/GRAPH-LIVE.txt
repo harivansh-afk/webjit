@@ -1,0 +1,537 @@
+Page-transition graph acceptance, 2026-11-06 UTC
+Worktree: /home/rathi/Documents/Git/webjit/.worktrees/graph
+Branch: graph
+
+All live storage/profile state used:
+  export XDG_DATA_HOME=$PWD/.local/data
+  export XDG_STATE_HOME=$PWD/.local/state
+  export XDG_RUNTIME_DIR=$PWD/.local/run
+  mkdir -p "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+
+Stock Chromium: Chrome/149.0.7827.114
+Owned browser: loopback port 19223, disposable worktree profile
+  .local/data/webjit/profile
+Daily browser port 19222 was never used.
+
+Scope: actual static GET seed transport, platform fingerprint publication,
+page-type/transition persistence and route retrieval. Browser acceptance loads
+only the independent MediaWiki target homepage; it does not execute a retrieved
+route or establish that a user-supplied X exists.
+
+Earlier live checks exposed these failures, all addressed in the final code:
+- Wikipedia returned HTTP 403 to the client without a User-Agent. Seed now sends
+  an explicit identifying webjit User-Agent.
+- WP Tavern omitted the generator/script evidence used by fingerprint. Seed now
+  follows its advertised, same-origin WordPress API index GET within the budget,
+  feeding the actual response to the existing fingerprint.
+- MediaWiki's exact-title Rust query redirected to an article, skipping results.
+  Its seed probe is now Rust language history; canonical query ordering and
+  result-link priority avoid duplicate searches and pagination exhaustion.
+- The first ignored test used Agent.waitStable on stock Chromium; the test now
+  waits on standard CDP frame/load events and the existing JS Settler.
+- MediaWiki.org's ordinary "hCaptcha will be required" policy announcement
+  triggered the broad runtime blocked marker. The graph's local guard excludes
+  that announcement link, preserving challenge headings/controls/body detection.
+- The target skin placed appearance radio forms inside main. Known theme
+  signatures are now excluded, with a cross-host hashing regression.
+- Search pages contain paragraphs and compiler function names contain read/page.
+  Article-family tokens and filtering of generic endpoint-name task verbs ensure
+  a reading goal reaches an article through the observed search route.
+
+Final command output follows.
+
+$ target/release/webjit --json graph seed --platform mediawiki
+{"platform":"mediawiki","origin":"https://en.wikipedia.org","requests":30,"pages":30,"page_types":8,"transitions":136,"errors":[],"transport":"static same-origin GET; scripts disabled","text":"graph seed mediawiki: 30 pages, 8 page types, 136 transitions, 30 GET attempts; 0 errors","ok":true}
+exit 0
+
+$ target/release/webjit --json graph seed --platform wordpress
+{"platform":"wordpress","origin":"https://wptavern.com","requests":30,"pages":23,"page_types":6,"transitions":106,"errors":["https://wptavern.com/podcast/240-martin-schmidt-on-building-partnerships-between-wordpress-product-makers-and-hosting-companies/?nb=1&share=twitter: HTTP 403 Forbidden","https://wptavern.com/podcast/240-martin-schmidt-on-building-partnerships-between-wordpress-product-makers-and-hosting-companies/?nb=1&share=mastodon: HTTP 403 Forbidden","https://wptavern.com/podcast/240-martin-schmidt-on-building-partnerships-between-wordpress-product-makers-and-hosting-companies/?nb=1&share=facebook: HTTP 403 Forbidden","https://wptavern.com/podcast/240-martin-schmidt-on-building-partnerships-between-wordpress-product-makers-and-hosting-companies/?nb=1&share=telegram: HTTP 403 Forbidden","https://wptavern.com/podcast/240-martin-schmidt-on-building-partnerships-between-wordpress-product-makers-and-hosting-companies/?nb=1&share=whatsapp: HTTP 403 Forbidden"],"transport":"static same-origin GET; scripts disabled","text":"graph seed wordpress: 23 pages, 6 page types, 106 transitions, 30 GET attempts; 5 errors","ok":true}
+exit 0
+
+Transition counts in seed reports are observed candidate occurrences, not
+unique graph edges. Atlas metadata is private local state, not committed.
+WordPress retained partial diagnostics for five rejected share URLs (HTTP 403);
+no off-origin request was followed.
+
+$ WEBJIT_JIT=1 WEBJIT_CDP=http://127.0.0.1:19223 cargo test --release -p webjit-graph --test live -- --ignored --nocapture
+warning: cli/Cargo.toml: file `/home/rathi/Documents/Git/webjit/.worktrees/graph/cli/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `webjit`
+  * `bin` target `wj`
+warning: `webjit` (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+   Compiling webjit-graph v0.1.0 (/home/rathi/Documents/Git/webjit/.worktrees/graph/crates/graph)
+    Finished `release` profile [optimized] target(s) in 1m 43s
+     Running tests/live.rs (target/release/deps/live-bb211000e198ba6d)
+
+running 1 test
+seed={"platform":"mediawiki","origin":"https://en.wikipedia.org","requests":30,"pages":29,"page_types":8,"transitions":133,"errors":["https://en.wikipedia.org/wiki/Carbon_(programming_language): page contains a challenge or access wall"],"transport":"static same-origin GET; scripts disabled"}
+target_fingerprint={"id":"mediawiki","confidence":100,"evidence":["meta:generator:mediawiki","script:/w/load.php"],"conflicted":false}
+target_url=https://www.mediawiki.org/wiki/MediaWiki page_type={"id":"g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02","label":"main page","url_template":"/wiki/{main}","landmarks":["main"],"forms":["query"],"repeated":[],"fields":["title","paragraph","url"]}
+routes=[
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_6d8cbd709a3e4e24fabdac45eae7c3dfb435961d74b13844df2a8ae8e6e5e11e"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "article"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "detail_index_php",
+        "method": "GET",
+        "template": "/w/index.php?title={title}&url={url}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 14.615384615384615,
+    "evidence": [
+      "static_get",
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_bb76d504c326511aa6c43108781d19e4ee2a7f3c0f5636ad4ad2c53f14386a4e"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "article"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "detail_wiki",
+        "method": "GET",
+        "template": "/wiki/{path_2}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 14.615384615384615,
+    "evidence": [
+      "static_get",
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_e09045b2354c7613f4d30ac047bca31a8a7f4796e8a61d8bd58d4534faa430bf",
+      "g1_02d5299e23e92b0380df55dd128cca4124e4252887b3f80db20965e2a8c53eee"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "search results",
+      "article"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "detail_wiki",
+        "method": "GET",
+        "template": "/wiki/{path_2}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 13.10344827586207,
+    "evidence": [
+      "static_get",
+      "static_get",
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_e09045b2354c7613f4d30ac047bca31a8a7f4796e8a61d8bd58d4534faa430bf",
+      "g1_1a245a931f856ee9965fff8c875a809addd245f65ddf3430965b7548af1f4847"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "search results",
+      "article"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "detail_wiki",
+        "method": "GET",
+        "template": "/wiki/{path_2}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 13.10344827586207,
+    "evidence": [
+      "static_get",
+      "static_get",
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c"
+    ],
+    "labels": [
+      "main page",
+      "search results"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "search_index_php_3",
+        "method": "GET",
+        "template": "/w/index.php?search={search}&title={title}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 9.56521739130435,
+    "evidence": [
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_cfaca508309db177fe3abadbbf15b409f96a63d287367ef3caaa3d50b60c65d8"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "search results"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "fill",
+        "role": "textbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "search_index_php_2",
+        "method": "GET",
+        "template": "/w/index.php?profile={profile}&search={search}&title={title}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 8.461538461538462,
+    "evidence": [
+      "static_get",
+      "static_get"
+    ]
+  },
+  {
+    "page_types": [
+      "g1_a00d70c3466431810c779318fff1d4395586810b8941df34c6b2c70d3874eb02",
+      "g1_f0a300518b3bd1cf7bde01719af683ce18dab35a78d725b96394038422c80f6c",
+      "g1_e09045b2354c7613f4d30ac047bca31a8a7f4796e8a61d8bd58d4534faa430bf"
+    ],
+    "labels": [
+      "main page",
+      "search results",
+      "search results"
+    ],
+    "actions": [
+      {
+        "kind": "fill",
+        "role": "searchbox",
+        "name_template": "Search",
+        "slot": "query",
+        "submit": true,
+        "index": 0
+      },
+      {
+        "kind": "click",
+        "role": "link",
+        "name_template": "{title}",
+        "slot": "title",
+        "submit": false,
+        "index": 0
+      }
+    ],
+    "destination_fields": [
+      "headings",
+      "links",
+      "paragraph",
+      "tables",
+      "text_blocks",
+      "title",
+      "url"
+    ],
+    "data_calls": [
+      {
+        "function": "search_index_php",
+        "method": "GET",
+        "template": "/w/index.php?fulltext={fulltext}&profile={profile}&search={search}&title={title}",
+        "fields": [
+          "title",
+          "headings",
+          "links",
+          "tables",
+          "text_blocks"
+        ],
+        "source": null
+      }
+    ],
+    "score": 8.461538461538462,
+    "evidence": [
+      "static_get",
+      "static_get"
+    ]
+  }
+]
+test seed_mediawiki_then_route_on_another_host ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.43s
+
+exit 0
+
+$ cargo build --release
+warning: cli/Cargo.toml: file `/home/rathi/Documents/Git/webjit/.worktrees/graph/cli/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `webjit`
+  * `bin` target `wj`
+warning: `webjit` (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+   Compiling webjit-graph v0.1.0 (/home/rathi/Documents/Git/webjit/.worktrees/graph/crates/graph)
+   Compiling webjit v0.1.0 (/home/rathi/Documents/Git/webjit/.worktrees/graph/cli)
+    Finished `release` profile [optimized] target(s) in 1m 25s
+exit 0
+
+$ cargo clippy --workspace --all-targets -- -D warnings
+warning: cli/Cargo.toml: file `/home/rathi/Documents/Git/webjit/.worktrees/graph/cli/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `webjit`
+  * `bin` target `wj`
+warning: `webjit` (manifest) generated 1 warning
+    Checking webjit-graph v0.1.0 (/home/rathi/Documents/Git/webjit/.worktrees/graph/crates/graph)
+    Checking webjit v0.1.0 (/home/rathi/Documents/Git/webjit/.worktrees/graph/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.45s
+exit 0
+
+$ cargo fmt --all
+exit 0
+$ cargo fmt --all --check
+exit 0
+$ git diff --check
+exit 0
+
+$ target/release/webjit --json browser stop
+{"running":false,"text":"owned browser stopped","ok":true}
+$ target/release/webjit --json browser status
+{"running":false,"text":"owned browser stopped","ok":true}
+
+$ cargo test --workspace --release
+312 passed, 0 failed, 87 ignored across 45 test binaries/doc-test suites.
+exit 0

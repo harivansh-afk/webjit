@@ -1,0 +1,29 @@
+[package]
+name = "webjit-graph"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "graph"
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+url = "2"
+sha2 = "0.10"
+fs2 = "0.4"
+scraper = "0.24"
+webjit-core = { path = "../core" }
+webjit-program = { path = "../program" }
+webjit-jit = { path = "../jit" }
+webjit-sources = { path = "../sources" }
+
+[dev-dependencies]
+async-trait.workspace = true
+webjit-cdp = { path = "../cdp" }
+webjit-lift = { path = "../lift" }
+webjit-settle = { path = "../settle" }
