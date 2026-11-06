@@ -397,6 +397,13 @@ async fn replay_bound(
     }
     let url = surface.url().await?;
     if !accepted && (variant.is_some() || !outcome.effects.is_empty()) {
+        let brief = if outcome.brief.is_empty() {
+            // A program can reach done and still fail replay grounding. It has
+            // no executor deopt yet, so materialize the same bounded context.
+            exec.deopt_brief().await
+        } else {
+            outcome.brief
+        };
         return Ok(Some(ProgramResult {
             error: Some(format!(
                 "DEOPT at step {}: replay stopped: {}\n{}",
@@ -406,7 +413,7 @@ async fn replay_bound(
                 } else {
                     outcome.reason
                 },
-                outcome.brief
+                brief
             )),
             unverified: exec.unverified.clone(),
             unverified_tokens: exec.unverified.clone(),

@@ -731,7 +731,7 @@ impl Executor {
     }
 
     /// A failure gets local context, never another full-page overview.
-    async fn deopt_brief(&mut self) -> String {
+    pub async fn deopt_brief(&mut self) -> String {
         self.tree = None;
         if let Err(error) = self.observe().await {
             return format!("(tree unavailable: {error})");

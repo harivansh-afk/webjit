@@ -1104,6 +1104,19 @@ async fn deopt_excerpts_are_bounded_and_show_candidate_context() {
 }
 
 #[tokio::test]
+async fn rejected_grounding_can_materialize_focused_replay_context() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let out = exec.run_python("done('UNREAD-PRICE-992')").await;
+    assert_eq!(out.status, Status::Done);
+    assert!(!exec.unverified.is_empty());
+    assert!(out.brief.is_empty());
+    let context = exec.deopt_brief().await;
+    assert!(context.contains("url https://example.com/"));
+    assert!(context.contains("Save"));
+    assert!(context.chars().count() <= 2400);
+}
+
+#[tokio::test]
 async fn offscreen_repair_reveals_then_dispatches_once() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
     *surface.predispatch_error.lock().unwrap() = Some("target is offscreen");
