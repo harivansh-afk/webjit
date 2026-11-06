@@ -112,6 +112,7 @@ fn resolve_read<'a>(
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
+    reuse: reuse::ReuseState,
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
     sdk_url: Option<String>,
@@ -150,6 +151,7 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            reuse: Default::default(),
             sdk: None,
             sdk_loaded: false,
             sdk_url: None,
@@ -1062,3 +1064,6 @@ impl Executor {
 
 #[path = "python.rs"]
 mod python;
+
+#[path = "reuse.rs"]
+pub(crate) mod reuse;

@@ -14,6 +14,7 @@ use ruff_python_parser::parse_module;
 use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
+    "reuse",
     "find",
     "wait",
     "_sdk_fetch",
@@ -300,6 +301,9 @@ impl Executor {
         args: &CallArgs,
         vars: &mut HashMap<String, String>,
     ) -> Result<Obj, String> {
+        if name == "reuse" {
+            return Box::pin(self.reuse_host(args)).await;
+        }
         let names: &[&str] = match name {
             "find" => &["query", "by"],
             "wait" => &["text", "url", "timeout"],
