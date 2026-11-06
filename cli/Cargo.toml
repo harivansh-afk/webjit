@@ -39,3 +39,5 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 
 webjit-jit = { path = "../crates/jit" }
 sha2 = "0.10"
+
+webjit-sources = { path = "../crates/sources" }

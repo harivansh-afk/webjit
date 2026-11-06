@@ -4,6 +4,7 @@ use monty_types::{CallArgs, MontyObject};
 use std::collections::BTreeMap;
 
 pub struct ReuseProgram {
+    pub proof: BTreeMap<String, String>,
     pub source: String,
     pub site: String,
 }
@@ -17,7 +18,7 @@ pub trait ReuseRegistry: Send + Sync {
 #[derive(Default)]
 pub(super) struct ReuseState {
     registry: Option<Arc<dyn ReuseRegistry>>,
-    depth: usize,
+    pub(super) depth: usize,
 }
 
 impl Executor {
@@ -71,6 +72,8 @@ impl Executor {
                 bound.site
             ));
         }
+        let mut action_outcomes = std::mem::take(&mut self.action_outcomes);
+        let mut evidence_log = std::mem::take(&mut self.evidence_log);
         let evidence = std::mem::take(&mut self.evidence);
         let guards = std::mem::take(&mut self.guards);
         let proof = self.proof_summary.take();
@@ -78,9 +81,25 @@ impl Executor {
         let navigation = self.first_navigation.take();
         let responses = std::mem::take(&mut self.sdk_responses);
         self.tree = None;
+        let parent_expected = self.writes.expected.take();
+        let parent_reports = std::mem::take(&mut self.writes.reports);
+        self.writes.expected = Some(
+            bound
+                .proof
+                .keys()
+                .find_map(|k| k.strip_prefix(write_contract::KEY))
+                .and_then(|v| serde_json::from_str(v).ok())
+                .unwrap_or_default(),
+        );
         self.reuse.depth += 1;
         let outcome = Box::pin(self.run_python(&bound.source)).await;
         self.reuse.depth -= 1;
+        action_outcomes.append(&mut self.action_outcomes);
+        self.action_outcomes = action_outcomes;
+        evidence_log.append(&mut self.evidence_log);
+        self.evidence_log = evidence_log;
+        self.writes.expected = parent_expected;
+        self.writes.reports = parent_reports;
         // run_python drains effects: restore them so callers cannot retry after a sub-action.
         self.effects.extend(outcome.effects);
         let accepted = outcome.status == Status::Done && self.proof_summary.is_some();

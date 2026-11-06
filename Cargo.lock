@@ -3625,6 +3625,7 @@ dependencies = [
  "webjit-program",
  "webjit-registry",
  "webjit-settle",
+ "webjit-sources",
  "zip",
 ]
 

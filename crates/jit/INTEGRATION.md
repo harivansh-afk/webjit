@@ -12,7 +12,7 @@ webjit_jit::prefetch_section(&url, &records, 1500) // identical hook/prefetch en
 The root-specific `_at` variants support isolated callers/tests. The default root
 is the same atlas root used by `Sdk::from_user_dir`. No model, subprocess or Tokio
 runtime is involved. Compilation considers the newest 256 records for the current
-page origin, at most 24 accepted records, at most 192 KiB of request plus response
+page origin, at most 24 accepted records, at most 384 KiB of request plus response
 body per record and 512 KiB of bodies in total. Oversized/incomplete bodies cannot
 provide schemas. Atlas JSON
 reads are capped at 8 MiB, including already cached platform metadata. Compilation
@@ -22,26 +22,18 @@ writer. Inline registration also fingerprints the visit so `Sdk::load` merges
 existing platform functions immediately. Detached ingest still publishes/refines
 shared platform definitions after the run.
 
-The brief/ops wiring is intentionally owned by the parallel job. Exact insertion
-points in this checkout:
+The shared `cli/src/brief.rs::page` formatter now flushes recording through
+`surface.requests(None)`, snapshots current-session rows, and renders
+`webjit_jit::brief_section(..., 500)` first. It then passively collects hydration
+and JSON-LD records, persists their source snapshots, ranks them, and appends
+`webjit_sources::brief_section` in the remaining space. Both sections together,
+including labels, stay within 700 Unicode characters. Sitemaps are not fetched
+by look. SDK publication happens before detached ingest or same-visit programs.
 
-1. `cli/src/ops.rs`, `Ops::look`: after the optional `s.navigate`/`s.settle` block,
-   immediately before `let brief = crate::brief::page(&s).await?`. Flush recording,
-   snapshot only rows whose `session == s.page.session`, then call
-   `webjit_jit::inline_functions(&records, &s.url().await?)`. This publishes the
-   SDK before the existing brief's `Sdk::from_user_dir` lookup and before
-   `crate::jit::finish` launches detached ingest. Apply the same preparation before
-   any fallback brief return in that function.
-2. Preferred shared rendering point: `cli/src/brief.rs`, `page`, immediately after
-   `surface.requests(None).await?` (which already flushes recording). Snapshot
-   current-session rows, call `webjit_jit::brief_section(&tree.url, &records, 1500)`
-   and replace the existing `text.push_str("\nsdk:")` plus loader loop with that
-   section. This gives signatures, row fields and an example without duplicate
-   SDK blocks. It also covers program/fallback briefs that use this formatter.
-3. `cli/src/hook.rs`, `prompt` already invokes `look URL --task TASK`; it inherits
-   the shared path without a second compile. A separate in-process prefetch caller
-   can call `prefetch_section` after flushing and taking the same session snapshot.
-   Do not call it before document/response bodies are available.
+`cli/src/ops.rs::look` already calls this formatter after navigation/settling and
+on fallback briefs. No ops hunk is needed, leaving the parallel registry `reuse:`
+section independent. `cli/src/hook.rs::prompt` delegates to look and inherits it.
+Other prefetch callers can use `prefetch_section` with flushed session records.
 
 Keep the recording mutex only while taking the snapshot; compilation does disk
 I/O. The caller can use `spawn_blocking` in a long-lived async server. A platform
@@ -54,5 +46,5 @@ The CLI's `ChromeSurface::sdk_fetch` now calls
 in the CDP crate is a legacy path retained for existing callers and is not the
 hardened transport. Both the Python `fetch` host and compiled `site` calls flow
 through `ChromeSurface::sdk_fetch`. The ignored `solid_browser` tests use that
-same Rust transport entry and a look-equivalent first-brief function; they do not
-claim that the parallel CLI brief wiring is installed.
+same Rust transport entry and a look-equivalent first-brief function. The
+write-contract acceptance transcript also records a real fresh-data CLI look.

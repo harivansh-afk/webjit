@@ -829,7 +829,7 @@ async fn write_result_reports_change_and_cookies() {
         .as_str()
         .unwrap()
         .contains("updated"));
-    assert_eq!(r["replayable"], false);
+    assert_eq!(r["requires_effect_contract"], true);
 }
 #[tokio::test]
 async fn duplicate_write_refused_unless_again() {
