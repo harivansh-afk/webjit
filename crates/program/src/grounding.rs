@@ -125,7 +125,7 @@ pub(crate) fn unverified(
     guards: &[String],
 ) -> Vec<String> {
     static SALIENT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r#"https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
+        Regex::new(r#"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{2,}[A-Z0-9_]*\b|https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
     });
     let corpus = std::iter::once(task.to_owned())
         .chain(evidence.iter().cloned())

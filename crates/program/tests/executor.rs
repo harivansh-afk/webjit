@@ -47,6 +47,7 @@ fn fixture() -> Tree {
 }
 struct MockSurface {
     no_effect: bool,
+    ready: bool,
     trees: Mutex<VecDeque<Tree>>,
     url: Mutex<String>,
     calls: Mutex<Vec<String>>,
@@ -61,6 +62,7 @@ impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
             no_effect: false,
+            ready: true,
             url: Mutex::new(trees[0].url.clone()),
             trees: Mutex::new(trees.into()),
             calls: Mutex::new(vec![]),
@@ -170,7 +172,7 @@ impl Surface for MockSurface {
         self.peak.fetch_max(n, Ordering::SeqCst);
         tokio::time::sleep(self.delay).await;
         self.active.fetch_sub(1, Ordering::SeqCst);
-        Ok(false) // A timeout is deliberately nonfatal.
+        Ok(self.ready) // Fully rendered fixtures; readiness timeouts fail closed.
     }
     async fn fetch(
         &self,
@@ -818,4 +820,63 @@ async fn replay_can_bootstrap_a_proven_deep_page_and_wait_accepts_url_globs() {
         ))
         .await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
+}
+
+#[tokio::test]
+async fn complete_reads_have_no_item_cap_and_partial_absence_fails_closed() {
+    let mut tree = fixture();
+    tree.root.children = (0..750)
+        .map(|i| node(i + 1, "listitem", &format!("record {i}")))
+        .collect();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree.clone()]))).with_sdk(None);
+    let out = exec.run_python("rows=read_all('listitem')\nassert len(rows)==750\nassert rows[-1]=='record 749'\ndone(rows[-1])").await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(exec.evidence_log[0]["completeness"]["complete"], true);
+    tree.root.states.push("partial".into());
+    for source in [
+        "exists('button Missing')\ndone('No matches')",
+        "expect('button Missing', present=False)\ndone('No matches')",
+        "rows=read_all('listitem')\ndone(str(len(rows)))",
+    ] {
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree.clone()]))).with_sdk(None);
+        let out = exec.run_python(source).await;
+        assert_eq!(out.status, Status::Deopt, "{source}");
+        assert!(out.reason.contains("incomplete"), "{}", out.reason);
+        assert_eq!(
+            exec.evidence_log[0]["completeness"]["reason"],
+            "partial_tree"
+        );
+    }
+}
+
+#[tokio::test]
+async fn ineffective_actions_are_branchable_and_cannot_complete_as_success() {
+    let mut surface = MockSurface::new(vec![fixture()]);
+    surface.no_effect = true;
+    let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
+    let out = exec.run_python("result=click('button Save')\nassert result['outcome']=='no_effect'\nassert 'no effect' in result['reason']\ndone('success')").await;
+    assert_eq!(out.status, Status::Deopt, "{}", out.reason);
+    assert!(out.reason.contains("no effect"), "{}", out.reason);
+    assert_eq!(exec.action_outcomes[0]["outcome"], "no_effect");
+}
+
+#[tokio::test]
+async fn readiness_timeout_refuses_reads_and_guards() {
+    for source in [
+        "read('heading')\ndone('42')",
+        "expect('heading')\ndone('42')",
+        "exists('button Missing')\ndone('No matches')",
+    ] {
+        let mut surface = MockSurface::new(vec![fixture()]);
+        surface.ready = false;
+        let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
+        let out = exec.run_python(source).await;
+        assert_eq!(out.status, Status::Deopt, "{source}");
+        assert!(
+            out.reason.contains("incomplete pending_render"),
+            "{}",
+            out.reason
+        );
+        assert_eq!(exec.evidence_log[0]["ready"], false);
+    }
 }

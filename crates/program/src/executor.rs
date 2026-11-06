@@ -41,6 +41,48 @@ pub type Capture = Arc<
     dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync,
 >;
 
+/// Optional browser-specific materialization; test surfaces already supply full trees.
+pub type ReadTree = Arc<
+    dyn Fn(
+            Option<Target>,
+        ) -> std::pin::Pin<Box<dyn Future<Output = Result<Tree, SurfaceError>> + Send>>
+        + Send
+        + Sync,
+>;
+
+/// Scroll position is renderer evidence unavailable in an accessibility tree.
+pub type ScrollAction = Arc<
+    dyn Fn(
+            i64,
+        ) -> std::pin::Pin<
+            Box<dyn Future<Output = Result<serde_json::Value, SurfaceError>> + Send>,
+        > + Send
+        + Sync,
+>;
+
+pub fn effect_report(kind: &str, target: &str, effect: Effect) -> serde_json::Value {
+    let changed = visible_effect(&effect) || (kind == "key" && effect.focus_moved);
+    serde_json::json!({"kind":kind,"target":target,"outcome":if changed {"effect"} else {"no_effect"},
+        "effect":effect,"reason":(!changed).then(|| format!("{kind} had no effect on {target}; inspect the target and choose another action"))})
+}
+
+fn completeness(reason: Option<&str>) -> serde_json::Value {
+    serde_json::json!({"complete": reason.is_none(), "reason":reason,
+        "continuation":reason.map(|_| serde_json::json!({"command":["get","text"]}))})
+}
+fn target_text(target: &Target) -> String {
+    if let Some(r) = target.r#ref {
+        return format!("e{r}");
+    }
+    if target.name.is_empty() {
+        return target.role.clone();
+    }
+    format!("{} {}", target.role, webjit_core::quote(&target.name))
+}
+fn visible_effect(effect: &Effect) -> bool {
+    effect.dom_mutated || effect.value_changed || effect.url_changed || effect.navigation_started
+}
+
 fn surface_error(e: SurfaceError) -> String {
     let kind = match &e {
         SurfaceError::Lookup(_) => "LookupError",
@@ -122,8 +164,13 @@ pub struct Executor {
 
     navigation_policy: Option<SharedNavigationPolicy>,
     effects: Vec<StepEffect>,
-    strict_effects: bool,
     surface: Arc<dyn Surface>,
+    read_tree: Option<ReadTree>,
+    scroll_action: Option<ScrollAction>,
+    pub evidence_log: Vec<serde_json::Value>,
+    pub action_outcomes: Vec<serde_json::Value>,
+    pending_action_error: Option<String>,
+    collection_pages: std::collections::HashSet<String>,
     tabs: Option<Arc<dyn Tabs>>,
     max_parallel: usize,
     pool: Vec<Arc<dyn Surface>>,
@@ -166,8 +213,13 @@ impl Executor {
             action_serial: 0,
             guards: Vec::new(),
             effects: Vec::new(),
-            strict_effects: true,
             surface,
+            read_tree: None,
+            scroll_action: None,
+            evidence_log: Vec::new(),
+            action_outcomes: Vec::new(),
+            pending_action_error: None,
+            collection_pages: Default::default(),
             tabs: None,
             max_parallel: 6,
             pool: Vec::new(),
@@ -182,6 +234,127 @@ impl Executor {
             line_targets: Default::default(),
             capture: None,
         }
+    }
+
+    pub fn with_read_tree(mut self, read: ReadTree) -> Self {
+        self.read_tree = Some(read);
+        self
+    }
+
+    pub fn with_scroll_action(mut self, action: ScrollAction) -> Self {
+        self.scroll_action = Some(action);
+        self
+    }
+
+    fn record_observation(&mut self, kind: &str, target: &str, text: &str, reason: Option<&str>) {
+        self.evidence_log.push(
+            serde_json::json!({"kind":kind, "target":target, "text":text,
+            "ready":reason != Some("pending_render"), "completeness":completeness(reason)}),
+        );
+    }
+
+    async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
+        let surface = self.surface.clone();
+        if !self.env(surface.settle()).await? {
+            self.record_observation(kind, target, "", Some("pending_render"));
+            return Err(
+                "incomplete pending_render: content is still loading; retry after it renders"
+                    .into(),
+            );
+        }
+        Ok(())
+    }
+
+    fn incomplete_tree(&mut self, kind: &str, target: &str) -> Result<(), String> {
+        let tree = self.tree.as_ref().unwrap();
+        if tree.root.states.iter().any(|s| s == "partial") {
+            let text = tree.root.prose();
+            self.record_observation(kind, target, &text, Some("partial_tree"));
+            return Err("incomplete partial_tree: absence or a count requires complete evidence; select a subtree with find(css) and read it".into());
+        }
+        Ok(())
+    }
+
+    fn count_evidence(&mut self, answer: &str) -> Result<(), String> {
+        let count = regex::Regex::new(
+            r"(?i)^(?:\d+)$|\b(?:no|none|zero)\b|\b\d+\s+(?:results?|products?|items?|records?)\b",
+        )
+        .unwrap();
+        if !count.is_match(answer) {
+            return Ok(());
+        }
+        if let Some(observation) = self
+            .evidence_log
+            .iter()
+            .rev()
+            .find(|o| o["kind"] == "brief" && o["completeness"]["complete"] == false)
+        {
+            // A subsequent complete read supersedes the brief's limited scope.
+            let last = self.evidence_log.iter().rposition(|o| {
+                matches!(
+                    o["kind"].as_str(),
+                    Some("read" | "read_all" | "read_lines" | "read_re")
+                )
+            });
+            let brief = self
+                .evidence_log
+                .iter()
+                .rposition(|o| o == observation)
+                .unwrap();
+            if last.is_none_or(|last| last < brief) {
+                return Err("incomplete brief: a bounded overview cannot prove absence or a count; use read/read_all".into());
+            }
+        }
+        if self.tree.is_some() {
+            self.incomplete_tree("count", "document")?;
+        }
+        let Some(tree) = &self.tree else {
+            return Ok(());
+        };
+        let text = tree.root.prose();
+        let more_items = tree.root.walk().find(|n| {
+            matches!(n.role.as_str(), "button" | "link")
+                && !n.states.iter().any(|s| s == "disabled")
+                && normalize(&n.name).contains("load more")
+        });
+        let pages = regex::Regex::new(r"(?i)page\s+(\d+)\s+of\s+(\d+)").unwrap();
+        let missing_page = pages.captures(&text).and_then(|c| {
+            let total = c[2].parse::<usize>().unwrap_or(0);
+            (1..=total).find(|page| {
+                !self.collection_pages.contains(&format!(
+                    "{}#{page}",
+                    tree.url.split('?').next().unwrap_or(&tree.url)
+                ))
+            })
+        });
+        let next = more_items.or_else(|| {
+            missing_page.and_then(|page| {
+                tree.root.walk().find(|n| {
+                    matches!(n.role.as_str(), "button" | "link")
+                        && (normalize(&n.name) == format!("page {page}")
+                            || normalize(&n.name) == "next")
+                })
+            })
+        });
+        let continuation = next.map(|n| serde_json::json!({"command":["click",format!("{} {}", n.role, webjit_core::quote(&n.name))]}));
+        let reason = if more_items.is_some() {
+            Some("more_items")
+        } else if missing_page.is_some() {
+            Some("more_pages")
+        } else {
+            None
+        };
+        if let Some(reason) = reason {
+            self.record_observation("count", "document", &text, Some(reason));
+            if let Some(continuation) = continuation {
+                self.evidence_log.last_mut().unwrap()["completeness"]["continuation"] =
+                    continuation;
+            }
+            return Err(format!(
+                "incomplete {reason}: retrieve the remaining records before claiming a total"
+            ));
+        }
+        Ok(())
     }
 
     /// Load a known destination's SDK before a program navigates there from a blank tab.
@@ -309,6 +482,10 @@ impl Executor {
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
+        self.evidence_log.clear();
+        self.action_outcomes.clear();
+        self.pending_action_error = None;
+        self.collection_pages.clear();
         self.evidence.clear();
         self.unverified.clear();
         self.first_navigation = None;
@@ -341,11 +518,6 @@ impl Executor {
         Ok(())
     }
 
-    /// Reject clicks whose settled effect report contains no observable consequence.
-    pub fn with_strict_effects(mut self, strict: bool) -> Self {
-        self.strict_effects = strict;
-        self
-    }
     /// How long `expect` keeps re-checking before it fails (default ten seconds).
     pub fn with_expect_wait(mut self, wait: std::time::Duration) -> Self {
         self.expect_wait = wait;
@@ -720,6 +892,15 @@ impl Executor {
                     );
                 }
             }
+            if let (Stmt::Scroll { dy }, Some(scroll)) = (stmt, self.scroll_action.clone()) {
+                let report = self.env(scroll(*dy)).await?;
+                let reason = report["reason"].as_str().map(str::to_owned);
+                self.action_outcomes.push(report);
+                if let Some(reason) = reason {
+                    return Err(reason);
+                }
+                continue;
+            }
             let mut effect = self
                 .env(async {
                     match stmt {
@@ -782,24 +963,34 @@ impl Executor {
                 }
             }
 
-            let effect = effect?;
+            let (kind, target) = match stmt {
+                Stmt::Click { target } => ("click", target_text(target)),
+                Stmt::Fill { target, .. } => ("fill", target_text(target)),
+                Stmt::Select { target, .. } => ("select", target_text(target)),
+                Stmt::Key { keys } => ("key", keys.clone()),
+                Stmt::Scroll { dy } => ("scroll", dy.to_string()),
+                _ => unreachable!(),
+            };
+            let effect = match effect {
+                Ok(effect) => effect,
+                Err(reason) => {
+                    self.action_outcomes.push(serde_json::json!({"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":Effect::default()}));
+                    return Err(reason);
+                }
+            };
             if let Some(effect) = effect {
                 self.effects.push(StepEffect {
                     step: start + offset,
                     effect,
                 });
-                if (self.strict_effects || effect.obscured_bypassed) && !effect.any() {
-                    if let Stmt::Click { target } = stmt {
-                        return Err(format!(
-                            "click had no effect on {}",
-                            if let Some(r) = target.r#ref {
-                                format!("e{r}")
-                            } else {
-                                format!("{} {}", target.role, webjit_core::quote(&target.name))
-                            }
-                        ));
-                    }
+                let report = effect_report(kind, &target, effect);
+                let reason = report["reason"].as_str().map(str::to_owned);
+                self.action_outcomes.push(report);
+                if let Some(reason) = reason {
+                    return Err(reason);
                 }
+            } else {
+                self.action_outcomes.push(serde_json::json!({"kind":kind,"target":target,"outcome":"effect","reason":null}));
             }
         }
         let settled = self
@@ -881,7 +1072,10 @@ impl Executor {
         if let Some(target) = target {
             if *all {
                 let mut out = Vec::new();
-                for index in 0..500 {
+                for index in 0..tree.root.walk().count() {
+                    if index > 0 && target.r#ref.is_some() {
+                        break;
+                    }
                     let mut t = target.clone();
                     t.index = index;
                     match resolve_read(tree, &t) {
@@ -932,30 +1126,26 @@ impl Executor {
                 self.tree = None;
                 self.env(async {
                     surface.navigate(url).await?;
-                    surface.settle().await?;
                     Ok(())
                 })
                 .await?;
+                self.ready("navigate", url).await?;
                 self.check_landing().await?;
+                self.action_outcomes.push(serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}}));
             }
             stmt if stmt.is_action() => {
                 self.observe().await?;
                 let step = self.effects.len();
-                if let Err(error) = self.act(std::slice::from_ref(stmt), step).await {
-                    if error.starts_with("click had no effect")
-                        || error.starts_with("ref e")
-                        || error.starts_with("landed on an error page (")
-                    {
-                        return Err(error);
-                    }
-                    if self.dismiss_dialog().await {
-                        self.act(std::slice::from_ref(stmt), step).await?;
-                    } else {
-                        return Err(error);
-                    }
-                }
+                self.act(std::slice::from_ref(stmt), step).await?;
             }
-            Stmt::Expect { .. } => {
+            Stmt::Expect { absent, .. } => {
+                self.ready("expect", &format!("{stmt:?}")).await?;
+                self.tree = None;
+                if *absent {
+                    self.observe().await?;
+                    self.incomplete_tree("expect", &format!("{stmt:?}"))?;
+                    self.count_evidence("No matches")?;
+                }
                 let deadline = Instant::now() + self.expect_wait;
                 loop {
                     self.observe().await?;
@@ -978,6 +1168,8 @@ impl Executor {
                     }
                 }
                 self.guards.push(format!("{stmt:?}"));
+                let text = self.tree.as_ref().unwrap().root.prose();
+                self.record_observation("expect", &format!("{stmt:?}"), &text, None);
             }
             Stmt::Read { .. } => {
                 self.observe().await?;

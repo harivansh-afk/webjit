@@ -2,9 +2,8 @@
 //!
 //! Main frame decides. Quiet means: parsed document, no in-page fetch or XHR pending, no
 //! DOM mutation for 50 ms, no visible loading indicator, and no
-//! blocking network request younger than two seconds. Child frames are not consulted: hidden
-//! and offscreen iframes never get animation frames and long polls never end, and on
-//! canvas.its.virginia.edu that made every step wait the full timeout.
+//! blocking network request younger than two seconds. Visible same-origin frames and
+//! open shadow roots participate without depending on animation frames.
 
 mod navigation;
 pub mod profile;
@@ -25,7 +24,39 @@ pub const QUIET_SCRIPT: &str = r#"(() => {
   const touch = () => { q.idle = performance.now(); for (const f of q.listeners) f(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
-  new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+  const observed = new WeakSet();
+  q.observe = root => {
+    if (observed.has(root)) return;
+    observed.add(root);
+    new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(root, {subtree: true, childList: true, attributes: true, characterData: true});
+  };
+  q.observe(document);
+  q.busy = (root = document) => {
+    const visible = n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+      !n.closest('[aria-hidden="true"],[inert]') && Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0);
+    const indicators = '[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading,[class*="skeleton" i],[class*="spinner" i],[class*="placeholder" i]';
+    if (Array.from(root.querySelectorAll(indicators)).some(n => visible(n) && !n.matches('input,textarea'))) return true;
+    // Literal loading/redirect shells also occur without ARIA or CSS conventions.
+    if (Array.from(root.querySelectorAll('p,li,div,span,button,article,[role="status"]')).some(n =>
+      n.childElementCount === 0 && /^(loading|please wait|redirecting)(?:\s*[.\u2026]*)?$/i.test(n.textContent.trim()) && visible(n))) return true;
+    // A positive result header paired with an empty collection is not content.
+    for (const header of root.querySelectorAll('p,h1,h2,h3,h4,[role="status"],[aria-live]')) {
+      if (!/\b[1-9][\d,]*\s+(?:results?|products?|items?|records?)\b/i.test(header.textContent) || !visible(header)) continue;
+      const scope = header.closest('main,section,article,[role="region"]') || root;
+      const lists = Array.from(scope.querySelectorAll('ul,ol,[role="list"],[role="grid"],tbody')).filter(n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !n.closest('[aria-hidden="true"],[inert]'));
+      if (lists.length && lists.every(n => !n.querySelector('li,[role="listitem"],[role="row"],tr'))) return true;
+    }
+    for (const host of root.querySelectorAll('*')) {
+      if (host.shadowRoot && visible(host)) { q.observe(host.shadowRoot); if(q.busy(host.shadowRoot)) return true; }
+      if (host.tagName === 'IFRAME' && visible(host)) {
+        try {
+          const doc = host.contentDocument;
+          if (doc) { q.observe(doc); if(doc.readyState === 'loading' || q.busy(doc)) return true; }
+        } catch (_) { /* Cross-origin frames are marked incomplete by lift. */ }
+      }
+    }
+    return false;
+  };
   const start = () => { q.pending++; q.requests++; touch(); };
   const end = () => { q.pending--; touch(); };
   const f = window.fetch;
@@ -58,12 +89,9 @@ const QUIET_WAIT: &str = r#"(timeout => new Promise(resolve => {
     removeEventListener('transitionend', check, true); removeEventListener('animationend', check, true);
     resolve(ready);
   };
-  const busy = () => Array.from(document.querySelectorAll('[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading'))
-    .some(n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
-      Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0));
   const check = () => {
     clearTimeout(timer);
-    if (document.readyState === 'loading' || q.pending || busy()) return;
+    if (document.readyState === 'loading' || q.pending || q.busy()) return;
     const remaining = 50 - (performance.now() - q.idle);
     if (remaining > 0) timer = setTimeout(check, remaining + 1);
     else finish(true);
@@ -91,7 +119,6 @@ struct NetState {
     last_activity: Option<Instant>,
     requests: u64,
     navigations: u64,
-    revision: u64,
 }
 
 /// Tracks network activity for one page and answers `settle`.
@@ -130,9 +157,6 @@ impl Settler {
                     continue;
                 }
                 let mut s = net2.lock().unwrap();
-                if ev.method.starts_with("Network.") || ev.method == "Page.frameNavigated" {
-                    s.revision += 1;
-                }
                 let id = ev.params["requestId"]
                     .as_str()
                     .unwrap_or_default()
@@ -174,12 +198,6 @@ impl Settler {
         self.net.lock().unwrap().last_activity = Some(Instant::now());
     }
 
-    /// A speculative lift is reusable only if no resource/lifecycle activity
-    /// occurred while it ran. DOM identity/mutations are checked by the caller too.
-    pub fn revision(&self) -> u64 {
-        self.net.lock().unwrap().revision
-    }
-
     /// Recorder attribution uses the same action boundary on both browser engines.
     pub fn record_action(&self, kind: &str, target: &str) -> Value {
         self.page
@@ -205,7 +223,7 @@ impl Settler {
         let function = r#"function() {
             const q = window.__webjitQuiet;
             q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
-                        url: location.href};
+                        url: location.href, dom: document.documentElement.outerHTML};
             const t = q.action.target;
             q.action.value = t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null;
             q.mutations = 0; q.requests = 0;
@@ -239,7 +257,7 @@ impl Settler {
             const t = a && a.target;
             return {focus_moved: !a || a.focus !== document.activeElement,
                 value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),
-                dom_mutated: !!q && q.mutations > 0, request_started: !!q && q.requests > 0,
+                dom_mutated: !!a && a.dom !== document.documentElement.outerHTML, request_started: !!q && q.requests > 0,
                 navigation_started: false, url_changed: !!a && a.url !== location.href};
         })()"#).await?;
         let url = self.page.eval("location.href").await?;
@@ -260,6 +278,11 @@ impl Settler {
             .map(|t| now.duration_since(t) >= Duration::from_millis(50))
             .unwrap_or(true);
         !blocking && idle
+    }
+
+    /// Nonblocking readiness metadata for bounded observations.
+    pub async fn content_ready(&self) -> Result<bool> {
+        Ok(self.page.eval("document.readyState !== 'loading' && !!window.__webjitQuiet && !__webjitQuiet.pending && !__webjitQuiet.busy() && performance.now()-__webjitQuiet.idle >= 50").await? == true)
     }
 
     /// Returns true when quiet, false on timeout. Elapsed is reported by the caller's span.

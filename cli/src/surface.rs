@@ -9,7 +9,7 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 use tokio::sync::Mutex;
 use webjit_cdp::{Browser, Page};
-use webjit_core::{Effect, Ref, Surface, SurfaceError, Tabs, Tree};
+use webjit_core::{Effect, Ref, Surface, SurfaceError, Tabs, Target, Tree};
 use webjit_settle::{NavigationBarrier, Settler};
 
 use crate::profile::span;
@@ -56,6 +56,61 @@ impl ChromeSurface {
             foreground,
             _session_lock: None,
         })
+    }
+
+    /// A read materializes its whole target, independently of overview budgets.
+    pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+        if !self.settle().await? {
+            return Err(SurfaceError::Action("incomplete pending_render: content is still loading; retry the read after the page is ready".into()));
+        }
+        let tree = self.fresh_tree().await?;
+        if tree.root.states.iter().any(|s| s == "pending_render") {
+            return Err(SurfaceError::Action("incomplete pending_render: content changed during the read; retry after it settles".into()));
+        }
+        if !tree.root.states.iter().any(|s| s == "partial") {
+            return Ok(tree);
+        }
+        if let Some(target) = target {
+            let backend = target
+                .r#ref
+                .or_else(|| webjit_core::resolve(&tree, &target).ok().map(|n| n.r#ref));
+            if let Some(backend) = backend {
+                let tree = webjit_lift::snapshot_subtree(&self.page, backend)
+                    .await
+                    .map_err(err)?;
+                if tree.root.states.iter().any(|s| s == "partial") {
+                    return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
+                }
+                return Ok(tree);
+            }
+        }
+        let tree = webjit_lift::complete_snapshot(&self.page)
+            .await
+            .map_err(err)?;
+        if tree.root.states.iter().any(|s| s == "partial") {
+            return Err(SurfaceError::Action("incomplete partial_tree: inaccessible frame content; read an accessible target instead".into()));
+        }
+        Ok(tree)
+    }
+
+    pub async fn scroll_report(&self, dy: i64) -> Result<Value, SurfaceError> {
+        let before = self.page.eval("[scrollX,scrollY]").await.map_err(err)?;
+        let mark = self.settler.mark_action(None).await.map_err(err)?;
+        self.scroll(dy).await?;
+        self.settle().await?;
+        let effect = self.settler.effect(mark).await.map_err(err)?;
+        let after = self.page.eval("[scrollX,scrollY]").await.map_err(err)?;
+        let mut report = webjit_program::effect_report(
+            "scroll",
+            &dy.to_string(),
+            serde_json::from_value(effect).map_err(|e| err(e.into()))?,
+        );
+        report["effect"]["scroll_changed"] = json!(before != after);
+        if before != after {
+            report["outcome"] = json!("effect");
+            report["reason"] = Value::Null;
+        }
+        Ok(report)
     }
 
     async fn record_action(&self, kind: &str, r: Option<Ref>, fallback: &str) {
@@ -183,28 +238,15 @@ impl ChromeSurface {
     async fn wait(&self) -> Result<bool> {
         let started = std::time::Instant::now();
         let result = if let Some(navigation) = &self.navigation {
-            navigation.settle(5000).await.map(|r| r.stable)
-        } else {
-            const STAMP: &str = "document.readyState === 'loading' || !window.__webjitQuiet ? null : [performance.timeOrigin,location.href,__webjitQuiet.mutations]";
-            let before = self.page.eval(STAMP).await.unwrap_or(Value::Null);
-            if before.is_null() {
-                self.settler.settle().await
-            } else {
-                let revision = self.settler.revision();
-                let (quiet, tree) = tokio::join!(
-                    self.settler.settle(),
-                    tokio::time::timeout(self.settler.timeout, webjit_lift::snapshot(&self.page)),
-                );
-                if matches!(quiet, Ok(true))
-                    && self.page.eval(STAMP).await.unwrap_or(Value::Null) == before
-                    && revision == self.settler.revision()
-                {
-                    if let Ok(Ok(tree)) = tree {
-                        *self.cache.lock().await = Some((tree, std::time::Instant::now()));
-                    }
-                }
-                quiet
+            match navigation.settle(5000).await {
+                Ok(result) if result.stable => self.settler.settle().await,
+                Ok(_) => Ok(false),
+                Err(error) => Err(error),
             }
+        } else {
+            // Lifting a document while it is still being replaced can initialize
+            // Chrome's full AX cache before a huge page's size is known.
+            self.settler.settle().await
         };
         self.settle_micros.fetch_add(
             started.elapsed().as_micros() as u64,
@@ -336,6 +378,9 @@ impl Surface for ChromeSurface {
                 }
             }
         }
+        if !self.settler.content_ready().await.map_err(err)? {
+            t.root.states.push("pending_render".into());
+        }
         *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
         Ok(t)
     }
@@ -373,7 +418,7 @@ impl Surface for ChromeSurface {
             .await
             .map_err(err)?;
         let mut refs = Vec::new();
-        for id in result["nodeIds"].as_array().into_iter().flatten().take(100) {
+        for id in result["nodeIds"].as_array().into_iter().flatten() {
             let node = self
                 .page
                 .cmd("DOM.describeNode", json!({"nodeId":id}))
@@ -584,7 +629,20 @@ impl Surface for ChromeSurface {
         if submit {
             self.key_event("Enter", 0).await.map_err(err)?;
         }
-        self.finish(mark).await
+        let effect = self.finish(mark).await?;
+        if !submit
+            && self
+                .call(&self.object(r).await.map_err(err)?, read)
+                .await
+                .map_err(err)?
+                .as_str()
+                != Some(text)
+        {
+            return Err(SurfaceError::Action(format!(
+                "fill value did not equal requested text for e{r}; read the field and retry"
+            )));
+        }
+        Ok(effect)
     }
 
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError> {
@@ -683,7 +741,7 @@ impl Surface for ChromeSurface {
         if let Some(quiet) = self.native_settled.lock().await.take() {
             return Ok(quiet);
         }
-        self.invalidate().await;
+        *self.cache.lock().await = None;
         self.wait().await.map_err(err)
     }
 

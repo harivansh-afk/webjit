@@ -43,6 +43,7 @@ const FUNCTIONS: &[&str] = &[
     "read_re",
     "brief",
     "done",
+    "require",
 ];
 const LIMIT: Duration = Duration::from_secs(60);
 const MAX_SOURCE: usize = 1024 * 1024;
@@ -271,7 +272,69 @@ impl Executor {
         ) {
             self.action_serial += 1;
         }
-        let value = self.python_host_inner(name, args, vars).await?;
+        let action_kind = if name == "press" { "key" } else { name };
+        let action_count = self.action_outcomes.len();
+        let value = match self.python_host_inner(name, args, vars).await {
+            Ok(value) => {
+                if matches!(
+                    name,
+                    "navigate" | "click" | "fill" | "select" | "key" | "press" | "scroll"
+                ) {
+                    self.pending_action_error = None;
+                }
+                value
+            }
+            Err(error)
+                if matches!(
+                    name,
+                    "click" | "fill" | "select" | "key" | "press" | "scroll"
+                ) && self.action_outcomes.len() > action_count
+                    && self.action_outcomes.last().is_some_and(|o| {
+                        o["kind"] == action_kind && o["outcome"] == "no_effect"
+                    }) =>
+            {
+                self.pending_action_error = Some(error);
+                json_object(self.action_outcomes.last().unwrap())
+            }
+            Err(error) => return Err(error),
+        };
+        if matches!(
+            name,
+            "read"
+                | "read_all"
+                | "read_lines"
+                | "read_re"
+                | "exists"
+                | "state"
+                | "fetch"
+                | "brief"
+                | "parallel_read"
+        ) {
+            let json = object_json(value.as_ref(), 0)?;
+            let target = arg(args, 0, if name == "fetch" { "url" } else { "target" })
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_else(|| "document".into());
+            let text = if name == "exists" {
+                self.tree
+                    .as_ref()
+                    .map(|t| t.root.prose())
+                    .unwrap_or_default()
+            } else {
+                crate::grounding::text(&json)
+            };
+            let reason = if name == "brief" && text.contains("completeness=partial") {
+                Some(if text.contains("reason=partial_tree") {
+                    "partial_tree"
+                } else if text.contains("reason=pending_render") {
+                    "pending_render"
+                } else {
+                    "budget"
+                })
+            } else {
+                None
+            };
+            self.record_observation(name, &target, &text, reason);
+        }
         if matches!(
             name,
             "read"
@@ -321,7 +384,8 @@ impl Executor {
             "expect_text" => &["s", "present"],
             "expect" => &["target", "present"],
             "read_re" => &["pattern"],
-            "done" => &["answer"],
+            "done" => &["answer", "proved"],
+            "require" => &["requirement"],
             "brief" | "screenshot" => &[],
             _ => return Err(format!("NameError: unknown host function {name}")),
         };
@@ -414,7 +478,15 @@ impl Executor {
                 tokio::time::sleep(Duration::from_millis(100)).await;
             }
         }
+        if name == "require" {
+            // Legacy declarations are context, never proof of a fact.
+            let _ = s(0)?;
+            return Ok(Obj::none());
+        }
         if name == "done" {
+            if let Some(error) = &self.pending_action_error {
+                return Err(error.clone());
+            }
             let value = object_json(arg(args, 0, "answer").ok_or("done requires an answer")?, 0)?;
             let answer = value
                 .as_str()
@@ -423,6 +495,7 @@ impl Executor {
             if answer.trim().is_empty() {
                 return Err("done requires a non-empty answer".into());
             }
+            self.count_evidence(&answer)?;
             self.unverified =
                 crate::grounding::unverified(&answer, &self.task, &self.evidence, &self.guards);
             if self.unverified.is_empty() {
@@ -633,11 +706,20 @@ impl Executor {
         }
         if matches!(name, "exists" | "state") {
             let t = target()?;
+            self.ready(name, &s(0)?).await?;
             self.observe().await?;
             if let Some(id) = t.r#ref {
                 if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id) {
                     self.canon.insert(id, canonical);
                 }
+            }
+            if name == "exists"
+                && self
+                    .resolve_action(self.tree.as_ref().unwrap(), &t)
+                    .is_err()
+            {
+                self.incomplete_tree(name, &s(0)?)?;
+                self.count_evidence("No matches")?;
             }
             let resolved = self.resolve_action(self.tree.as_ref().unwrap(), &t);
             return if name == "exists" {
@@ -645,6 +727,62 @@ impl Executor {
             } else {
                 resolved.map(node_dict).map_err(surface_error)
             };
+        }
+        if matches!(name, "read" | "read_all" | "read_lines" | "read_re") {
+            if let Some(read_tree) = self.read_tree.clone() {
+                let selected = if matches!(name, "read" | "read_lines") {
+                    Some(target()?)
+                } else {
+                    None
+                };
+                match self.env(read_tree(selected)).await {
+                    Ok(tree) => self.tree = Some(tree),
+                    Err(error) => {
+                        let reason = if error.contains("pending_render") {
+                            "pending_render"
+                        } else {
+                            "partial_tree"
+                        };
+                        self.record_observation(name, &s(0)?, "", Some(reason));
+                        return Err(error);
+                    }
+                }
+            } else {
+                self.ready(name, &s(0)?).await?;
+                self.observe().await?;
+                // find(css) expands a complete physical subtree even when the
+                // surrounding overview remains partial. Certify that scope only.
+                if matches!(name, "read" | "read_lines")
+                    && self
+                        .tree
+                        .as_ref()
+                        .unwrap()
+                        .root
+                        .states
+                        .iter()
+                        .any(|s| s == "partial")
+                {
+                    let target = target()?;
+                    if let Ok(node) = resolve_read(self.tree.as_ref().unwrap(), &target) {
+                        if self.queried_css.contains_key(&node.r#ref)
+                            && !node.walk().any(|n| n.states.iter().any(|s| s == "partial"))
+                        {
+                            let node = node.clone();
+                            self.tree.as_mut().unwrap().root = node;
+                        }
+                    }
+                }
+                self.incomplete_tree(name, &s(0)?)?;
+            }
+            let tree = self.tree.as_ref().unwrap();
+            let page = regex::Regex::new(r"(?i)page\s+(\d+)\s+of\s+\d+").unwrap();
+            if let Some(c) = page.captures(&tree.root.prose()) {
+                self.collection_pages.insert(format!(
+                    "{}#{}",
+                    tree.url.split('?').next().unwrap_or(&tree.url),
+                    &c[1]
+                ));
+            }
         }
         let mut read = false;
         let stmt = match name {
@@ -717,6 +855,13 @@ impl Executor {
             }
         }
         if !read {
+            if stmt.is_action() || matches!(stmt, Stmt::Navigate { .. }) {
+                return Ok(self
+                    .action_outcomes
+                    .last()
+                    .map(json_object)
+                    .unwrap_or_else(Obj::none));
+            }
             return Ok(Obj::none());
         }
         let key = format!(
@@ -728,7 +873,10 @@ impl Executor {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
             let mut values = Vec::new();
-            for i in 0..500 {
+            for i in 0..tree.root.walk().count() {
+                if i > 0 && t.r#ref.is_some() {
+                    break;
+                }
                 let t = Target {
                     index: i,
                     ..t.clone()

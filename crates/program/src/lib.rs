@@ -4,7 +4,9 @@ mod glob;
 mod grounding;
 pub mod sdk;
 mod target;
-pub use executor::{Capture, Executor, Outcome, Status, StepEffect};
+pub use executor::{
+    effect_report, Capture, Executor, Outcome, ReadTree, ScrollAction, Status, StepEffect,
+};
 pub use target::{parse_target, ParseError};
 
 pub mod replay;
