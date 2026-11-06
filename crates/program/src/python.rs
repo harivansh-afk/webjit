@@ -285,7 +285,7 @@ impl Executor {
                 .and_then(|t| webjit_core::resolve(&tree, &t).ok())
                 .and_then(|n| webjit_core::canonical(&tree, n.r#ref));
             if target.is_none() && !matches!(name, "key" | "press") {
-                if self.writes.expected.is_some() || self.navigation_policy.is_some() {
+                if self.writes.expected.is_some() {
                     let reason = "write target cannot be resolved on the live page; inspect the brief and repair the program".to_owned();
                     self.writes.failed = Some(reason.clone());
                     return Err(reason);
@@ -1195,12 +1195,11 @@ impl Executor {
                         .map(|n| (n.to_string(), Obj::function(n.to_string(), None)))
                         .collect();
                     // Preserve original line numbers even in functions defined by an earlier feed.
-                    let guarded =
-                        if self.writes.expected.is_some() || self.navigation_policy.is_some() {
-                            write_contract::instrument_assertions(&source, parsed.syntax())
-                        } else {
-                            source.clone()
-                        };
+                    let guarded = if self.writes.expected.is_some() {
+                        write_contract::instrument_assertions(&source, parsed.syntax())
+                    } else {
+                        source.clone()
+                    };
                     let code = "
 "
                     .repeat(start - 1)

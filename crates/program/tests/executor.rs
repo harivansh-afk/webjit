@@ -534,7 +534,8 @@ async fn wait_observes_delayed_content_and_rejects_invalid_conditions() {
 #[tokio::test]
 async fn css_find_can_act_on_a_grounded_node_omitted_from_the_lift() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone());
+    let mut exec =
+        Executor::new(surface.clone()).with_navigation_policy(Some("https://example.com/"));
     let result = exec.run_python("refs = find('#omitted', by='css')\nassert refs == ['e999']\nclick(refs[0])\ndone('ok')").await;
     assert_eq!(result.status, Status::Done, "{}", result.reason);
     assert!(surface.calls().contains(&"click 999".into()));

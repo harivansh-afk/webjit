@@ -67,6 +67,8 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
     let url = format!("http://{}/", listener.local_addr().unwrap());
     let submissions = Arc::new(AtomicUsize::new(0));
     let stopped = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let changed = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let changed_form = changed.clone();
     let (count, stop) = (submissions.clone(), stopped.clone());
     let server = thread::spawn(move || {
         while !stop.load(Ordering::SeqCst) {
@@ -85,8 +87,10 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
             }
             let body = if post {
                 "<!doctype html><title>Saved</title><main>Submitted</main>"
+            } else if changed_form.load(Ordering::SeqCst) {
+                "<!doctype html><title>Form</title><main><p>Revised form</p><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
             } else {
-                "<!doctype html><title>Form</title><main><form method=post action=/submitted><button>Submit</button></form></main>"
+                "<!doctype html><title>Form</title><main><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
             };
             let response=format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len());
             let _ = stream.write_all(response.as_bytes());
@@ -112,7 +116,7 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
         true
     );
     drop(preferred);
-    let program=format!("navigate({url:?})\nexpect_url({url:?})\nexpect('button \"Submit\"')\nclick('button \"Submit\"')\ndone(read('main'))\n");
+    let program=format!("navigate({url:?})\nexpect_url({url:?})\nexpect('button \"Submit\"')\nfill('textbox Message', 'Hello')\nclick('button \"Submit\"')\ndone(read('main'))\n");
     let file = browser.root.join("submit.py");
     fs::write(&file, &program).unwrap();
     let task = format!("Submit the form at {url}");
@@ -134,10 +138,30 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
     );
     assert_eq!(second["success"], true, "{second}");
     let text = second["text"].as_str().unwrap();
-    assert!(text.starts_with("replayed ("), "{text}");
+    assert!(
+        text.lines().any(|line| line.starts_with("replayed (")),
+        "{text}"
+    );
     assert!(text.contains("write contract: checked"), "{text}");
     assert_eq!(submissions.load(Ordering::SeqCst), 2);
-    println!("PASS submissions=2 registry_replayed=true live_contract_checked=true");
+    changed.store(true, Ordering::SeqCst);
+    let third = browser.command(&["do", file.to_str().unwrap(), "--task", &task]);
+    println!(
+        "CHANGED_FORM {}",
+        serde_json::to_string_pretty(&third).unwrap()
+    );
+    assert_eq!(third["success"], false, "{third}");
+    let text = third["text"].as_str().unwrap();
+    assert!(
+        text.contains("DEOPT at step") && text.contains("write contract missing or target changed"),
+        "{text}"
+    );
+    assert_eq!(
+        submissions.load(Ordering::SeqCst),
+        2,
+        "changed form must deopt before submitting"
+    );
+    println!("PASS first_visit_submitted=true submissions=2 registry_replayed=true live_contract_checked=true changed_form_deopt=true");
     drop(browser);
     stopped.store(true, Ordering::SeqCst);
     server.join().unwrap();

@@ -514,7 +514,12 @@ async fn replay_bound(
         }
     }
     let url = surface.url().await?;
-    if !accepted && (variant.is_some() || exec.write_attempted() || !outcome.effects.is_empty()) {
+    if !accepted
+        && (variant.is_some()
+            || exec.write_attempted()
+            || exec.write_contract_failed()
+            || !outcome.effects.is_empty())
+    {
         let brief = if outcome.brief.is_empty() {
             // A program can reach done and still fail replay grounding. It has
             // no executor deopt yet, so materialize the same bounded context.
