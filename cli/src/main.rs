@@ -64,6 +64,15 @@ enum Cmd {
         file: Option<String>,
         #[arg(long)]
         task: String,
+        /// Replay a stored program with new slot values.
+        #[arg(long, conflicts_with_all = ["base", "file"])]
+        reuse: Option<String>,
+        /// Slot values as a JSON object, e.g. '{"p1":"Dune"}'.
+        #[arg(long, requires = "reuse")]
+        args: Option<String>,
+        /// Link a full replacement program to this stored capability.
+        #[arg(long)]
+        base: Option<String>,
     },
     /// Built-in site compiler: ingest, explore, compile.
     Jit {
@@ -151,6 +160,15 @@ enum Cmd {
 }
 #[derive(Subcommand)]
 enum RegistryCmd {
+    /// Suggest the closest reusable programs for a host and task.
+    Nearest {
+        #[arg(long)]
+        site: String,
+        #[arg(long)]
+        task: String,
+        #[arg(short = 'k', long, default_value_t = 2)]
+        k: usize,
+    },
     /// List stored programs, optionally for one site.
     List { site: Option<String> },
     /// Clear stored programs, optionally for one site.
@@ -227,10 +245,33 @@ async fn go(cli: &Cli) -> Result<bool> {
             println!("{}", ops.look(name, url.as_deref(), task.as_deref()).await?);
             return Ok(true);
         }
-        Cmd::Do { file, task } => {
+        Cmd::Do {
+            file,
+            task,
+            reuse,
+            args,
+            base,
+        } => {
             let src = match file.as_deref() {
+                _ if reuse.is_some() => String::new(),
                 Some(f) if f != "-" => std::fs::read_to_string(f)?,
                 _ => std::io::read_to_string(std::io::stdin())?,
+            };
+            let src = if reuse.is_some() || base.is_some() {
+                program::request_source(
+                    &src,
+                    &program::DoOptions {
+                        reuse: reuse.clone(),
+                        args: args
+                            .as_deref()
+                            .map(serde_json::from_str)
+                            .transpose()?
+                            .unwrap_or_default(),
+                        base: base.clone(),
+                    },
+                )?
+            } else {
+                src
             };
             let result = ops.do_task(name, &src, task).await?;
             println!("{}", result.text());
@@ -270,6 +311,25 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Registry { cmd } => {
             let reg = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
             match cmd {
+                RegistryCmd::Nearest { site, task, k } => {
+                    let items = reg.nearest(site.as_str(), task, *k);
+                    let text = items
+                        .iter()
+                        .map(|n| {
+                            format!(
+                                "{} {} slots={} ok={} fail={}\n    {}",
+                                n.id,
+                                n.capability.goal_template,
+                                serde_json::to_string(&n.capability.params).unwrap(),
+                                n.capability.ok,
+                                n.capability.fail,
+                                n.capability.program.replace('\n', " ")
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    json!({"text": text, "items": items})
+                }
                 RegistryCmd::List { site } => {
                     let items = reg.list(site.as_deref());
                     let text = items

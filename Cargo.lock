@@ -3508,7 +3508,9 @@ dependencies = [
  "ruff_text_size",
  "serde",
  "serde_json",
+ "url",
  "webjit-core",
+ "webjit-program",
 ]
 
 [[package]]

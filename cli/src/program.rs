@@ -1,6 +1,6 @@
 //! Caller-authored Python execution and evidence-checked registry replay.
 use crate::surface::{ChromeSurface, ChromeTabs};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{sync::Arc, time::Instant};
@@ -83,9 +83,32 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         opened: Mutex::new(vec![]),
     });
     (
-        Executor::new(surface as Arc<dyn Surface>).with_tabs(tabs.clone(), 6),
+        Executor::new(surface as Arc<dyn Surface>)
+            .with_reuse(Arc::new(webjit_registry::Registry::open(
+                webjit_registry::Registry::default_root(),
+            )))
+            .with_tabs(tabs.clone(), 6),
         tabs,
     )
+}
+
+/// Options for the do reuse/edit fast paths. MCP callers can pass these through request_source.
+#[derive(Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DoOptions {
+    pub reuse: Option<String>,
+    #[serde(default)]
+    pub args: std::collections::BTreeMap<String, String>,
+    pub base: Option<String>,
+}
+
+/// Carry a typed request through the existing Ops continuation/session machinery.
+/// The header is consumed before Python runs; ordinary source remains unchanged.
+pub fn request_source(source: &str, options: &DoOptions) -> Result<String> {
+    Ok(format!(
+        "# webjit-do: {}\n{source}",
+        serde_json::to_string(options)?
+    ))
 }
 
 /// Execute caller-authored Python. Cache only returns with checked evidence.
@@ -96,9 +119,57 @@ pub async fn execute(
     task: Option<&str>,
     prior: Option<&Continuation>,
 ) -> Result<ProgramResult> {
+    let (src, options) = if let Some(request) = src.strip_prefix("# webjit-do: ") {
+        let (header, source) = request.split_once('\n').unwrap_or((request, ""));
+        (source, serde_json::from_str::<DoOptions>(header)?)
+    } else {
+        (src, DoOptions::default())
+    };
+    anyhow::ensure!(
+        options.reuse.is_none() || options.base.is_none(),
+        "reuse and base are mutually exclusive; choose replay or a replacement program"
+    );
+    anyhow::ensure!(
+        options.reuse.is_some() || options.args.is_empty(),
+        "args requires reuse; put literals in a replacement program"
+    );
     let start = Instant::now();
     let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
     let initial_url = surface.url().await?;
+    if let Some(id) = &options.reuse {
+        anyhow::ensure!(
+            src.trim().is_empty(),
+            "reuse cannot also take program source; use base for an edited replacement"
+        );
+        let bound = registry.bind(id, &options.args)?;
+        let key = task_key(task, &bound.program, &initial_url)
+            .context("reuse requires a task; pass the user's new request")?;
+        anyhow::ensure!(
+            webjit_registry::site_of(&key).as_deref() == Some(&bound.capability.site),
+            "reuse belongs to {}; use base with a replacement program for a different host",
+            bound.capability.site
+        );
+        let mut result = replay_bound(&registry, browser, surface, &key, bound, Some(id))
+            .await?
+            .context("reuse did not complete; inspect the page and repair the program")?;
+        if !result.success {
+            result.continuation = Some(Continuation {
+                task: task.unwrap_or_default().to_owned(),
+                source: String::new(),
+                url: initial_url,
+                cacheable: false,
+            });
+        }
+        return Ok(result);
+    }
+    if let Some(id) = &options.base {
+        registry.bind(id, &Default::default())?;
+        anyhow::ensure!(
+            !src.trim().is_empty(),
+            "base requires a replacement program"
+        );
+    }
+    let prior = prior.filter(|_| options.base.is_none());
     let repairing = prior.is_some_and(|p| task == Some(p.task.as_str()));
     let prior = prior.filter(|p| {
         // An explicit restart at the task's first URL supersedes a repair history.
@@ -111,7 +182,8 @@ pub async fn execute(
     let key = task_key(task, src, &initial_url);
     let goal = key.as_deref();
     if let Some(goal) = goal.filter(|goal| {
-        !repairing
+        options.base.is_none()
+            && !repairing
             && registry
                 .find(goal)
                 .is_some_and(|bound| bound.program.trim() == src.trim())
@@ -165,7 +237,7 @@ pub async fn execute(
                 source
             };
             if webjit_registry::site_of(goal).is_some() {
-                registry.store(goal, &stored, proof)?;
+                registry.store_linked(goal, &stored, proof, options.base.as_deref())?;
             }
         }
     }
@@ -215,6 +287,17 @@ pub async fn replay(
     let Some(bound) = registry.find(goal) else {
         return Ok(None);
     };
+    replay_bound(registry, browser, surface, goal, bound, None).await
+}
+
+async fn replay_bound(
+    registry: &webjit_registry::Registry,
+    browser: Arc<Browser>,
+    surface: Arc<ChromeSurface>,
+    goal: &str,
+    bound: webjit_registry::Bound,
+    variant: Option<&str>,
+) -> Result<Option<ProgramResult>> {
     let start = Instant::now();
     let (exec, tabs) = executor(browser, surface.clone());
     let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
@@ -228,11 +311,21 @@ pub async fn replay(
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
         && blocked(&surface.verified_brief(1500).await?).is_none();
     registry.record(&bound.path, accepted);
+    if accepted {
+        if let Some(base) = variant {
+            registry.store_linked(
+                goal,
+                &bound.program,
+                exec.proof_summary().unwrap(),
+                Some(base),
+            )?;
+        }
+    }
     let url = surface.url().await?;
-    if !accepted && !outcome.effects.is_empty() {
+    if !accepted && (variant.is_some() || !outcome.effects.is_empty()) {
         return Ok(Some(ProgramResult {
             error: Some(format!(
-                "DEOPT at step {}: replay stopped after an action: {}\n{}",
+                "DEOPT at step {}: replay stopped: {}\n{}",
                 outcome.step,
                 if outcome.reason.is_empty() {
                     format!("unverified: {}", exec.unverified.join(", "))
@@ -295,6 +388,10 @@ fn blocked(brief: &str) -> Option<String> {
 #[cfg(test)]
 #[path = "navigation_tests.rs"]
 mod navigation_policy_tests;
+
+#[cfg(test)]
+#[path = "reuse_tests.rs"]
+mod reuse_tests;
 
 #[cfg(test)]
 mod tests {

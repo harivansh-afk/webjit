@@ -19,6 +19,10 @@ pub type ProofSummary = BTreeMap<String, String>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Capability {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub platform: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(default)]
@@ -65,6 +69,7 @@ fn default_language() -> String {
     "legacy".into()
 }
 
+#[derive(Clone)]
 pub struct Registry {
     pub root: PathBuf,
 }
@@ -247,6 +252,20 @@ impl Registry {
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
     pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
+        self.store_linked(goal, program, proof, None)
+    }
+
+    /// Store a new, independently grounded variant and retain its ancestry.
+    pub fn store_linked(
+        &self,
+        goal: &str,
+        program: &str,
+        proof: &ProofSummary,
+        base: Option<&str>,
+    ) -> Result<PathBuf> {
+        if let Some(id) = base {
+            self.bind(id, &BTreeMap::new())?;
+        }
         let language = "py";
         anyhow::ensure!(
             valid_proof(proof),
@@ -270,6 +289,10 @@ impl Registry {
             let mut h = std::collections::hash_map::DefaultHasher::new();
             normalize(&goal_t).hash(&mut h);
             language.hash(&mut h);
+            if let Some(base) = base {
+                base.hash(&mut h);
+                program.hash(&mut h);
+            }
             format!("{:08x}", h.finish() as u32)
         };
         let path = dir.join(format!("{slug}-{hash}.json"));
@@ -277,6 +300,8 @@ impl Registry {
             .ok()
             .and_then(|s| serde_json::from_str::<Capability>(&s).ok());
         let cap = Capability {
+            platform: Site::from_goal(goal).platform,
+            base: base.map(str::to_owned),
             language: language.to_string(),
             contract_version: CONTRACT_VERSION,
             proof_summary: Some(proof.clone()),
@@ -285,7 +310,7 @@ impl Registry {
             program: prog_t,
             params,
             created: chrono_now(),
-            ok: existing.as_ref().map(|c| c.ok).unwrap_or(0),
+            ok: existing.as_ref().map(|c| c.ok).unwrap_or(0) + 1,
             fail: 0,
         };
         std::fs::write(&path, serde_json::to_string_pretty(&cap)?)?;
@@ -326,6 +351,9 @@ impl Registry {
         n
     }
 }
+
+mod nearest;
+pub use nearest::{brief_section, Nearest, Site};
 
 fn chrono_now() -> String {
     let secs = std::time::SystemTime::now()
