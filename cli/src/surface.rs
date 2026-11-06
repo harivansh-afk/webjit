@@ -505,10 +505,18 @@ impl Surface for ChromeSurface {
                 .unwrap()
                 .observed_origins(&self.page.session),
         );
-        self.page
-            .fetch_options(url, method, body, headers, allow_write, allowed, options)
-            .await
-            .map_err(err)
+        webjit_program::sdk_fetch::fetch(
+            &self.page,
+            url,
+            method,
+            body,
+            headers,
+            allow_write,
+            allowed,
+            options,
+        )
+        .await
+        .map_err(SurfaceError::Action)
     }
 
     async fn document_status(&self) -> Result<Option<u16>, SurfaceError> {

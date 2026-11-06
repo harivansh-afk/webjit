@@ -197,7 +197,7 @@ press(name); scroll(dy)
 expect_url(glob); expect_text(text, present=True); expect(target, present=True)
 read(target); read_all(target); read_lines(target); read_re(pattern)
 exists(target); state(target); find(query, by='text'); wait(text=None, url=None, timeout=10)
-requests(filter=''); fetch(url, method='GET', body=None, headers=None, allow_write=False)
+requests(filter=''); fetch(url, method='GET', body=None, headers=None, allow_write=False, again=False)
 js(expr); screenshot(); brief(); parallel_read(urls, target)
 done(answer)
 ```
@@ -218,6 +218,51 @@ execution. Old evidence-contract entries are ineligible (`registry prune`).
 
 Read targets for absent landmarks such as main, article or navigation fall back
 to the document. Action targets remain strict.
+
+### Fetch and writes
+
+`fetch` uses process-side HTTP with the page's current browser cookies and observed
+application headers. Every call and redirect reads `Network.getCookies` for its
+exact URL; HttpOnly and same-site cookies remain usable. Response `Set-Cookie`
+headers are applied through `Network.setCookie` before the next request. Results
+report `status`, final `url`, `body`, `transport`, `set_cookie_applied` and cookie
+application errors. Binary bodies report size and MIME type instead of bytes.
+Decoded bodies are capped at 1 MiB with explicit `truncated` and `truncation`
+metadata; charset replacement is marked with `encoding_errors`. Non-2xx bodies
+remain available for diagnosis. SDK calls reject truncated responses.
+
+Redirects require the current origin or an atlas/browser-observed origin, with at
+most ten hops. Cross-origin hops drop application credentials; cross-host hops
+also omit cookies. The request timeout is 30 seconds. Only idempotent GET requests
+can retry a transport failure, once. Browser auth headers stay in session memory;
+the atlas stores their names and SHA-256 hashes. GET responses with status
+401/403/419 trigger a storage refresh or, for the same origin, an in-page fetch
+with credentials. `transport` identifies `process`, `process-storage-refresh`, or
+`page-fetch`. In-page fallback refuses redirects and retains the decoded size cap.
+
+Writes require both the user's authorization and `allow_write=True`. This includes
+non-GET/HEAD requests and GraphQL mutations, subscriptions, malformed or unproven
+persisted operations. A GraphQL parser selects the actual named operation;
+operation names alone never establish read safety. A persisted hash accompanied
+by its query must match that query's SHA-256; a hash alone is not proof of a read.
+Proven GraphQL queries may use POST without granting write permission; variables
+retain their observed types in compiled functions.
+
+Site functions compile only reads. Writes are sent once, without retries, auth
+refresh retries or redirect following. A write result adds `replayable: false`
+and `changed` with status, response summary and the number of cookies applied.
+An identical URL/method/body write already attempted in the same program run is
+refused, including after a timeout: the server may already have committed it.
+Use `again=True` only when a second attempt is intentional. Attempted writes
+remove the run's replay proof and continuation prefix, so it cannot enter the
+registry. Registry execution's goal-run policy refuses writes before sending,
+including writes from older stored programs. Run a fresh caller-authored program
+to perform an authorized write.
+
+A stored SDK response that fails its schema returns a structured `schema_drift`
+error and disables that function for the host. A normal browser visit recording
+the endpoint can recompile and re-enable it; process replay alone cannot. Use the
+page to learn the new response shape instead of accepting empty or partial rows.
 
 ## Configuration
 

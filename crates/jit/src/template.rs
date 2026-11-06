@@ -41,17 +41,22 @@ pub fn value_type(v: &Value) -> &'static str {
     }
 }
 pub fn gql(request: &Value) -> Value {
-    let graph = webjit_program::replay::url_graphql(string(&request["url"]));
+    let graph = webjit_program::sdk_fetch::url_graphql(string(&request["url"]));
     if !graph.is_null() {
         return graph;
     }
     serde_json::from_str::<Value>(string(&request["post_data"]))
         .ok()
-        .filter(|v| v.is_object() && (v.get("query").is_some() || v.get("operationName").is_some()))
+        .filter(|v| {
+            v.is_object()
+                && (v.get("query").is_some()
+                    || v.get("operationName").is_some()
+                    || v.get("extensions").is_some())
+        })
         .unwrap_or(Value::Null)
 }
 pub fn gql_safe(body: &Value) -> bool {
-    webjit_program::replay::gql_safe(body)
+    webjit_program::sdk_fetch::query_safe(body)
 }
 pub fn is_ssr(r: &Value) -> bool {
     matches!(

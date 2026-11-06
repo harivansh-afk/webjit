@@ -1,6 +1,15 @@
 //! Local per-host SDK metadata. Loading never executes CPython or contacts a model.
 use serde_json::Value;
 use std::path::Path;
+pub fn atlas_root() -> std::path::PathBuf {
+    webjit_core::atlas_dir()
+}
+pub fn complete_response(response: &Value) -> Result<(), String> {
+    if response["truncated"] == true || response["encoding_errors"] == true {
+        return Err(serde_json::json!({"error":"incomplete_sdk_response","url":response["url"],"truncated":response["truncated"],"encoding_errors":response["encoding_errors"],"reason":response["truncation"],"next_step":"request a smaller result or use the page"}).to_string());
+    }
+    Ok(())
+}
 
 #[derive(Clone, Debug)]
 pub struct Sdk {
@@ -293,10 +302,7 @@ impl Sdk {
             if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
                 return Err(format!("SDK {host}: missing Monty target"));
             }
-            let metadata: Value = serde_json::from_slice(
-                &std::fs::read(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
-            )
-            .map_err(|e| e.to_string())?;
+            let metadata = read_optional(&dir.join("endpoints.json"))?;
             endpoints = metadata
                 .as_array()
                 .or_else(|| metadata["endpoints"].as_array())
@@ -308,6 +314,20 @@ impl Sdk {
         origins.dedup();
         for e in &mut endpoints {
             e["observed_origins"] = serde_json::json!(origins);
+            let id = e["id"].as_str().unwrap_or("");
+            if !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                let endpoint_url = url::Url::parse(e["origin"].as_str().unwrap_or(""))
+                    .unwrap_or_else(|_| url.clone());
+                let disabled = dir.join("disabled").join(format!(
+                    "{id}-{}-{}.json",
+                    endpoint_url.scheme(),
+                    endpoint_url.port_or_known_default().unwrap_or(0)
+                ));
+                if !read_optional(&disabled)?[e["origin"].as_str().unwrap_or("")].is_null() {
+                    e["generated"] = serde_json::json!(false);
+                }
+                e["_disabled_file"] = serde_json::json!(disabled);
+            }
         }
         let identities = read_optional(&dir.join("platform.json"))?;
         let identity = &identities[url.origin().ascii_serialization()];
@@ -326,10 +346,9 @@ impl Sdk {
                 if e["generated"] != true
                     || e["method"] != "GET"
                     || e["response_format"] != "json"
-                    || endpoints.iter().any(|h| {
-                        h["generated"] == true
-                            && (h["function"] == e["function"] || h["id"] == e["id"])
-                    })
+                    || endpoints
+                        .iter()
+                        .any(|h| h["function"] == e["function"] || h["id"] == e["id"])
                 {
                     continue;
                 }
@@ -407,7 +426,18 @@ impl Sdk {
         if let Some(recorded) = q["headers"].as_object() {
             for (name, value) in recorded {
                 let key = name.to_ascii_lowercase();
+                if key.starts_with(':') {
+                    continue;
+                }
                 let Some(text) = value.as_str() else { continue };
+                if webjit_cdp::recording::session_header(&key) && !key.contains("cookie") {
+                    if options["auth_headers"].is_null() {
+                        options["auth_headers"] = serde_json::json!({});
+                    }
+                    options["auth_headers"][&key] =
+                        webjit_cdp::recording::redact(&serde_json::json!({&key:text}))[&key]
+                            .clone();
+                }
                 if text.contains("<redacted>") || text.contains('\r') || text.contains('\n') {
                     continue;
                 }
@@ -420,7 +450,8 @@ impl Sdk {
                     options["send_origin"] = serde_json::json!(text == "cors");
                 }
                 // These belong to the browser/session, never to a frozen recording.
-                if key.starts_with("sec-")
+                if webjit_cdp::recording::session_header(&key)
+                    || key.starts_with("sec-")
                     || key.starts_with("proxy-")
                     || key.contains("cookie")
                     || key.contains("authorization")
@@ -498,7 +529,7 @@ impl Sdk {
         {
             return Err("SDK replay rejected: unobserved origin or method".into());
         }
-        if (!e["graphql"].is_null() && !crate::replay::gql_safe(&e["graphql"]))
+        if (!e["graphql"].is_null() && !crate::sdk_fetch::query_safe(&e["graphql"]))
             || (e["graphql"].is_null() && method != "GET")
         {
             return Err("SDK replay rejected: only GET or GraphQL queries can replay".into());
@@ -557,8 +588,21 @@ impl Sdk {
 }
 
 fn read_optional(path: &Path) -> Result<Value, String> {
-    match std::fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display())),
+    use std::io::Read;
+    match std::fs::File::open(path) {
+        Ok(file) => {
+            let mut bytes = Vec::new();
+            file.take(8 * 1024 * 1024 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            if bytes.len() > 8 * 1024 * 1024 {
+                return Err(format!(
+                    "{}: atlas metadata exceeds 8 MiB; recompile this host from fresh recordings",
+                    path.display()
+                ));
+            }
+            serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display()))
+        }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Value::Null),
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
@@ -752,7 +796,7 @@ pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
                 endpoint["origin"].as_str().unwrap_or(""),
                 &reason,
             )?;
-            return Err(format!("{reason}; platform function disabled for this host; use the page or recompile this host"));
+            return Err(serde_json::json!({"error":"schema_drift","function":endpoint["function"],"reason":reason,"disabled_for_host":endpoint["origin"],"next_step":"function disabled for this host; use the page normally to record a fresh schema"}).to_string());
         }
     }
     let value = at(response, &endpoint["row_path"]);
@@ -794,12 +838,17 @@ mod tests {
         let (headers, options) = sdk.replay_options("read", "https://api.test/read").unwrap();
         assert_eq!(
             headers,
-            serde_json::json!({"accept":"application/json", "pelmorex-client":"web", "x-api-key":"public-client-id", "content-type":"application/json"})
+            serde_json::json!({"accept":"application/json", "pelmorex-client":"web", "content-type":"application/json"})
         );
-        assert_eq!(
-            options,
-            serde_json::json!({"page_origin":"https://page.test", "mode":"cors", "referrer":"https://page.test/route", "send_origin":true})
-        );
+        assert_eq!(options["page_origin"], "https://page.test");
+        assert_eq!(options["referrer"], "https://page.test/route");
+        assert_eq!(options["mode"], "cors");
+        assert_eq!(options["send_origin"], true);
+        assert!(options["auth_headers"]["authorization"]
+            .as_str()
+            .unwrap()
+            .starts_with("<redacted sha256:"));
+        assert!(!options.to_string().contains("Bearer private"));
     }
 
     #[test]

@@ -22,7 +22,18 @@ ruff_text_size = "0.0.14"
 
 graphql-parser = "0.4"
 percent-encoding = "2"
+webjit-cdp = { path = "../cdp" }
+reqwest = { workspace = true, features = ["gzip", "brotli", "deflate", "http2"] }
+async-trait.workspace = true
+sha2 = "0.10"
+cookie = "0.18"
+encoding_rs = "0.8"
 
 [dev-dependencies]
 webjit-registry = { path = "../registry" }
-async-trait.workspace = true
+flate2 = "1"
+brotli = "9"
+hyper = { version = "1", features = ["server", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"

@@ -18,6 +18,8 @@ pub struct Recording {
     marks: HashMap<String, Value>,
     next_action: u64,
     pub bodies_pending: usize,
+    // Deliberately excluded from rows/jsonl/atlas. New browser requests replace these.
+    live_headers: HashMap<(String, String, String), Value>,
 }
 impl Default for Recording {
     fn default() -> Self {
@@ -32,23 +34,50 @@ impl Default for Recording {
             marks: HashMap::new(),
             next_action: 0,
             bodies_pending: 0,
+            live_headers: HashMap::new(),
         }
     }
 }
 
+pub fn session_header(name: &str) -> bool {
+    let key = name.to_ascii_lowercase();
+    if matches!(
+        key.as_str(),
+        "x-powered-by" | "x-generator" | "x-discourse-route" | "x-shopify-stage" | "x-gitlab-meta"
+    ) {
+        return false;
+    }
+    [
+        "cookie",
+        "authorization",
+        "token",
+        "secret",
+        "api-key",
+        "apikey",
+        "csrf",
+    ]
+    .iter()
+    .any(|s| key.contains(s))
+        || key.starts_with("x-")
+}
 pub fn redact(headers: &Value) -> Value {
+    use sha2::{Digest, Sha256};
     let mut headers = headers.as_object().cloned().unwrap_or_default();
     for (name, value) in &mut headers {
-        if matches!(
-            name.to_ascii_lowercase().as_str(),
-            "cookie"
-                | "cookie2"
-                | "set-cookie"
-                | "set-cookie2"
-                | "authorization"
-                | "proxy-authorization"
-        ) {
-            *value = json!("<redacted>");
+        let text = value
+            .as_str()
+            .map(str::to_owned)
+            .unwrap_or_else(|| value.to_string());
+        let already_redacted = text == "<redacted>"
+            || text
+                .strip_prefix("<redacted sha256:")
+                .and_then(|s| s.strip_suffix('>'))
+                .is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()));
+        if session_header(name) && !already_redacted {
+            *value = json!(format!(
+                "<redacted sha256:{:x}>",
+                Sha256::digest(text.as_bytes())
+            ));
         }
     }
     Value::Object(headers)
@@ -98,6 +127,36 @@ impl Recording {
         let key = (session.to_string(), id.to_string());
         let now = self.ms();
         match method {
+            "Network.requestWillBeSentExtraInfo" => {
+                if let Some(i) = self.request_ids.iter().rposition(|id| id == &key) {
+                    let row = &self.rows[i];
+                    let origin = row["origin"].as_str().unwrap_or("").to_owned();
+                    let url = row["request"]["url"].as_str().unwrap_or("").to_owned();
+                    let method = row["request"]["method"]
+                        .as_str()
+                        .unwrap_or("GET")
+                        .to_owned();
+                    // Redirect hops reuse requestId and ExtraInfo may arrive late.
+                    // JS credentials come from requestWillBeSent; never transplant a
+                    // late hop's private headers onto another origin's endpoint.
+                    let mut headers = self
+                        .headers_for(session, &origin, &url, &method)
+                        .as_object()
+                        .cloned()
+                        .unwrap_or_default();
+                    for (name, value) in p["headers"]
+                        .as_object()
+                        .into_iter()
+                        .flatten()
+                        .filter(|(n, _)| !session_header(n))
+                    {
+                        headers.insert(name.clone(), value.clone());
+                    }
+                    let headers = Value::Object(headers);
+                    self.remember_headers(session, &origin, &url, &method, &headers);
+                    self.rows[i]["request"]["headers"] = redact(&headers);
+                }
+            }
             "Network.requestWillBeSent" => {
                 if let Some(i) = self.pending.remove(&key) {
                     if p["redirectResponse"].is_object() {
@@ -110,6 +169,13 @@ impl Recording {
                     .map(|u| u.origin().ascii_serialization())
                     .unwrap_or_default();
                 let r = &p["request"];
+                self.remember_headers(
+                    session,
+                    &origin,
+                    r["url"].as_str().unwrap_or(""),
+                    r["method"].as_str().unwrap_or("GET"),
+                    &r["headers"],
+                );
                 let initiator = match p["initiator"]["type"].as_str() {
                     Some("script") => "script",
                     Some("parser") => "parser",
@@ -162,6 +228,45 @@ impl Recording {
             }
         }
     }
+    pub fn remember_headers(
+        &mut self,
+        session: &str,
+        page_origin: &str,
+        raw: &str,
+        method: &str,
+        headers: &Value,
+    ) {
+        if let Ok(mut url) = reqwest::Url::parse(raw) {
+            url.set_query(None);
+            url.set_fragment(None);
+            // Bound session memory just as the public recording is bounded.
+            if self.live_headers.len() < 2048 {
+                self.live_headers.insert(
+                    (
+                        session.into(),
+                        page_origin.into(),
+                        format!("{method} {url}"),
+                    ),
+                    headers.clone(),
+                );
+            }
+        }
+    }
+    pub fn headers_for(&self, session: &str, page_origin: &str, raw: &str, method: &str) -> Value {
+        let Ok(mut url) = reqwest::Url::parse(raw) else {
+            return json!({});
+        };
+        url.set_query(None);
+        url.set_fragment(None);
+        self.live_headers
+            .get(&(
+                session.into(),
+                page_origin.into(),
+                format!("{method} {url}"),
+            ))
+            .cloned()
+            .unwrap_or_else(|| json!({}))
+    }
     /// Host replays cannot grant themselves new origins via a refused redirect.
     pub fn observed_origins(&self, session: &str) -> Vec<String> {
         let mut origins: Vec<_> = self
@@ -205,7 +310,7 @@ impl Recording {
             .map(|u| u.origin().ascii_serialization())
             .unwrap_or_default();
         self.rows.push(json!({"session":session,"origin":origin,"page_url":page,"action":self.action(session),
-            "request":{"url":url,"method":method,"post_data":if body.is_null(){Value::Null}else{json!(body.as_str().map(str::to_owned).unwrap_or_else(||body.to_string()))},"headers":{},"resource_type":"Fetch"},
+            "request":{"url":url,"method":method,"post_data":if body.is_null(){Value::Null}else{json!(body.as_str().map(str::to_owned).unwrap_or_else(||body.to_string()))},"headers":{},"resource_type":"Fetch","transport":"process"},
             "response":{"status":status,"mime":mime,"body":text,"body_truncated":false}}));
     }
     pub fn requests(&self, session: &str, filter: Option<&str>) -> Value {
@@ -281,8 +386,14 @@ mod tests {
         assert_eq!(log.requests("other", None), json!([]));
         let row = &log.rows[1];
         assert_eq!(row.as_object().unwrap().len(), 8);
-        assert_eq!(row["response"]["headers"]["set-cookie"], "<redacted>");
-        assert_eq!(row["request"]["headers"]["AUTHORIZATION"], "<redacted>");
+        assert!(row["response"]["headers"]["set-cookie"]
+            .as_str()
+            .unwrap()
+            .starts_with("<redacted sha256:"));
+        assert!(row["request"]["headers"]["AUTHORIZATION"]
+            .as_str()
+            .unwrap()
+            .starts_with("<redacted sha256:"));
         assert_eq!(row["response"]["body_truncated"], false);
         assert_eq!(row["origin"], "https://example.com");
         assert_eq!(row["timing"].as_object().unwrap().len(), 2);
