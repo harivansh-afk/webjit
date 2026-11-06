@@ -68,9 +68,9 @@
         "title"
       ]
     },
-    "semantics": "other",
-    "data": false,
-    "safe": false,
+    "semantics": "detail",
+    "data": true,
+    "safe": true,
     "triggered_by": [
       "{\"kind\": \"search\"}"
     ],
@@ -112,7 +112,50 @@
     "graphql": null,
     "body": null,
     "observations": 1,
-    "generated": false,
-    "not_generated_reason": "not labelled page content"
+    "generated": true,
+    "not_generated_reason": null,
+    "noun": "article",
+    "row_path": [],
+    "row_fields": [
+      {
+        "name": "title",
+        "path": [
+          "title"
+        ],
+        "type": "str | None"
+      },
+      {
+        "name": "headings",
+        "path": [
+          "headings"
+        ],
+        "type": "list | None"
+      },
+      {
+        "name": "links",
+        "path": [
+          "links"
+        ],
+        "type": "list | None"
+      },
+      {
+        "name": "tables",
+        "path": [
+          "tables"
+        ],
+        "type": "list | None"
+      },
+      {
+        "name": "text_blocks",
+        "path": [
+          "text_blocks"
+        ],
+        "type": "list | None"
+      }
+    ],
+    "function": "detail_article",
+    "signature": "detail_article() -> list[DetailArticleRow]",
+    "pagination": null,
+    "docstring": "Detail article from GET /article.\nReturns DetailArticleRow rows:\n  title (str | None; raw title): 'Fever'\n  headings (list | None; raw headings): ['Symptoms']\n  links (list | None; raw links): [{'text': 'Causes', 'href': 'https://example.com/causes'}]\n  tables (list | None; raw tables): [[['23kg', '23kg']]]\n  text_blocks (list | None; raw text_blocks): ['Chills', 'Symptoms Chills Causes 23kg']\nObserved UI action: ['{\"kind\": \"search\"}']"
   }
 ]

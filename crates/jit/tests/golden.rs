@@ -9,7 +9,7 @@ fn read(path: PathBuf) -> Value {
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
 #[test]
-fn python_template_and_generation_goldens() {
+fn local_template_and_generation_goldens() {
     for name in ["json", "html", "graphql", "cursor"] {
         let dir = fixture(name);
         let rs = webjit_jit::ingest::records(&dir.join("requests.jsonl")).unwrap();
@@ -18,7 +18,13 @@ fn python_template_and_generation_goldens() {
             read(dir.join("templates.json")),
             "{name} templates"
         );
-        let mut es = read(dir.join("labelled.json")).as_array().unwrap().clone();
+        let mut es = webjit_jit::template::templates(&rs);
+        webjit_jit::label::label(&mut es);
+        assert_eq!(
+            serde_json::json!(es),
+            read(dir.join("labelled.json")),
+            "{name} mechanical classification"
+        );
         let source = webjit_jit::generate::generate(&mut es);
         assert_eq!(
             source,
@@ -39,8 +45,8 @@ fn python_template_and_generation_goldens() {
     }
 }
 #[tokio::test]
-async fn python_ingest_goldens() {
-    for name in ["json", "html"] {
+async fn local_ingest_goldens() {
+    for name in ["json", "html", "graphql", "cursor"] {
         let dir = fixture(name);
         let dest = std::env::temp_dir().join(format!(
             "webjit-golden-{name}-{}",
@@ -50,14 +56,21 @@ async fn python_ingest_goldens() {
         webjit_jit::ingest::compile_host(&records, &dest)
             .await
             .unwrap();
+        for file in ["endpoints.json", "sdk.py", "sdk.monty.py", "sdk_brief.md"] {
+            assert_eq!(
+                std::fs::read_to_string(dest.join(file)).unwrap(),
+                std::fs::read_to_string(dir.join("atlas/example.com").join(file)).unwrap(),
+                "{name} {file}"
+            );
+        }
+        // A fresh compile must be byte stable, including source and metadata.
+        let first = std::fs::read(dest.join("endpoints.json")).unwrap();
+        webjit_jit::ingest::compile_host(&records, &dest)
+            .await
+            .unwrap();
         assert_eq!(
-            read(dest.join("endpoints.json")),
-            read(dir.join("python-atlas/example.com/endpoints.json")),
-            "{name} ingest"
-        );
-        assert_eq!(
-            read(dest.join("labels.json")),
-            read(dir.join("python-atlas/example.com/labels.json"))
+            std::fs::read_to_string(dest.join("endpoints.json")).unwrap(),
+            String::from_utf8(first).unwrap()
         );
         std::fs::remove_dir_all(dest).unwrap();
     }

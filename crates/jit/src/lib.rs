@@ -70,15 +70,10 @@ pub fn sorted_json(v: &Value) -> String {
     v.sort_all_objects();
     python_json(&v)
 }
-pub mod answerability;
-pub mod arguments;
 pub mod explore;
 pub mod generate;
 pub mod ingest;
 pub mod label;
-pub mod label_support;
-pub mod links;
-pub mod live;
 pub mod naming;
 pub mod pagination;
 pub fn site_host(site: &str) -> anyhow::Result<String> {

@@ -116,41 +116,22 @@
         }
       }
     ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
-      }
-    ],
     "generated": true,
     "not_generated_reason": null,
-    "noun": "results",
+    "noun": "content",
     "row_path": [
       "results"
     ],
     "row_fields": [
       {
-        "name": "title",
+        "name": "name",
         "path": [
           "name"
         ],
         "type": "str | None"
       },
       {
-        "name": "price",
+        "name": "cost",
         "path": [
           "cost"
         ],
@@ -165,9 +146,9 @@
         "type": "str | None"
       }
     ],
-    "function": "search_results",
-    "signature": "search_results(q: str) -> list[SearchResultsRow]",
+    "function": "search",
+    "signature": "search(q: str) -> list[SearchRow]",
     "pagination": null,
-    "docstring": "Search results from POST /graphql.\nq: query (body q); example '123'\nReturns SearchResultsRow rows:\n  title (str | None; raw name): 'Book'\n  price (float | None; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): 'a'\nObserved UI action: ['{\"kind\": \"search\"}']"
+    "docstring": "Search content from POST /graphql.\nq: query (body q); example '123'\nReturns SearchRow rows:\n  name (str | None; raw name): 'Book'\n  cost (float | None; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): 'a'\nObserved UI action: ['{\"kind\": \"search\"}']"
   }
 ]

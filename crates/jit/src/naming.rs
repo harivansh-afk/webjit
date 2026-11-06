@@ -52,34 +52,11 @@ pub fn noun(e: &Value) -> String {
         !skip.contains(&t.as_str()) && !(t.len() >= 8 && t.chars().all(|c| c.is_ascii_hexdigit()))
     });
     if tokens.is_empty() {
-        tokens = array(&e["field_labels"])
+        tokens = array(&e["params"])
             .iter()
-            .filter(|f| matches!(string(&f["semantics"]), "title" | "id"))
-            .find_map(|f| {
-                let p = array(&f["path"]);
-                (p.len() > 1 && p[p.len() - 2] != "*").then(|| {
-                    words(string(&p[p.len() - 2]))
-                        .into_iter()
-                        .filter(|w| !skip.contains(&w.as_str()))
-                        .collect()
-                })
-            })
-            .unwrap_or_default();
-    }
-    if tokens.is_empty()
-        || matches!(tokens.as_slice(),[s] if matches!(s.as_str(),"collection"|"d"|"v"))
-    {
-        for f in array(&e["field_labels"]) {
-            if matches!(string(&f["semantics"]), "title" | "id") {
-                let path = array(&f["path"]);
-                if let Some(i) = path.iter().position(|p| p == "*") {
-                    if i > 0 && string(&path[i - 1]).len() > 2 {
-                        tokens = words(string(&path[i - 1]));
-                        break;
-                    }
-                }
-            }
-        }
+            .filter(|p| p["location"] == "query")
+            .flat_map(|p| words(string(&p["name"])))
+            .collect();
     }
     tokens.retain(|t| t.len() > 1 && !t.chars().any(|c| c.is_ascii_digit()));
     let result = tokens.into_iter().take(5).collect::<Vec<_>>().join("_");

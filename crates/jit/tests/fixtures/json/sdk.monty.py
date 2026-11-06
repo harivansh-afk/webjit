@@ -74,7 +74,13 @@ def _invoke(endpoint, values, row_type, with_response=False):
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
         elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
-    if endpoint.get('graphql'): body = _json(graph)
+    if endpoint.get('graphql'):
+        if endpoint['method'] == 'GET':
+            for key in graph:
+                value = graph[key]
+                query.append(_quote(key)+'='+_quote(value if isinstance(value,str) else _json(value)))
+            body = None
+        else: body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)
     if endpoint.get('response_format')=='html-lift':
@@ -92,11 +98,11 @@ def _invoke(endpoint, values, row_type, with_response=False):
 
 
 
-_e_4b7fa4c04537 = json.loads('{"id": "e_4b7fa4c04537", "origin": "https://example.com", "template": "/api/items/{path_3}?page={page}&q={q}", "method": "GET", "params": [{"name": "path_3", "location": "path", "type": "int", "example": "123", "required": true, "semantics": "query", "python_name": "q"}, {"name": "page", "location": "query", "type": "int", "example": "1", "required": true, "semantics": "page", "python_name": "page"}, {"name": "q", "location": "query", "type": "str", "example": "book", "required": true, "semantics": "query", "python_name": "q_"}], "response_schema": {"$schema": "http://json-schema.org/schema#", "type": "object", "properties": {"results": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "cost": {"type": ["null", "number"]}, "meta": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}}, "required": ["cost", "name"]}}}, "required": ["results"]}, "row_path": ["results"], "row_fields": [{"name": "title", "path": ["name"], "type": "str | None"}, {"name": "price", "path": ["cost"], "type": "None | float"}, {"name": "meta_sku", "path": ["meta", "sku"], "type": "str | None"}], "body": null, "graphql": null, "response_format": "json", "observed_origins": ["https://example.com"]}')
+_e_4b7fa4c04537 = json.loads('{"id": "e_4b7fa4c04537", "origin": "https://example.com", "template": "/api/items/{path_3}?page={page}&q={q}", "method": "GET", "params": [{"name": "path_3", "location": "path", "type": "int", "example": "123", "required": true, "semantics": "id", "python_name": "item_id"}, {"name": "page", "location": "query", "type": "int", "example": "1", "required": true, "semantics": "page", "python_name": "page"}, {"name": "q", "location": "query", "type": "str", "example": "book", "required": true, "semantics": "query", "python_name": "q"}], "response_schema": {"$schema": "http://json-schema.org/schema#", "type": "object", "properties": {"results": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "cost": {"type": ["null", "number"]}, "meta": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}}, "required": ["cost", "name"]}}}, "required": ["results"]}, "row_path": ["results"], "row_fields": [{"name": "name", "path": ["name"], "type": "str | None"}, {"name": "cost", "path": ["cost"], "type": "None | float"}, {"name": "meta_sku", "path": ["meta", "sku"], "type": "str | None"}], "body": null, "graphql": null, "response_format": "json", "observed_origins": ["https://example.com"]}')
 
 class Site:
-    def search_items(self, q, page, q_):
-        'Search items from GET /api/items/{path_3}?page={page}&q={q}.\nq: query (path path_3); example \'123\'\npage: page (query page); example \'1\'\nq_: query (query q); example \'book\'\nReturns SearchItemsRow rows:\n  title (str | None; raw name): \'Book\'\n  price (None | float; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): \'a\'\nObserved UI action: [\'{"kind": "search"}\']'
-        return _invoke(_e_4b7fa4c04537, [q, page, q_], None)
+    def search_items(self, item_id, page, q):
+        'Search items from GET /api/items/{path_3}?page={page}&q={q}.\nitem_id: id (path path_3); example \'123\'\npage: page (query page); example \'1\'\nq: query (query q); example \'book\'\nReturns SearchItemsRow rows:\n  name (str | None; raw name): \'Book\'\n  cost (None | float; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): \'a\'\nObserved UI action: [\'{"kind": "search"}\']'
+        return _invoke(_e_4b7fa4c04537, [item_id, page, q], None)
 
 site = Site()

@@ -24,7 +24,7 @@ Prebuilt binaries are coming later. Linux Nix packages include the patched Chrom
 
 ```sh
 webjit browser install       # prefer patched Chromium; fall back to Chrome for Testing
-webjit doctor               # discovery, connection, provider, and storage diagnostics
+webjit doctor               # discovery, connection, and storage diagnostics
 ```
 
 Patched downloads follow the webjit release manifest; stock downloads follow Google's Chrome for Testing manifest. If both lack your platform, install Chromium with your package manager and set `WEBJIT_CHROMIUM`. On NixOS, prefer the Nix package or system Chromium, which supplies the required shared libraries.
@@ -54,7 +54,7 @@ Generic stdio configuration:
 {"mcpServers":{"webjit":{"command":"webjit","args":["mcp"]}}}
 ```
 
-MCP's primary whole-task tool is `program`: the host agent writes Python, and webjit executes it without another model or provider key. Tools are `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`, `get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, `run`, and `close`. Every tool accepts an optional session name; configure CDP once on the server command, rather than on each tool.
+MCP's primary whole-task tool is `program`: the host agent writes Python, and webjit executes it. Tools are `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`, `get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, and `close`. Every tool accepts an optional session name; configure CDP once on the server command, rather than on each tool.
 
 ## How it works
 
@@ -121,17 +121,6 @@ names are not evidence IDs. Cached Python binds goal slots as escaped string
 literals and rechecks every proof against the live page. Legacy entries are pruned
 with `webjit registry prune`.
 
-## Autonomous run
-
-```sh
-export ANTHROPIC_API_KEY=...
-webjit run 'Go to https://example.com and report the information link'
-```
-
-`run` asks a provider to write a program, streams statements during generation, and re-enters on guard failure. Visible bot/login walls stop the loop with an actionable error. `--max-calls N` bounds model calls; `--no-registry` bypasses replay and storage.
-
-Anthropic is the default. OpenAI-compatible Chat Completions is selected with `WEBJIT_PROVIDER=openai`, or automatically when only `OPENAI_API_KEY` is configured. `program` and step-by-step tools need no provider key. Replayable `run` successes require a first-try evidence-checked return.
-
 ## Configuration
 
 | Variable | Purpose |
@@ -139,17 +128,12 @@ Anthropic is the default. OpenAI-compatible Chat Completions is selected with `W
 | `WEBJIT_CDP` | Explicit Chrome DevTools HTTP endpoint; disables auto-start. |
 | `WEBJIT_SESSION` | Default session name, overridable by `--session`. |
 | `WEBJIT_CHROMIUM` | Browser executable; overrides all discovery. |
-| `WEBJIT_MODEL` | Provider model; otherwise uses the provider default. |
-| `WEBJIT_PROVIDER` | `anthropic` or `openai`. |
-| `WEBJIT_JIT` | `0` disables recording, compilation, and warm-first together; enabled by default. |
-| `WEBJIT_NO_SCREENSHOT` | `1` disables automatic/program screenshot attachments. |
-| `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` | Anthropic authentication. |
-| `ANTHROPIC_BASE_URL` / `ANTHROPIC_MODEL` | Optional endpoint and fallback model. |
-| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible authentication and optional endpoint. |
+| `WEBJIT_JIT` | `0` disables recording and compilation; enabled by default. |
+| `WEBJIT_NO_SCREENSHOT` | `1` disables program screenshot captures. |
 
 `WEBJIT_CHROMIUM_DEFAULT` is a **build-time** setting used by the Linux Nix package, not a runtime override. Discovery order is `WEBJIT_CHROMIUM`, the compiled Nix default, installed patched prebuilt, installed Chrome for Testing, PATH, then macOS application folders.
 
-Data lives under `~/.local/share/webjit` on Linux (`XDG_DATA_HOME`) or `~/Library/Application Support/webjit` on macOS. Browser state and its diagnostic log use the state directory; session mappings use the runtime directory, with a private temporary-directory fallback. `doctor` prints exact paths and sizes. With JIT enabled, runs record data calls and compile them into the atlas. Successful ingest deletes raw recordings; failed ingest and warm diagnostics share a newest-20 runs bound. Registry entries, requested screenshots, and the browser profile/state also persist.
+Data lives under `~/.local/share/webjit` on Linux (`XDG_DATA_HOME`) or `~/Library/Application Support/webjit` on macOS. Browser state and its diagnostic log use the state directory; session mappings use the runtime directory, with a private temporary-directory fallback. `doctor` prints exact paths and sizes. With JIT enabled, runs record data calls and compile them into the atlas. Successful ingest deletes raw recordings; failed ingest diagnostics share a newest-20 runs bound. Registry entries, requested screenshots, and the browser profile/state also persist.
 
 ## Layout
 
@@ -160,9 +144,8 @@ crates/cdp/       CDP transport and page primitives
 crates/lift/      Accessibility lifter, compaction, regression corpus
 crates/settle/    Quiescence and native navigation settling
 crates/program/   Python sandbox and guarded host primitives
-crates/model/     One system prompt and streaming provider clients
 crates/registry/  Local evidence-checked program replay
-crates/verify/    OpenAI Decisions routing and verification
+crates/verify/    Evidence verification
 crates/jit/       Built-in recording compiler, typed site APIs, live row checks
 skills/webjit/       Embedded agent reference
 chromium/         Nix derivation and optional Agent protocol patches
@@ -170,23 +153,18 @@ chromium/         Nix derivation and optional Agent protocol patches
 
 The compiler is built into the executable. Ingest runs in a detached instance of
 `webjit jit ingest` with a 90-second deadline and never changes the task result.
-Without `OPENAI_API_KEY`, it saves an unlabelled atlas; warm answers abstain with a
-no-key reason. Later ingest with a key labels those endpoints. Warm answers use
-Decisions to check fresh rows and the configured provider to phrase accepted rows.
 Successful ingest deletes raw recordings; failures stay within the newest 20 runs.
-Set `WEBJIT_JIT=0` to disable recording, compilation, and warm-first.
+Set `WEBJIT_JIT=0` to disable recording and compilation.
 
 The built-in compiler commands are `webjit jit ingest RECORDING --atlas DIR`,
 `webjit jit compile RECORDINGS --atlas DIR [--out DIR] [--host HOST]`,
-`webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR`,
-`webjit jit answer --goal GOAL --site URL --cdp ENDPOINT --atlas DIR`, and
-`webjit jit phrase --input RESULT_JSON`.
+and `webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR`.
 
 ## CLI commands
 
 `open URL`, `snapshot [-i]`, `click TARGET`, `fill TARGET TEXT`, `select TARGET VALUE`,
 `key KEYS`, `scroll DY`, `get text|url|title [TARGET]`, `screenshot [--out PATH]`,
-`settle`, `program [FILE] [--goal GOAL]`, `run GOAL`, `explore URL`, `close`,
+`settle`, `program [FILE] [--goal GOAL]`, `explore URL`, `close`,
 `doctor`, `browser start|stop|status|install`, `registry list|clear|prune`,
 `skills get`, and `mcp`. Run `webjit COMMAND --help` for flags.
 
@@ -222,11 +200,11 @@ the version, path, kind, arguments and checksum. Only patched browsers receive
 use a setuid sandbox helper. Use the normal Nix package when a working browser
 sandbox is required.
 
-Patched Chromium supports native actions and settling. The supplied base build
-has `Agent.invoke` and `Agent.waitStable`; `Agent.fetch` requires the additional
-fetch patch and otherwise uses guarded in-page fetch. Stock Chrome uses standard
-CDP fallback and lacks all three native capabilities. `doctor` reports the selected
-kind and, when a browser is running, probes the Agent engine.
+Patched Chromium supports native actions and settling through `Agent.invoke` and
+`Agent.waitStable`. Stock Chrome uses standard CDP for those operations. Both use
+process-side HTTP for program fetches and compiled functions, with current cookies
+read over CDP; no fetch patch or CORS headers are required. `doctor` reports the
+selected kind and, when a browser is running, probes the Agent engine.
 
 Build local release artifacts with `chromium/package.sh`. It reuses the verified
 cached AppImage when its Nix entrypoint matches the flake output, otherwise invokes

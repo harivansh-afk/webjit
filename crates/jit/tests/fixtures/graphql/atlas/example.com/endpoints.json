@@ -1,0 +1,133 @@
+[
+  {
+    "id": "e_5a9649f22e47",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/graphql",
+    "method": "POST",
+    "params": [
+      {
+        "name": "q",
+        "location": "body",
+        "type": "str",
+        "example": "123",
+        "required": true,
+        "semantics": "query",
+        "python_name": "q"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cost": {
+                "type": "number"
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sku"
+                ]
+              }
+            },
+            "required": [
+              "cost",
+              "meta",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "results"
+      ]
+    },
+    "semantics": "search",
+    "data": true,
+    "safe": true,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/graphql",
+        "method": "POST",
+        "post_data": "{\"operationName\": \"Search\", \"query\": \"query Search($q:String){items(q:$q){id}}\", \"variables\": {\"q\": \"123\"}}",
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "Book",
+            "cost": 12.5,
+            "meta": {
+              "sku": "a"
+            }
+          }
+        ]
+      }
+    ],
+    "graphql": {
+      "operationName": "Search",
+      "query": "query Search($q:String){items(q:$q){id}}",
+      "variables": {
+        "q": "123"
+      }
+    },
+    "body": "{\"operationName\": \"Search\", \"query\": \"query Search($q:String){items(q:$q){id}}\", \"variables\": {\"q\": \"123\"}}",
+    "observations": 1,
+    "generated": true,
+    "not_generated_reason": null,
+    "noun": "content",
+    "row_path": [
+      "results"
+    ],
+    "row_fields": [
+      {
+        "name": "name",
+        "path": [
+          "name"
+        ],
+        "type": "str | None"
+      },
+      {
+        "name": "cost",
+        "path": [
+          "cost"
+        ],
+        "type": "float | None"
+      },
+      {
+        "name": "meta_sku",
+        "path": [
+          "meta",
+          "sku"
+        ],
+        "type": "str | None"
+      }
+    ],
+    "function": "search",
+    "signature": "search(q: str) -> list[SearchRow]",
+    "pagination": null,
+    "docstring": "Search content from POST /graphql.\nq: query (body q); example '123'\nReturns SearchRow rows:\n  name (str | None; raw name): 'Book'\n  cost (float | None; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): 'a'\nObserved UI action: ['{\"kind\": \"search\"}']"
+  }
+]

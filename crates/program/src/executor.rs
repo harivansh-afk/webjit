@@ -40,8 +40,6 @@ pub type Capture = Arc<
     dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync,
 >;
 
-type Progress = Arc<dyn Fn(usize, &Stmt) + Send + Sync>;
-
 fn surface_error(e: SurfaceError) -> String {
     let kind = match &e {
         SurfaceError::Lookup(_) => "LookupError",
@@ -65,7 +63,7 @@ fn repr(s: &str) -> String {
     format!("{quote}{escaped}{quote}")
 }
 
-/// Shared across model re-entry and parallel navigation segments in a single goal run.
+/// Shared across parallel navigation segments in a single program.
 #[derive(Default)]
 struct NavigationPolicy {
     origin: Option<url::Origin>,
@@ -102,7 +100,6 @@ pub struct Executor {
     observations: u32,
     parallel_segments: u32,
     expect_wait: std::time::Duration,
-    progress: Option<Progress>,
     capture: Option<Capture>,
     /// First emitted node of a structured read, paired with the value to reject stale bindings.
     line_targets: HashMap<String, (String, webjit_core::Ref)>,
@@ -146,7 +143,6 @@ impl Executor {
             brief_refs: Default::default(),
             queried_css: Default::default(),
             line_targets: Default::default(),
-            progress: None,
             capture: None,
         }
     }
@@ -197,7 +193,7 @@ impl Executor {
                 return Ok(());
             }
         }
-        // Stable ranking by shared URL components, then lexical order, bounded for re-entry.
+        // Stable ranking by shared URL components, then lexical order, bounded for error messages.
         let words: std::collections::HashSet<_> = value
             .split(|c: char| !c.is_alphanumeric())
             .filter(|s| !s.is_empty())
@@ -265,29 +261,6 @@ impl Executor {
         self.evidence_reads.clear();
         self.guards.clear();
     }
-    /// Stable IDs survive deopts; observations used as proofs must be from this run.
-    pub fn evidence_brief(&self) -> String {
-        if !self.evidence_mode() {
-            return String::new();
-        }
-        let requirements = self
-            .requirements
-            .iter()
-            .enumerate()
-            .map(|(i, label)| format!("  r{}: {label}", i + 1))
-            .collect::<Vec<_>>()
-            .join("\n");
-        let guards = self
-            .guards
-            .iter()
-            .enumerate()
-            .map(|(i, label)| format!("  g{}: {label}", i + 1))
-            .collect::<Vec<_>>()
-            .join("\n");
-        format!(
-            "Requirements (retain these IDs):\n{requirements}\nPassed guards this run:\n{guards}"
-        )
-    }
     /// Present only after an evidence-checked, grounded return in this execution.
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
         self.proof_summary.as_ref()
@@ -319,19 +292,6 @@ impl Executor {
     pub fn with_strict_effects(mut self, strict: bool) -> Self {
         self.strict_effects = strict;
         self
-    }
-    /// Called immediately before each statement executes (including batched actions).
-    pub fn with_progress(
-        mut self,
-        progress: impl Fn(usize, &Stmt) + Send + Sync + 'static,
-    ) -> Self {
-        self.progress = Some(Arc::new(progress));
-        self
-    }
-    fn progress(&self, step: usize, stmt: &Stmt) {
-        if let Some(progress) = &self.progress {
-            progress(step, stmt);
-        }
     }
     /// How long `expect` keeps re-checking before it fails (default ten seconds).
     pub fn with_expect_wait(mut self, wait: std::time::Duration) -> Self {
@@ -915,7 +875,6 @@ impl Executor {
     }
     /// Execute one typed browser primitive. Python owns control flow and values.
     async fn primitive(&mut self, stmt: &Stmt) -> Result<Option<String>, String> {
-        self.progress(self.effects.len(), stmt);
         match stmt {
             Stmt::Navigate { url } => {
                 let surface = self.surface.clone();
@@ -1055,4 +1014,3 @@ impl Executor {
 
 #[path = "python.rs"]
 mod python;
-pub use python::StatementChunks;

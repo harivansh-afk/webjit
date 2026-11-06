@@ -79,7 +79,13 @@ def _invoke(endpoint, values, row_type, with_response=False):
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
         elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
-    if endpoint.get('graphql'): body = _json(graph)
+    if endpoint.get('graphql'):
+        if endpoint['method'] == 'GET':
+            for key in graph:
+                value = graph[key]
+                query.append(_quote(key)+'='+_quote(value if isinstance(value,str) else _json(value)))
+            body = None
+        else: body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
     if endpoint.get('response_format')=='html-lift':
@@ -140,15 +146,15 @@ def _paginate(endpoint,values,row_type,max_pages):
 
 
 @dataclass
-class SearchResultsRow:
-    title: 'str | None' = None
+class ListCursorSizeRow:
+    name: 'str | None' = None
 
-_e_9bcc698ba637 = {'origin': 'https://example.com', 'template': '/api?cursor={cursor}&size={size}', 'method': 'GET', 'params': [{'name': 'cursor', 'location': 'query', 'type': 'str', 'example': '', 'required': True, 'semantics': 'query', 'python_name': 'cursor'}, {'name': 'size', 'location': 'query', 'type': 'int', 'example': '1', 'required': True, 'semantics': 'query', 'python_name': 'size'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'name': {'type': 'string'}}, 'required': ['name']}}, 'nextCursor': {'type': ['null', 'string']}}, 'required': ['nextCursor', 'results']}, 'row_path': ['results'], 'row_fields': [{'name': 'title', 'path': ['name'], 'type': 'str | None'}], 'body': None, 'graphql': None, 'pagination': {'mode': 'cursor', 'param_index': 0, 'param_path': [], 'response_path': ['nextCursor'], 'observed': True}, 'response_format': 'json', 'observed_origins': ['https://example.com']}
+_e_9bcc698ba637 = {'origin': 'https://example.com', 'template': '/api?cursor={cursor}&size={size}', 'method': 'GET', 'params': [{'name': 'cursor', 'location': 'query', 'type': 'str', 'example': '', 'required': True, 'semantics': 'token', 'python_name': 'token'}, {'name': 'size', 'location': 'query', 'type': 'int', 'example': '1', 'required': True, 'semantics': 'size', 'python_name': 'size'}], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'name': {'type': 'string'}}, 'required': ['name']}}, 'nextCursor': {'type': ['null', 'string']}}, 'required': ['nextCursor', 'results']}, 'row_path': ['results'], 'row_fields': [{'name': 'name', 'path': ['name'], 'type': 'str | None'}], 'body': None, 'graphql': None, 'pagination': {'mode': 'cursor', 'param_index': 0, 'param_path': [], 'response_path': ['nextCursor'], 'observed': True}, 'response_format': 'json', 'observed_origins': ['https://example.com']}
 
-def search_results(cursor: str, size: int) -> list[SearchResultsRow]:
-    'Search results from GET /api?cursor={cursor}&size={size}.\ncursor: query (query cursor); example \'\'\nsize: query (query size); example \'1\'\nReturns SearchResultsRow rows:\n  title (str | None; raw name): \'A\'\nObserved UI action: [\'{"kind": "search"}\']'
-    return _invoke(_e_9bcc698ba637, [cursor, size], SearchResultsRow)
+def list_cursor_size(token: str, size: int) -> list[ListCursorSizeRow]:
+    'List cursor size from GET /api?cursor={cursor}&size={size}.\ntoken: token (query cursor); example \'\'\nsize: size (query size); example \'1\'\nReturns ListCursorSizeRow rows:\n  name (str | None; raw name): \'A\'\nObserved UI action: [\'{"kind": "search"}\']'
+    return _invoke(_e_9bcc698ba637, [token, size], ListCursorSizeRow)
 
-def search_results_pages(cursor: str, size: int, *, max_pages: int = 10):
+def list_cursor_size_pages(token: str, size: int, *, max_pages: int = 10):
     """Yield bounded pages using the observed/labelled continuation contract."""
-    yield from _paginate(_e_9bcc698ba637, [cursor, size], SearchResultsRow, max_pages)
+    yield from _paginate(_e_9bcc698ba637, [token, size], ListCursorSizeRow, max_pages)

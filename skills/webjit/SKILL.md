@@ -6,7 +6,6 @@ description: Drive Chrome to visit pages, fill forms, and extract page data with
 # webjit
 
 Prefer `program` for whole tasks: you are the model, so write Python yourself.
-No provider key or extra model call is needed. `run` is optional autonomous mode.
 Use `webjit skills get` for this bundled reference.
 
 ## Core loop
@@ -29,7 +28,7 @@ webjit --session task close
 ```
 
 MCP tools: `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`,
-`get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, `run`, `close`.
+`get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, `close`.
 Configure CDP on the server command, not on every tool. Results include `ok` and
 an actionable `error` on failure.
 
@@ -91,12 +90,9 @@ abstains from replay. Never claim a write happened from a read-only SDK result.
 - DEOPT: inspect its reason/brief, repair the remaining program in the same tab.
 - No browser found: `webjit browser install`, or set `WEBJIT_CHROMIUM` to Chromium.
 - Access blocked/login: ask the user to resolve it with `webjit browser start --headed`, then retry.
-- Provider key missing: use `program`; only autonomous `run` needs a provider.
-- Optional JIT skipped: the task result is unchanged. The compiler is built in; `OPENAI_API_KEY` enables Decisions labelling and warm answers. Without it, ingest saves an unlabelled atlas. `WEBJIT_JIT=0` disables recording, ingest and warm-first.
-- `webjit doctor` reports browser/provider/compiler status and all storage paths.
+- `webjit doctor` reports browser/compiler status and all storage paths.
 
-The atlas learns safe typed site APIs from cold runs. Warm visits execute them
-in-page using session cookies and grade fresh rows before answering. Ingest errors
+The atlas learns safe typed site APIs from recorded data calls. Ingest errors
 retain raw recordings within a newest-20 bound; successful ingest removes them.
 Use `webjit explore URL` for bounded site discovery when the optional dependencies
 are installed. Do not bypass a bot wall or invent success from a cached response.

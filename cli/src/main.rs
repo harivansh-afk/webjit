@@ -1,4 +1,4 @@
-//! `webjit`: a browser for agents that pays the model once per task.
+//! `webjit`: a browser runtime for host-authored guarded Python programs.
 
 mod browser;
 mod browser_install;
@@ -6,7 +6,7 @@ mod jit;
 mod mcp;
 mod ops;
 mod profile;
-mod run;
+mod program;
 mod screenshot;
 mod session;
 mod surface;
@@ -43,7 +43,7 @@ struct Cli {
     /// Print a span tree of where the milliseconds went.
     #[arg(long, global = true)]
     profile: bool,
-    /// Print each executed program statement and elapsed milliseconds.
+    /// Show detailed errors.
     #[arg(long, global = true)]
     verbose: bool,
     #[command(subcommand)]
@@ -52,12 +52,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Built-in site compiler: ingest, explore, answer, phrase, compile.
+    /// Built-in site compiler: ingest, explore, compile.
     Jit {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Diagnose browser discovery, connection, provider, and local storage.
+    /// Diagnose browser discovery, connection, and local storage.
     Doctor,
     /// Manage webjit's persistent Chromium.
     Browser {
@@ -119,14 +119,6 @@ enum Cmd {
     },
     /// Wait until the page is quiet.
     Settle,
-    /// Run a goal: one model call writes a program, the runtime executes it.
-    Run {
-        goal: String,
-        #[arg(long, default_value_t = 12)]
-        max_calls: usize,
-        #[arg(long)]
-        no_registry: bool,
-    },
     /// Execute a program from stdin (or a file) with no model.
     Program {
         file: Option<String>,
@@ -187,7 +179,6 @@ async fn go(cli: &Cli) -> Result<bool> {
     let _total = span("total");
     let ops = ops::Ops {
         cdp: cli.cdp.clone(),
-        verbose: cli.verbose,
     };
     let name = &cli.session;
     let mut value = match &cli.cmd {
@@ -247,11 +238,6 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Scroll { dy } => ops.scroll(name, *dy).await?,
         Cmd::Get { what, target } => ops.get(name, what, &target.join(" ")).await?,
         Cmd::Settle => ops.settle(name).await?,
-        Cmd::Run {
-            goal,
-            max_calls,
-            no_registry,
-        } => ops.run(name, goal, *max_calls, *no_registry).await?,
         Cmd::Explore { origin } => ops.explore(name, origin).await?,
         Cmd::Program { file, goal } => {
             let src = match file {
@@ -329,7 +315,7 @@ async fn go(cli: &Cli) -> Result<bool> {
                 "timeout"
             }
             .into(),
-            Cmd::Run { .. } | Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
+            Cmd::Program { .. } => value["answer"].as_str().unwrap().into(),
             Cmd::Close => "closed".into(),
             Cmd::Jit { .. }
             | Cmd::Doctor

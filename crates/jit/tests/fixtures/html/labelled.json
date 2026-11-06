@@ -68,7 +68,7 @@
         "title"
       ]
     },
-    "semantics": "search",
+    "semantics": "detail",
     "data": true,
     "safe": true,
     "triggered_by": [
@@ -145,25 +145,6 @@
             "Symptoms Chills Causes 23kg"
           ]
         }
-      }
-    ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
       }
     ]
   }

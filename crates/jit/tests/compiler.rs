@@ -1,7 +1,7 @@
 mod common;
 use common::*;
-use serde_json::{json, Value};
-use webjit_jit::{answerability, generate::*, live, naming, pagination, ssr, template::*};
+use serde_json::json;
+use webjit_jit::{generate::*, naming, pagination, ssr, template::*};
 #[test]
 fn ids_query_and_schema_union() {
     let es = templates(&[
@@ -93,7 +93,7 @@ fn typed_rows_replay_and_page_helper() {
     let source = generate(&mut es);
     let e = &es[0];
     let rows = webjit_program::sdk::rows(e, &data()).unwrap();
-    assert_eq!(rows[0], json!({"title":"Book","price":12.5,"meta_sku":"a"}));
+    assert_eq!(rows[0], json!({"name":"Book","cost":12.5,"meta_sku":"a"}));
     assert!(source.contains(&format!("{}_pages", e["function"].as_str().unwrap())));
     assert!(!source.contains("import "));
 }
@@ -139,7 +139,7 @@ fn unsafe_and_cross_origin() {
     for method in ["DELETE", "PUT", "PATCH", "POST"] {
         let mut es = labelled(&[record("/api", data())]);
         es[0]["method"] = json!(method);
-        es[0]["safe_probability"] = json!(0.9);
+        es[0]["safe"] = json!(true);
         generate(&mut es);
         assert_eq!(es[0]["generated"], false);
     }
@@ -154,19 +154,6 @@ fn mutation_rejected_even_labelled_safe() {
     assert_eq!(replay_reason(&es[0]), Some("GraphQL is not a proven query"));
 }
 #[test]
-fn encoding_and_exact_replay() {
-    let es = generated(&[record("/api?q=a%26b%20%C3%A9", data())]);
-    let args = answerability::example_args(&es[0]).unwrap();
-    assert_eq!(
-        live::request(&es[0], &args).unwrap().0,
-        "https://example.com/api?q=a%26b%20%C3%A9"
-    );
-    assert_ne!(
-        live::request(&es[0], &[json!("unseen")]).unwrap().0,
-        es[0]["examples"][0]["url"]
-    );
-}
-#[test]
 fn graphql_error_payload_is_not_a_data_row() {
     let mut es = labelled(&[record(
         "/graphql",
@@ -176,18 +163,6 @@ fn graphql_error_payload_is_not_a_data_row() {
     assert_eq!(
         replay_reason(&es[0]),
         Some("no error-free GraphQL response sample")
-    );
-}
-#[test]
-fn graphql_body_variables() {
-    let mut r = record("/graphql", data());
-    r["request"]["post_data"]=json!(json!({"query":"query Search($q:String){items(q:$q){id}}","operationName":"Search","variables":{"q":"123"}}).to_string());
-    let e = generated(&[r]).remove(0);
-    assert_eq!(e["params"][0]["type"], "str");
-    let (_, body) = live::request(&e, &[json!("456")]).unwrap();
-    assert_eq!(
-        serde_json::from_str::<Value>(body.as_str().unwrap()).unwrap()["variables"]["q"],
-        "456"
     );
 }
 #[test]
@@ -237,23 +212,14 @@ fn oversized_html_replays_recorded_lift() {
     assert_eq!(response_value(&r), v);
 }
 #[test]
-fn label_evidence_prioritizes_actual_rows() {
-    let e=templates(&[record("/api",json!({"search":{"searchDefinition":{"config":"x".repeat(9000)},"searchResults":{"provider":{"results":[{"name":"Dr Example"}]}}}}))]).remove(0);
-    assert!(webjit_jit::label::plan(&e).2["response_sample"]
-        .as_str()
-        .unwrap()
-        .contains("Dr Example"));
-}
-#[test]
-fn single_entity_field_labels_use_raw_paths() {
+fn single_entity_uses_raw_paths() {
     let mut es = labelled(&[record(
         "/graphql",
         json!({"data":{"product":{"name":"Book"}}}),
     )]);
-    es[0]["field_labels"] = json!([{"path":["data","product","name"],"semantics":"title"}]);
     generate(&mut es);
     assert_eq!(es[0]["row_path"], json!(["data", "product"]));
-    assert_eq!(es[0]["row_fields"][0]["name"], "title");
+    assert_eq!(es[0]["row_fields"][0]["name"], "name");
 }
 #[test]
 fn cursor_uses_response_token() {
@@ -359,7 +325,7 @@ fn generated_monty_executes_recorded_rows_and_schema_deopts() {
         } else {
             data()
         };
-        let code=format!("import json\ndef _sdk_fetch(*args):\n    return json.loads({})\ndef _sdk_result(endpoint, rows):\n    return rows\n{}\nresult = site.{}()\nassert result[0]['title'] == 'Book'\nassert result[0]['price'] == 12.5\n",naming::repr(&json!(response.to_string())),source,es[0]["function"].as_str().unwrap());
+        let code=format!("import json\ndef _sdk_fetch(*args):\n    return json.loads({})\ndef _sdk_result(endpoint, rows):\n    return rows\n{}\nresult = site.{}()\nassert result[0]['name'] == 'Book'\nassert result[0]['cost'] == 12.5\n",naming::repr(&json!(response.to_string())),source,es[0]["function"].as_str().unwrap());
         let result = MontyRepl::new(
             "fixture.py",
             ResourceTracker::new(ResourceLimits::default()),

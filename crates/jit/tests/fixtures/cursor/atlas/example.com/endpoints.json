@@ -1,0 +1,131 @@
+[
+  {
+    "id": "e_9bcc698ba637",
+    "origin": "https://example.com",
+    "page_origin": "https://example.com",
+    "observed_origins": [
+      "https://example.com"
+    ],
+    "response_format": "json",
+    "template": "/api?cursor={cursor}&size={size}",
+    "method": "GET",
+    "params": [
+      {
+        "name": "cursor",
+        "location": "query",
+        "type": "str",
+        "example": "",
+        "required": true,
+        "semantics": "token",
+        "python_name": "token"
+      },
+      {
+        "name": "size",
+        "location": "query",
+        "type": "int",
+        "example": "1",
+        "required": true,
+        "semantics": "size",
+        "python_name": "size"
+      }
+    ],
+    "response_schema": {
+      "$schema": "http://json-schema.org/schema#",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "nextCursor",
+        "results"
+      ]
+    },
+    "semantics": "list",
+    "data": true,
+    "safe": true,
+    "triggered_by": [
+      "{\"kind\": \"search\"}"
+    ],
+    "examples": [
+      {
+        "url": "https://example.com/api?cursor=&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      },
+      {
+        "url": "https://example.com/api?cursor=b&size=1",
+        "method": "GET",
+        "post_data": null,
+        "headers": {}
+      }
+    ],
+    "response_samples": [
+      {
+        "results": [
+          {
+            "name": "A"
+          }
+        ],
+        "nextCursor": "b"
+      },
+      {
+        "results": [
+          {
+            "name": "B"
+          }
+        ],
+        "nextCursor": null
+      }
+    ],
+    "graphql": null,
+    "body": null,
+    "observations": 2,
+    "generated": true,
+    "not_generated_reason": null,
+    "noun": "cursor_size",
+    "row_path": [
+      "results"
+    ],
+    "row_fields": [
+      {
+        "name": "name",
+        "path": [
+          "name"
+        ],
+        "type": "str | None"
+      }
+    ],
+    "function": "list_cursor_size",
+    "signature": "list_cursor_size(token: str, size: int) -> list[ListCursorSizeRow]",
+    "pagination": {
+      "mode": "cursor",
+      "param_index": 0,
+      "param_path": [],
+      "response_path": [
+        "nextCursor"
+      ],
+      "observed": true
+    },
+    "docstring": "List cursor size from GET /api?cursor={cursor}&size={size}.\ntoken: token (query cursor); example ''\nsize: size (query size); example '1'\nReturns ListCursorSizeRow rows:\n  name (str | None; raw name): 'A'\nObserved UI action: ['{\"kind\": \"search\"}']"
+  }
+]

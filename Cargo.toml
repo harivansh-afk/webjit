@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["cli", "crates/core", "crates/cdp", "crates/lift", "crates/settle", "crates/program", "crates/model", "crates/registry", "crates/verify", "crates/jit"]
+members = ["cli", "crates/core", "crates/cdp", "crates/lift", "crates/settle", "crates/program", "crates/registry", "crates/jit"]
 
 [workspace.package]
 version = "0.1.0"
@@ -22,7 +22,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 regex = "1"
 globset = "0.4"
 clap = { version = "4", features = ["derive", "env"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 directories = "5"
 
 [profile.release]

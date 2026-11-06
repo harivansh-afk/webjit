@@ -68,7 +68,7 @@
         "title"
       ]
     },
-    "semantics": "search",
+    "semantics": "detail",
     "data": true,
     "safe": true,
     "triggered_by": [
@@ -147,25 +147,6 @@
         }
       }
     ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
-      }
-    ],
     "generated": true,
     "not_generated_reason": null,
     "noun": "article",
@@ -207,9 +188,9 @@
         "type": "list | None"
       }
     ],
-    "function": "search_article",
-    "signature": "search_article() -> list[SearchArticleRow]",
+    "function": "detail_article",
+    "signature": "detail_article() -> list[DetailArticleRow]",
     "pagination": null,
-    "docstring": "Search article from GET /article.\nReturns SearchArticleRow rows:\n  title (str | None; raw title): 'Fever'\n  headings (list | None; raw headings): ['Symptoms']\n  links (list | None; raw links): [{'text': 'Causes', 'href': 'https://example.com/causes'}]\n  tables (list | None; raw tables): [[['23kg', '23kg']]]\n  text_blocks (list | None; raw text_blocks): ['Chills', 'Symptoms Chills Causes 23kg']\nObserved UI action: ['{\"kind\": \"search\"}']"
+    "docstring": "Detail article from GET /article.\nReturns DetailArticleRow rows:\n  title (str | None; raw title): 'Fever'\n  headings (list | None; raw headings): ['Symptoms']\n  links (list | None; raw links): [{'text': 'Causes', 'href': 'https://example.com/causes'}]\n  tables (list | None; raw tables): [[['23kg', '23kg']]]\n  text_blocks (list | None; raw text_blocks): ['Chills', 'Symptoms Chills Causes 23kg']\nObserved UI action: ['{\"kind\": \"search\"}']"
   }
 ]
