@@ -11,3 +11,7 @@
 /dist
 
 /.validation
+
+/.local
+/bench/__pycache__
+/jit
