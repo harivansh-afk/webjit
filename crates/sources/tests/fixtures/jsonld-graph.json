@@ -1,0 +1,38 @@
+{
+  "source": "json_ld",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "schema.org",
+        "path": "jsonld/0",
+        "value": {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": [
+                "Product",
+                "Thing"
+              ],
+              "name": "Desk"
+            },
+            {
+              "@type": "Article",
+              "headline": "News"
+            },
+            {
+              "@type": "Event",
+              "name": "Show"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "jsonld.Product": 1,
+    "jsonld.Thing": 1,
+    "jsonld.Article": 1,
+    "jsonld.Event": 1
+  }
+}

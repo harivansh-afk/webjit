@@ -1,0 +1,21 @@
+{
+  "source": "json_ld",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "schema.org",
+        "path": "jsonld/0",
+        "value": {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "@id": "entity-1",
+          "name": "Article title"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "jsonld.Article": 1
+  }
+}

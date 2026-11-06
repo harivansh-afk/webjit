@@ -1,0 +1,22 @@
+{
+  "source": "json_ld",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "schema.org",
+        "path": "microdata/0",
+        "value": {
+          "@type": [
+            "https://schema.org/Product"
+          ],
+          "name": "Desk",
+          "price": "12"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "jsonld.Product": 1
+  }
+}

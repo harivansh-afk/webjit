@@ -1,0 +1,30 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "apollo",
+        "path": "__APOLLO_STATE__",
+        "value": {
+          "Product:p1": {
+            "__typename": "Product",
+            "id": "p1",
+            "name": "Desk",
+            "price": 12
+          },
+          "ROOT_QUERY": {
+            "products": [
+              {
+                "__ref": "Product:p1"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.Product": 1
+  }
+}
