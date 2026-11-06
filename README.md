@@ -10,17 +10,38 @@ Second visit = live calls to a previously compiled site API; 30 Online-Mind2Web 
 
 ## Install and connect
 
+macOS arm64 and Linux x86_64/arm64 (prebuilt binaries, SHA256 verified):
+
 ```sh
-cargo install --git https://github.com/harivansh-afk/webjit webjit
+curl -fsSL https://raw.githubusercontent.com/harivansh-afk/webjit/main/install.sh | sh
+```
+
+Installs `webjit` and `wj` to `~/.local/bin`; add it to your `PATH`. Set `WEBJIT_VERSION=0.1.0` to pin a release or `WEBJIT_INSTALL_DIR` to choose a directory (pass these to `sh` when piping).
+
+Or build from source with Rust:
+
+```sh
+cargo install --locked --git https://github.com/harivansh-afk/webjit webjit
+```
+
+Or use Nix:
+
+```sh
+nix profile add github:harivansh-afk/webjit
+# Without installing:
+nix run github:harivansh-afk/webjit -- doctor
+```
+
+Connect your agent:
+
+```sh
 webjit doctor
 claude mcp add webjit -- webjit mcp
 codex mcp add webjit -- webjit mcp
 webjit open https://example.com
 ```
 
-```sh
-nix run github:harivansh-afk/webjit -- doctor
-```
+webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on first use. Linux arm64 users should install Chromium with their package manager and, if needed, set `WEBJIT_CHROMIUM` to its executable. Patched Chromium remains available through the Nix package or `webjit browser install --manifest <URL>`.
 
 ## How it compares
 
