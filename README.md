@@ -4,8 +4,6 @@ A browser for coding agents that gets faster every visit.
 
 The agent sends one Python program per task instead of one command per step; every action waits for the page to settle and every assumption is checked. A task that worked once replays with no model calls, and a site visited once gets a compiled API the next visit calls directly.
 
-![Time, token use, and accepted-answer accuracy for webjit and other browser agents](docs/benchmark.png)
-
 Second visit = live calls to a previously compiled site API; 30 Online-Mind2Web Easy tasks, with the same model, judge and browser for Browser Use and Stagehand; agent-browser used a separate 30-task smoke set; accuracy is conditional on accepted answers. Measured Nov 3–5, 2026. [Method](docs/benchmark.html).
 
 ## Install and connect
