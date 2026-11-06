@@ -898,6 +898,9 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
         1
     );
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
 async fn complete_reads_have_no_item_cap_and_partial_absence_fails_closed() {
     let mut tree = fixture();
     tree.root.children = (0..750)
