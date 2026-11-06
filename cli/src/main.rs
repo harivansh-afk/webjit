@@ -1,5 +1,6 @@
 //! `webjit`: a browser runtime for host-authored guarded Python programs.
 
+mod brief;
 mod browser;
 mod browser_install;
 mod jit;
@@ -52,6 +53,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Look at a page, or replay a matching task live.
+    Look {
+        url: Option<String>,
+        #[arg(long)]
+        task: Option<String>,
+    },
+    /// Execute a whole-task Python program. FILE defaults to stdin; '-' also reads stdin.
+    Do {
+        file: Option<String>,
+        #[arg(long)]
+        task: String,
+    },
     /// Built-in site compiler: ingest, explore, compile.
     Jit {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -173,9 +186,7 @@ async fn main() -> std::process::ExitCode {
 
 async fn go(cli: &Cli) -> Result<bool> {
     let _total = span("total");
-    let ops = ops::Ops {
-        cdp: cli.cdp.clone(),
-    };
+    let ops = ops::Ops::new(cli.cdp.clone());
     let name = &cli.session;
     let mut value = match &cli.cmd {
         Cmd::Jit { args } => {
@@ -211,6 +222,19 @@ async fn go(cli: &Cli) -> Result<bool> {
         } => {
             print!("{}", SKILL);
             return Ok(true);
+        }
+        Cmd::Look { url, task } => {
+            println!("{}", ops.look(name, url.as_deref(), task.as_deref()).await?);
+            return Ok(true);
+        }
+        Cmd::Do { file, task } => {
+            let src = match file.as_deref() {
+                Some(f) if f != "-" => std::fs::read_to_string(f)?,
+                _ => std::io::read_to_string(std::io::stdin())?,
+            };
+            let result = ops.do_task(name, &src, task).await?;
+            println!("{}", result.text());
+            return Ok(result.success);
         }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
@@ -318,7 +342,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             | Cmd::Browser { .. }
             | Cmd::Registry { .. }
             | Cmd::Explore { .. } => value["text"].as_str().unwrap_or_default().into(),
-            Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
+            Cmd::Look { .. } | Cmd::Do { .. } | Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
     }

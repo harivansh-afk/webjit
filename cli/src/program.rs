@@ -1,7 +1,7 @@
 //! Caller-authored Python execution and evidence-checked registry replay.
 use crate::surface::{ChromeSurface, ChromeTabs};
 use anyhow::Result;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{sync::Arc, time::Instant};
 use tokio::sync::Mutex;
@@ -9,8 +9,18 @@ use webjit_cdp::Browser;
 use webjit_core::Surface;
 use webjit_program::{Executor, Status};
 
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Continuation {
+    pub task: String,
+    pub source: String,
+    pub url: String,
+    pub cacheable: bool,
+}
+
 #[derive(Serialize, Default)]
 pub struct ProgramResult {
+    #[serde(skip)]
+    pub continuation: Option<Continuation>,
     pub success: bool,
     pub answer: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -18,6 +28,7 @@ pub struct ProgramResult {
     pub url: String,
     pub wall_s: f64,
     pub replayed: bool,
+    pub unverified: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sdk_events: Vec<Value>,
     pub programs: Vec<String>,
@@ -36,6 +47,36 @@ fn find_url(goal: &str) -> Option<String> {
                 .to_string()
         })
 }
+pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<String> {
+    let task = task?;
+    if find_url(task).is_some() {
+        return Some(task.to_owned());
+    }
+    let url = webjit_registry::first_navigation_url(src).unwrap_or_else(|| current_url.to_owned());
+    let url = reqwest::Url::parse(&url)
+        .map(|u| u.to_string())
+        .unwrap_or(url);
+    Some(format!("{url} {task}"))
+}
+
+impl ProgramResult {
+    pub fn text(&self) -> String {
+        if let Some(error) = &self.error {
+            return error.clone();
+        }
+        let mut text = String::new();
+        if self.replayed {
+            text.push_str(&format!("replayed ({:.3}s)\n", self.wall_s));
+        }
+        text.push_str(&self.answer);
+        text.push_str(&format!("\nurl: {}", self.url));
+        if !self.unverified.is_empty() {
+            text.push_str(&format!("\nunverified: {}", self.unverified.join(", ")));
+        }
+        text
+    }
+}
+
 fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Arc<ChromeTabs>) {
     let tabs = Arc::new(ChromeTabs {
         browser,
@@ -52,46 +93,96 @@ pub async fn execute(
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     src: &str,
-    goal: Option<&str>,
+    task: Option<&str>,
+    prior: Option<&Continuation>,
 ) -> Result<ProgramResult> {
     let start = Instant::now();
     let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
-    let key = goal.map(|goal| {
-        if find_url(goal).is_some() {
-            goal.to_string()
-        } else if let Some(url) = find_url(src) {
-            format!("{url} {goal}")
-        } else {
-            goal.to_string()
-        }
+    let initial_url = surface.url().await?;
+    let repairing = prior.is_some_and(|p| task == Some(p.task.as_str()));
+    let prior = prior.filter(|p| {
+        // An explicit restart at the task's first URL supersedes a repair history.
+        let restart = task
+            .and_then(find_url)
+            .zip(webjit_registry::first_navigation_url(src))
+            .is_some_and(|(a, b)| reqwest::Url::parse(&a).ok() == reqwest::Url::parse(&b).ok());
+        !restart && task == Some(p.task.as_str())
     });
-    let key = match key {
-        Some(key) if find_url(&key).is_none() => Some(format!("{} {key}", surface.url().await?)),
-        key => key,
-    };
+    let key = task_key(task, src, &initial_url);
     let goal = key.as_deref();
-    if let Some(goal) = goal {
+    if let Some(goal) = goal.filter(|goal| {
+        !repairing
+            && registry
+                .find(goal)
+                .is_some_and(|bound| bound.program.trim() == src.trim())
+    }) {
         if let Some(mut result) = replay(&registry, browser.clone(), surface.clone(), goal).await? {
             result.url = surface.url().await?;
+            if !result.success {
+                result.continuation = Some(Continuation {
+                    task: task.unwrap_or_default().to_owned(),
+                    source: String::new(),
+                    url: initial_url,
+                    cacheable: false,
+                });
+            }
             return Ok(result);
         }
     }
     let captures = crate::screenshot::Captures::default();
     let (exec, tabs) = executor(browser, surface.clone());
-    let mut exec =
-        exec.with_evidence_required(goal.is_some())
-            .with_capture(crate::screenshot::callback(
-                surface.clone(),
-                captures.clone(),
-            ));
+    let sdk_url = webjit_registry::first_navigation_url(src).or_else(|| task.and_then(find_url));
+    let mut exec = exec.with_sdk_url(sdk_url.as_deref());
+    exec = exec
+        .with_task(goal.unwrap_or_default())
+        .with_capture(crate::screenshot::callback(
+            surface.clone(),
+            captures.clone(),
+        ));
     let outcome = exec.run_python(src).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
-    if success {
-        if let (Some(goal), Some(proof)) = (goal, exec.proof_summary()) {
-            let _ = registry.store(goal, &exec.canonical_python(src), proof);
+    let canonical = exec.canonical_python(src);
+    let source = prior
+        .map(|p| format!("{}\n{canonical}", p.source))
+        .unwrap_or(canonical);
+    let bootstrap = prior.map(|p| p.url.as_str()).unwrap_or(&initial_url);
+    let cacheable = prior.is_none_or(|p| p.cacheable);
+    if success && cacheable {
+        let site_url = webjit_registry::first_navigation_url(&source)
+            .or_else(|| exec.first_navigation.clone())
+            .unwrap_or_else(|| bootstrap.to_owned());
+        let storage_key = task_key(task, "", &site_url);
+        if let (Some(goal), Some(proof)) = (storage_key.as_deref(), exec.proof_summary()) {
+            let stored = if webjit_registry::first_navigation_url(&source).is_none()
+                && exec.first_navigation.is_none()
+            {
+                format!(
+                    "navigate({0})\nexpect_url({0})\n{source}",
+                    serde_json::to_string(bootstrap)?
+                )
+            } else {
+                source
+            };
+            if webjit_registry::site_of(goal).is_some() {
+                registry.store(goal, &stored, proof)?;
+            }
         }
     }
+    let continuation = (!success).then(|| {
+        let prefix = outcome
+            .replay_prefix
+            .as_ref()
+            .map(|s| exec.canonical_python(s));
+        Continuation {
+            task: task.unwrap_or_default().to_owned(),
+            source: prior
+                .map(|p| format!("{}\n{}", p.source, prefix.as_deref().unwrap_or_default()))
+                .unwrap_or_else(|| prefix.clone().unwrap_or_default()),
+            url: bootstrap.to_owned(),
+            cacheable: cacheable && prefix.is_some(),
+        }
+    });
     let error = (!success).then(|| {
         format!(
             "DEOPT at step {}: {}\n{}",
@@ -100,8 +191,10 @@ pub async fn execute(
     });
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
+        continuation,
         success,
         answer: outcome.answer,
+        unverified: exec.unverified.clone(),
         error,
         url: surface.url().await?,
         wall_s: start.elapsed().as_secs_f64(),
@@ -113,7 +206,7 @@ pub async fn execute(
     })
 }
 
-async fn replay(
+pub async fn replay(
     registry: &webjit_registry::Registry,
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
@@ -123,28 +216,43 @@ async fn replay(
         return Ok(None);
     };
     let start = Instant::now();
-    if let Some(url) = find_url(goal) {
-        surface.navigate(&url).await?;
-        surface.settle().await?;
-    }
     let (exec, tabs) = executor(browser, surface.clone());
+    let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
     let mut exec = exec
-        .with_navigation_policy(find_url(goal).as_deref())
-        .with_evidence_required(true);
-    exec.remember_brief(&surface.verified_brief(1500).await?)
-        .await?;
+        .with_navigation_policy(landing.as_deref())
+        .with_sdk_url(landing.as_deref())
+        .with_task(goal);
     let outcome = exec.run_python(&bound.program).await;
     tabs.close_all().await;
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
         && blocked(&surface.verified_brief(1500).await?).is_none();
     registry.record(&bound.path, accepted);
+    let url = surface.url().await?;
+    if !accepted && !outcome.effects.is_empty() {
+        return Ok(Some(ProgramResult {
+            error: Some(format!(
+                "DEOPT at step {}: replay stopped after an action: {}\n{}",
+                outcome.step,
+                if outcome.reason.is_empty() {
+                    format!("unverified: {}", exec.unverified.join(", "))
+                } else {
+                    outcome.reason
+                },
+                outcome.brief
+            )),
+            url,
+            deopts: 1,
+            ..Default::default()
+        }));
+    }
     Ok(accepted.then(|| ProgramResult {
         success: true,
         answer: outcome.answer,
         replayed: true,
         programs: vec![bound.program],
         wall_s: start.elapsed().as_secs_f64(),
+        url,
         ..Default::default()
     }))
 }
@@ -191,6 +299,18 @@ mod navigation_policy_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn inferred_site_keys_use_chromes_url_normalization() {
+        let source = "navigate('https://example.test')\ndone(read('main'))";
+        assert_eq!(
+            task_key(Some("Read title"), source, "about:blank"),
+            task_key(Some("Read title"), "", "https://example.test/")
+        );
+        assert_eq!(
+            task_key(Some("Read https://example.test"), source, "about:blank").as_deref(),
+            Some("Read https://example.test")
+        );
+    }
     #[test]
     fn visible_walls_stop_but_sign_in_links_do_not() {
         for brief in [

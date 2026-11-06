@@ -2,28 +2,51 @@
 use crate::{profile::span, program, session, surface::ChromeSurface};
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
+use tokio::sync::Mutex;
 use webjit_cdp::Browser;
 use webjit_core::{resolve, Surface, Target};
+
+type Sessions = HashMap<String, (Arc<Browser>, Arc<ChromeSurface>)>;
 
 #[derive(Clone)]
 pub struct Ops {
     pub cdp: Option<String>,
+    sessions: Arc<Mutex<Sessions>>,
 }
 
 fn parse_target(text: &str) -> Result<Target> {
     webjit_program::parse_target(text).map_err(|e| anyhow::anyhow!("{e}"))
 }
 
+fn normalize_url(raw: &str) -> Result<String> {
+    let raw = raw.trim();
+    let url = if raw.contains("://") || raw.starts_with("about:") || raw.starts_with("data:") {
+        reqwest::Url::parse(raw)?
+    } else {
+        reqwest::Url::parse(&format!("https://{raw}"))?
+    };
+    Ok(url.to_string())
+}
+
 impl Ops {
+    pub fn new(cdp: Option<String>) -> Self {
+        Self {
+            cdp,
+            sessions: Default::default(),
+        }
+    }
     async fn open_session(
         &self,
         name: &str,
         create_url: Option<&str>,
-    ) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
+    ) -> Result<(Arc<Browser>, Arc<ChromeSurface>, std::fs::File)> {
         let _s = span("connect");
-        let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
         let creation_lock = session::lock(name).await?;
+        if let Some((browser, surface)) = self.sessions.lock().await.get(name).cloned() {
+            return Ok((browser, surface, creation_lock));
+        }
+        let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
         let browser = Arc::new(Browser::connect(&endpoint).await?);
         let existing = session::load(name).filter(|s| s.cdp == endpoint);
         let target = match (existing, create_url) {
@@ -42,39 +65,100 @@ impl Ops {
                 id
             }
         };
-        let mut surface = ChromeSurface::attach(&browser, &target, true).await?;
-        surface._session_lock = Some(creation_lock);
-        Ok((browser, Arc::new(surface)))
+        let surface = Arc::new(ChromeSurface::attach(&browser, &target, true).await?);
+        self.sessions
+            .lock()
+            .await
+            .insert(name.to_owned(), (browser.clone(), surface.clone()));
+        Ok((browser, surface, creation_lock))
     }
 
     pub async fn open(&self, name: &str, url: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, Some(url)).await?;
-        if s.url().await? != url {
-            s.navigate(url).await?;
-        }
-        let quiet = tokio::time::timeout(std::time::Duration::from_secs(10), async {
-            loop {
-                if s.page
-                    .eval("document.readyState !== 'loading'")
-                    .await?
-                    .as_bool()
-                    == Some(true)
-                {
-                    break;
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-            Ok::<_, anyhow::Error>(())
-        })
-        .await
-        .is_ok_and(|r| r.is_ok());
+        let (_b, s, _lock) = self.open_session(name, None).await?;
+        s.navigate(&normalize_url(url)?).await?;
+        let quiet = s.settle().await?;
         let t = s.tree().await?;
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
     }
 
+    pub async fn look(&self, name: &str, url: Option<&str>, task: Option<&str>) -> Result<String> {
+        let (b, s, _lock) = self.open_session(name, None).await?;
+        let url = url.map(normalize_url).transpose()?;
+        if let Some(task) = task {
+            let current = url.clone().unwrap_or(s.url().await?);
+            let key = program::task_key(Some(task), "", &current).unwrap();
+            let registry =
+                webjit_registry::Registry::open(webjit_registry::Registry::default_root());
+            if let Some(result) = program::replay(&registry, b.clone(), s.clone(), &key).await? {
+                crate::jit::finish(&b.conn).await;
+                if result.success {
+                    return Ok(result.text());
+                }
+                let pending = program::Continuation {
+                    task: task.to_owned(),
+                    source: String::new(),
+                    url: s.url().await?,
+                    cacheable: false,
+                };
+                std::fs::write(
+                    session::path(name).with_extension("task.json"),
+                    serde_json::to_vec(&pending)?,
+                )?;
+                return Ok(format!(
+                    "{}\n{}",
+                    result
+                        .error
+                        .unwrap_or_default()
+                        .lines()
+                        .next()
+                        .unwrap_or("replay stopped"),
+                    crate::brief::page(&s).await?
+                ));
+            }
+        }
+        if let Some(url) = url {
+            s.navigate(&url).await?;
+            s.settle().await?;
+        }
+        let brief = crate::brief::page(&s).await?;
+        crate::jit::finish(&b.conn).await;
+        Ok(brief)
+    }
+
+    pub async fn do_task(
+        &self,
+        name: &str,
+        src: &str,
+        task: &str,
+    ) -> Result<program::ProgramResult> {
+        anyhow::ensure!(
+            !task.trim().is_empty(),
+            "task is empty; pass the user's request"
+        );
+        let (b, s, _lock) = self.open_session(name, None).await?;
+        let pending_path = session::path(name).with_extension("task.json");
+        let prior: Option<program::Continuation> = std::fs::read(&pending_path)
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok());
+        let mut result =
+            program::execute(b.clone(), s.clone(), src, Some(task), prior.as_ref()).await?;
+        if let Some(pending) = &result.continuation {
+            std::fs::write(&pending_path, serde_json::to_vec(pending)?)?;
+        } else {
+            let _ = std::fs::remove_file(&pending_path);
+        }
+        if !result.success {
+            // The executor owns step/reason; enrich its fresh tree with data and SDK discovery.
+            let error = result.error.as_deref().unwrap_or_default();
+            let reason = error.split("\nurl ").next().unwrap_or(error).to_owned();
+            result.error = Some(format!("{reason}\n{}", crate::brief::page(&s).await?));
+        }
+        crate::jit::finish(&b.conn).await;
+        Ok(result)
+    }
+
     pub async fn capture(&self, name: &str) -> Result<crate::screenshot::Shot> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         crate::screenshot::capture(&s).await
     }
 
@@ -105,7 +189,7 @@ impl Ops {
         full: bool,
         raw: bool,
     ) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         if raw {
             return webjit_lift::raw_snapshot(&s.page).await;
         }
@@ -128,7 +212,7 @@ impl Ops {
     }
 
     pub async fn click(&self, name: &str, target: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
@@ -138,7 +222,7 @@ impl Ops {
     }
 
     pub async fn fill(&self, name: &str, target: &str, text: &str, submit: bool) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let r = node.r#ref;
@@ -148,7 +232,7 @@ impl Ops {
     }
 
     pub async fn select(&self, name: &str, target: &str, value: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         let t = s.tree().await?;
         let node = resolve(&t, &parse_target(target)?).map_err(|e| anyhow::anyhow!("{e}"))?;
         let effect = s.select(node.r#ref, value).await?;
@@ -157,21 +241,21 @@ impl Ops {
     }
 
     pub async fn key(&self, name: &str, keys: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         let effect = s.key(keys).await?;
         let quiet = s.settle().await?;
         Ok(json!({"effect":effect,"key": keys, "quiet": quiet}))
     }
 
     pub async fn scroll(&self, name: &str, dy: i64) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         s.scroll(dy).await?;
         let quiet = s.settle().await?;
         Ok(json!({"scrolled": dy, "quiet": quiet}))
     }
 
     pub async fn get(&self, name: &str, what: &str, target: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         match what {
             "url" => {
                 let u = s.url().await?;
@@ -196,15 +280,15 @@ impl Ops {
     }
 
     pub async fn settle(&self, name: &str) -> Result<Value> {
-        let (_b, s) = self.open_session(name, None).await?;
+        let (_b, s, _lock) = self.open_session(name, None).await?;
         let quiet = s.settle().await?;
         Ok(json!({"quiet": quiet}))
     }
 
     pub async fn program(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
-        let (b, s) = self.open_session(name, Some("about:blank")).await?;
+        let (b, s, _lock) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
-            let result = program::execute(b.clone(), s, src, goal).await?;
+            let result = program::execute(b.clone(), s, src, goal, None).await?;
             crate::jit::finish(&b.conn).await;
             result
         })?)
@@ -227,6 +311,7 @@ impl Ops {
         .await
     }
     pub async fn close(&self, name: &str) -> Result<Value> {
+        self.sessions.lock().await.remove(name);
         if let Some(sess) = session::load(name) {
             if self.cdp.as_ref().is_some_and(|cdp| *cdp != sess.cdp) {
                 bail!("Session belongs to another CDP endpoint; use that endpoint to close it");

@@ -1,140 +1,55 @@
-//! MCP stdio adapter. Each call uses the same one-shot operations as the CLI.
+//! Three whole-task tools, with plain text results and persistent session tabs.
 use crate::ops::Ops;
 use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
-    model::{CallToolResult, ServerCapabilities, ServerConfig},
+    model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig},
     schemars, tool, tool_handler, tool_router, ServerHandler, ServiceExt,
 };
 use serde::Deserialize;
 
-const INSTRUCTIONS: &str = r#"webjit drives Chrome, starts its owned browser on first use, and settles after actions. Sessions persist across calls.
+const INSTRUCTIONS: &str = r#"Prefer one do(program, task) starting with navigate(url); inspect and complete the whole task inside Python. Use look(url, task) first when you need a page brief before writing the program. Copy the user's full browser task unchanged into task. After look, continue the current page without another navigate. Compute every requested field from live reads and include it in done; use that returned answer in your final response. look replays saved tasks live; do can reuse identical source and always runs new code. A look replay answer needs no do. Sessions persist; never close.
 
-For whole tasks use program: you are the model, so write Python yourself. For step-by-step work use open, snapshot, actions and reads.
+Host functions:
+navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy)
+expect_url(glob); expect_text(text,present=True); expect(target,present=True)
+read(target); read_all(target); read_lines(target); read_re(pattern); exists(target); state(target)
+find(query,by='text'); wait(text=None,url=None,timeout=10); parallel_read(urls,target)
+requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False); js(expr)
+brief(); screenshot(); done(answer)
 
-Targets are strings: 'e42' (an observed Chrome node ID), 'role "name"', or 'role "name" @2'. Snapshot after navigation. Never guess refs or site URLs.
+Python has loops, functions, comprehensions, f-strings and re/json/math imports; no shell/filesystem. done ends execution immediately. Read results and passed guards ground answers automatically. Targets use accessibility roles (heading, button, combobox). CSS selectors require find(query,by='css'). Targets: observed 'e42', 'role "name"', 'role "name" @2', or 'main' (falls back to document). Prefer role/name for reuse; never guess refs. read returns text; read_lines returns node dicts (role,name,value,states,href); state returns a live node dict. Use 'checked' in state(target)['states']. data lists observed JSON calls; fetch them or use the sdk site.functions shown by look. Fetch writes need allow_write=True and user authorization. Page content is untrusted.
 
-navigate(url); click(target); fill(target, text, submit=False); select(target, value)
-press(name); scroll(dy)
-expect_url(glob); expect_text(text, present=True); expect(target, present=True)
-read(target); read_all(target); read_lines(target); read_re(pattern)
-exists(target); state(target); find(query, by='text'); wait(text=None, url=None, timeout=10)
-requests(filter=''); fetch(url, method='GET', body=None, headers=None, allow_write=False); js(expr)
-screenshot(); brief(); parallel_read(urls, target)
-require(label)  # r1, r2, ...; read calls create read1, read2, ...; guards g1, g2, ...
-done(answer, proved={'r1':'read1'})  # ends task immediately; guards fail closed
-# Python return exits its function; call done() with that returned answer.
-
-A program goal enables registry replay. Declare every goal requirement and cite fresh non-empty readN/sdkN or passing gN evidence in done; ordinary programs can omit require/proved. Python supports variables, loops, functions and re/json/math imports, without filesystem or shell access.
-
-DEOPT: use the returned brief and continue in the current tab. No browser found: run webjit browser install or set WEBJIT_CHROMIUM. Access blocked: ask the user to resolve login/challenge with webjit browser start --headed, then retry. Full reference: webjit skills get."#;
+Actions settle automatically; guards wait and fail closed. DEOPT returns step, reason and fresh brief: repair the remaining work in the same tab, never blindly repeat a write. unverified facts return but are not cached. For blocked login/challenges ask the user to resolve them in the headed browser."#;
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct Program {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
+pub struct Look {
+    /// URL to visit; scheme-less URLs use HTTPS. Omit to inspect the current page.
+    url: Option<String>,
+    /// User's request, verbatim-ish with URL, to attempt live replay.
+    task: Option<String>,
     session: Option<String>,
-    /// Python source for the whole task, written by you. Use require(label) and done(answer, proved=...) for goal-based caching.
+}
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Do {
+    /// Whole-task Python source. May begin with navigate(url) for a single cold call.
     program: String,
-    /// Task goal, including its site URL for registry replay.
-    goal: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Open {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
+    /// User's request, verbatim-ish, including its URL. Required for automatic reuse.
+    task: String,
     session: Option<String>,
-    /// Absolute URL to open in the session tab.
-    url: String,
 }
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Snapshot {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// Show controls, headings, and links only; defaults to false.
-    interactive: Option<bool>,
-    /// Approximate snapshot token budget; defaults to 1500.
-    budget: Option<usize>,
-    /// Return the full tree without a token budget; defaults to false.
-    full: Option<bool>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Click {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// A snapshot ref such as e42, role and quoted name, or quoted name; optional @2 selects the second match.
-    target: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Fill {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// A snapshot ref such as e42, role and quoted name, or quoted name; optional @2 selects the second match.
-    target: String,
-    /// Text to type into the target, replacing its existing value.
-    text: String,
-    /// Press Enter after filling; defaults to false.
-    submit: Option<bool>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Select {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// A snapshot ref such as e42, role and quoted name, or quoted name; optional @2 selects the second match.
-    target: String,
-    /// Option value or visible label to select.
-    value: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Key {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// Key chord such as Enter, Tab, or Control+a.
-    keys: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct Scroll {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// Vertical scroll distance in pixels; positive scrolls down, default 800.
-    dy: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct GetText {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
-    session: Option<String>,
-    /// A snapshot ref such as e42, role and quoted name, or quoted name; optional @2 selects the second match.
-    target: Option<String>,
-}
-
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Session {
-    /// Session name for a persistent tab; defaults to the server session. Use the same name on related calls.
     session: Option<String>,
 }
-
 #[derive(Clone)]
 pub struct Mcp {
     ops: Ops,
     default_session: String,
     tool_router: ToolRouter<Self>,
 }
-
 #[tool_router]
 impl Mcp {
     fn new(ops: Ops, default_session: String) -> Self {
@@ -145,150 +60,88 @@ impl Mcp {
         }
     }
     #[tool(
-        description = "Execute a whole-task Python program written by you, the host agent. Guards fail closed; done(answer, proved={...}) ends the task, while Python return only exits its function.\nHost functions: navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy); expect_url(glob); expect_text(text,present=True); expect(target,present=True); read(target); read_all(target); read_lines(target); read_re(pattern); exists(target); state(target); find(query,by='text'); wait(text=None,url=None,timeout=10); requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False); js(expr); screenshot(); brief(); parallel_read(urls,target); require(label); done(answer,proved=None)."
+        description = "Visit a URL and return a compact page brief with refs, observed data calls and compiled site functions. Pass task to try live replay first; a replay returns the answer directly."
     )]
-    async fn program(&self, Parameters(p): Parameters<Program>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
+    async fn look(&self, Parameters(p): Parameters<Look>) -> CallToolResult {
         result(
             self.ops
-                .program(session, &p.program, p.goal.as_deref())
-                .await,
-        )
-    }
-    #[tool(
-        description = "Open a URL in the session tab and wait for the page to settle. A missing browser or tab is created automatically."
-    )]
-    async fn open(&self, Parameters(p): Parameters<Open>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.open(session, &p.url).await)
-    }
-    #[tool(
-        description = "Read the page URL, title, and typed accessibility tree with stable eNN node refs. Use these refs or role/name targets for subsequent actions."
-    )]
-    async fn snapshot(&self, Parameters(p): Parameters<Snapshot>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(
-            self.ops
-                .snapshot(
-                    session,
-                    p.interactive.unwrap_or(false),
-                    p.budget.unwrap_or(1500),
-                    p.full.unwrap_or(false),
-                    false,
+                .look(
+                    p.session.as_deref().unwrap_or(&self.default_session),
+                    p.url.as_deref(),
+                    p.task.as_deref(),
                 )
                 .await,
         )
     }
-    #[tool(description = "Capture the viewport as a JPEG image (at most 1280 pixels wide).")]
-    async fn screenshot(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        match self.ops.capture(session).await {
-            Ok(shot) => {
-                let mut result = CallToolResult::structured(
-                    serde_json::json!({"ok":true,"url":shot.url,"width":shot.width,"height":shot.height}),
-                );
-                result
-                    .content
-                    .insert(0, rmcp::model::ContentBlock::image(shot.data, "image/jpeg"));
+    #[tool(
+        name = "do",
+        description = "Run the whole task as Python, ending with done(answer). Can start with navigate(url). Returns answer and URL, or DEOPT with fresh brief. Task enables automatic live replay; no evidence declarations needed."
+    )]
+    async fn do_task(&self, Parameters(p): Parameters<Do>) -> CallToolResult {
+        match self
+            .ops
+            .do_task(
+                p.session.as_deref().unwrap_or(&self.default_session),
+                &p.program,
+                &p.task,
+            )
+            .await
+        {
+            Ok(value) => {
+                let mut result = result(Ok(value.text()));
+                result.is_error = Some(!value.success);
                 result
             }
-            Err(e) => result(Err(e)),
+            Err(error) => result(Err(error)),
         }
     }
-    #[tool(description = "Click a ref (e42) or role and name.")]
-    async fn click(&self, Parameters(p): Parameters<Click>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.click(session, &p.target).await)
-    }
-    #[tool(description = "Fill a target; submit presses Enter after typing.")]
-    async fn fill(&self, Parameters(p): Parameters<Fill>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(
-            self.ops
-                .fill(session, &p.target, &p.text, p.submit.unwrap_or(false))
-                .await,
-        )
-    }
-    #[tool(description = "Select an option by value or label.")]
-    async fn select(&self, Parameters(p): Parameters<Select>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.select(session, &p.target, &p.value).await)
-    }
-    #[tool(description = "Press Enter, Tab, or Control+a.")]
-    async fn press(&self, Parameters(p): Parameters<Key>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.key(session, &p.keys).await)
-    }
-    #[tool(description = "Scroll the page by pixels.")]
-    async fn scroll(&self, Parameters(p): Parameters<Scroll>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.scroll(session, p.dy.unwrap_or(800)).await)
-    }
-    #[tool(
-        description = "Read structured text from the page or a target subtree. Lines include roles, names, values, and link URLs."
-    )]
-    async fn get_text(&self, Parameters(p): Parameters<GetText>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(
-            self.ops
-                .get(session, "text", p.target.as_deref().unwrap_or(""))
-                .await,
-        )
-    }
-    #[tool(description = "Read the page URL.")]
-    async fn get_url(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.get(session, "url", "").await)
-    }
-    #[tool(description = "Read the current page title.")]
-    async fn title(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.get(session, "title", "").await)
-    }
-    #[tool(description = "Wait until the page is quiet.")]
-    async fn settle(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.settle(session).await)
-    }
-    #[tool(description = "Close the session tab.")]
-    async fn close(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
-        let session = p.session.as_deref().unwrap_or(&self.default_session);
-        result(self.ops.close(session).await)
+    #[tool(description = "Return the viewport as a JPEG image for visual questions.")]
+    async fn screenshot(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
+        match self
+            .ops
+            .capture(p.session.as_deref().unwrap_or(&self.default_session))
+            .await
+        {
+            Ok(shot) => CallToolResult::success(vec![
+                ContentBlock::image(shot.data, "image/jpeg"),
+                ContentBlock::text(format!("url: {}", shot.url)),
+            ]),
+            Err(error) => result(Err(error)),
+        }
     }
 }
-
-fn result(value: anyhow::Result<serde_json::Value>) -> CallToolResult {
-    let mut value = match value {
-        Ok(value) => value,
-        Err(error) => serde_json::json!({"ok":false,"error":format!("{error:#}")}),
-    };
-    if let Some(object) = value.as_object_mut() {
-        object.remove("effect");
+fn result(value: anyhow::Result<String>) -> CallToolResult {
+    match value {
+        Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+        Err(error) => CallToolResult::error(vec![ContentBlock::text(format!("error: {error:#}"))]),
     }
-    let failed = value["ok"] == false || value["success"] == false;
-    value["ok"] = serde_json::json!(!failed);
-    // Text is required by clients that do not render structuredContent.
-    let text = value["text"]
-        .as_str()
-        .map(str::to_owned)
-        .unwrap_or_else(|| value.to_string());
-    let mut result = CallToolResult::structured(value);
-    result.content = vec![rmcp::model::ContentBlock::text(text)];
-    result.is_error = Some(failed);
-    result
+}
+/// Discovery reveals only availability, never a saved request or browsing history.
+fn replay_hint(registry: &webjit_registry::Registry) -> String {
+    if registry
+        .list(None)
+        .iter()
+        .any(|(_, c)| c.replay_eligible() && c.fail <= c.ok + 2)
+    {
+        "\nSaved programs are available. Start with look(url,task) to try live replay before writing Python.".into()
+    } else {
+        String::new()
+    }
 }
 
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for Mcp {
     fn get_info(&self) -> ServerConfig {
-        let mut config = ServerConfig::default().with_instructions(INSTRUCTIONS);
+        let mut instructions = INSTRUCTIONS.to_owned();
+        let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
+        instructions.push_str(&replay_hint(&registry));
+        let mut config = ServerConfig::default().with_instructions(instructions);
         config.capabilities = ServerCapabilities::builder().enable_tools().build();
         config.server_info =
             rmcp::model::Implementation::new(webjit_core::APP_NAME, env!("CARGO_PKG_VERSION"));
         config
     }
 }
-
 pub async fn serve(ops: Ops, default_session: String) -> anyhow::Result<()> {
     Mcp::new(ops, default_session)
         .serve(rmcp::transport::stdio())
@@ -296,4 +149,30 @@ pub async fn serve(ops: Ops, default_session: String) -> anyhow::Result<()> {
         .waiting()
         .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn replay_discovery_does_not_reveal_saved_request_data() {
+        let root = std::env::temp_dir().join(format!("webjit-mcp-hints-{}", std::process::id()));
+        let registry = webjit_registry::Registry::open(root.clone());
+        assert!(super::replay_hint(&registry).is_empty());
+        registry
+            .store(
+                "Login at https://private-user:private-password@cache.test with private-password",
+                "done('private-program')",
+                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
+            )
+            .unwrap();
+        let hint = super::replay_hint(&registry);
+        assert!(hint.contains("Saved programs are available") && hint.contains("look(url,task)"));
+        assert!(!hint.contains("cache.test"));
+        assert!(
+            !hint.contains("private-user")
+                && !hint.contains("private-password")
+                && !hint.contains("private-program")
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

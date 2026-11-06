@@ -109,7 +109,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
             "--bare", "--setting-sources", "", "--disable-slash-commands", "--no-chrome",
             "--no-session-persistence", "--strict-mcp-config", "--mcp-config", str(config),
             "--permission-mode", "dontAsk", "--tools", "" if arm == "webjit" else "Bash",
-            "--allowedTools", "mcp__webjit" if arm == "webjit" else "Bash(agent-browser:*)",
+            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if arm == "webjit" else "Bash(agent-browser:*)",
             "--disallowedTools", "mcp__webjit__run,WebFetch,WebSearch",
             "--append-system-prompt-file", str(artifacts / f"{arm}-guidance.md")]
     stem = f"{task['id']}-{repeat}-{arm}-{phase}"
@@ -138,7 +138,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         row.update(summarize(raw.read_text(), proc.returncode))
         available = row["tools_available"]
         if arm == "webjit":
-            if not available or any(not t.startswith("mcp__webjit__") or t.endswith("__run") for t in available):
+            if set(available) != {"mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"}:
                 raise ValueError(f"Unexpected webjit tool set: {available}")
         elif available != ["Bash"]:
             raise ValueError(f"Unexpected agent-browser tool set: {available}")
@@ -284,7 +284,7 @@ def main():
             manifest.update(suite=args.suite, prompt="task goal verbatim", webjit_binary=str(binary))
         for arm in arms:
             guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if arm == "webjit" else ["agent-browser", "skills", "get", "core"])
-            guidance += ("\nBenchmark: use only the supplied MCP browser tools; autonomous run is unavailable.\n" if arm == "webjit" else
+            guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if arm == "webjit" else
                          "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
             manifest["guidance_sha256"][arm] = hashlib.sha256(guidance.encode()).hexdigest()
             if not manifest_path.exists():

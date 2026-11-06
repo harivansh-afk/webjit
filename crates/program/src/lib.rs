@@ -1,6 +1,7 @@
 //! Sandboxed Python programs with guarded browser host functions.
 mod executor;
 mod glob;
+mod grounding;
 pub mod sdk;
 mod target;
 pub use executor::{Capture, Executor, Outcome, Status, StepEffect};

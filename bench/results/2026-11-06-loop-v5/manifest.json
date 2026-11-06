@@ -1,0 +1,75 @@
+{
+  "tasks": [
+    {
+      "id": "dropdown",
+      "goal": "Go to https://the-internet.herokuapp.com/dropdown, select Option 2 in the dropdown, and report which option is now selected.",
+      "expect": [
+        "Option 2"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "checkboxes",
+      "goal": "Go to https://the-internet.herokuapp.com/checkboxes. Make checkbox 1 checked and checkbox 2 unchecked, then report the final state of both checkboxes. Format final states as \"checkbox 1: checked/unchecked; checkbox 2: checked/unchecked\".",
+      "expect": [
+        "checkbox 1: checked",
+        "checkbox 2: unchecked"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "books-price",
+      "goal": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price.",
+      "expect": [
+        "A Light in the Attic",
+        "51.77"
+      ],
+      "source": "additional public-site task"
+    },
+    {
+      "id": "dynamic-loading",
+      "goal": "Go to https://the-internet.herokuapp.com/dynamic_loading/2, click Start, wait for the loading to finish, and report the text that appears.",
+      "expect": [
+        "Hello World!"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "form-multi",
+      "goal": "Go to https://the-internet.herokuapp.com/login, log in with tomsmith / SuperSecretPassword!, then go to https://the-internet.herokuapp.com/dropdown and select Option 1, then report both the login flash message and the selected dropdown option.",
+      "expect": [
+        "You logged into a secure area!",
+        "Option 1"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "wiki-table",
+      "goal": "Go to https://en.wikipedia.org/wiki/Comparison_of_programming_languages. Read the General comparison table and report the original purpose and initial release year of Python.",
+      "expect": [
+        "Python",
+        "1991",
+        "general"
+      ],
+      "source": "additional public-site task"
+    }
+  ],
+  "arms": [
+    "webjit",
+    "agent-browser"
+  ],
+  "repeats": 1,
+  "prompt": "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n",
+  "git_commit": "ea0a95b80110fa89d908c605e28056eefc4fbc15",
+  "webjit_sha256": "eeeaf4c86c6b09e2d041dabfce39a39b5bcecc9491fe62a5e4d5bcde78be694c",
+  "harness_sha256": "c1e87e306f4af05c4d506095ac402bf6d783efd8c508ba664a15c58e3fe1630b",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": "agent-browser 0.41.2",
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit": "0c42b467c0c3b0d1ca52a5a26a76a1afcf00999def8218c7b6908cc0952899f6",
+    "agent-browser": "73d6d88a67caf7f9bd88c9d43a3bb91454d61827d986dc06b4afc4d2790e2484"
+  }
+}

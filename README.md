@@ -38,7 +38,7 @@ Connect your agent:
 webjit doctor
 claude mcp add webjit -- webjit mcp
 codex mcp add webjit -- webjit mcp
-webjit open https://example.com
+webjit look https://example.com
 ```
 
 webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on first use. Linux arm64 users should install Chromium with their package manager and, if needed, set `WEBJIT_CHROMIUM` to its executable. Patched Chromium remains available through the Nix package or `webjit browser install --manifest <URL>`.
@@ -54,6 +54,18 @@ In step mode, agent-browser makes one shell call per step and the agent re-reads
 - **Settle and guard:** wait after actions, then check that the page matches the program’s assumptions.
 - **Compile and replay:** save successful programs with checked evidence; matching tasks replay without model calls.
 - **Site API on the second visit:** compile the site’s recorded data calls into typed functions, call them with the session’s cookies, and check fresh rows before answering.
+
+## Agent loop
+
+MCP exposes `look`, `do`, and optional image `screenshot`. Use
+`look(url, task)` for a compact brief, then `do(program, task)` for the whole
+Python task ending with `done(answer)`. Or make a single `do` call starting with
+`navigate(url)`. Pass the user's request as `task`; matching successes replay
+live automatically. Reads and guards ground the answer without declarations.
+Sessions persist; never close them. Briefs include observed data calls and any
+compiled `site` functions.
+
+CLI: `webjit look [URL] [--task T]` and `webjit do [FILE|-] --task T`.
 
 ## Reference
 
