@@ -38,7 +38,7 @@ return immediately after starting prefetch. Errors/timeouts emit nothing.
 navigate(url); click(target); fill(target,text,submit=False); select(target,value_or_text)
 press(name); scroll(pixels_or_direction)
 expect_url(glob); expect_text(text,present=True); expect(target,present=True)
-read(target); read_all(target); read_lines(target); read_re(pattern)
+read(target); read_all(target); read_lines(target); table(target); read_re(pattern)
 exists(target); state(target); find(query,by='text'); wait(seconds_or_target); wait(text=None,url=None,timeout=10,ms=None)
 requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False)
 js(expr); brief(); screenshot(); parallel_read(urls,target); done(answer)
@@ -53,7 +53,9 @@ Target strings contain one role and an optional accessible name, not descendant
 selectors: `read('main heading')` means a main named "heading". Read a heading
 with `read('heading @1')` or its observed name; for CSS use
 `find('main h1', by='css')`. Stale refs repair only to a unique remembered role/name.
-read returns text; read_lines returns dicts (role,name,value,states,href).
+read returns text; read_lines adds raw and typed (kind,value,format/unit) to node dicts; table(target) returns rows keyed by merged headers, each cell {raw,typed}.
+Pure helpers: latest(rows,key), earliest(rows,key), sort_by(rows,key), where(rows,**eq), pick(rows,*fields) use typed cell values; latest/earliest return a row.
+parse_date(s,locale='en-US') returns ISO or None; parse_money(s,locale='en-US') returns amount/currency/symbol or None; raw is always retained in reads.
 state returns a live node dict; checkedness is `'checked' in state(t)['states']`.
 
 Keys: Return/ctrl+a; scroll: up/down. Python has re/json/math; imports work. read_re misses return None; done needs an answer;

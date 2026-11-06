@@ -57,6 +57,36 @@ const STATE_PROPS: &[&str] = &[
     "hasPopup",
 ];
 
+/// Extract complete physical table rows without losing spans to AX flattening.
+pub async fn table(page: &Page, backend: u64) -> Result<Value> {
+    let resolved = page
+        .cmd("DOM.resolveNode", json!({"backendNodeId":backend}))
+        .await?;
+    let oid = resolved["object"]["objectId"]
+        .as_str()
+        .context("table target detached; find it again")?;
+    let result = page
+        .cmd(
+            "Runtime.callFunctionOn",
+            json!({"objectId":oid,
+        "functionDeclaration":include_str!("table.js"),"returnByValue":true}),
+        )
+        .await;
+    let _ = page
+        .cmd("Runtime.releaseObject", json!({"objectId":oid}))
+        .await;
+    let result = result?;
+    if let Some(error) = result.get("exceptionDetails") {
+        anyhow::bail!(
+            "table extraction failed: {}; select a single table/grid container",
+            error["exception"]["description"]
+                .as_str()
+                .unwrap_or("invalid table")
+        );
+    }
+    webjit_core::table::merge(&result["result"]["value"]).map_err(anyhow::Error::msg)
+}
+
 /// Raw CDP material for a fixture: `{url, title, ax: Accessibility.getFullAXTree result}`.
 pub async fn raw_snapshot(page: &Page) -> Result<Value> {
     let (ax, meta) = ax_material(page).await?;
@@ -445,6 +475,20 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
         } else if STATE_PROPS.contains(&pname) {
             match pv {
                 Value::Bool(true) => states.push(pname.to_string()),
+                Value::Bool(false)
+                    if matches!(
+                        pname,
+                        "disabled" | "checked" | "pressed" | "selected" | "expanded"
+                    ) =>
+                {
+                    states.push(format!("{pname}=false"))
+                }
+                Value::String(s)
+                    if s == "false"
+                        && matches!(pname, "checked" | "pressed" | "selected" | "expanded") =>
+                {
+                    states.push(format!("{pname}=false"))
+                }
                 Value::String(s) if s != "false" && s != "none" => states.push(if s == "true" {
                     pname.to_string()
                 } else {
@@ -459,6 +503,13 @@ fn build(id: &str, by_id: &HashMap<&str, &Value>, counter: &mut u64) -> Option<N
                 ..Default::default()
             });
         }
+    }
+    if INTERACTIVE.contains(&role.as_str())
+        && !states
+            .iter()
+            .any(|s| s == "disabled" || s == "disabled=false")
+    {
+        states.push("disabled=false".into());
     }
     if name.is_empty() && value.is_none() && SPLICE_UNNAMED.contains(&role.as_str()) {
         return Some(Node {
@@ -778,10 +829,17 @@ fn render(
         .href
         .filter(|h| !h.starts_with("data:"))
         .map(|h| clip(&h, 100));
-    out.push(clip(
-        &format!("{}{}", "  ".repeat(depth.min(12)), node.line()),
-        300,
-    ));
+    if INTERACTIVE.contains(&n.role.as_str()) {
+        // State is evidence: budget labels/URLs/values, never clip the state suffix.
+        node.value = node.value.map(|v| clip(&v, 80));
+        node.href = node.href.map(|h| clip(&h, 60));
+        out.push(format!("{}{}", "  ".repeat(depth.min(12)), node.line()));
+    } else {
+        out.push(clip(
+            &format!("{}{}", "  ".repeat(depth.min(12)), node.line()),
+            300,
+        ));
+    }
     // Facet groups can contain hundreds of values. Show the form's controls before
     // spending the remaining budget on expanded groups, so later facets stay discoverable.
     if text_cap < 200 && n.role == "form" {
@@ -838,4 +896,32 @@ pub fn diff(before: &str, after: &str) -> String {
         }
     }
     out.join("\n")
+}
+
+#[cfg(test)]
+mod typed_controls {
+    use super::*;
+    #[test]
+    fn false_and_mixed_control_states_survive_brief_lines() {
+        let tree = tree_from_raw(&json!({"ax":{"nodes":[
+            {"nodeId":"1","role":{"value":"RootWebArea"},"childIds":["2","3"]},
+            {"nodeId":"2","backendDOMNodeId":2,"role":{"value":"checkbox"},"name":{"value":"Pink"},"properties":[{"name":"checked","value":{"value":"false"}},{"name":"disabled","value":{"value":false}}]},
+            {"nodeId":"3","backendDOMNodeId":3,"role":{"value":"button"},"name":{"value":"Theatre"},"value":{"value":"all"},"properties":[{"name":"pressed","value":{"value":"mixed"}},{"name":"expanded","value":{"value":false}},{"name":"selected","value":{"value":true}}]}
+        ]}})).unwrap();
+        let brief = compact(&tree, 1500, false);
+        assert!(
+            brief.contains("checkbox \"Pink\" [checked=false, disabled=false]"),
+            "{brief}"
+        );
+        let button = brief.lines().find(|l| l.contains("Theatre")).unwrap();
+        for token in [
+            "pressed=mixed",
+            "expanded=false",
+            "selected",
+            "disabled=false",
+            "= \"all\"",
+        ] {
+            assert!(button.contains(token), "{button}");
+        }
+    }
 }

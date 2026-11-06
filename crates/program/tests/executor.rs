@@ -1301,6 +1301,14 @@ async fn action_evidence_records_observed_state_not_requested_value() {
         exec.action_outcomes[0]["state"]["value"],
         "actual browser value"
     );
+    assert_eq!(
+        exec.action_outcomes[0]["before"]["value"],
+        serde_json::Value::Null
+    );
+    assert_eq!(
+        exec.action_outcomes[0]["after"]["value"],
+        "actual browser value"
+    );
     assert!(
         exec.action_outcomes[0]["sequence"].as_u64().unwrap()
             < exec.evidence_log.last().unwrap()["sequence"]
@@ -1568,4 +1576,84 @@ done(read('heading'))"#,
         .collect();
     assert_eq!(calls.len(), 1);
     assert!(calls[0].contains("?.getAttribute"));
+}
+
+#[test]
+fn pure_typed_helpers_execute_in_monty_without_browser_calls() {
+    let source = r#"
+rows = [
+    {'name':'Old','date':{'raw':'Nov 6, 2025','typed':{'kind':'date','value':'2025-11-06'}},'price':{'raw':'$12','typed':{'kind':'currency','value':12}}},
+    {'name':'New','date':{'raw':'6 Nov 2026','typed':{'kind':'date','value':'2026-11-06'}},'price':{'raw':'$3','typed':{'kind':'currency','value':3}}},
+]
+assert latest(rows,'date')['name'] == 'New'
+assert earliest(rows,'date')['name'] == 'Old'
+assert [r['name'] for r in sort_by(rows,'price')] == ['New','Old']
+assert pick(where(rows,name='New'), 'name') == [{'name':'New'}]
+assert where(rows,price=3)[0]['name'] == 'New'
+assert where(rows,price='$12')[0]['name'] == 'Old'
+assert where(rows,missing=None) == []
+assert sort_by([{'x':None},{'x':2},{'x':1}],'x') == [{'x':1},{'x':2},{'x':None}]
+for text in ['2026-11-06','2026/11/06','2026.11.06','November 6, 2026','Nov 6, 2026','6 November 2026','6 Nov 2026','06-Nov-2026','06.11.2026','11/06/2026']:
+    assert parse_date(text) == '2026-11-06', text
+assert parse_date('06/11/2026','en-GB') == '2026-11-06'
+assert parse_date('2025-02-29') is None
+for text,code,locale in [('USD 1,234.50','USD','en-US'),('1.234,50 €','EUR','de-DE'),('£12.50','GBP','en-GB'),('JPY 1200','JPY','ja-JP'),('₹120.50','INR','en-IN'),('CA$12','CAD','en-CA')]:
+    assert parse_money(text,locale)['currency'] == code
+assert parse_money('$12')['currency'] is None
+assert parse_money('1.234,50 €','de-DE')['amount'] == 1234.5
+assert parse_money('USD unknown') is None
+try:
+    latest([], 'date')
+    assert False
+except ValueError:
+    pass
+try:
+    latest([{'date':{'raw':'Today','typed':None}}], 'date')
+    assert False
+except ValueError:
+    pass
+"#;
+    let repl = monty::MontyRepl::new(
+        "helpers.py",
+        monty_types::ResourceTracker::new(monty_types::ResourceLimits::default()),
+        monty_types::CompileOptions::default(),
+    );
+    let progress = repl
+        .feed_start(
+            &format!("{}\n{source}", include_str!("../src/prelude.py")),
+            vec![],
+            monty_types::PrintWriter::Disabled,
+        )
+        .unwrap_or_else(|e| panic!("{}", e.error));
+    assert!(
+        matches!(progress, monty::ReplProgress::Complete { .. }),
+        "helpers must finish without host calls"
+    );
+}
+
+#[tokio::test]
+async fn read_lines_adds_raw_and_typed_without_losing_node_fields() {
+    let mut tree = fixture();
+    tree.root.children = vec![
+        node(1, "cell", "Nov 6, 2026"),
+        node(2, "cell", "23 kg"),
+        node(3, "cell", "4.4/5"),
+        node(4, "cell", "USD 1,234.50"),
+    ];
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree])));
+    let out = exec
+        .run_python(
+            r#"
+rows=read_lines('main')
+assert rows[0]['raw']=='Nov 6, 2026'
+assert rows[0]['typed']['value']=='2026-11-06'
+assert rows[1]['typed']['unit']=='kg'
+assert rows[2]['typed']['max']==5
+assert rows[3]['typed']['amount']==1234.5
+assert rows[3]['role']=='cell'
+done('ok')
+"#,
+        )
+        .await;
+    assert_eq!(out.status, Status::Done, "{out:?}");
 }

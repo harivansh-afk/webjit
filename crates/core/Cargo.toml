@@ -13,3 +13,5 @@ async-trait.workspace = true
 
 directories.workspace = true
 libc = "0.2"
+regex.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["std"] }

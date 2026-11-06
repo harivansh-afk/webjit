@@ -7,6 +7,38 @@ use std::{collections::BTreeSet, path::Path};
 
 pub use webjit_program::sdk::fingerprint;
 
+/// Bind platform functions before ingestion, using only the current document's evidence.
+/// This writes identity metadata, never publishes endpoints or invokes a provider.
+pub async fn observe_at(root: &Path, url: &str, records: &[Value]) -> Result<Value> {
+    let parsed = url::Url::parse(url)?;
+    if !matches!(parsed.scheme(), "http" | "https")
+        || std::env::var("WEBJIT_JIT").as_deref() == Ok("0")
+    {
+        return Ok(Value::Null);
+    }
+    let origin = parsed.origin().ascii_serialization();
+    let identity = fingerprint(records, &origin);
+    let dest = root.join(
+        parsed
+            .host_str()
+            .ok_or_else(|| anyhow::anyhow!("platform URL needs a host"))?,
+    );
+    ingest::private_dir(&dest)?;
+    let Some(_lock) = ingest::lock(&dest.join(".compile.lock"), true).await? else {
+        return Ok(identity);
+    };
+    let mut identities = ingest::read_json(&dest.join("platform.json"), json!({}))?;
+    if !identity["id"].is_null() || identity["conflicted"] == true || identities[&origin].is_null()
+    {
+        identities[&origin] = identity.clone();
+        ingest::atomic(
+            &dest.join("platform.json"),
+            &serde_json::to_string_pretty(&identities)?,
+        )?;
+    }
+    Ok(identity)
+}
+
 pub async fn publish(records: &[Value], endpoints: &[Value], dest: &Path) -> Result<Value> {
     let mut origins = BTreeSet::new();
     for r in records {

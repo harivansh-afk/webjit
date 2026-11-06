@@ -1,0 +1,5 @@
+{
+  "scope": "live browser/agent processes whose command lines refer to this run profile/fixture paths; does not certify unrelated processes or zombies",
+  "live_owned_processes": [],
+  "benchmark_cleanup_warnings": []
+}

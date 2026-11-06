@@ -475,6 +475,20 @@ impl Surface for ChromeSurface {
         Ok(refs)
     }
 
+    async fn table(&self, target: Ref) -> Result<Value, SurfaceError> {
+        webjit_lift::table(&self.page, target).await.map_err(err)
+    }
+    async fn locale(&self) -> Result<String, SurfaceError> {
+        Ok(self
+            .page
+            .eval("document.documentElement.lang || navigator.language")
+            .await
+            .map_err(err)?
+            .as_str()
+            .unwrap_or("en-US")
+            .to_string())
+    }
+
     async fn requests(&self, filter: Option<&str>) -> Result<Value, SurfaceError> {
         self.page.conn.flush_recording().await;
         Ok(self
