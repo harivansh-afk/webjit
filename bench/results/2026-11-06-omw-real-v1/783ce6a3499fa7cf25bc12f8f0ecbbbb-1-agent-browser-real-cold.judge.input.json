@@ -1,0 +1,296 @@
+{
+  "task": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01PbnbXxyJSR5jFGPrqC86iG",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.mayoclinic.org/ && agent-browser snapshot -i | head -60",
+        "description": "Open Mayo Clinic and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ The world's best hospital - Mayo Clinic\n  https://www.mayoclinic.org/\n- link \"Skip to content\" [ref=e3]\n- navigation \"Primary\" [ref=e4]\n  - link \"Mayo Clinic\" [ref=e91]\n  - button \"Care at Mayo Clinic\" [expanded=false, ref=e137]\n  - button \"Health Library\" [expanded=false, ref=e138]\n  - button \"For Medical Professionals\" [expanded=false, ref=e139]\n  - button \"Research & Education at Mayo Clinic\" [expanded=false, ref=e140]\n  - button \"Giving to Mayo Clinic\" [expanded=false, ref=e141]\n  - link \"Request appointment\" [ref=e143]\n  - link \"Register/Log in\" [ref=e144]\n  - button \"Search\" [expanded=false, ref=e142]\n- button \"Play video\" [ref=e31]\n- heading \"Transforming your care\" [level=1, ref=e10]\n- link \"Learn how we drive innovation\" [ref=e32]\n- link \"Request appointment\" [ref=e33]\n- link \"Skip this Section\" [ref=e11]\n- heading \"Find diseases & conditions by first letter\" [level=2, ref=e12]\n- link \"A. Find a disease or condition that starts with the letter A\" [ref=e40]\n- link \"B. Find a disease or condition that starts with the letter B\" [ref=e41]\n- link \"C. Find a disease or condition that starts with the letter C\" [ref=e42]\n- link \"D. Find a disease or condition that starts with the letter D\" [ref=e43]\n- link \"E. Find a disease or condition that starts with the letter E\" [ref=e44]\n- link \"F. Find a disease or condition that starts with the letter F\" [ref=e45]\n- link \"G. Find a disease or condition that starts with the letter G\" [ref=e46]\n- link \"H. Find a disease or condition that starts with the letter H\" [ref=e47]\n- link \"I. Find a disease or condition that starts with the letter I\" [ref=e48]\n- link \"J. Find a disease or condition that starts with the letter J\" [ref=e49]\n- link \"K. Find a disease or condition that starts with the letter K\" [ref=e50]\n- link \"L. Find a disease or condition that starts with the letter L\" [ref=e51]\n- link \"M. Find a disease or condition that starts with the letter M\" [ref=e52]\n- link \"N. Find a disease or condition that starts with the letter N\" [ref=e53]\n- link \"O. Find a disease or condition that starts with the letter O\" [ref=e54]\n- link \"P. Find a disease or condition that starts with the letter P\" [ref=e55]\n- link \"R. Find a disease or condition that starts with the letter R\" [ref=e56]\n- link \"S. Find a disease or condition that starts with the letter S\" [ref=e57]\n- link \"T. Find a disease or condition that starts with the letter T\" [ref=e58]\n- link \"U. Find a disease or condition that starts with the letter U\" [ref=e59]\n- link \"V. Find a disease or condition that starts with the letter V\" [ref=e60]\n- link \"W. Find a disease or condition that starts with the letter W\" [ref=e61]\n- link \"X. Find a disease or condition that starts with the letter X\" [ref=e62]\n- link \"Y. Find a disease or condition that starts with the letter Y\" [ref=e63]\n- link \"Z. Find a disease or condition that starts with the letter Z\" [ref=e64]\n- link \"#. Find a disease or condition that starts with the letter #\" [ref=e65]\n- combobox \"Search diseases & conditions . Type 3 or more letters to display suggested search options.\" [expanded=false, ref=e34]\n- heading \"Healing starts here\" [level=2, ref=e13]\n- link \"Learn more about our top-ranked specialties.\" [ref=e35]\n- link \"Why choose Mayo Clinic\" [ref=e36]\n- heading \"World-class care for global patients\" [level=2, ref=e14]\n- link \"International services\" [ref=e37]\n- heading \"Locations\" [level=2, ref=e6]\n- link \"Explore all locations\" [ref=e15]\n- heading \"Mayo Clinic in Arizona\" [level=3, ref=e16]\n  - link \"Mayo Clinic in Arizona\" [ref=e66]\n- heading \"Mayo Clinic in Florida\" [level=3, ref=e17]\n  - link \"Mayo Clinic in Florida\" [ref=e67]\n- heading \"Mayo Clinic in Minnesota\" [level=3, ref=e18]\n  - link \"Mayo Clinic in Minnesota\" [ref=e68]\n- heading \"Mayo Clinic Health System\" [level=3, ref=e19]\n  - link \"Mayo Clinic Health System\" [ref=e69]\n- heading \"Mayo Clinic Healthcare\" [level=3, ref=e20]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_016QhPqoZigyJsKPr1UuraWp",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e140 && agent-browser snapshot -i -s \"nav\" | grep -i -A2 -B2 \"college\\|educat\" | head -40",
+        "description": "Open Research & Education menu"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n  - button \"Health Library\" [expanded=false, ref=e138]\n  - button \"For Medical Professionals\" [expanded=false, ref=e139]\n  - button \"Research & Education at Mayo Clinic\" [expanded=true, ref=e140]\n  - heading \"Research\" [level=2, ref=e146]\n  - link \"Research at Mayo Clinic\" [ref=e148]\n--\n  - link \"Postdoctoral Fellowships\" [ref=e156]\n  - link \"Training Grant Programs\" [ref=e157]\n  - heading \"Education\" [level=2, ref=e147]\n  - link \"Mayo Clinic College of Medicine and Science\" [ref=e158]\n  - link \"Mayo Clinic Graduate School of Biomedical Sciences\" [ref=e159]\n  - link \"Mayo Clinic Alix School of Medicine\" [ref=e160]\n  - link \"Mayo Clinic School of Graduate Medical Education\" [ref=e161]\n  - link \"Mayo Clinic School of Health Sciences\" [ref=e162]\n  - link \"Mayo Clinic School of Continuous Professional Development\" [ref=e163]\n  - link \"Mayo Clinic College of Medicine and Science\" [ref=e164]\n  - generic [ref=e145] clickable [onclick]\n  - button \"Giving to Mayo Clinic\" [expanded=false, ref=e141]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_011HobohM8j2UzmN1Tf365hn",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e158 && agent-browser wait --load load; agent-browser get url; agent-browser snapshot -i | grep -i \"intern\\|program\\|florida\\|explore\" | head -30",
+        "description": "Go to College of Medicine and Science"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://college.mayo.edu/\n  - heading \"Find a program\" [level=2, ref=e181]\n  - textbox \"Search by keyword for a program\" [ref=e200]\n    - option \"Florida\" [ref=e250]\n  - combobox \"Degree/Program Type\" [expanded=false, ref=e221]\n    - option \"Degree/Program Type\" [selected, ref=e253]\n    - option \"Internship\" [ref=e261]\n    - option \"Research Internship/Fellowship\" [ref=e263]\n  - link \"Find a program\" [ref=e222]\n  - link \"Jacksonville, Florida Jacksonville is the largest city in Florida. When students aren’t studying, they’re enjoying the vibrant art scene, jazz festivals, sports and recreation options, and 20+ miles of beaches.\" [ref=e185]\n- link \"Featured, Mayo Clinic School of Health Sciences, Patient Care Mayo Clinic's Surgical First Assistant Program builds surgical workforce pipeline November 6, 2026 Minnesota's first formal surgical first assistant training program has graduated 170 professionals, helping address workforce needs while supporting surgical teams and patient care. Read more\" [ref=e245]\n  - heading \"Mayo Clinic's Surgical First Assistant Program builds surgical workforce pipeline\" [level=3, ref=e270]\n- link \"Featured, Research Turning opportunity into purpose through undergraduate enrichment October 15, 2026 Mayo Clinic pathway programs support learners at every stage of their educational journey. This story on undergraduate enrichment is the second in a two-part series highlighting how those opportunities help students translate their interests into careers in medicine, science and healthcare. Read more\" [ref=e247]\n  - link \"Find a program\" [ref=e175]\n- link \"Jacksonville, Florida\" [ref=e224]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_011Grp5Z5g8Pgg2kcquSszNA",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i | grep -B3 'option \"Florida\"'",
+        "description": "Find location combobox"
+      },
+      "results": [
+        {
+          "content": "  - combobox \"Location\" [expanded=false, ref=e220]\n    - option \"Location\" [selected, ref=e248]\n    - option \"Arizona\" [ref=e249]\n    - option \"Florida\" [ref=e250]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01SNqcYxDu971GVZUkZPuKcd",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser select @e220 \"Florida\" && agent-browser select @e221 \"Internship\" && agent-browser click @e222 && agent-browser wait --load load; agent-browser get url; agent-browser read | head -150",
+        "description": "Filter Florida internships and search"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n✓ Done\n✓ Done\nhttps://college.mayo.edu/academics/\nSkip to main content\n\nSearch\n\nSearch College of Medicine and Science\n\nSearch\n\nContact\nVisit\n\nLog In\n\n- Application for AdmissionOpens in new tab\n\n- Student/Faculty PortalOpens in new tab\n\n- MedHubOpens in new tab\n\n- Learning Hub (Brightspace)Opens in new tab\n\n- Continuous Professional DevelopmentOpens in new tab\n\nMain site navigation\n\n-\n\nHome\n\n-\n\nAcademics\n\nAcademics\nSection Overview\n\nAcademic programs\n\n- Residencies and fellowships\n\n350+ GME programs in all medical and surgical specialties\n\n- Health sciences education\n\n200+ programs, internships, and rotations in 50+ health sciences fields\n\n- Mayo Clinic Alix School of Medicine\n\nM.D. and M.D.-Ph.D. degrees\n\n- Biomedical research training\n\nPh.D. and master's degrees in biomedical sciences\n\n- Continuous professional developmentOpens in new tab\n\nContinuing education courses for medical professionals\n\n- Visiting medical student clerkships\n\nElective clinical rotations for visiting medical students\n\n- Non-clinical education programs\n\nInternships, experiences, and opportunities for learners\n\nLearner services and support\n\n- Academic support and well-being\n\n- Artificial intelligence trainingOpens in new tab\n\n- Office of Education Engagement and Outreach\n\n- Libraries\n\n- Microsurgery Training Center\n\n- Simulation centers\n\nWhat sets us apart\n\n- Choosing Mayo Clinic\n\nLearning environment, research and patient care, rankings, faculty\n\nSee all programs\n\nSearch and filter our more than 400 programs.\n\nBrowse programs\n\n-\n\nAdmissions and Tuition\n\nAdmissions and Tuition\nSection Overview\n\nResidencies and fellowships\n\n- Admissions • Stipend and benefits\n\nHealth sciences education\n\n- Admissions and tuition\n\nMayo Clinic Alix School of Medicine\n\n- Admissions • Tuition and aid\n\nBiomedical research training\n\n- Admissions and benefits\n\nVisiting medical student clerkships\n\n- Admissions\n\nAdmissions and financial aid support\n\n- Financial aid\n\nHow to apply for aid, services we provide, grants, scholarships, and loans\n\n- Registrar\n\nAcademic records, education verifications, and transcript requests\n\n- Immigration and visas\n\nVisa classifications, requirements, and forms for international applicants\n\nGet in touch\n\n- Contact\n\nContact our admissions and recruitment staff\n\n- Visit\n\nExperience our campus environment through a virtual visit\n\nOur programs have a wide range of admissions requirements, application processes, costs, benefits and financial aid options. Find your program to see the most relevant information.\n\nBrowse programs\n\n-\n\nCampus and Community",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01NKtV4D5A7iMVjg3tFE9bwM",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -n -i \"result\\|internship\\|florida\\|filter\" | head -60",
+        "description": "Look for results in page"
+      },
+      "results": [
+        {
+          "content": "45:200+ programs, internships, and rotations in 50+ health sciences fields\n65:Internships, experiences, and opportunities for learners\n89:Search and filter our more than 400 programs.\n161:Jacksonville, Florida\n250:Filter results\n254:ArizonaFloridaMinnesotaWisconsin\n258:AssociateBachelorCertificateClinical RotationDoctoralFellowshipHigh School ExplorationInternshipMasterResearch Internship/FellowshipResidency\n264:Results 1 - 10 of 600\n346:### Administrative Internship Program (Florida)\n348:- Type: Internship\n374:### Adult Neurology Residency (Florida)\n416:- Jacksonville, Florida",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01XVyZgaN7ivUsZQTND6RET1",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i | sed -n '/Filter results/,/Results 1/p' | head -60; agent-browser snapshot -i | grep -n -i \"florida\\|internship\\|filter\\|apply\" | head -30",
+        "description": "Inspect filter controls"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01U5spxz9AGmsZtvGd6iLwPj",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i | grep -n -i \"florida\\|internship\\|filter\\|apply\\|result\"",
+        "description": "Inspect filter controls"
+      },
+      "results": [
+        {
+          "content": "19:- heading \"Filter results\" [level=2, ref=e277]\n20:  - link \"Filter results\" [ref=e281]\n23:- checkbox \"Florida\" [checked=false, ref=e294]\n34:- checkbox \"Internship\" [checked=false, ref=e305]\n36:- checkbox \"Research Internship/Fellowship\" [checked=false, ref=e307]\n39:- navigation \"Search result pagination\" [ref=e309]\n66:- article \"Administrative Internship Program (Florida)\" [ref=e317]\n67:  - heading \"Administrative Internship Program (Florida)\" [level=3, ref=e341]\n68:    - link \"Administrative Internship Program (Florida)\" [ref=e366]\n75:- article \"Adult Neurology Residency (Florida)\" [ref=e320]\n76:  - heading \"Adult Neurology Residency (Florida)\" [level=3, ref=e344]\n77:    - link \"Adult Neurology Residency (Florida)\" [ref=e369]\n78:- navigation \"Search result pagination\" [ref=e321]\n94:- link \"Jacksonville, Florida\" [ref=e346]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_01GCRiCEBuKVxwYqYzHpqNHH",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser check @e294 && agent-browser wait 2000 && agent-browser find label \"Internship\" check; agent-browser wait 2000; agent-browser get url; agent-browser read | sed -n '/Results 1/,/Search result pagination/p' | grep -E \"Results|^###|Type:|Florida|Jacksonville\" | head -80",
+        "description": "Check Florida and Internship filters, read results"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "id": "toolu_01T1XkWcmYv3xNA4e5cQc7xe",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser check @e294",
+        "description": "Check Florida filter"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "id": "toolu_015VSNYCMP6GbnkxcRy6G7jn",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i | grep -n -i \"internship\\|result\"",
+        "description": "Find Internship checkbox ref"
+      },
+      "results": [
+        {
+          "content": "19:- heading \"Filter results\" [level=2, ref=e277]\n20:  - link \"Filter results\" [ref=e281]\n34:- checkbox \"Internship\" [checked=false, ref=e398]\n36:- checkbox \"Research Internship/Fellowship\" [checked=false, ref=e400]\n39:- navigation \"Search result pagination\" [ref=e402]\n48:- article \"Administrative Internship Program (Florida)\" [ref=e404]\n49:  - heading \"Administrative Internship Program (Florida)\" [level=3, ref=e415]\n50:    - link \"Administrative Internship Program (Florida)\" [ref=e425]\n78:- navigation \"Search result pagination\" [ref=e414]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "id": "toolu_013W7zTCDNF3DLmGos3ZD9hD",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser check @e398",
+        "description": "Check Internship filter"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "id": "toolu_01LRR8GciwnwoZrYHnTaus14",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -E \"Results|^###|Type:|Location|Jacksonville\"",
+        "description": "Read filtered results"
+      },
+      "results": [
+        {
+          "content": "Jacksonville, Florida\n### Campus location\n### Program type\nResults 1 - 10 of 24\n### Administrative Internship Program (Florida)\n- Type: Internship\n### Audiology Externship (Florida)\n- Type: Internship\n### Biomedical Sciences International Internship (Florida)\n- Type: Internship\n### Biostatistics and Data Science Internship Program (Florida)\n- Type: Internship\n### Cardiovascular Medicine Exercise Physiology Internship (Florida)\n- Type: Internship\n### Cardiovascular Technology Internship (Florida)\n- Type: Internship\n### Clinical Research Coordinator Internship (Florida)\n- Type: Internship\n### Clinical Research Internship Study Program\n- Type: Internship\n### Convergence Science Internship: Engineering (Florida)\n- Type: Internship\n### Dietetic Internship (Florida)\n- Type: Internship\n### Campus locations\n- Jacksonville, Florida\n### Schools\n### More from Mayo Clinic",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "id": "toolu_01TksUXWWfpNpWZzZfYyR312",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i | grep -A12 'navigation \"Search result pagination\"' | head -14",
+        "description": "Find pagination links"
+      },
+      "results": [
+        {
+          "content": "- navigation \"Search result pagination\" [ref=e468]\n  - link \"1\" [ref=e501]\n  - link \"2\" [ref=e502]\n  - link \"3\" [ref=e503]\n  - link \"Next Page\" [ref=e504]\n- heading \"Find your program\" [level=2, ref=e469]\n- article \"Administrative Internship Program (Florida)\" [ref=e470]\n  - heading \"Administrative Internship Program (Florida)\" [level=3, ref=e481]\n    - link \"Administrative Internship Program (Florida)\" [ref=e491]\n- article \"Audiology Externship (Florida)\" [ref=e471]\n  - heading \"Audiology Externship (Florida)\" [level=3, ref=e482]\n    - link \"Audiology Externship (Florida)\" [ref=e492]\n- article \"Biomedical Sciences International Internship (Florida)\" [ref=e472]\n--",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "id": "toolu_01175qoen3ksQqrs5aw7DT3B",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e502",
+        "description": "Go to page 2"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "id": "toolu_017N2Df4AqHmiq82xcy7MUTG",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -E \"Results|^###|Type:\"",
+        "description": "Read page 2 results"
+      },
+      "results": [
+        {
+          "content": "### Campus location\n### Program type\nResults 11 - 20 of 24\n### Echocardiography Internship (Florida)\n- Type: Internship\n### FOUR Stroke Education Internship (Florida)\n- Type: Internship\n### Genetic Counseling Internship (Florida)\n- Type: Internship\n### Health Information Management Internship (Arizona and Florida)\n- Type: Internship\n### Historical Archivist Internship\n- Type: Internship\n### Magnetic Resonance Imaging (MRI) Internship (Florida)\n- Type: Internship\n### Mayo Clinic Physics, Chemistry, and Engineering Internship (Florida)\n- Type: Internship\n### Physical or Occupational Therapy Internship (Florida)\n- Type: Internship\n### Public Health Internship Program (Florida)\n- Type: Internship\n### Social Work Internship (Florida)\n- Type: Internship\n### Campus locations\n### Schools\n### More from Mayo Clinic",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "id": "toolu_01HqSj6aCgXstQvjr7KqsXa4",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser find role link click --name \"3\"",
+        "description": "Go to page 3"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 18,
+      "id": "toolu_015qwtgEBnNw25rZgjHxaJXu",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -E \"Results|^###|Type:\"",
+        "description": "Read page 3 results"
+      },
+      "results": [
+        {
+          "content": "### Campus location\n### Program type\nResults 21 - 24 of 24\n### Speech Language Pathology Internship (Florida)\n- Type: Internship\n### Speech Pathology Graduate Internship in Voice and Upper Airway (Florida)\n- Type: Internship\n### Undergraduate Biomedical Research Internship (Florida)\n- Type: Internship\n### Vascular Interventional Radiologic Technology Internship (Florida)\n- Type: Internship\n### Campus locations\n### Schools\n### More from Mayo Clinic",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "The Mayo Clinic College of Medicine and Science lists **24 internship programs in Florida**, all at the Jacksonville campus. I got there from mayoclinic.org through Research & Education, then the college's program search (college.mayo.edu/academics), and filtered by Campus location: Florida and Program type: Internship.\n\n1. Administrative Internship Program (Florida)\n2. Audiology Externship (Florida)\n3. Biomedical Sciences International Internship (Florida)\n4. Biostatistics and Data Science Internship Program (Florida)\n5. Cardiovascular Medicine Exercise Physiology Internship (Florida)\n6. Cardiovascular Technology Internship (Florida)\n7. Clinical Research Coordinator Internship (Florida)\n8. Clinical Research Internship Study Program\n9. Convergence Science Internship: Engineering (Florida)\n10. Dietetic Internship (Florida)\n11. Echocardiography Internship (Florida)\n12. FOUR Stroke Education Internship (Florida)\n13. Genetic Counseling Internship (Florida)\n14. Health Information Management Internship (Arizona and Florida)\n15. Historical Archivist Internship\n16. Magnetic Resonance Imaging (MRI) Internship (Florida)\n17. Mayo Clinic Physics, Chemistry, and Engineering Internship (Florida)\n18. Physical or Occupational Therapy Internship (Florida)\n19. Public Health Internship Program (Florida)\n20. Social Work Internship (Florida)\n21. Speech Language Pathology Internship (Florida)\n22. Speech Pathology Graduate Internship in Voice and Upper Airway (Florida)\n23. Undergraduate Biomedical Research Internship (Florida)\n24. Vascular Interventional Radiologic Technology Internship (Florida)\n\n\"Research Internship/Fellowship\" is a separate program type on the site, so those programs aren't in this list. The browser is still on the filtered results, showing page 3 of 3.",
+  "execution_error": null,
+  "completed": true
+}

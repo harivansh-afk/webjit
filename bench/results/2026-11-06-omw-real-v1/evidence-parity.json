@@ -1,0 +1,20 @@
+{
+  "result_text_character_cap": 12000,
+  "all_saved_judge_inputs_equal_full_extracted_evidence": true,
+  "arms": {
+    "webjit-real": {
+      "attempts": 35,
+      "tool_calls": 232,
+      "tool_results": 232,
+      "truncated_results": 4,
+      "missing_results": 0
+    },
+    "agent-browser-real": {
+      "attempts": 35,
+      "tool_calls": 325,
+      "tool_results": 325,
+      "truncated_results": 4,
+      "missing_results": 0
+    }
+  }
+}

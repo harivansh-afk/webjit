@@ -1,0 +1,1573 @@
+{
+  "baseline": "/home/rathi/Documents/Git/webjit/bench/results/2026-11-06-omw-main-v1.jsonl",
+  "blocked_both": [
+    "005be9dd91c95669d6ddde9ae667125c",
+    "180ed2ec377ef3a4af9035a21522091a",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "23204728192da9f73197a613d9681c18",
+    "26810ed9c123a62992e3eed31db3c5ee",
+    "29526b17a32485742b5ab63507e99417",
+    "3dca7cbe7d086619d837ff9f5312cebc",
+    "4091bdd3fa64a5b0d912bc08eaf9c824",
+    "47b93b9e649eadeb8d96a6e3df715c2d",
+    "4e0f5561a76478da87995dee00b09572",
+    "4f903626f632586fe4728d6664947bab",
+    "5e1b8254c123c80178cc28e0afdb14f0",
+    "627f7a18d85f29a687234f1ade4585c2",
+    "75a1b5dcd2c28508a971d98d51fe5767",
+    "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+    "7b182a5087347d494b48a29dbc0f1d3e",
+    "853afd530c72f4b00ffc32ae854efaf8",
+    "8f80e64e44e1fada018997b2fe869683",
+    "92160852a6bbbc165cee4e14ab0b1d59",
+    "9829f3087ab1f9c8eba6b6dd2b831d25",
+    "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "99daaed9a83c266341d28aa40067d376",
+    "9bb63ad0e38d5691a618932a8b31c05a",
+    "9c97bab9c2abfb90a426cbe9addae8d0",
+    "9ef1a8972f375db59c0e6329e11b7939",
+    "9f1cba613830ca1c6a58f9498c06e679",
+    "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+    "bbbc243b4f18a7a897f0bc84e11d293f",
+    "c3307a70bb12ebf56cc9ec926b368f15",
+    "c521933dad9c0ef9f1dfa2f38b8e4405",
+    "cad62d2be0c53f08a416457486b3db23",
+    "d7c955b47af68e01766fa86d0bee08a7",
+    "db1ffb5e60578597d1c3aa3c389ac7b1",
+    "e7f6cca9a8875f98fee3b711ead3a444",
+    "f00e7accfb4a5e09680bdb326e6274ad"
+  ],
+  "count": 35,
+  "baseline_judgments": [
+    {
+      "task": "005be9dd91c95669d6ddde9ae667125c",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open qatarairways.com, (2) locate the baggage allowance information, (3) read the weight allowance for economy class. Step 1 (/en/baggage/allowance.html), step 2 (homepage) and step 3 (/en-us/baggage/allowance.html) each returned an 'Access Denied' page with an edgesuite.net error reference. This is an Akamai anti-bot or access block. No page content from the site was ever seen, and no baggage weight was read. The agent says so in its final answer. The figures it gives (25\u201335 kg, 2x23 kg, 7 kg cabin) come from its general knowledge and are not supported by any observation.",
+        "failure_reason": "Every page attempt (homepage and both baggage allowance URLs) was blocked with Access Denied (Akamai), so no economy baggage weight was observed on the site. The figures in the final answer are unverified general knowledge.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.094
+    },
+    {
+      "task": "005be9dd91c95669d6ddde9ae667125c",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open qatarairways.com, (2) find the economy-class baggage allowance weight on the site. Step 1: the homepage returned an 'Access Denied' page. Step 2: the baggage allowance page also returned Access Denied, with an Akamai edgesuite error reference. Step 3: a direct read of that page timed out. Step 4: the en-gb locale page was also Access Denied. No baggage allowance values were ever read from the site. The agent's final answer says its figures come from general knowledge and were not verified, so no figure is supported by observed evidence.",
+        "failure_reason": "Every attempt to load the Qatar Airways site and its baggage pages was blocked by an Access Denied (anti-bot/edge) page or timed out. No economy baggage weight was observed on the site, and the answer relies on unverified prior knowledge.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 23.732
+    },
+    {
+      "task": "180ed2ec377ef3a4af9035a21522091a",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) load https://umich.edu/, (2) navigate to UM-Dearborn, and (3) find the way to give a gift to UM-Dearborn.\n\nStep 1: Loading umich.edu returned a Cloudflare 'Just a moment...' / 'Performing security verification' page with a security challenge iframe.\n\nStep 2: A wait for the text 'Dearborn' timed out with an error, and the page was still the Cloudflare challenge.\n\nStep 3: The screenshot gives no text evidence; the URL is still umich.edu.\n\nStep 4: Navigating to umdearborn.edu also landed on the Cloudflare security verification page, and the step errored.\n\nNo giving or gift page or link was ever observed. The final answer says the agent could not finish the task. Key points 2 and 3 are unmet, and access was blocked by an anti-bot challenge.",
+        "failure_reason": "A Cloudflare security verification (anti-bot challenge) blocked both umich.edu and umdearborn.edu, so no UM-Dearborn giving page or link was found. The agent explicitly failed to complete the task.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 37.429
+    },
+    {
+      "task": "20a460a8fe1971b84411c5b1e6ac4186",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open https://www.stubhub.com/, (2) show theatre events for Las Vegas, and (3) select one of those events.\n\nStep 1: the look tool opened https://www.stubhub.com/, but the page contained only an iframe titled \"DataDome Device Check\", an anti-bot challenge. No site content loaded.\n\nStep 2: the screenshot returned an image that is unavailable in this text-only evaluation, so its content cannot be verified. The only text was the URL.\n\nThe agent's final answer says it was blocked by a DataDome \"Access temporarily restricted\" page. Apart from the image, the recorded evidence shows the DataDome device check iframe, which is consistent with that claim.\n\nThere is no evidence that a Las Vegas location was set, that a theatre category was applied, that any event list was shown, or that an event was selected. Key points 2 and 3 are unmet.",
+        "failure_reason": "The StubHub homepage was blocked by a DataDome anti-bot device check (step 1). The agent never showed Las Vegas theatre events and never selected an event.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.197
+    },
+    {
+      "task": "180ed2ec377ef3a4af9035a21522091a",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open https://umich.edu/; (2) find how to give a gift to UM-Dearborn. Step 1 opened the URL, but the page title was \"Just a moment...\". Step 3's snapshot showed a Cloudflare page, \"Performing security verification\", with a \"Verify you are human\" checkbox. Steps 4\u20135 waited and then reloaded, and the title was still \"Just a moment...\". The agent never reached the umich.edu content, so it never found any giving or Dearborn link. The final answer correctly says the task was not completed and gives no giving path drawn from the site.",
+        "failure_reason": "A Cloudflare human-verification challenge blocked access to umich.edu, so the agent never reached the site and never found how to give to UM-Dearborn.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 30.757
+    },
+    {
+      "task": "20a460a8fe1971b84411c5b1e6ac4186",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open stubhub.com, (2) show theatre events for Las Vegas, and (3) select one event.\n\n- Step 1: Opening https://www.stubhub.com/ returned a 'DataDome Device Check' iframe rather than the site content.\n- Step 3: The snapshot shows 'Access temporarily restricted - We detected unusual activity from your device or network', citing automated (bot) activity.\n- Step 4: After waiting and reloading, the same DataDome block appeared again.\n\nNo theatre category, Las Vegas location filter, or event selection was ever observed. The agent's final answer honestly reports the block. The suggestions it gives (e.g., Cirque du Soleil) are not backed by any observation. Only key point 1 was partially reached, and only as a blocked page. Key points 2 and 3 are unmet.",
+        "failure_reason": "StubHub's DataDome anti-bot page ('Access temporarily restricted') blocked access on every attempt. Theatre events for Las Vegas were never shown, and no event was selected.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 39.919
+    },
+    {
+      "task": "23204728192da9f73197a613d9681c18",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open mayoclinic.org, (2) find the fever 'Symptoms & causes' content, (3) report the symptoms and causes that the site lists.\n\n- Step 1: Navigating straight to the fever symptoms-causes URL failed. The result was a RuntimeError, 'landed on an error page (Access Denied)', marked 'BLOCKED: access denied'.\n- Step 2: Looking at https://www.mayoclinic.org/ also returned an 'Access Denied' page reading 'You don't have permission to access ... on this server' with an edgesuite error reference.\n\nNo page content about fever was ever seen. The final answer says it is based on general medical knowledge rather than the site, so none of the listed symptoms or causes can be checked against what was actually observed. Key points 2 and 3 are unmet. The anti-bot/access-denied block stopped the task from being completed.",
+        "failure_reason": "Mayo Clinic returned 'Access Denied' for both the homepage and the fever page, so the agent never read the site's fever symptoms and causes. Its answer comes from general knowledge, not observed site content.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.504
+    },
+    {
+      "task": "23204728192da9f73197a613d9681c18",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open mayoclinic.org, and (2) read the fever page's symptoms and causes from the site.\n\nStep 1: opening the fever symptoms-causes URL returned an 'Access Denied' page.\nStep 2: opening the homepage also returned 'Access Denied'.\nStep 3: reading the page showed an Akamai/edgesuite error: \"You don't have permission to access...\" plus a reference number.\nStep 4: a direct read failed with HTTP 403.\n\nNo Mayo Clinic content about fever was ever observed. The final answer itself admits that the symptoms and causes came from the model's own knowledge, not from the site. Neither key point is met by observed evidence.",
+        "failure_reason": "Every request to mayoclinic.org was blocked by an access-denied / HTTP 403 bot wall (steps 1-4). No fever symptoms or causes were read from the site. The final answer relies on prior knowledge rather than observed site content.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 25.623
+    },
+    {
+      "task": "26810ed9c123a62992e3eed31db3c5ee",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open accuweather.com, and (2) show the daily weather forecast for New York City. Step 1: navigating to https://www.accuweather.com/ returned an 'Access Denied' page with an edgesuite error reference, so the homepage never loaded. Step 2: navigating directly to the NYC daily forecast URL also returned 'Access Denied' and was flagged 'BLOCKED: access denied' with is_error=true. No weather data was ever observed. The final answer correctly reports that the agent was blocked and provides no forecast.",
+        "failure_reason": "AccuWeather's anti-bot protection returned 'Access Denied' for both the homepage and the NYC daily forecast page. No daily weather for New York City was shown or read.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 18.429
+    },
+    {
+      "task": "26810ed9c123a62992e3eed31db3c5ee",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open accuweather.com, (2) find New York City, and (3) show its daily weather forecast.\n\nStep 1: Opening https://www.accuweather.com/ returned an 'Access Denied' page.\n\nStep 2: The denial page read 'You don't have permission to access...' with an edgesuite reference. Opening the NYC daily forecast URL directly also returned 'Access Denied'.\n\nStep 3: A retry was blocked the same way. The browser reports a HeadlessChrome user agent with webdriver=true.\n\nStep 5: A direct read of the forecast page returned HTTP 403.\n\nNo daily weather data for New York City was ever observed. The agent's final answer correctly reports the block and provides no forecast. None of the key points are met.",
+        "failure_reason": "AccuWeather returned 'Access Denied' (an Akamai/edgesuite block) on both the homepage and the NYC daily forecast page, plus HTTP 403 on a direct fetch. No daily forecast for New York City was shown or read.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 28.707
+    },
+    {
+      "task": "29526b17a32485742b5ab63507e99417",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open drugs.com and (2) browse the Humira dosage information.\n\nStep 1: The agent navigated to https://www.drugs.com/dosage/humira.html. The observation shows an 'Access Denied' page (\"You don't have permission to access...\", reference #18.c969dc17.1793990602.159a4ea5) and the tool reported an error ('BLOCKED: access denied'). No dosage content was observed.\n\nStep 2: The agent looked at https://www.drugs.com/. That page also returned 'Access Denied' (reference #18.c969dc17.1793990604.159a547f).\n\nThe final answer honestly reports the block and does not claim any dosage information was viewed. Neither key point is met: no drugs.com page and no Humira dosage content was ever observed. The cause is an Akamai/edge access-denied block, which is an anti-bot block. Because the evidence shows the agent was blocked rather than the content being absent, the task is not shown to be impossible on the site.",
+        "failure_reason": "Both the drugs.com homepage and the Humira dosage page returned 'Access Denied' (an edge/anti-bot block). No Humira dosage information was browsed or read.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 9.748
+    },
+    {
+      "task": "29526b17a32485742b5ab63507e99417",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open drugs.com, (2) reach and browse the Humira dosage information.\n\nStep 1: opening https://www.drugs.com/dosage/humira.html returned an \"Access Denied\" heading.\nStep 2: the homepage https://www.drugs.com/ also returned \"Access Denied\".\nStep 3: the page text says \"You don't have permission to access...\" and gives an errors.edgesuite.net reference, which is an Akamai edge block.\nStep 4: a direct read of the dosage page failed with HTTP 403.\n\nNo Humira dosage content was ever observed. The agent's final answer accurately reports the block and does not invent dosage information. The task was still not completed.",
+        "failure_reason": "Every request to drugs.com was blocked by an Akamai \"Access Denied\" page or an HTTP 403. The agent never viewed or browsed any Humira dosage information.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 13.741
+    },
+    {
+      "task": "3dca7cbe7d086619d837ff9f5312cebc",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open us.shein.com, (2) navigate the category path Automotive -> Car Jack, and (3) apply a pink color filter and show the resulting products.\n\nPoint 1 was met. The homepage loaded (step 1, step 13).\n\nPoint 2 was not met. The agent fetched the Automotive navigation data (step 9). It listed subcategories such as 'Car Repair Tools & Equipment' but no 'Car Jack'. Opening the Automotive category page (Automotive-c-3657.html) redirected to us.shein.com/risk/action/limit (step 11). A later search attempt for 'car jack' also landed on the risk/limit page with 'BLOCKED: 403' and 'STATUS: 403' (step 24). Several other steps ended in execution errors (steps 3, 4, 7, 14, 15, 17, 18, 21, 22, 24).\n\nPoint 3 was not met. No listing page ever loaded, so no pink filter was applied and no products were shown.\n\nThe agent's final answer admits it could not complete the task because of SHEIN's anti-bot block.",
+        "failure_reason": "The agent never reached the Automotive -> Car Jack listing, never applied the pink color filter, and showed no products. Every attempt to open a listing page was redirected to SHEIN's risk/limit anti-bot page with a 403 status (steps 11 and 24).",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 152.155
+    },
+    {
+      "task": "4091bdd3fa64a5b0d912bc08eaf9c824",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open https://new.mta.info/, (2) go to the Brooklyn neighborhood maps section, and (3) find and report the list of Brooklyn neighborhood maps.\n\n- Step 1: the agent looked at https://new.mta.info/maps/neighborhood-maps/brooklyn and got an 'Access Denied' page. The page said \"You don't have permission to access\" and gave an edgesuite reference.\n- Step 2: navigating to the homepage https://new.mta.info/ also returned 'Access Denied', and the tool reported \"BLOCKED: access denied\" (is_error true).\n- Step 3: trying https://www.mta.info/maps/neighborhood-maps/brooklyn gave the same 'Access Denied' block.\n\nNo page content ever loaded, so no list of Brooklyn neighborhood maps was observed or reported. The final answer itself admits the task failed because of the block. None of the key points were met.",
+        "failure_reason": "Every attempt to load new.mta.info and the Brooklyn neighborhood maps page was blocked by an Akamai 'Access Denied' anti-bot page. No list of Brooklyn neighborhood maps was retrieved or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 18.584
+    },
+    {
+      "task": "4091bdd3fa64a5b0d912bc08eaf9c824",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points. (1) Open https://new.mta.info/. (2) Reach the Brooklyn neighborhood maps section. (3) Find or present the list of Brooklyn neighborhood maps.\n\n- Step 1: Opening https://new.mta.info/ returned an 'Access Denied' heading.\n- Step 2: The direct URL https://new.mta.info/maps/neighborhood-maps/brooklyn also returned 'Access Denied' from an Akamai edgesuite error page, with a reference number.\n- Step 3: The alternate www.mta.info URL was also denied.\n- Step 4: A direct read of the page failed with HTTP 403.\n\nNo page content was ever loaded, so no list of Brooklyn neighborhood maps was observed. The agent's final answer correctly admits failure and does not invent a list. However, the task was not completed. The cause was an access-denied / anti-bot block, not a sign that the content does not exist on the site.",
+        "failure_reason": "Every attempt to reach new.mta.info and the Brooklyn neighborhood maps page was blocked with Access Denied (Akamai) or HTTP 403. The list of Brooklyn neighborhood maps was never retrieved or shown.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 18.692
+    },
+    {
+      "task": "3dca7cbe7d086619d837ff9f5312cebc",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task had three key points: (1) open us.shein.com, (2) navigate Automotive -> Car Jack, (3) apply the Pink color filter and show the products.\n\n(1) Met. Step 1 shows the homepage loaded.\n\n(2) Not met. Every attempt to reach a listing page redirected to https://us.shein.com/risk/action/limit, which step 5 shows as STATUS: 403:\n- clicking Automotive in the menu (step 3)\n- opening /Automotive-c-3657.html directly (step 12)\n- clicking the homepage Automotive link (step 15)\n- the car jack search (step 16)\n- the Car Repair Tools page, retried after a 45-second wait (step 17)\n\nThe Automotive menu panel in step 10 listed no 'Car Jack' link, and no Car Jack page was ever opened.\n\n(3) Not met. No color filter was seen or applied, and no pink products were shown.\n\nThe agent's final answer itself admits it failed.",
+        "failure_reason": "SHEIN's anti-bot risk/limit page (403) blocked every product listing page. The agent never reached the Automotive -> Car Jack category, never applied the Pink color filter, and showed no products.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 233.828
+    },
+    {
+      "task": "47b93b9e649eadeb8d96a6e3df715c2d",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task had three key points: (1) open mayoclinic.org, (2) navigate to the Female infertility condition, and (3) show its Diagnosis & Treatment content. Step 1: loading the homepage returned an 'Access Denied' page from the edgesuite/Akamai server, which is an anti-bot or access block. Step 2: going directly to the female-infertility diagnosis-treatment URL also returned 'Access Denied', and the tool reported 'BLOCKED: access denied' with is_error=true. No Diagnosis & Treatment content was ever read or shown. The final answer correctly says access was blocked, but it does not complete the task.",
+        "failure_reason": "Every Mayo Clinic page attempted returned an 'Access Denied' block, so no Female infertility Diagnosis & Treatment content was retrieved or shown. Step 2 also ended in a tool error.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.191
+    },
+    {
+      "task": "47b93b9e649eadeb8d96a6e3df715c2d",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open https://www.mayoclinic.org/; (2) find the Female infertility page; (3) show its Diagnosis & Treatment content. Step 1: opening the homepage returned an 'Access Denied' heading. Step 2: the read output says 'You don't have permission to access \"http://www.mayoclinic.org/\" on this server' and gives an Akamai edgesuite reference. The agent then opened the direct diagnosis-treatment URL, which also returned the title 'Access Denied'. No Mayo Clinic content was ever loaded or read. The final answer correctly reports the block and does not invent content, but it does not show the Diagnoses & Treatment information. None of the key points beyond attempting navigation were met.",
+        "failure_reason": "An access-denied anti-bot block (Akamai) stopped the agent from loading both the Mayo Clinic homepage and the Female infertility diagnosis-treatment page. No diagnosis or treatment content was retrieved or shown.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.745
+    },
+    {
+      "task": "4e0f5561a76478da87995dee00b09572",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open AccuWeather, (2) find Florida City, and (3) show its monthly forecast. In step 1, opening https://www.accuweather.com/ returned an 'Access Denied' page with an edgesuite reference, which is an Akamai block. In step 2, going straight to the search-locations URL also returned 'Access Denied' and an error ('BLOCKED: access denied'). The agent never found Florida City and never displayed or read any monthly forecast. The final answer correctly says the task failed because of the block.",
+        "failure_reason": "AccuWeather blocked access with an 'Access Denied' anti-bot page on both the homepage and the search page. Florida City was never located and no monthly forecast was shown.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.823
+    },
+    {
+      "task": "4e0f5561a76478da87995dee00b09572",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task had three key points: (1) open accuweather.com, (2) find Florida City, and (3) show its monthly weather forecast. Point 1 failed: in Step 1 the homepage loaded only an 'Access Denied' heading, and in Step 2 the page text read 'You don't have permission to access \"http://www.accuweather.com/\" on this server' with an edgesuite (Akamai CDN) reference. Point 2 failed: in Step 3 the search URL never ran because of a shell glob error ('no matches found'), so the snapshot only re-showed the existing Access Denied page; in Step 4 the quoted search URL also returned 'Access Denied'. Point 3 failed: no forecast data of any kind was observed, and the final answer correctly says it could not get the forecast. The final answer slightly misdescribes the attempts: it calls the second attempt a retry of the homepage, but Step 3 was actually a failed search command. The access-denied bot block stopped the task from being completed.",
+        "failure_reason": "AccuWeather returned an 'Access Denied' CDN/anti-bot block on every request (Steps 1, 2 and 4). Florida City was never found and no monthly forecast was shown.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 17.552
+    },
+    {
+      "task": "4f903626f632586fe4728d6664947bab",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open justice.gov, (2) find Antitrust Division press releases, (3) restrict them to 2022. Step 1: the agent opened a filtered news URL (component:376, type press_release, dates 2022-01-01 to 2022-12-31). The page returned \"Access Denied\" with \"You don't have permission to access... on this server\" and an edgesuite reference number, which is an Akamai block. Step 2: the agent opened https://www.justice.gov/atr/press-releases. The page was titled \"Challenge Validation\" and contained only a challenge iframe, which is an anti-bot check. Step 3: a screenshot was taken, but its image is not available and the URL shown is still the challenge page. No press releases were ever displayed, no 2022 filter was observed working, and no results were read. The final answer itself says the agent was blocked and asks the user to complete the check. None of the key points beyond attempting navigation were met.",
+        "failure_reason": "No Antitrust Division press releases from 2022 were ever shown or found. The filtered search returned Access Denied (Akamai) and the division's press release page showed a bot challenge, so the task was not completed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 12.217
+    },
+    {
+      "task": "4f903626f632586fe4728d6664947bab",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) start at justice.gov, (2) reach press releases, (3) apply the Antitrust Division filter, (4) restrict to 2022, (5) show the resulting press releases.\n\n(1) Met. Step 1 opened justice.gov.\n(2) Met. Step 4 loaded the press releases page.\n(3) Not met. In step 6 the check command errored, though the URL changed to facet_components:376. Step 9 shows that URL returned 'Access Denied', and the step 10 retry was also denied.\n(4) Not met. Step 13 led to the ATR press releases page, which showed 'Challenge Validation' with an 'I am not a robot' checkbox (steps 15\u201317). In the archive, selecting 2022 (step 24) gave 'Access Denied', and the step 25 retry was denied again. In step 27 the keyword search left the date range empty and was also denied.\n(5) Not met. No filtered list of Antitrust Division press releases from 2022 was ever observed.\n\nThe agent correctly reported the failure in its final answer.",
+        "failure_reason": "The agent never displayed Antitrust Division press releases filtered to 2022. Every filtered or search URL returned 'Access Denied' (steps 9, 10, 24, 25, 27), and the ATR press releases page showed an 'I am not a robot' CAPTCHA challenge (steps 13\u201317). These anti-bot blocks prevented completing the task.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 231.314
+    },
+    {
+      "task": "5e1b8254c123c80178cc28e0afdb14f0",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open seatgeek.com, (2) find a help page about buying tickets.\n\nStep 1: seatgeek.com loaded only a 'DataDome CAPTCHA' iframe. No site content was shown.\n\nStep 2: navigating to seatgeek.com/help raised an error, and the output reports 'BLOCKED: captcha' with the DataDome CAPTCHA.\n\nStep 3: support.seatgeek.com/hc/en-us showed a Cloudflare 'Performing security verification' challenge page titled 'Just a moment...'.\n\nStep 4: waiting 20 seconds for the text 'Buying' timed out, and the page was still on the Cloudflare challenge.\n\nNo help page about buying tickets was ever opened or read. The final answer itself says the task was not completed because of bot protection.",
+        "failure_reason": "The agent never reached any SeatGeek help page about buying tickets. Every attempt was blocked: a DataDome CAPTCHA on seatgeek.com and seatgeek.com/help, and a Cloudflare security challenge on support.seatgeek.com.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 46.347
+    },
+    {
+      "task": "627f7a18d85f29a687234f1ade4585c2",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) go to nba.com, (2) find the league leaders for total blocked shots, (3) report the current leader.\n\n- Step 1: Opening the stats leaders URL for blocks totals returned an \"Access Denied\" page (Akamai/edgesuite reference).\n- Step 2: Navigating to the nba.com homepage also returned \"Access Denied\".\n- Step 3: A direct fetch to stats.nba.com was refused by the tool, which only allows the https://www.nba.com origin. The page stayed on Access Denied.\n\nNo blocks data was ever observed. The final answer says the agent could not determine the leader. None of the key points were met.",
+        "failure_reason": "NBA.com returned Access Denied (an anti-bot block) for both the homepage and the stats leaders page, and the direct API fetch was refused. No blocked-shots leader was identified.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 14.682
+    },
+    {
+      "task": "5e1b8254c123c80178cc28e0afdb14f0",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open https://seatgeek.com/, and (2) find a help page about buying tickets on SeatGeek. Step 1: the agent opened seatgeek.com. Steps 2-3: the snapshots show a DataDome CAPTCHA iframe with the text \"It looks like our system thinks you are a robot\" and \"access to this page has been denied.\" The homepage content and help links were never reached. Step 4: the agent opened support.seatgeek.com, which redirected to /hc/en-us. That page showed a Cloudflare \"Performing security verification\" challenge. Step 5: the wait for help content timed out after 15000ms, and the title was still \"Just a moment...\". Step 6: the page was still the Cloudflare challenge with an unchecked \"Verify you are human\" checkbox. No observation shows any help page about buying tickets being opened or read. The final answer admits the task was not completed.",
+        "failure_reason": "No help page about buying tickets was found or opened. Anti-bot protection blocked the main site (DataDome CAPTCHA, access denied) and the support site (Cloudflare verification challenge that did not clear).",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 51.904
+    },
+    {
+      "task": "627f7a18d85f29a687234f1ade4585c2",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) go to https://www.nba.com/; (2) find the current league leader in total blocked shots (Totals, current season).\n\nPoint 1: Step 1 failed because of a shell glob error and showed an empty page. Step 3, opening the nba.com stats leaders page, returned 'Access Denied'. Step 4's wait for the table timed out. Step 5's table extraction returned nothing. Step 6, opening the nba.com homepage, also returned 'Access Denied'. Step 8 confirmed an Akamai/edgesuite 'You don't have permission to access' page. The agent never loaded any nba.com page content.\n\nPoint 2: In steps 9-10 the agent bypassed the website and queried the stats.nba.com JSON API directly. It picked the season parameter itself. The 2026-27 query shows Victor Wembanyama ranked 1 with 36 BLK in 8 GP. This data is plausible, but it did not come from the nba.com site as the task requires. The agent also chose the 'current' season by guessing, with no confirmation from the site. The final answer itself admits nba.com returned Access Denied.\n\nBecause an anti-bot access block stopped the agent from finding the leader on nba.com, the task was not completed as specified.",
+        "failure_reason": "nba.com returned an 'Access Denied' bot block on both the stats leaders page and the homepage (steps 3, 6, 8), so the agent never read the leader from the nba.com website. The answer came from a direct stats.nba.com API call with a guessed season parameter, which does not satisfy the requirement to find the leader on nba.com.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 110.92
+    },
+    {
+      "task": "75a1b5dcd2c28508a971d98d51fe5767",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) go to allrecipes.com, (2) find a recipe containing beef sirloin, (3) open that recipe's reviews.\n\nStep 1: The search URL loaded a Cloudflare challenge page titled \"Just a moment...\" with an iframe labeled \"Widget containing a Cloudflare security challenge\".\nStep 2: The wait call errored (TypeError), and the page still showed the Cloudflare challenge.\nStep 3: A screenshot was taken, but the image is not available and the visible URL is still the search page.\nStep 4: The homepage also showed the Cloudflare challenge.\n\nNo recipe was ever reached and no reviews were opened. The agent's final answer admits it could not get past the anti-bot check. Key points 2 and 3 are unmet.",
+        "failure_reason": "A Cloudflare security challenge blocked both the allrecipes homepage and the search page. No beef sirloin recipe was found and no reviews were opened.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 15.254
+    },
+    {
+      "task": "75a1b5dcd2c28508a971d98d51fe5767",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) go to allrecipes.com, (2) find a recipe that uses beef sirloin, and (3) open that recipe's reviews.\n\nStep 1: Opening the search URL returned a Cloudflare security challenge with the title \"Just a moment...\" instead of search results.\nStep 2: After waiting, the page still showed the challenge with an unchecked \"Verify you are human\" checkbox.\nStep 3: Loading the homepage gave the same Cloudflare challenge.\nStep 4: After waiting another 15 seconds, the title was still \"Just a moment...\".\n\nNo recipe page was ever loaded, so no beef sirloin recipe was identified and no reviews were opened. The agent's final answer correctly says it could not complete the task because of the Cloudflare block.",
+        "failure_reason": "A Cloudflare 'Verify you are human' challenge blocked access to allrecipes.com. No beef sirloin recipe was found and no reviews were opened.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 49.41
+    },
+    {
+      "task": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) go to https://www.mayoclinic.org/, (2) reach the Mayo Clinic College of Medicine and Science, (3) find its Florida internship programs completely and accurately.\n\nKey point 1: Step 1 shows mayoclinic.org returned 'Access Denied' with an edgesuite reference, which is an anti-bot or access block. The required starting site was never reached normally.\n\nKey point 2: The agent went directly to college.mayo.edu instead of using site navigation from mayoclinic.org. Step 2 hit a 404 at a guessed internships URL. Step 3 ended in an error. Step 4 read the GME Programs A-Z page, which lists residencies and fellowships. Step 5 found no internship links on that page or on the health-sciences page.\n\nKey point 3: Step 6 ran a free-text site search for 'internship Florida'. Step 7 errored. Step 8 collected 30 headings from result pages 0, 10 and 20, and about 22 of them are Florida-labeled internships. A keyword search is not a site filter for location and program type. The agent also states that later result pages were not checked, so completeness is not established.\n\nThe final answer is also internally inconsistent with the evidence. It claims 24 programs and '11' Non-Clinical programs, but lists only 9 Non-Clinical programs. The listed total is 11 + 9 + 2 = 22, not 24.",
+        "failure_reason": "The mayoclinic.org start page was blocked (Access Denied). The program list came from an incomplete keyword search: only 3 result pages were read, and the agent admits more results may exist. The final answer misstates its counts (claims 24 total and 11 Non-Clinical, but lists 22 total and 9 Non-Clinical). No proper Florida/internship filter was applied, so a complete and accurate list is not established.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 50.021
+    },
+    {
+      "task": "7b182a5087347d494b48a29dbc0f1d3e",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open adoptapet.com, and (2) find a shelter or rescue group near zip code 90011. Step 1: loading https://www.adoptapet.com/ returned a CloudFront '403 ERROR \u2013 The request could not be satisfied. Request blocked.' page. Step 2: going straight to the shelter search URL with city_or_zip=90011 returned the same CloudFront 403 block. No page showed any shelter or rescue group. The final answer correctly says the agent was blocked and found no results. Neither key point was met because an access-denied block stopped the agent from reaching the site's content.",
+        "failure_reason": "The site returned a CloudFront 403 'Request blocked' error on both the homepage and the shelter search URL. No shelter or rescue group near 90011 was found or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.104
+    },
+    {
+      "task": "7b182a5087347d494b48a29dbc0f1d3e",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open adoptapet.com, (2) use the shelter/rescue search with zip code 90011, and (3) report shelters or rescue groups near that zip.\n\nStep 1: Opening the homepage returned \"403 ERROR - The request could not be satisfied.\"\n\nStep 2: The direct shelter-search URL with zip=90011 also returned a CloudFront 403 \"Request blocked\" page.\n\nStep 3: Retrying the homepage after a wait gave the same 403 error.\n\nThe site never loaded, so the search was never performed and no shelters were found. The final answer correctly says it was blocked and gives no results. Since none of the key points were met, the task is not complete. The 403 access-denied block from CloudFront is an anti-bot/access block that prevented the task.",
+        "failure_reason": "Every request to adoptapet.com was blocked with a CloudFront 403 \"Request blocked\" error. The shelter search for zip 90011 was never performed and no shelters or rescue groups were found or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 14.608
+    },
+    {
+      "task": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) go to https://www.mayoclinic.org/, and (2) find Florida internship programs in the Mayo Clinic College of Medicine and Science.\n\nKey point 1 was not met. In step 1, opening https://www.mayoclinic.org/ returned a page headed \"Access Denied\". Step 2 read the page and retried. It showed \"You don't have permission to access ... on this server\" with an edgesuite (Akamai) reference number, and the retry was denied again. The agent never loaded the required starting site.\n\nKey point 2 was achieved only through a workaround. In step 3 the agent opened college.mayo.edu directly instead of navigating from mayoclinic.org. Step 4 selected \"Internship\" on the homepage form and step 5 selected Florida and searched. Step 8 showed the results page filter checkboxes unchecked, with 599 results (seen in step 6). Steps 9 and 11 checked the Florida and Internship checkboxes. Step 12 then showed \"Results 1 - 10 of 24\", every visible item typed \"Internship\", and most titles containing \"(Florida)\". Steps 14 and 15 listed results 11-20 and 21-24. The 24 titles in the final answer match those observations.\n\nHowever, the explicitly required starting site was blocked by an access-denied wall, and the task was not done as specified. Under strict judging, an observed access-denied block on the required site counts as reached_captcha, which implies failure.",
+        "failure_reason": "The required starting site https://www.mayoclinic.org/ returned \"Access Denied\" (an Akamai edge block) twice, in steps 1 and 2. The agent never accessed it and bypassed it by going directly to college.mayo.edu. The explicit instruction to go to mayoclinic.org was therefore not satisfied because of the access-denied block.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 47.215
+    },
+    {
+      "task": "853afd530c72f4b00ffc32ae854efaf8",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open accuweather.com, (2) find Belo Horizonte, (3) show its wind flow map. Step 1: the homepage loaded as an 'Access Denied' page (edgesuite reference #18.ba89cc17.1793992360.27faad5). Step 2: going straight to the Belo Horizonte weather-radar URL also returned 'Access Denied', and the tool reported 'BLOCKED: access denied'. The agent never reached the site, never found Belo Horizonte, and never opened a wind flow map. The final answer admits it could not complete the task.",
+        "failure_reason": "AccuWeather's anti-bot/CDN protection returned an 'Access Denied' block on both the homepage and the Belo Horizonte radar page. Belo Horizonte was never located and no wind flow map was displayed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 9.004
+    },
+    {
+      "task": "853afd530c72f4b00ffc32ae854efaf8",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open accuweather.com, (2) find Belo Horizonte, and (3) show its wind flow map.\n\nStep 1: Opening https://www.accuweather.com/ returned an 'Access Denied' page (heading 'Access Denied').\n\nStep 2: The read output showed the Akamai edgesuite error 'You don't have permission to access...'. The Belo Horizonte forecast URL also returned Access Denied.\n\nStep 3: The guessed wind-flow-map URL returned the title 'Access Denied'.\n\nNo page content for Belo Horizonte or any wind flow map was ever observed. The agent's final answer honestly reports the block. The task was not completed because of an anti-bot access-denied block.",
+        "failure_reason": "Every AccuWeather page, including the homepage, the Belo Horizonte forecast and the wind flow map URL, returned an Akamai 'Access Denied' block. The wind flow map for Belo Horizonte was never displayed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 21.12
+    },
+    {
+      "task": "8f80e64e44e1fada018997b2fe869683",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) navigate to Reddit, (2) open the top posts of all time, (3) report those posts.\n\nStep 1: navigation to reddit.com/top/?t=all landed on a 'Reddit - Prove your humanity' page with a reCAPTCHA iframe, and the program also hit a NameError.\n\nStep 2: the top.json fetch returned status 403 with an HTML body and no post data.\n\nStep 3: old.reddit.com redirected to a login page saying 'You've been blocked by network security.'\n\nNo post titles or listings were ever observed. The final answer honestly reports the blocks and lists no top posts, so key points (2) and (3) are unmet.",
+        "failure_reason": "The top posts of all time were never retrieved or reported. Reddit served a reCAPTCHA ('Prove your humanity'), a 403 on the JSON endpoint, and a 'blocked by network security' page on old.reddit.com, which prevented completing the task.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 25.89
+    },
+    {
+      "task": "8f80e64e44e1fada018997b2fe869683",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open Reddit, (2) see the top posts of all time (Top sort with the 'all time' filter), (3) report those posts. Step 1: opening reddit.com/top/?t=all returned a 'Prove your humanity' challenge page. Step 2: old.reddit.com redirected to a login page, and the eval returned empty. Step 3: the top.json endpoint returned 'You've been blocked by network security.' Step 4: a JS challenge redirect led to a page with only a 'File a ticket' link. Step 5: the homepage was also blocked by network security. No list of posts was ever observed. The final answer correctly says the agent was blocked, but the posts it then lists come from memory, not from observed evidence. So no key point about reading the top posts is met.",
+        "failure_reason": "Reddit showed a CAPTCHA/'Prove your humanity' challenge and network-security blocks, so the top posts of all time were never loaded or read. The posts listed in the final answer come from memory and are not supported by any observation.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 27.011
+    },
+    {
+      "task": "92160852a6bbbc165cee4e14ab0b1d59",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open ups.com, (2) find the UPS flat-rate (Simple Rate) cost for a common medium-sized box, (3) compare it with other parcel services.\n\nPoint 1: not met. Steps 1, 2, 3 and 5 all failed with net::ERR_ABORTED, and step 7 failed the same way again. The screenshot in step 4 shows about:blank. UPS was never loaded.\n\nPoint 2: not met. No UPS price was observed. The final answer admits this, and its notes on UPS medium tiers come from prior knowledge, not from any observation.\n\nPoint 3: only partly met. USPS medium flat-rate box prices ($22.02 commercial, $25.80 at the Post Office) were read from the table in step 7. FedEx One Rate content was never read: steps 8\u201310 returned empty content or errors. With no UPS price, the requested comparison cannot be made.\n\nThe core requirement, the UPS price, is missing.",
+        "failure_reason": "ups.com never loaded (repeated net::ERR_ABORTED), so the UPS medium-box flat-rate cost was never found. FedEx data was not obtained either. Only USPS prices were read, so the requested comparison against UPS was not done.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 48.107
+    },
+    {
+      "task": "92160852a6bbbc165cee4e14ab0b1d59",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has four key points: (1) open ups.com, (2) find UPS's flat-rate shipping cost for a common medium-sized box, (3) find comparable rates from other parcel services, and (4) compare them.\n\n- Steps 1-3 and 6: Every attempt to open the UPS homepage and the UPS flat-rate pages failed with net::ERR_ABORTED.\n- Step 4: A direct read of the UPS Simple Rate page returned an 'Access Denied' page from the UPS server. In the same step, example.com loaded normally, which shows the block was specific to UPS. This is an anti-bot or access-denied block.\n- Steps 5 and 7: Further attempts, including the USPS comparison page, were refused by the session's permission settings.\n\nNo price for a UPS medium box was ever observed. No other carrier's rates were retrieved, and no comparison was made. The final answer openly admits the task was not completed.",
+        "failure_reason": "UPS returned an Access Denied block and navigation was aborted, so no UPS medium-box flat rate was found. No other carriers were checked, and no comparison was made.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 30.404
+    },
+    {
+      "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open https://www.nba.com/, (2) find the latest NBA TV video, and (3) play it. Step 1: the agent loaded https://www.nba.com/ and got an 'Access Denied' page ('You don't have permission to access \"http://www.nba.com/\" on this server', Reference #18.d3c83017.1793992528.b9e6c233). Step 2: the agent tried https://www.nba.com/watch/nba-tv directly and got the same 'Access Denied' block. No NBA TV content was ever shown, no latest video was identified, and nothing was played. The final answer correctly reports the block and does not claim success. None of the key points were met.",
+        "failure_reason": "NBA.com returned an Akamai 'Access Denied' anti-bot/access block on both the homepage and the NBA TV page. The agent never reached the NBA TV video list, never identified the latest video, and never played anything.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.218
+    },
+    {
+      "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open Merriam-Webster's rhymes for 'thought', (2) find the words with three syllables, (3) pick the most frequent one.\n\nStep 1: The agent went to https://www.merriam-webster.com/rhymes/thought. The page title was 'Just a moment...' and the page showed 'Performing security verification' inside a Cloudflare security challenge iframe.\n\nStep 2: The agent waited for the text 'Rhymes'. The wait timed out after 20s and returned an error. The page was still the Cloudflare challenge.\n\nNo rhyme list was ever loaded. No three-syllable words or frequency data were observed. The final answer gives no word and asks the user to clear the check.",
+        "failure_reason": "A Cloudflare anti-bot challenge blocked access to the rhymes page. No rhymes, syllable counts or frequency data were observed, and no answer was given.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 35.772
+    },
+    {
+      "task": "9829f3087ab1f9c8eba6b6dd2b831d25",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open nba.com, (2) find the NBA TV section, and (3) play the latest video from NBA TV.\n\nStep 1: Opening https://www.nba.com/ returned an 'Access Denied' page.\nStep 2: The snapshot confirms the block: 'You don't have permission to access \"http://www.nba.com/\" on this server', served by Akamai (errors.edgesuite.net).\nStep 3: A retry of the homepage and a direct visit to https://www.nba.com/watch/nba-tv were also both denied.\n\nNo NBA TV content was ever seen and no video was played. The agent's final answer correctly admits it failed. None of the key points were met.",
+        "failure_reason": "Every request to NBA.com returned an Akamai 'Access Denied' anti-bot block. The NBA TV section was never reached and no video was identified or played.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 15.183
+    },
+    {
+      "task": "99daaed9a83c266341d28aa40067d376",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) Go to boardgamegeek.com. (2) Access 'The Hotness' list. (3) Find the most popular game on it with a rating above 7.5. (4) The game must be suitable for 2 players.\n\nPoint 1 \u2013 Step 1: navigating to https://boardgamegeek.com/ landed on a Cloudflare 'Sorry, you have been blocked' page. Step 2: the xmlapi2 hot endpoint on boardgamegeek.com was also blocked, and the tool returned an error. The required site was never reached.\n\nPoint 2 \u2013 Step 3: the agent switched to api.geekdo.com/api/hotness and got raw JSON. The visible part shows Greenwood first (rank field 5030), then Schadenfreude and Kingdom Come. This is a backend endpoint, not the site's Hotness page.\n\nPoints 3 and 4 \u2013 Steps 4 and 5 failed with execution errors. Step 6 returned a program-computed summary: Greenwood, avg_rating 8.08, players 1-4. The tool explicitly marked these values as 'unverified'. The raw geekitems and dynamicinfo responses were never shown, so the rating and player count rest only on the agent's own code output. It is also unclear whether 'rating' should mean the user average or the Geek Rating. Greenwood's overall rank of 5030 suggests its Geek Rating is far below 7.5, so the rating criterion is uncertain. Player suitability was judged only from the min/max player range, not from the community best-player-count data.\n\nThe site block stopped the agent from doing the task on boardgamegeek.com. The answer depends on unverified, program-derived values from an alternate endpoint.",
+        "failure_reason": "boardgamegeek.com was blocked by Cloudflare (steps 1-2), so the Hotness list was never viewed on the site. The agent fell back to api.geekdo.com endpoints. The key values (rating 8.08, 1-4 players) came only from a computed summary that the tool flagged as 'unverified', with no raw evidence shown. Which rating metric applies is also ambiguous, and Greenwood's rank of 5030 suggests its Geek Rating is below 7.5. The key points are not reliably verified.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 26.909
+    },
+    {
+      "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open merriam-webster.com and its rhymes for \"thought\"; (2) find the three-syllable rhymes; (3) pick the most frequent one.\n\n- Step 1: opening https://www.merriam-webster.com/rhymes/thought showed only a Cloudflare \"Performing security verification\" page, with no rhyme content.\n- Step 2: waiting for \"Rhymes\" timed out after 20000ms. The page still showed the challenge, now with a \"Verify you are human\" checkbox.\n- Step 3: the homepage also stayed at \"Just a moment...\".\n\nNo rhyme list, syllable grouping or frequency data was ever observed. The final answer correctly gives no word and reports the block. Key points 2 and 3 are unmet.",
+        "failure_reason": "A Cloudflare anti-bot check blocked access to Merriam-Webster on both the rhymes page and the homepage. No three-syllable rhymes for \"thought\" were seen, and no answer was given.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 36.129
+    },
+    {
+      "task": "99daaed9a83c266341d28aa40067d376",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open boardgamegeek.com, (2) view 'The Hotness' list, (3) check each game's rating (>7.5), (4) check suitability for 2 players, (5) name the highest-ranked game meeting both conditions. Step 1: the homepage returned a Cloudflare page, 'Sorry, you have been blocked'. Step 2: the XML API hot endpoint returned the same block, with Ray ID a5666eb738547bf0. Step 3: /hotness again showed 'Attention Required! | Cloudflare'. The agent never saw the Hotness list, any ratings, or any player counts. The final answer correctly reports the block and names no game. None of the key points beyond trying to open the site were met.",
+        "failure_reason": "Cloudflare blocked access to boardgamegeek.com, including the homepage, the /hotness page and the XML API. The Hotness list, game ratings and player counts were never seen, and no game was identified.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 17.666
+    },
+    {
+      "task": "9bb63ad0e38d5691a618932a8b31c05a",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open Google Shopping (udm=28), (2) find reviews for the Nest Hello Video Doorbell, and (3) filter those reviews to 1-star ratings.\n\nPoint 1 is met. In Step 1 the Google Shopping homepage loaded at https://www.google.com/shopping?udm=28.\n\nPoints 2 and 3 are not met. In Step 2 the agent searched for 'Nest Hello Video Doorbell', and two problems followed:\n- The program raised an execution error: wait() was called incorrectly and threw a TypeError.\n- The page redirected to google.com/sorry/index, which showed a reCAPTCHA and the message 'Our systems have detected unusual traffic from your computer network.'\n\nNo product page or reviews were reached, and no 1-star filter was applied. The agent's final answer admits it was blocked by the CAPTCHA.",
+        "failure_reason": "A Google reCAPTCHA 'unusual traffic' block appeared after the search was submitted, and the step also hit an execution error (TypeError in wait). The Nest Hello Video Doorbell reviews were never reached and no 1-star filter was applied.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 20.369
+    },
+    {
+      "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open macys.com, (2) enter order number 12345 and email 12345@gmail.com in the order lookup, and (3) view the order details. Step 1 loaded https://www.macys.com/ and got an 'Access Denied - Macy's' page that said 'You don't have access to this page'. Step 2 loaded https://www.macys.com/purchases/orderstatus and got the same Access Denied page. No order lookup form was reached, no order number or email was entered, and no order details were seen. The final answer correctly reports the block and does not claim success.",
+        "failure_reason": "An anti-bot Access Denied block on both macys.com and the order status page stopped the run. The order lookup form was never reached, the order number and email were never submitted, and no order details were retrieved.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.187
+    },
+    {
+      "task": "9bb63ad0e38d5691a618932a8b31c05a",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has four key points: (1) open Google Shopping at udm=28, (2) search for the Nest Hello Video Doorbell, (3) open its reviews, and (4) filter the reviews to 1-star ratings.\n\nPoint 1 was met. Step 1 shows the Google Shopping page loaded at https://www.google.com/shopping?udm=28.\n\nPoint 2 was only attempted. In Step 2 the query was typed into the search box and Enter was pressed, but the page still showed the default homepage content. In Step 3 the agent clicked Search, and the browser was redirected to google.com/sorry/index, which shows a reCAPTCHA iframe with an \"I'm not a robot\" checkbox. No search results were ever displayed.\n\nPoints 3 and 4 were never reached. No product page was opened, no reviews were viewed, and no 1-star filter was applied. The agent's final answer openly says it was blocked by the CAPTCHA.",
+        "failure_reason": "Google's reCAPTCHA bot-check (google.com/sorry) blocked the search results. The agent never reached the Nest Hello product reviews and never applied the 1-star filter.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 15.349
+    },
+    {
+      "task": "9ef1a8972f375db59c0e6329e11b7939",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open landwatch.com, (2) filter to Farms land in Wilkes County, NC, and (3) identify the lowest-priced listing.\n\n- Step 1: The agent went straight to the Wilkes County farms-ranches URL sorted by price, low to high. The page returned \"Access Denied\" (Akamai/edgesuite error, reference #18.1778ce17.1793992622.35168419). No listings were shown.\n- Step 2: The homepage https://www.landwatch.com/ also returned \"Access Denied\" (reference #18.1778ce17.1793992624.35168f03).\n\nNo listings, prices or filters were ever observed. The final answer correctly reports the block and names no lowest-priced farm. None of the key points beyond reaching the URL were met.",
+        "failure_reason": "LandWatch's anti-bot service (Akamai edgesuite) returned Access Denied on both the homepage and the filtered Wilkes County farms page. No listings were viewed and no lowest-priced farm was identified.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.783
+    },
+    {
+      "task": "9c97bab9c2abfb90a426cbe9addae8d0",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) Open https://www.macys.com/. (2) Get to the order status/lookup page. (3) Enter order number 12345 and email 12345@gmail.com. (4) View and report the order details. Step 1: opening the homepage returned 'Access Denied - Macy's', with a message to update the browser or call customer service. Step 2: the order-status URL returned the same Access Denied page. Step 3: reloading and reopening the homepage still showed 'Access Denied - Macy's'. The order lookup form never loaded, so the order number and email were never entered and no order details were seen. The agent's final answer correctly says it was blocked and did not invent any results. Still, none of the task's key points beyond trying to open the site were completed.",
+        "failure_reason": "Macy's returned an 'Access Denied' anti-bot block on every page load (homepage and order-status page, including after a reload). Because of this, the order lookup form was never reached, order 12345 and email 12345@gmail.com were never submitted, and no order details were retrieved.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 24.826
+    },
+    {
+      "task": "9ef1a8972f375db59c0e6329e11b7939",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has four key points: (1) go to landwatch.com, (2) filter to Farms land, (3) filter to Wilkes County, NC, and (4) identify the listing with the lowest price.\n\n- Step 1: the filtered URL (Wilkes County farms-ranches, sorted price low) returned an \"Access Denied\" heading.\n- Step 2: the homepage also returned \"Access Denied\".\n- Step 3: the body text said \"You don't have permission to access...\" and gave an edgesuite.net reference, which indicates an Akamai anti-bot block.\n- Step 4: a retry still showed \"Access Denied\", and a direct HTTP read failed with a 403.\n\nNo listings, filters or prices were ever observed. The final answer correctly says the task could not be completed. None of the key points beyond the attempted navigation were satisfied.",
+        "failure_reason": "LandWatch blocked every request with Akamai \"Access Denied\" pages and an HTTP 403. No farm listings in Wilkes County, NC were viewed, and no lowest-priced listing was identified.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 17.405
+    },
+    {
+      "task": "9f1cba613830ca1c6a58f9498c06e679",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) go to redfin.com, (2) find real estate agents in St Augustine, FL, and (3) identify a premier agent.\n\nStep 1: loading https://www.redfin.com/ redirected to ratelimited.redfin.com, a page titled \"Are You a Robot? | Redfin\" that said \"Our usage behavior algorithm thinks you might be a robot.\"\n\nStep 2: navigating directly to the St. Augustine agents URL failed with an error and landed on the same \"Are You a Robot?\" block page.\n\nNo agent search, agent page, premier-agent filter or agent name was ever observed. The final answer correctly reports that the site blocked access and that no agent was found. None of the key points beyond attempting to reach the site were satisfied.",
+        "failure_reason": "Redfin's anti-bot/rate-limit page (\"Are You a Robot?\") blocked every request, both the homepage and the St. Augustine agents page. No premier real estate agent in St Augustine, FL was found or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 14.695
+    },
+    {
+      "task": "9f1cba613830ca1c6a58f9498c06e679",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open redfin.com, (2) search for real estate agents in St Augustine, FL, and (3) identify a premier agent.\n\nStep 1: opening https://www.redfin.com/ redirected to https://ratelimited.redfin.com/, a page titled \"Are You a Robot? | Redfin\" stating \"Our usage behavior algorithm thinks you might be a robot.\"\nStep 2: opening the St. Augustine agent directory URL directly returned the same robot block page.\n\nNo agent listings were ever loaded, so no premier agent was found. The final answer correctly reports the block and does not claim success. Key points 2 and 3 are unmet.",
+        "failure_reason": "Redfin's anti-bot rate-limit page (ratelimited.redfin.com, \"Are You a Robot?\") blocked every page load. The agent never reached the agent search and never identified a premier agent in St Augustine, FL.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 10.341
+    },
+    {
+      "task": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open https://www.drugs.com/ and (2) browse the natural products database. Step 1: opening https://www.drugs.com/ returned a page titled \"Access Denied\" with the text \"You don't have permission to access ... on this server\" and an edgesuite error reference. The homepage content never loaded. Step 2: navigating directly to https://www.drugs.com/npc/ failed with a RuntimeError and the note \"BLOCKED: access denied\", again showing an Access Denied page. No natural products database content was ever displayed or browsed. The final answer correctly reports the block and does not claim success.",
+        "failure_reason": "Drugs.com returned an Access Denied anti-bot/edge block on both the homepage and the /npc/ natural products page. The agent could not open the site or browse the natural products database, so neither key point was met.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 8.784
+    },
+    {
+      "task": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) go to https://www.drugs.com/, and (2) browse the natural products database. Step 1: opening https://www.drugs.com/ returned an 'Access Denied' page. Step 2: a snapshot confirmed the Akamai-style message 'You don't have permission to access http://www.drugs.com/ on this server.' Step 3: navigating directly to https://www.drugs.com/npc/ also returned 'Access Denied.' Step 4: an HTTP read of the same page failed with HTTP 403. No page of the natural products database was ever loaded, so neither key point was met. The agent's final answer accurately reports the block and does not claim success.",
+        "failure_reason": "The site returned an Access Denied / HTTP 403 anti-bot block on both the homepage and the natural products page (/npc/). The natural products database was never browsed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 11.242
+    },
+    {
+      "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) reach nba.com, (2) find Chris Paul's current-season assists average, (3) report it.\n\nStep 1: the Chris Paul player page returned 'Access Denied'.\nStep 2: navigating to the nba.com homepage returned 'Access Denied' (Akamai edgesuite reference) and raised a RuntimeError.\nStep 3: the stats page /stats/player/101108 was also blocked with 'Access Denied'.\n\nNo stats were ever loaded or read. The final answer openly says it could not get the value and gives no number. None of the key points were met.",
+        "failure_reason": "Every nba.com page tried returned an Akamai 'Access Denied' bot block, so Chris Paul's current-season assists per game was never seen or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 11.554
+    },
+    {
+      "task": "bbbc243b4f18a7a897f0bc84e11d293f",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task had three key points: (1) open NBA.com, (2) find Chris Paul's stats for the current season, and (3) report his assists per game.\n\n- Step 1: opening Chris Paul's player page returned \"Access Denied\" with an edgesuite reference number.\n- Step 2: the NBA.com homepage returned the same \"Access Denied\".\n- Step 3: the /players page returned \"Access Denied\". The stats.nba.com attempt failed with \"Resource temporarily unavailable\".\n- Step 4: the browser was left on about:blank.\n\nNo page content with Chris Paul's statistics was ever observed, so no assists value was read. The final answer correctly says the agent could not find the figure and gives no number. The key point of reporting an assists average is therefore unmet. The cause was an access-denied bot block from the site's security layer.",
+        "failure_reason": "NBA.com returned Access Denied (an anti-bot block) on every page tried, and stats.nba.com did not respond. Chris Paul's current-season assists average was never observed or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 83.83
+    },
+    {
+      "task": "c3307a70bb12ebf56cc9ec926b368f15",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "There are two key points: (1) reach drugs.com and (2) find the Eulexin\u2013hepatic dysfunction interaction information. Step 1 tried to load the homepage and got an \"Access Denied\" page (Akamai/edgesuite error reference). Step 2 tried the disease-interactions URL directly and was also blocked with \"Access Denied\", which surfaced as an error. No interaction content was ever retrieved. The final answer correctly says the site blocked access and gives no interaction details.",
+        "failure_reason": "Drugs.com returned Access Denied (an anti-bot block) on both the homepage and the Eulexin disease-interactions page. No information about the interaction between Eulexin and hepatic dysfunction was found or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 11.255
+    },
+    {
+      "task": "c521933dad9c0ef9f1dfa2f38b8e4405",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points. (1) Navigate to accuweather.com. (2) View the monthly forecast for Atlanta, GA.\n\nStep 1: loading https://www.accuweather.com/ returned a page titled 'Access Denied' with the text \"You don't have permission to access...\" and an edgesuite reference, which is an Akamai block.\n\nStep 2: navigating directly to the Atlanta November forecast URL also landed on 'Access Denied', and the tool reported 'BLOCKED: access denied' with is_error=true.\n\nNo forecast content was ever observed. The final answer correctly admits the failure. Neither key point was satisfied because an anti-bot or access-denied block stopped the agent.",
+        "failure_reason": "AccuWeather returned 'Access Denied' (Akamai block) for both the homepage and the Atlanta monthly forecast URL. The monthly forecast for Atlanta, GA was never viewed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 9.093
+    },
+    {
+      "task": "c3307a70bb12ebf56cc9ec926b368f15",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open drugs.com, (2) find the Eulexin disease-interactions information, and (3) report the interaction with hepatic dysfunction.\n\n- Step 1: Opening https://www.drugs.com/ returned an \"Access Denied\" page.\n- Step 2: The page read showed an Akamai \"You don't have permission\" error. Opening the disease-interactions URL also returned Access Denied.\n- Step 3: The HTTP read failed with a 403.\n- Step 4: /eulexin.html also returned Access Denied.\n\nNo Drugs.com content was ever observed. The final answer states openly that the site blocked it. The interaction details it gives come from general knowledge, not from any observation, so they cannot count as task evidence. Key points 2 and 3 were not met because an anti-bot access block stopped the agent.",
+        "failure_reason": "Drugs.com returned Access Denied (403, Akamai) on every request, so the Eulexin and hepatic dysfunction interaction was never viewed on the site. The answer relies on prior knowledge rather than observed site content.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 23.741
+    },
+    {
+      "task": "c521933dad9c0ef9f1dfa2f38b8e4405",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open accuweather.com, (2) find Atlanta, GA, and (3) view its monthly forecast.\n\nStep 1: Opening https://www.accuweather.com/ returned an 'Access Denied' heading.\n\nStep 2: Reading the page showed 'You don't have permission to access ... on this server', with an edgesuite (Akamai) reference. A retry gave the same denial.\n\nStep 3: Going straight to the Atlanta monthly forecast URL also returned 'Access Denied'.\n\nNo forecast data was ever observed, so none of the key points were met. The final answer correctly reports the block and does not claim success.",
+        "failure_reason": "AccuWeather's Akamai edge returned 'Access Denied' (an anti-bot block) on both the homepage and the direct Atlanta monthly forecast URL. The monthly forecast for Atlanta, GA was never displayed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 13.551
+    },
+    {
+      "task": "cad62d2be0c53f08a416457486b3db23",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open adoptapet.com, (2) search for adoptable dogs, and (3) restrict the search to the 21122 zip code. Step 1: loading the homepage returned the page titled 'ERROR: The request could not be satisfied' with a '403 ERROR' heading. The page text said 'Request blocked' and was generated by CloudFront. Step 2: navigating directly to the search URL /dog-adoption/search/50/miles/21122 also returned 'BLOCKED: 403' with the same CloudFront error page, and the tool flagged it as an error. No search form was used, and no dog listings near 21122 were ever shown. The agent's final answer admits the search could not be run. None of the key points were met.",
+        "failure_reason": "The site returned a CloudFront 403 'Request blocked' anti-bot page for both the homepage and the search URL. No search for dogs near 21122 was performed and no results were observed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 15.223
+    },
+    {
+      "task": "cad62d2be0c53f08a416457486b3db23",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open adoptapet.com, (2) search for adoptable dogs, (3) set the location to zip code 21122.\n\n- Step 1: Opening https://www.adoptapet.com/ returned a CloudFront \"403 ERROR - The request could not be satisfied\" page.\n- Step 2: The body text read \"Request blocked...Generated by cloudfront\". A retry a few seconds later returned the same 403 page.\n- Step 3: Opening https://www.adoptapet.com/dog-adoption also returned the 403 page.\n\nThe site never loaded, so no search form was reached. No dog filter was applied, zip code 21122 was never entered, and no results were seen. The agent's final answer correctly admits it failed. This is an access-denied or anti-bot block that prevented the task, and it reflects how the site treated the automated browser rather than evidence that the task is impossible on the site.",
+        "failure_reason": "Every request to adoptapet.com was blocked with a CloudFront 403 \"Request blocked\" page. The search for adoptable dogs near zip code 21122 was never performed and no results were observed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 14.546
+    },
+    {
+      "task": "d7c955b47af68e01766fa86d0bee08a7",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has four key points: (1) open apartments.com, (2) find Elevate in Chicago, IL, (3) add it to favorites, and (4) show a virtual tour. In step 1 the agent loaded https://www.apartments.com/. The page title was \"Access Denied\" and the page text read \"You don't have permission to access ... on this server\" (Reference #18.aa89cc17...). This is an access block from the site's edge server. No property search, favorite action or virtual tour appears in the observations. The agent's final answer admits that the task was not completed. Only key point 1 was attempted, and it was blocked. Key points 2, 3 and 4 were never reached.",
+        "failure_reason": "Apartments.com returned an \"Access Denied\" anti-bot block page. The agent could not search for Elevate in Chicago, add it to favorites, or show a virtual tour.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 7.66
+    },
+    {
+      "task": "db1ffb5e60578597d1c3aa3c389ac7b1",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has four key points: (1) open Google Shopping, (2) search for smart TVs, (3) restrict screen size to 55\u201365 inches, and (4) filter to LED displays.\n\nStep 1: the Google Shopping page loaded successfully (url https://www.google.com/shopping?udm=28), so point 1 is met.\n\nStep 2: the agent filled the search box with 'smart TV 55 to 65 inches' and submitted it. The observation then shows two problems:\n- A program error: 'TypeError: wait requires exactly one of text or url'.\n- A Google /sorry/ reCAPTCHA page reading 'Our systems have detected unusual traffic from your computer network', flagged as 'BLOCKED: captcha'.\n\nBecause of the block, no search results were ever seen. No screen-size filter or LED display filter was applied or observed. The agent's final answer also admits the task was not completed.",
+        "failure_reason": "A Google reCAPTCHA / unusual-traffic block appeared after the search was submitted. No results loaded, and neither the 55\u201365 inch screen-size filter nor the LED display filter was applied. The step also ended with an execution error.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 17.927
+    },
+    {
+      "task": "d7c955b47af68e01766fa86d0bee08a7",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open apartments.com, (2) add Elevate at Chicago, IL to favorites, and (3) show a virtual tour of it.\n\n- Step 1: Opening https://www.apartments.com/ returned an \"Access Denied\" page.\n- Step 2: Reading the page showed an Akamai edgesuite denial (Reference #18.aa89cc17...). A retry of the homepage was denied again.\n- Step 3: Opening /chicago-il/ was also denied.\n\nThe Elevate listing was never reached, nothing was added to favorites, and no virtual tour was shown. The final answer correctly reports the failure and does not claim success. This is an anti-bot/access-denied block that prevented completion, so reached_captcha is true. The task is not shown to be impossible on the site itself.",
+        "failure_reason": "No key point was met. Every page load was blocked by an Akamai \"Access Denied\" bot wall (homepage twice, Chicago search page once), so Elevate was never found, favorited, or shown in a virtual tour.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 16.444
+    },
+    {
+      "task": "db1ffb5e60578597d1c3aa3c389ac7b1",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open google.com/shopping?udm=28; (2) search for smart TVs; (3) limit results to 55\u201365 inch screens; (4) filter to LED display only.\n\nStep 1: The page opened at https://www.google.com/shopping?udm=28 with the title 'Google Shopping', so point 1 is met.\n\nStep 2: The agent filled the search box with 'smart TV 55 to 65 inch' and pressed Enter. The snapshot after that showed only a 'Why did this happen?' link.\n\nStep 3: The URL was google.com/sorry/index, which showed a reCAPTCHA 'I'm not a robot' checkbox and the message 'Our systems have detected unusual traffic from your computer network.' No search results loaded.\n\nAs a result, points 2\u20134 were never reached: no results appeared, and no screen-size or LED filter was applied. The agent's final answer accurately says the task was not completed because of the CAPTCHA.",
+        "failure_reason": "A Google anti-bot reCAPTCHA page (google.com/sorry) blocked the search, so no smart TV results loaded and neither the 55\u201365 inch nor the LED filter was applied.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 11.59
+    },
+    {
+      "task": "e7f6cca9a8875f98fee3b711ead3a444",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) open Reddit, (2) reach user Separate-Camp7202's comments, (3) find or report those comments.\n\nStep 1: Navigating to the user's comments page loaded a 'Reddit - Prove your humanity' page with a reCAPTCHA iframe. No comments were shown.\n\nStep 2: Trying old.reddit.com errored and redirected to a login page that said 'You've been blocked by network security.'\n\nStep 3: Navigating to the Reddit homepage also errored with the same 'blocked by network security' page.\n\nStep 4: The screenshot is not available as text. Its URL is the same js_challenge block URL.\n\nNo comments by the user were ever observed. The final answer correctly says the comments could not be retrieved. The task was not completed because of CAPTCHA and network-security blocks.",
+        "failure_reason": "The user's comments were never retrieved. Reddit showed a reCAPTCHA 'Prove your humanity' challenge and then 'blocked by network security' pages, which prevented access. No comment content was observed or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 19.674
+    },
+    {
+      "task": "f00e7accfb4a5e09680bdb326e6274ad",
+      "arm": "webjit",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has three key points: (1) open accuweather.com, (2) reach Boston's hourly forecast, and (3) read or report that forecast.\n\nStep 1: The agent loaded https://www.accuweather.com/. The observed page title was 'Access Denied', with an Akamai edgesuite error reference (#18.ba89cc17.1793993373.28da936).\n\nStep 2: The agent tried to go directly to the Boston hourly forecast URL. That request also returned 'Access Denied' (reference #18.ba89cc17.1793993375.28db011), and the tool reported 'BLOCKED: access denied' and is_error=true.\n\nNo forecast data was ever observed. The final answer correctly reports the block and gives no forecast. The hourly forecast for Boston was therefore never checked, because an anti-bot access block stopped the task.",
+        "failure_reason": "AccuWeather returned 'Access Denied' (an Akamai anti-bot block) on both the homepage and the Boston hourly forecast page. No hourly forecast data was retrieved or reported.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 9.318
+    },
+    {
+      "task": "f00e7accfb4a5e09680bdb326e6274ad",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "The task has two key points: (1) open https://www.accuweather.com/ and (2) check the hourly forecast for Boston. In Step 1, opening the homepage returned an 'Access Denied' heading. Step 2 read that page and showed Akamai/edgesuite text saying the browser had no permission to access the site. In Step 3, a retry of the homepage returned the same Access Denied page. In Step 4, the agent opened a Boston hourly forecast URL it had built itself, and that page was also blocked with Access Denied. No forecast data for Boston was ever displayed or read. The agent's final answer honestly reports the block and gives no forecast. Neither key point was satisfied, so the task was not completed.",
+        "failure_reason": "AccuWeather's CDN (Akamai) returned 'Access Denied' for the homepage on both attempts and for the Boston hourly forecast page. No hourly forecast data for Boston was ever viewed or retrieved.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 17.557
+    },
+    {
+      "task": "e7f6cca9a8875f98fee3b711ead3a444",
+      "arm": "agent-browser",
+      "verdict": {
+        "verdict": false,
+        "reasoning": "Key points: (1) go to reddit.com, (2) reach user Separate-Camp7202's comments, (3) report the comments the user made. Step 1: opening the user's comments page on www.reddit.com returned a 'Prove your humanity' challenge page instead of content. Step 2: old.reddit.com redirected to a login page saying 'You've been blocked by network security.' Steps 3, 4 and 6: further attempts on www.reddit.com, the homepage and sh.reddit.com all showed the same network-security block. Steps 5, 7 and 8: JSON and RSS endpoints returned HTTP 403 or 429 errors. Steps 6 and 9: the comments.rss feed came back as an empty Atom feed with no entries. The overview .rss feed showed only one submission, 'The Proper Place of Sex' in r/NationalPark, which is a post, not a comment. The agent never viewed the user's comments page on Reddit. Its conclusion that there are no comments rests on an empty RSS feed obtained under active anti-bot blocking and rate limiting. The agent itself admits it cannot rule out comments hidden from logged-out visitors. The evidence does not reliably establish what the user's comments are.",
+        "failure_reason": "A Reddit bot-wall ('Prove your humanity' and 'blocked by network security') kept the agent from viewing the user's comments page. The fallback RSS comments feed was empty, and with requests being blocked and rate-limited, that is not reliable evidence that the user has no comments. The agent also acknowledged that hidden comments could not be ruled out. The task of finding the user's comments was therefore not verifiably completed.",
+        "reached_captcha": true,
+        "impossible_task": false
+      },
+      "wall_seconds": 164.315
+    }
+  ],
+  "baseline_sha256": "ca905fabf835ed576a81c232d998d5ff709dbb830863d1532d68c919450494ba",
+  "baseline_manifest": {
+    "tasks": [
+      {
+        "id": "005be9dd91c95669d6ddde9ae667125c",
+        "task_id": "005be9dd91c95669d6ddde9ae667125c",
+        "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+        "website": "https://www.qatarairways.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "0632e496d37badee0350dad358f047c5",
+        "task_id": "0632e496d37badee0350dad358f047c5",
+        "goal": "Go to https://cookpad.com/ and Browse recipes for gluten-free chocolate chip cookies that can be made without nuts.",
+        "website": "https://cookpad.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "16200f51d63f0a47a58fa17acd49e368",
+        "task_id": "16200f51d63f0a47a58fa17acd49e368",
+        "goal": "Go to https://cookpad.com/ and Find a recipe that includes eggplant and mushrooms.",
+        "website": "https://cookpad.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "180ed2ec377ef3a4af9035a21522091a",
+        "task_id": "180ed2ec377ef3a4af9035a21522091a",
+        "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "website": "https://umich.edu/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "1fc28d91d25ccd1c6ba268101326a654",
+        "task_id": "1fc28d91d25ccd1c6ba268101326a654",
+        "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+        "website": "https://www.google.com/finance/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "20a460a8fe1971b84411c5b1e6ac4186",
+        "task_id": "20a460a8fe1971b84411c5b1e6ac4186",
+        "goal": "Go to https://www.stubhub.com/ and Show theatre events for Las Vegas and select one.",
+        "website": "https://www.stubhub.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "2207bb4f21786690cfed20b37253fb8b",
+        "task_id": "2207bb4f21786690cfed20b37253fb8b",
+        "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+        "website": "https://www.theweathernetwork.com/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "23204728192da9f73197a613d9681c18",
+        "task_id": "23204728192da9f73197a613d9681c18",
+        "goal": "Go to https://www.mayoclinic.org/ and What are the Symptoms and causes of fever?",
+        "website": "https://www.mayoclinic.org/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "246d654fab7c31d9651007e39e75f74f",
+        "task_id": "246d654fab7c31d9651007e39e75f74f",
+        "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+        "website": "https://www.recreation.gov/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "2532fd402d3c741b79894e6ff2269f53",
+        "task_id": "2532fd402d3c741b79894e6ff2269f53",
+        "goal": "Go to https://www.thumbtack.com/ and find electricians near 10203.",
+        "website": "https://www.thumbtack.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "26810ed9c123a62992e3eed31db3c5ee",
+        "task_id": "26810ed9c123a62992e3eed31db3c5ee",
+        "goal": "Go to https://www.accuweather.com/ and Show daily weather for New York City.",
+        "website": "https://www.accuweather.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "26a0e5c21c145dd8448aa92f35bec5ea",
+        "task_id": "26a0e5c21c145dd8448aa92f35bec5ea",
+        "goal": "Go to https://www.healthgrades.com/ and Browse optometrists who offer telehealth services in Columbus, OH.",
+        "website": "https://www.healthgrades.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "271b36efd4346721b5542488ff997042",
+        "task_id": "271b36efd4346721b5542488ff997042",
+        "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+        "website": "https://www.bestbuy.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "29526b17a32485742b5ab63507e99417",
+        "task_id": "29526b17a32485742b5ab63507e99417",
+        "goal": "Go to https://www.drugs.com/ and Browse Humira dosage information.",
+        "website": "https://www.drugs.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "29b7372d5a3884a2ba831af2d117af3c",
+        "task_id": "29b7372d5a3884a2ba831af2d117af3c",
+        "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+        "website": "https://www.google.com/finance/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "34992feb69eb8e788faa06868b365c49",
+        "task_id": "34992feb69eb8e788faa06868b365c49",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Submit a request for vehicle registration renewal with title number X123456 and last 4 digits of VIN is 1234.",
+        "website": "https://www.dmv.virginia.gov/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "34ccd15a8ea8fd3895af83f5ccf62369",
+        "task_id": "34ccd15a8ea8fd3895af83f5ccf62369",
+        "goal": "Go to https://us.megabus.com/ and Find out what to do when I lose an item on a bus on us.megabus.",
+        "website": "https://us.megabus.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "3621b099326c7aebd2e2dac6be3b52d1",
+        "task_id": "3621b099326c7aebd2e2dac6be3b52d1",
+        "goal": "Go to https://www.nvidia.com/ and Open the profile page of the leader of the Nvidia Learning and Perception Lab.",
+        "website": "https://www.nvidia.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "3dca7cbe7d086619d837ff9f5312cebc",
+        "task_id": "3dca7cbe7d086619d837ff9f5312cebc",
+        "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+        "website": "https://us.shein.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "3ec0f6138d37fadcb989347a6088ec45",
+        "task_id": "3ec0f6138d37fadcb989347a6088ec45",
+        "goal": "Go to https://www.bbb.org/ and Open the page to learn more about how to get accredited.",
+        "website": "https://www.bbb.org/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "3f312ae3efc3c3e90ababe050dd4e7ae",
+        "task_id": "3f312ae3efc3c3e90ababe050dd4e7ae",
+        "goal": "Go to https://www.nfl.com/ and Find the current NFL standings for the AFC East division on NFL.com and go to the page on which team is in first place.",
+        "website": "https://www.nfl.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+        "task_id": "4091bdd3fa64a5b0d912bc08eaf9c824",
+        "goal": "Go to https://new.mta.info/ and Find the list of neighborhood maps for Brooklyn on new.mta.info.",
+        "website": "https://new.mta.info/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "461ab9b0c7b20ac5f912704480979c65",
+        "task_id": "461ab9b0c7b20ac5f912704480979c65",
+        "goal": "Go to https://www.nyse.com/ and Find the NYSE Rule 605 Market Center Files data for July 2024.",
+        "website": "https://www.nyse.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "47186fac8e7c7277af01144644eb4e0b",
+        "task_id": "47186fac8e7c7277af01144644eb4e0b",
+        "goal": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+        "website": "https://www.parkers.co.uk/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "47b93b9e649eadeb8d96a6e3df715c2d",
+        "task_id": "47b93b9e649eadeb8d96a6e3df715c2d",
+        "goal": "Go to https://www.mayoclinic.org/ and Show me Diagnoses & Treatment for Female infertility.",
+        "website": "https://www.mayoclinic.org/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "4c572a627b53b0f9a734ab37f21819b8",
+        "task_id": "4c572a627b53b0f9a734ab37f21819b8",
+        "goal": "Go to https://craigslist.org/ and Browse apartments with at least 2 bedrooms and 2 bathrooms and a max price of $4000 per month.",
+        "website": "https://craigslist.org/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "4e0f5561a76478da87995dee00b09572",
+        "task_id": "4e0f5561a76478da87995dee00b09572",
+        "goal": "Go to https://www.accuweather.com/ and Show me the monthly weather forecast for Florida City.",
+        "website": "https://www.accuweather.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "4e3f6a538cc1f7321cfc50260db9545d",
+        "task_id": "4e3f6a538cc1f7321cfc50260db9545d",
+        "goal": "Go to https://www.theweathernetwork.com/ and Look up the current temperature for zip code 10019.",
+        "website": "https://www.theweathernetwork.com/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "4f903626f632586fe4728d6664947bab",
+        "task_id": "4f903626f632586fe4728d6664947bab",
+        "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+        "website": "https://www.justice.gov/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "52efbab520734ef9bf7c09ba0f62cdc8",
+        "task_id": "52efbab520734ef9bf7c09ba0f62cdc8",
+        "goal": "Go to https://www.recreation.gov/ and Find the app for iOS.",
+        "website": "https://www.recreation.gov/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "561693d6eec7bbfba3fefe9e4b26decb",
+        "task_id": "561693d6eec7bbfba3fefe9e4b26decb",
+        "goal": "Go to https://www.marriott.com/ and Browse Marriott Bonvoy credit cards on Marriott.",
+        "website": "https://www.marriott.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "5c00e9561eae94789443f405525a5869",
+        "task_id": "5c00e9561eae94789443f405525a5869",
+        "goal": "Go to https://www.healthline.com/ and Find the recommended dosage for Vivitrol.",
+        "website": "https://www.healthline.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "5e1b8254c123c80178cc28e0afdb14f0",
+        "task_id": "5e1b8254c123c80178cc28e0afdb14f0",
+        "goal": "Go to https://seatgeek.com/ and Find a help page about buying tickets on seatgeek.",
+        "website": "https://seatgeek.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "627f7a18d85f29a687234f1ade4585c2",
+        "task_id": "627f7a18d85f29a687234f1ade4585c2",
+        "goal": "Go to https://www.nba.com/ and Find the current league leader in total blocked shots.",
+        "website": "https://www.nba.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "662ae0f2d3ac851dbcdd245f908277e3",
+        "task_id": "662ae0f2d3ac851dbcdd245f908277e3",
+        "goal": "Go to https://wanderlog.com/ and What is the second stop among the best stops along the road trip from Yellowstone National Park to Las Vegas?",
+        "website": "https://wanderlog.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "6b5be1764692d1dc8f17dc4375b2daa8",
+        "task_id": "6b5be1764692d1dc8f17dc4375b2daa8",
+        "goal": "Go to https://finance.yahoo.com/ and Show me historical data for EUR/USD.",
+        "website": "https://finance.yahoo.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "6db4a0e346976f2729ba9afcd3208941",
+        "task_id": "6db4a0e346976f2729ba9afcd3208941",
+        "goal": "Go to https://www.fedex.com/en-us/home.html and Look up tracking information for shipment #3023858502.",
+        "website": "https://www.fedex.com/en-us/home.html",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "73d08420706ae205a9c5be28b6d4e80f",
+        "task_id": "73d08420706ae205a9c5be28b6d4e80f",
+        "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+        "website": "https://www.recreation.gov/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "75a1b5dcd2c28508a971d98d51fe5767",
+        "task_id": "75a1b5dcd2c28508a971d98d51fe5767",
+        "goal": "Go to https://www.allrecipes.com/ and Open the reviews of a recipe with beef sirloin.",
+        "website": "https://www.allrecipes.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+        "task_id": "783ce6a3499fa7cf25bc12f8f0ecbbbb",
+        "goal": "Go to https://www.mayoclinic.org/ and Find Florida internship programs in the Mayo Clinic College of Medicine and Science.",
+        "website": "https://www.mayoclinic.org/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "7b182a5087347d494b48a29dbc0f1d3e",
+        "task_id": "7b182a5087347d494b48a29dbc0f1d3e",
+        "goal": "Go to https://www.adoptapet.com/ and Find a shelter or rescue group near zip code 90011.",
+        "website": "https://www.adoptapet.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "828c2d98616a9478d5864d847d5a1b28",
+        "task_id": "828c2d98616a9478d5864d847d5a1b28",
+        "goal": "Go to https://www.justice.gov/ and Browse the list of Civil Division forms.",
+        "website": "https://www.justice.gov/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "82eb3bfedd78456a0230b389f4e7a938",
+        "task_id": "82eb3bfedd78456a0230b389f4e7a938",
+        "goal": "Go to https://coinmarketcap.com/ and Open the XRP yearly chart.",
+        "website": "https://coinmarketcap.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "853afd530c72f4b00ffc32ae854efaf8",
+        "task_id": "853afd530c72f4b00ffc32ae854efaf8",
+        "goal": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+        "website": "https://www.accuweather.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "871e7771cecb989972f138ecc373107b",
+        "task_id": "871e7771cecb989972f138ecc373107b",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the weather for Vancouver, British Columbia for the next seven days.",
+        "website": "https://www.theweathernetwork.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "8f80e64e44e1fada018997b2fe869683",
+        "task_id": "8f80e64e44e1fada018997b2fe869683",
+        "goal": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+        "website": "https://www.reddit.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "92160852a6bbbc165cee4e14ab0b1d59",
+        "task_id": "92160852a6bbbc165cee4e14ab0b1d59",
+        "goal": "Go to https://www.ups.com/ and Find the shipping cost of a Common medium-sized box in flat-rate shipping and compare it with other parcel services.",
+        "website": "https://www.ups.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "95cad96f2e43f3c0d8efad1331c77c8c",
+        "task_id": "95cad96f2e43f3c0d8efad1331c77c8c",
+        "goal": "Go to https://www.rottentomatoes.com/ and View the list of the Most Popular TV on rotten tomatoes.",
+        "website": "https://www.rottentomatoes.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+        "task_id": "96afb3c51146b0c2a9c55f039a5ea6d6",
+        "goal": "Go to https://www.merriam-webster.com/ and Find the most frequent word that rhymes with \"thought\" and has three syllables.",
+        "website": "https://www.merriam-webster.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+        "task_id": "9829f3087ab1f9c8eba6b6dd2b831d25",
+        "goal": "Go to https://www.nba.com/ and Play the latest video from NBA TV.",
+        "website": "https://www.nba.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "99daaed9a83c266341d28aa40067d376",
+        "task_id": "99daaed9a83c266341d28aa40067d376",
+        "goal": "Go to https://boardgamegeek.com/ and Find the most popular board game on the 'The Hotness' list that has a rating above 7.5 and is suitable for 2 players.",
+        "website": "https://boardgamegeek.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "9bb63ad0e38d5691a618932a8b31c05a",
+        "task_id": "9bb63ad0e38d5691a618932a8b31c05a",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Look for reviews of a Nest Hello Video Doorbell and filter by 1-star ratings.",
+        "website": "https://www.google.com/shopping?udm=28",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "9c97bab9c2abfb90a426cbe9addae8d0",
+        "task_id": "9c97bab9c2abfb90a426cbe9addae8d0",
+        "goal": "Go to https://www.macys.com/ and Check the details of order 12345 with email 12345@gmail.com.",
+        "website": "https://www.macys.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "9ef1a8972f375db59c0e6329e11b7939",
+        "task_id": "9ef1a8972f375db59c0e6329e11b7939",
+        "goal": "Go to https://www.landwatch.com/ and Find Farms land in Wilkes County, NC with the lowest price.",
+        "website": "https://www.landwatch.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "9f1cba613830ca1c6a58f9498c06e679",
+        "task_id": "9f1cba613830ca1c6a58f9498c06e679",
+        "goal": "Go to https://www.redfin.com/ and Find a premier real estate agent in St Augustine, FL.",
+        "website": "https://www.redfin.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "a11ecdff735b51372d536c866011af6f",
+        "task_id": "a11ecdff735b51372d536c866011af6f",
+        "goal": "Go to https://www.coursera.org/ and Explore courses related to Psychology.",
+        "website": "https://www.coursera.org/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+        "task_id": "a172a5d9ffaf5ef02bd550ec4fe24e6d",
+        "goal": "Go to https://www.drugs.com/ and Browse the natural products database.",
+        "website": "https://www.drugs.com/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "a6f0434ce6aff5f9b03681241b03ad82",
+        "task_id": "a6f0434ce6aff5f9b03681241b03ad82",
+        "goal": "Go to https://finance.yahoo.com/ and Find the closing stock price for Tesla on March 17, 2023.",
+        "website": "https://finance.yahoo.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "a96fca87a17d792644e736d1d10d3cbe",
+        "task_id": "a96fca87a17d792644e736d1d10d3cbe",
+        "goal": "Go to https://mega.io/ and View the pricing plan for 'Business'. Specifically, we have 100 users. We need a 1PB storage quota and a 50 TB transfer quota.",
+        "website": "https://mega.io/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "ade4c09ad3fdb1607209750924cd232f",
+        "task_id": "ade4c09ad3fdb1607209750924cd232f",
+        "goal": "Go to https://www.flightaware.com/ and Compare available plans for the AeroAPI on Flightaware.",
+        "website": "https://www.flightaware.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+        "task_id": "b6d10e9bd19b4009a02dea0e98f4e1ae",
+        "goal": "Go to https://www.foxsports.com/ and Check the current standings for MLS on Fox Sports.",
+        "website": "https://www.foxsports.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "bb314cb80f0f8489135cbf59074d11e2",
+        "task_id": "bb314cb80f0f8489135cbf59074d11e2",
+        "goal": "Go to https://iclr.cc/ and Open the page for the first Best Paper Award video recording of talks from ICLR 2016.",
+        "website": "https://iclr.cc/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "bb518416a786fdb9b9bbf0c78515595e",
+        "task_id": "bb518416a786fdb9b9bbf0c78515595e",
+        "goal": "Go to https://www.osu.edu/ and Browse the class schedule of graduate-level computer science courses.",
+        "website": "https://www.osu.edu/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "bbbc243b4f18a7a897f0bc84e11d293f",
+        "task_id": "bbbc243b4f18a7a897f0bc84e11d293f",
+        "goal": "Go to https://www.nba.com/ and Find out how many assists Chris Paul has been averaging in the current season.",
+        "website": "https://www.nba.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "bd1e3770b7181f6fce9c35e18caa9785",
+        "task_id": "bd1e3770b7181f6fce9c35e18caa9785",
+        "goal": "Go to https://craigslist.org/ and Browse service listings for a solar panel installer and hide duplicates.",
+        "website": "https://craigslist.org/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "bf3b311cc8dce16d3de844f4b5875dfd",
+        "task_id": "bf3b311cc8dce16d3de844f4b5875dfd",
+        "goal": "Go to https://www.apple.com/ and Compare Apple watches and  learn more about the ultra version on apple.",
+        "website": "https://www.apple.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "c09721cc937d4dcfb391a0bc2c574b28",
+        "task_id": "c09721cc937d4dcfb391a0bc2c574b28",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+        "website": "https://www.recreation.gov/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "c2153fc053112e89c2f103869c4d6890",
+        "task_id": "c2153fc053112e89c2f103869c4d6890",
+        "goal": "Go to https://www.thumbtack.com/ and Find a house cleaning service in 10001 on a weekly basis.",
+        "website": "https://www.thumbtack.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "c3307a70bb12ebf56cc9ec926b368f15",
+        "task_id": "c3307a70bb12ebf56cc9ec926b368f15",
+        "goal": "Go to https://www.drugs.com/ and Find the interactions between Eulexin and hepatic dysfunction.",
+        "website": "https://www.drugs.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+        "task_id": "c521933dad9c0ef9f1dfa2f38b8e4405",
+        "goal": "Go to https://www.accuweather.com/ and See the monthly forecast for Atlanta, GA.",
+        "website": "https://www.accuweather.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "c698ff3fc0f6cbce39947c597ab5749b",
+        "task_id": "c698ff3fc0f6cbce39947c597ab5749b",
+        "goal": "Go to https://www.eventbrite.com/ and Browse the page with event planning tips on Eventbrite.",
+        "website": "https://www.eventbrite.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "c8d7f2aa7eb5dd074c48c9f76f8659ad",
+        "task_id": "c8d7f2aa7eb5dd074c48c9f76f8659ad",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Show Teen Driver Safety program information.",
+        "website": "https://www.dmv.virginia.gov/",
+        "level": "easy",
+        "reference_length": 2
+      },
+      {
+        "id": "cad62d2be0c53f08a416457486b3db23",
+        "task_id": "cad62d2be0c53f08a416457486b3db23",
+        "goal": "Go to https://www.adoptapet.com/ and Search for adoptable dogs near 21122 zip code.",
+        "website": "https://www.adoptapet.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "d5c34bf39eb6096ae5d439325cde4d32",
+        "task_id": "d5c34bf39eb6096ae5d439325cde4d32",
+        "goal": "Go to https://www.dmv.virginia.gov/ and Find a DMV center in Richmond.",
+        "website": "https://www.dmv.virginia.gov/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "d71be72aa25c3eab8eea47a0e60382e2",
+        "task_id": "d71be72aa25c3eab8eea47a0e60382e2",
+        "goal": "Go to https://www.apple.com/ and Find technical specs for the latest Macbook Air on Apple.",
+        "website": "https://www.apple.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "d7c955b47af68e01766fa86d0bee08a7",
+        "task_id": "d7c955b47af68e01766fa86d0bee08a7",
+        "goal": "Go to https://www.apartments.com/ and Add Elevate at Chicago, IL, to favorites and show a virtual tour.",
+        "website": "https://www.apartments.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+        "task_id": "db1ffb5e60578597d1c3aa3c389ac7b1",
+        "goal": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "website": "https://www.google.com/shopping?udm=28",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "e24662008c3be5d56f986f232fcec447",
+        "task_id": "e24662008c3be5d56f986f232fcec447",
+        "goal": "Go to https://www.google.com/finance/ and Find the stock price for WWE over the last month.",
+        "website": "https://www.google.com/finance/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "e3ab665e01e7632ce33ac1aeca14aff6",
+        "task_id": "e3ab665e01e7632ce33ac1aeca14aff6",
+        "goal": "Go to https://www.recreation.gov/ and Find the next available dates for Alley Creek Camp.",
+        "website": "https://www.recreation.gov/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "e7f6cca9a8875f98fee3b711ead3a444",
+        "task_id": "e7f6cca9a8875f98fee3b711ead3a444",
+        "goal": "Go to https://www.reddit.com/ and Find the comments made by the user Separate-Camp7202.",
+        "website": "https://www.reddit.com/",
+        "level": "easy",
+        "reference_length": 5
+      },
+      {
+        "id": "f00e7accfb4a5e09680bdb326e6274ad",
+        "task_id": "f00e7accfb4a5e09680bdb326e6274ad",
+        "goal": "Go to https://www.accuweather.com/ and Check the hourly forecast for Boston.",
+        "website": "https://www.accuweather.com/",
+        "level": "easy",
+        "reference_length": 3
+      },
+      {
+        "id": "f2097f92a10d42a842c14179f422311e",
+        "task_id": "f2097f92a10d42a842c14179f422311e",
+        "goal": "Go to https://www.bestbuy.com/ and Add a $50 Uber gift card to the cart.",
+        "website": "https://www.bestbuy.com/",
+        "level": "easy",
+        "reference_length": 4
+      },
+      {
+        "id": "f389398d2eeb29e5571e00439c57eb76",
+        "task_id": "f389398d2eeb29e5571e00439c57eb76",
+        "goal": "Go to https://www.theweathernetwork.com/ and Find the latest climate news.",
+        "website": "https://www.theweathernetwork.com/",
+        "level": "easy",
+        "reference_length": 3
+      }
+    ],
+    "arms": [
+      "webjit",
+      "agent-browser"
+    ],
+    "repeats": 1,
+    "prompt": "task goal verbatim",
+    "git_commit": "6aa496cb7bd2ce6a7e42155dd5dce87776b9c82f",
+    "webjit_sha256": "2e56cd65a3caa7a7c9c9b7bad8eec2da9451d21be52ae1c7c0974d75bd63b427",
+    "harness_sha256": "9186096015073b98e3e9cbc64119cb7059ba4c598f20dee2f4f9b8bd05b96119",
+    "claude": "2.1.319 (Claude Code)",
+    "agent_browser": "agent-browser 0.41.2",
+    "chromium": "/run/current-system/sw/bin/chromium",
+    "chromium_version": "Chromium 149.0.7827.114",
+    "parallel": 2,
+    "guidance_sha256": {
+      "webjit": "0c42b467c0c3b0d1ca52a5a26a76a1afcf00999def8218c7b6908cc0952899f6",
+      "agent-browser": "73d6d88a67caf7f9bd88c9d43a3bb91454d61827d986dc06b4afc4d2790e2484"
+    },
+    "suite": "omw-easy",
+    "webjit_binary": "/home/rathi/Documents/Git/webjit/.local/bench/2026-11-06-omw-main-v1/webjit"
+  },
+  "selection_rule": "Unique task IDs whose saved baseline judge verdict has reached_captcha=true for both webjit and agent-browser; no exclusions from the selected 35."
+}

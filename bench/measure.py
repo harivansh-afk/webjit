@@ -7,6 +7,7 @@
 
 import argparse
 import concurrent.futures
+import contextlib
 import datetime as dt
 import fcntl
 import hashlib
@@ -16,14 +17,18 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import select
+import socket
 import statistics
 import subprocess
 import threading
 import time
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBJIT = ROOT / "target/release/webjit"
-ARMS = ["webjit", "webjit-hook", "agent-browser"]
+ARMS = ["webjit", "webjit-hook", "agent-browser", "webjit-real", "agent-browser-real"]
+REAL_ARMS = {"webjit-real", "agent-browser-real"}
 PHASES = ["cold", "warm"]
 PROMPT = "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n"
 
@@ -65,9 +70,98 @@ def summarize(stdout, returncode):
                 final_answer=result.get("result", ""), error=error)
 
 
+def stop_process(proc):
+    """Terminate only a process group we launched, and reap its leader."""
+    if proc.poll() is None:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
+    # A wrapper/leader may exit before its descendants.
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+@contextlib.contextmanager
+def headed_browser(state, arm, run, env, manifest, row):
+    """Harness-owned stock Chrome; tools attach, never launch automation Chrome."""
+    display = browser = None
+    read_fd = None
+    profile = state / "profiles" / arm
+    profile.mkdir(parents=True, exist_ok=True)
+    browser_env = env.copy()
+    method = manifest["display_method"]
+    with (run / "browser.log").open("w") as log:
+        try:
+            if method == "xvfb":
+                read_fd, write_fd = os.pipe()
+                try:
+                    display = subprocess.Popen(
+                        [manifest["xvfb"], "-displayfd", str(write_fd), "-screen", "0",
+                         "1440x1000x24", "-nolisten", "tcp", "-noreset"], pass_fds=(write_fd,),
+                        stdout=log, stderr=log, start_new_session=True)
+                    os.close(write_fd)
+                    write_fd = None
+                    if not select.select([read_fd], [], [], 15)[0]:
+                        raise TimeoutError("Xvfb did not allocate a display; inspect browser.log")
+                    number = os.read(read_fd, 32).decode().strip()
+                    if not number.isdigit():
+                        raise ValueError("Xvfb exited before allocating a display; inspect browser.log")
+                    browser_env["DISPLAY"] = ":" + number
+                finally:
+                    # Xvfb may write the number and newline separately. Keep
+                    # the reader open for its lifetime, avoiding a startup EPIPE.
+                    if write_fd is not None:
+                        os.close(write_fd)
+            else:
+                for name in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR"):
+                    if os.environ.get(name):
+                        browser_env[name] = os.environ[name]
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 0))
+                port = probe.getsockname()[1]
+            if port == 19222:
+                raise ValueError("Refusing reserved daily-browser port 19222")
+            endpoint = f"http://127.0.0.1:{port}"
+            argv = [manifest["chromium"], f"--user-data-dir={profile}",
+                    f"--remote-debugging-port={port}", "--remote-debugging-address=127.0.0.1",
+                    "--window-size=1440,1000", "--no-first-run", "--no-default-browser-check", "about:blank"]
+            argv.insert(-1, "--ozone-platform=wayland" if method == "wayland" else "--ozone-platform=x11")
+            row.update(browser_invocation=argv, browser_endpoint=endpoint,
+                       browser_profile=str(profile.relative_to(ROOT)), display_method=method)
+            browser = subprocess.Popen(argv, env=browser_env, stdin=subprocess.DEVNULL,
+                                       stdout=log, stderr=log, start_new_session=True)
+            http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            for _ in range(150):
+                if browser.poll() is not None:
+                    raise ValueError("Headed Chromium exited; inspect browser.log")
+                try:
+                    with http.open(endpoint + "/json/version", timeout=0.5) as response:
+                        json.load(response)
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            else:
+                raise TimeoutError("Headed Chromium CDP unavailable; inspect browser.log")
+            yield endpoint
+        finally:
+            for proc in (browser, display):
+                if proc is not None:
+                    try:
+                        stop_process(proc)
+                    except (OSError, subprocess.SubprocessError) as exc:
+                        row.setdefault("cleanup_warnings", []).append(str(exc))
+            if read_fd is not None:
+                os.close(read_fd)
+
+
 def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     binary = Path(manifest.get("webjit_binary", WEBJIT))
-    is_webjit = arm in {"webjit", "webjit-hook"}
+    is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
     pair = state / task["id"] / str(repeat) / arm
     data = pair / "data"
     if phase == "cold":
@@ -129,9 +223,22 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
                task_prompt=prompt, expect=task.get("expect", []), invocation=argv,
                stdout=str(raw.relative_to(ROOT)), stderr=str(stderr.relative_to(ROOT)),
                completed=True, error=None)
+    # Preserve even a failed browser launch as judgeable execution evidence.
+    raw.touch()
+    stderr.touch()
     started = time.perf_counter()
     proc = None
+    browser_context = contextlib.nullcontext()
     try:
+        if arm in REAL_ARMS:
+            browser_context = headed_browser(state, arm, run, env, manifest, row)
+            endpoint = browser_context.__enter__()
+            if is_webjit:
+                command([binary, "browser", "attach", endpoint], env=env, cwd=run, timeout=30)
+            else:
+                env.pop("AGENT_BROWSER_PROFILE", None)
+                env["AGENT_BROWSER_HEADED"] = "true"
+                command(["agent-browser", "connect", endpoint], env=env, cwd=run, timeout=30)
         with raw.open("w") as out, stderr.open("w") as err:
             proc = subprocess.Popen(argv, cwd=run, env=env, stdin=subprocess.DEVNULL,
                                     stdout=out, stderr=err, start_new_session=True)
@@ -155,7 +262,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
             raise ValueError(f"Unexpected agent-browser tool set: {available}")
         if set(row["models"]) != {row["model"]}:
             raise ValueError(f"Unexpected model routing: {row['models']}")
-    except (OSError, ValueError, KeyError, StopIteration, TimeoutError) as exc:
+    except (OSError, ValueError, KeyError, StopIteration, TimeoutError, subprocess.SubprocessError) as exc:
         row["error"] = f"{type(exc).__name__}: {exc}"
     finally:
         row.setdefault("wall_seconds", round(time.perf_counter() - started, 3))
@@ -163,7 +270,8 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         try:
             command(cleanup, env=env, cwd=run, timeout=20)
         except (OSError, subprocess.SubprocessError) as exc:
-            row["error"] = f"{row['error'] or ''} Cleanup failed: {exc}; {getattr(exc, 'stderr', '')}"
+            row.setdefault("cleanup_warnings", []).append(f"{exc}; {getattr(exc, 'stderr', '')}")
+        browser_context.__exit__(None, None, None)
     if suite == "omw-easy":
         row.update(suite=suite, **{"pass": False})  # Pending independent judgment.
         return row
@@ -279,11 +387,18 @@ def main():
                         webjit_sha256=hashlib.sha256(WEBJIT.read_bytes()).hexdigest(),
                         harness_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                         claude=command(["claude", "--version"]),
-                        agent_browser=command(["agent-browser", "--version"]) if "agent-browser" in arms else None,
+                        agent_browser=command(["agent-browser", "--version"]) if any(a.startswith("agent-browser") for a in arms) else None,
                         chromium=str(Path(shutil.which("chromium")).absolute()),
                         chromium_version=command([shutil.which("chromium"), "--version"]),
                         parallel=args.parallel, guidance_sha256={})
-        if args.suite != "smoke" or "webjit-hook" in arms:
+        if set(arms) & REAL_ARMS:
+            method = "wayland" if os.environ.get("WAYLAND_DISPLAY") else ("x11" if os.environ.get("DISPLAY") else "xvfb")
+            manifest["display_method"] = method
+            if method == "xvfb":
+                manifest["xvfb"] = shutil.which("Xvfb")
+                if not manifest["xvfb"]:
+                    raise ValueError("No DISPLAY/WAYLAND_DISPLAY or Xvfb; install Xvfb and add it to PATH")
+        if args.suite != "smoke" or "webjit-hook" in arms or set(arms) & REAL_ARMS:
             # Cargo release tests can replace target/release/webjit during a run.
             # Freeze the exact release bytes once per label, outside resettable pairs.
             state.mkdir(parents=True, exist_ok=True)
@@ -296,10 +411,13 @@ def main():
             if args.suite != "smoke":
                 manifest.update(suite=args.suite, prompt="task goal verbatim")
         for arm in arms:
-            is_webjit = arm in {"webjit", "webjit-hook"}
+            is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
             guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if is_webjit else ["agent-browser", "skills", "get", "core"])
             guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if is_webjit else
                          "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
+            if arm in REAL_ARMS:
+                guidance = guidance.replace("or browser attachment", "or changing browser attachment")
+                guidance += "\nThe harness already attached this session to its headed stock Chrome. Keep that connection; do not launch, reconnect, detach, or close the browser.\n"
             manifest["guidance_sha256"][arm] = hashlib.sha256(guidance.encode()).hexdigest()
             if not manifest_path.exists():
                 (artifacts / f"{arm}-guidance.md").write_text(guidance)
@@ -311,13 +429,18 @@ def main():
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
         write_lock = threading.Lock()
 
+        arm_locks = {arm: threading.Lock() for arm in REAL_ARMS}
+
         def worker(task):
             for repeat in range(1, args.repeats + 1):
                 for phase in phases:
                     for arm in arms:
                         if (task["id"], repeat, arm, phase) in seen:
                             continue
-                        row = run_one(task, repeat, arm, phase, state, artifacts, manifest)
+                        # Cookies/consent persist for the arm across tasks. Never
+                        # open its persistent profile in two Chromium processes.
+                        with arm_locks[arm] if arm in REAL_ARMS else contextlib.nullcontext():
+                            row = run_one(task, repeat, arm, phase, state, artifacts, manifest)
                         with write_lock, output.open("a") as file:
                             file.write(json.dumps(row, ensure_ascii=False) + "\n")
                             file.flush()

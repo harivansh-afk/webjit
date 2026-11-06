@@ -1,0 +1,27 @@
+{
+  "webjit_real": {
+    "mcp__webjit__look": {
+      "count": 35,
+      "median_text_characters": 7960,
+      "under_250_characters": 0
+    },
+    "mcp__webjit__do": {
+      "count": 188,
+      "median_text_characters": 5486.5,
+      "under_250_characters": 19
+    },
+    "mcp__webjit__screenshot": {
+      "count": 9,
+      "median_text_characters": 130,
+      "under_250_characters": 9
+    }
+  },
+  "short_do_examples": [
+    "[{'role': 'link', 'name': 'Giving', 'value': None, 'href': 'https://umich.edu/giving/', 'states': []}]\naction: navigate https://umich.edu/: navigation\nurl: https://umich.edu/",
+    "[]\naction: navigate https://umich.edu/giving/: navigation\nurl: https://umich.edu/giving/",
+    "[]\naction: click button \"Filter by location\": DOM changed, focus moved\nurl: https://www.stubhub.com/",
+    "[[\"textbox\",\"Search location\",null],[\"listbox\",\"Search location\",null],[\"option\",\"Use my location\",null]]\nurl: https://www.stubhub.com/",
+    "{\"r\":[\"SCRIPT | gbCommonInfo.pageType = 'goodsList'\\n  \\n  var gbRawData = {\\\"l\"],\"cats\":[]}\nurl: https://us.shein.com/Automotive-c-3657.html\nunverified: r, cats",
+    "{\"count\":0,\"n_titles\":0,\"pink\":[],\"colors\":\"\"}\nurl: https://us.shein.com/Car-Jack-c-13606.html\nunverified: count, n_titles, colors"
+  ]
+}

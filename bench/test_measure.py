@@ -8,12 +8,14 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
-from measure import ROOT, report, run_one, summarize
+from measure import ROOT, headed_browser, report, run_one, summarize
 from judge import (MODEL, RESULT_LIMIT, action_history, cached_verdict, evidence,
                    judge_one, judge_runs, parse_verdict, verdict_path)
 
@@ -118,6 +120,102 @@ class Accounting(unittest.TestCase):
             self.assertEqual(omw["task_prompt"], "goal verbatim")
             self.assertFalse(omw["pass"])
             self.assertNotIn("missing_expect", omw)
+            with patch("measure.subprocess.Popen", Claude), patch("measure.command", side_effect=OSError("cleanup failed")):
+                cleaned = run_one(task, 1, "webjit", "cold", *tail)
+            self.assertTrue(cleaned["pass"])
+            self.assertIsNone(cleaned["error"])
+            self.assertEqual(len(cleaned["cleanup_warnings"]), 1)
+
+    def test_xvfb_pipe_stays_open_until_display_cleanup(self):
+        # Reproduce Xvfb's separately written display number/newline without
+        # requiring a display, Chromium, network, or any external executable.
+        processes = []
+        writer = None
+
+        class Process:
+            def __init__(self, argv, **kwargs):
+                nonlocal writer
+                self.argv = argv
+                processes.append(self)
+                if argv[0] == "/fake/Xvfb":
+                    writer = os.dup(kwargs["pass_fds"][0])
+                    os.write(writer, b"42")
+                else:
+                    # A reader closed after the number would cause EPIPE here.
+                    os.write(writer, b"\n")
+                    self.env = kwargs["env"]
+
+            def poll(self):
+                return None
+
+        def cleanup(proc):
+            if proc.argv[0] == "/fake/Xvfb":
+                os.close(writer)
+
+        with tempfile.TemporaryDirectory(dir=ROOT / ".local") as temp:
+            base = Path(temp)
+            with patch("measure.subprocess.Popen", Process), patch("measure.stop_process", cleanup), patch("measure.urllib.request.build_opener") as http:
+                http.return_value.open.return_value.__enter__.side_effect = lambda: io.BytesIO(b"{}")
+                row = {}
+                manifest = dict(chromium="/fake/chromium", xvfb="/fake/Xvfb", display_method="xvfb")
+                with headed_browser(base, "webjit-real", base, {}, manifest, row) as endpoint:
+                    self.assertTrue(endpoint.startswith("http://127.0.0.1:"))
+                    self.assertNotIn(":19222", endpoint)
+                    self.assertEqual(processes[1].env["DISPLAY"], ":42")
+                    self.assertIn("--ozone-platform=x11", processes[1].argv)
+                    self.assertFalse(any("headless" in a or "automation" in a or "no-sandbox" in a for a in processes[1].argv))
+
+    def test_cleanup_failure_is_only_a_warning(self):
+        (ROOT / ".local").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / ".local") as temp:
+            base = Path(temp)
+            artifacts = base / "artifacts"
+            artifacts.mkdir()
+            with patch("measure.subprocess.Popen", side_effect=OSError("agent unavailable")), patch(
+                    "measure.command", side_effect=subprocess.TimeoutExpired("cleanup", 20)):
+                row = run_one(dict(id="test", goal="goal", expect=[]), 1, "webjit", "cold",
+                              base / "state", artifacts, dict(chromium="/stock/chromium"))
+            self.assertEqual(row["error"], "OSError: agent unavailable")
+            self.assertEqual(len(row["cleanup_warnings"]), 1)
+
+    def test_real_profiles_survive_cold_tasks_and_attach_explicitly(self):
+        from contextlib import contextmanager
+        captured = []
+
+        @contextmanager
+        def browser(state, arm, run, env, manifest, row):
+            profile = state / "profiles" / arm
+            profile.mkdir(parents=True, exist_ok=True)
+            cookie = profile / "consent"
+            captured.append((arm, cookie.exists()))
+            cookie.touch()
+            yield "http://127.0.0.1:43210"
+
+        class Claude:
+            returncode = 0
+
+            def __init__(self, argv, **kwargs):
+                tools = ["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]
+                kwargs["stdout"].write(json.dumps([
+                    dict(type="system", subtype="init", model="model", tools=tools),
+                    dict(type="result", subtype="success", result="OK", modelUsage={"model": {}})]))
+
+            def wait(self, **kwargs):
+                pass
+
+        with tempfile.TemporaryDirectory(dir=ROOT / ".local") as temp:
+            base = Path(temp)
+            artifacts = base / "artifacts"
+            artifacts.mkdir()
+            with patch("measure.headed_browser", browser), patch("measure.subprocess.Popen", Claude), patch("measure.command", return_value="") as commands:
+                for arm, task in [("webjit-real", "one"), ("webjit-real", "two"), ("agent-browser-real", "one")]:
+                    row = run_one(dict(id=task, goal="goal", expect=["OK"]), 1, arm, "cold",
+                                  base / "state", artifacts, dict(chromium="/stock/chromium"))
+                    self.assertTrue(row["pass"], row)
+                calls = [list(c.args[0]) for c in commands.call_args_list]
+                self.assertTrue(any(c[1:] == ["browser", "attach", "http://127.0.0.1:43210"] for c in calls))
+                self.assertIn(["agent-browser", "connect", "http://127.0.0.1:43210"], calls)
+            self.assertEqual(captured, [("webjit-real", False), ("webjit-real", True), ("agent-browser-real", False)])
 
 
 class Judging(unittest.TestCase):
@@ -166,6 +264,19 @@ class Judging(unittest.TestCase):
         self.assertEqual(history[1]["results"][0]["content"], "observation")
         self.assertTrue(history[1]["results"][0]["is_error"])
         self.assertEqual(history[2]["results"], [])
+
+    def test_shell_and_mcp_text_have_identical_observation_budget(self):
+        text = ('line "quoted"\n' * 2000)
+        calls = dict(type="assistant", message=dict(content=[
+            dict(type="tool_use", id="bash", name="Bash", input={}),
+            dict(type="tool_use", id="mcp", name="mcp__webjit__do", input={})]))
+        results = dict(type="user", message=dict(content=[
+            dict(type="tool_result", tool_use_id="bash", content=text),
+            dict(type="tool_result", tool_use_id="mcp", content=[dict(type="text", text=text)])]))
+        history = action_history([calls, results])
+        self.assertEqual(history[0]["results"], history[1]["results"])
+        self.assertEqual(history[1]["results"][0]["content"], text[:RESULT_LIMIT])
+        self.assertTrue(history[1]["results"][0]["truncated"])
 
     def test_images_are_explicitly_omitted(self):
         messages = [dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="a",

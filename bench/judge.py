@@ -76,8 +76,12 @@ def action_history(messages):
             elif block.get("type") == "tool_result":
                 content = block.get("content", "")
                 if isinstance(content, list):
-                    content = [b if b.get("type") == "text" else
-                               {"type": b.get("type"), "omitted": "non-text observation"} for b in content]
+                    # MCP returns text blocks while Bash often returns a string.
+                    # Cap actual text identically, without JSON escaping/wrappers
+                    # consuming more of one arm's observation budget.
+                    content = "\n".join(b.get("text", "") if b.get("type") == "text" else
+                                        "[non-text observation omitted: " + str(b.get("type")) + "]"
+                                        for b in content)
                 text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
                 results.setdefault(block["tool_use_id"], []).append(dict(
                     content=text[:RESULT_LIMIT], truncated=len(text) > RESULT_LIMIT,
