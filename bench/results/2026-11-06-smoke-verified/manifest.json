@@ -1,0 +1,48 @@
+{
+  "tasks": [
+    {
+      "id": "dropdown",
+      "goal": "Go to https://the-internet.herokuapp.com/dropdown, select Option 2 in the dropdown, and report which option is now selected.",
+      "expect": [
+        "Option 2"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "checkboxes",
+      "goal": "Go to https://the-internet.herokuapp.com/checkboxes. Make checkbox 1 checked and checkbox 2 unchecked, then report the final state of both checkboxes. Format final states as \"checkbox 1: checked/unchecked; checkbox 2: checked/unchecked\".",
+      "expect": [
+        "checkbox 1: checked",
+        "checkbox 2: unchecked"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "books-price",
+      "goal": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price.",
+      "expect": [
+        "A Light in the Attic",
+        "51.77"
+      ],
+      "source": "additional public-site task"
+    }
+  ],
+  "arms": [
+    "webjit",
+    "agent-browser"
+  ],
+  "repeats": 1,
+  "prompt": "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n",
+  "git_commit": "8030998136cbee8c7370bf59bfd53252e4f89a1d",
+  "webjit_sha256": "205a1f6e793f652640fe841080102b93598e75d13ca8829c69beb66327523178",
+  "harness_sha256": "0cd392a38c11d973d755790549ed5e706f13f3e7d164e393b0cc5102801400f3",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": "agent-browser 0.41.2",
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit": "3edd8a31f3e769f9c194400b0dd32d5f97c554ea7b0ec3fc8ff4e436d6b3f5c1",
+    "agent-browser": "73d6d88a67caf7f9bd88c9d43a3bb91454d61827d986dc06b4afc4d2790e2484"
+  }
+}
