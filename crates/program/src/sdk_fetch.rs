@@ -150,7 +150,7 @@ pub fn guard_write(
             format!("{} {normalized} {canonical}", method.to_ascii_uppercase()).as_bytes()
         )
     );
-    if seen.insert(key, "non-replayable".into()).is_some() && !again {
+    if seen.insert(key, "attempted".into()).is_some() && !again {
         return Err("identical write already attempted in this program run; inspect the result, or pass again=True explicitly".into());
     }
     Ok(true)
@@ -684,7 +684,7 @@ pub async fn execute(
         }
         if write {
             result["changed"] = json!({"status":status,"response_summary":result["body"].to_string().chars().take(512).collect::<String>(),"set_cookie_applied":cookies_applied});
-            result["replayable"] = json!(false);
+            result["requires_effect_contract"] = json!(true);
         }
         return Ok(result);
     }

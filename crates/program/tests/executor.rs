@@ -143,11 +143,22 @@ impl Surface for MockSurface {
         text: &str,
         submit: bool,
     ) -> Result<webjit_core::Effect, SurfaceError> {
-        self.record(format!("fill {r} {text} {submit}"))
-            .map(|_| webjit_core::Effect {
-                value_changed: true,
-                ..Default::default()
-            })
+        self.record(format!("fill {r} {text} {submit}"))?;
+        fn set(node: &mut Node, r: Ref, text: &str) {
+            if node.r#ref == r {
+                node.value = Some(text.into());
+            }
+            for child in &mut node.children {
+                set(child, r, text);
+            }
+        }
+        for tree in self.trees.lock().unwrap().iter_mut() {
+            set(&mut tree.root, r, text);
+        }
+        Ok(webjit_core::Effect {
+            value_changed: true,
+            ..Default::default()
+        })
     }
     async fn select(&self, r: Ref, value: &str) -> Result<webjit_core::Effect, SurfaceError> {
         self.record(format!("select {r} {value}"))
@@ -343,7 +354,7 @@ async fn python_reads_refresh_after_fill_and_between_reads() {
     let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(surface.count("fill"), 1);
-    assert_eq!(surface.count("tree"), 4);
+    assert_eq!(surface.count("tree"), 6);
 }
 
 #[tokio::test]
@@ -794,9 +805,9 @@ async fn python_done_accepts_values_and_repair_prefix_excludes_failed_steps() {
     assert!(o.answer.contains("42") && exec.unverified.is_empty());
     let o = exec.run_python("navigate('https://example.com/login')\nclick('button Save draft')\nread('heading missing')").await;
     assert_eq!(o.status, Status::Deopt);
-    assert_eq!(
-        o.replay_prefix.as_deref(),
-        Some("navigate('https://example.com/login')\nclick('button Save draft')")
+    assert!(
+        o.replay_prefix.is_none(),
+        "a write must not enter a blind repair prefix"
     );
     let o = exec
         .run_python(
@@ -830,8 +841,8 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
     let registry = Arc::new(webjit_registry::Registry::open(root.clone()));
     registry
         .store(
-            "https://example.com Change email to first@example.com and read invoice",
-            "fill('textbox Email', 'first@example.com')\ndone(read('article Invoice'))",
+            "https://example.com Read invoice for first@example.com",
+            "find('first@example.com')\ndone(read('article Invoice'))",
             &BTreeMap::from([("invoice".into(), "read".into())]),
         )
         .unwrap();
@@ -848,9 +859,12 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
     assert_eq!(result.status, Status::Done, "{}", result.reason);
     assert!(result.answer.contains("Total: 42"));
     assert!(exec.proof_summary().is_some());
-    assert_eq!(surface.count("fill"), 1);
+    assert_eq!(surface.count("fill"), 0);
     assert_eq!(surface.count("navigate"), 0);
-    assert!(surface.calls().iter().any(|call| call.contains(attack)));
+    assert!(!surface
+        .calls()
+        .iter()
+        .any(|call| call.contains("evil.test")));
     assert_eq!(
         registry.nearest("example.com", "read invoice", 1)[0]
             .capability
@@ -865,7 +879,7 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
         .await;
     assert_eq!(bad.status, Status::Deopt);
     assert!(bad.reason.contains("unknown slot"));
-    assert_eq!(surface.count("fill"), 1);
+    assert_eq!(surface.count("fill"), 0);
     registry
         .store(
             "https://example.com Read forged invoice",
@@ -888,7 +902,10 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
         bad.replay_prefix.is_none(),
         "a sub-program action must suppress blind repair replay"
     );
-    assert!(!bad.effects.is_empty());
+    assert!(
+        bad.effects.is_empty(),
+        "a legacy write without a contract must not dispatch"
+    );
     assert_eq!(
         registry
             .bind(&forged, &BTreeMap::new())

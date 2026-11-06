@@ -83,6 +83,17 @@ impl ProgramResult {
         }
         text.push_str(&self.answer);
         for action in &self.action_outcomes {
+            if action["kind"] == "write_contract" {
+                text.push_str(&format!(
+                    "\nwrite contract: {}",
+                    if action["checked"] == true {
+                        "checked"
+                    } else {
+                        "recorded"
+                    }
+                ));
+                continue;
+            }
             let effects = [
                 ("dom_mutated", "DOM changed"),
                 ("navigation_started", "navigation"),
@@ -357,6 +368,13 @@ async fn replay_bound(
     let (exec, tabs) = executor(browser, surface.clone());
     let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
     let mut exec = exec
+        .with_write_contracts(
+            bound
+                .capability
+                .proof_summary
+                .as_ref()
+                .unwrap_or(&Default::default()),
+        )
         .with_navigation_policy(landing.as_deref())
         .with_sdk_url(landing.as_deref())
         .with_task(goal);
@@ -377,7 +395,7 @@ async fn replay_bound(
         }
     }
     let url = surface.url().await?;
-    if !accepted && (variant.is_some() || !outcome.effects.is_empty()) {
+    if !accepted && (variant.is_some() || exec.write_attempted() || !outcome.effects.is_empty()) {
         return Ok(Some(ProgramResult {
             error: Some(format!(
                 "DEOPT at step {}: replay stopped: {}\n{}",

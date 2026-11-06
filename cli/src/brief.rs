@@ -1,5 +1,6 @@
 //! Agent-facing page brief and data discovery. No extra browser navigation or sleeps.
 use serde_json::Value;
+use sources as webjit_sources;
 use webjit_core::Surface;
 
 pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<String> {
@@ -47,42 +48,39 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
     let data = data_summary(&requests);
     text.push_str(if data.is_empty() { " none" } else { "\n" });
     text.push_str(&data);
-    text.push_str("\nsdk:");
-    match webjit_program::sdk::Sdk::from_user_dir(&tree.url) {
-        Ok(Some(sdk)) => {
-            for endpoint in sdk.endpoints.iter().filter(|e| e["generated"] == true) {
-                let signature = endpoint["signature"].as_str().unwrap_or("");
-                let function = endpoint["function"].as_str().unwrap_or("");
-                let params = endpoint["params"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .map(|p| p["python_name"].as_str().unwrap_or("arg"))
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                let signature = if signature.is_empty() {
-                    format!("{function}({params})")
-                } else {
-                    signature.to_owned()
-                };
-                let fields = endpoint["row_fields"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .map(|f| {
-                        format!(
-                            "{}: {}",
-                            f["name"].as_str().unwrap_or("?"),
-                            f["type"].as_str().unwrap_or("Any")
-                        )
-                    })
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                text.push_str(&format!("\nsite.{signature} -> [{fields}]"));
-            }
-        }
-        Ok(None) => text.push_str(" none"),
-        Err(error) => text.push_str(&format!(" unavailable: {error}")),
+    let records = {
+        let recording = surface.page.conn.recording.lock().unwrap();
+        recording
+            .rows
+            .iter()
+            .filter(|row| row["session"] == surface.page.session)
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let sdk = webjit_jit::brief_section(&tree.url, &records, 500);
+    let atlas = webjit_program::sdk::atlas_root();
+    let ranked = if tree.url.starts_with("https://") || tree.url.starts_with("http://") {
+        let sources =
+            webjit_sources::collect(&surface.page, false, webjit_jit::schema::build).await;
+        webjit_sources::ingest(
+            &atlas,
+            &tree.url,
+            &sources.records,
+            webjit_jit::schema::build,
+        )?;
+        webjit_sources::Weights::open(&atlas).rank(&tree.url)?
+    } else {
+        Vec::new()
+    };
+    let source_section =
+        webjit_sources::brief_section(&ranked, 700usize.saturating_sub(sdk.chars().count() + 12));
+    if !sdk.is_empty() {
+        text.push('\n');
+        text.push_str(&sdk);
+    }
+    if !source_section.is_empty() {
+        text.push_str("\nsources:\n");
+        text.push_str(&source_section);
     }
     Ok(text)
 }

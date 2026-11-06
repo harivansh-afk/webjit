@@ -247,6 +247,7 @@ impl webjit_program::ReuseRegistry for Registry {
     ) -> std::result::Result<webjit_program::ReuseProgram, String> {
         let bound = self.bind(wanted, args).map_err(|e| e.to_string())?;
         Ok(webjit_program::ReuseProgram {
+            proof: bound.capability.proof_summary.unwrap_or_default(),
             source: bound.program,
             site: bound.capability.site,
         })

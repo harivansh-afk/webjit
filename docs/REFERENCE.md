@@ -255,15 +255,35 @@ Proven GraphQL queries may use POST without granting write permission; variables
 retain their observed types in compiled functions.
 
 Site functions compile only reads. Writes are sent once, without retries, auth
-refresh retries or redirect following. A write result adds `replayable: false`
-and `changed` with status, response summary and the number of cookies applied.
-An identical URL/method/body write already attempted in the same program run is
-refused, including after a timeout: the server may already have committed it.
-Use `again=True` only when a second attempt is intentional. Attempted writes
-remove the run's replay proof and continuation prefix, so it cannot enter the
-registry. Registry execution's goal-run policy refuses writes before sending,
-including writes from older stored programs. Run a fresh caller-authored program
-to perform an authorized write.
+refresh retries or redirect following. A fetch write result adds
+`requires_effect_contract: true` and `changed` with status, response summary and
+the number of cookies applied.
+
+Stored programs may replay writes with contracts. All preceding guards execute
+on the live page. Before each dispatch the runtime checks the recorded write
+identity and the run's idempotency ledger. Immediately after dispatch it checks
+the recorded effect: navigation to the recorded URL, a change on the recorded
+target (or document), or a fetch response's status and JSON shape. First execution
+synthesizes these contracts from observed effects and stores them in the
+capability's proof metadata; grounding and registry matching are unchanged.
+DOM/value snapshots are hashed without transient node refs. Exact URL and state
+matching deliberately deopt when a new argument or changed page needs a new
+contract. A legacy write without a contract deopts before dispatch.
+
+Any failed contract stops execution and returns a deopt with the live brief.
+A post-check cannot roll back a submitted write: the result explicitly reports
+that dispatch occurred, supplies the observed effect, and offers no replayable
+continuation prefix. Catching the host exception cannot authorize another write.
+Fetch writes and GraphQL mutations use the same mechanism, checking response
+status and shape, with no automatic resubmission.
+
+An identical write already attempted in this program run is refused, including
+after a timeout and across nested `reuse()` calls. In a fresh caller-authored
+program only, `again=True` explicitly permits a second fetch attempt; registry
+replay never bypasses its idempotency ledger. DOM actions include their live
+pre-state in the identity, so a next-page button on different pages is not the
+same operation. An action with no verifiable effect cannot supply a replay
+contract. Contracts are checked before moving on to the next program operation.
 
 A stored SDK response that fails its schema returns a structured `schema_drift`
 error and disables that function for the host. A normal browser visit recording

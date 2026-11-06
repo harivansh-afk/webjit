@@ -10,7 +10,7 @@ use std::{
 pub const SCAN_RECORDS: usize = 256;
 pub const COMPILE_RECORDS: usize = 24;
 pub const BODY_BYTES: usize = 512 * 1024;
-pub const RECORD_BODY_BYTES: usize = 192 * 1024;
+pub const RECORD_BODY_BYTES: usize = 384 * 1024;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct FunctionBrief {

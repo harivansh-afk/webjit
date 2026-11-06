@@ -153,7 +153,11 @@ fn resolve_read<'a>(
 
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
+#[path = "write_contract.rs"]
+mod write_contract;
+
 pub struct Executor {
+    writes: write_contract::Writes,
     reuse: reuse::ReuseState,
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
@@ -198,6 +202,7 @@ pub struct Executor {
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
         Self {
+            writes: Default::default(),
             reuse: Default::default(),
             sdk: None,
             sdk_loaded: false,

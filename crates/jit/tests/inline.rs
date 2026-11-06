@@ -28,7 +28,7 @@ fn first_visit_publishes_callable_sdk_and_compact_brief() {
 fn inline_caps_records_body_bytes_and_current_origin() {
     let tmp = Temp::new();
     let mut large = record("/large", data());
-    large["response"]["body"] = json!("x".repeat(200 * 1024));
+    large["response"]["body"] = json!("x".repeat(400 * 1024));
     let mut foreign = record("/foreign", data());
     foreign["origin"] = json!("https://foreign.test");
     let rows = vec![large, foreign, record("/items", data())];
@@ -167,4 +167,19 @@ fn inline_bounds_existing_atlas_reads() {
             .unwrap_err()
             .contains("exceeds 8 MiB")
     );
+}
+
+#[test]
+fn first_visit_accepts_a_large_complete_document_within_total_budget() {
+    let tmp = Temp::new();
+    let mut doc = record("/wiki/Main_Page", Value::Null);
+    doc["request"]["resource_type"] = json!("Document");
+    doc["response"]["mime"] = json!("text/html");
+    doc["response"]["body"] = json!(format!(
+        "<title>Wiki</title><!--{}--><main><h1>Welcome</h1><p>Current article</p></main>",
+        "x".repeat(265_000)
+    ));
+    let brief = brief_section_at(&tmp.0, "https://example.com/wiki/Main_Page", &[doc], 500);
+    assert!(brief.starts_with("sdk:"), "{brief}");
+    assert!(brief.chars().count() <= 500);
 }
