@@ -1,0 +1,11 @@
+{
+  "active_owned_processes": [],
+  "cleanup_warnings": [],
+  "benchmark_sha256": "9a7597241a69c38258714ae05e3fd17a57558033a29e0462b597aff992fdb356",
+  "release_sha256": "9a7597241a69c38258714ae05e3fd17a57558033a29e0462b597aff992fdb356",
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "attempts": 30,
+  "source_commit": "030ce07cd37f16e8adb812c4b2c335e8f00ff41f"
+}

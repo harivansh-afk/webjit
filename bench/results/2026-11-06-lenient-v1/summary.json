@@ -1,0 +1,34 @@
+{
+  "label": "2026-11-06-lenient-v1",
+  "n": 30,
+  "passed": 30,
+  "median_turns": 2.0,
+  "median_wall": 6.8595,
+  "exactly_two": 24,
+  "deopts": 3,
+  "runs_with_deopt": 3,
+  "counts": {
+    "Idempotency guard (identical write)": 1,
+    "Empty done answer": 1,
+    "Other JavaScript evaluation TypeError": 1
+  },
+  "errors": [
+    {
+      "task": "checkboxes",
+      "reason": "Idempotency guard (identical write)",
+      "error": "DEOPT at step 4: line 4: Traceback (most recent call last):\n  File \"<python-input-4>\", line 4, in <module>\n    if 'checked' in state(c2)['states']: click(c2)\n                                         ~~~~~~~~~\nRuntimeError: identical write already attempted in this program run; inspect its effect before continuing\n"
+    },
+    {
+      "task": "gh-repo",
+      "reason": "Empty done answer",
+      "error": "DEOPT at step 2: done requires a non-empty answer; provide the result from live reads"
+    },
+    {
+      "task": "wiki-search",
+      "reason": "Other JavaScript evaluation TypeError",
+      "error": "DEOPT at step 12: line 12: Traceback (most recent call last):\n  File \"<python-input-6>\", line 12, in <module>\n    s = js(\"\"\"(()=>{const ps=[...document.querySelectorAll('#mw-content-text .mw-parser-output > p')].filter(p=>p.textContent.trim().length>20);return ps[0].textContent.replace(/\\\\[\\\\d+\\\\]/g,'').trim();})()\"\"\")\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: action failed: evaluate: TypeError: Cannot read properties of undefined (reading 'textContent')\n    at <anonymous>:2:177\n    at <anonymous>:2:221\n    at <anonymous>:18:11\n"
+    }
+  ],
+  "cleanup_warnings": [],
+  "harness_errors": []
+}

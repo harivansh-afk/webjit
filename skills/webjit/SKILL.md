@@ -35,11 +35,11 @@ matching replay blocks the hook, with a four-second deadline; cold prompts
 return immediately after starting prefetch. Errors/timeouts emit nothing.
 
 ```python
-navigate(url); click(target); fill(target,text,submit=False); select(target,value)
-press(name); scroll(dy)
+navigate(url); click(target); fill(target,text,submit=False); select(target,value_or_text)
+press(name); scroll(pixels_or_direction)
 expect_url(glob); expect_text(text,present=True); expect(target,present=True)
 read(target); read_all(target); read_lines(target); read_re(pattern)
-exists(target); state(target); find(query,by='text'); wait(text=None,url=None,timeout=10)
+exists(target); state(target); find(query,by='text'); wait(seconds_or_target); wait(text=None,url=None,timeout=10,ms=None)
 requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False)
 js(expr); brief(); screenshot(); parallel_read(urls,target); done(answer)
 ```
@@ -47,18 +47,16 @@ js(expr); brief(); screenshot(); parallel_read(urls,target); done(answer)
 Inspect unknown controls with read_lines('main') inside your program. Targets
 use accessibility roles: `heading`, `button "Submit"`, `checkbox @2`, or observed
 `e42`. CSS selectors require find(query,by='css'), which returns a list of
-target strings: choose one result, e.g. `refs = find('h1', by='css'); read(refs[0])`.
-Passing the whole list to read/click is a type error. Prefer role/name for reuse;
-never guess refs. Missing landmarks fall back to the document for reads.
+target strings: choose one, e.g. `refs = find('h1', by='css'); read(refs[0])`.
+Prefer role/name for reuse. Missing landmarks fall back to the document for reads.
 Target strings contain one role and an optional accessible name, not descendant
 selectors: `read('main heading')` means a main named "heading". Read a heading
 with `read('heading @1')` or its observed name; for CSS use
-`find('main h1', by='css')`. After navigation, inspect fresh targets rather than
-reusing refs from the previous page.
-read returns text; read_lines returns node dicts (role,name,value,states,href).
+`find('main h1', by='css')`. Stale refs repair only to a unique remembered role/name.
+read returns text; read_lines returns dicts (role,name,value,states,href).
 state returns a live node dict; checkedness is `'checked' in state(t)['states']`.
 
-Python supports loops, functions, comprehensions, f-strings and re/json/math;
+Keys: Return/ctrl+a; scroll: up/down. Python has re/json/math; imports work. read_re misses return None; done needs an answer;
 no shell/filesystem. Actions settle; guards wait and fail closed. done ends
 immediately. Reads and guards ground answers automatically; unverified answers
 return but are not cached. DEOPT supplies a fresh brief: repair remaining work,

@@ -242,7 +242,8 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         })
     });
     (
-        Executor::new(surface as Arc<dyn Surface>)
+        Executor::new(surface.clone() as Arc<dyn Surface>)
+            .with_ref_memory(surface.ref_memory.clone())
             .with_reuse(Arc::new(webjit_registry::Registry::open(
                 webjit_registry::Registry::default_root(),
             )))

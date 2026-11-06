@@ -237,22 +237,14 @@ impl Executor {
                     Err(error) => Some(error.to_string()),
                     Ok(_) if !needs_tree => None,
                     // These queries deliberately allow absence; guards own their wait budget.
-                    Ok(_)
-                        if matches!(check.function.as_str(), "exists" | "read_all" | "expect") =>
-                    {
-                        None
-                    }
+                    Ok(_) if matches!(check.function.as_str(), "exists" | "expect") => None,
                     Ok(target) => {
                         let tree = self.tree.as_ref().unwrap();
                         let resolved =
                             if matches!(check.function.as_str(), "click" | "fill" | "select") {
                                 self.resolve_write(tree, &target).map(|(n, _)| n)
                             } else {
-                                resolve_read(tree, &target).or_else(|error| {
-                                    webjit_core::resolve_write(tree, &target)
-                                        .map(|(n, _)| n)
-                                        .map_err(|_| error)
-                                })
+                                self.resolve_read_target(tree, &target)
                             };
                         if let Err(error) = resolved {
                             // Pending/partial overviews cannot establish a miss. The
@@ -294,7 +286,7 @@ impl Executor {
                                     ""
                                 };
                                 Some(format!(
-                                    "no {}{cause}; closest: {}",
+                                    "no {}{cause}: {error}; closest: {}",
                                     repr(value),
                                     if closest.is_empty() {
                                         "(none)"
