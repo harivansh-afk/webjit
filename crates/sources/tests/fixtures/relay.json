@@ -1,0 +1,33 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "relay",
+        "path": "__RELAY_STORE__",
+        "value": {
+          "_records": {
+            "p1": {
+              "__typename": "Product",
+              "__id": "p1",
+              "name": "Desk"
+            },
+            "root": {
+              "__typename": "Query",
+              "products": {
+                "__refs": [
+                  "p1"
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.Product": 1,
+    "hydration.Query": 1
+  }
+}

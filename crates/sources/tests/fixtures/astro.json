@@ -1,0 +1,24 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "astro",
+        "path": "astro/0",
+        "value": {
+          "products": [
+            {
+              "id": "p1",
+              "name": "Desk",
+              "price": 12
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.products": 1
+  }
+}

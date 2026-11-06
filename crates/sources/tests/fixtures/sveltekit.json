@@ -1,0 +1,26 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "sveltekit",
+        "path": "__sveltekit_data",
+        "value": {
+          "data": {
+            "products": [
+              {
+                "id": "p1",
+                "name": "Desk",
+                "price": 12
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.products": 1
+  }
+}

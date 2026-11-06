@@ -1,0 +1,29 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "nuxt",
+        "path": "__NUXT__",
+        "value": {
+          "data": [
+            {
+              "products": [
+                {
+                  "id": "p1",
+                  "name": "Desk",
+                  "price": 12
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.data": 1,
+    "hydration.products": 1
+  }
+}

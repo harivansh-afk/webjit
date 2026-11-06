@@ -1,0 +1,83 @@
+2026-11-06; stock Chromium Chrome/149.0.7827.114; isolated loopback CDP port 46203
+WEBJIT_JIT=0 WEBJIT_CDP=http://127.0.0.1:46203 cargo test --release -p webjit-sources --test live live_three_census_sites -- --ignored --nocapture
+
+fixture next: 1 functions, rows verified
+fixture nuxt: 2 functions, rows verified
+fixture apollo: 1 functions, rows verified
+fixture relay: 2 functions, rows verified
+fixture remix: 1 functions, rows verified
+fixture sveltekit: 1 functions, rows verified
+fixture astro: 1 functions, rows verified
+fixture inline: 1 functions, rows verified
+fixture jsonld-product: 1 functions, rows verified
+fixture jsonld-article: 1 functions, rows verified
+fixture jsonld-event: 1 functions, rows verified
+fixture jsonld-graph: 4 functions, rows verified
+fixture microdata: 1 functions, rows verified
+fixture sitemap-index: sitemap.urls(pattern: str) -> list[str]: 3 rows, 2 templates; GET/index expansion verified
+site https://www.apple.com/
+  hydration.analyticsAttributes() -> list[AnalyticsAttributeRow]: 2 rows [hydration]
+  hydration.links() -> list[LinkRow]: 12 rows [hydration]
+  hydration.images() -> list[ImageRow]: 2 rows [hydration]
+  hydration.analyticsAttributes_2() -> list[AnalyticsAttributes_2Row]: 1 rows [hydration]
+  hydration.images_2() -> list[Images_2Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_3() -> list[AnalyticsAttributes_3Row]: 2 rows [hydration]
+  hydration.images_3() -> list[Images_3Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_4() -> list[AnalyticsAttributes_4Row]: 2 rows [hydration]
+  hydration.images_4() -> list[Images_4Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_5() -> list[AnalyticsAttributes_5Row]: 2 rows [hydration]
+  hydration.images_5() -> list[Images_5Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_6() -> list[AnalyticsAttributes_6Row]: 2 rows [hydration]
+  hydration.images_6() -> list[Images_6Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_7() -> list[AnalyticsAttributes_7Row]: 2 rows [hydration]
+  hydration.images_7() -> list[Images_7Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_8() -> list[AnalyticsAttributes_8Row]: 2 rows [hydration]
+  hydration.images_8() -> list[Images_8Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_9() -> list[AnalyticsAttributes_9Row]: 2 rows [hydration]
+  hydration.images_9() -> list[Images_9Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_10() -> list[AnalyticsAttributes_10Row]: 2 rows [hydration]
+  hydration.images_10() -> list[Images_10Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_11() -> list[AnalyticsAttributes_11Row]: 2 rows [hydration]
+  hydration.images_11() -> list[Images_11Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_12() -> list[AnalyticsAttributes_12Row]: 2 rows [hydration]
+  hydration.images_12() -> list[Images_12Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_13() -> list[AnalyticsAttributes_13Row]: 3 rows [hydration]
+  hydration.analyticsAttributes_14() -> list[AnalyticsAttributes_14Row]: 1 rows [hydration]
+  hydration.images_13() -> list[Images_13Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_15() -> list[AnalyticsAttributes_15Row]: 1 rows [hydration]
+  hydration.analyticsAttributes_16() -> list[AnalyticsAttributes_16Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_17() -> list[AnalyticsAttributes_17Row]: 1 rows [hydration]
+  hydration.images_14() -> list[Images_14Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_18() -> list[AnalyticsAttributes_18Row]: 1 rows [hydration]
+  hydration.images_15() -> list[Images_15Row]: 2 rows [hydration]
+  hydration.images_16() -> list[Images_16Row]: 2 rows [hydration]
+  hydration.images_17() -> list[Images_17Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_19() -> list[AnalyticsAttributes_19Row]: 1 rows [hydration]
+  hydration.images_18() -> list[Images_18Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_20() -> list[AnalyticsAttributes_20Row]: 1 rows [hydration]
+  hydration.images_19() -> list[Images_19Row]: 2 rows [hydration]
+  hydration.analyticsAttributes_21() -> list[AnalyticsAttributes_21Row]: 1 rows [hydration]
+  hydration.images_20() -> list[Images_20Row]: 1 rows [hydration]
+  hydration.images_21() -> list[Images_21Row]: 2 rows [hydration]
+  jsonld.Organization() -> list[OrganizationRow]: 2 rows [json_ld]
+  jsonld.ContactPoint() -> list[ContactPointRow]: 3 rows [json_ld]
+  jsonld.WebSite() -> list[WebSiteRow]: 1 rows [json_ld]
+  jsonld.SearchAction() -> list[SearchActionRow]: 1 rows [json_ld]
+  jsonld.WebPage() -> list[WebPageRow]: 1 rows [json_ld]
+site https://en.wikipedia.org/wiki/Hello,_world
+  jsonld.Article() -> list[ArticleRow]: 1 rows [json_ld]
+  jsonld.Organization() -> list[OrganizationRow]: 2 rows [json_ld]
+  jsonld.ImageObject() -> list[ImageObjectRow]: 1 rows [json_ld]
+site https://mega.io/
+  jsonld.WebPage() -> list[WebPageRow]: 1 rows [json_ld]
+  jsonld.ReadAction() -> list[ReadActionRow]: 1 rows [json_ld]
+  jsonld.BreadcrumbList() -> list[BreadcrumbListRow]: 1 rows [json_ld]
+  jsonld.ListItem() -> list[ListItemRow]: 1 rows [json_ld]
+  jsonld.WebSite() -> list[WebSiteRow]: 1 rows [json_ld]
+  jsonld.SearchAction() -> list[SearchActionRow]: 1 rows [json_ld]
+  jsonld.EntryPoint() -> list[EntryPointRow]: 1 rows [json_ld]
+  jsonld.PropertyValueSpecification() -> list[PropertyValueSpecificationRow]: 1 rows [json_ld]
+  jsonld.Organization() -> list[OrganizationRow]: 1 rows [json_ld]
+  jsonld.ImageObject() -> list[ImageObjectRow]: 1 rows [json_ld]
+test live_three_census_sites ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.83s

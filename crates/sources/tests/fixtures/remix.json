@@ -1,0 +1,30 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "remix",
+        "path": "__remixContext",
+        "value": {
+          "state": {
+            "loaderData": {
+              "routes/products": {
+                "products": [
+                  {
+                    "id": "p1",
+                    "name": "Desk",
+                    "price": 12
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.products": 1
+  }
+}

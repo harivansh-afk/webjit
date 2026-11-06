@@ -1,0 +1,28 @@
+{
+  "source": "hydration",
+  "snapshot": {
+    "url": "https://fixture.test/catalog",
+    "items": [
+      {
+        "platform": "next",
+        "path": "__NEXT_DATA__",
+        "value": {
+          "props": {
+            "pageProps": {
+              "products": [
+                {
+                  "id": "p1",
+                  "name": "Desk",
+                  "price": 12
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "hydration.products": 1
+  }
+}
