@@ -116,12 +116,15 @@ stops the external Chrome. An unavailable attachment fails with recovery steps
 rather than launching or installing another browser.
 
 Each attached session gets a new `Target.createTarget(background=true)` tab in
-the existing profile. Navigation, settle, accessibility reads and process-side
-`fetch()` / compiled site functions work there; fetch reads the profile's current
+the existing profile. Navigation, settle, accessibility reads, click/fill/select/press,
+and process-side `fetch()` / compiled site functions work there; fetch reads the profile's current
 cookies over CDP. Sessions share cookies and storage with your browser. webjit
 only closes tabs it created, recovers if you close one of those tabs, and never
 clears your profile's cookies/storage. It does not activate unrelated tabs during
 background work or install a browser while attached.
+Focus emulation keeps the page active without selecting its browser tab; the page
+therefore reports `visibilityState=visible`. The pre-action geometry check races
+animation frames against a 50 ms timer so hidden-tab frame suspension cannot stall it.
 
 ## Python programs
 

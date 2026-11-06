@@ -62,12 +62,14 @@ pub async fn attach(
     let external = crate::browser::attached(endpoint);
     let surface = crate::surface::ChromeSurface::attach(browser, target, !external).await?;
     if external {
-        // Focus emulation also spoofs visibilityState: preserve the real browser state.
+        // Focus emulation keeps rAF and input alive without selecting the tab.
+        // It reports visibility=visible, so use the user's anchor tab to prove
+        // non-activation, or disable emulation briefly on our tab for inspection.
         surface
             .page
             .cmd(
-                "Emulation.setFocusEmulationEnabled",
-                serde_json::json!({"enabled":false}),
+                "Page.setWebLifecycleState",
+                serde_json::json!({"state":"active"}),
             )
             .await?;
     }
@@ -142,13 +144,64 @@ mod tests {
             let brief = ops.look(&name, Some(url), None).await?;
             let second = load(&name).context("replacement session not saved")?.target;
             anyhow::ensure!(first != second && brief.contains("Session survived"));
-            let session = browser.attach(&second).await?;
-            anyhow::ensure!(session.eval("document.visibilityState").await? == "hidden");
             anyhow::ensure!(page.eval("document.visibilityState").await? == "visible");
+            let window = browser
+                .conn
+                .send(
+                    "Browser.getWindowForTarget",
+                    json!({"targetId":second}),
+                    None,
+                )
+                .await?;
+            let anchor_window = browser
+                .conn
+                .send(
+                    "Browser.getWindowForTarget",
+                    json!({"targetId":anchor}),
+                    None,
+                )
+                .await?;
+            anyhow::ensure!(window["windowId"] == anchor_window["windowId"]);
             println!("cached session recovered from user-closed tab; anchor stayed visible");
             Ok(())
         }
         .await;
+        ops.close(&name).await?;
+        browser.close_target(&anchor).await?;
+        result
+    }
+
+    #[tokio::test]
+    #[ignore = "requires disposable Chromium at WEBJIT_CDP; run session tests serially"]
+    async fn background_program_click_fill_select_press_preserves_anchor() -> Result<()> {
+        let endpoint = std::env::var("WEBJIT_CDP")?;
+        let browser = webjit_cdp::Browser::connect(&endpoint).await?;
+        let anchor = browser.new_target("about:blank", false).await?;
+        let name = format!("background-input-test-{}", std::process::id());
+        let ops = crate::ops::Ops::new(Some(endpoint));
+        let result = async {
+            let page = browser.attach(&anchor).await?;
+            page.bring_to_front().await?;
+            page.eval("window.changes=[];document.addEventListener('visibilitychange',()=>changes.push(document.visibilityState))").await?;
+            ops.look(&name, Some("data:text/html,<main><button onclick=\"document.getElementById('out').textContent='Clicked'\">Click me</button><input aria-label=Message><select aria-label=Choice><option>A</option><option>B</option></select><p id=out>Ready</p></main>"), None).await?;
+            let output = ops.do_task(&name, "click('button Click me')\nfill('textbox Message', 'Background fill')\nselect('combobox Choice', 'B')\npress('Backspace')\ndone(read('main'))", "Exercise background input").await?;
+            anyhow::ensure!(output.success, "{}", output.text());
+            let target = load(&name).context("session not saved")?.target;
+            let session = browser.attach(&target).await?;
+            anyhow::ensure!(session.eval("document.querySelector('input').value").await? == "Background fil");
+            anyhow::ensure!(session.eval("document.querySelector('select').value").await? == "B");
+            anyhow::ensure!(session.eval("document.getElementById('out').textContent").await? == "Clicked");
+            // Emulation is owned by Ops' CDP session, so a separate observer
+            // cannot disable it. The same-window anchor proves non-activation.
+            let window = browser.conn.send("Browser.getWindowForTarget", json!({"targetId":target}), None).await?;
+            let anchor_window = browser.conn.send("Browser.getWindowForTarget", json!({"targetId":anchor}), None).await?;
+            anyhow::ensure!(window["windowId"] == anchor_window["windowId"]);
+            anyhow::ensure!(page.eval("document.visibilityState").await? == "visible");
+            anyhow::ensure!(page.eval("location.href").await? == "about:blank");
+            anyhow::ensure!(page.eval("changes").await? == json!([]));
+            println!("background program: click=Clicked, fill+Backspace=Background fil, select=B; anchor about:blank visible, visibility events=[]");
+            Ok(())
+        }.await;
         ops.close(&name).await?;
         browser.close_target(&anchor).await?;
         result

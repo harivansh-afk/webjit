@@ -56,5 +56,7 @@ Use that persistent profile for daily browsing and login; Chrome 136+ requires
 a non-default directory for debugging. An ordinary running browser without CDP
 cannot be attached. Navigation, reads, settle and cookie-bearing fetch/site
 functions run in new background session tabs sharing the existing profile.
+Click/fill/select/press work there too; focus emulation keeps the page active
+without selecting its browser tab.
 `WEBJIT_CDP` overrides the attachment; `browser detach` returns to owned mode.
 Keep the user's existing tabs and profile data intact.
