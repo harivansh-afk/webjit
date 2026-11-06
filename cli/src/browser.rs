@@ -759,17 +759,36 @@ async fn wait_ready(s: &State) -> bool {
 async fn stop() -> Result<Value> {
     if let Some(s) = owned() {
         if s.alive() {
-            if unsafe { libc::kill(-(s.pid as i32), libc::SIGTERM) } != 0 {
+            if unsafe { libc::kill(-(s.pid as i32), libc::SIGTERM) } != 0
+                && std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+            {
                 return Err(std::io::Error::last_os_error().into());
             }
-            for _ in 0..150 {
-                if !s.alive() && version(&s.endpoint()).await.is_err() {
+            for _ in 0..30 {
+                // Reap when this invocation is the parent; ECHILD is expected
+                // when a previous CLI invocation launched the browser.
+                unsafe { libc::waitpid(s.pid as i32, std::ptr::null_mut(), libc::WNOHANG) };
+                if !s.alive() {
                     break;
                 }
                 tokio::time::sleep(Duration::from_millis(100)).await;
             }
             if s.alive() || version(&s.endpoint()).await.is_ok() {
-                bail!("Chromium did not stop after SIGTERM; state retained");
+                if unsafe { libc::kill(-(s.pid as i32), libc::SIGKILL) } != 0
+                    && std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+                {
+                    return Err(std::io::Error::last_os_error().into());
+                }
+                for _ in 0..20 {
+                    unsafe { libc::waitpid(s.pid as i32, std::ptr::null_mut(), libc::WNOHANG) };
+                    if !s.alive() {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                if s.alive() || version(&s.endpoint()).await.is_ok() {
+                    bail!("Chromium did not stop after SIGKILL; state retained; inspect PID {} and retry `webjit browser stop`", s.pid);
+                }
             }
         }
     }

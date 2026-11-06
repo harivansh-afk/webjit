@@ -1,0 +1,6 @@
+{
+  "checked_at": "2026-11-06T21:15:12.154678+00:00",
+  "method": "Scan /proc for Chromium, crashpad, Xvfb, agent-browser and webjit processes with this worktree in argv/isolated environment; also Xvfb with this worktree cwd.",
+  "live_processes": [],
+  "zombies": []
+}

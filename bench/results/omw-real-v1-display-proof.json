@@ -1,0 +1,25 @@
+{
+  "browser_invocation": [
+    "/run/current-system/sw/bin/chromium",
+    "--user-data-dir=/home/rathi/Documents/Git/webjit/.worktrees/realbrowser/.local/display-proof/profiles/probe",
+    "--remote-debugging-port=44715",
+    "--remote-debugging-address=127.0.0.1",
+    "--window-size=1440,1000",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--ozone-platform=x11",
+    "about:blank"
+  ],
+  "browser_endpoint": "http://127.0.0.1:44715",
+  "browser_profile": ".local/display-proof/profiles/probe",
+  "display_method": "xvfb",
+  "navigator_probe": {
+    "webdriver": false,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+    "outerWidth": 1442,
+    "outerHeight": 1002,
+    "innerWidth": 1442,
+    "innerHeight": 915
+  },
+  "launch_stress": "10/10 private headed launches succeeded with two concurrent workers; all browser/display processes stopped."
+}

@@ -1,0 +1,78 @@
+{
+  "tasks": [
+    {
+      "id": "dropdown",
+      "goal": "Go to https://the-internet.herokuapp.com/dropdown, select Option 2 in the dropdown, and report which option is now selected.",
+      "expect": [
+        "Option 2"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "checkboxes",
+      "goal": "Go to https://the-internet.herokuapp.com/checkboxes. Make checkbox 1 checked and checkbox 2 unchecked, then report the final state of both checkboxes. Format final states as \"checkbox 1: checked/unchecked; checkbox 2: checked/unchecked\".",
+      "expect": [
+        "checkbox 1: checked",
+        "checkbox 2: unchecked"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "books-price",
+      "goal": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price.",
+      "expect": [
+        "A Light in the Attic",
+        "51.77"
+      ],
+      "source": "additional public-site task"
+    },
+    {
+      "id": "dynamic-loading",
+      "goal": "Go to https://the-internet.herokuapp.com/dynamic_loading/2, click Start, wait for the loading to finish, and report the text that appears.",
+      "expect": [
+        "Hello World!"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "form-multi",
+      "goal": "Go to https://the-internet.herokuapp.com/login, log in with tomsmith / SuperSecretPassword!, then go to https://the-internet.herokuapp.com/dropdown and select Option 1, then report both the login flash message and the selected dropdown option.",
+      "expect": [
+        "You logged into a secure area!",
+        "Option 1"
+      ],
+      "source": "docs/BENCH.md ten-use-case suite; /tmp/ab-bench/tasks2.json"
+    },
+    {
+      "id": "wiki-table",
+      "goal": "Go to https://en.wikipedia.org/wiki/Comparison_of_programming_languages. Read the General comparison table and report the original purpose and initial release year of Python.",
+      "expect": [
+        "Python",
+        "1991",
+        "general"
+      ],
+      "source": "additional public-site task"
+    }
+  ],
+  "arms": [
+    "webjit-real",
+    "agent-browser-real"
+  ],
+  "repeats": 1,
+  "prompt": "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n",
+  "git_commit": "867b8be1e531d2cb384cbfe661147bb0a55eb0c0",
+  "webjit_sha256": "57423733b643e1b965263e0c4054e9384833a0bb195611d92f32fb025bdf4f54",
+  "harness_sha256": "7307dcde60bae3b68c0f81285343f5aa4d0a58ac54c67162c18ce6cd60348313",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": "agent-browser 0.41.2",
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 2,
+  "guidance_sha256": {
+    "webjit-real": "063356cff1a16d065839703293e6fe08b6c71350e0f4a8999b7aebc29162df0f",
+    "agent-browser-real": "f9c4de3074b668b41d01f8d275aac2e10c287d8eec73615a13dba6a7f33ae92a"
+  },
+  "display_method": "xvfb",
+  "xvfb": "/nix/store/axv9b538bhvs2mi14i3k0b1g6xcci6js-xvfb-21.1.22/bin/Xvfb",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/realbrowser/.local/bench/2026-11-06-real-smoke-v3/webjit"
+}

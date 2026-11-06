@@ -1,0 +1,152 @@
+{
+  "task": "Go to https://www.drugs.com/ and Browse Humira dosage information.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01LpJMvX7oXVFitgobngwvCJ",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.drugs.com/ && agent-browser snapshot -i | head -50",
+        "description": "Open drugs.com and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Drugs.com – Know More. Be Sure.\n  https://www.drugs.com/\n- link \"Skip to main content\" [ref=e1]\n- link \"Drugs.com - Go to homepage\" [ref=e22]\n- navigation \"Main navigation\" [ref=e23]\n  - link \"Drugs A-Z\" [ref=e327]\n  - link \"Pill Identifier\" [ref=e328]\n  - link \"Interaction Checker\" [ref=e329]\n  - link \"News\" [ref=e330]\n  - link \"Pro Edition\" [ref=e331]\n  - link \"More Resources …\" [ref=e332]\n- navigation \"Account navigation\" [ref=e24]\n  - link \"Register\" [ref=e76]\n  - link \"Sign in\" [ref=e77]\n- heading \"Know more. Be sure.\" [level=1, ref=e2]\n- textbox \"Search Drugs.com\" [ref=e118]\n- button \"Search\" [ref=e119]\n- link \"Ozempic\" [ref=e3]\n- link \"Mounjaro\" [ref=e4]\n- link \"Ubrelvy\" [ref=e5]\n- link \"Zepbound\" [ref=e6]\n- link \"Botox\" [ref=e7]\n- link \"Dupixent\" [ref=e8]\n- link \"Foundayo\" [ref=e9]\n- link \"GLP-1\" [ref=e10]\n- link \"My Med List\" [ref=e120]\n- link \"Pill Identifier\" [ref=e121]\n- link \"Drug Interaction Checker\" [ref=e122]\n- link \"Drugs & Medications\" [ref=e123]\n- link \"Symptom Checker\" [ref=e124]\n- link \"Side Effects\" [ref=e125]\n- link \"Conditions & Diseases\" [ref=e126]\n- link \"Treatment Guides\" [ref=e127]\n- link \"Compare Drugs\" [ref=e128]\n- link \"Discount Card\" [ref=e129]\n- link \"FDA Alerts\" [ref=e130]\n- link \"Price Guide\" [ref=e131]\n- link \"Phonetic Search\" [ref=e132]\n- link \"Health Professionals\" [ref=e133]\n- button \"Previous\" [ref=e25]\n- button \"Next\" [ref=e26]\n- tab \"Browse Drugs\" [selected, ref=e11]\n- tab \"Conditions\" [ref=e12]\n- link \"Symptoms\" [ref=e27]\n- navigation \"Drug list navigation by first letter\" [ref=e13]\n  - link \"Browse drugs by letter: a\" [ref=e134]\n  - link \"Browse drugs by letter: b\" [ref=e135]\n  - link \"Browse drugs by letter: c\" [ref=e136]\n  - link \"Browse drugs by letter: d\" [ref=e137]\n  - link \"Browse drugs by letter: e\" [ref=e138]\n  - link \"Browse drugs by letter: f\" [ref=e139]\n  - link \"Browse drugs by letter: g\" [ref=e140]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01BeSSthPZ9mHBfzGd31A6G8",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e118 \"Humira\" && agent-browser press Enter && agent-browser wait --load domcontentloaded && agent-browser get url && agent-browser snapshot -i | grep -i -E \"dosage|humira\" | head -30",
+        "description": "Search Humira"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n✓ Done\nhttps://www.drugs.com/search.php?searchterm=Humira\n- textbox \"Search Drugs.com\" [ref=e383]: Humira\n- heading \"Humira\" [level=3, ref=e339]\n  - link \"Humira\" [ref=e348]\n- link \"Dosage\" [ref=e373]\n- heading \"Humira Prescribing Information\" [level=3, ref=e342]\n  - link \"Humira Prescribing Information\" [ref=e349]\n- heading \"Frequently asked questions about Humira\" [level=3, ref=e343]\n  - link \"Frequently asked questions about Humira\" [ref=e350]\n- link \"Is Humira good for treating hidradenitis suppurativa?\" [ref=e377]\n- link \"Does Humira cause muscle spasms?\" [ref=e378]\n- link \"Does Humira cause hair loss?\" [ref=e379]\n- link \"How do you inject Humira?\" [ref=e380]\n- heading \"11 results found for \\\"Humira\\\" in Pill Identifier\" [level=3, ref=e344]\n  - link \"11 results found for \\\"Humira\\\"\" [ref=e352]\n  - link \"Pill medicine is Humira Strength: 40 mg/0.8 mL in a single-dose pen\" [ref=e353]\n  - link \"Pill medicine is Humira Strength: 80 mg/0.8 mL in a single-dose pen\" [ref=e354]\n  - link \"Pill medicine is Humira Strength: 40 mg/0.4 mL in a single-dose pen\" [ref=e355]\n  - link \"Pill medicine is Humira Strength: 40 mg/0.4 mL in a single-dose prefilled glass syringe\" [ref=e356]\n  - link \"Pill medicine is Humira Strength: 20 mg/0.2 mL in a single-dose prefilled glass syringe\" [ref=e357]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01YSneBBU3UPALX5ZCMLXyxr",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e373 && agent-browser wait --load domcontentloaded && agent-browser get url && agent-browser get title && agent-browser read | head -120",
+        "description": "Open dosage page and read"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://www.drugs.com/search.php?searchterm=Humira\nHumira - Search results. Page 1 of about 1312 results\nSkip to main content\n\nSearch Drugs.com\n\nClear search\n\nAll\n\nSelect the section you want to search in\n\nAll\nConsumer\nProfessional\nPill ID\nInteractions\nNews and alerts\nCare notes\nNatural products\n\nSearch\n\nCancel\n\nBrowse medications:\n\n- a\n\n- b\n\n- c\n\n- d\n\n- e\n\n- f\n\n- g\n\n- h\n\n- i\n\n- j\n\n- k\n\n- l\n\n- m\n\n- n\n\n- o\n\n- p\n\n- q\n\n- r\n\n- s\n\n- t\n\n- u\n\n- v\n\n- w\n\n- x\n\n- y\n\n- z\n\n- 0-9\n\nAdvanced Search\n\nRegister\nSign in\n\nSite navigation\n\n-\n\nUpgrade to Plus Plan\nRemove ads, unlock more features\n\n-\nRegister\nSign in\n\n- Drugs A-Z\n\n- Pill Identifier\n\n- Drug Interaction Checker\n\n- Compare Drugs\n\n- News\n\n- Pro Edition\n\n- More Resources\n\n- Help & Support\n\nClose\n\n- Home\n\n- Search\n\n- 1,312 results\n\nEspañol",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01MWRzNxcQALuCN9s5CBoy9b",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser wait --url \"**/dosage/**\" ; agent-browser get url; agent-browser get title",
+        "description": "Wait for dosage URL"
+      },
+      "results": [
+        {
+          "content": "✗ Wait timed out after 25000ms\nhttps://www.drugs.com/search.php?searchterm=Humira\nHumira - Search results. Page 1 of about 1312 results",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01MwjhjQnvDBcsBUS1iNnPFq",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i -u | grep -i dosage",
+        "description": "Find dosage link href"
+      },
+      "results": [
+        {
+          "content": "- heading \"View dosage details\" [level=3, ref=e424]\n- link \"Humira\" [ref=e427, url=https://www.drugs.com/dosage/humira.html]\n- link \"Adalimumab\" [ref=e428, url=https://www.drugs.com/dosage/adalimumab.html]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01QMjv7GLZAwGPcdE3EnNp3w",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e427 && agent-browser wait --url \"**/dosage/humira.html\" && agent-browser get title && agent-browser snapshot | grep -E \"heading\" | head -40",
+        "description": "Open Humira dosage page"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nhttps://www.drugs.com/dosage/humira.html\nHumira Dosage Guide - Drugs.com\n    - heading \"Humira Dosage\" [level=1, ref=e440]\n    - heading \"2.1 Recommended Tuberculosis Evaluation\" [level=3, ref=e442]\n    - heading \"2.2 Recommended Dosage in Rheumatoid Arthritis, Psoriatic Arthritis, and Ankylosing Spondylitis\" [level=3, ref=e443]\n    - heading \"2.3 Recommended Dosage in Juvenile Idiopathic Arthritis or Pediatric Patients with Uveitis\" [level=3, ref=e444]\n    - heading \"2.4 Recommended Dosage in Crohn’s Disease\" [level=3, ref=e445]\n    - heading \"2.5 Recommended Dosage in Ulcerative Colitis\" [level=3, ref=e446]\n    - heading \"2.6 Recommended Dosage in Plaque Psoriasis or Adults with Uveitis\" [level=3, ref=e447]\n    - heading \"2.7 Recommended Dosage in Hidradenitis Suppurativa\" [level=3, ref=e448]\n    - heading \"2.8 General Considerations for Administration\" [level=3, ref=e449]\n    - heading \"Does Humira interact with my other drugs?\" [level=3, ref=e450]\n    - heading \"Frequently asked questions\" [level=2, ref=e451]\n      - heading \"More about Humira (adalimumab)\" [level=2, ref=e468]\n      - heading \"Patient resources\" [level=3, ref=e469]\n      - heading \"Other brands\" [level=4, ref=e470]\n      - heading \"Professional resources\" [level=3, ref=e471]\n      - heading \"Other brands\" [level=4, ref=e472]\n      - heading \"Related treatment guides\" [level=3, ref=e473]\n    - heading \"See also:\" [level=2, ref=e452]\n      - heading \"Velsipity\" [level=3, ref=e548]\n      - heading \"Skyrizi\" [level=3, ref=e551]\n        - heading \"Entyvio\" [level=3, ref=e620]\n      - heading \"Tremfya\" [level=3, ref=e554]\n      - heading \"Enbrel\" [level=3, ref=e557]\n      - heading \"Remicade\" [level=3, ref=e560]\n      - heading \"Cosentyx\" [level=3, ref=e563]\n      - heading \"Taltz\" [level=3, ref=e566]\n      - heading \"Triamcinolone\" [level=3, ref=e569]\n      - heading \"Celecoxib\" [level=3, ref=e572]\n    - heading \"Further information\" [level=2, ref=e454]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01YRHWNv3e5dMaf8GurnJvfj",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get text \"#content\" 2>/dev/null | sed -n '/Humira Dosage/,/Does Humira interact/p' | head -150",
+        "description": "Read dosage content"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_012dxNDC7NRUymhVAx3Q1Hav",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get text @e443",
+        "description": "Get a section heading text"
+      },
+      "results": [
+        {
+          "content": "2.2 Recommended Dosage in Rheumatoid Arthritis, Psoriatic Arthritis, and Ankylosing Spondylitis",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_015TfdYZ1APZXsypVM9oevzc",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read",
+        "description": "Read the dosage page text"
+      },
+      "results": [
+        {
+          "content": "Skip to main content\n\nSearch Drugs.com\n\nClear search\n\nAll\n\nSelect the section you want to search in\n\nAll\nConsumer\nProfessional\nPill ID\nInteractions\nNews and alerts\nCare notes\nNatural products\n\nSearch\n\nCancel\n\nBrowse medications:\n\n- a\n\n- b\n\n- c\n\n- d\n\n- e\n\n- f\n\n- g\n\n- h\n\n- i\n\n- j\n\n- k\n\n- l\n\n- m\n\n- n\n\n- o\n\n- p\n\n- q\n\n- r\n\n- s\n\n- t\n\n- u\n\n- v\n\n- w\n\n- x\n\n- y\n\n- z\n\n- 0-9\n\nAdvanced Search\n\nRegister\nSign in\n\nSite navigation\n\n-\n\nUpgrade to Plus Plan\nRemove ads, unlock more features\n\n-\nRegister\nSign in\n\n- Drugs A-Z\n\n- Pill Identifier\n\n- Drug Interaction Checker\n\n- Compare Drugs\n\n- News\n\n- Pro Edition\n\n- More Resources\n\n- Help & Support\n\nClose\n\n- Home\n\n- Humira\n\n- Dosage\n\nPrint page\n\nSave to list\n\n# Humira Dosage\n\nGeneric name: ADALIMUMAB 40mg in 0.8mL; ISOPROPYL ALCOHOL 0.70mL in 1mL\n\nDosage form: injection\n\nDrug classes: Antirheumatics, TNF alfa inhibitors\n\nMedically reviewed by Drugs.com. Last updated on Dec 23, 2025.\n\n### 2.1 Recommended Tuberculosis Evaluation\n\nPrior to initiating HUMIRA and periodically during therapy, evaluate patients for active tuberculosis and test for latent infection.\n\n### 2.2 Recommended Dosage in Rheumatoid Arthritis, Psoriatic Arthritis, and Ankylosing Spondylitis\n\nThe recommended subcutaneous dosage of HUMIRA for adult patients with rheumatoid arthritis (RA), psoriatic arthritis (PsA), or ankylosing spondylitis (AS) is 40 mg administered every other week. Methotrexate (MTX), other non-biologic DMARDS, glucocorticoids, nonsteroidal anti-inflammatory drugs (NSAIDs), and/or analgesics may be continued during treatment with HUMIRA. In the treatment of RA, some patients not taking concomitant MTX may derive additional benefit from increasing the dosage of HUMIRA to 40 mg every week or 80 mg every other week.\n\n### 2.3 Recommended Dosage in Juvenile Idiopathic Arthritis or Pediatric Patients with Uveitis\n\nThe recommended subcutaneous dosage of HUMIRA for pediatric patients 2 years of age and older with polyarticular juvenile idiopathic arthritis (JIA) or pediatric uveitis, based on weight, is shown below. MTX, glucocorticoids, NSAIDs, and/or analgesics may be continued during treatment with HUMIRA.\n\nPediatric Weight\n\n(2 Years of Age and older)\nRecommended Dosage\n\n10 kg (22 lbs) to less than 15 kg (33 lbs)\n10 mg every other week\n\n15 kg (33 lbs) to less than 30 kg (66 lbs)\n20 mg every other week\n\n30 kg (66 lbs) and greater\n40 mg every other week\n\nHUMIRA has not been studied in patients with polyarticular JIA or pediatric uveitis less than 2 years of age or in patients with a weight below 10 kg.\n\n### 2.4 Recommended Dosage in Crohn’s Disease\n\nSubcutaneous Adult Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for adult patients with moderately to severely active Crohn’s disease (CD) is 160 mg initially on Day 1 (given in one day or split over two consecutive days), followed by 80 mg two weeks later (Day 15). Two weeks later (Day 29) begin a dosage of 40 mg every other week. Aminosalicylates and/or corticosteroids may be continued during treatment with HUMIRA. Azathioprine, 6-mercaptopurine (6-MP) or MTX may be continued during treatment with HUMIRA if necessary.\n\nSubcutaneous Pediatric Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for pediatric patients 6 years of age and older with moderately to severely active Crohn’s disease (CD), based on body weight, is shown below:\n\nPediatric Weight\nRecommended Dosage\n\nDays 1 through 15\nStarting on Day 29\n\n17 kg (37 lbs) to\n\nless than 40 kg (88 lbs)\nDay 1: 80 mg\n\nDay 15: 40 mg\n20 mg every other week\n\n40 kg (88 lbs) and greater\nDay 1: 160 mg (single dose or split over two consecutive days)\n\nDay 15: 80 mg\n40 mg every other week\n\n### 2.5 Recommended Dosage in Ulcerative Colitis\n\nSubcutaneous Adult Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for adult patients with moderately to severely active ulcerative colitis is 160 mg initially on Day 1 (given in one day or split over two consecutive days), followed by 80 mg two weeks later (Day 15). Two weeks later (Day 29) continue with a dosage of 40 mg every other week.\n\nDiscontinue HUMIRA in adult patients without evidence of clinical remission by eight weeks (Day 57) of therapy. Aminosalicylates and/or corticosteroids may be continued during treatment with HUMIRA. Azathioprine and 6-mercaptopurine (6-MP) may be continued during treatment with HUMIRA if necessary.\n\nSubcutaneous Pediatric Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for pediatric patients 5 years of age and older with moderately to severely active ulcerative colitis, based on body weight, is shown below:\n\nPediatric Weight\nRecommended Dosage\n\nDays 1 through 15\nStarting on Day 29*\n\n20 kg (44 lbs) to\n\nless than 40 kg (88 lbs)\nDay 1: 80 mg\n\nDay 8: 40 mg\n\nDay 15: 40 mg\n40 mg every other week\n\nor\n\n20 mg every week\n\n40 kg (88 lbs) and greater\nDay 1: 160 mg (single dose or split over two consecutive days)\n\nDay 8: 80 mg\n\nDay 15: 80 mg\n80 mg every other week\n\nor\n\n40 mg every week\n\n* Continue the recommended pediatric dosage in patients who turn 18 years of age and who are well-controlled on their HUMIRA regimen.\n\n### 2.6 Recommended Dosage in Plaque Psoriasis or Adults with Uveitis\n\nThe recommended subcutaneous dosage of HUMIRA for adult patients with plaque psoriasis (Ps) or uveitis (UV) is an initial dose of 80 mg, followed by 40 mg given every other week starting one week after the initial dose. The use of HUMIRA in moderate to severe chronic Ps beyond one year has not been evaluated in controlled clinical studies.\n\n### 2.7 Recommended Dosage in Hidradenitis Suppurativa\n\nSubcutaneous Adult Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for adult patients with moderate to severe hidradenitis suppurativa (HS) is an initial dose of 160 mg (given in one day or split over two consecutive days), followed by 80 mg two weeks later (Day 15). Begin 40 mg weekly or 80 mg every other week dosing two weeks later (Day 29).\n\nSubcutaneous Pediatric Dosage Regimen\n\nThe recommended subcutaneous dosage of HUMIRA for pediatric patients 12 years of age and older weighing at least 30 kg with moderate to severe hidradenitis suppurativa (HS), based on body weight, is shown below:\n\nBody Weight of Pediatric\n\nPatients\n\n(12 years of age and older)\nRecommended Dosage\n\n30 kg (66 lbs) to less than 60 kg (132 lbs)\n\n- Day 1: 80 mg\n\n- Day 8 and subsequent doses: 40 mg every other week\n\n60 kg (132 lbs) and greater\n\n- Day 1: 160 mg (given in one day or split over two consecutive days);\n\n- Day 15: 80 mg\n\n- Day 29 and subsequent doses: 40 mg every week or 80 mg every other week\n\n### 2.8 General Considerations for Administration\n\nHUMIRA is intended for use under the guidance and supervision of a physician. A patient may self-inject HUMIRA or a caregiver may inject HUMIRA using either the HUMIRA Pen or prefilled syringe if a physician determines that it is appropriate, and with medical follow-up, as necessary, after proper training in subcutaneous injection technique.\n\nHUMIRA can be taken out of the refrigerator for 15 to 30 minutes before injecting to allow the liquid to come to room temperature. Do not remove the cap or cover while allowing it to reach room temperature. Carefully inspect the solution in the HUMIRA Pen or prefilled syringe for particulate matter and discoloration prior to subcutaneous administration. If particulates and discolorations are noted, do not use the product. HUMIRA does not contain preservatives; therefore, discard unused portions of drug remaining from the syringe. NOTE: Instruct patients sensitive to latex not to handle the needle cover of the HUMIRA 40 mg/0.8 mL Pen and 40 mg/0.8 mL prefilled syringe because it may contain natural rubber latex.\n\nInstruct patients using the HUMIRA Pen or prefilled syringe to inject the full amount in the syringe, according to the directions provided in the Instructions for Use.\n\nInjections should occur at separate sites in the thigh or abdomen. Rotate injection sites and do not give injections into areas where the skin is tender, bruised, red or hard.\n\nIf a dose is missed, administer the dose as soon as possible. Thereafter, resume dosing at the regular scheduled time.\n\n### Does Humira interact with my other drugs?\n\nEnter medications to view a detailed interaction report using our Drug Interaction Checker.\n\nDrug name\n\nAdd a drug to check interactions\n\nAdd\n\n## Frequently asked questions\n\n- How much does Humira cost without insurance?\n\n- What happens when you stop taking Humira?\n\n- Does Humira cause weight gain or weight loss?\n\n- How long does it take for Humira to work?\n\n- How long can Humira be out of the fridge?\n\n- What are the new drugs for rheumatoid arthritis (RA)?\n\n- What are Monoclonal Antibodies and how do they work?\n\n- What food should I avoid while taking Humira?\n\n- How long can you stay on Humira?\n\n## More about Humira (adalimumab)\n\n- Check interactions\n\n- Compare alternatives\n\n- Pricing & coupons\n\n- Reviews (706)\n\n- Drug images\n\n- Side effects\n\n- Patient tips\n\n- During pregnancy\n\n- Support group\n\n- FDA approval history\n\n- Drug class: antirheumatics\n\n- Breastfeeding\n\n- En español\n\n### Patient resources\n\n- Humira drug information\n\n- Humira Pen\n\n#### Other brands\n\nSimlandi, Amjevita, Hadlima, Hyrimoz, ... +6 more\n\n### Professional resources\n\n- Humira prescribing information\n\n- Adalimumab (AHFS Monograph)\n\n#### Other brands\n\nSimlandi, Amjevita, Hadlima, Hyrimoz, ... +6 more\n\n### Related treatment guides\n\n- Ankylosing Spondylitis\n\n- Crohn's Disease, Active\n\n- Crohn's Disease, Maintenance\n\n- Crohn's Disease\n\n## See also:\n\n###\nVelsipity\n\nVelsipity (etrasimod) is a medicine used to treat ulcerative colitis. Pfizer’s Velsipity improves ...\n\nReviews & ratings\n\n3 Reviews\n\nView more\n\n###\nSkyrizi\n\nSkyrizi (risankizumab) is an injection used to treat plaque psoriasis, psoriatic arthritis ...\n\nReviews & ratings\n\n7.9 / 10\n\n97 Reviews\n\nView more\n\nFeatured\n\n###\nEntyvio\n\nEntyvio is used to treat moderately to severely active ulcerative colitis (UC) or Crohn's disease ...\n\nReviews & ratings\n\n6.4 / 10\n\n190 Reviews\n\nView more\n\n###\nTremfya\n\nTremfya (guselkumab) injection is used to treat plaque psoriasis, psoriatic arthritis, ulcerative ...\n\nReviews & ratings\n\n7.2 / 10\n\n137 Reviews\n\nView more\n\n###\nEnbrel\n\nEnbrel is used to treat rheumatoid arthritis, ankylosing spondylitis, and psoriasis. Learn about ...\n\nReviews & ratings\n\n7.7 / 10\n\n309 Reviews\n\nView more\n\n###\nRemicade\n\nRemicade is used to treat rheumatoid arthritis, psoriatic arthritis, ulcerative colitis and Crohn's ...\n\nReviews & ratings\n\n7.0 / 10\n\n214 Reviews\n\nView more\n\n###\nCosentyx\n\nCosentyx (secukinumab) is an IL-17A blocker used to treat plaque psoriasis, psoriatic arthritis ...\n\nReviews & ratings\n\n6.4 / 10\n\n268 Reviews\n\nView more\n\n###\nTaltz\n\nTaltz (ixekizumab) is used to treat plaque psoriasis, psoriatic arthritis, and ankylosing ...\n\nReviews & ratings\n\n7.2 / 10\n\n237 Reviews\n\nView more\n\n###\nTriamcinolone\n\nTriamcinolone is used to treat allergies, skin conditions, ulcerative colitis, and arthritis. Learn ...\n\nReviews & ratings\n\n6.9 / 10\n\n235 Reviews\n\nView more\n\n###\nCelecoxib\n\nCelecoxib is a nonsteroidal anti-inflammatory drug (NSAID) used to treat pain or inflammation ...\n\nReviews & ratings\n\n6.9 / 10\n\n294 Reviews\n\nView more\n\n## Further information\n\nAlways consult your healthcare provider to ensure the information displayed on this page applies to your personal circumstances.\n\nMedical Disclaimer\n\nDrug Status\n\nAvailability\n\nPrescription only\n\nRx\n\nPregnancy & Lactation\n\nRisk data available\n\nCSA Schedule\nNot a controlled drug\n\nN/A\n\nLoading...\n\nApproval History\nDrug history at FDA\n\nLoading...\n\nIngredients\nActive & Inactive\n\nLoading...\n\nUser Reviews & Ratings\n\n6.4 / 10\n\n706 Reviews\n\nRelated News\n\n-\nMeitheal Pharmaceuticals Announces FDA Approval of High-Concentration Formulation of Yusimry, a Biosimilar to Humira\n\nImages\n\nHumira 40 mg/0.8 mL in a single-dose pen\n\nView all images\n\nDrugs.com Mobile App\n\nAccess drug & treatment information, identify pills, check interactions and set",
+          "truncated": true,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I searched Drugs.com for Humira and opened its dosage guide at https://www.drugs.com/dosage/humira.html. The page says it was medically reviewed by Drugs.com and last updated Dec 23, 2025. All doses below are injections under the skin.\n\n**Overview:** Humira is adalimumab, an injectable TNF alfa inhibitor (a type of antirheumatic drug). Before starting and during treatment, patients should be checked for tuberculosis, including latent infection.\n\n**Adults**\n\n| Condition | Dosing |\n|---|---|\n| Rheumatoid arthritis (RA), psoriatic arthritis, ankylosing spondylitis | 40 mg every other week. RA patients not taking methotrexate may benefit from 40 mg weekly or 80 mg every other week. |\n| Crohn's disease | 160 mg on Day 1 (in one day or split over two days), 80 mg on Day 15, then 40 mg every other week from Day 29. |\n| Ulcerative colitis | Same as Crohn's disease. Stop if there's no clinical remission by Day 57 (week 8). |\n| Plaque psoriasis or uveitis | 80 mg first, then 40 mg every other week starting one week later. |\n| Hidradenitis suppurativa | 160 mg on Day 1, 80 mg on Day 15, then 40 mg weekly or 80 mg every other week from Day 29. |\n\n**Children (doses depend on weight)**\n- **Juvenile idiopathic arthritis or uveitis (age 2 and up):** every other week, 10 mg for 10 to under 15 kg, 20 mg for 15 to under 30 kg, and 40 mg for 30 kg or more.\n- **Crohn's disease (age 6 and up):**\n  - 17 to under 40 kg: 80 mg on Day 1, 40 mg on Day 15, then 20 mg every other week.\n  - 40 kg or more: 160 mg on Day 1, 80 mg on Day 15, then 40 mg every other week.\n- **Ulcerative colitis (age 5 and up):**\n  - 20 to under 40 kg: 80 mg on Day 1, 40 mg on Days 8 and 15, then 40 mg every other week or 20 mg weekly.\n  - 40 kg or more: 160 mg on Day 1, 80 mg on Days 8 and 15, then 80 mg every other week or 40 mg weekly.\n- **Hidradenitis suppurativa (age 12 and up, at least 30 kg):**\n  - 30 to under 60 kg: 80 mg on Day 1, then 40 mg every other week from Day 8.\n  - 60 kg or more: the adult schedule.\n\n**Giving the injection**\n- Patients or caregivers can inject it with the pen or prefilled syringe after training.\n- It can sit out of the fridge for 15 to 30 minutes to reach room temperature.\n- Inject in the thigh or abdomen and rotate sites.\n- Don't use a solution that has particles or is discolored.\n- If you miss a dose, take it as soon as possible, then go back to the regular schedule.\n- People with a latex allergy shouldn't handle the needle cover on the 40 mg/0.8 mL pen or syringe, which may contain natural rubber latex.\n\nThis is general information from the site, not medical advice. A doctor should decide the actual dose.",
+  "execution_error": null,
+  "completed": true
+}

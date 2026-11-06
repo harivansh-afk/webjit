@@ -1,0 +1,200 @@
+{
+  "task": "Go to https://www.accuweather.com/ and Show me the wind flow map for Belo Horizonte.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01VGpTLkhADGmzMA86DbcozS",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.accuweather.com/ && agent-browser snapshot -i | head -50",
+        "description": "Open AccuWeather and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Local, National, & Global Daily Weather Forecast | AccuWeather\n  https://www.accuweather.com/\n- link \"For Business\" [ref=e133]\n- link \"Warnings\" [ref=e134]\n- link \"Data Suite\" [ref=e135]\n- link \"Forensics\" [ref=e136]\n- link \"Advertising\" [ref=e137]\n- link \"Superior Accuracy™\" [ref=e138]\n- link \"Atmospheric rivers to unleash heavy rain, feet of snow. Click for the forecast. Chevron right\" [ref=e132]\n- link [ref=e98]\n- link \"Unlock 90-day forecasts, AccuWeather Alerts™ and much more GET PREMIUM+\" [ref=e99]\n- generic [ref=e100] clickable [cursor:pointer]\n- image [ref=e101] clickable [cursor:pointer]\n- textbox \"Search\" [ref=e129]\n- generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\\n\\t\\n\\n\\n\\t\\n\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tLocation\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tNews\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tVideos\" [ref=e102] clickable [cursor:pointer]\n  - generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\" [ref=e130] clickable [cursor:pointer, onclick]\n- link \"Florida City Florida 84° F RealFeel® 89°\" [ref=e103]\n- link \"New York New York 62° F RealFeel®64°\" [ref=e104]\n- link \"Charlottesville Virginia 67° F RealFeel®69°\" [ref=e105]\n- link \"UNITED STATES WEATHER RADAR See more United States Weather Radar\" [ref=e1]\n- link \"See more\" [ref=e37]\n- link \"Austin 71°\" [ref=e38]\n- link \"Brooklyn 64°\" [ref=e39]\n- link \"Charlotte 75°\" [ref=e40]\n- link \"Chicago 46°\" [ref=e41]\n- link \"Columbus 52°\" [ref=e42]\n- link \"Dallas 73°\" [ref=e43]\n- link \"Fort Worth 71°\" [ref=e44]\n- link \"Houston 79°\" [ref=e45]\n- link \"Indianapolis 47°\" [ref=e46]\n- link \"Jacksonville 84°\" [ref=e47]\n- link \"Los Angeles 82°\" [ref=e48]\n- link \"Manhattan 62°\" [ref=e49]\n- link \"New York 62°\" [ref=e50]\n- link \"Philadelphia 63°\" [ref=e51]\n- link \"Phoenix 77°\" [ref=e52]\n- link \"Queens 65°\" [ref=e53]\n- link \"San Antonio 75°\" [ref=e54]\n- link \"San Diego 78°\" [ref=e55]\n- link \"San Jose 68°\" [ref=e56]\n- link \"The Bronx 65°\" [ref=e57]\n- link \"See more\" [ref=e106]\n- link \"Five people rescued after more than 3 months lost at sea 1 day ago\" [ref=e107]\n- link \"Winter is back! Fresh snow transforms Colorado ski resort 3 hours ago\" [ref=e108]\n- link \"Key issues to watch at COP31 in Turkey 21 hours ago\" [ref=e109]\n- link \"Florida flooding leaves roads washed out, outages and school... 1 day ago\" [ref=e110]\n- link \"Farm animals evacuated from flash flooding in Florida 21 hours ago\" [ref=e111]\n- link \"Storm chasers donate safe rooms to Rolling Fork tornado surv... 3 days ago\" [ref=e112]\n- link \"See more\" [ref=e113]\n- link \"Bear attacks surge as drought pushes hungry bears closer to ... 1 day ago\" [ref=e114]\n- link \"Learjet parts found miles from deadly Florida crash site 22 hours ago\" [ref=e115]\n- link \"Russian rescuers save deer trapped in icy water 10 hours ago\" [ref=e116]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01M7jhbj8mVmPyTRT5YrPdrv",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e129 \"Belo Horizonte\" && sleep 2 && agent-browser snapshot -i | grep -i -A2 \"belo\"",
+        "description": "Search Belo Horizonte"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n- textbox \"Search\" [ref=e129]: Belo Horizonte\n- generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\\n\\t\\n\\n\\n\\t\\n\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tLocation\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tNews\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tVideos\" [ref=e102] clickable [cursor:pointer]\n  - generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\" [ref=e130] clickable [cursor:pointer, onclick]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01FJ2fJ6imgJkakNNe8BxbZD",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser press Enter && sleep 3 && agent-browser get url && agent-browser snapshot -i | head -40",
+        "description": "Submit search"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nhttps://www.accuweather.com/en/search-locations?query=Belo+Horizonte\n- link \"For Business\" [ref=e229]\n- link \"Warnings\" [ref=e230]\n- link \"Data Suite\" [ref=e231]\n- link \"Forensics\" [ref=e232]\n- link \"Advertising\" [ref=e233]\n- link \"Superior Accuracy™\" [ref=e234]\n- link \"Atmospheric rivers to unleash heavy rain, feet of snow. Click for the forecast. Chevron right\" [ref=e225]\n- link [ref=e185]\n- link \"Florida City, FL 84°F\" [ref=e186]\n  - heading \"Florida City, FL\" [level=1, ref=e216]\n- textbox \"Search\" [ref=e226]\n- image [ref=e217] clickable [cursor:pointer]\n- generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\\n\\t\\n\\n\\n\\t\\n\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tLocation\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tNews\\n\\t\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\n\\t\\t\\t\\tVideos\" [ref=e227] clickable [cursor:pointer]\n  - generic \"Location\\n\\t\\t\\n\\t\\t\\n\\tChevron down\" [ref=e235] clickable [cursor:pointer, onclick]\n- link \"GET PREMIUM+\" [ref=e187]\n- link [ref=e188]\n- generic [ref=e189] clickable [cursor:pointer]\n- image [ref=e190] clickable [cursor:pointer]\n- link \"Coastal Flood Statement\" [ref=e149]\n- link \"Belo Horizonte Belo Horizonte, MG BR\" [ref=e191]\n- link \"Belo Horizonte Belo Horizonte, PA BR\" [ref=e192]\n- link \"Belo Horizonte Belo Horizonte, BA BR\" [ref=e193]\n- link \"Belo Horizonte Rua da Ramoa 18, Braga, 4700-855, PT\" [ref=e194]\n- link \"Belo Horizonte Belo Horizonte, BIE AO\" [ref=e195]\n- link \"Belo Horizonte Vía a la Costa Km 11, 9201, EC\" [ref=e196]\n- link \"Belo Horizonte Belo Horizonte, UIG AO\" [ref=e197]\n- link \"Belo Horizonte Vila City Cachoeirinha Rio Grande do Sul BR\" [ref=e198]\n- link \"Belo Horizonte Belo Horizonte, AM BR\" [ref=e199]\n- link \"Belo Horizonte Cerro Dos Vales Almadena Luz Faro PT\" [ref=e200]\n- heading \"ACCUWEATHER NOW\" [level=2, ref=e201]\n- generic [ref=e202] clickable [cursor:pointer, onclick]\n- generic \"Watch Live\" [ref=e203] clickable [cursor:pointer, onclick]\n- heading \"AROUND THE GLOBE\" [level=2, ref=e204]\n- link \"HURRICANE TRACKER\" [ref=e205]\n  - heading \"HURRICANE TRACKER\" [level=3, ref=e218]\n- link \"SEVERE WEATHER\" [ref=e206]\n  - heading \"SEVERE WEATHER\" [level=3, ref=e219]\n- link \"RADAR & MAPS\" [ref=e207]\n  - heading \"RADAR & MAPS\" [level=3, ref=e220]\n- link \"NEWS\" [ref=e208]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01FygU2syadjPH1eo8hQDa2Y",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e191 && sleep 3 && agent-browser get url && agent-browser snapshot -i -u | grep -i -E \"map|radar|wind\" | head -30",
+        "description": "Open Belo Horizonte MG page"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nhttps://www.accuweather.com/en/br/belo-horizonte/44403/weather-forecast/44403?type=locality&city=belo%20horizonte\n- link \"RADAR\" [ref=e324, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403]\n- link \"CURRENT WEATHER 5:42 PM 80°F RealFeel® 84° Cloudy MORE DETAILS RealFeel Shade™ 83° Wind WNW 7 mph Wind Gusts 16 mph Air Quality Poor\" [ref=e244, url=https://www.accuweather.com/en/br/belo-horizonte/44403/current-weather/44403]\n- heading \"BELO HORIZONTE WEATHER RADAR\" [level=2, ref=e246]\n- link \"Belo Horizonte Weather Radar\" [ref=e247, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403]\n- link \"Temperature\" [ref=e249, url=https://www.accuweather.com/en/br/minas-gerais/current-weather-maps]\n- link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 43 minutes ago\" [ref=e269, url=https://www.accuweather.com/en/winter-weather/atmospheric-rivers-to-bring-flood-risk-strong-winds-to-northwest-and-heavy-snow-to-british-columbia/1955539]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_016Bh7FmB89XJPUHGQhUhxNS",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e324 && sleep 3 && agent-browser get url && agent-browser snapshot -i -u | grep -i -E \"map|radar|wind|satellite|flow\" | head -30",
+        "description": "Open radar page and list map options"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nhttps://www.accuweather.com/en/br/belo-horizonte/44403/weather-forecast/44403?type=locality&city=belo%20horizonte#google_vignette\n- link \"RADAR\" [ref=e324, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403]\n- link \"CURRENT WEATHER 5:42 PM 80°F RealFeel® 84° Cloudy MORE DETAILS RealFeel Shade™ 83° Wind WNW 7 mph Wind Gusts 16 mph Air Quality Poor\" [ref=e244, url=https://www.accuweather.com/en/br/belo-horizonte/44403/current-weather/44403]\n- heading \"BELO HORIZONTE WEATHER RADAR\" [level=2, ref=e246]\n- link \"Belo Horizonte Weather Radar\" [ref=e247, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403]\n- link \"Clouds\" [ref=e248, url=https://www.accuweather.com/en/br/belo-horizonte/44403/satellite/44403]\n- link \"Temperature\" [ref=e249, url=https://www.accuweather.com/en/br/minas-gerais/current-weather-maps]\n- link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 43 minutes ago\" [ref=e269, url=https://www.accuweather.com/en/winter-weather/atmospheric-rivers-to-bring-flood-risk-strong-winds-to-northwest-and-heavy-snow-to-british-columbia/1955539]\n- link \"WEATHER NEWS Niagara Falls may lose half its water. Here’s why humans slow the flow 7 hours ago\" [ref=e278, url=https://www.accuweather.com/en/weather-news/niagara-falls-could-lose-half-its-water-heres-why-humans-slow-the-flow-on-purpose/1954688]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01UMvGwqLY2LfRTxNFdxg32k",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403 && sleep 3 && agent-browser snapshot -i -u | grep -i -E \"map|radar|wind|satellite|flow\" | head -30",
+        "description": "Open radar page"
+      },
+      "results": [
+        {
+          "content": "✓ Belo Horizonte, Minas Gerais, Brazil Weather Radar | AccuWeather\n  https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403\n- link \"RADAR\" [ref=e453, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-radar/44403]\n  - heading \"RADAR\" [level=2, ref=e487]\n- heading \"BELO HORIZONTE WEATHER RADAR\" [level=2, ref=e458]\n- region \"Map\" [ref=e504] focusable [tabindex]\n- heading \"MORE MAPS\" [level=2, ref=e379]\n- link \"Clouds\" [ref=e380, url=https://www.accuweather.com/en/br/belo-horizonte/44403/satellite/44403]\n- link \"Temperature\" [ref=e381, url=https://www.accuweather.com/en/br/minas-gerais/current-weather-maps]\n- link \"CURRENT WEATHER 5:42 PM 80°F RealFeel® 84° Cloudy MORE DETAILS RealFeel Shade™ 83° Wind WNW 7 mph Wind Gusts 16 mph Air Quality Poor\" [ref=e384, url=https://www.accuweather.com/en/br/belo-horizonte/44403/current-weather/44403]\n- link \"RADAR & MAPS\" [ref=e395, url=https://www.accuweather.com/en/br/minas-gerais/weather-radar]\n  - heading \"RADAR & MAPS\" [level=3, ref=e477]\n- link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 44 minutes ago\" [ref=e398, url=https://www.accuweather.com/en/winter-weather/atmospheric-rivers-to-bring-flood-risk-strong-winds-to-northwest-and-heavy-snow-to-british-columbia/1955539]\n- link \"WEATHER NEWS Niagara Falls may lose half its water. Here’s why humans slow the flow 7 hours ago\" [ref=e407, url=https://www.accuweather.com/en/weather-news/niagara-falls-could-lose-half-its-water-heres-why-humans-slow-the-flow-on-purpose/1954688]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01EJzudmydJQazgY4WHmwcYE",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i -s \"body\" | sed -n '/BELO HORIZONTE WEATHER RADAR/,/MORE MAPS/p'; agent-browser snapshot | grep -i -E \"wind|flow|layer\" | head",
+        "description": "Inspect map controls"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_018dP1YgkpfUGMoN48rtciPz",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot | grep -i -E \"wind|flow|layer|radar|satellite\" | head -30",
+        "description": "Find wind layer in full snapshot"
+      },
+      "results": [
+        {
+          "content": "  - link \"RADAR\" [ref=e453]\n    - heading \"RADAR\" [level=2, ref=e487]\n    - heading \"BELO HORIZONTE WEATHER RADAR\" [level=2, ref=e458]\n  - link \"CURRENT WEATHER 5:42 PM 80°F RealFeel® 84° Cloudy MORE DETAILS RealFeel Shade™ 83° Wind WNW 7 mph Wind Gusts 16 mph Air Quality Poor\" [ref=e384]\n    - StaticText \"Wind\"\n    - StaticText \"Wind Gusts\"\n  - link \"RADAR & MAPS\" [ref=e395]\n    - heading \"RADAR & MAPS\" [level=3, ref=e477]\n  - link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 44 minutes ago\" [ref=e398]\n      - StaticText \"Atmospheric rivers to bring flood risk, strong winds to Northwest\"\n  - link \"WEATHER NEWS Niagara Falls may lose half its water. Here’s why humans slow the flow 7 hours ago\" [ref=e407]\n      - StaticText \"Niagara Falls may lose half its water. Here’s why humans slow the flow\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_014n5pbMhVqZS91hCMi8Gw83",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e395 && sleep 3 && agent-browser get url && agent-browser snapshot -i -u | grep -i -E \"wind|flow|maps\" | head -30",
+        "description": "Open Radar & Maps for region"
+      },
+      "results": [
+        {
+          "content": "Exit code 1\n✗ Element '@e395' is covered by <div#awx-dual-ad-panel> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header).",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "id": "toolu_01EaBamSsUumnEnQf25dxik2",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.accuweather.com/en/br/minas-gerais/weather-radar && sleep 3 && agent-browser snapshot -i -u | grep -i -E \"wind|flow|map\" | head -30",
+        "description": "Open regional radar & maps page"
+      },
+      "results": [
+        {
+          "content": "✓ Brazil Weather Radar | AccuWeather\n  https://www.accuweather.com/en/br/national/weather-radar\n- link [ref=e573, url=https://www.accuweather.com/en/br/national/wind-flow]\n- region \"Map\" [ref=e601] focusable [tabindex]\n- link \"RADAR & MAPS\" [ref=e516, url=https://www.accuweather.com/en/br/minas-gerais/weather-radar]\n  - heading \"RADAR & MAPS\" [level=3, ref=e577]\n- link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 44 minutes ago\" [ref=e519, url=https://www.accuweather.com/en/winter-weather/atmospheric-rivers-to-bring-flood-risk-strong-winds-to-northwest-and-heavy-snow-to-british-columbia/1955539]\n- link \"WEATHER NEWS Niagara Falls may lose half its water. Here’s why humans slow the flow 7 hours ago\" [ref=e528, url=https://www.accuweather.com/en/weather-news/niagara-falls-could-lose-half-its-water-heres-why-humans-slow-the-flow-on-purpose/1954688]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "id": "toolu_01AiyVVKojnYbe8HV3tHe8bV",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.accuweather.com/en/br/national/wind-flow && sleep 4 && agent-browser get title && agent-browser snapshot -i -u | grep -i -E \"wind|flow|belo|search|map\" | head -20",
+        "description": "Open wind flow map page"
+      },
+      "results": [
+        {
+          "content": "✓ Brazil Wind Maps | AccuWeather\n  https://www.accuweather.com/en/br/national/wind-flow\nBrazil Wind Maps | AccuWeather\n- link \"Belo Horizonte, Minas Gerais 80°F\" [ref=e644, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-forecast/44403]\n  - heading \"Belo Horizonte, Minas Gerais\" [level=1, ref=e676]\n- textbox \"Search\" [ref=e686]\n- link \"CURRENT CONDITIONS\" [ref=e651, url=https://www.accuweather.com/en/br/belo-horizonte/44403/lightning/44403]\n- link [ref=e652, url=https://www.accuweather.com/en/br/national/wind-flow]\n- link \"10 Yellow Alert for Storm\" [ref=e608, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-warnings/44403]\n- heading \"BRAZIL WIND FLOW\" [level=2, ref=e653]\n- region \"Map\" [ref=e696] focusable [tabindex]\n- link \"RADAR & MAPS\" [ref=e657, url=https://www.accuweather.com/en/br/minas-gerais/weather-radar]\n  - heading \"RADAR & MAPS\" [level=3, ref=e681]\n- link \"WINTER WEATHER Atmospheric rivers to bring flood risk, strong winds to Northwest 44 minutes ago\" [ref=e660, url=https://www.accuweather.com/en/winter-weather/atmospheric-rivers-to-bring-flood-risk-strong-winds-to-northwest-and-heavy-snow-to-british-columbia/1955539]\n- link \"WEATHER NEWS Niagara Falls may lose half its water. Here’s why humans slow the flow 7 hours ago\" [ref=e669, url=https://www.accuweather.com/en/weather-news/niagara-falls-could-lose-half-its-water-heres-why-humans-slow-the-flow-on-purpose/1954688]\n- link \"Belo Horizonte\" [ref=e613, url=https://www.accuweather.com/en/br/belo-horizonte/44403/weather-forecast/44403]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "id": "toolu_01WSgeHDvSsFUg2rzMmHxrcX",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser scrollintoview @e653 && sleep 2 && agent-browser screenshot windflow.png",
+        "description": "Scroll to map and screenshot"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Screenshot saved to windflow.png",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "The wind flow map for Belo Horizonte is open in the browser on AccuWeather's **Brazil Wind Flow** page: https://www.accuweather.com/en/br/national/wind-flow\n\nTo get there, I searched for \"Belo Horizonte\", picked **Belo Horizonte, Minas Gerais, BR** from the results, and opened the wind flow map from its Radar & Maps section. AccuWeather has no separate wind map for each city, so this is the Brazil-wide map. The page header shows Belo Horizonte, Minas Gerais (80°F) as the location.\n\nBelo Horizonte's current conditions show a light wind from the west-northwest (WNW) at 7 mph, with gusts up to 16 mph. There's also a yellow storm alert for the city.\n\nI scrolled down to the map and saved a screenshot as `windflow.png`. I couldn't open the image to check it, so an ad may be covering part of the map. Ads interrupted a couple of steps along the way.",
+  "execution_error": null,
+  "completed": true
+}

@@ -51,8 +51,9 @@ omitted. Rows also retain `duration_ms` (Claude's timing), tool-call count
 category, model(s), available/used tools, MCP connection status, permission
 denials, final answer, missing substrings, and error. Raw transcripts retain
 tool inputs/results. Browser/tool errors recovered by Claude remain in those
-transcripts; `error` covers process, JSON parsing, isolation validation and
-cleanup failures. Each invocation has a 600-second timeout.
+transcripts; `error` covers process, JSON parsing and isolation validation.
+Cleanup failures are recorded separately in `cleanup_warnings`; they cannot turn
+a completed task into an execution error. Each invocation has a 600-second timeout.
 
 The smoke judge reproduces `0b42c15:bench/harness.py`: a completed, error-free run
 passes only if **every** `expect` string is a case-insensitive substring of the
@@ -107,6 +108,52 @@ it does not guarantee registry replay or an atlas hit. Without provider keys,
 optional webjit model-backed atlas labelling is unavailable. Do not compare
 medians across different models, versions or parallelism without accounting for
 those differences.
+
+## Headed stock Chrome arms
+
+`--arms webjit-real,agent-browser-real` launches stock `chromium` without headless,
+WebDriver, enable-automation, sandbox-disabling or anti-detection flags. Both
+arms attach to an explicit harness-owned loopback CDP endpoint on a free port;
+port 19222 is rejected. The window is 1440×1000. Only profile, CDP, window size,
+Ozone display selection and first-run/default-browser prompt suppression flags
+are supplied. Webjit uses `webjit browser attach <endpoint>` and its normal
+background tabs; agent-browser uses `agent-browser connect <endpoint>` before
+Claude starts. No automatic discovery can select a daily browser.
+
+The harness uses the invoking user's Wayland session when `WAYLAND_DISPLAY`
+exists, otherwise X11 when `DISPLAY` exists (including `XAUTHORITY`). With neither,
+`Xvfb` must be on PATH: each invocation starts a private server using
+`-displayfd`, `-screen 0 1440x1000x24 -nolisten tcp -noreset`. Ozone explicitly
+selects X11 so a host wrapper's Wayland default cannot override the private
+server. Display choice, browser argv, endpoint and profile are recorded. Browser
+startup and attachment are included in wall time; cleanup is excluded. The
+browser and private display are stopped and reaped after every invocation,
+escalating TERM to KILL after five seconds if needed.
+
+Each real arm keeps its own profile at
+`.local/bench/<date>-<label>/profiles/<arm>/` for the entire label, including
+across cold tasks and warm attempts. Cookies/consent/cache persist within that
+arm; profiles are never copied between arms or from a personal browser. Cold
+still resets the task's learned webjit data. Per-arm locks prevent simultaneous
+access to one profile. `--parallel 2` permits the two arms to run concurrently,
+while each arm's tasks run sequentially. Task order and profile history can
+therefore affect results. These are initially clean headed profiles, not a
+user's preauthenticated everyday profile. The original headless arms retain
+their per-task, per-phase fresh profile behavior.
+
+```sh
+uv run --script bench/measure.py run --suite omw-easy \
+  --tasks <comma-separated-IDs> --arms webjit-real,agent-browser-real \
+  --phase cold --repeats 1 --parallel 2 --label omw-real-v1
+uv run --script bench/measure.py report bench/results/2026-11-06-omw-real-v1.jsonl
+uv run --script bench/measure.py run \
+  --tasks dropdown,checkboxes,books-price,dynamic-loading,form-multi,wiki-table \
+  --arms webjit-real,agent-browser-real --phase cold --parallel 2 --label real-smoke-v3
+```
+
+Hermetic lifecycle regression (requires the release build):
+`uv run --script bench/test_browser_stop.py`. It creates an isolated owned-process
+fixture that ignores SIGTERM, verifies SIGKILL and state clearing, and reaps it.
 
 ## Recovered tasks
 
@@ -170,7 +217,9 @@ input is sent through stdin; it never enters an agent/browser session.
 For **both** arms, the judge receives the task, final answer, execution status,
 and every assistant `tool_use` in chronological order from the saved verbose
 Claude JSON. Tool inputs are complete; each matching tool result is limited to
-12,000 characters with an explicit truncation marker. Missing results remain
+12,000 text characters with an explicit truncation flag. MCP text blocks are
+flattened before applying the same cap used for shell output; JSON wrappers and
+escaped newlines do not consume an extra observation budget. Missing results remain
 explicitly empty. Image data is omitted and marked; this is not a visual judge.
 The judge must identify every task requirement and cite observed evidence that
 it was met: filters applied, pages opened, requested values read. Attempted
