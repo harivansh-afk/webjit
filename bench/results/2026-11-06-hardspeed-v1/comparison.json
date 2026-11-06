@@ -1,0 +1,66 @@
+{
+  "selection": [
+    "005be9dd91c95669d6ddde9ae667125c",
+    "20a460a8fe1971b84411c5b1e6ac4186",
+    "3dca7cbe7d086619d837ff9f5312cebc",
+    "26810ed9c123a62992e3eed31db3c5ee",
+    "627f7a18d85f29a687234f1ade4585c2",
+    "96afb3c51146b0c2a9c55f039a5ea6d6",
+    "180ed2ec377ef3a4af9035a21522091a",
+    "23204728192da9f73197a613d9681c18"
+  ],
+  "baseline": {
+    "wall_median": 45.4375,
+    "turns_median": 7.5,
+    "passed": 4
+  },
+  "verification": {
+    "wall_median": 41.3245,
+    "turns_median": 6.0,
+    "passed": 5
+  },
+  "verification_timing": [
+    {
+      "task": "005be9dd91c95669d6ddde9ae667125c",
+      "api_seconds": 19.087,
+      "tool_seconds": 5.557000398635864
+    },
+    {
+      "task": "20a460a8fe1971b84411c5b1e6ac4186",
+      "api_seconds": 51.272,
+      "tool_seconds": 42.13099980354309
+    },
+    {
+      "task": "3dca7cbe7d086619d837ff9f5312cebc",
+      "api_seconds": 66.18,
+      "tool_seconds": 22.184000492095947
+    },
+    {
+      "task": "26810ed9c123a62992e3eed31db3c5ee",
+      "api_seconds": 9.762,
+      "tool_seconds": 8.463000059127808
+    },
+    {
+      "task": "627f7a18d85f29a687234f1ade4585c2",
+      "api_seconds": 13.427,
+      "tool_seconds": 7.450999975204468
+    },
+    {
+      "task": "96afb3c51146b0c2a9c55f039a5ea6d6",
+      "api_seconds": 49.221,
+      "tool_seconds": 48.151999950408936
+    },
+    {
+      "task": "180ed2ec377ef3a4af9035a21522091a",
+      "api_seconds": 46.039,
+      "tool_seconds": 9.45300006866455
+    },
+    {
+      "task": "23204728192da9f73197a613d9681c18",
+      "api_seconds": 8.95,
+      "tool_seconds": 5.269999980926514
+    }
+  ],
+  "reduction": 0.09051994497936722,
+  "target_met": false
+}

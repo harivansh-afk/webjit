@@ -598,3 +598,21 @@ cases! {
     i3_numbered_count_needs_remaining_pages,
     i4_answer_without_reads_is_unverified,
 }
+
+/// CSS placeholders also name permanent spacing and icons on real sites.
+#[test]
+#[ignore = "requires disposable stock Chromium"]
+fn hardspeed_decorative_placeholder_is_ready() {
+    let run = Run::new("hardspeed_decorative_placeholder_is_ready");
+    run.start();
+    let source = format!(
+        "navigate('{}/decorative_placeholder/index.html')\ndone(read('main'))",
+        run.server.base
+    );
+    let program = run.root.join("program.py");
+    fs::write(&program, source).unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "READY-PLACEHOLDER-51");
+    assert_eq!(result["observations"][0]["ready"], true);
+}

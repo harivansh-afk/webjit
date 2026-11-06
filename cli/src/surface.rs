@@ -60,6 +60,7 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+        let _profile = span("read");
         if !self.settle().await? {
             return Err(SurfaceError::Action("incomplete pending_render: content is still loading; retry the read after the page is ready".into()));
         }
@@ -75,6 +76,7 @@ impl ChromeSurface {
                 .r#ref
                 .or_else(|| webjit_core::resolve(&tree, &target).ok().map(|n| n.r#ref));
             if let Some(backend) = backend {
+                let _profile = span("lift.subtree");
                 let tree = webjit_lift::snapshot_subtree(&self.page, backend)
                     .await
                     .map_err(err)?;
@@ -84,6 +86,7 @@ impl ChromeSurface {
                 return Ok(tree);
             }
         }
+        let _profile = span("lift.complete");
         let tree = webjit_lift::complete_snapshot(&self.page)
             .await
             .map_err(err)?;
@@ -241,6 +244,7 @@ impl ChromeSurface {
     }
 
     async fn wait(&self) -> Result<bool> {
+        let _profile = span("readiness");
         let started = std::time::Instant::now();
         let result = if let Some(navigation) = &self.navigation {
             match navigation.settle(5000).await {
@@ -383,6 +387,7 @@ impl Surface for ChromeSurface {
                 }
             }
         }
+        let _readiness_profile = span("readiness.check");
         if !self.settler.content_ready().await.map_err(err)? {
             t.root.states.push("pending_render".into());
         }

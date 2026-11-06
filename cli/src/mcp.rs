@@ -69,6 +69,7 @@ impl Mcp {
         description = "Visit a URL for a page brief, data calls, SDK functions and reuse suggestions. Pass task for live replay."
     )]
     async fn look(&self, Parameters(p): Parameters<Look>) -> CallToolResult {
+        let _profile = crate::profile::span("tool.look");
         result(
             self.ops
                 .look(
@@ -84,6 +85,7 @@ impl Mcp {
         description = "Run whole-task Python ending in done(answer), or reuse a saved ID with args. base links a full replacement. Returns answer and URL or DEOPT with local context. task is required."
     )]
     async fn do_task(&self, Parameters(p): Parameters<Do>) -> CallToolResult {
+        let _profile = crate::profile::span("tool.do");
         let source = match crate::program::request_source(
             p.program.as_deref().unwrap_or_default(),
             &crate::program::DoOptions {
@@ -114,6 +116,7 @@ impl Mcp {
     }
     #[tool(description = "Return the viewport as a JPEG image for visual questions.")]
     async fn screenshot(&self, Parameters(p): Parameters<Session>) -> CallToolResult {
+        let _profile = crate::profile::span("tool.screenshot");
         match self
             .ops
             .capture(p.session.as_deref().unwrap_or(&self.default_session))

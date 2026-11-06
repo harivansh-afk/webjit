@@ -596,6 +596,7 @@ impl Executor {
             return Ok(Obj::none());
         }
         if name == "done" {
+            let _profile = webjit_settle::profile::span("grounding");
             if let Some(error) = &self.pending_action_error {
                 return Err(error.clone());
             }
