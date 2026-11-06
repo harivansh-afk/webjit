@@ -1,4 +1,4 @@
-//! Owned, headful Chromium lifecycle. State is separate from one-shot tab sessions.
+//! Browser preference and owned Chromium lifecycle, separate from tab sessions.
 use anyhow::{bail, Context, Result};
 use clap::Subcommand;
 use serde::{Deserialize, Serialize};
@@ -38,12 +38,127 @@ pub enum BrowserCmd {
     Stop,
     /// Show the owned browser's status.
     Status,
+    /// Prefer an already-running Chrome; omit ENDPOINT to discover local CDP.
+    Attach { endpoint: Option<String> },
+    /// Revert to the owned browser without stopping the attached browser.
+    Detach,
+    /// Allow temporary foreground action retries (default off).
+    Foreground { policy: ForegroundPolicy },
     /// Install stable Chrome for Testing, or a patched browser from --manifest.
     Install {
         /// Install patched Chromium from an HTTPS or file manifest URL.
         #[arg(long)]
         manifest: Option<String>,
     },
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+pub enum ForegroundPolicy {
+    On,
+    Off,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct Preferences {
+    endpoint: Option<String>,
+    #[serde(default)]
+    foreground: bool,
+}
+
+fn preferences() -> Result<Preferences> {
+    match fs::read(state_dir().join("attachment.json")) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .context("Invalid browser attachment state; run `webjit browser detach` to reset it"),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Preferences::default()),
+        Err(e) => Err(e.into()),
+    }
+}
+
+fn save_preferences(p: &Preferences) -> Result<()> {
+    let tmp = state_dir().join("attachment.json.tmp");
+    fs::write(&tmp, serde_json::to_vec_pretty(p)?)?;
+    fs::rename(tmp, state_dir().join("attachment.json"))?;
+    Ok(())
+}
+
+pub fn foreground_allowed() -> bool {
+    preferences().is_ok_and(|p| p.foreground)
+}
+
+/// Explicit endpoints are external too, unless they identify our owned browser.
+pub fn attached(endpoint: &str) -> bool {
+    !owned().is_some_and(|s| s.endpoint() == endpoint.trim_end_matches('/'))
+}
+
+fn normalize_endpoint(endpoint: &str) -> Result<String> {
+    let url = reqwest::Url::parse(endpoint)
+        .context("Invalid CDP endpoint; pass http://127.0.0.1:PORT")?;
+    anyhow::ensure!(
+        matches!(url.scheme(), "http" | "https") && url.host_str().is_some(),
+        "CDP endpoint must be an HTTP URL such as http://127.0.0.1:9222"
+    );
+    Ok(url.as_str().trim_end_matches('/').to_owned())
+}
+
+fn profile_dirs() -> Vec<PathBuf> {
+    let Some(base) = directories::BaseDirs::new() else {
+        return vec![];
+    };
+    #[cfg(target_os = "macos")]
+    let root = base.home_dir().join("Library/Application Support");
+    #[cfg(not(target_os = "macos"))]
+    let root = base.config_dir().to_path_buf();
+    #[cfg(target_os = "macos")]
+    let names = [
+        "Google/Chrome",
+        "Google/Chrome Beta",
+        "Google/Chrome Canary",
+        "Chromium",
+        "BraveSoftware/Brave-Browser",
+        "Microsoft Edge",
+    ];
+    #[cfg(not(target_os = "macos"))]
+    let names = [
+        "google-chrome",
+        "google-chrome-beta",
+        "google-chrome-unstable",
+        "chromium",
+        "BraveSoftware/Brave-Browser",
+        "microsoft-edge",
+    ];
+    names.iter().map(|name| root.join(name)).collect()
+}
+
+async fn attach(endpoint: Option<&str>) -> Result<Value> {
+    let candidates = if let Some(endpoint) = endpoint {
+        vec![normalize_endpoint(endpoint)?]
+    } else {
+        let mut candidates: Vec<String> = profile_dirs()
+            .iter()
+            .filter_map(|dir| {
+                let contents = fs::read_to_string(dir.join("DevToolsActivePort")).ok()?;
+                let port: u16 = contents.lines().next()?.parse().ok()?;
+                (port != 0).then(|| format!("http://127.0.0.1:{port}"))
+            })
+            .collect();
+        candidates.push("http://127.0.0.1:9222".to_owned());
+        candidates
+    };
+    for endpoint in candidates {
+        if let Ok(v) = version(&endpoint).await {
+            if !v["Browser"].is_string() || !v["webSocketDebuggerUrl"].is_string() {
+                continue;
+            }
+            let mut p = preferences()?;
+            p.endpoint = Some(endpoint.clone());
+            save_preferences(&p)?;
+            return Ok(
+                json!({"mode":"attached","cdp":endpoint,"version":v["Browser"],"foreground":p.foreground,
+                "text":format!("attached {} at {endpoint}; foreground retries {}", v["Browser"].as_str().unwrap_or("Chrome"), if p.foreground {"on"} else {"off"})}),
+            );
+        }
+    }
+    bail!("No Chrome answers at the requested/discovered CDP endpoint; start Chrome with --remote-debugging-port and pass `webjit browser attach http://127.0.0.1:PORT`")
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -365,8 +480,13 @@ async fn version(endpoint: &str) -> Result<Value> {
 /// Resolve lazily: MCP initialization and diagnostics never launch a browser.
 pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
     if let Some(endpoint) = explicit {
-        version(endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `webjit browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
-        return Ok(endpoint.to_owned());
+        let endpoint = normalize_endpoint(endpoint)?;
+        version(&endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `webjit browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
+        return Ok(endpoint);
+    }
+    if let Some(endpoint) = preferences()?.endpoint {
+        version(&endpoint).await.with_context(|| format!("Attached Chrome is unavailable at {endpoint}; restart it, attach another endpoint, or run `webjit browser detach` to use the owned browser"))?;
+        return Ok(endpoint);
     }
     if let Some(s) = owned().filter(|_| state_path().exists()) {
         if version(&s.endpoint()).await.is_ok() {
@@ -388,10 +508,31 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
 pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
     fs::create_dir_all(state_dir())?;
     let _lock = lock(state_dir().join("browser.lock")).await?;
+    if matches!(cmd, BrowserCmd::Start { .. } | BrowserCmd::Install { .. })
+        && preferences()?.endpoint.is_some()
+    {
+        bail!("An external Chrome is attached; run `webjit browser detach` before starting or installing an owned browser");
+    }
     match cmd {
         BrowserCmd::Start { headed, headless } => start(*headed, *headless).await,
         BrowserCmd::Stop => stop().await,
         BrowserCmd::Status => status().await,
+        BrowserCmd::Attach { endpoint } => attach(endpoint.as_deref()).await,
+        BrowserCmd::Detach => {
+            // Reset malformed preferences too; never signal the external browser.
+            let mut p = preferences().unwrap_or_default();
+            p.endpoint = None;
+            save_preferences(&p)?;
+            Ok(json!({"mode":"owned","text":"detached; preferred browser is owned"}))
+        }
+        BrowserCmd::Foreground { policy } => {
+            let mut p = preferences()?;
+            p.foreground = matches!(policy, ForegroundPolicy::On);
+            save_preferences(&p)?;
+            Ok(
+                json!({"foreground":p.foreground,"text":format!("temporary foreground retries {}", if p.foreground {"on"} else {"off"})}),
+            )
+        }
         BrowserCmd::Install { manifest } => install_browser(manifest.as_deref()).await,
     }
 }
@@ -428,6 +569,13 @@ async fn install_browser(manifest: Option<&str>) -> Result<Value> {
     }
 }
 async fn status() -> Result<Value> {
+    if let Some(endpoint) = preferences()?.endpoint {
+        let v = version(&endpoint).await.ok();
+        return Ok(
+            json!({"mode":"attached","running":v.is_some(),"cdp":endpoint,"version":v.as_ref().map(|v| &v["Browser"]),
+            "foreground":foreground_allowed(),"text":format!("attached browser at {endpoint} ({})", if v.is_some() {"reachable"} else {"unavailable; restart Chrome or run `webjit browser detach`"})}),
+        );
+    }
     let Some(s) = owned() else {
         return Ok(json!({"running":false,"text":"owned browser stopped"}));
     };
@@ -744,9 +892,14 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         Err(e) => e.to_string(),
     };
     let owned = owned();
+    let preferred = preferences()?;
     let endpoint = explicit
-        .map(str::to_owned)
+        .map(normalize_endpoint)
+        .transpose()?
+        .or(preferred.endpoint)
         .or_else(|| owned.as_ref().map(State::endpoint));
+    let external = endpoint.as_deref().is_some_and(attached);
+    let mode = if external { "attached" } else { "owned" };
     let reachable = match &endpoint {
         Some(url) => version(url).await.is_ok(),
         None => false,
@@ -755,15 +908,19 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         .as_ref()
         .and_then(|s| s.browser_kind)
         .or_else(|| binary.as_ref().ok().map(|b| b.kind));
-    let browser_kind = if explicit.is_some() {
+    let browser_kind = if external {
         "attached browser"
     } else {
         kind.map(Kind::label).unwrap_or("unavailable")
     };
-    let features = kind
-        .map(Kind::features)
-        .unwrap_or("install a browser to enable browsing");
-    let agent = if let Some(endpoint) = &endpoint {
+    let features = if external {
+        "standard CDP; process-side HTTP fetch; background tabs"
+    } else {
+        kind.map(Kind::features)
+            .unwrap_or("install a browser to enable browsing")
+    };
+    // Never attach diagnostics to a user's existing page.
+    let agent = if let Some(endpoint) = endpoint.as_ref().filter(|_| !external) {
         async {
             let browser = webjit_cdp::Browser::connect(endpoint).await.ok()?;
             let target = browser
@@ -794,17 +951,34 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         "built in; deterministic local compiler".to_owned()
     };
     let atlas = webjit_core::atlas_dir();
-    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\nAgent engine probe: {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+    let foreground = preferred.foreground;
+    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\npreferred: {mode}; foreground retries: {foreground}\nAgent engine probe (owned only): {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         atlas.display(), bytes(&atlas), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":owned.is_some(),"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"mode":mode,"foreground":foreground,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":reachable,"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn attachment_endpoint_is_http_and_canonical() {
+        assert_eq!(
+            normalize_endpoint("http://localhost:9222/").unwrap(),
+            "http://localhost:9222"
+        );
+        assert!(normalize_endpoint("ws://localhost:9222/devtools/browser/id").is_err());
+        assert!(normalize_endpoint("file:///tmp/DevToolsActivePort").is_err());
+        assert!(normalize_endpoint("localhost:9222").is_err());
+        let p: Preferences =
+            serde_json::from_str(r#"{"endpoint":"http://localhost:9222"}"#).unwrap();
+        assert!(
+            !p.foreground,
+            "older attachment state must fail closed on foreground permission"
+        );
+    }
     #[test]
     fn recovery_handles_chromium_process_titles_and_wrapper_switches() {
         let profile = std::path::Path::new("/tmp/our profile");

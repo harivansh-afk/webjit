@@ -54,6 +54,26 @@ pub fn clear(name: &str) {
     let _ = std::fs::remove_file(path(name));
 }
 
+pub async fn attach(
+    browser: &webjit_cdp::Browser,
+    target: &str,
+    endpoint: &str,
+) -> Result<crate::surface::ChromeSurface> {
+    let external = crate::browser::attached(endpoint);
+    let surface = crate::surface::ChromeSurface::attach(browser, target, !external).await?;
+    if external {
+        // Focus emulation also spoofs visibilityState: preserve the real browser state.
+        surface
+            .page
+            .cmd(
+                "Emulation.setFocusEmulationEnabled",
+                serde_json::json!({"enabled":false}),
+            )
+            .await?;
+    }
+    Ok(surface)
+}
+
 pub async fn persist_requests(conn: &webjit_cdp::Connection) -> Result<PathBuf> {
     use std::io::Write;
     conn.flush_recording().await;
@@ -64,4 +84,73 @@ pub async fn persist_requests(conn: &webjit_cdp::Connection) -> Result<PathBuf> 
     }
     file.flush()?;
     Ok(path)
+}
+
+/// Session creation always owns a fresh target; never adopt a user's page.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use webjit_core::Surface;
+
+    #[tokio::test]
+    #[ignore = "requires a disposable Chromium at WEBJIT_CDP"]
+    async fn background_target_stays_hidden_and_does_not_activate() -> Result<()> {
+        let browser = webjit_cdp::Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        // Both tabs belong to this test. Never inspect existing user pages.
+        let anchor = browser.new_target("about:blank", false).await?;
+        let mut opened = vec![anchor.clone()];
+        let result = async {
+            let anchor_page = browser.attach(&anchor).await?;
+            anchor_page.bring_to_front().await?;
+            let target = browser.new_target("about:blank", true).await?;
+            opened.push(target.clone());
+            let surface = crate::surface::ChromeSurface::attach(&browser, &target, false).await?;
+            surface.page.cmd("Emulation.setFocusEmulationEnabled", json!({"enabled":false})).await?;
+            surface.navigate("data:text/html,<title>Background proof</title><main>Background read</main>").await?;
+            surface.settle().await?;
+            anyhow::ensure!(surface.tree().await?.title == "Background proof");
+            anyhow::ensure!(surface.page.eval("document.visibilityState").await? == "hidden");
+            anyhow::ensure!(anchor_page.eval("document.visibilityState").await? == "visible");
+            anyhow::ensure!(anchor_page.eval("location.href").await? == "about:blank");
+            let targets = browser.conn.send("Target.getTargets", json!({}), None).await?;
+            println!("Target.getTargets: {targets}");
+            println!("anchor=about:blank visible; session=Background proof hidden; background lift/settle passed");
+            Ok(())
+        }.await;
+        for target in opened {
+            browser.close_target(&target).await?;
+        }
+        result
+    }
+
+    #[tokio::test]
+    #[ignore = "requires a disposable Chromium at WEBJIT_CDP"]
+    async fn cached_session_recovers_after_user_closes_its_tab() -> Result<()> {
+        let endpoint = std::env::var("WEBJIT_CDP")?;
+        let browser = webjit_cdp::Browser::connect(&endpoint).await?;
+        let anchor = browser.new_target("about:blank", false).await?;
+        let name = format!("closed-tab-test-{}", std::process::id());
+        let ops = crate::ops::Ops::new(Some(endpoint));
+        let result = async {
+            let page = browser.attach(&anchor).await?;
+            page.bring_to_front().await?;
+            let url = "data:text/html,<title>Recovered</title><main>Session survived</main>";
+            ops.look(&name, Some(url), None).await?;
+            let first = load(&name).context("session not saved")?.target;
+            browser.close_target(&first).await?;
+            let brief = ops.look(&name, Some(url), None).await?;
+            let second = load(&name).context("replacement session not saved")?.target;
+            anyhow::ensure!(first != second && brief.contains("Session survived"));
+            let session = browser.attach(&second).await?;
+            anyhow::ensure!(session.eval("document.visibilityState").await? == "hidden");
+            anyhow::ensure!(page.eval("document.visibilityState").await? == "visible");
+            println!("cached session recovered from user-closed tab; anchor stayed visible");
+            Ok(())
+        }
+        .await;
+        ops.close(&name).await?;
+        browser.close_target(&anchor).await?;
+        result
+    }
 }

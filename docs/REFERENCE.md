@@ -69,7 +69,7 @@ DEOPT step/reason and a fresh brief. Sessions persist; never close them.
 
 - Chrome persists across commands; each CLI invocation reconnects over CDP.
 - The accessibility tree supplies roles, names, values, links, and Chrome node IDs such as `e42`.
-- Actions bring the session tab forward and settle on page quiescence. No fixed sleeps are needed.
+- Actions settle on page quiescence. Attached sessions run in background tabs.
 - `expect` checks typed state and waits up to ten seconds for delayed content; a failed guard stops execution with the step, reason, and fresh brief.
 - Independent `parallel_read` calls can execute in parallel tabs, which are closed when execution ends.
 - The registry replays evidence-checked successes, rechecking guards and grounding on the live page. It fails closed when those checks fail.
@@ -86,7 +86,42 @@ webjit browser stop
 
 A missing tab is created on `about:blank`. By default the owned browser runs offscreen when a display exists, or headless when it does not. `webjit browser start --headed` shows it for login; `--headless` forces headless. Showing an existing offscreen browser preserves tabs. Switching between headless and windowed modes restarts it, preserving the profile but closing tabs.
 
-To attach elsewhere, use `webjit --cdp http://127.0.0.1:9222 open https://example.com`. Start that Chrome with `--remote-debugging-port=9222 --user-data-dir=/path/to/separate-profile`. Without an explicit endpoint, webjit uses only its owned browser on loopback, preferring port 19223 and choosing a free port if occupied.
+Without an attachment or explicit endpoint, webjit uses its owned browser on loopback, preferring port 19223 and choosing a free port if occupied.
+
+### Attach your daily Chrome
+
+Use `webjit browser attach http://127.0.0.1:9222` for logged-in tasks and sites
+that reject fresh automation profiles. Chrome must already expose CDP; webjit
+cannot enable debugging in a running browser. To start a persistent desktop
+Chrome for this purpose (log in there once, then use it as your daily browser):
+
+```sh
+# Linux (or substitute chromium)
+google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.config/chrome-cdp"
+# macOS
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --remote-debugging-port=9222 --user-data-dir="$HOME/Library/Application Support/Chrome-CDP"
+webjit browser attach http://127.0.0.1:9222
+webjit doctor
+```
+
+[Chrome 136+ requires a non-default data directory for debugging](https://developer.chrome.com/blog/remote-debugging-port).
+An existing default-profile browser without CDP cannot be attached this way;
+webjit does not copy profiles or import logins. Omitting ENDPOINT checks
+`DevToolsActivePort` in standard Linux/macOS Chrome, Chromium, Brave and Edge
+profile roots, then tries `http://127.0.0.1:9222`. Non-standard profiles usually
+need an explicit endpoint. `--cdp` / `WEBJIT_CDP` override the saved attachment.
+`webjit browser detach` returns to owned mode; neither detach nor browser stop
+stops the external Chrome. An unavailable attachment fails with recovery steps
+rather than launching or installing another browser.
+
+Each attached session gets a new `Target.createTarget(background=true)` tab in
+the existing profile. Navigation, settle, accessibility reads and process-side
+`fetch()` / compiled site functions work there; fetch reads the profile's current
+cookies over CDP. Sessions share cookies and storage with your browser. webjit
+only closes tabs it created, recovers if you close one of those tabs, and never
+clears your profile's cookies/storage. It does not activate unrelated tabs during
+background work or install a browser while attached.
 
 ## Python programs
 
@@ -178,7 +213,7 @@ Both look and do use the same text output as MCP. Human step commands remain:
 `open URL`, `snapshot [-i]`, `click TARGET`, `fill TARGET TEXT`, `select TARGET VALUE`,
 `key KEYS`, `scroll DY`, `get text|url|title [TARGET]`, `screenshot [--out PATH]`,
 `settle`, `program [FILE] [--goal GOAL]`, `explore URL`, `close`,
-`doctor`, `browser start|stop|status|install`, `registry list|clear|prune`,
+`doctor`, `browser start|stop|status|install|attach|detach|foreground`, `registry list|clear|prune`,
 `skills get`, and `mcp`. Run `webjit COMMAND --help` for flags.
 
 ## Patched browser releases
