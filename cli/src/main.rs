@@ -3,6 +3,7 @@
 mod brief;
 mod browser;
 mod browser_install;
+mod hook;
 mod jit;
 mod mcp;
 mod ops;
@@ -79,6 +80,11 @@ enum Cmd {
     },
     /// Serve browser tools over MCP stdio.
     Mcp,
+    /// Prepare browser tasks before Claude Code processes a prompt.
+    Hook {
+        #[command(subcommand)]
+        cmd: hook::HookCmd,
+    },
     /// Read the embedded agent reference.
     Skills {
         #[command(subcommand)]
@@ -217,6 +223,10 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Doctor => browser::doctor(cli.cdp.as_deref()).await?,
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
+        Cmd::Hook { cmd } => {
+            hook::run(cmd, cli.cdp.as_deref(), name).await?;
+            return Ok(true);
+        }
         Cmd::Skills {
             cmd: SkillsCmd::Get,
         } => {
@@ -342,7 +352,11 @@ async fn go(cli: &Cli) -> Result<bool> {
             | Cmd::Browser { .. }
             | Cmd::Registry { .. }
             | Cmd::Explore { .. } => value["text"].as_str().unwrap_or_default().into(),
-            Cmd::Look { .. } | Cmd::Do { .. } | Cmd::Mcp | Cmd::Skills { .. } => unreachable!(),
+            Cmd::Look { .. }
+            | Cmd::Do { .. }
+            | Cmd::Mcp
+            | Cmd::Hook { .. }
+            | Cmd::Skills { .. } => unreachable!(),
         };
         println!("{text}");
     }

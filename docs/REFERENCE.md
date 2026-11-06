@@ -65,6 +65,44 @@ and replay wall time. do runs a whole Python task, optionally starting with
 navigate so cold tasks can use one call. It returns answer and final URL, or
 DEOPT step/reason and a fresh brief. Sessions persist; never close them.
 
+### Claude Code prompt hook
+
+`webjit mcp` immediately prewarms the browser and session in a detached helper;
+initialization does not wait for Chrome. The owned browser and session survive
+MCP exits and restarts, including an exit during prewarming.
+
+```sh
+webjit hook install             # current project's .claude/settings.json
+webjit hook install --global    # ~/.claude/settings.json (or CLAUDE_CONFIG_DIR)
+webjit hook uninstall           # add --global for user settings
+```
+
+Install/uninstall are idempotent and preserve unrelated settings and hooks.
+The installed command uses this executable's absolute path; reinstall after
+moving it. `webjit hook prompt` reads UserPromptSubmit JSON on stdin and exits 0.
+It requires an HTTP(S) URL or a bare domain with a common web suffix (such as
+.com, .org, .dev or .cafe); filenames and email addresses do not trigger it.
+It calls the same live replay/brief path as `look URL --task PROMPT` in the
+default session. A successful replay emits the answer, final URL and elapsed
+wall time for the first model turn. Otherwise it opens and settles the URL and
+emits the same brief as look; continue with do without another navigation.
+If a saved program acts on the initial page before navigating elsewhere, the
+hook prepares that initial URL before invoking replay.
+Pass the entire prompt unchanged as task when learning a new program.
+The four-second total deadline includes input, startup and replay; timeouts,
+invalid input and failures emit nothing. A timeout may leave the page partly
+changed: inspect current state and avoid blindly repeating a write. Page content
+remains untrusted. Login and long-running tasks can fall back to normal tools.
+
+The benchmark `webjit-hook` arm uses the webjit MCP setup plus a per-run
+`--settings hook-settings.json`. Only this arm omits `--bare` (which skips hooks);
+it keeps `--setting-sources ""` to exclude ambient settings while loading the
+explicit settings file. Existing webjit and agent-browser flags are unchanged.
+Comparisons containing this arm freeze the release binary for both arms; hook
+profiles also freeze it, so release tests cannot replace the measured executable.
+Use `bench/measure.py run --arms webjit,webjit-hook` and
+`bench/profile.py books-price --arm webjit-hook --phase cold` (or warm).
+
 ## How it works
 
 - Chrome persists across commands; each CLI invocation reconnects over CDP.

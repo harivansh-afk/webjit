@@ -1,0 +1,2 @@
+webjit replayed this task: {"flash":" You logged into a secure area! Close","selected":"Option 1"} (https://the-internet.herokuapp.com/dropdown, 1.425s). Reply with this answer unless the user asked for something else.
+ wall=1.434s, exit=0

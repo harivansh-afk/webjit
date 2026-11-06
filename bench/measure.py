@@ -23,7 +23,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBJIT = ROOT / "target/release/webjit"
-ARMS = ["webjit", "agent-browser"]
+ARMS = ["webjit", "webjit-hook", "agent-browser"]
 PHASES = ["cold", "warm"]
 PROMPT = "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n"
 
@@ -67,6 +67,7 @@ def summarize(stdout, returncode):
 
 def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     binary = Path(manifest.get("webjit_binary", WEBJIT))
+    is_webjit = arm in {"webjit", "webjit-hook"}
     pair = state / task["id"] / str(repeat) / arm
     data = pair / "data"
     if phase == "cold":
@@ -95,7 +96,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
                AGENT_BROWSER_PROFILE=str(run / "profile"), AGENT_BROWSER_HEADED="false")
     config = run / "mcp.json"
     servers = {}
-    if arm == "webjit":
+    if is_webjit:
         # The host Claude is the only model. Disable provider-backed run/JIT labelling.
         servers["webjit"] = dict(command=str(binary), args=["mcp"],
             env={k: "" for k in env if k.endswith(("API_KEY", "AUTH_TOKEN"))})
@@ -108,10 +109,20 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     argv = ["claude", "-p", prompt, "--output-format", "json", "--verbose",
             "--bare", "--setting-sources", "", "--disable-slash-commands", "--no-chrome",
             "--no-session-persistence", "--strict-mcp-config", "--mcp-config", str(config),
-            "--permission-mode", "dontAsk", "--tools", "" if arm == "webjit" else "Bash",
-            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if arm == "webjit" else "Bash(agent-browser:*)",
+            "--permission-mode", "dontAsk", "--tools", "" if is_webjit else "Bash",
+            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
             "--disallowedTools", "mcp__webjit__run,WebFetch,WebSearch",
             "--append-system-prompt-file", str(artifacts / f"{arm}-guidance.md")]
+    if arm == "webjit-hook":
+        # --bare explicitly skips hooks. Empty setting-sources still excludes
+        # ambient config, while the explicit --settings file remains enabled.
+        argv.remove("--bare")
+        settings = run / "hook-settings.json"
+        import shlex
+        settings.write_text(json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
+            {"type": "command", "command": shlex.quote(str(binary)) + " hook prompt", "timeout": 5}
+        ]}]}}))
+        argv.extend(["--settings", str(settings)])
     stem = f"{task['id']}-{repeat}-{arm}-{phase}"
     raw, stderr = artifacts / f"{stem}.json", artifacts / f"{stem}.stderr"
     row = dict(task=task["id"], repeat=repeat, arm=arm, phase=phase,
@@ -137,7 +148,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         row["wall_seconds"] = round(time.perf_counter() - started, 3)
         row.update(summarize(raw.read_text(), proc.returncode))
         available = row["tools_available"]
-        if arm == "webjit":
+        if is_webjit:
             if set(available) != {"mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"}:
                 raise ValueError(f"Unexpected webjit tool set: {available}")
         elif available != ["Bash"]:
@@ -148,7 +159,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         row["error"] = f"{type(exc).__name__}: {exc}"
     finally:
         row.setdefault("wall_seconds", round(time.perf_counter() - started, 3))
-        cleanup = [str(binary), "browser", "stop"] if arm == "webjit" else ["agent-browser", "close"]
+        cleanup = [str(binary), "browser", "stop"] if is_webjit else ["agent-browser", "close"]
         try:
             command(cleanup, env=env, cwd=run, timeout=20)
         except (OSError, subprocess.SubprocessError) as exc:
@@ -214,7 +225,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
     run.add_argument("--suite", choices=["smoke", "omw-easy"], default="smoke")
-    run.add_argument("--arms", default=",".join(ARMS))
+    run.add_argument("--arms", default="webjit,agent-browser")
     run.add_argument("--tasks", default="all", help="comma-separated task IDs, or all")
     run.add_argument("--repeats", type=int, default=1)
     run.add_argument("--phase", choices=["both", *PHASES], default="both")
@@ -272,7 +283,7 @@ def main():
                         chromium=str(Path(shutil.which("chromium")).absolute()),
                         chromium_version=command([shutil.which("chromium"), "--version"]),
                         parallel=args.parallel, guidance_sha256={})
-        if args.suite != "smoke":
+        if args.suite != "smoke" or "webjit-hook" in arms:
             # Cargo release tests can replace target/release/webjit during a run.
             # Freeze the exact release bytes once per label, outside resettable pairs.
             state.mkdir(parents=True, exist_ok=True)
@@ -281,10 +292,13 @@ def main():
                 shutil.copy2(WEBJIT, binary)
             if hashlib.sha256(binary.read_bytes()).hexdigest() != manifest["webjit_sha256"]:
                 raise ValueError("Frozen release differs from the current build; use a new --label")
-            manifest.update(suite=args.suite, prompt="task goal verbatim", webjit_binary=str(binary))
+            manifest["webjit_binary"] = str(binary)
+            if args.suite != "smoke":
+                manifest.update(suite=args.suite, prompt="task goal verbatim")
         for arm in arms:
-            guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if arm == "webjit" else ["agent-browser", "skills", "get", "core"])
-            guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if arm == "webjit" else
+            is_webjit = arm in {"webjit", "webjit-hook"}
+            guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if is_webjit else ["agent-browser", "skills", "get", "core"])
+            guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if is_webjit else
                          "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
             manifest["guidance_sha256"][arm] = hashlib.sha256(guidance.encode()).hexdigest()
             if not manifest_path.exists():
