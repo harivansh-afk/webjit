@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance infinite_scroll</title>
+<main><p>9 total records</p><ul id="items"></ul><div id="sentinel" style="height:80px">Scroll for more</div></main><script>let n=0;function batch(){for(let i=0;i<3&&n<9;i++){n++;items.insertAdjacentHTML("beforeend",`<li style="height:220px">Scroll record ${n}</li>`)}if(n===9)sentinel.textContent="All records loaded"}batch();addEventListener("scroll",()=>{if(innerHeight+scrollY>=document.body.scrollHeight-100)batch()})</script>

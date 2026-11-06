@@ -1,0 +1,5 @@
+navigate('{{base}}/bestbuy_open_box/index.html')
+click('checkbox "Open box"')
+expect_text('7 results')
+assert not exists('listitem')
+done('0 products')

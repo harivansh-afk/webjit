@@ -1,0 +1,5 @@
+navigate('{{base}}/validation/index.html')
+fill('textbox "Email"', 'invalid')
+click('button "Save"')
+expect('alert')
+done(read('alert'))

@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance load_more</title>
+<main><p id="count">3 of 9 records</p><ul id="items"></ul><button id="more" onclick="batch()">Load more</button></main><script>let n=0;function batch(){for(let i=0;i<3&&n<9;i++){n++;items.insertAdjacentHTML("beforeend",`<li>Batch record ${n}</li>`)}count.textContent=`${n} of 9 records`;if(n===9)more.remove()}batch()</script>
