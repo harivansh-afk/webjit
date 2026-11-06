@@ -3779,6 +3779,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "directories",
+ "libc",
  "serde",
  "serde_json",
  "thiserror 1.0.69",

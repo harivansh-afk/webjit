@@ -282,7 +282,7 @@ impl Mcp {
 fn result(value: anyhow::Result<serde_json::Value>) -> CallToolResult {
     let mut value = match value {
         Ok(value) => value,
-        Err(error) => serde_json::json!({"ok":false,"error":error.to_string()}),
+        Err(error) => serde_json::json!({"ok":false,"error":format!("{error:#}")}),
     };
     if let Some(object) = value.as_object_mut() {
         object.remove("effect");

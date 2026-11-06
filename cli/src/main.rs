@@ -168,11 +168,7 @@ async fn main() -> std::process::ExitCode {
         Ok(true) => std::process::ExitCode::SUCCESS,
         Ok(false) => std::process::ExitCode::FAILURE,
         Err(error) => {
-            let message = if cli.verbose {
-                format!("{error:#}")
-            } else {
-                error.to_string().replace('\n', " ")
-            };
+            let message = format!("{error:#}");
             if cli.json {
                 println!("{}", json!({"ok":false,"error":message}));
             } else {

@@ -178,10 +178,12 @@ fn discover() -> Result<Binary> {
     for root in [
         PathBuf::from("/Applications"),
         directories::BaseDirs::new()
-            .unwrap()
-            .home_dir()
-            .join("Applications"),
-    ] {
+            .map(|base| base.home_dir().join("Applications"))
+            .unwrap_or_default(),
+    ]
+    .into_iter()
+    .filter(|root| !root.as_os_str().is_empty())
+    {
         for app in [
             "Google Chrome",
             "Chromium",
@@ -224,14 +226,17 @@ impl State {
 }
 
 pub fn state_dir() -> PathBuf {
-    let base = directories::BaseDirs::new().expect("home directory must be available");
     std::env::var_os("XDG_STATE_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            base.state_dir()
-                .map(PathBuf::from)
-                .unwrap_or_else(|| base.data_local_dir().join("state"))
+            directories::BaseDirs::new()
+                .map(|base| {
+                    base.state_dir()
+                        .map(PathBuf::from)
+                        .unwrap_or_else(|| base.data_local_dir().join("state"))
+                })
+                .unwrap_or_else(|| webjit_core::data_dir().join("state"))
         })
         .join(webjit_core::APP_NAME)
 }
@@ -240,6 +245,78 @@ fn state_path() -> PathBuf {
 }
 fn load() -> Option<State> {
     serde_json::from_slice(&fs::read(state_path()).ok()?).ok()
+}
+fn save(s: &State) -> Result<()> {
+    let tmp = state_dir().join("browser.json.tmp");
+    fs::write(&tmp, serde_json::to_vec_pretty(s)?)?;
+    fs::rename(tmp, state_path())?;
+    Ok(())
+}
+
+/// Recover a launch interrupted before the state file was written. Never adopt
+/// a PID from a profile lock unless its command names our exact profile.
+fn owned() -> Option<State> {
+    if let Some(s) = load().filter(State::alive) {
+        return Some(s);
+    }
+    let profile = webjit_core::data_dir().join("profile");
+    let lock = fs::read_link(profile.join("SingletonLock")).ok()?;
+    let pid: u32 = lock.to_str()?.rsplit_once('-')?.1.parse().ok()?;
+    let start_ticks = birth(pid)?;
+    let command = process_command(pid)?;
+    let port = profile_port(&command, &profile)?
+        .filter(|port| *port != 0)
+        .or_else(|| {
+            fs::read_to_string(profile.join("DevToolsActivePort"))
+                .ok()?
+                .lines()
+                .next()?
+                .parse()
+                .ok()
+        })
+        .filter(|port| *port != 19222)?;
+    Some(State {
+        pid,
+        port,
+        profile,
+        start_ticks,
+        headless: command
+            .split_whitespace()
+            .any(|a| a.starts_with("--headless")),
+        browser_kind: None,
+    })
+}
+
+#[cfg(target_os = "linux")]
+fn process_command(pid: u32) -> Option<String> {
+    // Chromium may replace argv with one space-separated process title.
+    Some(
+        fs::read_to_string(format!("/proc/{pid}/cmdline"))
+            .ok()?
+            .replace('\0', " "),
+    )
+}
+#[cfg(not(target_os = "linux"))]
+fn process_command(pid: u32) -> Option<String> {
+    let output = Command::new("ps")
+        .args(["-ww", "-p", &pid.to_string(), "-o", "command="])
+        .output()
+        .ok()?;
+    output.status.success().then_some(())?;
+    String::from_utf8(output.stdout).ok()
+}
+fn profile_port(command: &str, profile: &std::path::Path) -> Option<Option<u16>> {
+    let command = format!(" {} ", command.trim());
+    if !command.contains(&format!(" --user-data-dir={} ", profile.display())) {
+        return None;
+    }
+    // Wrappers may prepend a port; Chrome uses the last switch.
+    Some(
+        command
+            .split_whitespace()
+            .filter_map(|arg| arg.strip_prefix("--remote-debugging-port=")?.parse().ok())
+            .next_back(),
+    )
 }
 #[cfg(target_os = "linux")]
 fn birth(pid: u32) -> Option<String> {
@@ -256,11 +333,17 @@ fn birth(pid: u32) -> Option<String> {
         return None;
     }
     let output = Command::new("ps")
-        .args(["-p", &pid.to_string(), "-o", "lstart="])
+        .args(["-p", &pid.to_string(), "-o", "stat=", "-o", "lstart="])
         .output()
         .ok()?;
-    let stamp = String::from_utf8(output.stdout).ok()?.trim().to_owned();
-    (output.status.success() && !stamp.is_empty()).then_some(stamp)
+    let text = String::from_utf8(output.stdout).ok()?;
+    output.status.success().then_some(())?;
+    process_stamp(&text)
+}
+#[cfg(any(not(target_os = "linux"), test))]
+fn process_stamp(text: &str) -> Option<String> {
+    let (state, stamp) = text.trim().split_once(char::is_whitespace)?;
+    (!state.starts_with('Z') && !stamp.trim().is_empty()).then(|| stamp.trim().to_owned())
 }
 fn client() -> reqwest::Client {
     reqwest::Client::builder()
@@ -285,11 +368,10 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
         version(endpoint).await.map_err(|_| anyhow::anyhow!("No Chrome answers at {endpoint}; run `webjit browser start` and omit --cdp, or launch Chrome with --remote-debugging-port=<port> and a separate --user-data-dir"))?;
         return Ok(endpoint.to_owned());
     }
-    if let Some(s) = load().filter(State::alive) {
-        version(&s.endpoint())
-            .await
-            .context("Owned browser is unresponsive; run `webjit browser stop` then retry")?;
-        return Ok(s.endpoint());
+    if let Some(s) = owned().filter(|_| state_path().exists()) {
+        if version(&s.endpoint()).await.is_ok() {
+            return Ok(s.endpoint());
+        }
     }
     run(&BrowserCmd::Start {
         headed: false,
@@ -305,38 +387,54 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
 
 pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
     fs::create_dir_all(state_dir())?;
-    let lock = fs::OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .open(state_dir().join("browser.lock"))?;
-    // Serializes start/stop/status across CLI processes; released on file close.
-    if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } != 0 {
-        bail!("lock browser state");
-    }
+    let _lock = lock(state_dir().join("browser.lock")).await?;
     match cmd {
         BrowserCmd::Start { headed, headless } => start(*headed, *headless).await,
         BrowserCmd::Stop => stop().await,
         BrowserCmd::Status => status().await,
-        BrowserCmd::Install { manifest } => {
-            if let Some(installed) = crate::browser_install::install(manifest.as_deref()).await? {
-                Ok(
-                    json!({"version":installed.chromium,"kind":"patched prebuilt","path":installed.path,"text":format!("Installed patched prebuilt Chromium {}: {}",installed.chromium,installed.path.display())}),
-                )
-            } else {
-                eprintln!("webjit: stock Chrome uses standard CDP; native actions, native settle, and Agent.fetch are unavailable");
-                install().await
-            }
+        BrowserCmd::Install { manifest } => install_browser(manifest.as_deref()).await,
+    }
+}
+
+pub(crate) async fn lock(path: PathBuf) -> Result<fs::File> {
+    tokio::task::spawn_blocking(move || {
+        fs::create_dir_all(path.parent().context("lock directory missing")?)?;
+        let lock = fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&path)?;
+        // Serializes start/stop/status across CLI processes; released on file close.
+        if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } != 0 {
+            bail!(
+                "cannot lock {}: {}; retry the command",
+                path.display(),
+                std::io::Error::last_os_error()
+            );
         }
+        Ok(lock)
+    })
+    .await?
+}
+
+async fn install_browser(manifest: Option<&str>) -> Result<Value> {
+    if let Some(installed) = crate::browser_install::install(manifest).await? {
+        Ok(
+            json!({"version":installed.chromium,"kind":"patched prebuilt","path":installed.path,"text":format!("Installed patched prebuilt Chromium {}: {}",installed.chromium,installed.path.display())}),
+        )
+    } else {
+        eprintln!("webjit: stock Chrome uses standard CDP; native actions, native settle, and Agent.fetch are unavailable");
+        install().await
     }
 }
 async fn status() -> Result<Value> {
-    let Some(s) = load().filter(State::alive) else {
+    let Some(s) = owned() else {
         return Ok(json!({"running":false,"text":"owned browser stopped"}));
     };
+    save(&s)?;
     let v = version(&s.endpoint())
         .await
-        .context("owned browser process exists but CDP is unavailable")?;
+        .context("owned browser process exists but CDP is unavailable; run `webjit browser start` to recover, or `webjit browser stop`")?;
     let tabs: Vec<Value> = client()
         .get(format!("{}/json/list", s.endpoint()))
         .send()
@@ -357,8 +455,10 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     if headed && !display {
         bail!("No display is available; use --headless or attach with --cdp to a desktop browser");
     }
-    if let Some(s) = load().filter(State::alive) {
-        if headed && !s.headless {
+    if let Some(s) = owned() {
+        save(&s)?;
+        let ready = wait_ready(&s).await;
+        if ready && headed && !s.headless {
             let browser = webjit_cdp::Browser::connect(&s.endpoint()).await?;
             if let Some(tab) = browser.targets().await?.first() {
                 let window = browser
@@ -382,8 +482,8 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
             }
             return status().await;
         }
-        if (headed && s.headless) || (headless && !s.headless) {
-            eprintln!("webjit: restarting browser to change display mode; profile is preserved, tabs will close");
+        if !ready || (headed && s.headless) || (headless && !s.headless) {
+            eprintln!("webjit: restarting browser to recover or change display mode; profile is preserved, tabs will close");
             stop().await?;
         } else {
             return status().await;
@@ -398,7 +498,17 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     drop(probe);
     let profile = webjit_core::data_dir().join("profile");
     fs::create_dir_all(&profile)?;
-    let binary = discover()?;
+    let binary = match discover() {
+        Ok(binary) => binary,
+        Err(error) if std::env::var_os("WEBJIT_CHROMIUM").is_some_and(|v| !v.is_empty()) => {
+            return Err(error)
+        }
+        Err(_) => {
+            eprintln!("webjit: no browser found; running `webjit browser install` (one attempt)");
+            install_browser(None).await.context("Automatic browser installation failed; install Chromium with your package manager and set WEBJIT_CHROMIUM, then retry")?;
+            discover()?
+        }
+    };
     let log = fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -443,6 +553,10 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     }
     let mut child = command.spawn().context("launch Chromium")?;
     let pid = child.id();
+    // Retain and reap the child even when this async start future is cancelled.
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
     let s = State {
         pid,
         port,
@@ -451,41 +565,51 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
         headless: headless || !display,
         browser_kind: Some(binary.kind),
     };
-    for _ in 0..150 {
-        if child.try_wait()?.is_some() {
-            bail!(
-                "Chromium exited; see {}",
-                state_dir().join("browser.log").display()
-            );
+    if let Err(e) = save(&s) {
+        unsafe {
+            libc::kill(-(pid as i32), libc::SIGTERM);
         }
-        if version(&s.endpoint()).await.is_ok() {
-            let tmp = state_dir().join("browser.json.tmp");
-            if let Err(e) = (|| -> Result<()> {
-                fs::write(&tmp, serde_json::to_vec_pretty(&s)?)?;
-                fs::rename(tmp, state_path())?;
-                Ok(())
-            })() {
-                unsafe {
-                    libc::kill(-(pid as i32), libc::SIGTERM);
-                }
-                let _ = child.wait();
-                return Err(e);
-            }
-            return status().await;
-        }
-        tokio::time::sleep(Duration::from_millis(100)).await;
+        return Err(e);
     }
+    if wait_ready(&s).await {
+        return status().await;
+    }
+    let exited = !s.alive();
     unsafe {
         libc::kill(-(pid as i32), libc::SIGTERM);
     }
-    let _ = child.wait();
+    let reason = if exited {
+        fs::read_to_string(state_dir().join("browser.log"))
+            .ok()
+            .and_then(|log| {
+                log.lines()
+                    .rev()
+                    .find(|line| !line.trim().is_empty())
+                    .map(str::to_owned)
+            })
+            .unwrap_or_else(|| "Chromium exited during launch".into())
+    } else {
+        "Chromium CDP did not become ready".into()
+    };
     bail!(
-        "Chromium CDP did not become ready; see {}",
+        "{reason}; see {}; install Chromium with your package manager and set WEBJIT_CHROMIUM to its executable, or retry `webjit browser start`",
         state_dir().join("browser.log").display()
     )
 }
+async fn wait_ready(s: &State) -> bool {
+    for _ in 0..150 {
+        if !s.alive() {
+            return false;
+        }
+        if version(&s.endpoint()).await.is_ok() {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    false
+}
 async fn stop() -> Result<Value> {
-    if let Some(s) = load() {
+    if let Some(s) = owned() {
         if s.alive() {
             if unsafe { libc::kill(-(s.pid as i32), libc::SIGTERM) } != 0 {
                 return Err(std::io::Error::last_os_error().into());
@@ -619,7 +743,7 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
         }
         Err(e) => e.to_string(),
     };
-    let owned = load().filter(State::alive);
+    let owned = owned();
     let endpoint = explicit
         .map(str::to_owned)
         .or_else(|| owned.as_ref().map(State::endpoint));
@@ -688,6 +812,76 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn recovery_handles_chromium_process_titles_and_wrapper_switches() {
+        let profile = std::path::Path::new("/tmp/our profile");
+        assert_eq!(profile_port("chromium --remote-debugging-port=19222 --user-data-dir=/tmp/our profile --remote-debugging-port=39877 --headless=new", profile), Some(Some(39877)));
+        assert_eq!(
+            profile_port(
+                "chromium --user-data-dir=/tmp/our profile-other --remote-debugging-port=39877",
+                profile
+            ),
+            None
+        );
+        assert_eq!(
+            profile_port("chromium --user-data-dir=/tmp/our profile", profile),
+            Some(None)
+        );
+    }
+    #[test]
+    fn ps_birth_rejects_zombies() {
+        assert_eq!(process_stamp("Z+ Fri Nov 6 12:00:00 2026"), None);
+        assert_eq!(process_stamp(""), None);
+        assert_eq!(
+            process_stamp("Ss Fri Nov 6 12:00:00 2026"),
+            Some("Fri Nov 6 12:00:00 2026".into())
+        );
+    }
+
+    #[test]
+    fn exited_child_is_not_alive_before_reaping() {
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .arg("--list")
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        for _ in 0..100 {
+            if birth(child.id()).is_none() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let alive = birth(child.id()).is_some();
+        child.wait().unwrap();
+        assert!(!alive, "an exited, unreaped child must not count as alive");
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn file_lock_serializes_without_blocking_async_runtime() {
+        let root = std::env::temp_dir().join(format!(
+            "webjit-lock-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let path = root.join("session.lock");
+        let first = lock(path.clone()).await.unwrap();
+        let mut second = tokio::spawn(lock(path));
+        assert!(tokio::time::timeout(Duration::from_millis(50), &mut second)
+            .await
+            .is_err());
+        drop(first);
+        drop(
+            tokio::time::timeout(Duration::from_secs(2), second)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap(),
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn pid_identity_rejects_reused_pid() {
         let pid = std::process::id();

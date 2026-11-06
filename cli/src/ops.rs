@@ -24,6 +24,7 @@ impl Ops {
     ) -> Result<(Arc<Browser>, Arc<ChromeSurface>)> {
         let _s = span("connect");
         let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
+        let creation_lock = session::lock(name).await?;
         let browser = Arc::new(Browser::connect(&endpoint).await?);
         let existing = session::load(name).filter(|s| s.cdp == endpoint);
         let target = match (existing, create_url) {
@@ -42,7 +43,8 @@ impl Ops {
                 id
             }
         };
-        let surface = ChromeSurface::attach(&browser, &target, true).await?;
+        let mut surface = ChromeSurface::attach(&browser, &target, true).await?;
+        surface._session_lock = Some(creation_lock);
         Ok((browser, Arc::new(surface)))
     }
 
