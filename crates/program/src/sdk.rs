@@ -34,6 +34,247 @@ pub fn atlas_origins(value: &Value) -> Vec<String> {
     origins.dedup();
     origins
 }
+/// Identify software using only passive, same-origin visit evidence. Confidence is a
+/// deterministic score (0..100), not a statistical probability. Conflicts fail closed.
+pub fn fingerprint(records: &[Value], origin: &str) -> Value {
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut hints: BTreeMap<&str, BTreeMap<String, u64>> = BTreeMap::new();
+    let mut hint = |id: &'static str, score: u64, evidence: String| {
+        hints.entry(id).or_default().insert(evidence, score);
+    };
+    let products = [
+        ("mediawiki", "mediawiki"),
+        ("discourse", "discourse"),
+        ("wordpress", "wordpress"),
+        ("shopify", "shopify"),
+        ("gitlab", "gitlab"),
+        ("mastodon", "mastodon"),
+        ("lemmy", "lemmy"),
+        ("canvas", "canvas lms"),
+        ("moodle", "moodle"),
+        ("ghost", "ghost"),
+        ("jira-cloud", "jira"),
+        ("confluence-cloud", "confluence"),
+        ("zendesk", "zendesk"),
+        ("greenhouse", "greenhouse"),
+        ("lever", "lever"),
+    ];
+    let tags = regex::Regex::new(r"(?is)<meta\b[^>]*>").unwrap();
+    let attrs = regex::Regex::new(r#"(?i)\b(name|content)\s*=\s*["']([^"']*)["']"#).unwrap();
+    let scripts = regex::Regex::new(r#"(?is)<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']"#).unwrap();
+    for r in records {
+        let Ok(u) = url::Url::parse(r["request"]["url"].as_str().unwrap_or("")) else {
+            continue;
+        };
+        if u.origin().ascii_serialization() != origin
+            || !(200..300).contains(&r["response"]["status"].as_u64().unwrap_or(0))
+        {
+            continue;
+        }
+        if let Some(headers) = r["response"]["headers"].as_object() {
+            for (name, value) in headers {
+                let name = name.to_ascii_lowercase();
+                if matches!(name.as_str(), "x-powered-by" | "x-generator" | "server") {
+                    let value = value.as_str().unwrap_or("").to_ascii_lowercase();
+                    for (id, marker) in products {
+                        if value
+                            .split(|c: char| !c.is_ascii_alphanumeric())
+                            .collect::<Vec<_>>()
+                            .windows(marker.split_whitespace().count())
+                            .any(|w| w.join(" ") == marker)
+                        {
+                            hint(id, 95, format!("header:{name}:{marker}"));
+                        }
+                    }
+                }
+                if name == "x-discourse-route" {
+                    hint("discourse", 95, "header:x-discourse-route".into());
+                }
+                if name == "x-shopify-stage" {
+                    hint("shopify", 95, "header:x-shopify-stage".into());
+                }
+                if name == "x-gitlab-meta" {
+                    hint("gitlab", 95, "header:x-gitlab-meta".into());
+                }
+            }
+        }
+        let body = r["response"]["body"].as_str().unwrap_or("");
+        if r["response"]["mime"]
+            .as_str()
+            .unwrap_or("")
+            .contains("html")
+        {
+            // Only inspect tags: arbitrary article text mentioning a product is not evidence.
+            for tag in tags.find_iter(body) {
+                let a: BTreeMap<_, _> = attrs
+                    .captures_iter(tag.as_str())
+                    .map(|c| (c[1].to_ascii_lowercase(), c[2].to_ascii_lowercase()))
+                    .collect();
+                if a.get("name").is_some_and(|n| n == "generator") {
+                    for (id, marker) in products {
+                        if a.get("content").is_some_and(|v| {
+                            v == marker
+                                || v.starts_with(&format!("{marker} "))
+                                || v.starts_with(&format!("{marker}/"))
+                        }) {
+                            hint(id, 99, format!("meta:generator:{marker}"));
+                        }
+                    }
+                }
+            }
+            for c in scripts.captures_iter(body) {
+                let src = c[1].to_ascii_lowercase();
+                for (id, marker) in [
+                    ("discourse", "discourse-"),
+                    ("mediawiki", "/w/load.php"),
+                    ("wordpress", "/wp-includes/"),
+                    ("shopify", "cdn.shopify.com/"),
+                    ("gitlab", "/assets/webpack/"),
+                    ("moodle", "/lib/javascript.php"),
+                ] {
+                    if src.contains(marker) {
+                        hint(id, 80, format!("script:{marker}"));
+                    }
+                }
+            }
+        }
+        let path = u.path();
+        for (id, marker) in [
+            ("discourse", "/assets/discourse-"),
+            ("wordpress", "/wp-includes/"),
+            ("moodle", "/lib/javascript.php"),
+        ] {
+            if path.contains(marker) {
+                hint(id, 80, format!("script:{marker}"));
+            }
+        }
+        for (id, matched, score) in [
+            (
+                "mediawiki",
+                path == "/api.php"
+                    || path.ends_with("/w/api.php")
+                    || path.starts_with("/w/rest.php/")
+                    || path.starts_with("/rest.php/"),
+                92,
+            ),
+            ("wordpress", path.starts_with("/wp-json/"), 95),
+            ("gitlab", path.starts_with("/api/v4/"), 65),
+            (
+                "mastodon",
+                path == "/api/v1/instance" || path == "/api/v2/instance",
+                75,
+            ),
+            ("discourse", path == "/latest.json", 75),
+            ("shopify", path == "/products.json", 65),
+            ("canvas", path.starts_with("/api/v1/courses"), 70),
+            ("moodle", path == "/lib/ajax/service.php", 90),
+            ("ghost", path.starts_with("/ghost/api/content/"), 95),
+            (
+                "lemmy",
+                path.starts_with("/api/v3/") || path.starts_with("/api/v4/site"),
+                50,
+            ),
+            ("jira-cloud", path.starts_with("/rest/api/3/"), 75),
+            ("confluence-cloud", path.starts_with("/wiki/api/v2/"), 75),
+            ("zendesk", path.starts_with("/api/v2/help_center/"), 95),
+            ("greenhouse", path.starts_with("/v1/boards/"), 70),
+            ("lever", path.starts_with("/v0/postings/"), 70),
+        ] {
+            if matched {
+                hint(id, score, format!("path:{path}"));
+            }
+        }
+        let j: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+        let first = j.as_array().and_then(|a| a.first()).unwrap_or(&j);
+        for (id, matched) in [
+            (
+                "gitlab",
+                first["path_with_namespace"].is_string()
+                    && first["namespace"].is_object()
+                    && first["web_url"].is_string(),
+            ),
+            (
+                "canvas",
+                first["course_code"].is_string()
+                    && first["workflow_state"].is_string()
+                    && first["enrollment_term_id"].is_number(),
+            ),
+            (
+                "moodle",
+                j["siteurl"].is_string() && j["sitename"].is_string() && j["functions"].is_array(),
+            ),
+            (
+                "ghost",
+                j["posts"]
+                    .as_array()
+                    .and_then(|a| a.first())
+                    .is_some_and(|p| {
+                        p["uuid"].is_string()
+                            && p["slug"].is_string()
+                            && p.get("feature_image").is_some()
+                    })
+                    && j["meta"]["pagination"].is_object(),
+            ),
+            (
+                "mediawiki",
+                j["query"]["searchinfo"].is_object() && j["query"]["search"].is_array()
+                    || j["batchcomplete"].is_string() && j["query"].is_object(),
+            ),
+            (
+                "discourse",
+                j["topic_list"]["topics"].is_array() && j["users"].is_array(),
+            ),
+            (
+                "wordpress",
+                j["namespaces"].is_array() && j["routes"].is_object() && j["url"].is_string(),
+            ),
+            (
+                "mastodon",
+                j["uri"].is_string() && j["version"].is_string() && j["configuration"].is_object(),
+            ),
+            (
+                "lemmy",
+                j["site_view"]["site"].is_object() && j["version"].is_string(),
+            ),
+            (
+                "shopify",
+                j["products"].as_array().is_some_and(|p| {
+                    p.first().is_some_and(|p| {
+                        p["handle"].is_string()
+                            && p["variants"].is_array()
+                            && p["vendor"].is_string()
+                    })
+                }),
+            ),
+        ] {
+            if matched {
+                hint(id, 97, format!("json:{id}"));
+            }
+        }
+    }
+    let mut ranked: Vec<_> = hints
+        .into_iter()
+        .map(|(id, evidence)| {
+            let score = evidence.values().copied().max().unwrap_or(0);
+            let categories: BTreeSet<_> = evidence
+                .keys()
+                .filter_map(|s| s.split(':').next())
+                .collect();
+            (
+                id,
+                (score + (categories.len().saturating_sub(1) as u64 * 10)).min(100),
+                evidence.keys().cloned().collect::<Vec<_>>(),
+            )
+        })
+        .collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    if let Some((id, score, evidence)) = ranked.first() {
+        let trusted = *score >= 90 && !ranked.iter().skip(1).any(|r| r.1 >= 90);
+        return serde_json::json!({"id":if trusted {Some(id)} else {None}, "confidence":score, "evidence":evidence, "conflicted":ranked.iter().filter(|r| r.1 >= 90).count() > 1});
+    }
+    serde_json::json!({"id":null,"confidence":0,"evidence":[]})
+}
+
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
         let Ok(url) = url::Url::parse(url) else {
@@ -46,26 +287,78 @@ impl Sdk {
             return Ok(None);
         };
         let dir = root.join(host);
-        if !dir.join("sdk.py").is_file() {
-            return Ok(None);
+        let mut endpoints = Vec::new();
+        let mut origins = vec![url.origin().ascii_serialization()];
+        if dir.join("sdk.py").is_file() {
+            if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
+                return Err(format!("SDK {host}: missing Monty target"));
+            }
+            let metadata: Value = serde_json::from_slice(
+                &std::fs::read(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
+            )
+            .map_err(|e| e.to_string())?;
+            endpoints = metadata
+                .as_array()
+                .or_else(|| metadata["endpoints"].as_array())
+                .ok_or("atlas endpoints must be an array")?
+                .clone();
+            origins.extend(atlas_origins(&metadata));
         }
-        // Bind the recorded metadata to the runtime ABI without rewriting the frozen atlas.
-        // Pass-three sdk_monty.py contains CPython-only pagination generators.
-        if !dir.join("sdk_monty.py").exists() && !dir.join("sdk.monty.py").exists() {
-            return Err(format!("SDK {host}: missing Monty target"));
-        }
-        let metadata: Value = serde_json::from_str(
-            &std::fs::read_to_string(dir.join("endpoints.json")).map_err(|e| e.to_string())?,
-        )
-        .map_err(|e| e.to_string())?;
-        let mut endpoints = metadata
-            .as_array()
-            .or_else(|| metadata["endpoints"].as_array())
-            .ok_or("atlas endpoints must be an array")?
-            .clone();
-        let origins = atlas_origins(&metadata);
+        origins.sort();
+        origins.dedup();
         for e in &mut endpoints {
             e["observed_origins"] = serde_json::json!(origins);
+        }
+        let identities = read_optional(&dir.join("platform.json"))?;
+        let identity = &identities[url.origin().ascii_serialization()];
+        if let Some(platform) = identity["id"].as_str().filter(|id| {
+            !id.is_empty()
+                && id.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+                && identity["confidence"].as_u64().unwrap_or(0) >= 90
+        }) {
+            let shared = read_optional(
+                &root
+                    .join(".platforms")
+                    .join(platform)
+                    .join("endpoints.json"),
+            )?;
+            for e in shared.as_array().into_iter().flatten() {
+                if e["generated"] != true
+                    || e["method"] != "GET"
+                    || e["response_format"] != "json"
+                    || endpoints.iter().any(|h| {
+                        h["generated"] == true
+                            && (h["function"] == e["function"] || h["id"] == e["id"])
+                    })
+                {
+                    continue;
+                }
+                let id = e["id"].as_str().unwrap_or("");
+                if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                    continue;
+                }
+                let disabled = dir.join("disabled").join(format!(
+                    "{id}-{}-{}.json",
+                    url.scheme(),
+                    url.port_or_known_default().unwrap_or(0)
+                ));
+                let failures = read_optional(&disabled)?;
+                if !failures[url.origin().ascii_serialization()].is_null() {
+                    continue;
+                }
+                let mut bound = e.clone();
+                bound["origin"] = serde_json::json!(url.origin().ascii_serialization());
+                bound["page_origin"] = bound["origin"].clone();
+                bound["observed_origins"] = serde_json::json!(origins);
+                // Never import headers, source-host examples, or source-host origin grants.
+                bound["examples"] = serde_json::json!([]);
+                bound["platform"] = serde_json::json!(platform);
+                bound["_disabled_file"] = serde_json::json!(disabled);
+                endpoints.push(bound);
+            }
+        }
+        if endpoints.is_empty() {
+            return Ok(None);
         }
         let source = prelude(&endpoints)?;
         Ok(Some(Self { source, endpoints }))
@@ -186,6 +479,12 @@ impl Sdk {
     }
     pub fn authorize(&self, id: &str, raw: &str, method: &str) -> Result<(), String> {
         let e = self.endpoint(id)?;
+        if let Some(file) = e["_disabled_file"].as_str() {
+            let failures = read_optional(Path::new(file))?;
+            if let Some(reason) = failures[e["origin"].as_str().unwrap_or("")].as_str() {
+                return Err(format!("SDK platform function disabled for this host: {reason}; use the page or recompile this host"));
+            }
+        }
         let u = url::Url::parse(raw).map_err(|e| e.to_string())?;
         let origin = u.origin().ascii_serialization();
         if !matches!(u.scheme(), "https" | "http")
@@ -255,6 +554,40 @@ impl Sdk {
         }
         Ok(())
     }
+}
+
+fn read_optional(path: &Path) -> Result<Value, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Value::Null),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+fn disable_platform(path: &Path, origin: &str, reason: &str) -> Result<(), String> {
+    // One file per function and origin; serialize updates within this process.
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _lock = LOCK.lock().map_err(|e| e.to_string())?;
+    let mut failures = read_optional(path)?;
+    if failures.is_null() {
+        failures = serde_json::json!({});
+    }
+    failures[origin] = serde_json::json!(reason);
+    let parent = path.parent().ok_or("missing disable directory")?;
+    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    use std::{io::Write, os::unix::fs::OpenOptionsExt};
+    let mut output = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&tmp)
+        .map_err(|e| e.to_string())?;
+    output
+        .write_all(&serde_json::to_vec_pretty(&failures).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    output.sync_all().map_err(|e| e.to_string())?;
+    std::fs::rename(tmp, path).map_err(|e| e.to_string())
 }
 
 pub fn failure_class(error: &str) -> &'static str {
@@ -412,6 +745,16 @@ fn at(value: &Value, path: &Value) -> Value {
     v.clone()
 }
 pub fn rows(endpoint: &Value, response: &Value) -> Result<Value, String> {
+    if let Some(file) = endpoint["_disabled_file"].as_str() {
+        if let Err(reason) = validate(response, &endpoint["response_schema"], "$") {
+            disable_platform(
+                Path::new(file),
+                endpoint["origin"].as_str().unwrap_or(""),
+                &reason,
+            )?;
+            return Err(format!("{reason}; platform function disabled for this host; use the page or recompile this host"));
+        }
+    }
     let value = at(response, &endpoint["row_path"]);
     let items = value.as_array().cloned().unwrap_or_else(|| vec![value]);
     Ok(Value::Array(

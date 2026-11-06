@@ -294,3 +294,106 @@ async fn cookie_authenticated_cross_origin_program_and_sdk() -> Result<()> {
     page_server.abort();
     Ok(())
 }
+
+/// A real recording program learns on A; B contributes only its first document.
+/// In particular no response from B's API can train or repair the transferred SDK.
+async fn platform_cross_host(
+    source: &str,
+    target: &str,
+    route: &str,
+    platform: &str,
+) -> Result<()> {
+    let cdp = std::env::var("WEBJIT_CDP")?;
+    let browser = webjit_cdp::Browser::connect(&cdp).await?;
+    let tab = browser.new_target("about:blank", true).await?;
+    let page = browser.attach(&tab).await?;
+    let surface = Arc::new(BrowserSurface(page.clone()));
+    let tmp = Temp::new();
+    let atlas = tmp.0.join("atlas");
+    let visit = async {
+        page.cmd("Page.navigate", json!({"url":format!("{source}/")})).await?;
+        for _ in 0..200 {
+            if page.eval("location.origin").await? == source && page.eval("document.readyState").await? == "complete" { break; }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert_eq!(page.eval("location.origin").await?, source);
+        // This is the normal read-only host program which learns a site's data call.
+        let first = Executor::new(surface.clone()).with_sdk(None).run_python(&format!(
+            "r = fetch({})\nassert r['status'] == 200\ndone('recorded')", json!(format!("{source}{route}"))
+        )).await;
+        assert_eq!(first.status, Status::Done, "{}", first.reason);
+        page.conn.flush_recording().await;
+        let recorded = webjit_jit::collect::records(&page.conn);
+        let source_host = url::Url::parse(source)?.host_str().unwrap().to_owned();
+        let report = webjit_jit::ingest::compile_host(&recorded, &atlas.join(source_host)).await?;
+        assert_eq!(report["platforms"][source]["id"], platform);
+        let shared_file = atlas.join(".platforms").join(platform).join("endpoints.json");
+        let shared_before = std::fs::read(&shared_file)?;
+        let shared: Vec<Value> = serde_json::from_slice(&shared_before)?;
+        println!("compile_host={source} platform={platform} confidence={} signatures={}", report["platforms"][source]["confidence"], json!(shared.iter().map(|e| &e["signature"]).collect::<Vec<_>>()));
+        let target_host = url::Url::parse(target)?.host_str().unwrap().to_owned();
+        assert!(!atlas.join(&target_host).exists(), "B must be an unseen atlas host");
+        page.cmd("Page.navigate", json!({"url":format!("{target}/")})).await?;
+        for _ in 0..400 {
+            if page.eval("location.origin").await? == target && page.eval("document.readyState").await? == "complete" { break; }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert_eq!(page.eval("location.origin").await?, target);
+        page.conn.flush_recording().await;
+        let documents: Vec<_> = webjit_jit::collect::records(&page.conn).into_iter().filter(|r| {
+            r["origin"] == target && r["request"]["resource_type"] == "Document"
+                && r["response"]["mime"].as_str().unwrap_or("").contains("html")
+        }).collect();
+        assert!(!documents.is_empty(), "B's normal document must be recorded");
+        let detected = webjit_jit::platform::fingerprint(&documents, target);
+        assert_eq!(detected["id"], platform, "{detected}");
+        // Passive registration after B's normal document visit. No B API is compiled.
+        webjit_jit::ingest::compile_host(&documents, &atlas.join(&target_host)).await?;
+        assert_eq!(std::fs::read(&shared_file)?, shared_before);
+        let sdk = webjit_program::sdk::Sdk::load(&atlas, target).map_err(anyhow::Error::msg)?.unwrap();
+        let e = sdk.endpoints.iter().find(|e| e["platform"] == platform && e["template"].as_str().unwrap().split('?').next() == route.split('?').next()).unwrap();
+        assert_eq!(e["origin"], target);
+        let function = e["function"].as_str().unwrap();
+        let args = e["params"].as_array().unwrap().iter().map(|p| {
+            // Cast numeric query examples to the generated argument types.
+            let value = webjit_jit::pagination::cast(&p["example"], p["type"].as_str().unwrap()).unwrap_or(p["example"].clone());
+            webjit_jit::naming::repr(&value)
+        }).collect::<Vec<_>>().join(", ");
+        let program = format!("rows = site.{function}({args})\nassert len(rows) > 0\ndone(str({{'row_count':len(rows), 'sample':rows[0]}}))");
+        println!("target_host={target} platform={platform} confidence={} program={program}",detected["confidence"]);
+        let result = Executor::new(surface).with_sdk(Some(sdk)).run_python(&program).await;
+        println!("target_host={target} status={:?} result={} reason={}",result.status,result.answer,result.reason);
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+        let records = webjit_jit::collect::records(&page.conn);
+        let request = records.iter().rev().find(|r| r["request"]["url"].as_str().is_some_and(|u| u.starts_with(target) && u.contains(route.split('?').next().unwrap()))).unwrap();
+        assert_eq!(request["response"]["status"],200);
+        assert!(request["request"]["url"].as_str().unwrap().starts_with(&format!("{target}/")));
+        Ok::<_, anyhow::Error>(())
+    }.await;
+    browser.close_target(&tab).await?;
+    visit
+}
+
+#[tokio::test]
+#[ignore = "public MediaWiki hosts; requires isolated stock Chromium at WEBJIT_CDP"]
+async fn mediawiki_cross_host_platform_program() -> Result<()> {
+    platform_cross_host(
+        "https://en.wikipedia.org",
+        "https://www.mediawiki.org",
+        "/w/api.php?action=query&list=search&srsearch=Rust&format=json&srlimit=3",
+        "mediawiki",
+    )
+    .await
+}
+
+#[tokio::test]
+#[ignore = "public WordPress hosts; requires isolated stock Chromium at WEBJIT_CDP"]
+async fn wordpress_cross_host_platform_program() -> Result<()> {
+    platform_cross_host(
+        "https://wptavern.com",
+        "https://ma.tt",
+        "/wp-json/wp/v2/search?search=wordpress&per_page=3",
+        "wordpress",
+    )
+    .await
+}
