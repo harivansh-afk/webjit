@@ -80,6 +80,8 @@ impl Executor {
         let unverified = std::mem::take(&mut self.unverified);
         let navigation = self.first_navigation.take();
         let responses = std::mem::take(&mut self.sdk_responses);
+        let repaired_targets = std::mem::take(&mut self.repaired_targets);
+        let call_position = self.call_position;
         self.tree = None;
         let parent_expected = self.writes.expected.take();
         let parent_reports = std::mem::take(&mut self.writes.reports);
@@ -115,6 +117,8 @@ impl Executor {
         self.unverified = unverified;
         self.first_navigation = navigation.or_else(|| self.first_navigation.take());
         self.sdk_responses.extend(responses);
+        self.repaired_targets = repaired_targets;
+        self.call_position = call_position;
         if !accepted {
             return Err(format!("reuse {id} failed grounding or execution: {failure}; inspect the page and repair the program"));
         }

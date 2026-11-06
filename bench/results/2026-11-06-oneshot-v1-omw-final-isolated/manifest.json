@@ -1,0 +1,70 @@
+{
+  "tasks": [
+    {
+      "id": "271b36efd4346721b5542488ff997042",
+      "task_id": "271b36efd4346721b5542488ff997042",
+      "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+      "website": "https://www.bestbuy.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "828c2d98616a9478d5864d847d5a1b28",
+      "task_id": "828c2d98616a9478d5864d847d5a1b28",
+      "goal": "Go to https://www.justice.gov/ and Browse the list of Civil Division forms.",
+      "website": "https://www.justice.gov/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "4f903626f632586fe4728d6664947bab",
+      "task_id": "4f903626f632586fe4728d6664947bab",
+      "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+      "website": "https://www.justice.gov/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "180ed2ec377ef3a4af9035a21522091a",
+      "task_id": "180ed2ec377ef3a4af9035a21522091a",
+      "goal": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+      "website": "https://umich.edu/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "1fc28d91d25ccd1c6ba268101326a654",
+      "task_id": "1fc28d91d25ccd1c6ba268101326a654",
+      "goal": "Go to https://www.google.com/finance/ and Find the 5-day price chart for Bitcoin.",
+      "website": "https://www.google.com/finance/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "005be9dd91c95669d6ddde9ae667125c",
+      "task_id": "005be9dd91c95669d6ddde9ae667125c",
+      "goal": "Go to https://www.qatarairways.com/ and Find the weight of baggage allowance for economy class on Qatar Airways.",
+      "website": "https://www.qatarairways.com/",
+      "level": "easy",
+      "reference_length": 4
+    }
+  ],
+  "arms": [
+    "webjit"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "git_commit": "85ee963fc5aafe22f13aa86db555accc0c1c4916",
+  "webjit_sha256": "c0ca3e8da0050aabebc64b737bc7364e7143f9eaa464e47572a5a1c988086b8d",
+  "harness_sha256": "4e7ced04f117fd89aa53b00b42dd510291aed4f4957530e927c896229a9ecdd7",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 2,
+  "guidance_sha256": {
+    "webjit": "592d5a6c070d56438d1736b01fe05a40512923d1552706b0af39a23bb6c19e1a"
+  },
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/oneshot/.local/bench/2026-11-06-oneshot-v1-omw-final-isolated/webjit",
+  "suite": "omw-easy"
+}

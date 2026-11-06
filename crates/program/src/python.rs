@@ -496,6 +496,27 @@ impl Executor {
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
+        if matches!(
+            name,
+            "click" | "fill" | "select" | "read" | "read_lines" | "state" | "expect"
+        ) {
+            self.failure_target = target().ok().map(|target| {
+                target
+                    .r#ref
+                    .and_then(|id| self.brief_refs.get(&id))
+                    .map(|(role, name)| Target {
+                        role: role.clone(),
+                        name: name.clone(),
+                        ..Default::default()
+                    })
+                    .unwrap_or(target)
+            });
+        } else if name == "read_re" {
+            self.failure_target = Some(Target {
+                name: s(0)?,
+                ..Default::default()
+            });
+        }
         if name == "parallel_read" {
             let urls: Vec<String> = serde_json::from_value(object_json(
                 arg(args, 0, "urls").ok_or("urls required")?,
@@ -866,7 +887,23 @@ impl Executor {
                 } else {
                     None
                 };
-                match self.env(read_tree(selected)).await {
+                let deadline = Instant::now() + self.expect_wait;
+                let mut snapshot = self.env(read_tree(selected.clone())).await;
+                // A read may race one more hydration commit after settle. Retry
+                // the observation within the readiness budget; no write repeats.
+                while snapshot
+                    .as_ref()
+                    .err()
+                    .is_some_and(|e| e.contains("pending_render"))
+                    && Instant::now() < deadline
+                {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                    snapshot = match tokio::time::timeout_at(deadline.into(), self.env(read_tree(selected.clone()))).await {
+                        Ok(result) => result,
+                        Err(_) => Err("incomplete pending_render: read exceeded the readiness budget; retry after content renders".into()),
+                    };
+                }
+                match snapshot {
                     Ok(tree) => self.tree = Some(tree),
                     Err(error) => {
                         let reason = if error.contains("pending_render") {
@@ -1022,7 +1059,13 @@ impl Executor {
         if name == "read_lines" {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
-            let node = resolve_read(tree, &t).map_err(surface_error)?;
+            let node = resolve_read(tree, &t)
+                .or_else(|error| {
+                    webjit_core::resolve_write(tree, &t)
+                        .map(|(n, _)| n)
+                        .map_err(|_| error)
+                })
+                .map_err(surface_error)?;
             for n in node.walk() {
                 if let Some(href) = &n.href {
                     self.remember_hrefs(&format!("link -> {href}"), &tree.url);
@@ -1074,7 +1117,23 @@ impl Executor {
         let mut bytes = 0;
         let mut completed_lines = 0;
         let mut chunk_actions = self.action_serial;
+        let line_offsets: Vec<_> = std::iter::once(0)
+            .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+            .collect();
+        let mut feeds = HashMap::new();
+        let mut feed_index = 0;
         let result: Result<String, String> = async {
+            if source.len() > MAX_SOURCE {
+                return Err("MemoryError: program source exceeds 1 MiB".into());
+            }
+            // Parse the complete module before even its first navigation/write.
+            let parsed = parse_module(source).map_err(|e| format!("SyntaxError: {e}"))?;
+            let mut imports = Imports::default();
+            imports.visit_body(&parsed.syntax().body);
+            if let Some(error) = imports.error {
+                return Err(error);
+            }
+            let plan = super::validation::ValidationPlan::collect(&parsed.syntax().body, source);
             if !self.sdk_loaded {
                 let url = match self.sdk_url.clone() {
                     Some(url) => url,
@@ -1097,6 +1156,7 @@ impl Executor {
                     ReplProgress::Complete { repl: next, .. } => repl = Some(next),
                     _ => return Err("SDK prelude must only define functions".into()),
                 }
+                feed_index += 1;
             }
             loop {
                 if Instant::now() >= deadline {
@@ -1141,7 +1201,15 @@ impl Executor {
                         } else {
                             source.clone()
                         };
-                    let code = "\n".repeat(start - 1) + &guarded;
+                    let code = "
+"
+                    .repeat(start - 1)
+                        + &guarded;
+                    feeds.insert(
+                        format!("<python-input-{feed_index}>"),
+                        (start - 1, line_offsets[start - 1]),
+                    );
+                    feed_index += 1;
                     let mut progress = session.feed_start(&code, inputs, PrintWriter::Disabled);
                     loop {
                         let state = progress.map_err(|e| {
@@ -1164,10 +1232,30 @@ impl Executor {
                                 break;
                             }
                             ReplProgress::FunctionCall(call) => {
-                                step = 1 + code[..(call.position.start as usize).min(code.len())]
-                                    .bytes()
-                                    .filter(|b| *b == b'\n')
-                                    .count();
+                                self.call_position = feeds
+                                    .get(&call.position.filename)
+                                    .map(|(padding, offset)| {
+                                        offset
+                                            + (call.position.start as usize)
+                                                .saturating_sub(*padding)
+                                    })
+                                    .unwrap_or(usize::MAX);
+                                if self.call_position != usize::MAX {
+                                    step = line_offsets
+                                        .partition_point(|offset| *offset <= self.call_position);
+                                }
+                                let checks = plan.segment(self.call_position, &call.function_name);
+                                if let Some(failure) = self.validate_literals(checks).await? {
+                                    step = failure.line;
+                                    if checks.first().is_some_and(|c| c.scope == 0) {
+                                        return Err(failure.reason);
+                                    }
+                                    progress = call.resume(
+                                        ExtFunctionResult::Error(exception(failure.reason)),
+                                        PrintWriter::Disabled,
+                                    );
+                                    continue;
+                                }
                                 let result = tokio::time::timeout_at(
                                     deadline.into(),
                                     self.python_host(&call.function_name, &call.args, &mut vars),
@@ -1235,7 +1323,12 @@ impl Executor {
         });
         let (status, answer, reason, brief) = match result {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
-            Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
+            Err(reason) => (
+                Status::Deopt,
+                String::new(),
+                reason.chars().take(2400).collect(),
+                self.deopt_brief().await,
+            ),
         };
         let non_replayable = self.writes.attempted;
         let replay_prefix =

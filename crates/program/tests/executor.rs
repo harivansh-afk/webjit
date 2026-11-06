@@ -53,6 +53,8 @@ struct MockSurface {
     calls: Mutex<Vec<String>>,
     failure: Mutex<Option<&'static str>>,
     click_url: Mutex<Option<String>>,
+    predispatch_error: Mutex<Option<&'static str>>,
+    pending_settles: AtomicUsize,
     no_box: bool,
     delay: Duration,
     active: Arc<AtomicUsize>,
@@ -68,6 +70,8 @@ impl MockSurface {
             calls: Mutex::new(vec![]),
             failure: Mutex::new(None),
             click_url: Mutex::new(None),
+            predispatch_error: Mutex::new(None),
+            pending_settles: AtomicUsize::new(0),
             no_box: false,
             delay: Duration::ZERO,
             active: Arc::new(AtomicUsize::new(0)),
@@ -123,6 +127,9 @@ impl Surface for MockSurface {
         Ok(())
     }
     async fn click(&self, r: Ref) -> Result<webjit_core::Effect, SurfaceError> {
+        if let Some(error) = self.predispatch_error.lock().unwrap().take() {
+            return Err(SurfaceError::Action(error.into()));
+        }
         if self.no_box {
             return Err(SurfaceError::Action(format!(
                 "e{r} has no box (not rendered?)"
@@ -183,7 +190,11 @@ impl Surface for MockSurface {
         self.peak.fetch_max(n, Ordering::SeqCst);
         tokio::time::sleep(self.delay).await;
         self.active.fetch_sub(1, Ordering::SeqCst);
-        Ok(self.ready) // Fully rendered fixtures; readiness timeouts fail closed.
+        let pending = self
+            .pending_settles
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+            .is_ok();
+        Ok(self.ready && !pending)
     }
     async fn fetch(
         &self,
@@ -803,7 +814,7 @@ async fn python_done_accepts_values_and_repair_prefix_excludes_failed_steps() {
         .await;
     assert_eq!(o.status, Status::Done);
     assert!(o.answer.contains("42") && exec.unverified.is_empty());
-    let o = exec.run_python("navigate('https://example.com/login')\nclick('button Save draft')\nread('heading missing')").await;
+    let o = exec.run_python("navigate('https://example.com/login')\nclick('button Save draft')\nread('radio missing')").await;
     assert_eq!(o.status, Status::Deopt);
     assert!(
         o.replay_prefix.is_none(),
@@ -964,7 +975,9 @@ async fn readiness_timeout_refuses_reads_and_guards() {
     ] {
         let mut surface = MockSurface::new(vec![fixture()]);
         surface.ready = false;
-        let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
+        let mut exec = Executor::new(Arc::new(surface))
+            .with_sdk(None)
+            .with_expect_wait(Duration::ZERO);
         let out = exec.run_python(source).await;
         assert_eq!(out.status, Status::Deopt, "{source}");
         assert!(
@@ -974,4 +987,214 @@ async fn readiness_timeout_refuses_reads_and_guards() {
         );
         assert_eq!(exec.evidence_log[0]["ready"], false);
     }
+}
+
+#[tokio::test]
+async fn preflight_collects_literal_errors_before_any_segment_write() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone()).with_sdk(None).run_python(
+        "fill('textbox Email', 'changed')\nfill('radio Missing', 'x')\nfill('link Missing', 'y')\ndone('bad')"
+    ).await;
+    assert_eq!(out.status, Status::Deopt);
+    assert_eq!(out.step, 2);
+    assert!(out.reason.contains("2 problems"), "{}", out.reason);
+    assert!(out.reason.contains("radio Missing") && out.reason.contains("link Missing"));
+    assert!(out.reason.contains("e1"), "{}", out.reason);
+    assert_eq!(surface.count("fill"), 0);
+}
+
+#[tokio::test]
+async fn preflight_parses_the_entire_program_before_navigation() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .run_python("navigate('https://example.com/')\nclick('button Save')\nif :")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("SyntaxError"));
+    assert_eq!(surface.count("navigate"), 0);
+    assert_eq!(surface.count("click"), 0);
+}
+
+#[tokio::test]
+async fn entered_paths_validate_together_and_preserve_python_exception_handlers() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone()).with_sdk(None).run_python(
+        "try:\n    fill('textbox Email', 'changed')\n    fill('radio Missing', 'x')\n    fill('link Missing', 'y')\nexcept LookupError as error:\n    done(str(error))"
+    ).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(out.answer.contains("2 problems"), "{}", out.answer);
+    assert_eq!(surface.count("fill"), 0);
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .run_python(
+            "if True:\n    click('button Save')\nelse:\n    click('radio Missing')\ndone('ok')",
+        )
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(surface.count("click"), 1);
+}
+
+#[tokio::test]
+async fn preflight_uses_post_navigation_tree_and_keeps_dynamic_paths_lazy() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone()).with_sdk(None).run_python(
+        "navigate('https://example.com/')\nfill('textbox Email', 'changed')\nfill('radio Missing', 'x')\ndone('bad')"
+    ).await;
+    assert_eq!(out.status, Status::Deopt, "{}", out.reason);
+    assert_eq!(surface.count("navigate"), 1);
+    assert!(
+        surface
+            .calls()
+            .iter()
+            .position(|c| c.starts_with("navigate"))
+            .unwrap()
+            < surface.calls().iter().position(|c| c == "tree").unwrap()
+    );
+    assert_eq!(surface.count("fill"), 0);
+    assert_eq!(out.step, 3);
+    let out = Executor::new(surface.clone()).with_sdk(None).run_python(
+        "if False:\n    click('button Missing')\ntarget = 'button Save'\nclick(target)\ndone('ok')"
+    ).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+}
+
+#[tokio::test]
+async fn repairs_are_unique_visible_and_canonicalized_for_replay() {
+    let mut tree = fixture();
+    tree.root.children[0].name = "Add to Cart!".into();
+    let surface = Arc::new(MockSurface::new(vec![tree]));
+    let source = "pass\nclick('button \" add TO cart \"')\ndone('ok')";
+    let mut exec = Executor::new(surface.clone()).with_sdk(None);
+    let out = exec.run_python(source).await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(surface.count("click"), 1);
+    assert!(out.effects[0].repaired.as_ref().unwrap().contains("-> e1"));
+    assert!(exec.action_outcomes[0]["repaired"]
+        .as_str()
+        .unwrap()
+        .contains("-> e1"));
+    assert!(exec.canonical_python(source).contains("Add to Cart!"));
+
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .run_python("click('button Sav')\ndone('bad')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("ambiguous"));
+    assert_eq!(surface.count("click"), 0);
+}
+
+#[tokio::test]
+async fn forbidden_literal_url_prevents_earlier_writes_and_reports_all_problems() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let out = Executor::new(surface.clone()).with_sdk(None)
+        .with_navigation_policy(Some("https://example.com/"))
+        .run_python("fill('textbox Email','changed')\nfill('radio Missing','x')\nnavigate('https://evil.test/')\ndone('bad')").await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("2 problems"), "{}", out.reason);
+    assert!(out.reason.contains("not allowed"));
+    assert_eq!(surface.count("fill"), 0);
+    assert_eq!(surface.count("navigate"), 0);
+}
+
+#[tokio::test]
+async fn deopt_excerpts_are_bounded_and_show_candidate_context() {
+    let mut tree = fixture();
+    for i in 100..5000 {
+        tree.root.children.push(node(
+            i,
+            "paragraph",
+            &format!("Noise {i} {}", "x".repeat(100)),
+        ));
+    }
+    let out = Executor::new(Arc::new(MockSurface::new(vec![tree])))
+        .with_sdk(None)
+        .run_python("click('button Sav')\ndone('bad')")
+        .await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.brief.contains("https://example.com/"));
+    assert!(out.brief.contains("Save"));
+    assert!(!out.brief.contains("Noise 4999"));
+    assert!(out.brief.chars().count() + out.reason.chars().count() < 4900);
+}
+
+#[tokio::test]
+async fn rejected_grounding_can_materialize_focused_replay_context() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let out = exec.run_python("done('UNREAD-PRICE-992')").await;
+    assert_eq!(out.status, Status::Done);
+    assert!(!exec.unverified.is_empty());
+    assert!(out.brief.is_empty());
+    let context = exec.deopt_brief().await;
+    assert!(context.contains("url https://example.com/"));
+    assert!(context.contains("Save"));
+    assert!(context.chars().count() <= 2400);
+}
+
+#[tokio::test]
+async fn offscreen_repair_reveals_then_dispatches_once() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    *surface.predispatch_error.lock().unwrap() = Some("target is offscreen");
+    let reveal_surface = surface.clone();
+    let reveal: webjit_program::RevealTarget = Arc::new(move |id| {
+        let surface = reveal_surface.clone();
+        Box::pin(async move { surface.record(format!("reveal {id}")) })
+    });
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_reveal_target(reveal)
+        .run_python("click('button Save')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(surface.count("reveal"), 1);
+    assert_eq!(surface.count("click"), 1);
+    assert!(out.effects[0].repaired.is_some());
+}
+
+#[tokio::test]
+async fn pending_targets_and_reads_retry_within_the_readiness_budget() {
+    let mut pending = fixture();
+    pending.root.states.push("pending_render".into());
+    let mut ready = fixture();
+    ready
+        .root
+        .children
+        .push(node(90, "button", "Continue checkout"));
+    let surface = Arc::new(MockSurface::new(vec![pending, ready]));
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_expect_wait(Duration::from_secs(1))
+        .run_python("click('button \"Continue checkout\"')\ndone('ok')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(surface.count("click"), 1);
+    assert!(surface.calls().contains(&"click 90".into()));
+
+    let attempts = Arc::new(AtomicUsize::new(0));
+    let read_attempts = attempts.clone();
+    let read: webjit_program::ReadTree = Arc::new(move |_| {
+        let attempts = read_attempts.clone();
+        Box::pin(async move {
+            if attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                Err(SurfaceError::Action(
+                    "incomplete pending_render: hydration changed".into(),
+                ))
+            } else {
+                Ok(fixture())
+            }
+        })
+    });
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    surface.pending_settles.store(1, Ordering::SeqCst);
+    let out = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_read_tree(read)
+        .with_expect_wait(Duration::from_secs(1))
+        .run_python("done(read('heading'))")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(attempts.load(Ordering::SeqCst), 2);
+    assert_eq!(surface.count("click"), 0);
 }

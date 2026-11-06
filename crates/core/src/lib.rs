@@ -766,9 +766,291 @@ pub fn resolve<'a>(tree: &'a Tree, t: &Target) -> Result<&'a Node, SurfaceError>
     )))
 }
 
+/// Ignore typography only, never words or digits, when repairing a label.
+fn label_key(s: &str) -> String {
+    s.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+fn without_suffix(s: &str) -> String {
+    let mut end = s.len();
+    // A suffix must contain digits and only price/count punctuation and units.
+    // Keep names such as "Option 2" intact: bare numbers are not a count suffix.
+    for (i, ch) in s.char_indices().rev() {
+        if ch.is_ascii_digit() || ch.is_whitespace() || "()[]$€£¥.,:+-/".contains(ch) {
+            end = i;
+        } else {
+            break;
+        }
+    }
+    let suffix = &s[end..];
+    if suffix.chars().any(|c| c.is_ascii_digit()) && suffix.chars().any(|c| "()[]$€£¥".contains(c))
+    {
+        label_key(s[..end].trim_end())
+    } else {
+        label_key(s)
+    }
+}
+
+/// Writes accept an exact selector, or a single candidate at the first matching
+/// repair tier. Ambiguity at a stronger tier must never fall through to a weaker one.
+/// The boolean marks a repair so callers can expose it in effects and saved programs.
+pub fn resolve_write<'a>(tree: &'a Tree, t: &Target) -> Result<(&'a Node, bool), SurfaceError> {
+    if t.r#ref.is_some() {
+        return resolve(tree, t).map(|node| (node, false));
+    }
+    let role = t.role.trim().to_lowercase();
+    let nodes: Vec<_> = tree
+        .root
+        .walk()
+        .filter(|n| role.is_empty() || n.role.to_lowercase() == role)
+        .collect();
+    let exact: Vec<_> = nodes
+        .iter()
+        .copied()
+        .filter(|n| t.name.is_empty() || n.name == t.name)
+        .collect();
+    if !exact.is_empty() {
+        return exact
+            .get(t.index)
+            .copied()
+            .map(|n| (n, false))
+            .ok_or_else(|| lookup_error(tree, t, "index out of range"));
+    }
+    if t.index > 0 {
+        return Err(lookup_error(tree, t, "indexed target has no exact match"));
+    }
+    let want = label_key(&t.name);
+    let tiers: [Vec<_>; 4] = [
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| !want.is_empty() && label_key(&n.name) == want)
+            .collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| {
+                let name = label_key(&n.name);
+                !want.is_empty()
+                    && !name.is_empty()
+                    && (name.contains(&want) || want.contains(&name))
+            })
+            .collect(),
+        nodes
+            .iter()
+            .copied()
+            .filter(|n| {
+                let key = without_suffix(&n.name);
+                !key.is_empty() && key == without_suffix(&t.name)
+            })
+            .collect(),
+        // A named role is required for the weakest repair; never choose the only
+        // node on a page for an arbitrary unqualified string.
+        if role.is_empty() {
+            vec![]
+        } else {
+            nodes.clone()
+        },
+    ];
+    // Preserve the resolver's exact compatible-role matches before any weaker
+    // repair. A lone unrelated button must not beat a link with the requested label.
+    if tiers[0].is_empty() {
+        let aliases: Vec<_> = tree
+            .root
+            .walk()
+            .filter(|n| {
+                !want.is_empty() && compatible_role(&role, &n.role) && label_key(&n.name) == want
+            })
+            .collect();
+        match aliases.as_slice() {
+            [node] => return Ok((node, true)),
+            [] => (),
+            _ => return Err(lookup_error(tree, t, "ambiguous; use an exact role/name")),
+        }
+    }
+    for candidates in tiers {
+        match candidates.as_slice() {
+            [] => continue,
+            [node] => return Ok((node, true)),
+            _ => {
+                return Err(lookup_error(
+                    tree,
+                    t,
+                    "ambiguous; use an exact name or @index",
+                ))
+            }
+        }
+    }
+    Err(lookup_error(tree, t, "missing"))
+}
+
+/// Ranked, bounded candidates shared by validation and goal-sized deopt context.
+pub fn target_suggestions<'a>(tree: &'a Tree, t: &Target, limit: usize) -> Vec<&'a Node> {
+    let want = normalize(&t.name);
+    let key = label_key(&t.name);
+    let mut nodes: Vec<_> = tree
+        .root
+        .walk()
+        .filter(|n| (t.role.is_empty() || compatible_role(&t.role, &n.role)) && !n.name.is_empty())
+        .collect();
+    nodes.sort_by_key(|n| {
+        (
+            usize::from(label_key(&n.name) != key),
+            name_tier(&n.name, &want),
+            std::cmp::Reverse(
+                normalize(&n.name)
+                    .split_whitespace()
+                    .filter(|w| want.contains(w))
+                    .count(),
+            ),
+            typo_distance(&normalize(&n.name), &want),
+            n.r#ref,
+        )
+    });
+    nodes.truncate(limit);
+    nodes
+}
+
+fn lookup_error(tree: &Tree, t: &Target, reason: &str) -> SurfaceError {
+    let closest = target_suggestions(tree, t, 3)
+        .iter()
+        .map(|n| {
+            let name: String = n.name.chars().take(100).collect();
+            format!("{} {} (e{})", n.role, quote(&name), n.r#ref)
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    SurfaceError::Lookup(format!(
+        "{} {} ({reason}); closest: {}",
+        t.role,
+        quote(&t.name),
+        if closest.is_empty() {
+            "(none)"
+        } else {
+            &closest
+        }
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exact_compatible_labels_beat_weak_role_repairs_and_ambiguity_stops() {
+        let mut tree = tree();
+        tree.root.children[0].name = "Unrelated button".into();
+        tree.root.children[1].name = "Checkout".into();
+        let target = Target {
+            role: "button".into(),
+            name: "Checkout".into(),
+            ..Default::default()
+        };
+        assert_eq!(resolve_write(&tree, &target).unwrap().0.r#ref, 3);
+        tree.root.children[2].name = "Checkout".into();
+        assert!(resolve_write(&tree, &target)
+            .unwrap_err()
+            .to_string()
+            .contains("ambiguous"));
+    }
+
+    #[test]
+    fn write_repairs_require_one_candidate_at_the_first_matching_tier() {
+        let mut tree = tree();
+        tree.root.children[0].name = "Add to Cart!".into();
+        tree.root.children[1].role = "button".into();
+        tree.root.children[1].name = "Add".into();
+        for name in ["add TO cart", "Add to Cart", "to cart"] {
+            let (node, repaired) = resolve_write(
+                &tree,
+                &Target {
+                    role: "button".into(),
+                    name: name.into(),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(node.r#ref, 2);
+            assert!(repaired);
+        }
+        assert!(resolve_write(
+            &tree,
+            &Target {
+                role: "button".into(),
+                name: "ad".into(),
+                ..Default::default()
+            }
+        )
+        .is_err());
+        tree.root.children[0].name = "Cart (3) $50.00".into();
+        let (node, repaired) = resolve_write(
+            &tree,
+            &Target {
+                role: "button".into(),
+                name: "Cart (2) $45.00".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(node.r#ref, 2);
+        assert!(repaired);
+        tree.root.children[1].name = "Cart (4) $60.00".into();
+        assert!(resolve_write(
+            &tree,
+            &Target {
+                role: "button".into(),
+                name: "Cart (2) $45.00".into(),
+                ..Default::default()
+            }
+        )
+        .is_err());
+        tree.root.children.retain(|n| n.r#ref == 2);
+        let (_, repaired) = resolve_write(
+            &tree,
+            &Target {
+                role: "button".into(),
+                name: "Basket".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(repaired);
+    }
+
+    #[test]
+    fn normalized_write_matches_cannot_select_the_first_of_duplicate_labels() {
+        let mut tree = tree();
+        tree.root.children[0].name = "Add to Cart".into();
+        tree.root.children[1].role = "button".into();
+        tree.root.children[1].name = "Add-to-Cart!".into();
+        assert!(resolve_write(
+            &tree,
+            &Target {
+                role: "button".into(),
+                name: "add to cart".into(),
+                ..Default::default()
+            }
+        )
+        .is_err());
+        // Explicit exact selectors retain ordinal behavior.
+        assert_eq!(
+            resolve_write(
+                &tree,
+                &Target {
+                    role: "button".into(),
+                    name: "Add to Cart".into(),
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+            .0
+            .r#ref,
+            2
+        );
+    }
 
     fn tree() -> Tree {
         Tree {
