@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, HashSet};
 pub const KEY: &str = "__webjit_write_contracts:";
 #[derive(Default)]
 pub(super) struct Writes {
+    // None collects first-run effects. Some installs a stored replay contract,
+    // including an empty legacy contract. Navigation policy is independent.
     pub expected: Option<Vec<Value>>,
     pub reports: Vec<Value>,
     pub seen: HashSet<String>,
@@ -50,9 +52,16 @@ impl Executor {
     pub fn write_attempted(&self) -> bool {
         self.writes.attempted
     }
+    /// A rejected stored contract must return to the caller, not fall through
+    /// to a fresh execution of the same program without that contract.
+    pub fn write_contract_failed(&self) -> bool {
+        self.writes.expected.as_ref().is_some_and(|expected| {
+            self.writes.failed.is_some() || expected.len() != self.writes.reports.len()
+        })
+    }
     pub(super) fn before_write(&mut self, identity: Value, again: bool) -> Result<String, String> {
         let key = digest(&identity);
-        let replay = self.writes.expected.is_some() || self.navigation_policy.is_some();
+        let replay = self.writes.expected.is_some();
         let failure = if let Some(reason) = &self.writes.failed {
             Some(reason.clone())
         } else if replay
