@@ -1,116 +1,124 @@
-# Rust compiler port
+# Local atlas compiler
 
-The site compiler runs from the `webjit` executable. Warm answer execution is in
-process; post-run ingest is a detached invocation of the same executable, bounded
-at 90 seconds. Compilation failure does not change the task result. Successful
-ingest deletes the raw recording; failures retain the newest 20 runs. Atlas writes
-remain locked per host, atomic per file, with `sdk.py` published last.
+The compiler is part of `webjit`. It never calls a model or reads provider
+credentials. `jit ingest <requests.jsonl>` and `jit compile <directory>` turn
+recorded responses into per-host URL templates, response schemas, and typed
+Python functions. Browser programs call them as `site.function(...)`.
 
-## Compatibility evidence
+Compilation retains atlas identities, endpoint/schema metadata, SDK source
+variants (`sdk.py` and `sdk.monty.py`), and the `sdk_brief.md` readiness contract.
+Model label probabilities, field labels, label caches and `labels.json` are no
+longer produced or consulted. Existing function and argument names survive
+incremental ingestion. New names come from resource paths, GraphQL operation
+names and query keys, with deterministic collision suffixes. Row names preserve
+the response fields; docstrings describe fields and arguments.
 
-The original Python suite passed: **77 tests, plus one subtest**. Rust retains the
-names and coverage of **75** of those tests. The two removed tests belong to the
-removed research-only detail-capture path, listed below. Additional tests cover
-schema differentials, CLI ingest without external tools, execution of emitted
-Monty source, and native browser transport.
+## Replay eligibility
 
-Python and Rust CLI ingest were run on identical recordings **before deleting the
-Python package**. With no Decisions credential, the Python runs used exact-evidence
-cache entries containing **empty answer lists**. This bypasses Python's missing-key
-exception without assigning any labels. Rust used its explicit no-key path.
+A response must contain a detectable JSON row array or object payload, or an
+existing HTML lift. The request must be GET or a parsed GraphQL query. The shared
+`graphql-parser` check rejects mutations, subscriptions, malformed operations,
+ambiguous selection and unproven persisted operations. GraphQL GET operations are
+pinned in the URL; only their variables become arguments. Ordinary POST reads
+are refused regardless of historical safety labels.
 
-| Recording | endpoints.json | labels.json | sdk.py | sdk.monty.py | sdk_brief.md |
-| --- | --- | --- | --- | --- | --- |
-| JSON items, changing IDs/query values, nullable price | identical | identical | identical | identical | identical |
-| HTML main content, resolved link, spanning table cell | identical | identical | identical | identical | identical |
+Mechanical URL and operation word checks exclude authentication, account,
+commerce, writes, telemetry, analytics, beacons and advertising. Checks include
+camelCase, encoded paths and action/operation query values. A generalized route
+cannot conceal an unsafe observed path. Runtime authorization also checks the
+concrete replay path and pins the GraphQL operation before sending anything.
+Only recorded origins are eligible.
 
-All ten file diffs are **empty, byte for byte**. No field migrations or exceptions
-are needed for these fixtures. Existing atlas IDs, schemas, metadata, function
-names, and readiness markers retain their format. The permanent golden suite also
-compares labelled JSON, HTML, GraphQL, and cursor endpoint metadata, and compares
-both SDK source variants byte for byte. A further 100 deterministic sample sets match Genson's
-schema output, including nullable fields and mixed object/array alternatives.
+## HTTP transport
 
-## Runtime and limits
+Both the program's `fetch()` host function and compiled SDK functions use the
+webjit process's reqwest client. Standard CDP `Network.getCookies` supplies the
+current cookies for each target URL, including HttpOnly cookies. The current
+page supplies its User-Agent, Origin and Referer. Requests do not execute page
+JavaScript and require no custom browser fetch command or CORS response headers.
 
-- Missing `OPENAI_API_KEY` deliberately differs from Python: ingest succeeds with
-  unlabelled, non-generated endpoints. Warm answers abstain with an explicit
-  `no key` reason. A subsequent ingest with credentials can label those endpoints.
-- Decisions transport reuses `webjit-verify`; phrasing reuses `webjit-model`;
-  browser requests and recording reuse `webjit-cdp`. Mock HTTP tests exercise
-  transient retries, exact-evidence caches, and completed-label checkpoints.
-- SDK calls execute directly against the attached page. Concurrent reads use
-  separate CDP sessions on the same tab, preserving cookies without sharing
-  interception lifetimes. Candidate plans and results remain auditable. Recorded
-  response rows are never substituted for fresh evidence.
-- GraphQL safety uses `graphql-parser`; HTML lifting uses `scraper`. PDF support
-  remains in the live document path using `lopdf`, retaining the 4 MiB input and
-  first-50-pages limits. PDF text layout may differ from the former extractor;
-  byte-equivalent extraction across arbitrary PDFs is not claimed.
-- Generated Python SDK source remains an atlas output contract. The compiler does
-  not execute an external Python interpreter; browser programs use the existing
-  embedded Monty sandbox.
-- Live Decisions labelling, positive warm acceptance, and provider phrasing of a
-  positively graded warm candidate could not be exercised because the environment
-  has no OpenAI key. No live labels were fabricated. These paths have deterministic
-  tests, including rejection after failed document fetch/navigation and phrasing
-  failures.
+Each redirect is checked against the allowed atlas/browser-observed origins
+before it is sent; credentials are looked up again for that target and sensitive
+application headers are stripped across origins. Non-GET/HEAD requests require
+`allow_write` (compiled GraphQL queries are separately authorized). Reads have a
+1 MiB response limit, a 30-second request timeout and at most ten redirects.
+Process-side responses join the recording, but cannot grant new observed origins.
 
-## Removed research paths
+## Exploration and ingestion
 
-The entire top-level Python compiler package is removed, including its dependency
-lock, reports, assessment outputs, recorder drivers, and tests. Research commands
-`collect`, `collect-tasks`, `evaluate`, `report`, and `learn-detail` are not exposed.
-Their implementation paths were `task_collect.py`, the collection driver in
-`collect.py`, `detail_capture.py`, `fake_runtime.py`, `reporting.py`,
-`reporting_v2.py`, and evaluation/report-generation functions in `answerability.py`.
-Production candidate construction and linking from that module remain in Rust.
+`webjit explore` follows static HTML links with same-origin GETs only. It never
+opens an interactive page, executes scripts, submits forms, chooses search terms,
+or follows off-origin redirects. Traversal uses sorted URLs, at most 16 requests,
+a queue of at most 64 links, five seconds per request including body consumption,
+and the same 1 MiB body limit. It explores public pages without importing browser
+cookies. Dynamic sites are learned by recording a caller-authored program.
 
-Only these original tests were dropped:
+Post-program ingest remains a detached invocation of the same executable, bounded
+at 90 seconds. Ingest failure does not change the program result. Successful
+ingest deletes raw retained recordings; failures keep the newest 20 runs. Atlas
+writes remain locked per host, atomic per file, with `sdk.py` published last.
+The warm-answer pipeline and the `jit answer`/`jit phrase` commands are removed.
+The host agent chooses functions and interprets their fresh results.
 
-- `test_fire_rate.py::test_cold_capture_uses_only_observed_unvisited_detail`
-- `test_fire_rate.py::test_detail_selection_retains_result_names_not_in_goal`
+## Verification
 
-The former subprocess-opening test is retained as a deterministic ten-second
-native-open deadline test. Replay assertions now use native request/schema/row
-helpers, generated-source goldens, and an actual Monty execution test.
+Hermetic tests cover JSON, HTML, GraphQL and cursor fixtures. Goldens check both
+SDK variants and full atlas files byte for byte, including repeated compilation.
+Schema differential tests retain 100 sample sets. Safety tests cover write and
+telemetry paths, GraphQL GET/POST mutations, concrete argument paths and origin
+boundaries. Credentials do not affect compiler output or test behavior.
 
-## Crate modules
+The ignored `cookie_authenticated_cross_origin_program_and_sdk` test requires
+`WEBJIT_CDP` pointing at a disposable stock Chromium. It starts two loopback
+servers: A's page script calls B, which requires an HttpOnly cookie and returns
+no CORS headers. It proves that browser fetch fails CORS, records a successful
+process-side program fetch, ingests it, and runs a fresh program using `site` and
+`fetch()`. It also checks write refusal, oversized responses and refused redirects.
+It never uses a public server or provider credential.
 
-`answerability`, `arguments`, `collect`, `explore`, `generate`, `ingest`, `label`,
-`label_support`, `links`, `live`, `naming`, `pagination`, `schema`, `ssr`, `template`.
-`lib.rs` supplies shared JSON serialization and URL helpers. `sdk_support.py` is
-SDK output source, and `survey.js` is the fixed exploration survey. CLI dispatch,
-deadlines, detached ingest, and run retention stay in `cli/src/jit.rs`.
+## Acceptance on Spark, 2026-11-06
 
-## Validation
+All commands below exited successfully on `jit-local`, based on the parallel
+provider-removal commit `8f79587`:
 
-- Workspace tests, strict Clippy, formatting, and the standard release build pass.
-- Both requested Nix package evaluations pass. Linux packaging selects the static
-  musl toolchain; Darwin retains its platform's standard system-library linkage.
-- Five existing live browser tests pass: actionability, MCP stdio, Python control
-  reads, screenshots/re-entry, and below-fold coordinate handling.
-- The additional native browser test passes concurrent SDK reads, HTML document
-  fetching, atlas ingest, and exploration that blocks an unknown POST before the
-  local server receives it.
-- The pre-existing installed-atlas corpus test remains opt-in; it requires at least
-  12 user atlases and was not used as port acceptance.
-- The dependency/reference scan has no external compiler-launcher or source-
-  embedding matches; the top-level compiler directory is absent.
+| Command | Result |
+| --- | --- |
+| `cargo build --release` | Passed |
+| `cargo test --workspace --release` | 148 passed, 9 ignored |
+| `OPENAI_API_KEY=bogus cargo test --workspace --release` | 148 passed, 9 ignored |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Passed |
+| `cargo fmt --all --check` | Passed |
+| `WEBJIT_CDP=http://127.0.0.1:19223 OPENAI_API_KEY=bogus cargo test -p webjit-jit --release --test browser -- --ignored --nocapture` | 1 passed |
 
-The additional Linux build at
-`target/aarch64-unknown-linux-musl/release/webjit` is confirmed by `file` to be a
-**statically linked aarch64 ELF executable**. The standard host-target Cargo build
-still uses glibc; the musl artifact is the standalone Linux binary. Nix validation
-here is derivation evaluation, not full package builds or a Darwin runtime test.
+Both `webjit jit compile` and `webjit jit ingest` generated callable functions for
+all four recordings, without a key and with a bogus key. Repeating either command
+without a key produced byte-identical `endpoints.json`, `sdk.py`, `sdk.monty.py`
+and `sdk_brief.md` files. The emitted signatures were:
 
-The static binary passed a fresh-HOME acceptance run with a restricted PATH on
-which uv was absent. Doctor reported the compiler as built in and contained no
-launcher/Python diagnostic lines. Two successive autonomous goal runs returned
-`success: true`; each had `warm_attempted: false`, `warm_accepted: false`, and the
-reason `no key: OPENAI_API_KEY is missing; Decisions labelling and warm answers
-are unavailable`. Anthropic was configured; OpenAI was not. Live recordings and
-explicit fixture ingest produced two endpoints with `generated: false`, zero
-label probabilities, and `not_generated_reason: not labelled page content`.
-The CLI ingest command exited successfully. No action is needed to use the cold
-path; an OpenAI credential is needed to exercise live labelling and warm grading.
+```python
+# json
+search_items(item_id: int, page: int, q: str) -> list[SearchItemsRow]
+# html
+detail_article() -> list[DetailArticleRow]
+# graphql
+search(q: str) -> list[SearchRow]
+# cursor
+list_cursor_size(token: str, size: int) -> list[ListCursorSizeRow]
+```
+
+The separate manual CLI run used stock Chrome `149.0.7827.114`, an isolated XDG
+profile and loopback servers on two different origins. B set an HttpOnly cookie
+and returned no CORS headers. The page's browser fetch failed CORS. A recording
+program's host `fetch()` returned revision 3; detached ingest generated the API;
+a fresh program's compiled `site` call returned revision 4 and direct `fetch()`
+returned revision 5. Server logs confirmed the cookie, page Origin/Referer and
+Chrome User-Agent on the process requests. Static exploration issued one GET and
+did not execute the page's script. `webjit browser stop` reported `running: false`
+after both the manual run and the ignored test. Port 19222 was never used.
+
+`rg -i 'decisions|openai|gpt-6' crates cli` matched only captured webpage text in
+five existing lift fixtures (`apnews`, `bbc`, `hn-front`, `hn-comments`, and
+`rust-book`). Those are inert parser inputs, not provider integrations. Excluding
+fixture directories yields zero matches. No provider or verification crate
+remains in the workspace. This atlas commit does not modify `cli/src/run.rs` or
+`crates/model`; their deletion comes from the separate parallel commit.

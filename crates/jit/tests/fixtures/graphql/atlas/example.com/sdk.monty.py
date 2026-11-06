@@ -74,7 +74,13 @@ def _invoke(endpoint, values, row_type, with_response=False):
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
         elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
-    if endpoint.get('graphql'): body = _json(graph)
+    if endpoint.get('graphql'):
+        if endpoint['method'] == 'GET':
+            for key in graph:
+                value = graph[key]
+                query.append(_quote(key)+'='+_quote(value if isinstance(value,str) else _json(value)))
+            body = None
+        else: body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = _sdk_fetch(endpoint['id'], url, endpoint['method'], body)
     if endpoint.get('response_format')=='html-lift':
@@ -92,7 +98,11 @@ def _invoke(endpoint, values, row_type, with_response=False):
 
 
 
+_e_5a9649f22e47 = json.loads('{"id": "e_5a9649f22e47", "origin": "https://example.com", "template": "/graphql", "method": "POST", "params": [{"name": "q", "location": "body", "type": "str", "example": "123", "required": true, "semantics": "query", "python_name": "q"}], "response_schema": {"$schema": "http://json-schema.org/schema#", "type": "object", "properties": {"results": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "cost": {"type": "number"}, "meta": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}}, "required": ["cost", "meta", "name"]}}}, "required": ["results"]}, "row_path": ["results"], "row_fields": [{"name": "name", "path": ["name"], "type": "str | None"}, {"name": "cost", "path": ["cost"], "type": "float | None"}, {"name": "meta_sku", "path": ["meta", "sku"], "type": "str | None"}], "body": "{\\"operationName\\": \\"Search\\", \\"query\\": \\"query Search($q:String){items(q:$q){id}}\\", \\"variables\\": {\\"q\\": \\"123\\"}}", "graphql": {"operationName": "Search", "query": "query Search($q:String){items(q:$q){id}}", "variables": {"q": "123"}}, "response_format": "json", "observed_origins": ["https://example.com"]}')
+
 class Site:
-    pass
+    def search(self, q):
+        'Search content from POST /graphql.\nq: query (body q); example \'123\'\nReturns SearchRow rows:\n  name (str | None; raw name): \'Book\'\n  cost (float | None; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): \'a\'\nObserved UI action: [\'{"kind": "search"}\']'
+        return _invoke(_e_5a9649f22e47, [q], None)
 
 site = Site()

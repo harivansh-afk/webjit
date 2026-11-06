@@ -208,19 +208,15 @@ impl Ops {
         })?)
     }
 
-    pub async fn explore(&self, name: &str, origin: &str) -> Result<Value> {
-        let _ = self.open(name, origin).await?;
+    pub async fn explore(&self, _name: &str, origin: &str) -> Result<Value> {
         anyhow::ensure!(
             webjit_core::jit_enabled(),
             "JIT is disabled; unset WEBJIT_JIT to explore"
         );
-        let cdp = session::load(name).unwrap().cdp;
         crate::jit::step(
             &[
                 "explore".into(),
                 origin.into(),
-                "--cdp".into(),
-                cdp,
                 "--atlas".into(),
                 webjit_core::atlas_dir().to_string_lossy().into_owned(),
             ],

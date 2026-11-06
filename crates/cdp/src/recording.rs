@@ -178,6 +178,36 @@ impl Recording {
         origins.dedup();
         origins
     }
+    /// Record process-side reads without expanding the browser-observed origin policy.
+    #[allow(clippy::too_many_arguments)]
+    pub fn host_response(
+        &mut self,
+        session: &str,
+        page: &str,
+        url: &str,
+        method: &str,
+        body: &Value,
+        status: u16,
+        mime: &str,
+        text: &str,
+    ) {
+        if !self.enabled
+            || self.rows.len() >= 2048
+            || self.body_bytes + text.len() > 32 * 1024 * 1024
+        {
+            return;
+        }
+        let id = (session.to_owned(), format!("host-{}", self.rows.len()));
+        self.replay_requests.insert(id.clone());
+        self.request_ids.push(id);
+        self.body_bytes += text.len();
+        let origin = reqwest::Url::parse(page)
+            .map(|u| u.origin().ascii_serialization())
+            .unwrap_or_default();
+        self.rows.push(json!({"session":session,"origin":origin,"page_url":page,"action":self.action(session),
+            "request":{"url":url,"method":method,"post_data":if body.is_null(){Value::Null}else{json!(body.as_str().map(str::to_owned).unwrap_or_else(||body.to_string()))},"headers":{},"resource_type":"Fetch"},
+            "response":{"status":status,"mime":mime,"body":text,"body_truncated":false}}));
+    }
     pub fn requests(&self, session: &str, filter: Option<&str>) -> Value {
         json!(self.rows.iter().filter(|r| r["session"] == session && filter.is_none_or(|f| r["request"]["url"].as_str().unwrap_or("").contains(f))).map(|r| {
             let response = &r["response"];

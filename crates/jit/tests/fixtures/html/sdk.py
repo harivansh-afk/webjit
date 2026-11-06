@@ -79,7 +79,13 @@ def _invoke(endpoint, values, row_type, with_response=False):
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
         elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
-    if endpoint.get('graphql'): body = _json(graph)
+    if endpoint.get('graphql'):
+        if endpoint['method'] == 'GET':
+            for key in graph:
+                value = graph[key]
+                query.append(_quote(key)+'='+_quote(value if isinstance(value,str) else _json(value)))
+            body = None
+        else: body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
     if endpoint.get('response_format')=='html-lift':
@@ -140,7 +146,7 @@ def _paginate(endpoint,values,row_type,max_pages):
 
 
 @dataclass
-class SearchArticleRow:
+class DetailArticleRow:
     title: 'str | None' = None
     headings: 'list | None' = None
     links: 'list | None' = None
@@ -149,6 +155,6 @@ class SearchArticleRow:
 
 _e_472ff89df41d = {'origin': 'https://example.com', 'template': '/article', 'method': 'GET', 'params': [], 'response_schema': {'$schema': 'http://json-schema.org/schema#', 'type': 'object', 'properties': {'title': {'type': 'string'}, 'headings': {'type': 'array', 'items': {'type': 'string'}}, 'links': {'type': 'array', 'items': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'href': {'type': 'string'}}, 'required': ['href', 'text']}}, 'tables': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'string'}}}}, 'text_blocks': {'type': 'array', 'items': {'type': 'string'}}}, 'required': ['headings', 'links', 'tables', 'text_blocks', 'title']}, 'row_path': [], 'row_fields': [{'name': 'title', 'path': ['title'], 'type': 'str | None'}, {'name': 'headings', 'path': ['headings'], 'type': 'list | None'}, {'name': 'links', 'path': ['links'], 'type': 'list | None'}, {'name': 'tables', 'path': ['tables'], 'type': 'list | None'}, {'name': 'text_blocks', 'path': ['text_blocks'], 'type': 'list | None'}], 'body': None, 'graphql': None, 'pagination': None, 'response_format': 'html-lift', 'observed_origins': ['https://example.com']}
 
-def search_article() -> list[SearchArticleRow]:
-    'Search article from GET /article.\nReturns SearchArticleRow rows:\n  title (str | None; raw title): \'Fever\'\n  headings (list | None; raw headings): [\'Symptoms\']\n  links (list | None; raw links): [{\'text\': \'Causes\', \'href\': \'https://example.com/causes\'}]\n  tables (list | None; raw tables): [[[\'23kg\', \'23kg\']]]\n  text_blocks (list | None; raw text_blocks): [\'Chills\', \'Symptoms Chills Causes 23kg\']\nObserved UI action: [\'{"kind": "search"}\']'
-    return _invoke(_e_472ff89df41d, [], SearchArticleRow)
+def detail_article() -> list[DetailArticleRow]:
+    'Detail article from GET /article.\nReturns DetailArticleRow rows:\n  title (str | None; raw title): \'Fever\'\n  headings (list | None; raw headings): [\'Symptoms\']\n  links (list | None; raw links): [{\'text\': \'Causes\', \'href\': \'https://example.com/causes\'}]\n  tables (list | None; raw tables): [[[\'23kg\', \'23kg\']]]\n  text_blocks (list | None; raw text_blocks): [\'Chills\', \'Symptoms Chills Causes 23kg\']\nObserved UI action: [\'{"kind": "search"}\']'
+    return _invoke(_e_472ff89df41d, [], DetailArticleRow)

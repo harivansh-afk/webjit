@@ -160,7 +160,7 @@ impl Sdk {
     }
     pub fn authorize_body(&self, id: &str, body: &Value) -> Result<(), String> {
         let e = self.endpoint(id)?;
-        if !e["graphql"].is_null() {
+        if !e["graphql"].is_null() && e["method"] != "GET" {
             let supplied: Value = if let Some(s) = body.as_str() {
                 serde_json::from_str(s).map_err(|e| e.to_string())?
             } else {
@@ -199,11 +199,36 @@ impl Sdk {
         {
             return Err("SDK replay rejected: unobserved origin or method".into());
         }
-        if !matches!(method, "GET" | "HEAD")
-            && e["graphql"].is_null()
-            && !(e["safe"] == true && e["safe_probability"].as_f64().unwrap_or(0.0) > 0.9)
+        if (!e["graphql"].is_null() && !crate::replay::gql_safe(&e["graphql"]))
+            || (e["graphql"].is_null() && method != "GET")
         {
-            return Err("SDK replay rejected: unsafe method".into());
+            return Err("SDK replay rejected: only GET or GraphQL queries can replay".into());
+        }
+        if !e["graphql"].is_null() && method == "GET" {
+            let mut actual = crate::replay::url_graphql(raw);
+            let mut expected = e["graphql"].clone();
+            if let Some(o) = actual.as_object_mut() {
+                o.remove("variables");
+            }
+            if let Some(o) = expected.as_object_mut() {
+                o.remove("variables");
+            }
+            if actual != expected {
+                return Err(
+                    "SDK replay rejected: GraphQL operation differs from compiled query".into(),
+                );
+            }
+        }
+        if crate::replay::denied(u.path())
+            || crate::replay::denied(e["graphql"]["operationName"].as_str().unwrap_or(""))
+            || crate::replay::denied(e["graphql"]["query"].as_str().unwrap_or(""))
+            || u.query_pairs().any(|(key, value)| {
+                crate::replay::denied(&key)
+                    || matches!(key.as_ref(), "action" | "operation" | "op" | "method")
+                        && crate::replay::denied(&value)
+            })
+        {
+            return Err("SDK replay rejected: write, authentication, or telemetry route".into());
         }
         let template = e["template"]
             .as_str()

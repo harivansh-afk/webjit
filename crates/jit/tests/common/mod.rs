@@ -11,9 +11,7 @@ pub fn labelled(records: &[Value]) -> Vec<Value> {
     for e in &mut es {
         e["data"] = json!(true);
         e["safe"] = json!(true);
-        e["safe_probability"] = json!(0.99);
         e["semantics"] = json!("search");
-        e["field_labels"] = json!([{"path":["results","*","name"],"semantics":"title"},{"path":["results","*","cost"],"semantics":"price"}]);
         for p in e["params"].as_array_mut().unwrap() {
             p["semantics"] = json!(if p["name"] == "page" { "page" } else { "query" });
         }
@@ -40,24 +38,6 @@ impl Drop for Temp {
 }
 pub fn detail() -> Value {
     json!({"id":"detail","function":"detail_item","generated":true,"semantics":"detail","origin":"https://example.com","template":"/api/item/{id}","params":[{"name":"id","python_name":"id","type":"int","location":"path","semantics":"id","example":1}]})
-}
-pub fn cache_labels(records: &[Value], dest: &std::path::Path) {
-    let cache = dest.join("decisions");
-    std::fs::create_dir_all(&cache).unwrap();
-    for e in webjit_jit::template::templates(records) {
-        let (qs, _, ev) = webjit_jit::label::plan(&e);
-        let digest = webjit_jit::label::digest(&json!([qs, ev]));
-        let answers = vec![
-            json!({"endpoint":e["id"],"target":{"kind":"data","key":null},"answer":true,"probability":0.99}),
-            json!({"endpoint":e["id"],"target":{"kind":"semantics","key":null},"answer":"detail","probability":0.99}),
-            json!({"endpoint":e["id"],"target":{"kind":"safe","key":null},"answer":true,"probability":0.99}),
-        ];
-        std::fs::write(
-            cache.join(format!("labels-{digest}.json")),
-            json!({"answers":answers}).to_string(),
-        )
-        .unwrap();
-    }
 }
 pub fn endpoints(dest: &std::path::Path) -> Vec<Value> {
     serde_json::from_slice::<Value>(&std::fs::read(dest.join("endpoints.json")).unwrap())

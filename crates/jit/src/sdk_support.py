@@ -78,7 +78,13 @@ def _invoke(endpoint, values, row_type, with_response=False):
             for v in value if isinstance(value,list) else [value]:
                 query.append(_quote(p['name'])+'='+_quote(v))
         elif p['location']=='body': graph.setdefault('variables',{})[p['name']] = value
-    if endpoint.get('graphql'): body = _json(graph)
+    if endpoint.get('graphql'):
+        if endpoint['method'] == 'GET':
+            for key in graph:
+                value = graph[key]
+                query.append(_quote(key)+'='+_quote(value if isinstance(value,str) else _json(value)))
+            body = None
+        else: body = _json(graph)
     url = endpoint['origin']+path+('?'+'&'.join(query) if query else '')
     response = fetch(url, endpoint['method'], body)
     if endpoint.get('response_format')=='html-lift':

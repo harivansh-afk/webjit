@@ -52,7 +52,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Built-in site compiler: ingest, explore, answer, phrase, compile.
+    /// Built-in site compiler: ingest, explore, compile.
     Jit {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,

@@ -16,7 +16,7 @@
         "type": "int",
         "example": "123",
         "required": true,
-        "semantics": "query"
+        "semantics": "id"
       },
       {
         "name": "page",
@@ -155,25 +155,6 @@
             }
           ]
         }
-      }
-    ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
       }
     ]
   }

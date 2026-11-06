@@ -1,5 +1,4 @@
 use crate::{schema, sorted_json, ssr, string};
-use graphql_parser::query::{parse_query, Definition, OperationDefinition};
 use regex::Regex;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -42,43 +41,17 @@ pub fn value_type(v: &Value) -> &'static str {
     }
 }
 pub fn gql(request: &Value) -> Value {
+    let graph = webjit_program::replay::url_graphql(string(&request["url"]));
+    if !graph.is_null() {
+        return graph;
+    }
     serde_json::from_str::<Value>(string(&request["post_data"]))
         .ok()
         .filter(|v| v.is_object() && (v.get("query").is_some() || v.get("operationName").is_some()))
         .unwrap_or(Value::Null)
 }
 pub fn gql_safe(body: &Value) -> bool {
-    let Ok(doc) = parse_query::<String>(string(&body["query"])) else {
-        return false;
-    };
-    let ops: Vec<_> = doc
-        .definitions
-        .iter()
-        .filter_map(|d| {
-            if let Definition::Operation(o) = d {
-                Some(o)
-            } else {
-                None
-            }
-        })
-        .collect();
-    let name = body["operationName"].as_str();
-    let selected: Vec<_> = ops
-        .iter()
-        .filter(|o| {
-            name.is_none_or(|name| match o {
-                OperationDefinition::Query(q) => q.name.as_deref() == Some(name),
-                OperationDefinition::Mutation(q) => q.name.as_deref() == Some(name),
-                OperationDefinition::Subscription(q) => q.name.as_deref() == Some(name),
-                _ => false,
-            })
-        })
-        .collect();
-    selected.len() == 1
-        && matches!(
-            selected[0],
-            OperationDefinition::Query(_) | OperationDefinition::SelectionSet(_)
-        )
+    webjit_program::replay::gql_safe(body)
 }
 pub fn is_ssr(r: &Value) -> bool {
     matches!(
@@ -94,12 +67,10 @@ pub fn response_value(r: &Value) -> Value {
     if resp["body"].is_null() || resp["body_truncated"] == true {
         return Value::Null;
     }
-    if string(&resp["mime"]).contains("json") {
-        serde_json::from_str(string(&resp["body"])).unwrap_or(Value::Null)
-    } else if is_ssr(r) {
+    if is_ssr(r) {
         ssr::lift_html(string(&resp["body"]), string(&r["request"]["url"])).unwrap_or(Value::Null)
     } else {
-        resp["body"].clone()
+        serde_json::from_str(string(&resp["body"])).unwrap_or(Value::Null)
     }
 }
 pub fn successful(r: &Value) -> bool {
@@ -213,7 +184,16 @@ pub fn templates(records: &[Value]) -> Vec<Value> {
             }
         }
         let q = query(&u);
+        let graph = gql(req);
         for (k, vs) in &q {
+            if !graph.is_null()
+                && matches!(
+                    k.as_str(),
+                    "query" | "operationName" | "variables" | "extensions"
+                )
+            {
+                continue;
+            }
             let observations: Vec<_> = bucket
                 .iter()
                 .map(|r| query(&url(r).unwrap())[k].clone())
@@ -232,7 +212,6 @@ pub fn templates(records: &[Value]) -> Vec<Value> {
             };
             params.push(json!({"name":k,"location":"query","type":typ,"example":if typ=="list"{json!(vs)}else{json!(vs[0])},"required":true,"semantics":"other"}));
         }
-        let graph = gql(req);
         if let Some(vars) = graph["variables"].as_object() {
             for (k, v) in vars {
                 params.push(json!({"name":k,"location":"body","type":if v.is_string(){"str"}else{value_type(v)},"example":v,"required":true,"semantics":"other"}));

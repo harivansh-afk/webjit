@@ -200,11 +200,11 @@ the version, path, kind, arguments and checksum. Only patched browsers receive
 use a setuid sandbox helper. Use the normal Nix package when a working browser
 sandbox is required.
 
-Patched Chromium supports native actions and settling. The supplied base build
-has `Agent.invoke` and `Agent.waitStable`; `Agent.fetch` requires the additional
-fetch patch and otherwise uses guarded in-page fetch. Stock Chrome uses standard
-CDP fallback and lacks all three native capabilities. `doctor` reports the selected
-kind and, when a browser is running, probes the Agent engine.
+Patched Chromium supports native actions and settling through `Agent.invoke` and
+`Agent.waitStable`. Stock Chrome uses standard CDP for those operations. Both use
+process-side HTTP for program fetches and compiled functions, with current cookies
+read over CDP; no fetch patch or CORS headers are required. `doctor` reports the
+selected kind and, when a browser is running, probes the Agent engine.
 
 Build local release artifacts with `chromium/package.sh`. It reuses the verified
 cached AppImage when its Nix entrypoint matches the flake output, otherwise invokes

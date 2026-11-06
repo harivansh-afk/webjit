@@ -12,7 +12,6 @@ fn native_ingest_cli_accepts_array_reports_and_removes_only_successful_recording
     )
     .unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_webjit"))
-        .env_remove("OPENAI_API_KEY")
         .env("PATH", "")
         .args(["jit", "ingest"])
         .arg(&input)
@@ -33,10 +32,8 @@ fn native_ingest_cli_accepts_array_reports_and_removes_only_successful_recording
         &std::fs::read(root.join("atlas/example.com/endpoints.json")).unwrap(),
     )
     .unwrap();
-    assert_eq!(endpoints[0]["generated"], false);
-    assert_eq!(
-        endpoints[0]["not_generated_reason"],
-        "not labelled page content"
-    );
+    assert_eq!(endpoints[0]["generated"], true);
+    assert_eq!(endpoints[0]["function"], "search_items");
+    assert!(endpoints[0]["not_generated_reason"].is_null());
     std::fs::remove_dir_all(root).unwrap();
 }

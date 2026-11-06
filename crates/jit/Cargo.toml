@@ -11,20 +11,17 @@ regex.workspace = true
 tokio.workspace = true
 url = "2"
 sha2 = "0.10"
-graphql-parser = "0.4"
 scraper = "0.24"
 libc = "0.2"
 webjit-program = { path = "../program" }
-webjit-verify = { path = "../verify" }
 webjit-cdp = { path = "../cdp" }
-webjit-model = { path = "../model" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
-percent-encoding = "2"
-base64 = "0.22"
-lopdf = "0.38"
-async-trait.workspace = true
+
+reqwest.workspace = true
 
 [dev-dependencies]
+webjit-core = { path = "../core" }
+async-trait.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 monty = "1.4.0"
 monty-types = "1.4.0"

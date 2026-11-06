@@ -16,8 +16,8 @@
         "type": "str",
         "example": "",
         "required": true,
-        "semantics": "query",
-        "python_name": "cursor"
+        "semantics": "token",
+        "python_name": "token"
       },
       {
         "name": "size",
@@ -25,7 +25,7 @@
         "type": "int",
         "example": "1",
         "required": true,
-        "semantics": "query",
+        "semantics": "size",
         "python_name": "size"
       }
     ],
@@ -59,7 +59,7 @@
         "results"
       ]
     },
-    "semantics": "search",
+    "semantics": "list",
     "data": true,
     "safe": true,
     "triggered_by": [
@@ -134,42 +134,23 @@
         }
       }
     ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
-      }
-    ],
     "generated": true,
     "not_generated_reason": null,
-    "noun": "results",
+    "noun": "cursor_size",
     "row_path": [
       "results"
     ],
     "row_fields": [
       {
-        "name": "title",
+        "name": "name",
         "path": [
           "name"
         ],
         "type": "str | None"
       }
     ],
-    "function": "search_results",
-    "signature": "search_results(cursor: str, size: int) -> list[SearchResultsRow]",
+    "function": "list_cursor_size",
+    "signature": "list_cursor_size(token: str, size: int) -> list[ListCursorSizeRow]",
     "pagination": {
       "mode": "cursor",
       "param_index": 0,
@@ -179,6 +160,6 @@
       ],
       "observed": true
     },
-    "docstring": "Search results from GET /api?cursor={cursor}&size={size}.\ncursor: query (query cursor); example ''\nsize: query (query size); example '1'\nReturns SearchResultsRow rows:\n  title (str | None; raw name): 'A'\nObserved UI action: ['{\"kind\": \"search\"}']"
+    "docstring": "List cursor size from GET /api?cursor={cursor}&size={size}.\ntoken: token (query cursor); example ''\nsize: size (query size); example '1'\nReturns ListCursorSizeRow rows:\n  name (str | None; raw name): 'A'\nObserved UI action: ['{\"kind\": \"search\"}']"
   }
 ]

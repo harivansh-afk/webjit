@@ -16,8 +16,8 @@
         "type": "int",
         "example": "123",
         "required": true,
-        "semantics": "query",
-        "python_name": "q"
+        "semantics": "id",
+        "python_name": "item_id"
       },
       {
         "name": "page",
@@ -35,7 +35,7 @@
         "example": "book",
         "required": true,
         "semantics": "query",
-        "python_name": "q_"
+        "python_name": "q"
       }
     ],
     "response_schema": {
@@ -160,25 +160,6 @@
         }
       }
     ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
-      }
-    ],
     "generated": true,
     "not_generated_reason": null,
     "noun": "items",
@@ -187,14 +168,14 @@
     ],
     "row_fields": [
       {
-        "name": "title",
+        "name": "name",
         "path": [
           "name"
         ],
         "type": "str | None"
       },
       {
-        "name": "price",
+        "name": "cost",
         "path": [
           "cost"
         ],
@@ -210,13 +191,13 @@
       }
     ],
     "function": "search_items",
-    "signature": "search_items(q: int, page: int, q_: str) -> list[SearchItemsRow]",
+    "signature": "search_items(item_id: int, page: int, q: str) -> list[SearchItemsRow]",
     "pagination": {
       "mode": "page",
       "param_index": 1,
       "size_index": null,
       "observed": true
     },
-    "docstring": "Search items from GET /api/items/{path_3}?page={page}&q={q}.\nq: query (path path_3); example '123'\npage: page (query page); example '1'\nq_: query (query q); example 'book'\nReturns SearchItemsRow rows:\n  title (str | None; raw name): 'Book'\n  price (None | float; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): 'a'\nObserved UI action: ['{\"kind\": \"search\"}']"
+    "docstring": "Search items from GET /api/items/{path_3}?page={page}&q={q}.\nitem_id: id (path path_3); example '123'\npage: page (query page); example '1'\nq: query (query q); example 'book'\nReturns SearchItemsRow rows:\n  name (str | None; raw name): 'Book'\n  cost (None | float; raw cost): 12.5\n  meta_sku (str | None; raw meta.sku): 'a'\nObserved UI action: ['{\"kind\": \"search\"}']"
   }
 ]

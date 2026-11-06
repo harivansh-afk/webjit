@@ -16,7 +16,7 @@
         "type": "str",
         "example": "",
         "required": true,
-        "semantics": "query"
+        "semantics": "token"
       },
       {
         "name": "size",
@@ -24,7 +24,7 @@
         "type": "int",
         "example": "1",
         "required": true,
-        "semantics": "query"
+        "semantics": "size"
       }
     ],
     "response_schema": {
@@ -57,7 +57,7 @@
         "results"
       ]
     },
-    "semantics": "search",
+    "semantics": "list",
     "data": true,
     "safe": true,
     "triggered_by": [
@@ -130,25 +130,6 @@
           ],
           "nextCursor": null
         }
-      }
-    ],
-    "safe_probability": 0.99,
-    "field_labels": [
-      {
-        "path": [
-          "results",
-          "*",
-          "name"
-        ],
-        "semantics": "title"
-      },
-      {
-        "path": [
-          "results",
-          "*",
-          "cost"
-        ],
-        "semantics": "price"
       }
     ]
   }

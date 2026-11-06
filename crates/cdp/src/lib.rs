@@ -337,25 +337,6 @@ pub struct Page {
     pub target: String,
 }
 
-// Disable interception even if an executor deadline cancels an in-flight fetch.
-struct FetchGuard {
-    page: Page,
-    task: tokio::task::JoinHandle<()>,
-    armed: bool,
-}
-impl Drop for FetchGuard {
-    fn drop(&mut self) {
-        self.task.abort();
-        if !self.armed {
-            return;
-        }
-        let page = self.page.clone();
-        tokio::spawn(async move {
-            let _ = page.cmd("Fetch.disable", json!({})).await;
-        });
-    }
-}
-
 impl Page {
     pub async fn cmd(&self, method: &str, params: Value) -> Result<Value> {
         self.conn.send(method, params, Some(&self.session)).await
@@ -548,123 +529,161 @@ impl Page {
                 allowed.join(", ")
             ));
         }
-        // Only use the native path when it explicitly advertises this capability.
-        // An advertised command failure is an error, never a second network attempt.
-        if options["page_origin"].is_string() {
-            let native = match self.cmd("Agent.getCapabilities", json!({})).await {
-                Ok(v) => v["supportsFetch"] == true,
-                Err(e)
-                    if e.chain().any(|cause| {
-                        let message = cause.to_string();
-                        message.contains("wasn't found")
-                            || message.contains("Method not found")
-                            || message.contains("enable-agent-protocol")
-                    }) =>
-                {
-                    false
-                }
-                Err(e) => return Err(e),
-            };
-            if native {
-                if !matches!(method.to_uppercase().as_str(), "GET" | "HEAD") && !allow_write {
-                    bail!("fetch requires allow_write=True for non-GET/HEAD");
-                }
-                let mut args = json!({"url":target.as_str(), "method":method,
-                    "headers":if headers.is_null() { json!({}) } else { headers.clone() },
-                    "allowedOrigins":allowed, "pageOrigin":base.origin().ascii_serialization(),
-                    "allowWrite":allow_write, "sendOrigin":options["send_origin"].as_bool().unwrap_or(true)});
-                if !body.is_null() {
-                    args["body"] = json!(body
-                        .as_str()
-                        .map(str::to_owned)
-                        .unwrap_or_else(|| body.to_string()));
-                }
-                if let Some(referrer) = options["referrer"].as_str() {
-                    if reqwest::Url::parse(referrer).is_ok_and(|u| u.origin() == base.origin()) {
-                        args["referrer"] = json!(referrer);
-                    }
-                }
-                let mut response = self.cmd("Agent.fetch", args).await?;
-                if let Some(text) = response["body"].as_str() {
-                    if let Ok(data) = serde_json::from_str::<Value>(text) {
-                        response["body"] = data;
-                    }
-                }
-                return Ok(response);
-            }
+        let method = method.to_uppercase();
+        if !matches!(method.as_str(), "GET" | "HEAD") && !allow_write {
+            bail!("fetch requires allow_write=True for non-GET/HEAD");
         }
-        // Pause before sending each redirect hop, not after leaking a request.
-        let (mut events, session) = self.events();
-        self.cmd(
-            "Fetch.enable",
-            json!({"patterns":[{"urlPattern":"*","requestStage":"Request"}]}),
-        )
-        .await?;
-        let page = self.clone();
-        let origins = allowed.clone();
-        let initial = target.to_string();
-        let task = tokio::spawn(async move {
-            let mut chain = std::collections::HashSet::<String>::new();
-            let mut network = std::collections::HashSet::<String>::new();
-            while let Ok(event) = events.recv().await {
-                if event.session.as_deref() != Some(&session)
-                    || event.method != "Fetch.requestPaused"
-                {
+        let agent = self.eval("navigator.userAgent").await?;
+        // Redirects are explicit so each hop is authorized before credentials or bytes leave.
+        let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(30))
+            .build()?;
+        let mut method = reqwest::Method::from_bytes(method.as_bytes())?;
+        let mut body = body;
+        let mut supplied = reqwest::header::HeaderMap::new();
+        if let Some(headers) = headers.as_object() {
+            for (name, value) in headers {
+                // Session credentials and routing headers come from current CDP state.
+                if matches!(
+                    name.to_ascii_lowercase().as_str(),
+                    "cookie"
+                        | "host"
+                        | "origin"
+                        | "referer"
+                        | "user-agent"
+                        | "content-length"
+                        | "connection"
+                ) {
                     continue;
                 }
-                let p = event.params;
-                let id = p["requestId"].as_str().unwrap_or_default();
-                let url = p["request"]["url"].as_str().unwrap_or_default();
-                let network_id = p["networkId"].as_str().unwrap_or_default();
-                let tracked = url == initial
-                    || (!network_id.is_empty() && network.contains(network_id))
-                    || chain.contains(p["redirectedRequestId"].as_str().unwrap_or_default());
-                if tracked {
-                    chain.insert(id.to_owned());
-                    if !network_id.is_empty() {
-                        network.insert(network_id.to_owned());
-                        page.conn
-                            .recording
-                            .lock()
-                            .unwrap()
-                            .replay_requests
-                            .insert((session.clone(), network_id.to_owned()));
-                    }
-                }
-                let (method, args) = if tracked && !fetch_allowed(url, &origins) {
-                    (
-                        "Fetch.failRequest",
-                        json!({"requestId":id,"errorReason":"BlockedByClient"}),
-                    )
-                } else {
-                    ("Fetch.continueRequest", json!({"requestId":id}))
-                };
-                let _ = page.cmd(method, args).await;
+                supplied.insert(
+                    reqwest::header::HeaderName::from_bytes(name.as_bytes())?,
+                    reqwest::header::HeaderValue::from_str(
+                        value.as_str().context("fetch header must be a string")?,
+                    )?,
+                );
             }
-        });
-        let mut guard = FetchGuard {
-            page: self.clone(),
-            task,
-            armed: true,
-        };
-        let args = json!({"url":url,"method":method,"body":body,"headers":headers,"allow_write":allow_write,"allowed":allowed,"options":options});
-        let result = self.eval_data(&format!(r#"(async () => {{
-            const a = {args}, u = new URL(a.url, location.href), method = a.method.toUpperCase();
-            if (!a.allowed.includes(u.origin) || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('fetch refused; allowed origins: '+a.allowed.join(', '));
-            if (!['GET', 'HEAD'].includes(method) && !a.allow_write) throw new Error('fetch requires allow_write=True for non-GET/HEAD');
-            const headers = new Headers(a.headers || {{}});
-            let body = a.body;
-            if (body !== null && typeof body !== 'string') {{ body = JSON.stringify(body); if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); }}
-            const opts = {{method, body, headers, credentials:'include', mode:a.options.mode || 'cors', redirect:'follow'}};
-            if (a.options.referrer && new URL(a.options.referrer).origin === location.origin) opts.referrer = a.options.referrer;
-            const r = await fetch(u.href, opts);
-            const text = await r.text();
-            let data = text; try {{ data = JSON.parse(text); }} catch {{}}
-            return {{status:r.status, body:data}};
-        }})()"#)).await;
-        let _ = self.cmd("Fetch.disable", json!({})).await;
-        guard.armed = false;
-        result.map_err(|e| anyhow!("{e}; allowed origins: {}", allowed.join(", ")))
+        }
+        for hop in 0..=10 {
+            if !fetch_allowed(target.as_str(), &allowed) {
+                bail!(
+                    "fetch refused {}; allowed origins: {}",
+                    target,
+                    allowed.join(", ")
+                );
+            }
+            // URL-scoped CDP lookup handles domain, path, Secure, expiry and HttpOnly.
+            let cookies = self
+                .cmd("Network.getCookies", json!({"urls":[target.as_str()]}))
+                .await
+                .context("cannot read session cookies; reconnect Chrome and retry")?;
+            let cookie = cookies["cookies"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|c| Some(format!("{}={}", c["name"].as_str()?, c["value"].as_str()?)))
+                .collect::<Vec<_>>()
+                .join("; ");
+            let mut request = client
+                .request(method.clone(), target.clone())
+                .headers(supplied.clone())
+                .header(
+                    reqwest::header::USER_AGENT,
+                    agent
+                        .as_str()
+                        .context("Chrome did not return a User-Agent")?,
+                )
+                .header(reqwest::header::ORIGIN, base.origin().ascii_serialization())
+                .header(reqwest::header::REFERER, base.as_str());
+            if !cookie.is_empty() {
+                request = request.header(reqwest::header::COOKIE, cookie);
+            }
+            if !body.is_null() {
+                if let Some(text) = body.as_str() {
+                    request = request.body(text.to_owned());
+                } else {
+                    request = request.json(&body);
+                }
+            }
+            let mut response = request
+                .send()
+                .await
+                .context("host fetch failed; check the target URL and connection")?;
+            let status = response.status().as_u16();
+            if matches!(status, 301 | 302 | 303 | 307 | 308) {
+                if let Some(location) = response.headers().get(reqwest::header::LOCATION) {
+                    if hop == 10 {
+                        bail!("fetch exceeded 10 redirects; use the final allowed URL");
+                    }
+                    let next = target.join(location.to_str()?)?;
+                    if !fetch_allowed(next.as_str(), &allowed) {
+                        bail!(
+                            "fetch refused redirect to {}; allowed origins: {}",
+                            next,
+                            allowed.join(", ")
+                        );
+                    }
+                    if next.origin() != target.origin() {
+                        supplied.remove(reqwest::header::AUTHORIZATION);
+                        let sensitive = supplied
+                            .keys()
+                            .filter(|name| {
+                                let key = name.as_str();
+                                key.contains("token")
+                                    || key.contains("secret")
+                                    || key.contains("api-key")
+                            })
+                            .cloned()
+                            .collect::<Vec<_>>();
+                        for name in sensitive {
+                            supplied.remove(name);
+                        }
+                    }
+                    if status == 303 && method != reqwest::Method::HEAD
+                        || matches!(status, 301 | 302) && method == reqwest::Method::POST
+                    {
+                        method = reqwest::Method::GET;
+                        body = Value::Null;
+                        supplied.remove(reqwest::header::CONTENT_TYPE);
+                    }
+                    target = next;
+                    continue;
+                }
+            }
+            const LIMIT: usize = 1024 * 1024;
+            if response.content_length().is_some_and(|n| n > LIMIT as u64) {
+                bail!("fetch response exceeds 1 MiB; request a smaller result");
+            }
+            let mime = response
+                .headers()
+                .get(reqwest::header::CONTENT_TYPE)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("")
+                .to_owned();
+            let mut bytes = Vec::new();
+            while let Some(chunk) = response.chunk().await? {
+                if bytes.len() + chunk.len() > LIMIT {
+                    bail!("fetch response exceeds 1 MiB; request a smaller result");
+                }
+                bytes.extend_from_slice(&chunk);
+            }
+            let text = String::from_utf8(bytes).context("fetch response is not UTF-8")?;
+            let data = serde_json::from_str::<Value>(&text).unwrap_or_else(|_| json!(text));
+            // Host calls are recorded for compilation but never grant new observed origins.
+            self.conn.recording.lock().unwrap().host_response(
+                &self.session,
+                base.as_str(),
+                target.as_str(),
+                method.as_str(),
+                &body,
+                status,
+                &mime,
+                &text,
+            );
+            return Ok(json!({"status":status,"body":data}));
+        }
+        unreachable!()
     }
 
     pub async fn bring_to_front(&self) -> Result<()> {

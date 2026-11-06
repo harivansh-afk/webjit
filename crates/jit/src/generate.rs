@@ -1,4 +1,4 @@
-use crate::{array, naming, pagination, string, template, truth};
+use crate::{array, naming, pagination, string, truth};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 pub fn identifier(raw: &str) -> String {
@@ -19,44 +19,9 @@ pub fn identifier(raw: &str) -> String {
     n
 }
 pub fn replay_reason(e: &Value) -> Option<&'static str> {
-    let origins = e
-        .get("observed_origins")
-        .cloned()
-        .unwrap_or_else(|| json!([e["page_origin"]]));
-    if !array(&origins).contains(&e["origin"]) {
-        return Some("unobserved origin");
-    }
-    if !truth(&e["data"]) {
-        return Some("not labelled page content");
-    }
-    if matches!(
-        string(&e["semantics"]),
-        "telemetry" | "auth" | "config" | "write"
-    ) {
-        return Some("non-data or write semantics");
-    }
-    if !truth(&e["response_samples"]) {
-        return Some("no successful complete response sample");
-    }
-    if truth(&e["graphql"]) {
-        if array(&e["response_samples"])
-            .iter()
-            .all(|s| s.is_object() && truth(&s["errors"]))
-        {
-            return Some("no error-free GraphQL response sample");
-        }
-        if !template::gql_safe(&e["graphql"]) {
-            return Some("GraphQL is not a proven query");
-        }
-    } else if !matches!(string(&e["method"]), "GET" | "HEAD")
-        && (e["method"] != "POST"
-            || !truth(&e["safe"])
-            || e["safe_probability"].as_f64().unwrap_or(0.) <= 0.9)
-    {
-        return Some("unsafe method or insufficient safe probability");
-    }
-    None
+    crate::label::replay_reason(e)
 }
+
 pub fn row_shape(s: &Value) -> (Vec<String>, Value) {
     if let Some(p) = s["properties"]["data"]["properties"].as_object() {
         if p.len() == 1 {
@@ -67,7 +32,7 @@ pub fn row_shape(s: &Value) -> (Vec<String>, Value) {
         }
     }
     fn visit(s: &Value, p: Vec<String>, best: &mut Option<(i64, Vec<String>, Value)>) {
-        if s["type"] == "array" {
+        if s["type"] == "array" && (p.is_empty() || s["items"]["type"] == "object") {
             let score = if s["items"]["type"] == "object" {
                 100
             } else {
@@ -125,37 +90,20 @@ pub fn py_type(s: &Value) -> String {
     }
     .into()
 }
-pub fn row_fields(s: &Value, labels: &[Value], prefix: &[String]) -> Vec<Value> {
+pub fn row_fields(s: &Value) -> Vec<Value> {
     if s["type"] != "object" {
         return vec![json!({"name":"value","path":[],"type":py_type(s)})];
     }
-    fn walk(
-        s: &Value,
-        p: Vec<String>,
-        prefix: &[String],
-        labels: &[Value],
-        out: &mut Vec<Value>,
-        used: &mut HashSet<String>,
-    ) {
+    fn walk(s: &Value, p: Vec<String>, out: &mut Vec<Value>, used: &mut HashSet<String>) {
         if let Some(props) = s["properties"].as_object() {
             for (k, v) in props {
                 let mut path = p.clone();
                 path.push(k.clone());
                 if v["type"] == "object" {
-                    walk(v, path, prefix, labels, out, used);
+                    walk(v, path, out, used);
                     continue;
                 }
-                let full: Vec<_> = prefix.iter().chain(&path).cloned().collect();
-                let sem = labels
-                    .iter()
-                    .find(|l| l["path"] == json!(full))
-                    .map(|l| string(&l["semantics"]))
-                    .unwrap_or("other");
-                let base = identifier(&if sem != "other" && !sem.is_empty() {
-                    sem.into()
-                } else {
-                    path.join("_")
-                });
+                let base = identifier(&path.join("_"));
                 let mut name = base.clone();
                 let mut n = 2;
                 while used.contains(&name) {
@@ -172,7 +120,7 @@ pub fn row_fields(s: &Value, labels: &[Value], prefix: &[String]) -> Vec<Value> 
         }
     }
     let mut out = vec![];
-    walk(s, vec![], prefix, labels, &mut out, &mut HashSet::new());
+    walk(s, vec![], &mut out, &mut HashSet::new());
     if out.is_empty() {
         out.push(json!({"name":"value","path":[],"type":"object"}));
     }
@@ -211,9 +159,6 @@ pub fn generate(endpoints: &mut [Value]) -> String {
             continue;
         }
         let mut noun = naming::noun(e);
-        let has_title = array(&e["field_labels"])
-            .iter()
-            .any(|f| f["semantics"] == "title");
         if matches!(string(&e["semantics"]), "search" | "suggest")
             && (noun == "content"
                 || matches!(
@@ -227,12 +172,10 @@ pub fn generate(endpoints: &mut [Value]) -> String {
         {
             if let Some(r) = resources.first() {
                 noun = format!("{}s", r.strip_suffix('s').unwrap_or(r));
-            } else if has_title {
-                noun = "titles".into();
             }
         }
         if e["semantics"] == "suggest" && noun == "content" {
-            noun = if has_title { "titles" } else { "suggestions" }.into()
+            noun = "suggestions".into()
         }
         e["noun"] = json!(noun);
         let sem = if e["semantics"] == "suggest" {
@@ -242,7 +185,14 @@ pub fn generate(endpoints: &mut [Value]) -> String {
         } else {
             "data"
         };
-        let base = identifier(&format!("{sem}_{noun}"));
+        let base = if let Some(op) = e["graphql"]["operationName"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+        {
+            identifier(&naming::words(op).join("_"))
+        } else {
+            identifier(&format!("{sem}_{noun}"))
+        };
         let mut name = e["function"].as_str().unwrap_or(&base).to_owned();
         if !truth(&e["function"]) {
             let mut n = 2;
@@ -267,21 +217,8 @@ pub fn generate(endpoints: &mut [Value]) -> String {
         } else {
             row_shape(&e["response_schema"])
         };
-        let mut container = &e["response_schema"];
-        for p in &path {
-            container = &container["properties"][p];
-        }
-        let mut prefix = path.clone();
-        if container["type"] == "array" {
-            prefix.push("*".into());
-        }
-        let labels = if e["response_format"] == "html-lift" {
-            vec![]
-        } else {
-            array(&e["field_labels"]).to_vec()
-        };
         e["row_path"] = json!(path);
-        e["row_fields"] = json!(row_fields(&schema, &labels, &prefix));
+        e["row_fields"] = json!(row_fields(&schema));
         e["function"] = json!(name);
         let suggest = e["semantics"] == "suggest";
         let mut used = HashSet::new();

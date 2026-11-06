@@ -1,14 +1,11 @@
 //! Built-in compiler orchestration. Ingest is isolated from the user's task.
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::{
     path::{Path, PathBuf},
     process::Stdio,
     time::Duration,
 };
-pub fn unavailable() -> Option<String> {
-    std::env::var("OPENAI_API_KEY").ok().filter(|s|!s.is_empty()).is_none().then(||"no key: OPENAI_API_KEY is missing; Decisions labelling and warm answers are unavailable".into())
-}
 pub fn prune(root: &Path, keep: usize) -> Result<()> {
     if !root.exists() {
         return Ok(());
@@ -48,9 +45,6 @@ fn option<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .find(|w| w[0] == name)
         .map(|w| w[1].as_str())
 }
-fn required<'a>(args: &'a [String], name: &str) -> Result<&'a str> {
-    option(args, name).with_context(|| format!("missing {name}"))
-}
 pub async fn step(args: &[String], seconds: u64) -> Result<Value> {
     tokio::time::timeout(Duration::from_secs(seconds), dispatch(args))
         .await
@@ -68,102 +62,9 @@ async fn dispatch(args: &[String]) -> Result<Value> {
         Some("explore") => {
             webjit_jit::explore::explore(
                 args.get(1).context("missing origin")?,
-                required(args, "--cdp")?,
+                option(args, "--cdp").unwrap_or(""),
                 &atlas,
                 option(args, "--goal").unwrap_or(""),
-            )
-            .await
-        }
-        Some("answer") => {
-            if let Some(reason) = unavailable() {
-                return Ok(json!({"accepted":false,"p":0,"error":reason}));
-            }
-            let site = required(args, "--site")?;
-            let goal = required(args, "--goal")?;
-            let audit = match option(args, "--audit") {
-                Some(p) => PathBuf::from(p),
-                None => run_dir()?.join("warm"),
-            };
-            webjit_jit::ingest::private_dir(&audit)?;
-            let sdk = webjit_program::sdk::Sdk::load(&atlas, site)
-                .map_err(anyhow::Error::msg)?
-                .context("no compiled site API in atlas")?;
-            let browser = webjit_cdp::Browser::connect(required(args, "--cdp")?).await?;
-            let borrowed = option(args, "--session")
-                .map(|s| crate::session::load(s).context("session not found"))
-                .transpose()?;
-            let target = if let Some(s) = &borrowed {
-                anyhow::ensure!(
-                    s.cdp == required(args, "--cdp")?,
-                    "session belongs to another CDP endpoint"
-                );
-                s.target.clone()
-            } else {
-                webjit_jit::live::open_with_timeout(browser.new_target("about:blank", true)).await?
-            };
-            let work = async {
-                let page = browser.attach(&target).await?;
-                if borrowed.is_none() {
-                    let root = url_origin(site)?;
-                    if let Err(error) = webjit_jit::live::navigate(&page, &format!("{root}/")).await
-                    {
-                        let retry = sdk
-                            .endpoints
-                            .iter()
-                            .flat_map(|e| e["examples"].as_array().into_iter().flatten())
-                            .find(|q| {
-                                q["resource_type"] == "Document"
-                                    && q["method"] == "GET"
-                                    && q["url"]
-                                        .as_str()
-                                        .is_some_and(|u| url_origin(u).is_ok_and(|o| o == root))
-                            });
-                        if let Some(q) = retry {
-                            webjit_jit::live::navigate(&page, q["url"].as_str().unwrap()).await?
-                        } else {
-                            return Err(error);
-                        }
-                    }
-                }
-                let host = webjit_jit::site_host(site)?;
-                let stored = webjit_jit::ingest::read_json(
-                    &atlas.join(host).join("answerability.json"),
-                    json!({}),
-                )?;
-                let runtime = webjit_jit::live::PageRuntime {
-                    page,
-                    sdk,
-                    audit: audit.clone(),
-                };
-                webjit_jit::live::answer(
-                    &runtime,
-                    &runtime.sdk.endpoints,
-                    stored["candidates"]
-                        .as_array()
-                        .map(Vec::as_slice)
-                        .unwrap_or(&[]),
-                    goal,
-                    site,
-                    option(args, "--timeout").unwrap_or("40").parse()?,
-                    &audit,
-                )
-                .await
-            }
-            .await;
-            if borrowed.is_none() {
-                let _ = browser.close_target(&target).await;
-            }
-            let value = work?;
-            if args.iter().any(|a| a == "--phrase") && value["accepted"] == true {
-                webjit_jit::live::phrase_saved(&audit.join("result.json"), 30.).await
-            } else {
-                Ok(value)
-            }
-        }
-        Some("phrase") => {
-            webjit_jit::live::phrase_saved(
-                Path::new(required(args, "--input")?),
-                option(args, "--timeout").unwrap_or("30").parse()?,
             )
             .await
         }
@@ -176,11 +77,8 @@ async fn dispatch(args: &[String]) -> Result<Value> {
             )
             .await
         }
-        _ => anyhow::bail!("expected ingest, explore, answer, phrase, or compile"),
+        _ => anyhow::bail!("expected ingest, explore, or compile"),
     }
-}
-fn url_origin(site: &str) -> Result<String> {
-    webjit_jit::site_origin(site)
 }
 pub async fn finish(conn: &webjit_cdp::Connection) {
     if !webjit_core::jit_enabled() {

@@ -84,6 +84,13 @@ fn matches(e: &Value, r: &Value) -> bool {
         && route_pattern(string(&e["template"])).is_match(u.path())
         && template::query(&u)
             .keys()
+            .filter(|k| {
+                e["graphql"].is_null()
+                    || !matches!(
+                        k.as_str(),
+                        "query" | "operationName" | "variables" | "extensions"
+                    )
+            })
             .cloned()
             .collect::<std::collections::BTreeSet<_>>()
             == array(&e["params"])
@@ -118,32 +125,11 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
             incoming.push(e);
         }
     }
-    let mut new: Vec<_> = incoming
+    let new: Vec<_> = incoming
         .iter()
         .filter(|e| !endpoints.iter().any(|p| p["id"] == e["id"]))
         .cloned()
         .collect();
-    let mut labels = label::label(&mut new, &dest.join("decisions")).await?;
-    // A prior no-key ingest is deliberately unlabelled, not a negative decision.
-    let mut retry = endpoints
-        .iter()
-        .filter(|e| e.get("data_probability").is_none())
-        .cloned()
-        .collect::<Vec<_>>();
-    if !retry.is_empty() {
-        let result = label::label(&mut retry, &dest.join("decisions")).await?;
-        for key in ["answers", "batches"] {
-            labels[key]
-                .as_array_mut()
-                .unwrap()
-                .extend_from_slice(array(&result[key]));
-        }
-        for e in retry {
-            if let Some(old) = endpoints.iter_mut().find(|old| old["id"] == e["id"]) {
-                *old = e;
-            }
-        }
-    }
     for e in incoming {
         if let Some(previous) = endpoints.iter_mut().find(|p| p["id"] == e["id"]) {
             for p in array(&e["params"]) {
@@ -185,9 +171,14 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
                     .map(|(_, v)| v)
                     .collect::<Vec<_>>());
             }
-            previous["response_schema"] =
-                schema::merge(&previous["response_schema"], &e["response_schema"]);
-            previous["response_schema"]["$schema"] = json!("http://json-schema.org/schema#");
+            let merged = schema::merge(&previous["response_schema"], &e["response_schema"]);
+            let mut root = json!({"$schema":"http://json-schema.org/schema#"});
+            for (key, value) in merged.as_object().unwrap() {
+                if key != "$schema" {
+                    root[key] = value.clone();
+                }
+            }
+            previous["response_schema"] = root;
             if !array(&e["response_samples"]).is_empty() {
                 previous["response_samples"] = e["response_samples"].clone();
             }
@@ -201,6 +192,7 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
     }
     let skip = endpoints.len().saturating_sub(512);
     endpoints.drain(..skip);
+    label::label(&mut endpoints);
     let sdk = generate::generate(&mut endpoints);
     let monty = generate::generate_monty(&mut endpoints);
     for e in &mut endpoints {
@@ -208,24 +200,7 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
             .unwrap()
             .shift_remove("pagination_observations");
     }
-    let mut history = read_json(
-        &dest.join("labels.json"),
-        json!({"answers":[],"batches":[]}),
-    )?;
-    for k in ["answers", "batches"] {
-        let all: Vec<_> = array(&history[k])
-            .iter()
-            .chain(array(&labels[k]))
-            .cloned()
-            .collect();
-        let skip = all.len().saturating_sub(100);
-        history[k] = json!(all.into_iter().skip(skip).collect::<Vec<_>>());
-    }
     atomic(&dest.join("sdk.monty.py"), &monty)?;
-    atomic(
-        &dest.join("labels.json"),
-        &serde_json::to_string_pretty(&history)?,
-    )?;
     atomic(
         &dest.join("sdk_brief.md"),
         &endpoints
@@ -241,9 +216,10 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
     )?;
     atomic(&dest.join("sdk.py"), &sdk)?;
     Ok(
-        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len(),"label_questions":array(&labels["batches"]).iter().map(|b|b["questions"].as_u64().unwrap_or(0)).sum::<u64>(),"label_estimated_usd":array(&labels["batches"]).iter().map(|b|b["estimated_usd"].as_f64().unwrap_or(0.)).sum::<f64>(),"label_batches":labels["batches"]}),
+        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len()}),
     )
 }
+
 pub async fn lock(path: &Path, nonblocking: bool) -> Result<Option<std::fs::File>> {
     let f = std::fs::OpenOptions::new()
         .read(true)
@@ -335,14 +311,6 @@ pub async fn ingest(recording: &Path, atlas: &Path) -> Result<Value> {
             }
             Err(e) => report["error"] = json!(e.to_string()),
         }
-        let decisions = dest.join("decisions");
-        if decisions.exists() {
-            let mut paths = files(&decisions, "json")?;
-            paths.sort_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
-            for p in paths.iter().take(paths.len().saturating_sub(256)) {
-                std::fs::remove_file(p)?;
-            }
-        }
         let logs = dest.join("compile-runs.jsonl");
         let mut lines = std::fs::read_to_string(&logs)
             .unwrap_or_default()
@@ -405,13 +373,7 @@ pub async fn compile_all(
             let output = out.join(host.as_ref());
             private_dir(&output)?;
             if output.canonicalize()? != dest.canonicalize()? {
-                for name in [
-                    "sdk.py",
-                    "sdk.monty.py",
-                    "sdk_brief.md",
-                    "endpoints.json",
-                    "labels.json",
-                ] {
+                for name in ["sdk.py", "sdk.monty.py", "sdk_brief.md", "endpoints.json"] {
                     std::fs::copy(dest.join(name), output.join(name))?;
                 }
             }
