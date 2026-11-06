@@ -52,14 +52,46 @@ impl Client {
 }
 
 #[tokio::test]
-#[ignore = "requires WEBJIT_CDP and cargo build --release; run explicitly with --ignored"]
+#[ignore = "requires disposable Chromium at WEBJIT_CDP and cargo build --release"]
 async fn mcp_stdio_smoke() -> anyhow::Result<()> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let url = format!("http://{}", listener.local_addr()?);
+    let server = tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut request = [0; 4096];
+                let n = stream.read(&mut request).await.unwrap_or(0);
+                let api = String::from_utf8_lossy(&request[..n]).starts_with("GET /api ");
+                let (mime, body) = if api {
+                    (
+                        "application/json",
+                        r#"{"items":[{"name":"Marie Curie","price":42}]}"#,
+                    )
+                } else {
+                    (
+                        "text/html",
+                        r#"<title>Fixture</title><h1>Invoice</h1><p>Total: 42</p><button onclick="this.textContent='Clicked 17'">Start</button><script>fetch('/api')</script>"#,
+                    )
+                };
+                let response = format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let _ = stream.write_all(response.as_bytes()).await;
+            });
+        }
+    });
     let cdp = std::env::var("WEBJIT_CDP")?;
     let binary = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release/webjit");
-    let data = std::env::temp_dir().join(format!("webjit-mcp-data-{}", std::process::id()));
-    let mut child = Command::new(binary)
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../.local")
+        .join(format!("mcp-live-{}", std::process::id()));
+    let session = format!(
+        "mcp-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
+    );
+    let mut child = Command::new(&binary)
         .arg("mcp")
-        .env("WEBJIT_CDP", cdp)
+        .env("WEBJIT_CDP", &cdp)
         .env("XDG_DATA_HOME", &data)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -71,154 +103,58 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         output: BufReader::new(child.stdout.take().unwrap()),
         child,
     };
-    let init = client
-        .request(
-            1,
-            "initialize",
-            json!({
-                "protocolVersion":"2025-11-25", "capabilities":{},
-                "clientInfo":{"name":"webjit-smoke", "version":"1"}
-            }),
-        )
-        .await?;
-    assert!(init["protocolVersion"].is_string());
-    assert_eq!(init["serverInfo"]["name"], "webjit");
-    assert!(init["capabilities"]["tools"].is_object());
-    assert!(init["instructions"]
-        .as_str()
-        .is_some_and(|s| !s.is_empty() && s.len() < 2000));
+    client.request(1, "initialize", json!({"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"live","version":"1"}})).await?;
     client
-        .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
+        .send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}))
         .await?;
-    let list = client.request(2, "tools/list", json!({})).await?;
-    let tools = list["tools"].as_array().unwrap();
-    let names = [
-        "program",
-        "open",
-        "snapshot",
-        "screenshot",
-        "click",
-        "fill",
-        "select",
-        "press",
-        "scroll",
-        "get_text",
-        "get_url",
-        "title",
-        "settle",
-        "close",
-    ];
-    assert_eq!(tools.len(), names.len());
-    assert!(tools.iter().all(|t| t["name"] != "run"));
-    for name in names {
-        let tool = tools.iter().find(|t| t["name"] == name).unwrap();
-        assert!(tool["description"].as_str().is_some_and(|s| !s.is_empty()));
-        assert_eq!(tool["inputSchema"]["type"], "object");
-        for (param, schema) in tool["inputSchema"]["properties"].as_object().unwrap() {
-            assert!(
-                schema["description"]
-                    .as_str()
-                    .is_some_and(|d| !d.is_empty()),
-                "{name}.{param} lacks description"
-            );
-        }
-        println!(
-            "{}: {}",
-            name,
-            tool["description"]
-                .as_str()
-                .unwrap()
-                .split(". ")
-                .next()
-                .unwrap()
-        );
-    }
-    let session = format!(
-        "mcp-smoke-{}-{}",
-        std::process::id(),
-        SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
-    );
-    let blank = client
-        .call(30, "get_url", json!({"session":session}))
-        .await?;
-    assert_eq!(blank["structuredContent"]["url"], "about:blank");
-    // Always close our own tab before inspecting browser results, even if open failed.
-    let opened = client
-        .call(
-            3,
-            "open",
-            json!({"url":"https://example.com", "session":session}),
-        )
-        .await;
-    let url = client.call(4, "get_url", json!({"session":session})).await;
-    let program = client
-        .call(
-            5,
-            "program",
-            json!({"program":"done('smoke')", "session":session}),
-        )
-        .await;
-    let shot = client
-        .call(7, "screenshot", json!({"session":session}))
-        .await?;
-    assert_ne!(shot["isError"], true);
-    assert_eq!(shot["content"][0]["type"], "image");
-    assert_eq!(shot["content"][0]["mimeType"], "image/jpeg");
-    assert!(shot["content"][0]["data"]
-        .as_str()
-        .unwrap()
-        .starts_with("/9j/"));
-    let snapshot = client
-        .call(8, "snapshot", json!({"session":session,"interactive":true}))
-        .await?;
-    assert!(snapshot["content"][0]["text"]
-        .as_str()
-        .unwrap()
-        .starts_with("url: "));
-    let cached_source = "require('report the information link')\nnavigate('https://example.com')\ninfo = read('link Learn more')\ndone('The information link is ' + info, proved={'r1':'read1'})";
-    let args = json!({"session":session,"goal":"https://example.com report the information link","program":cached_source});
-    let cached = client.call(9, "program", args.clone()).await?;
-    assert_eq!(cached["structuredContent"]["ok"], true, "{cached}");
-    assert_eq!(cached["structuredContent"]["replayed"], false);
-    let replayed = client.call(10, "program", args).await?;
-    assert_eq!(
-        replayed["structuredContent"]["replayed"], true,
-        "{replayed}"
-    );
-    assert_eq!(replayed["structuredContent"]["url"], "https://example.com/");
-    println!("program result: {}", replayed["structuredContent"]);
-    let closed = client.call(6, "close", json!({"session":session})).await?;
-    assert_ne!(closed["isError"], true);
-    assert_eq!(closed["structuredContent"]["closed"], true);
-    let opened = opened?;
-    assert_ne!(opened["isError"], true, "{opened}");
-    assert!(opened["structuredContent"]["title"].is_string());
-    assert!(opened["structuredContent"]["quiet"].is_boolean());
-    let url = url?;
-    assert_ne!(url["isError"], true, "{url}");
-    assert_eq!(url["structuredContent"]["url"], "https://example.com/");
-    let program = program?;
-    let result = &program["structuredContent"];
-    assert_eq!(result["success"], true, "{program}");
-    assert_eq!(result["answer"], "smoke");
-    assert!(result.get("model_calls").is_none());
-    for name in ["wall_s", "deopts"] {
-        assert!(result[name].is_number());
-    }
-    assert!(result["programs"].is_array());
-    // EOF must end the server without a shutdown RPC.
+    let task = format!("Read invoice total at {url}");
+    let result: anyhow::Result<()> = async {
+        let brief = client.call(2, "look", json!({"url":url,"task":task,"session":session})).await?;
+        assert!(brief.get("structuredContent").is_none());
+        let text = brief["content"][0]["text"].as_str().unwrap();
+        for section in ["url:", "title:", "structure:", "data:", "sdk:", "fields: name, price | rows: 1"] { assert!(text.contains(section), "{text}"); }
+        let done = client.call(3, "do", json!({"program":"done(read('main'))","task":task,"session":session})).await?;
+        let text = done["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("42") && !text.contains("unverified:"), "{text}");
+        let replay = client.call(4, "look", json!({"url":url,"task":task,"session":session})).await?;
+        assert!(replay["content"][0]["text"].as_str().unwrap().starts_with("replayed ("), "{replay}");
+        let fetched = client.call(5, "do", json!({"program":format!("done(str(fetch('{url}/api')))"),"task":format!("Read JSON at {url}"),"session":session})).await?;
+        assert!(fetched["content"][0]["text"].as_str().unwrap().contains("Marie Curie"), "{fetched}");
+        let bad_task = format!("Read unsupported total at {url}");
+        let unverified = client.call(6, "do", json!({"program":"read('main')\ndone('999')","task":bad_task,"session":session})).await?;
+        assert!(unverified["content"][0]["text"].as_str().unwrap().contains("unverified: 999"));
+        let miss = client.call(7, "look", json!({"task":bad_task,"session":session})).await?;
+        assert!(!miss["content"][0]["text"].as_str().unwrap().starts_with("replayed"));
+        let failure = client.call(8, "do", json!({"program":"click('button missing')","task":format!("Find missing button at {url}"),"session":session})).await?;
+        assert_eq!(failure["isError"], true);
+        let text = failure["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("DEOPT at step") && text.contains("LookupError") && text.contains("data:"));
+        let shot = client.call(9, "screenshot", json!({"session":session})).await?;
+        assert_eq!(shot["content"][0]["type"], "image");
+        let repair_task = format!("Click Start at {url} and report its button text");
+        let failed = client.call(10, "do", json!({"program":format!("navigate('{url}')\nclick('button Start')\nread('heading missing')"),"task":repair_task,"session":session})).await?;
+        assert_eq!(failed["isError"], true);
+        let repaired = client.call(11, "do", json!({"program":"done(read('button \"Clicked 17\"'))","task":repair_task,"session":session})).await?;
+        assert_ne!(repaired["isError"], true, "{repaired}");
+        let replay = client.call(12, "look", json!({"url":url,"task":repair_task,"session":session})).await?;
+        let text = replay["content"][0]["text"].as_str().unwrap();
+        assert!(text.starts_with("replayed (") && text.contains("Clicked 17"), "{text}");
+        Ok(())
+    }.await;
     drop(client.input.take());
-    assert!(
-        tokio::time::timeout(Duration::from_secs(10), client.child.wait())
-            .await??
-            .success()
-    );
+    tokio::time::timeout(Duration::from_secs(10), client.child.wait()).await??;
+    Command::new(&binary)
+        .args(["--cdp", &cdp, "--session", &session, "close"])
+        .env("XDG_DATA_HOME", &data)
+        .output()
+        .await?;
+    server.abort();
     std::fs::remove_dir_all(data)?;
-    Ok(())
+    result
 }
 
 #[tokio::test]
-async fn mcp_lists_host_program_without_autonomous_run() -> anyhow::Result<()> {
+async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
         .arg("mcp")
         .stdin(Stdio::piped())
@@ -246,14 +182,23 @@ async fn mcp_lists_host_program_without_autonomous_run() -> anyhow::Result<()> {
         .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
         .await?;
     let list = client.request(2, "tools/list", json!({})).await?;
-    let names: Vec<_> = list["tools"]
+    let mut names: Vec<_> = list["tools"]
         .as_array()
         .unwrap()
         .iter()
         .map(|tool| tool["name"].as_str().unwrap())
         .collect();
-    assert!(names.contains(&"program"));
-    assert!(!names.contains(&"run"));
+    names.sort();
+    assert_eq!(names, ["do", "look", "screenshot"]);
+    let tools = list["tools"].as_array().unwrap();
+    let do_tool = tools.iter().find(|t| t["name"] == "do").unwrap();
+    assert!(do_tool["inputSchema"]["required"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("task")));
+    let bytes = serde_json::to_vec(&list)?.len() + init["instructions"].as_str().unwrap().len();
+    assert!(bytes < 4000, "MCP contract grew to {bytes} bytes");
+    println!("tools/list JSON + instructions: {bytes} bytes");
     println!("MCP initialize succeeded; tools/list: {}", names.join(", "));
     drop(client.input.take());
     assert!(

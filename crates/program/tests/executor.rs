@@ -363,31 +363,26 @@ async fn python_unnamed_unchecked_controls_and_live_script_changes() {
 }
 
 #[tokio::test]
-async fn python_evidence_is_current_nonempty_and_covers_requirements() {
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_sdk(None)
-        .with_evidence_required(true);
-    let o = exec
-        .run_python("require('total')\nx=read('heading')\ndone(x, proved={'r1':'read1'})")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
+async fn python_grounding_is_automatic_and_fresh() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let o = exec.run_python("x=read('heading')\ndone(x)").await;
+    assert_eq!(o.status, Status::Done);
     assert!(exec.proof_summary().is_some());
-    assert_eq!(o.vars["read1"], "Total: 42");
+    let o = exec.run_python("done('999')").await;
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(exec.unverified, ["999"]);
+    assert!(exec.proof_summary().is_none());
     let o = exec
-        .run_python("require('total')\ndone('invented', proved={'r1':'read1'})")
+        .run_python("expect_text('Total: 42')\ndone('42')")
         .await;
-    assert_eq!(o.status, Status::Deopt);
-    assert!(o.reason.contains("Unproven requirements"), "{}", o.reason);
+    assert_eq!(o.status, Status::Done);
+    assert!(exec.unverified.is_empty());
+    assert!(exec.proof_summary().is_some());
     let o = exec
-        .run_python(
-            "require('total')\nx=read_all('button missing')\ndone('empty', proved={'r1':'read1'})",
-        )
+        .run_python("read_all('button missing')\ndone('999')")
         .await;
-    assert_eq!(o.status, Status::Deopt);
-    let o = exec
-        .run_python("require('total')\nexpect_text('Total: 42')\ndone('42', proved={'r1':'g1'})")
-        .await;
-    assert_eq!(o.status, Status::Done, "{}", o.reason);
+    assert_eq!(o.status, Status::Done);
+    assert!(exec.proof_summary().is_none());
 }
 
 #[tokio::test]
@@ -417,7 +412,9 @@ async fn python_sdk_prelude_schema_and_provenance() {
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
         .with_sdk(Some(sdk_fixture()))
         .with_navigation_policy(Some("https://example.com/"));
-    let o=exec.run_python("require('observed name')\nrows=site.search_e_test()\nnavigate(rows[0]['url'])\ndone(rows[0]['name'], proved={'r1':'sdk1'})").await;
+    let o = exec
+        .run_python("rows=site.search_e_test()\nnavigate(rows[0]['url'])\ndone(rows[0]['name'])")
+        .await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(o.answer, "Observed");
     assert_eq!(exec.sdk_calls, 1);
@@ -583,7 +580,7 @@ async fn python_parallel_reads_are_bounded_and_fail_closed() {
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
         .with_sdk(None)
         .with_tabs(tabs.clone(), 2);
-    let out = exec.run_python("require('totals')\nvalues=parallel_read(['https://example.com/a','https://example.com/b','https://example.com/c'], 'heading')\ndone(','.join(values), proved={'r1':'read1'})").await;
+    let out = exec.run_python("values=parallel_read(['https://example.com/a','https://example.com/b','https://example.com/c'], 'heading')\ndone(','.join(values))").await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(out.answer, "Total: 42,Total: 42,Total: 42");
     assert_eq!(tabs.opened.load(Ordering::SeqCst), 2);
@@ -605,10 +602,10 @@ async fn python_registry_replay_checks_fresh_proofs_and_escapes_slots() {
     let _ = std::fs::remove_dir_all(&dir);
     let registry = webjit_registry::Registry::open(dir.clone());
     let goal = "At https://example.com fill Email with Alice and report total";
-    let source = "require('total')\nfill('textbox Email', 'Alice')\nexpect_text('Total: 42')\nvalue=read('heading')\ndone(value, proved={'r1':'read1'})";
+    let source = "fill('textbox Email', 'Alice')\nexpect_text('Total: 42')\nvalue=read('heading')\ndone(value)";
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
         .with_sdk(None)
-        .with_evidence_required(true);
+        .with_task("");
     assert_eq!(exec.run_python(source).await.status, Status::Done);
     registry
         .store(goal, source, exec.proof_summary().unwrap())
@@ -619,7 +616,7 @@ async fn python_registry_replay_checks_fresh_proofs_and_escapes_slots() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
     let mut replay = Executor::new(surface.clone())
         .with_sdk(None)
-        .with_evidence_required(true)
+        .with_task("")
         .with_expect_wait(Duration::ZERO);
     let out = replay.run_python(&bound.program).await;
     assert_eq!(out.status, Status::Done, "{}", out.reason);
@@ -627,15 +624,14 @@ async fn python_registry_replay_checks_fresh_proofs_and_escapes_slots() {
         .calls()
         .iter()
         .any(|c| c.contains("Bob's \"quoted\" name")));
-    let stale = replay
-        .run_python("done('invented', proved={'r1':'read1'})")
-        .await;
-    assert_eq!(stale.status, Status::Deopt);
+    let stale = replay.run_python("done('999')").await;
+    assert_eq!(stale.status, Status::Done);
+    assert_eq!(replay.unverified, ["999"]);
     let mut changed = fixture();
     changed.root.children[5].children[0].name = "Total: 99".into();
     let mut replay = Executor::new(Arc::new(MockSurface::new(vec![changed])))
         .with_sdk(None)
-        .with_evidence_required(true)
+        .with_task("")
         .with_expect_wait(Duration::ZERO);
     assert_eq!(
         replay.run_python(&bound.program).await.status,
@@ -731,4 +727,94 @@ async fn python_read_dismisses_a_dialog_then_retries() {
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(out.answer, "Total: 42");
     assert!(surface.calls().contains(&"click 51".into()));
+}
+
+#[tokio::test]
+async fn absent_landmarks_fall_back_only_for_reads() {
+    let mut tree = fixture();
+    tree.root.role = "document".into();
+    tree.root.children[5].role = "generic".into();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
+    for target in [
+        "main",
+        "article",
+        "navigation",
+        "banner",
+        "complementary",
+        "contentinfo",
+        "search",
+        "region",
+    ] {
+        let source = format!("assert '42' in read('{target}')\nassert len(read_all('{target}')) == 1\nassert len(read_lines('{target}')) > 1\ndone('42')");
+        let o = exec.run_python(&source).await;
+        assert_eq!(o.status, Status::Done, "{target}: {}", o.reason);
+        assert!(exec.unverified.is_empty());
+    }
+    let o = exec.run_python("click('main')\ndone('bad')").await;
+    assert_eq!(o.status, Status::Deopt);
+}
+
+#[tokio::test]
+async fn task_and_live_state_ground_but_never_previous_runs() {
+    let mut task_only = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(None)
+        .with_task("Report 17");
+    assert_eq!(
+        task_only.run_python("done('17')").await.status,
+        Status::Done
+    );
+    assert!(task_only.proof_summary().is_some());
+    let mut tree = fixture();
+    tree.root.children[0].name = "Marie Curie".into();
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree])))
+        .with_sdk(None)
+        .with_task("Report 17");
+    let o = exec
+        .run_python("state('button \"Marie Curie\"')\ndone('Marie Curie: 17')")
+        .await;
+    assert_eq!(o.status, Status::Done);
+    assert!(exec.unverified.is_empty());
+    assert!(exec.proof_summary().is_some());
+    let o = exec.run_python("done('Marie Curie: 17')").await;
+    assert_eq!(o.status, Status::Done);
+    assert_eq!(exec.unverified, ["Marie Curie"]);
+    assert!(exec.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn python_done_accepts_values_and_repair_prefix_excludes_failed_steps() {
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+    let o = exec
+        .run_python("v=read('heading')\ndone({'total':v})")
+        .await;
+    assert_eq!(o.status, Status::Done);
+    assert!(o.answer.contains("42") && exec.unverified.is_empty());
+    let o = exec.run_python("navigate('https://example.com/login')\nclick('button Save draft')\nread('heading missing')").await;
+    assert_eq!(o.status, Status::Deopt);
+    assert_eq!(
+        o.replay_prefix.as_deref(),
+        Some("navigate('https://example.com/login')\nclick('button Save draft')")
+    );
+    let o = exec
+        .run_python(
+            "for i in range(2):\n    click('button Save draft')\n    raise ValueError('stop')",
+        )
+        .await;
+    assert_eq!(o.status, Status::Deopt);
+    assert!(o.replay_prefix.is_none());
+}
+
+#[tokio::test]
+async fn replay_can_bootstrap_a_proven_deep_page_and_wait_accepts_url_globs() {
+    let page = "https://example.com/observed/deep/page";
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(None)
+        .with_navigation_policy(Some(page))
+        .with_task("Read https://example.com/");
+    let o = exec
+        .run_python(&format!(
+            "navigate('{page}')\nwait(url='**/deep/page', timeout=0)\ndone(read('heading'))"
+        ))
+        .await;
+    assert_eq!(o.status, Status::Done, "{}", o.reason);
 }

@@ -34,9 +34,10 @@ Patched downloads follow the webjit release manifest; stock downloads follow Goo
 ## Quick start
 
 ```sh
-webjit open https://example.com
-webjit snapshot -i
-webjit get text
+webjit look https://example.com --task "Read https://example.com"
+webjit do --task "Read https://example.com" <<'PY'
+done(read('main'))
+PY
 ```
 
 The browser starts automatically. Snapshot output begins with `url:` and `title:`, followed by lines such as `e42 link "Learn more" -> https://iana.org/help/example-domains`. Use `webjit click e42` or `webjit click 'link "Learn more"'` to act on it.
@@ -54,7 +55,14 @@ Generic stdio configuration:
 {"mcpServers":{"webjit":{"command":"webjit","args":["mcp"]}}}
 ```
 
-MCP's primary whole-task tool is `program`: the host agent writes Python, and webjit executes it. Tools are `open`, `snapshot`, `click`, `fill`, `select`, `press`, `scroll`, `get_text`, `get_url`, `title`, `screenshot`, `settle`, `program`, and `close`. Every tool accepts an optional session name; configure CDP once on the server command, rather than on each tool.
+MCP exposes exactly `look(url?, task?, session?)`, `do(program, task, session?)`,
+and `screenshot(session?)` (image). Results are plain text. look navigates once
+and returns URL, title, structure, compact tree refs, observed JSON/GraphQL data
+calls (method, URL template, row fields/count), and compiled site signatures.
+Pass the user's request as task to try live replay; a hit returns the answer
+and replay wall time. do runs a whole Python task, optionally starting with
+navigate so cold tasks can use one call. It returns answer and final URL, or
+DEOPT step/reason and a fresh brief. Sessions persist; never close them.
 
 ## How it works
 
@@ -63,16 +71,14 @@ MCP's primary whole-task tool is `program`: the host agent writes Python, and we
 - Actions bring the session tab forward and settle on page quiescence. No fixed sleeps are needed.
 - `expect` checks typed state and waits up to ten seconds for delayed content; a failed guard stops execution with the step, reason, and fresh brief.
 - Independent `parallel_read` calls can execute in parallel tabs, which are closed when execution ends.
-- The registry replays evidence-checked successes, rechecking guards and proofs on the live page. It fails closed when those checks fail.
+- The registry replays evidence-checked successes, rechecking guards and grounding on the live page. It fails closed when those checks fail.
 
 ## Sessions and browser lifecycle
 
 Use the same `--session NAME` on every command in a task. This works even when each command runs in a fresh shell. Sessions are separate tabs sharing one browser profile and its cookies; they are not isolated accounts. The default session is `default`.
 
 ```sh
-webjit --session research open https://example.com
-webjit --session research snapshot -i
-webjit --session research close
+webjit --session research look https://example.com
 webjit browser status
 webjit browser stop
 ```
@@ -84,7 +90,7 @@ To attach elsewhere, use `webjit --cdp http://127.0.0.1:9222 open https://exampl
 ## Python programs
 
 ```sh
-webjit program <<'EOF'
+webjit do --task 'Read https://example.com information link' <<'EOF'
 navigate('https://example.com')
 expect('link Learn more')
 info = read('link Learn more')
@@ -104,8 +110,7 @@ read(target); read_all(target); read_lines(target); read_re(pattern)
 exists(target); state(target); find(query, by='text'); wait(text=None, url=None, timeout=10)
 requests(filter=''); fetch(url, method='GET', body=None, headers=None, allow_write=False)
 js(expr); screenshot(); brief(); parallel_read(urls, target)
-require(label)
-done(answer, proved={'r1': 'read1'})
+done(answer)
 ```
 
 Targets are strings: `'e42'`, `'button "Submit"'`, `'link "Next" @2'`, or `'main'`.
@@ -113,13 +118,17 @@ Refs are Chrome node IDs and survive calls within a document; refresh after navi
 Guards fail closed. `done()` ends the task immediately with the answer; Python
 `return` exits its function, so pass that returned value to `done()`.
 
-For registry replay pass `program --goal 'Read https://example.com information link'`.
-Declare each constraint with `require(label)` and cite fresh evidence in `done`:
-`r1`, `r2`, ... are requirement IDs, `read1`, `read2`, ... are host read IDs,
-`sdk1`, ... are live SDK results, and `g1`, ... are passed guards. Python variable
-names are not evidence IDs. Cached Python binds goal slots as escaped string
-literals and rechecks every proof against the live page. Legacy entries are pruned
-with `webjit registry prune`.
+Pass the user's request as `task` (`--task` in CLI). Every read, SDK/fetch result
+and passed guard is recorded automatically. On done(answer), salient numbers,
+prices, dates, quoted strings, URLs and capitalised multi-word names must occur
+in live evidence or task text after light normalisation. Unsupported facts
+return with `unverified: ...` and are not cached. Grounded successes are saved
+by site and task shape. Replay runs the program live, including guards and
+fresh grounding; a miss or failed validation falls back to the normal brief or
+execution. Old evidence-contract entries are ineligible (`registry prune`).
+
+Read targets for absent landmarks such as main, article or navigation fall back
+to the document. Action targets remain strict.
 
 ## Configuration
 
@@ -161,6 +170,9 @@ The built-in compiler commands are `webjit jit ingest RECORDING --atlas DIR`,
 and `webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR`.
 
 ## CLI commands
+
+Agent commands: `look [URL] [--task T]`, `do [FILE|-] --task T`, and `screenshot`.
+Both look and do use the same text output as MCP. Human step commands remain:
 
 `open URL`, `snapshot [-i]`, `click TARGET`, `fill TARGET TEXT`, `select TARGET VALUE`,
 `key KEYS`, `scroll DY`, `get text|url|title [TARGET]`, `screenshot [--out PATH]`,

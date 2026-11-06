@@ -14,7 +14,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 
 /// Bump whenever replay eligibility or evidence validation becomes stricter.
-pub const CONTRACT_VERSION: u32 = 2;
+pub const CONTRACT_VERSION: u32 = 3;
 pub type ProofSummary = BTreeMap<String, String>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -82,6 +82,42 @@ pub fn site_of(goal: &str) -> Option<String> {
         .split(':')
         .next()?;
     Some(host.trim_start_matches("www.").to_lowercase())
+}
+
+/// First literal navigate URL, parsed as Python rather than scanning quoted source.
+pub fn first_navigation_url(source: &str) -> Option<String> {
+    use ruff_python_ast::{
+        self as ast,
+        visitor::{walk_expr, Visitor},
+    };
+    struct Navigation(Option<String>);
+    impl<'a> Visitor<'a> for Navigation {
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            if self.0.is_some() {
+                return;
+            }
+            if let ast::Expr::Call(call) = expr {
+                if matches!(call.func.as_ref(), ast::Expr::Name(n) if n.id.as_str() == "navigate") {
+                    if let Some(ast::Expr::StringLiteral(s)) =
+                        call.arguments.args.first().or_else(|| {
+                            call.arguments
+                                .keywords
+                                .iter()
+                                .find(|k| k.arg.as_ref().is_some_and(|a| a.as_str() == "url"))
+                                .map(|k| &k.value)
+                        })
+                    {
+                        self.0 = Some(s.value.to_str().to_owned());
+                    }
+                }
+            }
+            walk_expr(self, expr);
+        }
+    }
+    let parsed = ruff_python_parser::parse_module(source).ok()?;
+    let mut nav = Navigation(None);
+    nav.visit_body(&parsed.syntax().body);
+    nav.0
 }
 
 fn normalize(s: &str) -> String {
@@ -428,11 +464,7 @@ mod tests {
         let goal = "Read https://example.com title";
         let proof = BTreeMap::from([("title".into(), "read".into())]);
         let path = reg
-            .store(
-                goal,
-                "require('title')\nt=read('heading')\ndone(t, proved={'r1':'read1'})",
-                &proof,
-            )
+            .store(goal, "t=read('heading')\ndone(t)", &proof)
             .unwrap();
         assert!(reg.find(goal).is_some());
         let original = std::fs::read_to_string(&path).unwrap();
@@ -505,7 +537,10 @@ mod tests {
         assert_eq!(&matched["p1"], "first");
         assert_eq!(&matched["p2"], "second");
         let goal = "https://example.com report the information link";
-        let (template, _, params) = parameterize(goal, "require('report the information link')\nnavigate('https://example.com')\ndone(read('link Learn more'), proved={'r1':'read1'})");
+        let (template, _, params) = parameterize(
+            goal,
+            "navigate('https://example.com')\ndone(read('link Learn more'))",
+        );
         assert_eq!(template, goal);
         assert!(params.is_empty());
     }

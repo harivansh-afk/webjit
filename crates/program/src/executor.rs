@@ -25,6 +25,7 @@ pub struct StepEffect {
 pub struct Outcome {
     #[serde(default)]
     pub effects: Vec<StepEffect>,
+    pub replay_prefix: Option<String>,
     pub status: Status,
     pub answer: String,
     pub step: usize,
@@ -78,6 +79,35 @@ fn address(value: &str, base: &str) -> Option<url::Url> {
     matches!(url.scheme(), "http" | "https").then_some(url)
 }
 
+/// Missing landmarks mean the document for reads; actions still resolve strictly.
+fn resolve_read<'a>(
+    tree: &'a Tree,
+    target: &Target,
+) -> Result<&'a webjit_core::Node, SurfaceError> {
+    resolve(tree, target).or_else(|e| {
+        if target.name.is_empty()
+            && target.r#ref.is_none()
+            && target.index == 0
+            && matches!(
+                target.role.as_str(),
+                "main"
+                    | "article"
+                    | "document"
+                    | "banner"
+                    | "navigation"
+                    | "complementary"
+                    | "contentinfo"
+                    | "search"
+                    | "region"
+            )
+        {
+            Ok(&tree.root)
+        } else {
+            Err(e)
+        }
+    })
+}
+
 /// Stateful executor. Tree caching, environment time and counters persist across runs,
 /// as in the prototype. Variables are supplied explicitly and returned in the outcome.
 pub struct Executor {
@@ -108,9 +138,11 @@ pub struct Executor {
     brief_refs: HashMap<webjit_core::Ref, (String, String)>,
     queried_css: HashMap<webjit_core::Ref, (String, String)>,
     proof_summary: Option<std::collections::BTreeMap<String, String>>,
-    evidence_required: bool,
-    requirements: Vec<String>,
-    evidence_reads: std::collections::HashSet<String>,
+    task: String,
+    evidence: Vec<String>,
+    pub unverified: Vec<String>,
+    pub first_navigation: Option<String>,
+    action_serial: u64,
     guards: Vec<String>,
 }
 impl Executor {
@@ -124,9 +156,11 @@ impl Executor {
             sdk_warnings: Vec::new(),
             navigation_policy: None,
             proof_summary: None,
-            evidence_required: false,
-            requirements: Vec::new(),
-            evidence_reads: Default::default(),
+            task: String::new(),
+            evidence: Vec::new(),
+            unverified: Vec::new(),
+            first_navigation: None,
+            action_serial: 0,
             guards: Vec::new(),
             effects: Vec::new(),
             strict_effects: true,
@@ -157,7 +191,10 @@ impl Executor {
         {
             self.navigation_policy = Some(Arc::new(std::sync::Mutex::new(NavigationPolicy {
                 origin: goal_url.and_then(|u| address(u, "")).map(|u| u.origin()),
-                ..Default::default()
+                seen: goal_url
+                    .and_then(|u| address(u, ""))
+                    .map(|u| std::collections::HashSet::from([u.to_string()]))
+                    .unwrap_or_default(),
             })));
         }
         self
@@ -248,20 +285,28 @@ impl Executor {
         Ok(())
     }
 
-    /// Enforce the evidence contract for the whole Python program, including missing declarations.
-    pub fn with_evidence_required(mut self, required: bool) -> Self {
-        self.evidence_required = required;
+    /// Task text is also a source of user-supplied facts, never an evidence declaration.
+    pub fn with_task(mut self, task: &str) -> Self {
+        self.task = task.to_owned();
+        if let Some(policy) = &self.navigation_policy {
+            let mut policy = policy.lock().unwrap();
+            for word in task.split_whitespace() {
+                let raw = word.trim_matches(['"', '\'', '(', ')', ',', ';', '.']);
+                if let Some(url) = address(raw, "") {
+                    policy.seen.insert(url.to_string());
+                }
+            }
+        }
         self
-    }
-    fn evidence_mode(&self) -> bool {
-        self.evidence_required || !self.requirements.is_empty()
     }
     fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
-        self.evidence_reads.clear();
+        self.evidence.clear();
+        self.unverified.clear();
+        self.first_navigation = None;
         self.guards.clear();
     }
-    /// Present only after an evidence-checked, grounded return in this execution.
+    /// Present only after automatic grounding against this run's observations.
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
         self.proof_summary.as_ref()
     }
@@ -831,23 +876,15 @@ impl Executor {
                 for index in 0..500 {
                     let mut t = target.clone();
                     t.index = index;
-                    match self.resolve_action(tree, &t) {
+                    match resolve_read(tree, &t) {
                         Ok(n) => out.push(n.text()),
                         Err(_) => break,
                     }
                 }
                 return Ok(out.join("\n"));
             }
-            let node = match self.resolve_action(tree, target) {
+            let node = match resolve_read(tree, target) {
                 Ok(n) => n,
-                // Pages without a landmark: reading `main`/`article` means the whole page.
-                Err(_)
-                    if target.name.is_empty()
-                        && target.r#ref.is_none()
-                        && matches!(target.role.as_str(), "main" | "article" | "document") =>
-                {
-                    &tree.root
-                }
                 Err(e) => return Err(surface_error(e)),
             };
             return Ok(if *lines { node.lines() } else { node.prose() });
@@ -880,6 +917,9 @@ impl Executor {
                 let surface = self.surface.clone();
                 let base = self.env(surface.url()).await?;
                 self.allow_navigation(url, &base)?;
+                if self.first_navigation.is_none() {
+                    self.first_navigation = Some(url.clone());
+                }
                 self.line_targets.clear();
                 self.tree = None;
                 self.env(async {

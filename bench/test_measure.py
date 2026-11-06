@@ -68,7 +68,7 @@ class Accounting(unittest.TestCase):
                 captured.append((argv, kwargs["env"]))
                 kwargs["stdout"].write(json.dumps([
                     dict(type="system", subtype="init", model="model",
-                         tools=["mcp__webjit__program"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]),
+                         tools=["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]),
                     dict(type="result", subtype="success", result="OK", modelUsage={"model": {}}),
                 ]))
 

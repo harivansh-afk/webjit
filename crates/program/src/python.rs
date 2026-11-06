@@ -16,7 +16,6 @@ use std::time::Duration;
 const FUNCTIONS: &[&str] = &[
     "find",
     "wait",
-    "require",
     "_sdk_fetch",
     "_sdk_start",
     "_sdk_result",
@@ -257,10 +256,53 @@ impl Executor {
         args: &CallArgs,
         vars: &mut HashMap<String, String>,
     ) -> Result<Obj, String> {
+        if matches!(
+            name,
+            "navigate"
+                | "click"
+                | "fill"
+                | "select"
+                | "press"
+                | "key"
+                | "scroll"
+                | "fetch"
+                | "_sdk_fetch"
+                | "js"
+        ) {
+            self.action_serial += 1;
+        }
+        let value = self.python_host_inner(name, args, vars).await?;
+        if matches!(
+            name,
+            "read"
+                | "read_all"
+                | "read_lines"
+                | "read_re"
+                | "parallel_read"
+                | "state"
+                | "exists"
+                | "fetch"
+                | "requests"
+                | "js"
+                | "brief"
+                | "_sdk_result"
+        ) {
+            if let Ok(json) = object_json(value.as_ref(), 0) {
+                self.evidence.push(crate::grounding::text(&json));
+            }
+        }
+        Ok(value)
+    }
+
+    async fn python_host_inner(
+        &mut self,
+        name: &str,
+        args: &CallArgs,
+        vars: &mut HashMap<String, String>,
+    ) -> Result<Obj, String> {
         let names: &[&str] = match name {
             "find" => &["query", "by"],
             "wait" => &["text", "url", "timeout"],
-            "require" => &["label"],
             "_sdk_start" => &["id", "values"],
             "_sdk_fetch" => &["id", "url", "method", "body"],
             "_sdk_result" => &["id", "rows"],
@@ -279,7 +321,7 @@ impl Executor {
             "expect_text" => &["s", "present"],
             "expect" => &["target", "present"],
             "read_re" => &["pattern"],
-            "done" => &["answer", "proved"],
+            "done" => &["answer"],
             "brief" | "screenshot" => &[],
             _ => return Err(format!("NameError: unknown host function {name}")),
         };
@@ -311,9 +353,6 @@ impl Executor {
                 "read{}",
                 vars.keys().filter(|k| k.starts_with("read")).count() + 1
             );
-            if values.iter().all(|v| !v.trim().is_empty()) {
-                self.evidence_reads.insert(key.clone());
-            }
             vars.insert(key, serde_json::to_string(&values).unwrap());
             return Ok(Obj::list(values.into_iter().map(Obj::string)));
         }
@@ -354,7 +393,11 @@ impl Executor {
                     self.env(surface.tree()).await?.root.text()
                 };
                 let needle = url.as_ref().or(text.as_ref()).unwrap();
-                if value.contains(needle) {
+                if if url.is_some() && needle.contains('*') {
+                    crate::glob::matches(needle, &value)
+                } else {
+                    value.contains(needle)
+                } {
                     self.guards.push(format!(
                         "wait {} {:?}",
                         if url.is_some() { "url" } else { "text" },
@@ -371,57 +414,22 @@ impl Executor {
                 tokio::time::sleep(Duration::from_millis(100)).await;
             }
         }
-        if name == "require" {
-            let label = s(0)?;
-            if !self.requirements.contains(&label) {
-                self.requirements.push(label);
-            }
-            return Ok(Obj::string(format!(
-                "r{}",
-                self.requirements
-                    .iter()
-                    .position(|v| v == &s(0).unwrap())
-                    .unwrap()
-                    + 1
-            )));
-        }
         if name == "done" {
-            let answer = s(0)?;
+            let value = object_json(arg(args, 0, "answer").ok_or("done requires an answer")?, 0)?;
+            let answer = value
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| value.to_string());
             if answer.trim().is_empty() {
                 return Err("done requires a non-empty answer".into());
             }
-            if self.evidence_mode() {
-                let proofs = arg(args, 1, "proved")
-                    .map(|v| object_json(v, 0))
-                    .transpose()?
-                    .unwrap_or_default();
-                let proofs = proofs
-                    .as_object()
-                    .ok_or("proved must be a dict of requirement IDs to readN/sdkN/gN IDs")?;
-                let mut summary = std::collections::BTreeMap::new();
-                for (i, label) in self.requirements.iter().enumerate() {
-                    let id = format!("r{}", i + 1);
-                    let citation = proofs.get(&id).and_then(|v| v.as_str()).unwrap_or("");
-                    let read = self.evidence_reads.contains(citation)
-                        && vars.get(citation).is_some_and(|v| {
-                            !v.trim().is_empty() && v != "[]" && v != "null" && v != "{}"
-                        });
-                    let guard = citation
-                        .strip_prefix('g')
-                        .and_then(|n| n.parse::<usize>().ok())
-                        .is_some_and(|n| n > 0 && n <= self.guards.len());
-                    if !read && !guard {
-                        return Err(format!("Unproven requirements: {id}: {label}; cite a non-empty readN, sdkN or passed gN guard from this run"));
-                    }
-                    summary.insert(label.clone(), if read { "read" } else { "guard" }.into());
-                }
-                if self.requirements.is_empty() {
-                    return Err("No requirements declared. Start with require(label) for every goal constraint.".into());
-                }
-                if proofs.len() != self.requirements.len() {
-                    return Err("proved cites an unknown requirement".into());
-                }
-                self.proof_summary = Some(summary);
+            self.unverified =
+                crate::grounding::unverified(&answer, &self.task, &self.evidence, &self.guards);
+            if self.unverified.is_empty() {
+                self.proof_summary = Some(std::collections::BTreeMap::from([(
+                    "automatic grounding".into(),
+                    "read".into(),
+                )]));
             }
             return Ok(Obj::string(answer));
         }
@@ -556,7 +564,6 @@ impl Executor {
                 "sdk{}",
                 vars.keys().filter(|k| k.starts_with("sdk")).count() + 1
             );
-            self.evidence_reads.insert(key.clone());
             vars.insert(key, value.to_string());
             let base = self.env(self.surface.clone().url()).await?;
             self.remember_json_urls(&value, &base);
@@ -613,9 +620,6 @@ impl Executor {
                 "read{}",
                 vars.keys().filter(|k| k.starts_with("read")).count() + 1
             );
-            if name != "js" {
-                self.evidence_reads.insert(key.clone());
-            }
             vars.insert(key, value.to_string());
             return Ok(json_object(&value));
         }
@@ -630,6 +634,11 @@ impl Executor {
         if matches!(name, "exists" | "state") {
             let t = target()?;
             self.observe().await?;
+            if let Some(id) = t.r#ref {
+                if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id) {
+                    self.canon.insert(id, canonical);
+                }
+            }
             let resolved = self.resolve_action(self.tree.as_ref().unwrap(), &t);
             return if name == "exists" {
                 Ok(Obj::bool(resolved.is_ok()))
@@ -694,6 +703,19 @@ impl Executor {
             _ => unreachable!(),
         };
         let value = self.primitive(&stmt).await?.unwrap_or_default();
+        if read {
+            if let Stmt::Read {
+                target: Some(t), ..
+            } = &stmt
+            {
+                if let Some(id) = t.r#ref {
+                    if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id)
+                    {
+                        self.canon.insert(id, canonical);
+                    }
+                }
+            }
+        }
         if !read {
             return Ok(Obj::none());
         }
@@ -701,7 +723,6 @@ impl Executor {
             "read{}",
             vars.keys().filter(|k| k.starts_with("read")).count() + 1
         );
-        self.evidence_reads.insert(key.clone());
         vars.insert(key.clone(), value.clone());
         if name == "read_all" {
             let t = target()?;
@@ -712,7 +733,7 @@ impl Executor {
                     index: i,
                     ..t.clone()
                 };
-                match resolve(tree, &t) {
+                match resolve_read(tree, &t) {
                     Ok(n) => values.push(Obj::string(n.text())),
                     Err(_) => break,
                 }
@@ -722,18 +743,7 @@ impl Executor {
         if name == "read_lines" {
             let t = target()?;
             let tree = self.tree.as_ref().unwrap();
-            let node = resolve(tree, &t)
-                .or_else(|e| {
-                    if t.name.is_empty()
-                        && t.r#ref.is_none()
-                        && matches!(t.role.as_str(), "main" | "article" | "document")
-                    {
-                        Ok(&tree.root)
-                    } else {
-                        Err(e)
-                    }
-                })
-                .map_err(surface_error)?;
+            let node = resolve_read(tree, &t).map_err(surface_error)?;
             for n in node.walk() {
                 if let Some(href) = &n.href {
                     self.remember_hrefs(&format!("link -> {href}"), &tree.url);
@@ -777,6 +787,8 @@ impl Executor {
         let mut vars = HashMap::new();
         let mut step = 1;
         let mut bytes = 0;
+        let mut completed_lines = 0;
+        let mut chunk_actions = self.action_serial;
         let result: Result<String, String> = async {
             if !self.sdk_loaded {
                 let url = self.env(self.surface.clone().url()).await?;
@@ -815,6 +827,7 @@ impl Executor {
                 };
                 if let Some((start, source)) = chunk {
                     step = start;
+                    chunk_actions = self.action_serial;
                     let parsed = parse_module(&source)
                         .map_err(|e| format!("line {start}: {e}\n{source}"))?;
                     let mut imports = Imports::default();
@@ -851,6 +864,8 @@ impl Executor {
                         state.tracker_mut().set_max_turn_duration(remaining);
                         match state {
                             ReplProgress::Complete { repl: next, .. } => {
+                                completed_lines = start - 1 + source.lines().count();
+                                chunk_actions = self.action_serial;
                                 repl = Some(next);
                                 break;
                             }
@@ -924,7 +939,16 @@ impl Executor {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
             Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
         };
+        let replay_prefix =
+            (status == Status::Deopt && self.action_serial == chunk_actions).then(|| {
+                source
+                    .lines()
+                    .take(completed_lines)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            });
         Outcome {
+            replay_prefix,
             status,
             answer,
             reason,
