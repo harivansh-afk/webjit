@@ -855,6 +855,22 @@ pub fn resolve_write<'a>(tree: &'a Tree, t: &Target) -> Result<(&'a Node, bool),
             nodes.clone()
         },
     ];
+    // Preserve the resolver's exact compatible-role matches before any weaker
+    // repair. A lone unrelated button must not beat a link with the requested label.
+    if tiers[0].is_empty() {
+        let aliases: Vec<_> = tree
+            .root
+            .walk()
+            .filter(|n| {
+                !want.is_empty() && compatible_role(&role, &n.role) && label_key(&n.name) == want
+            })
+            .collect();
+        match aliases.as_slice() {
+            [node] => return Ok((node, true)),
+            [] => (),
+            _ => return Err(lookup_error(tree, t, "ambiguous; use an exact role/name")),
+        }
+    }
     for candidates in tiers {
         match candidates.as_slice() {
             [] => continue,
@@ -867,17 +883,6 @@ pub fn resolve_write<'a>(tree: &'a Tree, t: &Target) -> Result<(&'a Node, bool),
                 ))
             }
         }
-    }
-    // Role synonyms are useful only with one exact label, e.g. textbox/searchbox.
-    let aliases: Vec<_> = tree
-        .root
-        .walk()
-        .filter(|n| {
-            !want.is_empty() && compatible_role(&role, &n.role) && label_key(&n.name) == want
-        })
-        .collect();
-    if let [node] = aliases.as_slice() {
-        return Ok((node, true));
     }
     Err(lookup_error(tree, t, "missing"))
 }
@@ -933,6 +938,24 @@ fn lookup_error(tree: &Tree, t: &Target, reason: &str) -> SurfaceError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exact_compatible_labels_beat_weak_role_repairs_and_ambiguity_stops() {
+        let mut tree = tree();
+        tree.root.children[0].name = "Unrelated button".into();
+        tree.root.children[1].name = "Checkout".into();
+        let target = Target {
+            role: "button".into(),
+            name: "Checkout".into(),
+            ..Default::default()
+        };
+        assert_eq!(resolve_write(&tree, &target).unwrap().0.r#ref, 3);
+        tree.root.children[2].name = "Checkout".into();
+        assert!(resolve_write(&tree, &target)
+            .unwrap_err()
+            .to_string()
+            .contains("ambiguous"));
+    }
 
     #[test]
     fn write_repairs_require_one_candidate_at_the_first_matching_tier() {
