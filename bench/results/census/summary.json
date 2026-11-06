@@ -1,0 +1,251 @@
+{
+  "visits": 113,
+  "unique_urls": 75,
+  "hosts": 62,
+  "load_status": {
+    "challenge": 22,
+    "loaded": 78,
+    "failed": 9,
+    "http_error": 4
+  },
+  "sources": {
+    "network": {
+      "present": 42,
+      "mean_fraction": 0.12778128950695322,
+      "unique_urls_present": 30,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 34,
+          "mean_fraction": 0.16226333907056797
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 8,
+          "mean_fraction": 0.03238095238095238
+        }
+      }
+    },
+    "hydration": {
+      "present": 30,
+      "mean_fraction": 0.0823008849557522,
+      "unique_urls_present": 22,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 24,
+          "mean_fraction": 0.08663224325874928
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 6,
+          "mean_fraction": 0.07031746031746032
+        }
+      }
+    },
+    "json_ld": {
+      "present": 30,
+      "mean_fraction": 0.051341480545020364,
+      "unique_urls_present": 19,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 27,
+          "mean_fraction": 0.0625358577165806
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 3,
+          "mean_fraction": 0.02037037037037037
+        }
+      }
+    },
+    "microdata_rdfa": {
+      "present": 10,
+      "mean_fraction": 0.010493046776232617,
+      "unique_urls_present": 8,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 0,
+          "mean_fraction": 0.0
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 10,
+          "mean_fraction": 0.039523809523809524
+        }
+      }
+    },
+    "meta": {
+      "present": 83,
+      "mean_fraction": 0.11243503301025425,
+      "unique_urls_present": 58,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 56,
+          "mean_fraction": 0.10271084337349398
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 27,
+          "mean_fraction": 0.13933862433862435
+        }
+      }
+    },
+    "robots": {
+      "present": 87,
+      "mean_fraction": 0.06323953823953823,
+      "unique_urls_present": 59,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 63,
+          "mean_fraction": 0.07906909021366852
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 24,
+          "mean_fraction": 0.019444444444444445
+        }
+      }
+    },
+    "sitemap": {
+      "present": 63,
+      "mean_fraction": 0.08737565286237853,
+      "unique_urls_present": 44,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 45,
+          "mean_fraction": 0.09995262435021471
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 18,
+          "mean_fraction": 0.05257936507936508
+        }
+      }
+    },
+    "feeds": {
+      "present": 9,
+      "mean_fraction": 0.0,
+      "unique_urls_present": 7,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 1,
+          "mean_fraction": 0.0
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 8,
+          "mean_fraction": 0.0
+        }
+      }
+    },
+    "api_specs": {
+      "present": 4,
+      "mean_fraction": 0.003687315634218289,
+      "unique_urls_present": 3,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 4,
+          "mean_fraction": 0.0050200803212851405
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 0,
+          "mean_fraction": 0.0
+        }
+      }
+    },
+    "well_known": {
+      "present": 58,
+      "mean_fraction": 0.03900892617706777,
+      "unique_urls_present": 37,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 49,
+          "mean_fraction": 0.053108538048297085
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 9,
+          "mean_fraction": 0.0
+        }
+      }
+    },
+    "forms": {
+      "present": 48,
+      "mean_fraction": 0.029691670178395843,
+      "unique_urls_present": 32,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 31,
+          "mean_fraction": 0.02399598393574297
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 17,
+          "mean_fraction": 0.04544973544973545
+        }
+      }
+    },
+    "dom": {
+      "present": 104,
+      "mean_fraction": 0.3495048461862621,
+      "unique_urls_present": 68,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 74,
+          "mean_fraction": 0.29746127366609293
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 30,
+          "mean_fraction": 0.4934920634920635
+        }
+      }
+    },
+    "accessibility": {
+      "present": 108,
+      "mean_fraction": 0.3750772580418598,
+      "unique_urls_present": 71,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 78,
+          "mean_fraction": 0.3162124689233123
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 30,
+          "mean_fraction": 0.5379365079365079
+        }
+      }
+    },
+    "js_hints": {
+      "present": 36,
+      "mean_fraction": 0.010103244837758112,
+      "unique_urls_present": 24,
+      "suites": {
+        "omw-easy": {
+          "visits": 83,
+          "present": 27,
+          "mean_fraction": 0.011345381526104419
+        },
+        "tasks": {
+          "visits": 30,
+          "present": 9,
+          "mean_fraction": 0.006666666666666667
+        }
+      }
+    }
+  }
+}
