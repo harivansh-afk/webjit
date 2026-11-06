@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance validation</title>
+<main><form novalidate onsubmit="event.preventDefault();const good=email.value.includes('@');message.textContent=good?'FORM-SAVED-381':'Email must contain @';message.setAttribute('role',good?'status':'alert')"><label>Email <input id="email"></label><button>Save</button><p id="message"></p></form></main>

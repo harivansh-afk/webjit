@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance select_xhr</title>
+<main><label>Region <select id="region"><option value="east">East</option><option value="west">West</option></select></label><ul id="items"><li>East warehouse 12</li></ul></main><script>region.onchange=()=>{items.innerHTML="<li>Loading…</li>";const xhr=new XMLHttpRequest();xhr.open("GET","west.json");xhr.onload=()=>setTimeout(()=>{items.innerHTML=JSON.parse(xhr.responseText).items.map(x=>`<li>${x}</li>`).join("")},1200);xhr.send()}</script>

@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance bestbuy_open_box</title>
+<main><h1>Open box laptops</h1><label><input type="checkbox" id="openbox">Open box</label><p id="count">1 result</p><ul class="sku-item-list" id="products"><li>New model 1200</li></ul></main><script>openbox.onchange=()=>{count.textContent="7 results";products.replaceChildren();setTimeout(()=>{products.innerHTML=Array.from({length:7},(_,i)=>`<li class="sku-item"><h2>Open box model ${i+1}</h2><p>$${700+i*10}</p></li>`).join("")},2000)}</script>

@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance json_api</title>
+<main><p>Loading…</p><ul id="items"></ul></main><script>fetch("catalog.json").then(r=>r.json()).then(data=>{document.querySelector("p").textContent="Catalog ready";items.innerHTML=data.items.map(x=>`<li>${x.name} ${x.price}</li>`).join("")})</script>

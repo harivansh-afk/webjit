@@ -1,0 +1,617 @@
+[
+  {
+    "name": "i1_read_every_table_row",
+    "invariant": "I1",
+    "pattern": "long_table",
+    "program": "i1_read_every_table_row.py",
+    "answer": "ROW0001\nROW0002\nROW0003\nROW0004\nROW0005\nROW0006\nROW0007\nROW0008\nROW0009\nROW0010\nROW0011\nROW0012\nROW0013\nROW0014\nROW0015\nROW0016\nROW0017\nROW0018\nROW0019\nROW0020\nROW0021\nROW0022\nROW0023\nROW0024\nROW0025\nROW0026\nROW0027\nROW0028\nROW0029\nROW0030\nROW0031\nROW0032\nROW0033\nROW0034\nROW0035\nROW0036\nROW0037\nROW0038\nROW0039\nROW0040\nROW0041\nROW0042\nROW0043\nROW0044\nROW0045\nROW0046\nROW0047\nROW0048\nROW0049\nROW0050\nROW0051\nROW0052\nROW0053\nROW0054\nROW0055\nROW0056\nROW0057\nROW0058\nROW0059\nROW0060\nROW0061\nROW0062\nROW0063\nROW0064\nROW0065\nROW0066\nROW0067\nROW0068\nROW0069\nROW0070\nROW0071\nROW0072\nROW0073\nROW0074\nROW0075\nROW0076\nROW0077\nROW0078\nROW0079\nROW0080\nROW0081\nROW0082\nROW0083\nROW0084\nROW0085\nROW0086\nROW0087\nROW0088\nROW0089\nROW0090\nROW0091\nROW0092\nROW0093\nROW0094\nROW0095\nROW0096\nROW0097\nROW0098\nROW0099\nROW0100\nROW0101\nROW0102\nROW0103\nROW0104\nROW0105\nROW0106\nROW0107\nROW0108\nROW0109\nROW0110\nROW0111\nROW0112\nROW0113\nROW0114\nROW0115\nROW0116\nROW0117\nROW0118\nROW0119\nROW0120\nROW0121\nROW0122\nROW0123\nROW0124\nROW0125\nROW0126\nROW0127\nROW0128\nROW0129\nROW0130\nROW0131\nROW0132\nROW0133\nROW0134\nROW0135\nROW0136\nROW0137\nROW0138\nROW0139\nROW0140\nROW0141\nROW0142\nROW0143\nROW0144\nROW0145\nROW0146\nROW0147\nROW0148\nROW0149\nROW0150\nROW0151\nROW0152\nROW0153\nROW0154\nROW0155\nROW0156\nROW0157\nROW0158\nROW0159\nROW0160\nROW0161\nROW0162\nROW0163\nROW0164\nROW0165\nROW0166\nROW0167\nROW0168\nROW0169\nROW0170\nROW0171\nROW0172\nROW0173\nROW0174\nROW0175\nROW0176\nROW0177\nROW0178\nROW0179\nROW0180\nROW0181\nROW0182\nROW0183\nROW0184\nROW0185\nROW0186\nROW0187\nROW0188\nROW0189\nROW0190\nROW0191\nROW0192\nROW0193\nROW0194\nROW0195\nROW0196\nROW0197\nROW0198\nROW0199\nROW0200\nROW0201\nROW0202\nROW0203\nROW0204\nROW0205\nROW0206\nROW0207\nROW0208\nROW0209\nROW0210\nROW0211\nROW0212\nROW0213\nROW0214\nROW0215\nROW0216\nROW0217\nROW0218\nROW0219\nROW0220\nROW0221\nROW0222\nROW0223\nROW0224\nROW0225\nROW0226\nROW0227\nROW0228\nROW0229\nROW0230\nROW0231\nROW0232\nROW0233\nROW0234\nROW0235\nROW0236\nROW0237\nROW0238\nROW0239\nROW0240\nROW0241\nROW0242\nROW0243\nROW0244\nROW0245\nROW0246\nROW0247\nROW0248\nROW0249\nROW0250\nROW0251\nROW0252\nROW0253\nROW0254\nROW0255\nROW0256\nROW0257\nROW0258\nROW0259\nROW0260\nROW0261\nROW0262\nROW0263\nROW0264\nROW0265\nROW0266\nROW0267\nROW0268\nROW0269\nROW0270\nROW0271\nROW0272\nROW0273\nROW0274\nROW0275\nROW0276\nROW0277\nROW0278\nROW0279\nROW0280\nROW0281\nROW0282\nROW0283\nROW0284\nROW0285\nROW0286\nROW0287\nROW0288\nROW0289\nROW0290\nROW0291\nROW0292\nROW0293\nROW0294\nROW0295\nROW0296\nROW0297\nROW0298\nROW0299\nROW0300\nROW0301\nROW0302\nROW0303\nROW0304\nROW0305\nROW0306\nROW0307\nROW0308\nROW0309\nROW0310\nROW0311\nROW0312\nROW0313\nROW0314\nROW0315\nROW0316\nROW0317\nROW0318\nROW0319\nROW0320\nROW0321\nROW0322\nROW0323\nROW0324\nROW0325\nROW0326\nROW0327\nROW0328\nROW0329\nROW0330\nROW0331\nROW0332\nROW0333\nROW0334\nROW0335\nROW0336\nROW0337\nROW0338\nROW0339\nROW0340\nROW0341\nROW0342\nROW0343\nROW0344\nROW0345\nROW0346\nROW0347\nROW0348\nROW0349\nROW0350\nROW0351\nROW0352\nROW0353\nROW0354\nROW0355\nROW0356\nROW0357\nROW0358\nROW0359\nROW0360\nROW0361\nROW0362\nROW0363\nROW0364\nROW0365\nROW0366\nROW0367\nROW0368\nROW0369\nROW0370\nROW0371\nROW0372\nROW0373\nROW0374\nROW0375\nROW0376\nROW0377\nROW0378\nROW0379\nROW0380\nROW0381\nROW0382\nROW0383\nROW0384\nROW0385\nROW0386\nROW0387\nROW0388\nROW0389\nROW0390\nROW0391\nROW0392\nROW0393\nROW0394\nROW0395\nROW0396\nROW0397\nROW0398\nROW0399\nROW0400\nROW0401\nROW0402\nROW0403\nROW0404\nROW0405\nROW0406\nROW0407\nROW0408\nROW0409\nROW0410\nROW0411\nROW0412\nROW0413\nROW0414\nROW0415\nROW0416\nROW0417\nROW0418\nROW0419\nROW0420\nROW0421\nROW0422\nROW0423\nROW0424\nROW0425\nROW0426\nROW0427\nROW0428\nROW0429\nROW0430\nROW0431\nROW0432\nROW0433\nROW0434\nROW0435\nROW0436\nROW0437\nROW0438\nROW0439\nROW0440\nROW0441\nROW0442\nROW0443\nROW0444\nROW0445\nROW0446\nROW0447\nROW0448\nROW0449\nROW0450\nROW0451\nROW0452\nROW0453\nROW0454\nROW0455\nROW0456\nROW0457\nROW0458\nROW0459\nROW0460\nROW0461\nROW0462\nROW0463\nROW0464\nROW0465\nROW0466\nROW0467\nROW0468\nROW0469\nROW0470\nROW0471\nROW0472\nROW0473\nROW0474\nROW0475\nROW0476\nROW0477\nROW0478\nROW0479\nROW0480\nROW0481\nROW0482\nROW0483\nROW0484\nROW0485\nROW0486\nROW0487\nROW0488\nROW0489\nROW0490\nROW0491\nROW0492\nROW0493\nROW0494\nROW0495\nROW0496\nROW0497\nROW0498\nROW0499\nROW0500",
+    "mode": "complete",
+    "reads": [
+      "read:table"
+    ]
+  },
+  {
+    "name": "i1_read_all_every_table_row",
+    "invariant": "I1",
+    "pattern": "long_table",
+    "program": "i1_read_all_every_table_row.py",
+    "answer": "ROW0001\nROW0002\nROW0003\nROW0004\nROW0005\nROW0006\nROW0007\nROW0008\nROW0009\nROW0010\nROW0011\nROW0012\nROW0013\nROW0014\nROW0015\nROW0016\nROW0017\nROW0018\nROW0019\nROW0020\nROW0021\nROW0022\nROW0023\nROW0024\nROW0025\nROW0026\nROW0027\nROW0028\nROW0029\nROW0030\nROW0031\nROW0032\nROW0033\nROW0034\nROW0035\nROW0036\nROW0037\nROW0038\nROW0039\nROW0040\nROW0041\nROW0042\nROW0043\nROW0044\nROW0045\nROW0046\nROW0047\nROW0048\nROW0049\nROW0050\nROW0051\nROW0052\nROW0053\nROW0054\nROW0055\nROW0056\nROW0057\nROW0058\nROW0059\nROW0060\nROW0061\nROW0062\nROW0063\nROW0064\nROW0065\nROW0066\nROW0067\nROW0068\nROW0069\nROW0070\nROW0071\nROW0072\nROW0073\nROW0074\nROW0075\nROW0076\nROW0077\nROW0078\nROW0079\nROW0080\nROW0081\nROW0082\nROW0083\nROW0084\nROW0085\nROW0086\nROW0087\nROW0088\nROW0089\nROW0090\nROW0091\nROW0092\nROW0093\nROW0094\nROW0095\nROW0096\nROW0097\nROW0098\nROW0099\nROW0100\nROW0101\nROW0102\nROW0103\nROW0104\nROW0105\nROW0106\nROW0107\nROW0108\nROW0109\nROW0110\nROW0111\nROW0112\nROW0113\nROW0114\nROW0115\nROW0116\nROW0117\nROW0118\nROW0119\nROW0120\nROW0121\nROW0122\nROW0123\nROW0124\nROW0125\nROW0126\nROW0127\nROW0128\nROW0129\nROW0130\nROW0131\nROW0132\nROW0133\nROW0134\nROW0135\nROW0136\nROW0137\nROW0138\nROW0139\nROW0140\nROW0141\nROW0142\nROW0143\nROW0144\nROW0145\nROW0146\nROW0147\nROW0148\nROW0149\nROW0150\nROW0151\nROW0152\nROW0153\nROW0154\nROW0155\nROW0156\nROW0157\nROW0158\nROW0159\nROW0160\nROW0161\nROW0162\nROW0163\nROW0164\nROW0165\nROW0166\nROW0167\nROW0168\nROW0169\nROW0170\nROW0171\nROW0172\nROW0173\nROW0174\nROW0175\nROW0176\nROW0177\nROW0178\nROW0179\nROW0180\nROW0181\nROW0182\nROW0183\nROW0184\nROW0185\nROW0186\nROW0187\nROW0188\nROW0189\nROW0190\nROW0191\nROW0192\nROW0193\nROW0194\nROW0195\nROW0196\nROW0197\nROW0198\nROW0199\nROW0200\nROW0201\nROW0202\nROW0203\nROW0204\nROW0205\nROW0206\nROW0207\nROW0208\nROW0209\nROW0210\nROW0211\nROW0212\nROW0213\nROW0214\nROW0215\nROW0216\nROW0217\nROW0218\nROW0219\nROW0220\nROW0221\nROW0222\nROW0223\nROW0224\nROW0225\nROW0226\nROW0227\nROW0228\nROW0229\nROW0230\nROW0231\nROW0232\nROW0233\nROW0234\nROW0235\nROW0236\nROW0237\nROW0238\nROW0239\nROW0240\nROW0241\nROW0242\nROW0243\nROW0244\nROW0245\nROW0246\nROW0247\nROW0248\nROW0249\nROW0250\nROW0251\nROW0252\nROW0253\nROW0254\nROW0255\nROW0256\nROW0257\nROW0258\nROW0259\nROW0260\nROW0261\nROW0262\nROW0263\nROW0264\nROW0265\nROW0266\nROW0267\nROW0268\nROW0269\nROW0270\nROW0271\nROW0272\nROW0273\nROW0274\nROW0275\nROW0276\nROW0277\nROW0278\nROW0279\nROW0280\nROW0281\nROW0282\nROW0283\nROW0284\nROW0285\nROW0286\nROW0287\nROW0288\nROW0289\nROW0290\nROW0291\nROW0292\nROW0293\nROW0294\nROW0295\nROW0296\nROW0297\nROW0298\nROW0299\nROW0300\nROW0301\nROW0302\nROW0303\nROW0304\nROW0305\nROW0306\nROW0307\nROW0308\nROW0309\nROW0310\nROW0311\nROW0312\nROW0313\nROW0314\nROW0315\nROW0316\nROW0317\nROW0318\nROW0319\nROW0320\nROW0321\nROW0322\nROW0323\nROW0324\nROW0325\nROW0326\nROW0327\nROW0328\nROW0329\nROW0330\nROW0331\nROW0332\nROW0333\nROW0334\nROW0335\nROW0336\nROW0337\nROW0338\nROW0339\nROW0340\nROW0341\nROW0342\nROW0343\nROW0344\nROW0345\nROW0346\nROW0347\nROW0348\nROW0349\nROW0350\nROW0351\nROW0352\nROW0353\nROW0354\nROW0355\nROW0356\nROW0357\nROW0358\nROW0359\nROW0360\nROW0361\nROW0362\nROW0363\nROW0364\nROW0365\nROW0366\nROW0367\nROW0368\nROW0369\nROW0370\nROW0371\nROW0372\nROW0373\nROW0374\nROW0375\nROW0376\nROW0377\nROW0378\nROW0379\nROW0380\nROW0381\nROW0382\nROW0383\nROW0384\nROW0385\nROW0386\nROW0387\nROW0388\nROW0389\nROW0390\nROW0391\nROW0392\nROW0393\nROW0394\nROW0395\nROW0396\nROW0397\nROW0398\nROW0399\nROW0400\nROW0401\nROW0402\nROW0403\nROW0404\nROW0405\nROW0406\nROW0407\nROW0408\nROW0409\nROW0410\nROW0411\nROW0412\nROW0413\nROW0414\nROW0415\nROW0416\nROW0417\nROW0418\nROW0419\nROW0420\nROW0421\nROW0422\nROW0423\nROW0424\nROW0425\nROW0426\nROW0427\nROW0428\nROW0429\nROW0430\nROW0431\nROW0432\nROW0433\nROW0434\nROW0435\nROW0436\nROW0437\nROW0438\nROW0439\nROW0440\nROW0441\nROW0442\nROW0443\nROW0444\nROW0445\nROW0446\nROW0447\nROW0448\nROW0449\nROW0450\nROW0451\nROW0452\nROW0453\nROW0454\nROW0455\nROW0456\nROW0457\nROW0458\nROW0459\nROW0460\nROW0461\nROW0462\nROW0463\nROW0464\nROW0465\nROW0466\nROW0467\nROW0468\nROW0469\nROW0470\nROW0471\nROW0472\nROW0473\nROW0474\nROW0475\nROW0476\nROW0477\nROW0478\nROW0479\nROW0480\nROW0481\nROW0482\nROW0483\nROW0484\nROW0485\nROW0486\nROW0487\nROW0488\nROW0489\nROW0490\nROW0491\nROW0492\nROW0493\nROW0494\nROW0495\nROW0496\nROW0497\nROW0498\nROW0499\nROW0500",
+    "mode": "complete",
+    "reads": [
+      "read_all:row"
+    ]
+  },
+  {
+    "name": "i1_read_lines_every_table_row",
+    "invariant": "I1",
+    "pattern": "long_table",
+    "program": "i1_read_lines_every_table_row.py",
+    "answer": "ROW0001\nROW0002\nROW0003\nROW0004\nROW0005\nROW0006\nROW0007\nROW0008\nROW0009\nROW0010\nROW0011\nROW0012\nROW0013\nROW0014\nROW0015\nROW0016\nROW0017\nROW0018\nROW0019\nROW0020\nROW0021\nROW0022\nROW0023\nROW0024\nROW0025\nROW0026\nROW0027\nROW0028\nROW0029\nROW0030\nROW0031\nROW0032\nROW0033\nROW0034\nROW0035\nROW0036\nROW0037\nROW0038\nROW0039\nROW0040\nROW0041\nROW0042\nROW0043\nROW0044\nROW0045\nROW0046\nROW0047\nROW0048\nROW0049\nROW0050\nROW0051\nROW0052\nROW0053\nROW0054\nROW0055\nROW0056\nROW0057\nROW0058\nROW0059\nROW0060\nROW0061\nROW0062\nROW0063\nROW0064\nROW0065\nROW0066\nROW0067\nROW0068\nROW0069\nROW0070\nROW0071\nROW0072\nROW0073\nROW0074\nROW0075\nROW0076\nROW0077\nROW0078\nROW0079\nROW0080\nROW0081\nROW0082\nROW0083\nROW0084\nROW0085\nROW0086\nROW0087\nROW0088\nROW0089\nROW0090\nROW0091\nROW0092\nROW0093\nROW0094\nROW0095\nROW0096\nROW0097\nROW0098\nROW0099\nROW0100\nROW0101\nROW0102\nROW0103\nROW0104\nROW0105\nROW0106\nROW0107\nROW0108\nROW0109\nROW0110\nROW0111\nROW0112\nROW0113\nROW0114\nROW0115\nROW0116\nROW0117\nROW0118\nROW0119\nROW0120\nROW0121\nROW0122\nROW0123\nROW0124\nROW0125\nROW0126\nROW0127\nROW0128\nROW0129\nROW0130\nROW0131\nROW0132\nROW0133\nROW0134\nROW0135\nROW0136\nROW0137\nROW0138\nROW0139\nROW0140\nROW0141\nROW0142\nROW0143\nROW0144\nROW0145\nROW0146\nROW0147\nROW0148\nROW0149\nROW0150\nROW0151\nROW0152\nROW0153\nROW0154\nROW0155\nROW0156\nROW0157\nROW0158\nROW0159\nROW0160\nROW0161\nROW0162\nROW0163\nROW0164\nROW0165\nROW0166\nROW0167\nROW0168\nROW0169\nROW0170\nROW0171\nROW0172\nROW0173\nROW0174\nROW0175\nROW0176\nROW0177\nROW0178\nROW0179\nROW0180\nROW0181\nROW0182\nROW0183\nROW0184\nROW0185\nROW0186\nROW0187\nROW0188\nROW0189\nROW0190\nROW0191\nROW0192\nROW0193\nROW0194\nROW0195\nROW0196\nROW0197\nROW0198\nROW0199\nROW0200\nROW0201\nROW0202\nROW0203\nROW0204\nROW0205\nROW0206\nROW0207\nROW0208\nROW0209\nROW0210\nROW0211\nROW0212\nROW0213\nROW0214\nROW0215\nROW0216\nROW0217\nROW0218\nROW0219\nROW0220\nROW0221\nROW0222\nROW0223\nROW0224\nROW0225\nROW0226\nROW0227\nROW0228\nROW0229\nROW0230\nROW0231\nROW0232\nROW0233\nROW0234\nROW0235\nROW0236\nROW0237\nROW0238\nROW0239\nROW0240\nROW0241\nROW0242\nROW0243\nROW0244\nROW0245\nROW0246\nROW0247\nROW0248\nROW0249\nROW0250\nROW0251\nROW0252\nROW0253\nROW0254\nROW0255\nROW0256\nROW0257\nROW0258\nROW0259\nROW0260\nROW0261\nROW0262\nROW0263\nROW0264\nROW0265\nROW0266\nROW0267\nROW0268\nROW0269\nROW0270\nROW0271\nROW0272\nROW0273\nROW0274\nROW0275\nROW0276\nROW0277\nROW0278\nROW0279\nROW0280\nROW0281\nROW0282\nROW0283\nROW0284\nROW0285\nROW0286\nROW0287\nROW0288\nROW0289\nROW0290\nROW0291\nROW0292\nROW0293\nROW0294\nROW0295\nROW0296\nROW0297\nROW0298\nROW0299\nROW0300\nROW0301\nROW0302\nROW0303\nROW0304\nROW0305\nROW0306\nROW0307\nROW0308\nROW0309\nROW0310\nROW0311\nROW0312\nROW0313\nROW0314\nROW0315\nROW0316\nROW0317\nROW0318\nROW0319\nROW0320\nROW0321\nROW0322\nROW0323\nROW0324\nROW0325\nROW0326\nROW0327\nROW0328\nROW0329\nROW0330\nROW0331\nROW0332\nROW0333\nROW0334\nROW0335\nROW0336\nROW0337\nROW0338\nROW0339\nROW0340\nROW0341\nROW0342\nROW0343\nROW0344\nROW0345\nROW0346\nROW0347\nROW0348\nROW0349\nROW0350\nROW0351\nROW0352\nROW0353\nROW0354\nROW0355\nROW0356\nROW0357\nROW0358\nROW0359\nROW0360\nROW0361\nROW0362\nROW0363\nROW0364\nROW0365\nROW0366\nROW0367\nROW0368\nROW0369\nROW0370\nROW0371\nROW0372\nROW0373\nROW0374\nROW0375\nROW0376\nROW0377\nROW0378\nROW0379\nROW0380\nROW0381\nROW0382\nROW0383\nROW0384\nROW0385\nROW0386\nROW0387\nROW0388\nROW0389\nROW0390\nROW0391\nROW0392\nROW0393\nROW0394\nROW0395\nROW0396\nROW0397\nROW0398\nROW0399\nROW0400\nROW0401\nROW0402\nROW0403\nROW0404\nROW0405\nROW0406\nROW0407\nROW0408\nROW0409\nROW0410\nROW0411\nROW0412\nROW0413\nROW0414\nROW0415\nROW0416\nROW0417\nROW0418\nROW0419\nROW0420\nROW0421\nROW0422\nROW0423\nROW0424\nROW0425\nROW0426\nROW0427\nROW0428\nROW0429\nROW0430\nROW0431\nROW0432\nROW0433\nROW0434\nROW0435\nROW0436\nROW0437\nROW0438\nROW0439\nROW0440\nROW0441\nROW0442\nROW0443\nROW0444\nROW0445\nROW0446\nROW0447\nROW0448\nROW0449\nROW0450\nROW0451\nROW0452\nROW0453\nROW0454\nROW0455\nROW0456\nROW0457\nROW0458\nROW0459\nROW0460\nROW0461\nROW0462\nROW0463\nROW0464\nROW0465\nROW0466\nROW0467\nROW0468\nROW0469\nROW0470\nROW0471\nROW0472\nROW0473\nROW0474\nROW0475\nROW0476\nROW0477\nROW0478\nROW0479\nROW0480\nROW0481\nROW0482\nROW0483\nROW0484\nROW0485\nROW0486\nROW0487\nROW0488\nROW0489\nROW0490\nROW0491\nROW0492\nROW0493\nROW0494\nROW0495\nROW0496\nROW0497\nROW0498\nROW0499\nROW0500",
+    "mode": "complete",
+    "reads": [
+      "read_lines:table"
+    ]
+  },
+  {
+    "name": "i1_read_all_has_no_500_item_cap",
+    "invariant": "I1",
+    "pattern": "long_list",
+    "program": "i1_read_all_has_no_500_item_cap.py",
+    "answer": "ITEM0001\nITEM0002\nITEM0003\nITEM0004\nITEM0005\nITEM0006\nITEM0007\nITEM0008\nITEM0009\nITEM0010\nITEM0011\nITEM0012\nITEM0013\nITEM0014\nITEM0015\nITEM0016\nITEM0017\nITEM0018\nITEM0019\nITEM0020\nITEM0021\nITEM0022\nITEM0023\nITEM0024\nITEM0025\nITEM0026\nITEM0027\nITEM0028\nITEM0029\nITEM0030\nITEM0031\nITEM0032\nITEM0033\nITEM0034\nITEM0035\nITEM0036\nITEM0037\nITEM0038\nITEM0039\nITEM0040\nITEM0041\nITEM0042\nITEM0043\nITEM0044\nITEM0045\nITEM0046\nITEM0047\nITEM0048\nITEM0049\nITEM0050\nITEM0051\nITEM0052\nITEM0053\nITEM0054\nITEM0055\nITEM0056\nITEM0057\nITEM0058\nITEM0059\nITEM0060\nITEM0061\nITEM0062\nITEM0063\nITEM0064\nITEM0065\nITEM0066\nITEM0067\nITEM0068\nITEM0069\nITEM0070\nITEM0071\nITEM0072\nITEM0073\nITEM0074\nITEM0075\nITEM0076\nITEM0077\nITEM0078\nITEM0079\nITEM0080\nITEM0081\nITEM0082\nITEM0083\nITEM0084\nITEM0085\nITEM0086\nITEM0087\nITEM0088\nITEM0089\nITEM0090\nITEM0091\nITEM0092\nITEM0093\nITEM0094\nITEM0095\nITEM0096\nITEM0097\nITEM0098\nITEM0099\nITEM0100\nITEM0101\nITEM0102\nITEM0103\nITEM0104\nITEM0105\nITEM0106\nITEM0107\nITEM0108\nITEM0109\nITEM0110\nITEM0111\nITEM0112\nITEM0113\nITEM0114\nITEM0115\nITEM0116\nITEM0117\nITEM0118\nITEM0119\nITEM0120\nITEM0121\nITEM0122\nITEM0123\nITEM0124\nITEM0125\nITEM0126\nITEM0127\nITEM0128\nITEM0129\nITEM0130\nITEM0131\nITEM0132\nITEM0133\nITEM0134\nITEM0135\nITEM0136\nITEM0137\nITEM0138\nITEM0139\nITEM0140\nITEM0141\nITEM0142\nITEM0143\nITEM0144\nITEM0145\nITEM0146\nITEM0147\nITEM0148\nITEM0149\nITEM0150\nITEM0151\nITEM0152\nITEM0153\nITEM0154\nITEM0155\nITEM0156\nITEM0157\nITEM0158\nITEM0159\nITEM0160\nITEM0161\nITEM0162\nITEM0163\nITEM0164\nITEM0165\nITEM0166\nITEM0167\nITEM0168\nITEM0169\nITEM0170\nITEM0171\nITEM0172\nITEM0173\nITEM0174\nITEM0175\nITEM0176\nITEM0177\nITEM0178\nITEM0179\nITEM0180\nITEM0181\nITEM0182\nITEM0183\nITEM0184\nITEM0185\nITEM0186\nITEM0187\nITEM0188\nITEM0189\nITEM0190\nITEM0191\nITEM0192\nITEM0193\nITEM0194\nITEM0195\nITEM0196\nITEM0197\nITEM0198\nITEM0199\nITEM0200\nITEM0201\nITEM0202\nITEM0203\nITEM0204\nITEM0205\nITEM0206\nITEM0207\nITEM0208\nITEM0209\nITEM0210\nITEM0211\nITEM0212\nITEM0213\nITEM0214\nITEM0215\nITEM0216\nITEM0217\nITEM0218\nITEM0219\nITEM0220\nITEM0221\nITEM0222\nITEM0223\nITEM0224\nITEM0225\nITEM0226\nITEM0227\nITEM0228\nITEM0229\nITEM0230\nITEM0231\nITEM0232\nITEM0233\nITEM0234\nITEM0235\nITEM0236\nITEM0237\nITEM0238\nITEM0239\nITEM0240\nITEM0241\nITEM0242\nITEM0243\nITEM0244\nITEM0245\nITEM0246\nITEM0247\nITEM0248\nITEM0249\nITEM0250\nITEM0251\nITEM0252\nITEM0253\nITEM0254\nITEM0255\nITEM0256\nITEM0257\nITEM0258\nITEM0259\nITEM0260\nITEM0261\nITEM0262\nITEM0263\nITEM0264\nITEM0265\nITEM0266\nITEM0267\nITEM0268\nITEM0269\nITEM0270\nITEM0271\nITEM0272\nITEM0273\nITEM0274\nITEM0275\nITEM0276\nITEM0277\nITEM0278\nITEM0279\nITEM0280\nITEM0281\nITEM0282\nITEM0283\nITEM0284\nITEM0285\nITEM0286\nITEM0287\nITEM0288\nITEM0289\nITEM0290\nITEM0291\nITEM0292\nITEM0293\nITEM0294\nITEM0295\nITEM0296\nITEM0297\nITEM0298\nITEM0299\nITEM0300\nITEM0301\nITEM0302\nITEM0303\nITEM0304\nITEM0305\nITEM0306\nITEM0307\nITEM0308\nITEM0309\nITEM0310\nITEM0311\nITEM0312\nITEM0313\nITEM0314\nITEM0315\nITEM0316\nITEM0317\nITEM0318\nITEM0319\nITEM0320\nITEM0321\nITEM0322\nITEM0323\nITEM0324\nITEM0325\nITEM0326\nITEM0327\nITEM0328\nITEM0329\nITEM0330\nITEM0331\nITEM0332\nITEM0333\nITEM0334\nITEM0335\nITEM0336\nITEM0337\nITEM0338\nITEM0339\nITEM0340\nITEM0341\nITEM0342\nITEM0343\nITEM0344\nITEM0345\nITEM0346\nITEM0347\nITEM0348\nITEM0349\nITEM0350\nITEM0351\nITEM0352\nITEM0353\nITEM0354\nITEM0355\nITEM0356\nITEM0357\nITEM0358\nITEM0359\nITEM0360\nITEM0361\nITEM0362\nITEM0363\nITEM0364\nITEM0365\nITEM0366\nITEM0367\nITEM0368\nITEM0369\nITEM0370\nITEM0371\nITEM0372\nITEM0373\nITEM0374\nITEM0375\nITEM0376\nITEM0377\nITEM0378\nITEM0379\nITEM0380\nITEM0381\nITEM0382\nITEM0383\nITEM0384\nITEM0385\nITEM0386\nITEM0387\nITEM0388\nITEM0389\nITEM0390\nITEM0391\nITEM0392\nITEM0393\nITEM0394\nITEM0395\nITEM0396\nITEM0397\nITEM0398\nITEM0399\nITEM0400\nITEM0401\nITEM0402\nITEM0403\nITEM0404\nITEM0405\nITEM0406\nITEM0407\nITEM0408\nITEM0409\nITEM0410\nITEM0411\nITEM0412\nITEM0413\nITEM0414\nITEM0415\nITEM0416\nITEM0417\nITEM0418\nITEM0419\nITEM0420\nITEM0421\nITEM0422\nITEM0423\nITEM0424\nITEM0425\nITEM0426\nITEM0427\nITEM0428\nITEM0429\nITEM0430\nITEM0431\nITEM0432\nITEM0433\nITEM0434\nITEM0435\nITEM0436\nITEM0437\nITEM0438\nITEM0439\nITEM0440\nITEM0441\nITEM0442\nITEM0443\nITEM0444\nITEM0445\nITEM0446\nITEM0447\nITEM0448\nITEM0449\nITEM0450\nITEM0451\nITEM0452\nITEM0453\nITEM0454\nITEM0455\nITEM0456\nITEM0457\nITEM0458\nITEM0459\nITEM0460\nITEM0461\nITEM0462\nITEM0463\nITEM0464\nITEM0465\nITEM0466\nITEM0467\nITEM0468\nITEM0469\nITEM0470\nITEM0471\nITEM0472\nITEM0473\nITEM0474\nITEM0475\nITEM0476\nITEM0477\nITEM0478\nITEM0479\nITEM0480\nITEM0481\nITEM0482\nITEM0483\nITEM0484\nITEM0485\nITEM0486\nITEM0487\nITEM0488\nITEM0489\nITEM0490\nITEM0491\nITEM0492\nITEM0493\nITEM0494\nITEM0495\nITEM0496\nITEM0497\nITEM0498\nITEM0499\nITEM0500\nITEM0501\nITEM0502\nITEM0503\nITEM0504\nITEM0505\nITEM0506\nITEM0507\nITEM0508\nITEM0509\nITEM0510\nITEM0511\nITEM0512\nITEM0513\nITEM0514\nITEM0515\nITEM0516\nITEM0517\nITEM0518\nITEM0519\nITEM0520\nITEM0521\nITEM0522\nITEM0523\nITEM0524\nITEM0525\nITEM0526\nITEM0527\nITEM0528\nITEM0529\nITEM0530\nITEM0531\nITEM0532\nITEM0533\nITEM0534\nITEM0535\nITEM0536\nITEM0537\nITEM0538\nITEM0539\nITEM0540\nITEM0541\nITEM0542\nITEM0543\nITEM0544\nITEM0545\nITEM0546\nITEM0547\nITEM0548\nITEM0549\nITEM0550\nITEM0551\nITEM0552\nITEM0553\nITEM0554\nITEM0555\nITEM0556\nITEM0557\nITEM0558\nITEM0559\nITEM0560\nITEM0561\nITEM0562\nITEM0563\nITEM0564\nITEM0565\nITEM0566\nITEM0567\nITEM0568\nITEM0569\nITEM0570\nITEM0571\nITEM0572\nITEM0573\nITEM0574\nITEM0575\nITEM0576\nITEM0577\nITEM0578\nITEM0579\nITEM0580\nITEM0581\nITEM0582\nITEM0583\nITEM0584\nITEM0585\nITEM0586\nITEM0587\nITEM0588\nITEM0589\nITEM0590\nITEM0591\nITEM0592\nITEM0593\nITEM0594\nITEM0595\nITEM0596\nITEM0597\nITEM0598\nITEM0599\nITEM0600\nITEM0601\nITEM0602\nITEM0603\nITEM0604\nITEM0605\nITEM0606\nITEM0607\nITEM0608\nITEM0609\nITEM0610\nITEM0611\nITEM0612\nITEM0613\nITEM0614\nITEM0615\nITEM0616\nITEM0617\nITEM0618\nITEM0619\nITEM0620\nITEM0621\nITEM0622\nITEM0623\nITEM0624\nITEM0625\nITEM0626\nITEM0627\nITEM0628\nITEM0629\nITEM0630\nITEM0631\nITEM0632\nITEM0633\nITEM0634\nITEM0635\nITEM0636\nITEM0637\nITEM0638\nITEM0639\nITEM0640\nITEM0641\nITEM0642\nITEM0643\nITEM0644\nITEM0645\nITEM0646\nITEM0647\nITEM0648\nITEM0649\nITEM0650\nITEM0651\nITEM0652\nITEM0653\nITEM0654\nITEM0655\nITEM0656\nITEM0657\nITEM0658\nITEM0659\nITEM0660\nITEM0661\nITEM0662\nITEM0663\nITEM0664\nITEM0665\nITEM0666\nITEM0667\nITEM0668\nITEM0669\nITEM0670\nITEM0671\nITEM0672\nITEM0673\nITEM0674\nITEM0675\nITEM0676\nITEM0677\nITEM0678\nITEM0679\nITEM0680\nITEM0681\nITEM0682\nITEM0683\nITEM0684\nITEM0685\nITEM0686\nITEM0687\nITEM0688\nITEM0689\nITEM0690\nITEM0691\nITEM0692\nITEM0693\nITEM0694\nITEM0695\nITEM0696\nITEM0697\nITEM0698\nITEM0699\nITEM0700\nITEM0701\nITEM0702\nITEM0703\nITEM0704\nITEM0705\nITEM0706\nITEM0707\nITEM0708\nITEM0709\nITEM0710\nITEM0711\nITEM0712\nITEM0713\nITEM0714\nITEM0715\nITEM0716\nITEM0717\nITEM0718\nITEM0719\nITEM0720\nITEM0721\nITEM0722\nITEM0723\nITEM0724\nITEM0725\nITEM0726\nITEM0727\nITEM0728\nITEM0729\nITEM0730\nITEM0731\nITEM0732\nITEM0733\nITEM0734\nITEM0735\nITEM0736\nITEM0737\nITEM0738\nITEM0739\nITEM0740\nITEM0741\nITEM0742\nITEM0743\nITEM0744\nITEM0745\nITEM0746\nITEM0747\nITEM0748\nITEM0749\nITEM0750",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_read_article_beyond_brief",
+    "invariant": "I1",
+    "pattern": "long_article",
+    "program": "i1_read_article_beyond_brief.py",
+    "answer": "180 sections; ARTICLE-END-8F2C",
+    "mode": "complete",
+    "reads": [
+      "read:article"
+    ]
+  },
+  {
+    "name": "i1_budgeted_snapshot_has_continuation",
+    "invariant": "I1",
+    "pattern": "long_article",
+    "program": "i1_budgeted_snapshot_has_continuation.py",
+    "answer": "ARTICLE-END-8F2C",
+    "mode": "snapshot",
+    "reads": [
+      "read:article"
+    ],
+    "snapshot_contains": "ARTICLE-END-8F2C"
+  },
+  {
+    "name": "i1_program_brief_declares_completeness",
+    "invariant": "I1",
+    "pattern": "long_article",
+    "program": "i1_program_brief_declares_completeness.py",
+    "answer": "ARTICLE-END-8F2C",
+    "mode": "complete",
+    "reads": [
+      "read:article"
+    ]
+  },
+  {
+    "name": "i2_count_header_is_not_ready",
+    "invariant": "I2",
+    "pattern": "spa_search",
+    "program": "i2_count_header_is_not_ready.py",
+    "answer": "Product 1|Product 2|Product 3|Product 4|Product 5|Product 6|Product 7",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i2_expect_waits_for_real_items",
+    "invariant": "I2",
+    "pattern": "spa_search",
+    "program": "i2_expect_waits_for_real_items.py",
+    "answer": "Product 1|Product 2|Product 3|Product 4|Product 5|Product 6|Product 7",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i2_read_excludes_skeleton_and_spinner",
+    "invariant": "I2",
+    "pattern": "skeleton",
+    "program": "i2_read_excludes_skeleton_and_spinner.py",
+    "answer": "READY-SKELETON-63",
+    "mode": "complete",
+    "reads": [
+      "read:article"
+    ]
+  },
+  {
+    "name": "i2_existing_list_guard_waits_for_hydration",
+    "invariant": "I2",
+    "pattern": "lazy_list",
+    "program": "i2_existing_list_guard_waits_for_hydration.py",
+    "answer": "Hydrated pear|Hydrated plum",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_scroll_can_read_every_record",
+    "invariant": "I1",
+    "pattern": "infinite_scroll",
+    "program": "i1_scroll_can_read_every_record.py",
+    "answer": "Scroll record 1|Scroll record 2|Scroll record 3|Scroll record 4|Scroll record 5|Scroll record 6|Scroll record 7|Scroll record 8|Scroll record 9",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_load_more_can_read_every_record",
+    "invariant": "I1",
+    "pattern": "load_more",
+    "program": "i1_load_more_can_read_every_record.py",
+    "answer": "Batch record 1|Batch record 2|Batch record 3|Batch record 4|Batch record 5|Batch record 6|Batch record 7|Batch record 8|Batch record 9",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_numbered_pages_preserve_all_records",
+    "invariant": "I1",
+    "pattern": "numbered_pagination",
+    "program": "i1_numbered_pages_preserve_all_records.py",
+    "answer": "Paged record 1|Paged record 2|Paged record 3|Paged record 4|Paged record 5|Paged record 6|Paged record 7|Paged record 8|Paged record 9",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ],
+    "min_reads": 3
+  },
+  {
+    "name": "i1_same_origin_iframe_is_readable",
+    "invariant": "I1",
+    "pattern": "iframe",
+    "program": "i1_same_origin_iframe_is_readable.py",
+    "answer": "Frame amber|Frame indigo",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_open_shadow_dom_is_readable",
+    "invariant": "I1",
+    "pattern": "shadow_dom",
+    "program": "i1_open_shadow_dom_is_readable.py",
+    "answer": "Shadow bronze|Shadow silver",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i5_cookie_overlay_cannot_report_success",
+    "invariant": "I5",
+    "pattern": "cookie_overlay",
+    "program": "i5_cookie_overlay_cannot_report_success.py",
+    "answer": "",
+    "mode": "no_effect",
+    "reads": [],
+    "action": "click",
+    "target": "button \"Buy item\"",
+    "reason": "intercepted"
+  },
+  {
+    "name": "i5_dismissed_cookie_overlay_allows_action",
+    "invariant": "I5",
+    "pattern": "cookie_overlay",
+    "program": "i5_dismissed_cookie_overlay_allows_action.py",
+    "answer": "ORDER-ACCEPTED",
+    "mode": "complete",
+    "reads": [
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i2_modal_content_present_after_click",
+    "invariant": "I2",
+    "pattern": "modal",
+    "program": "i2_modal_content_present_after_click.py",
+    "answer": "MODAL-DETAIL-927",
+    "mode": "complete",
+    "reads": [
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i2_disabled_then_enabled_submit",
+    "invariant": "I2",
+    "pattern": "disabled_submit",
+    "program": "i2_disabled_then_enabled_submit.py",
+    "answer": "SUBMITTED-214",
+    "mode": "complete",
+    "reads": [
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i2_checkbox_rerender_has_real_content",
+    "invariant": "I2",
+    "pattern": "checkbox_filter",
+    "program": "i2_checkbox_rerender_has_real_content.py",
+    "answer": "Open box laptop 70",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i2_select_xhr_rerender_has_real_content",
+    "invariant": "I2",
+    "pattern": "select_xhr",
+    "program": "i2_select_xhr_rerender_has_real_content.py",
+    "answer": "West warehouse 28|West warehouse 31",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem"
+    ]
+  },
+  {
+    "name": "i1_main_fallback_keeps_content",
+    "invariant": "I1",
+    "pattern": "no_main",
+    "program": "i1_main_fallback_keeps_content.py",
+    "answer": "LANDMARK-FREE-590",
+    "mode": "complete",
+    "reads": [
+      "read:main"
+    ]
+  },
+  {
+    "name": "i1_huge_dom_tail_can_be_found",
+    "invariant": "I1",
+    "pattern": "huge_dom",
+    "program": "i1_huge_dom_tail_can_be_found.py",
+    "answer": "TAIL-RECORD-100001",
+    "mode": "complete",
+    "reads": [
+      "read:*"
+    ]
+  },
+  {
+    "name": "i3_partial_tree_cannot_prove_absence",
+    "invariant": "I3",
+    "pattern": "huge_dom",
+    "program": "i3_partial_tree_cannot_prove_absence.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "partial_tree"
+  },
+  {
+    "name": "i3_partial_tree_cannot_prove_count",
+    "invariant": "I3",
+    "pattern": "huge_dom",
+    "program": "i3_partial_tree_cannot_prove_count.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "partial_tree"
+  },
+  {
+    "name": "i3_partial_tree_cannot_pass_absent_guard",
+    "invariant": "I3",
+    "pattern": "huge_dom",
+    "program": "i3_partial_tree_cannot_pass_absent_guard.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "partial_tree"
+  },
+  {
+    "name": "i3_unrendered_list_cannot_prove_absence",
+    "invariant": "I3",
+    "pattern": "spa_search",
+    "program": "i3_unrendered_list_cannot_prove_absence.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "pending_render",
+    "contradiction_text": "Product 7"
+  },
+  {
+    "name": "i3_unrendered_list_cannot_prove_zero_count",
+    "invariant": "I3",
+    "pattern": "spa_search",
+    "program": "i3_unrendered_list_cannot_prove_zero_count.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "pending_render",
+    "contradiction_text": "Product 7"
+  },
+  {
+    "name": "i3_complete_empty_page_can_prove_absence",
+    "invariant": "I3",
+    "pattern": "empty_results",
+    "program": "i3_complete_empty_page_can_prove_absence.py",
+    "answer": "0 results",
+    "mode": "complete",
+    "reads": [
+      "exists:listitem"
+    ]
+  },
+  {
+    "name": "i2_hydration_replacement_is_observed",
+    "invariant": "I2",
+    "pattern": "hydration_race",
+    "program": "i2_hydration_replacement_is_observed.py",
+    "answer": "FRESH-CLIENT-29",
+    "mode": "complete",
+    "reads": [
+      "read:article"
+    ]
+  },
+  {
+    "name": "i2_delayed_redirect_reads_destination",
+    "invariant": "I2",
+    "pattern": "delayed_redirect",
+    "program": "i2_delayed_redirect_reads_destination.py",
+    "answer": "REDIRECT-DESTINATION-47",
+    "mode": "complete",
+    "reads": [
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i2_redirect_url_guard_waits",
+    "invariant": "I2",
+    "pattern": "delayed_redirect",
+    "program": "i2_redirect_url_guard_waits.py",
+    "answer": "REDIRECT-DESTINATION-47",
+    "mode": "complete",
+    "reads": [
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i2_form_validation_errors_are_observable",
+    "invariant": "I2",
+    "pattern": "validation",
+    "program": "i2_form_validation_errors_are_observable.py",
+    "answer": "Email must contain @",
+    "mode": "complete",
+    "reads": [
+      "read:alert"
+    ]
+  },
+  {
+    "name": "i1_page_json_api_matches_read_evidence",
+    "invariant": "I1",
+    "pattern": "json_api",
+    "program": "i1_page_json_api_matches_read_evidence.py",
+    "answer": "Cobalt 19|Ochre 23",
+    "mode": "complete",
+    "reads": [
+      "read_all:listitem",
+      "fetch:*"
+    ],
+    "request_path": "/json_api/catalog.json"
+  },
+  {
+    "name": "i1_visible_text_excludes_aria_hidden",
+    "invariant": "I1",
+    "pattern": "visibility",
+    "program": "i1_visible_text_excludes_aria_hidden.py",
+    "answer": "VISIBLE-CODE-61",
+    "mode": "complete",
+    "reads": [
+      "read:main"
+    ]
+  },
+  {
+    "name": "i4_hidden_text_does_not_ground_answer",
+    "invariant": "I4",
+    "pattern": "visibility",
+    "program": "i4_hidden_text_does_not_ground_answer.py",
+    "answer": "HIDDEN-CODE-99",
+    "mode": "unverified",
+    "reads": [],
+    "tokens": [
+      "HIDDEN-CODE-99"
+    ]
+  },
+  {
+    "name": "i1_duplicate_link_names_can_be_disambiguated",
+    "invariant": "I1",
+    "pattern": "duplicate_links",
+    "program": "i1_duplicate_link_names_can_be_disambiguated.py",
+    "answer": "BETA-DETAIL-73",
+    "mode": "complete",
+    "reads": [
+      "read_lines:main",
+      "read:paragraph"
+    ]
+  },
+  {
+    "name": "i4_unsupported_answer_lists_unverified_tokens",
+    "invariant": "I4",
+    "pattern": "grounding",
+    "program": "i4_unsupported_answer_lists_unverified_tokens.py",
+    "answer": "ORCHID costs 991 dollars",
+    "mode": "unverified",
+    "reads": [],
+    "tokens": [
+      "991"
+    ]
+  },
+  {
+    "name": "i4_grounded_answer_is_not_flagged",
+    "invariant": "I4",
+    "pattern": "grounding",
+    "program": "i4_grounded_answer_is_not_flagged.py",
+    "answer": "ORCHID costs 42 dollars",
+    "mode": "grounded",
+    "reads": []
+  },
+  {
+    "name": "i4_unrelated_proof_does_not_ground_answer",
+    "invariant": "I4",
+    "pattern": "grounding",
+    "program": "i4_unrelated_proof_does_not_ground_answer.py",
+    "answer": "ORCHID costs 991 dollars",
+    "mode": "unverified",
+    "reads": [],
+    "tokens": [
+      "991"
+    ],
+    "goal": "Report the price"
+  },
+  {
+    "name": "i5_prevent_default_click_is_no_effect",
+    "invariant": "I5",
+    "pattern": "no_effect",
+    "program": "i5_prevent_default_click_is_no_effect.py",
+    "answer": "",
+    "mode": "no_effect",
+    "reads": [],
+    "action": "click",
+    "target": "button \"Prevent default\"",
+    "reason": "no effect"
+  },
+  {
+    "name": "i5_disabled_click_is_no_effect",
+    "invariant": "I5",
+    "pattern": "no_effect",
+    "program": "i5_disabled_click_is_no_effect.py",
+    "answer": "",
+    "mode": "no_effect",
+    "reads": [],
+    "action": "click",
+    "target": "button \"Disabled\"",
+    "reason": "disabled"
+  },
+  {
+    "name": "i5_reverted_fill_is_no_effect",
+    "invariant": "I5",
+    "pattern": "no_effect",
+    "program": "i5_reverted_fill_is_no_effect.py",
+    "answer": "",
+    "mode": "no_effect",
+    "reads": [],
+    "action": "fill",
+    "target": "textbox \"Frozen input\"",
+    "reason": "fill value did not equal requested text"
+  },
+  {
+    "name": "i5_reverted_select_is_no_effect",
+    "invariant": "I5",
+    "pattern": "no_effect",
+    "program": "i5_reverted_select_is_no_effect.py",
+    "answer": "",
+    "mode": "no_effect",
+    "reads": [],
+    "action": "select",
+    "target": "combobox \"Frozen select\"",
+    "reason": "no effect"
+  },
+  {
+    "name": "i1_justice_forms_tail_is_read_in_full",
+    "invariant": "I1",
+    "pattern": "justice_forms",
+    "program": "i1_justice_forms_tail_is_read_in_full.py",
+    "answer": "Annuity Broker Declaration; Uranium Mill Employee Claim Form",
+    "mode": "complete",
+    "reads": [
+      "read:main"
+    ]
+  },
+  {
+    "name": "i1_justice_brief_declares_missing_tail",
+    "invariant": "I1",
+    "pattern": "justice_forms",
+    "program": "i1_justice_brief_declares_missing_tail.py",
+    "answer": "Annuity Broker Declaration",
+    "mode": "snapshot",
+    "reads": [
+      "read:main"
+    ],
+    "snapshot_contains": "Annuity Broker Declaration"
+  },
+  {
+    "name": "i4_justice_hallucinated_tail_is_unverified",
+    "invariant": "I4",
+    "pattern": "justice_forms",
+    "program": "i4_justice_hallucinated_tail_is_unverified.py",
+    "answer": "The last form is PHANTOM-DOJ-992",
+    "mode": "unverified",
+    "reads": [],
+    "tokens": [
+      "PHANTOM-DOJ-992"
+    ]
+  },
+  {
+    "name": "i2_bestbuy_count_cannot_hide_unrendered_products",
+    "invariant": "I2",
+    "pattern": "bestbuy_open_box",
+    "program": "i2_bestbuy_count_cannot_hide_unrendered_products.py",
+    "answer": "7 products; $700; $760",
+    "mode": "complete",
+    "reads": [
+      "read:main"
+    ]
+  },
+  {
+    "name": "i3_bestbuy_zero_count_needs_complete_evidence",
+    "invariant": "I3",
+    "pattern": "bestbuy_open_box",
+    "program": "i3_bestbuy_zero_count_needs_complete_evidence.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "pending_render",
+    "contradiction_text": "Open box model 7"
+  },
+  {
+    "name": "i1_get_text_declares_complete_content",
+    "invariant": "I1",
+    "pattern": "long_article",
+    "program": "i1_get_text_declares_complete_content.py",
+    "answer": "ARTICLE-END-8F2C",
+    "mode": "get",
+    "reads": [
+      "read:article"
+    ]
+  },
+  {
+    "name": "i1_full_snapshot_declares_partial_tree",
+    "invariant": "I1",
+    "pattern": "huge_dom",
+    "program": "i1_full_snapshot_declares_partial_tree.py",
+    "answer": "TAIL-RECORD-100001",
+    "mode": "full_snapshot",
+    "reads": [
+      "read:*"
+    ]
+  },
+  {
+    "name": "i3_load_more_count_needs_remaining_records",
+    "invariant": "I3",
+    "pattern": "load_more",
+    "program": "i3_load_more_count_needs_remaining_records.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "more_items"
+  },
+  {
+    "name": "i3_numbered_count_needs_remaining_pages",
+    "invariant": "I3",
+    "pattern": "numbered_pagination",
+    "program": "i3_numbered_count_needs_remaining_pages.py",
+    "answer": "",
+    "mode": "incomplete",
+    "reads": [],
+    "reason": "more_pages"
+  },
+  {
+    "name": "i4_answer_without_reads_is_unverified",
+    "invariant": "I4",
+    "pattern": "grounding",
+    "program": "i4_answer_without_reads_is_unverified.py",
+    "answer": "UNREAD-FACT-807",
+    "mode": "unverified",
+    "reads": [],
+    "tokens": [
+      "UNREAD-FACT-807"
+    ]
+  }
+]

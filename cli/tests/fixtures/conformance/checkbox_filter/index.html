@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Conformance checkbox_filter</title>
+<main><label><input type="checkbox" id="filter">Open box only</label><ul id="items"><li>New laptop 100</li><li>Open box laptop 70</li></ul></main><script>filter.onchange=()=>{items.innerHTML="<li>Loading…</li>";setTimeout(()=>{items.innerHTML=filter.checked?"<li>Open box laptop 70</li>":"<li>New laptop 100</li><li>Open box laptop 70</li>"},1200)}</script>

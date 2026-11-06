@@ -1,0 +1,5 @@
+navigate('{{base}}/cookie_overlay/index.html')
+click('button "Save cookie preferences"')
+click('button "Buy item"')
+expect_text('ORDER-ACCEPTED')
+done(read('paragraph'))

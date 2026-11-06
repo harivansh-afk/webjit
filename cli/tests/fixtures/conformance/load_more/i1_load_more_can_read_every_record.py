@@ -1,0 +1,5 @@
+navigate('{{base}}/load_more/index.html')
+click('button "Load more"')
+click('button "Load more"')
+expect_text('9 of 9 records')
+done('|'.join([s.lstrip('• ') for s in read_all('listitem')]))
