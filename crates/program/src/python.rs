@@ -312,7 +312,7 @@ impl Executor {
             "_sdk_result" => &["id", "rows"],
             "lift_html" => &["html", "url"],
             "requests" => &["filter"],
-            "fetch" => &["url", "method", "body", "headers", "allow_write"],
+            "fetch" => &["url", "method", "body", "headers", "allow_write", "again"],
             "js" => &["expr"],
             "navigate" => &["url"],
             "click" | "read" | "read_all" | "read_lines" | "exists" | "state" => &["target"],
@@ -483,6 +483,7 @@ impl Executor {
             let response = self
                 .env(surface.sdk_fetch(&url, &method, body, headers, options))
                 .await?;
+            crate::sdk::complete_response(&response)?;
             let status = response["status"].as_u64().unwrap_or(0);
             let response = if (200..300).contains(&status) {
                 serde_json::json!({"_sdk_http":status,"value":response["body"]})
@@ -610,6 +611,23 @@ impl Executor {
                         return Err("TypeError: headers must be a dict of strings".into());
                     }
                     self.tree = None;
+                    let fetch_url = self.env(surface.url()).await?;
+                    let fetch_url = url::Url::parse(&fetch_url)
+                        .and_then(|u| u.join(&s(0).unwrap_or_default()))
+                        .map_err(|e| e.to_string())?;
+                    if self.navigation_policy.is_some()
+                        && crate::sdk_fetch::is_write(fetch_url.as_str(), &method, &body)
+                    {
+                        return Err("registry replay cannot perform writes; run a new caller-authored program with allow_write=True".into());
+                    }
+                    crate::sdk_fetch::guard_write(
+                        vars,
+                        fetch_url.as_str(),
+                        &method,
+                        &body,
+                        boolean(args, 4, "allow_write", false)?,
+                        boolean(args, 5, "again", false)?,
+                    )?;
                     self.env(surface.fetch(
                         &s(0)?,
                         &method,
@@ -946,14 +964,19 @@ impl Executor {
             Ok(answer) => (Status::Done, answer, String::new(), String::new()),
             Err(reason) => (Status::Deopt, String::new(), reason, self.brief().await),
         };
+        let non_replayable = vars.keys().any(|k| k.starts_with("_webjit_write_"));
+        if non_replayable {
+            self.proof_summary = None;
+        }
         let replay_prefix =
-            (status == Status::Deopt && self.action_serial == chunk_actions).then(|| {
-                source
-                    .lines()
-                    .take(completed_lines)
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            });
+            (!non_replayable && status == Status::Deopt && self.action_serial == chunk_actions)
+                .then(|| {
+                    source
+                        .lines()
+                        .take(completed_lines)
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                });
         Outcome {
             replay_prefix,
             status,

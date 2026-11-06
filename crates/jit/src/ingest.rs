@@ -100,11 +100,43 @@ pub(crate) fn matches(e: &Value, r: &Value) -> bool {
                 .collect()
         && req["post_data"] == e["body"]
 }
-pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
+fn disabled_file(dest: &Path, e: &Value) -> Option<PathBuf> {
+    let u = Url::parse(string(&e["origin"])).ok()?;
+    Some(dest.join("disabled").join(format!(
+        "{}-{}-{}.json",
+        string(&e["id"]),
+        u.scheme(),
+        u.port_or_known_default().unwrap_or(0)
+    )))
+}
+fn browser_sample(r: &Value) -> bool {
+    r["request"]["transport"] != "process"
+        && r["action"]["kind"] != "fetch"
+        && template::successful(r)
+}
+pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Value, Vec<Value>)> {
     private_dir(dest)?;
+    let sanitized: Vec<_> = records
+        .iter()
+        .map(|r| {
+            let mut r = r.clone();
+            for part in ["request", "response"] {
+                r[part]["headers"] = webjit_cdp::recording::redact(&r[part]["headers"]);
+            }
+            r
+        })
+        .collect();
+    let records = sanitized.as_slice();
     let start = Instant::now();
     let old = read_json(&dest.join("endpoints.json"), json!([]))?;
     let mut endpoints = array(&old).to_vec();
+    for e in &mut endpoints {
+        if let Some(examples) = e["examples"].as_array_mut() {
+            for q in examples {
+                q["headers"] = webjit_cdp::recording::redact(&q["headers"]);
+            }
+        }
+    }
     let mut unknown = vec![];
     let mut buckets: Vec<(Value, Vec<Value>)> = vec![];
     for r in records.iter().filter(|r| template::successful(r)) {
@@ -171,7 +203,13 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
                     .map(|(_, v)| v)
                     .collect::<Vec<_>>());
             }
-            let merged = schema::merge(&previous["response_schema"], &e["response_schema"]);
+            let refresh = disabled_file(dest, previous).is_some_and(|p| p.exists())
+                && records.iter().any(|r| browser_sample(r) && matches(&e, r));
+            let merged = if refresh {
+                e["response_schema"].clone()
+            } else {
+                schema::merge(&previous["response_schema"], &e["response_schema"])
+            };
             let mut root = json!({"$schema":"http://json-schema.org/schema#"});
             for (key, value) in merged.as_object().unwrap() {
                 if key != "$schema" {
@@ -214,11 +252,29 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
         &dest.join("endpoints.json"),
         &serde_json::to_string_pretty(&endpoints)?,
     )?;
-    let platforms = crate::platform::publish(records, &endpoints, dest).await?;
     atomic(&dest.join("sdk.py"), &sdk)?;
-    Ok(
-        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len(),"platforms":platforms}),
-    )
+    // Only normal browser traffic re-enables a drifted function. A failed SDK replay
+    // is not evidence that the browser's current contract has been learned again.
+    for e in &endpoints {
+        if records.iter().any(|r| browser_sample(r) && matches(e, r)) {
+            if let Some(file) = disabled_file(dest, e) {
+                match std::fs::remove_file(file) {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(e) => return Err(e.into()),
+                }
+            }
+        }
+    }
+    Ok((
+        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len()}),
+        endpoints,
+    ))
+}
+pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
+    let (mut report, endpoints) = compile_host_local(records, dest)?;
+    report["platforms"] = crate::platform::publish(records, &endpoints, dest).await?;
+    Ok(report)
 }
 
 pub async fn lock(path: &Path, nonblocking: bool) -> Result<Option<std::fs::File>> {

@@ -105,4 +105,9 @@ fn regex(pattern: &str) -> Result<regex::Regex, regex::Error> {
 }
 pub mod collect;
 
+mod inline;
 pub mod platform;
+pub use inline::{
+    brief_section, brief_section_at, inline_functions, inline_functions_at, prefetch_section,
+    FunctionBrief,
+};
