@@ -143,6 +143,33 @@ impl ServerHandler for Mcp {
     }
 }
 pub async fn serve(ops: Ops, default_session: String) -> anyhow::Result<()> {
+    // A separate, detached invocation can finish launching and saving browser/session
+    // state even if MCP stdin closes immediately. Never navigate an existing tab.
+    let mut warm = tokio::process::Command::new(std::env::current_exe()?);
+    warm.args(["--session", &default_session]);
+    if let Some(cdp) = &ops.cdp {
+        warm.args(["--cdp", cdp]);
+    }
+    warm.arg("look")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    unsafe {
+        warm.pre_exec(|| {
+            if libc::setsid() == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    match warm.spawn() {
+        Ok(mut child) => {
+            tokio::spawn(async move { child.wait().await });
+        }
+        Err(error) => eprintln!(
+            "webjit: browser prewarm could not start: {error}; first tool call will retry"
+        ),
+    }
     Mcp::new(ops, default_session)
         .serve(rmcp::transport::stdio())
         .await?

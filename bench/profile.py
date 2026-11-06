@@ -6,7 +6,7 @@
 """Timeline profile of real Claude Code browser runs: model time vs tool time per turn.
 
 Runs measure.py's exact arm setup, but streams Claude's events and timestamps each
-on arrival. Usage: bench/profile.py TASK [--arms webjit,agent-browser] [--phase cold|warm]
+on arrival. Usage: bench/profile.py TASK [--arm webjit-hook] [--phase cold|warm]
 """
 import argparse, importlib.util, json, subprocess, sys, threading, time
 from pathlib import Path
@@ -72,7 +72,7 @@ def timeline(events):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("task"); ap.add_argument("--arms", default="webjit,agent-browser")
+    ap.add_argument("task"); ap.add_argument("--arms", "--arm", default="webjit,agent-browser")
     ap.add_argument("--phase", default="cold", choices=["cold", "warm"])
     args = ap.parse_args()
     tasks = {t["id"]: t for t in json.loads((measure.ROOT / "bench/tasks.json").read_text())}
@@ -81,9 +81,13 @@ def main():
     state, artifacts = measure.ROOT / ".local/bench" / name, measure.ROOT / ".local/profile" / name
     artifacts.mkdir(parents=True, exist_ok=True)
     manifest = dict(chromium=str(Path(measure.shutil.which("chromium")).absolute()))
+    if "webjit-hook" in args.arms.split(","):
+        binary = artifacts / "webjit"
+        measure.shutil.copy2(measure.WEBJIT, binary)
+        manifest["webjit_binary"] = str(binary)
     for arm in args.arms.split(","):
-        g = measure.command([measure.WEBJIT, "skills", "get"] if arm == "webjit" else ["agent-browser", "skills", "get", "core"])
-        g += ("\nBenchmark: use only the supplied MCP browser tools.\n" if arm == "webjit" else
+        g = measure.command([measure.WEBJIT, "skills", "get"] if arm in {"webjit", "webjit-hook"} else ["agent-browser", "skills", "get", "core"])
+        g += ("\nBenchmark: use only the supplied MCP browser tools.\n" if arm in {"webjit", "webjit-hook"} else
               "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
         (artifacts / f"{arm}-guidance.md").write_text(g)
     measure.subprocess.Popen = Streamed
@@ -94,9 +98,15 @@ def main():
             if phase != args.phase:
                 continue
             rows = timeline(TIMELINES[str(artifacts / f"{task['id']}-1-{arm}-{phase}.json")])
-            model = sum(e - s for s, e, k, _ in rows if k == "model")
+            # Arrival timestamps cannot separate the hook/MCP/Claude startup
+            # from first-turn inference. Name that interval honestly for hooks.
+            if arm == "webjit-hook" and rows and rows[0][2] == "model":
+                s, e, _, label = rows[0]
+                rows[0] = (s, e, "setup+model", label)
+            model = sum(e - s for s, e, k, _ in rows if k in {"model", "setup+model"})
             tool = sum(e - s for s, e, k, _ in rows if k == "tool")
-            print(f"\n== {arm} {phase}: wall {row.get('wall_seconds')} s, model {model:.2f} s, tools {tool:.2f} s, "
+            model_label = "setup+model" if arm == "webjit-hook" else "model"
+            print(f"\n== {arm} {phase}: wall {row.get('wall_seconds')} s, {model_label} {model:.2f} s, tools {tool:.2f} s, "
                   f"turns {row.get('num_turns')}, pass {row.get('pass')}")
             for s, e, k, label in rows:
                 print(f"  {s:6.2f} {e:6.2f} {e - s:5.2f}s {k:5} {label}")
