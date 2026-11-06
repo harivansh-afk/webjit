@@ -7,13 +7,13 @@ use rmcp::{
 };
 use serde::Deserialize;
 
-const INSTRUCTIONS: &str = r#"Prefer one do(program, task) starting with navigate(url); inspect and complete the whole task inside Python. Use look(url, task) first when you need a page brief before writing the program. Copy the user's full browser task unchanged into task. After look, continue the current page without another navigate. Compute every requested field from live reads and include it in done; use that returned answer in your final response. look replays saved tasks live; do can reuse identical source and always runs new code. A look replay answer needs no do. Sessions persist; never close.
+const INSTRUCTIONS: &str = r#"Prefer one do(program,task) starting with navigate(url); finish the task in Python. Use look(url,task) for a brief or live replay; an answer needs no do. Copy the user's full task unchanged into task. After look, continue without navigating again. Compute requested fields from live reads, include them in done, and use that answer in your response. do(reuse=id,args={...},task=...) binds saved slots; do(program=...,base=id,task=...) edits a variant. Sessions persist; never close.
 
 Host functions:
 navigate(url); click(target); fill(target,text,submit=False); select(target,value); press(name); scroll(dy)
 expect_url(glob); expect_text(text,present=True); expect(target,present=True)
 read(target); read_all(target); read_lines(target); read_re(pattern); exists(target); state(target)
-find(query,by='text'); wait(text=None,url=None,timeout=10); parallel_read(urls,target)
+find(query,by='text'); wait(text='...',timeout=10) or wait(url='...',timeout=10); parallel_read(urls,target)
 requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False); js(expr)
 brief(); screenshot(); done(answer)
 
@@ -33,8 +33,14 @@ pub struct Look {
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Do {
-    /// Whole-task Python source. May begin with navigate(url) for a single cold call.
-    program: String,
+    /// Python ending in done(answer); optional with reuse.
+    program: Option<String>,
+    /// Saved program ID; args binds string slots.
+    reuse: Option<String>,
+    #[serde(default)]
+    args: std::collections::BTreeMap<String, String>,
+    /// Base ID for a full replacement program.
+    base: Option<String>,
     /// User's request, verbatim-ish, including its URL. Required for automatic reuse.
     task: String,
     session: Option<String>,
@@ -60,7 +66,7 @@ impl Mcp {
         }
     }
     #[tool(
-        description = "Visit a URL and return a compact page brief with refs, observed data calls and compiled site functions. Pass task to try live replay first; a replay returns the answer directly."
+        description = "Visit a URL for a page brief, data calls, SDK functions and reuse suggestions. Pass task for live replay."
     )]
     async fn look(&self, Parameters(p): Parameters<Look>) -> CallToolResult {
         result(
@@ -75,14 +81,25 @@ impl Mcp {
     }
     #[tool(
         name = "do",
-        description = "Run the whole task as Python, ending with done(answer). Can start with navigate(url). Returns answer and URL, or DEOPT with fresh brief. Task enables automatic live replay; no evidence declarations needed."
+        description = "Run whole-task Python ending in done(answer), or reuse a saved ID with args. base links a full replacement. Returns answer and URL or DEOPT with local context. task is required."
     )]
     async fn do_task(&self, Parameters(p): Parameters<Do>) -> CallToolResult {
+        let source = match crate::program::request_source(
+            p.program.as_deref().unwrap_or_default(),
+            &crate::program::DoOptions {
+                reuse: p.reuse,
+                args: p.args,
+                base: p.base,
+            },
+        ) {
+            Ok(source) => source,
+            Err(error) => return result(Err(error)),
+        };
         match self
             .ops
             .do_task(
                 p.session.as_deref().unwrap_or(&self.default_session),
-                &p.program,
+                &source,
                 &p.task,
             )
             .await
@@ -180,6 +197,31 @@ pub async fn serve(ops: Ops, default_session: String) -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn do_accepts_reuse_and_replacement_fields_without_synthetic_python() {
+        let request: super::Do = serde_json::from_value(serde_json::json!({
+            "reuse":"saved-id", "args":{"p1":"Foundation"}, "task":"Read price"
+        }))
+        .unwrap();
+        assert!(request.program.is_none());
+        assert_eq!(request.reuse.as_deref(), Some("saved-id"));
+        assert_eq!(request.args["p1"], "Foundation");
+        let request: super::Do = serde_json::from_value(serde_json::json!({
+            "program":"done('replacement')", "base":"saved-id", "task":"Read price"
+        }))
+        .unwrap();
+        assert_eq!(request.base.as_deref(), Some("saved-id"));
+        let source = crate::program::request_source(
+            request.program.as_deref().unwrap(),
+            &crate::program::DoOptions {
+                base: request.base,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(source.ends_with("\ndone('replacement')"));
+    }
+
     #[test]
     fn replay_discovery_does_not_reveal_saved_request_data() {
         let root = std::env::temp_dir().join(format!("webjit-mcp-hints-{}", std::process::id()));

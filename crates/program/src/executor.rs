@@ -19,6 +19,8 @@ pub enum Status {
 pub struct StepEffect {
     pub step: usize,
     pub effect: Effect,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repaired: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -57,6 +59,14 @@ pub type ScrollAction = Arc<
         ) -> std::pin::Pin<
             Box<dyn Future<Output = Result<serde_json::Value, SurfaceError>> + Send>,
         > + Send
+        + Sync,
+>;
+
+pub type RevealTarget = Arc<
+    dyn Fn(
+            webjit_core::Ref,
+        ) -> std::pin::Pin<Box<dyn Future<Output = Result<(), SurfaceError>> + Send>>
+        + Send
         + Sync,
 >;
 
@@ -168,6 +178,7 @@ pub struct Executor {
     surface: Arc<dyn Surface>,
     read_tree: Option<ReadTree>,
     scroll_action: Option<ScrollAction>,
+    reveal_target: Option<RevealTarget>,
     pub evidence_log: Vec<serde_json::Value>,
     pub action_outcomes: Vec<serde_json::Value>,
     pending_action_error: Option<String>,
@@ -194,6 +205,9 @@ pub struct Executor {
     pub first_navigation: Option<String>,
     action_serial: u64,
     guards: Vec<String>,
+    call_position: usize,
+    repaired_targets: HashMap<usize, Target>,
+    failure_target: Option<Target>,
 }
 impl Executor {
     pub fn new(surface: Arc<dyn Surface>) -> Self {
@@ -218,6 +232,7 @@ impl Executor {
             surface,
             read_tree: None,
             scroll_action: None,
+            reveal_target: None,
             evidence_log: Vec::new(),
             action_outcomes: Vec::new(),
             pending_action_error: None,
@@ -235,6 +250,9 @@ impl Executor {
             queried_css: Default::default(),
             line_targets: Default::default(),
             capture: None,
+            call_position: 0,
+            repaired_targets: Default::default(),
+            failure_target: None,
         }
     }
 
@@ -248,6 +266,11 @@ impl Executor {
         self
     }
 
+    pub fn with_reveal_target(mut self, reveal: RevealTarget) -> Self {
+        self.reveal_target = Some(reveal);
+        self
+    }
+
     fn record_observation(&mut self, kind: &str, target: &str, text: &str, reason: Option<&str>) {
         self.evidence_log.push(
             serde_json::json!({"kind":kind, "target":target, "text":text,
@@ -257,14 +280,21 @@ impl Executor {
 
     async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
         let surface = self.surface.clone();
-        if !self.env(surface.settle()).await? {
-            self.record_observation(kind, target, "", Some("pending_render"));
-            return Err(
-                "incomplete pending_render: content is still loading; retry after it renders"
-                    .into(),
-            );
+        let deadline = Instant::now() + self.expect_wait;
+        if self.env(surface.settle()).await? {
+            return Ok(());
         }
-        Ok(())
+        while Instant::now() < deadline {
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            let surface = self.surface.clone();
+            match tokio::time::timeout_at(deadline.into(), self.env(surface.settle())).await {
+                Ok(Ok(true)) => return Ok(()),
+                Ok(Err(error)) => return Err(error),
+                _ => (),
+            }
+        }
+        self.record_observation(kind, target, "", Some("pending_render"));
+        Err("incomplete pending_render: content is still loading; retry after it renders".into())
     }
 
     fn incomplete_tree(&mut self, kind: &str, target: &str) -> Result<(), String> {
@@ -409,6 +439,7 @@ impl Executor {
         if let Some(url) = address(value, base) {
             if (policy.origin.as_ref() == Some(&url.origin()) && url.path() == "/")
                 || policy.seen.contains(url.as_str())
+                || address(base, "").is_some_and(|base| base == url)
             {
                 return Ok(());
             }
@@ -431,8 +462,8 @@ impl Executor {
         });
         let seen = seen
             .into_iter()
-            .take(15)
-            .cloned()
+            .take(3)
+            .map(|href| href.chars().take(180).collect::<String>())
             .collect::<Vec<_>>()
             .join(", ");
         Err(format!("navigate to {value} not allowed: that address was not seen on the site; use links, search boxes or menus from the current page (seen links: {seen})"))
@@ -476,6 +507,9 @@ impl Executor {
             for word in task.split_whitespace() {
                 let raw = word.trim_matches(['"', '\'', '(', ')', ',', ';', '.']);
                 if let Some(url) = address(raw, "") {
+                    if policy.origin.is_none() {
+                        policy.origin = Some(url.origin());
+                    }
                     policy.seen.insert(url.to_string());
                 }
             }
@@ -492,6 +526,8 @@ impl Executor {
         self.unverified.clear();
         self.first_navigation = None;
         self.guards.clear();
+        self.repaired_targets.clear();
+        self.failure_target = None;
     }
     /// Present only after automatic grounding against this run's observations.
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
@@ -532,7 +568,7 @@ impl Executor {
             visitor::{walk_expr, Visitor},
         };
         use ruff_text_size::Ranged;
-        struct Targets(Vec<(std::ops::Range<usize>, u64)>);
+        struct Targets(Vec<(std::ops::Range<usize>, usize, Option<u64>)>);
         impl<'a> Visitor<'a> for Targets {
             fn visit_expr(&mut self, expr: &'a ast::Expr) {
                 if let ast::Expr::Call(call) = expr {
@@ -559,14 +595,16 @@ impl Executor {
                                     .map(|k| &k.value)
                             });
                             if let Some(ast::Expr::StringLiteral(value)) = target {
-                                if let Some(id) = value
+                                let id = value
                                     .value
                                     .to_str()
                                     .strip_prefix('e')
-                                    .and_then(|v| v.parse::<u64>().ok())
-                                {
-                                    self.0.push((value.range().into(), id));
-                                }
+                                    .and_then(|v| v.parse::<u64>().ok());
+                                self.0.push((
+                                    value.range().into(),
+                                    call.range().start().to_usize(),
+                                    id,
+                                ));
                             }
                         }
                     }
@@ -579,10 +617,14 @@ impl Executor {
         };
         let mut targets = Targets(Vec::new());
         targets.visit_body(&parsed.syntax().body);
-        targets.0.sort_by_key(|(r, _)| r.start);
+        targets.0.sort_by_key(|(r, _, _)| r.start);
         let mut source = source.to_owned();
-        for (range, id) in targets.0.into_iter().rev() {
-            if let Some(target) = self.canon.get(&id) {
+        for (range, position, id) in targets.0.into_iter().rev() {
+            if let Some(target) = self
+                .repaired_targets
+                .get(&position)
+                .or_else(|| id.and_then(|id| self.canon.get(&id)))
+            {
                 let mut value = format!("{} {}", target.role, webjit_core::quote(&target.name));
                 if target.index > 0 {
                     value.push_str(&format!(" @{}", target.index + 1));
@@ -687,6 +729,109 @@ impl Executor {
             Err(e) => format!("(brief unavailable: {e})"),
         }
     }
+
+    /// A failure gets local context, never another full-page overview.
+    async fn deopt_brief(&mut self) -> String {
+        self.tree = None;
+        if let Err(error) = self.observe().await {
+            return format!("(tree unavailable: {error})");
+        }
+        let tree = self.tree.as_ref().unwrap();
+        let mut text = format!(
+            "url {}\ntitle {}",
+            tree.url,
+            webjit_core::quote(&tree.title)
+        );
+        for repair in self
+            .action_outcomes
+            .iter()
+            .filter_map(|o| o["repaired"].as_str())
+            .rev()
+            .take(3)
+        {
+            text.push_str(&format!(
+                "\nrepaired: {}",
+                repair.chars().take(180).collect::<String>()
+            ));
+        }
+        let candidates = self
+            .failure_target
+            .as_ref()
+            .map(|target| webjit_core::target_suggestions(tree, target, 3))
+            .unwrap_or_else(|| {
+                tree.root
+                    .walk()
+                    .filter(|n| n.is_control() || n.role == "heading")
+                    .take(5)
+                    .collect()
+            });
+        let refs: std::collections::HashSet<_> = candidates.iter().map(|n| n.r#ref).collect();
+        // Show each candidate with its parent and immediate neighbors. A huge
+        // container must not expand the payload back into the entire document.
+        for parent in tree.root.walk() {
+            for (i, node) in parent.children.iter().enumerate() {
+                if refs.contains(&node.r#ref) {
+                    text.push_str(&format!(
+                        "\n{}",
+                        parent.line().chars().take(150).collect::<String>()
+                    ));
+                    for neighbor in
+                        &parent.children[i.saturating_sub(1)..(i + 2).min(parent.children.len())]
+                    {
+                        let line: String = neighbor.line().chars().take(220).collect();
+                        text.push_str(&format!("\n  {line}"));
+                    }
+                }
+            }
+            if text.chars().count() >= 2000 {
+                break;
+            }
+        }
+        text.chars().take(2400).collect()
+    }
+
+    fn resolve_write<'a>(
+        &self,
+        tree: &'a Tree,
+        target: &Target,
+    ) -> Result<(&'a webjit_core::Node, bool), SurfaceError> {
+        if let Some(id) = target.r#ref {
+            return self
+                .resolve_action(tree, target)
+                .map(|node| (node, node.r#ref != id));
+        }
+        webjit_core::resolve_write(tree, target)
+    }
+
+    async fn wait_pending_target(&mut self, target: &Target) -> Result<(), String> {
+        self.observe().await?;
+        let deadline = Instant::now() + self.expect_wait;
+        while self
+            .resolve_write(self.tree.as_ref().unwrap(), target)
+            .is_err()
+            && self
+                .tree
+                .as_ref()
+                .unwrap()
+                .root
+                .states
+                .iter()
+                .any(|s| matches!(s.as_str(), "pending_render" | "busy"))
+            && Instant::now() < deadline
+        {
+            let surface = self.surface.clone();
+            let _ = tokio::time::timeout_at(deadline.into(), surface.settle()).await;
+            self.tree = Some(self.env(self.surface.clone().fresh_tree()).await?);
+            if self
+                .resolve_write(self.tree.as_ref().unwrap(), target)
+                .is_ok()
+            {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        Ok(())
+    }
     async fn find_refs(&mut self, query: &str, by: &str) -> Result<Vec<u64>, String> {
         self.tree = None;
         self.observe().await?;
@@ -777,6 +922,15 @@ impl Executor {
         // Resolve the whole batch before issuing any action, so a missing trailing
         // target cannot leave an otherwise valid prefix partially executed.
         self.observe().await?;
+        for stmt in batch {
+            if let Stmt::Click { target }
+            | Stmt::Fill { target, .. }
+            | Stmt::Select { target, .. } = stmt
+            {
+                self.failure_target = Some(target.clone());
+                self.wait_pending_target(target).await?;
+            }
+        }
         // CSS can ground a DOM node omitted by APC. Re-query that selector on
         // the same document before allowing a raw ref, rather than inventing a
         // synthetic accessibility node or accepting an arbitrary numeric ID.
@@ -818,17 +972,18 @@ impl Executor {
                 | Stmt::Fill { target, .. }
                 | Stmt::Select { target, .. } => {
                     if target.r#ref.is_some_and(|r| raw_refs.contains(&r)) {
-                        Ok(target.r#ref)
+                        Ok((target.r#ref, false))
                     } else {
-                        self.resolve_action(tree, target)
-                            .map(|n| Some(n.r#ref))
+                        self.resolve_write(tree, target)
+                            .map(|(n, repaired)| (Some(n.r#ref), repaired))
                             .map_err(surface_error)
                     }
                 }
-                _ => Ok(None),
+                _ => Ok((None, false)),
             })
             .collect::<Result<Vec<_>, _>>()?;
-        for (stmt, r) in batch.iter().zip(refs.iter()) {
+        let (refs, repaired): (Vec<_>, Vec<_>) = refs.into_iter().unzip();
+        for (stmt, (r, repaired)) in batch.iter().zip(refs.iter().zip(&repaired)) {
             if let (
                 Some(r),
                 Stmt::Click { target } | Stmt::Fill { target, .. } | Stmt::Select { target, .. },
@@ -837,6 +992,11 @@ impl Executor {
                 if target.r#ref.is_some() {
                     if let Some(c) = webjit_core::canonical(tree, *r) {
                         self.canon.insert(*r, c);
+                    }
+                }
+                if *repaired {
+                    if let Some(c) = webjit_core::canonical(tree, *r) {
+                        self.repaired_targets.insert(self.call_position, c);
                     }
                 }
             }
@@ -878,6 +1038,7 @@ impl Executor {
         self.tree = None;
         let s = self.surface.clone();
         for (offset, (stmt, mut r)) in batch.iter().zip(refs).enumerate() {
+            let mut was_repaired = repaired[offset];
             if let Stmt::Click { target }
             | Stmt::Fill { target, .. }
             | Stmt::Select { target, .. } = stmt
@@ -888,8 +1049,9 @@ impl Executor {
                 {
                     let fresh = s.tree().await.map_err(surface_error)?;
                     r = Some(
-                        self.resolve_action(&fresh, target)
+                        self.resolve_write(&fresh, target)
                             .map_err(surface_error)?
+                            .0
                             .r#ref,
                     );
                 }
@@ -944,9 +1106,12 @@ impl Executor {
                 {
                     let fresh = self.env(s.fresh_tree()).await?;
                     let recovered = self
-                        .resolve_action(&fresh, target)
+                        .resolve_write(&fresh, target)
                         .map_err(surface_error)?
+                        .0
                         .r#ref;
+                    r = Some(recovered);
+                    was_repaired = true;
 
                     effect = self
                         .env(async {
@@ -962,6 +1127,32 @@ impl Executor {
                             }
                         })
                         .await;
+                }
+            }
+
+            // Only errors known to precede dispatch may be retried. Scrolling is
+            // safe; a timeout or an unobserved write never authorizes a repeat.
+            if effect.as_ref().err().is_some_and(|e| {
+                e.contains("offscreen")
+                    || e.contains("outside viewport")
+                    || (e.contains("DOM.getNodeForLocation")
+                        && e.contains("No node found at given location"))
+            }) {
+                if let (Some(reveal), Some(id)) = (self.reveal_target.clone(), r) {
+                    self.env(reveal(id)).await?;
+                    effect = self
+                        .env(async {
+                            match stmt {
+                                Stmt::Click { .. } => s.click(id).await.map(Some),
+                                Stmt::Fill { text, submit, .. } => {
+                                    s.fill(id, text, *submit).await.map(Some)
+                                }
+                                Stmt::Select { value, .. } => s.select(id, value).await.map(Some),
+                                _ => unreachable!(),
+                            }
+                        })
+                        .await;
+                    was_repaired = true;
                 }
             }
 
@@ -981,11 +1172,17 @@ impl Executor {
                 }
             };
             if let Some(effect) = effect {
+                let repaired =
+                    was_repaired.then(|| format!("{} -> e{}", repr(&target), r.unwrap()));
                 self.effects.push(StepEffect {
                     step: start + offset,
                     effect,
+                    repaired: repaired.clone(),
                 });
-                let report = effect_report(kind, &target, effect);
+                let mut report = effect_report(kind, &target, effect);
+                if let Some(repaired) = repaired {
+                    report["repaired"] = serde_json::json!(repaired);
+                }
                 let reason = report["reason"].as_str().map(str::to_owned);
                 self.action_outcomes.push(report);
                 if let Some(reason) = reason {
@@ -1059,7 +1256,7 @@ impl Executor {
         }
         Ok(())
     }
-    fn read(&self, stmt: &Stmt) -> Result<String, String> {
+    fn read(&mut self, stmt: &Stmt) -> Result<String, String> {
         let Stmt::Read {
             target,
             pattern,
@@ -1089,7 +1286,16 @@ impl Executor {
             }
             let node = match resolve_read(tree, target) {
                 Ok(n) => n,
-                Err(e) => return Err(surface_error(e)),
+                Err(error) => {
+                    let (node, _) = webjit_core::resolve_write(tree, target)
+                        .map_err(|_| surface_error(error))?;
+                    if let Some(canonical) = webjit_core::canonical(tree, node.r#ref) {
+                        self.repaired_targets.insert(self.call_position, canonical);
+                    }
+                    self.action_outcomes.push(serde_json::json!({"kind":"read","target":target_text(target),
+                        "outcome":"observed", "repaired":format!("{} -> e{}", repr(&target_text(target)), node.r#ref)}));
+                    node
+                }
             };
             return Ok(if *lines { node.lines() } else { node.prose() });
         }
@@ -1256,6 +1462,9 @@ impl Executor {
 
 #[path = "python.rs"]
 mod python;
+
+#[path = "validation.rs"]
+mod validation;
 
 #[path = "reuse.rs"]
 pub(crate) mod reuse;

@@ -32,6 +32,28 @@ fn tokens(s: &str) -> Vec<(String, bool)> {
 }
 /// A target on its own: `role "name" @index`, `role`, `"name"`, or `eNN`.
 pub fn parse_target(text: &str) -> Result<Target, ParseError> {
+    let mut quote = None;
+    let mut escaped = false;
+    let mut boundary = true;
+    for ch in text.chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if let Some(delimiter) = quote {
+            if ch == '\\' {
+                escaped = true;
+            } else if ch == delimiter {
+                quote = None;
+            }
+        } else if boundary && matches!(ch, '\'' | '"') {
+            quote = Some(ch);
+        }
+        boundary = ch.is_whitespace();
+    }
+    if quote.is_some() {
+        return Err(ParseError("unclosed target name; close the quote".into()));
+    }
     target(text.trim(), text.trim())
 }
 
@@ -60,7 +82,10 @@ fn target(s: &str, line: &str) -> Result<Target, ParseError> {
         } else if t.role.is_empty() {
             t.role = tok;
         } else {
-            t.name = tok;
+            if !t.name.is_empty() {
+                t.name.push(' ');
+            }
+            t.name.push_str(&tok);
         }
     }
     if t.role.is_empty() && t.name.is_empty() && t.r#ref.is_none() {

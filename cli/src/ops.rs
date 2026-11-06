@@ -120,23 +120,20 @@ impl Ops {
                     session::path(name).with_extension("task.json"),
                     serde_json::to_vec(&pending)?,
                 )?;
-                return Ok(format!(
-                    "{}\n{}",
-                    result
-                        .error
-                        .unwrap_or_default()
-                        .lines()
-                        .next()
-                        .unwrap_or("replay stopped"),
-                    crate::brief::page(&s).await?
-                ));
+                return Ok(result.text());
             }
         }
         if let Some(url) = url {
             s.navigate(&url).await?;
             s.settle().await?;
         }
-        let brief = crate::brief::page(&s).await?;
+        let mut brief = crate::brief::page(&s).await?;
+        if let Some(task) = task {
+            if let Some(section) = webjit_registry::brief_section(s.url().await?.as_str(), task) {
+                brief.push('\n');
+                brief.push_str(&section);
+            }
+        }
         crate::jit::finish(&b.conn).await;
         Ok(brief)
     }
@@ -156,18 +153,12 @@ impl Ops {
         let prior: Option<program::Continuation> = std::fs::read(&pending_path)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok());
-        let mut result =
+        let result =
             program::execute(b.clone(), s.clone(), src, Some(task), prior.as_ref()).await?;
         if let Some(pending) = &result.continuation {
             std::fs::write(&pending_path, serde_json::to_vec(pending)?)?;
         } else {
             let _ = std::fs::remove_file(&pending_path);
-        }
-        if !result.success {
-            // The executor owns step/reason; enrich its fresh tree with data and SDK discovery.
-            let error = result.error.as_deref().unwrap_or_default();
-            let reason = error.split("\nurl ").next().unwrap_or(error).to_owned();
-            result.error = Some(format!("{reason}\n{}", crate::brief::page(&s).await?));
         }
         crate::jit::finish(&b.conn).await;
         Ok(result)

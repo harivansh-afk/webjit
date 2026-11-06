@@ -66,16 +66,6 @@ impl ProgramResult {
     pub fn text(&self) -> String {
         let mut text = self.error.clone().unwrap_or_default();
         if !text.is_empty() {
-            for action in &self.action_outcomes {
-                if action["outcome"] == "no_effect" {
-                    text.push_str(&format!(
-                        "\naction: {} {}: no_effect ({})",
-                        action["kind"].as_str().unwrap_or("action"),
-                        action["target"].as_str().unwrap_or(""),
-                        action["reason"].as_str().unwrap_or("nothing changed")
-                    ));
-                }
-            }
             return text;
         }
         if self.replayed {
@@ -108,6 +98,9 @@ impl ProgramResult {
                     &flags
                 }
             ));
+            if let Some(repaired) = action["repaired"].as_str() {
+                text.push_str(&format!("; repaired: {repaired}"));
+            }
         }
         text.push_str(&format!("\nurl: {}", self.url));
         if !self.unverified.is_empty() {
@@ -132,6 +125,21 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         let surface = scroll_surface.clone();
         Box::pin(async move { surface.scroll_report(dy).await })
     });
+    let reveal_surface = surface.clone();
+    let reveal: webjit_program::RevealTarget = Arc::new(move |id| {
+        let surface = reveal_surface.clone();
+        Box::pin(async move {
+            surface
+                .page
+                .cmd(
+                    "DOM.scrollIntoViewIfNeeded",
+                    serde_json::json!({"backendNodeId":id}),
+                )
+                .await
+                .map(|_| ())
+                .map_err(webjit_core::SurfaceError::Other)
+        })
+    });
     (
         Executor::new(surface as Arc<dyn Surface>)
             .with_reuse(Arc::new(webjit_registry::Registry::open(
@@ -139,7 +147,8 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
             )))
             .with_tabs(tabs.clone(), 6)
             .with_read_tree(read_tree)
-            .with_scroll_action(scroll),
+            .with_scroll_action(scroll)
+            .with_reveal_target(reveal),
         tabs,
     )
 }
@@ -256,13 +265,23 @@ pub async fn execute(
     let captures = crate::screenshot::Captures::default();
     let (exec, tabs) = executor(browser, surface.clone());
     let sdk_url = webjit_registry::first_navigation_url(src).or_else(|| task.and_then(find_url));
+    let policy_url = task
+        .and_then(find_url)
+        .unwrap_or_else(|| initial_url.clone());
     let mut exec = exec.with_sdk_url(sdk_url.as_deref());
+    if task.is_some() {
+        exec = exec.with_navigation_policy(Some(&policy_url));
+    }
     exec = exec
         .with_task(goal.unwrap_or_default())
         .with_capture(crate::screenshot::callback(
             surface.clone(),
             captures.clone(),
         ));
+    if initial_url != "about:blank" {
+        exec.remember_brief(&surface.verified_brief(1500).await?)
+            .await?;
+    }
     let outcome = exec.run_python(src).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
