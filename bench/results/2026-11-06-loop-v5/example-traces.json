@@ -1,0 +1,40 @@
+[
+  {
+    "phase": "cold",
+    "wall_seconds": 5.529,
+    "calls": [
+      {
+        "tool": "mcp__webjit__do",
+        "arguments": {
+          "program": "navigate(\"https://books.toscrape.com/\")\nclick('link \"A Light in the Attic\"')\nt=read('heading')\np=read_re(r'£\\d+\\.\\d+')\ndone({\"title\":t,\"price\":p})",
+          "task": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price."
+        }
+      }
+    ],
+    "results": [
+      {
+        "text": "{\"title\":\"A Light in the Attic\",\"price\":\"£51.77\"}\nurl: https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "utf8_bytes": 129
+      }
+    ]
+  },
+  {
+    "phase": "warm",
+    "wall_seconds": 5.081,
+    "calls": [
+      {
+        "tool": "mcp__webjit__look",
+        "arguments": {
+          "url": "https://books.toscrape.com/",
+          "task": "Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price."
+        }
+      }
+    ],
+    "results": [
+      {
+        "text": "replayed (0.944s)\n{\"title\":\"A Light in the Attic\",\"price\":\"£51.77\"}\nurl: https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "utf8_bytes": 147
+      }
+    ]
+  }
+]
