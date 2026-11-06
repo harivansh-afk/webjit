@@ -53,6 +53,9 @@ pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<Stri
         return Some(task.to_owned());
     }
     let url = webjit_registry::first_navigation_url(src).unwrap_or_else(|| current_url.to_owned());
+    let url = reqwest::Url::parse(&url)
+        .map(|u| u.to_string())
+        .unwrap_or(url);
     Some(format!("{url} {task}"))
 }
 
@@ -288,6 +291,18 @@ mod navigation_policy_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn inferred_site_keys_use_chromes_url_normalization() {
+        let source = "navigate('https://example.test')\ndone(read('main'))";
+        assert_eq!(
+            task_key(Some("Read title"), source, "about:blank"),
+            task_key(Some("Read title"), "", "https://example.test/")
+        );
+        assert_eq!(
+            task_key(Some("Read https://example.test"), source, "about:blank").as_deref(),
+            Some("Read https://example.test")
+        );
+    }
     #[test]
     fn visible_walls_stop_but_sign_in_links_do_not() {
         for brief in [

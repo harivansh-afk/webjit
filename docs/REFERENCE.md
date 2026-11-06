@@ -59,6 +59,7 @@ MCP exposes exactly `look(url?, task?, session?)`, `do(program, task, session?)`
 and `screenshot(session?)` (image). Results are plain text. look navigates once
 and returns URL, title, structure, compact tree refs, observed JSON/GraphQL data
 calls (method, URL template, row fields/count), and compiled site signatures.
+The server reports saved-program availability at startup, without listing requests or history.
 Pass the user's request as task to try live replay; a hit returns the answer
 and replay wall time. do runs a whole Python task, optionally starting with
 navigate so cold tasks can use one call. It returns answer and final URL, or

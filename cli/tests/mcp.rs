@@ -155,8 +155,16 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
 
 #[tokio::test]
 async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../.local")
+        .join(format!(
+            "mcp-discovery-{}-{}",
+            std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
+        ));
     let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
         .arg("mcp")
+        .env("XDG_DATA_HOME", data)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())

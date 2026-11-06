@@ -737,6 +737,7 @@ async fn absent_landmarks_fall_back_only_for_reads() {
     let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None);
     for target in [
         "main",
+        "form",
         "article",
         "navigation",
         "banner",

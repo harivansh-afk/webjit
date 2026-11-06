@@ -91,6 +91,7 @@ fn resolve_read<'a>(
             && matches!(
                 target.role.as_str(),
                 "main"
+                    | "form"
                     | "article"
                     | "document"
                     | "banner"

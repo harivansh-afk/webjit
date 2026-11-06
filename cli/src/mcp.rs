@@ -116,10 +116,26 @@ fn result(value: anyhow::Result<String>) -> CallToolResult {
         Err(error) => CallToolResult::error(vec![ContentBlock::text(format!("error: {error:#}"))]),
     }
 }
+/// Discovery reveals only availability, never a saved request or browsing history.
+fn replay_hint(registry: &webjit_registry::Registry) -> String {
+    if registry
+        .list(None)
+        .iter()
+        .any(|(_, c)| c.replay_eligible() && c.fail <= c.ok + 2)
+    {
+        "\nSaved programs are available. Start with look(url,task) to try live replay before writing Python.".into()
+    } else {
+        String::new()
+    }
+}
+
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for Mcp {
     fn get_info(&self) -> ServerConfig {
-        let mut config = ServerConfig::default().with_instructions(INSTRUCTIONS);
+        let mut instructions = INSTRUCTIONS.to_owned();
+        let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
+        instructions.push_str(&replay_hint(&registry));
+        let mut config = ServerConfig::default().with_instructions(instructions);
         config.capabilities = ServerCapabilities::builder().enable_tools().build();
         config.server_info =
             rmcp::model::Implementation::new(webjit_core::APP_NAME, env!("CARGO_PKG_VERSION"));
@@ -133,4 +149,30 @@ pub async fn serve(ops: Ops, default_session: String) -> anyhow::Result<()> {
         .waiting()
         .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn replay_discovery_does_not_reveal_saved_request_data() {
+        let root = std::env::temp_dir().join(format!("webjit-mcp-hints-{}", std::process::id()));
+        let registry = webjit_registry::Registry::open(root.clone());
+        assert!(super::replay_hint(&registry).is_empty());
+        registry
+            .store(
+                "Login at https://private-user:private-password@cache.test with private-password",
+                "done('private-program')",
+                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
+            )
+            .unwrap();
+        let hint = super::replay_hint(&registry);
+        assert!(hint.contains("Saved programs are available") && hint.contains("look(url,task)"));
+        assert!(!hint.contains("cache.test"));
+        assert!(
+            !hint.contains("private-user")
+                && !hint.contains("private-password")
+                && !hint.contains("private-program")
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

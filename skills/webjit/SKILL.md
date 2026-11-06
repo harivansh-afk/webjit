@@ -10,7 +10,9 @@ whole task inside Python, then done(answer). Copy the user's full browser task
 unchanged into task. Compute every requested field from live reads and include
 it in done; use that returned answer in your final response.
 
-Use `look(url, task)` when you need a brief before writing Python. After look,
+For repeat requests, or when the server reports saved programs, start with
+`look(url, task)`.
+Also use look when you need a brief before writing Python. After look,
 continue the current page without navigating again. Both tools automatically
 replay matching successes live; a replayed answer completes the task. Never close.
 Optional screenshot returns an image for visual questions.
