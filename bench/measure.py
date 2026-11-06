@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Real Claude Code browser benchmark; no model SDK or model-based judge."""
+"""Real Claude Code browser benchmark: smoke checks or strict Online-Mind2Web judging."""
 
 import argparse
 import concurrent.futures
@@ -66,6 +66,7 @@ def summarize(stdout, returncode):
 
 
 def run_one(task, repeat, arm, phase, state, artifacts, manifest):
+    binary = Path(manifest.get("webjit_binary", WEBJIT))
     pair = state / task["id"] / str(repeat) / arm
     data = pair / "data"
     if phase == "cold":
@@ -96,13 +97,15 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     servers = {}
     if arm == "webjit":
         # The host Claude is the only model. Disable provider-backed run/JIT labelling.
-        servers["webjit"] = dict(command=str(WEBJIT), args=["mcp"],
+        servers["webjit"] = dict(command=str(binary), args=["mcp"],
             env={k: "" for k in env if k.endswith(("API_KEY", "AUTH_TOKEN"))})
     config.write_text(json.dumps({"mcpServers": servers}))
     ab_config = run / "agent-browser.json"
     ab_config.write_text("{}")
     env["AGENT_BROWSER_CONFIG"] = str(ab_config)
-    argv = ["claude", "-p", PROMPT + task["goal"], "--output-format", "json", "--verbose",
+    suite = manifest.get("suite", "smoke")
+    prompt = task["goal"] if suite == "omw-easy" else PROMPT + task["goal"]
+    argv = ["claude", "-p", prompt, "--output-format", "json", "--verbose",
             "--bare", "--setting-sources", "", "--disable-slash-commands", "--no-chrome",
             "--no-session-persistence", "--strict-mcp-config", "--mcp-config", str(config),
             "--permission-mode", "dontAsk", "--tools", "" if arm == "webjit" else "Bash",
@@ -112,7 +115,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     stem = f"{task['id']}-{repeat}-{arm}-{phase}"
     raw, stderr = artifacts / f"{stem}.json", artifacts / f"{stem}.stderr"
     row = dict(task=task["id"], repeat=repeat, arm=arm, phase=phase,
-               task_prompt=PROMPT + task["goal"], expect=task["expect"], invocation=argv,
+               task_prompt=prompt, expect=task.get("expect", []), invocation=argv,
                stdout=str(raw.relative_to(ROOT)), stderr=str(stderr.relative_to(ROOT)),
                completed=True, error=None)
     started = time.perf_counter()
@@ -145,11 +148,14 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         row["error"] = f"{type(exc).__name__}: {exc}"
     finally:
         row.setdefault("wall_seconds", round(time.perf_counter() - started, 3))
-        cleanup = [str(WEBJIT), "browser", "stop"] if arm == "webjit" else ["agent-browser", "close"]
+        cleanup = [str(binary), "browser", "stop"] if arm == "webjit" else ["agent-browser", "close"]
         try:
             command(cleanup, env=env, cwd=run, timeout=20)
         except (OSError, subprocess.SubprocessError) as exc:
             row["error"] = f"{row['error'] or ''} Cleanup failed: {exc}; {getattr(exc, 'stderr', '')}"
+    if suite == "omw-easy":
+        row.update(suite=suite, **{"pass": False})  # Pending independent judgment.
+        return row
     answer = row.get("final_answer", "").casefold()
     row["missing_expect"] = [s for s in task["expect"] if s.casefold() not in answer]
     row["pass"] = bool(not row["error"] and not row["missing_expect"])
@@ -162,6 +168,10 @@ def report(path):
     plan = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     if len({key(r) for r in rows}) != len(rows):
         raise ValueError("Duplicate run identities in results")
+    omw = plan.get("suite") == "omw-easy" or any(r.get("suite") == "omw-easy" for r in rows)
+    if omw:
+        from judge import judged_row
+        rows = [judged_row(r) for r in rows]
     print("| Arm | Phase | Pass | Median wall (s) | Turns | Tokens | Cost ($) | Consistency |")
     print("|---|---|---:|---:|---:|---:|---:|---:|")
     for arm in ARMS:
@@ -185,27 +195,49 @@ def report(path):
                   f"{median('wall_seconds')} | {median('num_turns')} | {median('tokens')} | "
                   f"{median('total_cost_usd')} | {consistency} |")
     print(f"\nErrors: {sum(bool(r.get('error')) for r in rows)}. Medians include failures; unavailable metrics are omitted.")
+    if omw:
+        print("All recorded attempts count; no CAPTCHA, blocked or impossible-task exclusions. Agent metrics exclude judging.")
+        print("| Arm | Phase | CAPTCHA / blocked | Impossible | Missing / errored judge |")
+        print("|---|---|---:|---:|---:|")
+        for arm in ARMS:
+            for phase in PHASES:
+                group = [r for r in rows if r["arm"] == arm and r["phase"] == phase]
+                if not group:
+                    continue
+                verdicts = [r["judge"]["verdict"] for r in group if r["judge"]]
+                print(f"| {arm} | {phase} | {sum(v['reached_captcha'] for v in verdicts)}/{len(group)} | "
+                      f"{sum(v['impossible_task'] for v in verdicts)}/{len(group)} | {len(group) - len(verdicts)}/{len(group)} |")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
+    run.add_argument("--suite", choices=["smoke", "omw-easy"], default="smoke")
     run.add_argument("--arms", default=",".join(ARMS))
     run.add_argument("--tasks", default="all", help="comma-separated task IDs, or all")
     run.add_argument("--repeats", type=int, default=1)
     run.add_argument("--phase", choices=["both", *PHASES], default="both")
-    run.add_argument("--label", default="smoke")
+    run.add_argument("--label", default=None)
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--parallel", type=int, default=1)
     sub.add_parser("report").add_argument("results", type=Path)
+    judge = sub.add_parser("judge", help="judge saved omw-easy runs without executing agents")
+    judge.add_argument("results", type=Path)
+    judge.add_argument("--force", action="store_true", help="replace even valid saved judgments")
     args = parser.parse_args()
+    if args.command == "judge":
+        from judge import judge_runs
+        judge_runs(args.results, force=args.force)
+        report(args.results)
+        return
     if args.command == "report":
         report(args.results)
         return
+    args.label = args.suite if args.label is None else args.label
     if args.repeats < 1 or args.parallel < 1 or not re.fullmatch(r"[A-Za-z0-9_-]+", args.label):
         parser.error("repeats/parallel must be positive; label must use letters, numbers, _ or -")
-    tasks = json.loads((ROOT / "bench/tasks.json").read_text())
+    tasks = json.loads((ROOT / "bench" / ("tasks.json" if args.suite == "smoke" else "omw-easy.json")).read_text())
     ids = args.tasks.split(",") if args.tasks != "all" else [t["id"] for t in tasks]
     arms = args.arms.split(",")
     if len(set(ids)) != len(ids) or set(ids) - {t["id"] for t in tasks} or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
@@ -240,8 +272,18 @@ def main():
                         chromium=str(Path(shutil.which("chromium")).absolute()),
                         chromium_version=command([shutil.which("chromium"), "--version"]),
                         parallel=args.parallel, guidance_sha256={})
+        if args.suite != "smoke":
+            # Cargo release tests can replace target/release/webjit during a run.
+            # Freeze the exact release bytes once per label, outside resettable pairs.
+            state.mkdir(parents=True, exist_ok=True)
+            binary = state / "webjit"
+            if not binary.exists():
+                shutil.copy2(WEBJIT, binary)
+            if hashlib.sha256(binary.read_bytes()).hexdigest() != manifest["webjit_sha256"]:
+                raise ValueError("Frozen release differs from the current build; use a new --label")
+            manifest.update(suite=args.suite, prompt="task goal verbatim", webjit_binary=str(binary))
         for arm in arms:
-            guidance = command([WEBJIT, "skills", "get"] if arm == "webjit" else ["agent-browser", "skills", "get", "core"])
+            guidance = command([manifest.get("webjit_binary", WEBJIT), "skills", "get"] if arm == "webjit" else ["agent-browser", "skills", "get", "core"])
             guidance += ("\nBenchmark: use only the supplied MCP browser tools; autonomous run is unavailable.\n" if arm == "webjit" else
                          "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
             manifest["guidance_sha256"][arm] = hashlib.sha256(guidance.encode()).hexdigest()
@@ -266,10 +308,14 @@ def main():
                             file.write(json.dumps(row, ensure_ascii=False) + "\n")
                             file.flush()
                             os.fsync(file.fileno())
-                            print(f"{'PASS' if row['pass'] else 'FAIL'} {task['id']} {arm} {phase}: {row['wall_seconds']}s {row['error'] or ''}", flush=True)
+                            status = "PENDING" if args.suite == "omw-easy" else ("PASS" if row["pass"] else "FAIL")
+                            print(f"{status} {task['id']} {arm} {phase}: {row['wall_seconds']}s {row['error'] or ''}", flush=True)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
             list(pool.map(worker, tasks))
+    if args.suite == "omw-easy":
+        from judge import judge_runs
+        judge_runs(output)
     report(output)
 
 
