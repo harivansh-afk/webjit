@@ -68,7 +68,7 @@ pub fn route_pattern(template: &str) -> regex::Regex {
     pattern.push('$');
     regex::Regex::new(&pattern).unwrap()
 }
-fn matches(e: &Value, r: &Value) -> bool {
+pub(crate) fn matches(e: &Value, r: &Value) -> bool {
     let req = &r["request"];
     let Ok(u) = Url::parse(string(&req["url"])) else {
         return false;
@@ -214,9 +214,10 @@ pub async fn compile_host(records: &[Value], dest: &Path) -> Result<Value> {
         &dest.join("endpoints.json"),
         &serde_json::to_string_pretty(&endpoints)?,
     )?;
+    let platforms = crate::platform::publish(records, &endpoints, dest).await?;
     atomic(&dest.join("sdk.py"), &sdk)?;
     Ok(
-        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len()}),
+        json!({"compile_s":start.elapsed().as_secs_f64(),"new_endpoints":new.len(),"endpoints":endpoints.len(),"platforms":platforms}),
     )
 }
 

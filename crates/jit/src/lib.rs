@@ -104,3 +104,5 @@ fn regex(pattern: &str) -> Result<regex::Regex, regex::Error> {
     Ok(re)
 }
 pub mod collect;
+
+pub mod platform;
