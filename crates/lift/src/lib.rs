@@ -88,12 +88,15 @@ pub async fn ax_snapshot(page: &Page) -> Result<Tree> {
 }
 
 async fn ax_material(page: &Page) -> Result<(Value, Value)> {
-    page.cmd("Accessibility.enable", json!({})).await.ok();
     // Measure before AX work, which can stall Chrome on very large documents.
     let meta = page
         .eval("({url: location.href, title: document.title, elements: document.querySelectorAll('*').length})")
         .await
         .unwrap_or(Value::Null);
+    if meta["elements"].as_u64().unwrap_or_default() > 20_000 {
+        return Ok((bounded_ax(page, None, 192).await?, meta));
+    }
+    page.enable_accessibility().await?;
     let ax = page.cmd("Accessibility.getFullAXTree", json!({})).await.map_err(|error| {
         match meta["elements"].as_u64().filter(|size| *size >= 100_000) {
             Some(size) => error.context(format!("Cannot snapshot this large page ({size} DOM elements); use a smaller page, then retry")),
@@ -101,6 +104,161 @@ async fn ax_material(page: &Page) -> Result<(Value, Value)> {
         }
     })?;
     Ok((ax, meta))
+}
+
+/// Read a selected subtree without materializing the document's full AX tree.
+/// A subtree read fails closed at its budget; callers can select a smaller container.
+pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
+    let (ax, meta) = tokio::try_join!(
+        bounded_ax(page, Some(backend), 4096),
+        page.eval("({url:location.href,title:document.title})"),
+    )?;
+    anyhow::ensure!(
+        ax["partial"] != true,
+        "selected subtree exceeds 4096 DOM nodes; select a smaller container and retry"
+    );
+    let mut tree = build_tree(
+        &ax,
+        meta["url"].as_str().unwrap_or_default(),
+        meta["title"].as_str().unwrap_or_default(),
+    )?;
+    // AX can omit a plain container. CSS selected that physical subtree, so
+    // retain its identity without inventing an interactive role or states.
+    if tree.root.r#ref != backend {
+        let children = if tree.root.role == "__splice__" {
+            std::mem::take(&mut tree.root.children)
+        } else {
+            vec![tree.root]
+        };
+        tree.root = Node {
+            r#ref: backend,
+            role: "generic".into(),
+            children,
+            ..Default::default()
+        };
+    }
+    Ok(tree)
+}
+
+// Huge overviews contain only visible DOM text, avoiding even global AX cache
+// initialization. Selected subtrees get exact AX semantics; controls are never
+// guessed from tags. Both paths retain real backend refs and a bounded skeleton.
+async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<Value> {
+    if backend.is_some() {
+        page.enable_accessibility().await?;
+    }
+    static NEXT_GROUP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let group = format!(
+        "webjit-lift-{}",
+        NEXT_GROUP.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    );
+    let function = format!(
+        r#"function() {{
+        const root = this === window ? document : this;
+        const nodes = [], parents = [], indexes = new Map();
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+          {{acceptNode(n) {{
+            if(n.nodeType === 1 && /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(n.tagName)) return NodeFilter.FILTER_REJECT;
+            if(n.nodeType === 3 && !n.textContent.trim()) return NodeFilter.FILTER_SKIP;
+            return NodeFilter.FILTER_ACCEPT;
+          }}}});
+        let n = root;
+        while(n && nodes.length < {budget}) {{
+          let p = n.parentNode;
+          while(p && !indexes.has(p)) p = p.parentNode;
+          parents.push(p ? indexes.get(p) : -1);
+          indexes.set(n,nodes.length); nodes.push(n); n = walker.nextNode();
+        }}
+        nodes.parents = parents; nodes.partial = !!n;
+        return nodes;
+    }}"#
+    );
+    let object = if let Some(backend) = backend {
+        Some(
+            page.cmd(
+                "DOM.resolveNode",
+                json!({"backendNodeId":backend,"objectGroup":group}),
+            )
+            .await?["object"]["objectId"]
+                .as_str()
+                .context("subtree detached")?
+                .to_string(),
+        )
+    } else {
+        None
+    };
+    let mut params = json!({"functionDeclaration":function,"objectGroup":group});
+    let array = if let Some(object) = object {
+        params["objectId"] = json!(object);
+        page.cmd("Runtime.callFunctionOn", params).await?
+    } else {
+        page.cmd(
+            "Runtime.evaluate",
+            json!({"expression":format!("({function}).call(window)"),"objectGroup":group}),
+        )
+        .await?
+    };
+    let result = async {
+        let oid = array["result"]["objectId"].as_str().context("bounded DOM traversal failed")?;
+        let (props, metadata) = tokio::try_join!(
+            page.cmd("Runtime.getProperties",json!({"objectId":oid,"ownProperties":true})),
+            page.cmd("Runtime.callFunctionOn",json!({"objectId":oid,"functionDeclaration":r#"function(){return {parents:this.parents,partial:this.partial,title:document.title,
+                texts:this.map(n => n.nodeType === 3 && n.parentElement?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !n.parentElement.closest('[aria-hidden=true],[inert]') ? n.nodeValue : null)}}"#,"returnByValue":true})),
+        )?;
+        let parents = metadata["result"]["value"]["parents"].as_array().context("DOM parents")?;
+        let mut tasks = tokio::task::JoinSet::new();
+        let mut objects = Vec::new();
+        for prop in props["result"].as_array().context("DOM nodes")? {
+            if let (Some(index),Some(oid)) = (prop["name"].as_str().and_then(|n|n.parse::<usize>().ok()),prop["value"]["objectId"].as_str()) {
+                objects.push((index,oid.to_string()));
+            }
+        }
+        // Bounded concurrency prevents flooding CDP's event/response queues.
+        let mut nodes = vec![Value::Null; parents.len()];
+        for batch in objects.chunks(32) {
+            for (index, oid) in batch {
+                let (page,index,oid) = (page.clone(),*index,oid.clone());
+                if backend.is_none() {
+                    let text = metadata["result"]["value"]["texts"][index].as_str();
+                    if index != 0 && text.is_none() { continue; }
+                    let (role,name) = if index == 0 { ("RootWebArea", metadata["result"]["value"]["title"].as_str().unwrap_or_default()) }
+                        else { ("StaticText",text.unwrap()) };
+                    let (role,name) = (role.to_string(),name.to_string());
+                    tasks.spawn(async move {
+                        let node = page.cmd("DOM.describeNode",json!({"objectId":oid})).await.map(|v|
+                            json!({"nodes":[{"role":{"value":role},"name":{"value":name},"backendDOMNodeId":v["node"]["backendNodeId"]}]}));
+                        (index,node)
+                    });
+                } else {
+                    tasks.spawn(async move { (index,page.cmd("Accessibility.getPartialAXTree",json!({"objectId":oid,"fetchRelatives":false})).await) });
+                }
+            }
+            while let Some(result) = tasks.join_next().await {
+                let (index,ax) = result?;
+                if let Some(node) = ax?["nodes"].as_array().and_then(|ns| ns.first()) {
+                    nodes[index] = node.clone();
+                }
+            }
+        }
+        // DOM ancestry provides the bounded skeleton. Only selected subtrees
+        // carry semantic controls; overviews expose literal visible text.
+        // Missing/ignored DOM nodes must retain children so they can be spliced.
+        for (i,node) in nodes.iter_mut().enumerate() {
+            if node.is_null() { *node = json!({"ignored":true}); }
+            node["nodeId"] = json!(i.to_string());
+            node["childIds"] = json!([]);
+        }
+        for (i,parent) in parents.iter().enumerate() {
+            if let Some(parent) = parent.as_i64().filter(|p| *p >= 0) {
+                nodes[parent as usize]["childIds"].as_array_mut().unwrap().push(json!(i.to_string()));
+            }
+        }
+        Ok(json!({"nodes":nodes,"partial":metadata["result"]["value"]["partial"]}))
+    }.await;
+    let _ = page
+        .cmd("Runtime.releaseObjectGroup", json!({"objectGroup":group}))
+        .await;
+    result
 }
 
 fn build_tree(ax: &Value, url: &str, title: &str) -> Result<Tree> {
@@ -128,7 +286,10 @@ fn build_tree(ax: &Value, url: &str, title: &str) -> Result<Tree> {
         .and_then(|n| n["nodeId"].as_str())
         .context("no root")?;
     let mut counter = 1_000_000_u64;
-    let root = build(root_id, &by_id, &mut counter).unwrap_or_default();
+    let mut root = build(root_id, &by_id, &mut counter).unwrap_or_default();
+    if ax["partial"] == true {
+        root.states.push("partial".into());
+    }
     Ok(Tree {
         url: url.to_string(),
         title: title.to_string(),

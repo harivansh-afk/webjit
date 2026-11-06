@@ -5,7 +5,7 @@
 //! network recordings. Semantic page trees live in `webjit-lift`.
 
 pub mod recording;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -62,6 +62,10 @@ pub struct Connection {
     pub timeout: Duration,
     /// Latest document response per session/frame; retained outside the lossy event channel.
     document_responses: Arc<Mutex<DocumentResponses>>,
+    /// Flat sessions are reusable for the lifetime of this connection. Serializing
+    /// attach also prevents concurrent callers from enabling the same domains twice.
+    sessions: tokio::sync::Mutex<HashMap<String, String>>,
+    accessibility: tokio::sync::Mutex<HashSet<String>>,
 }
 
 #[derive(Deserialize)]
@@ -110,6 +114,8 @@ impl Connection {
             events: events.clone(),
             next_id: AtomicU64::new(1),
             timeout: Duration::from_secs(30),
+            sessions: tokio::sync::Mutex::new(HashMap::new()),
+            accessibility: tokio::sync::Mutex::new(HashSet::new()),
         });
         tokio::spawn(async move {
             while let Some(text) = rx.recv().await {
@@ -347,6 +353,14 @@ impl Browser {
     }
 
     pub async fn attach(&self, target_id: &str) -> Result<Page> {
+        let mut sessions = self.conn.sessions.lock().await;
+        if let Some(session) = sessions.get(target_id) {
+            return Ok(Page {
+                conn: self.conn.clone(),
+                session: session.clone(),
+                target: target_id.to_string(),
+            });
+        }
         let r = self
             .conn
             .send(
@@ -361,16 +375,15 @@ impl Browser {
             session,
             target: target_id.to_string(),
         };
-        for d in [
-            "Page.enable",
-            "Runtime.enable",
-            "Network.enable",
-            "DOM.enable",
-        ] {
-            page.cmd(d, json!({}))
-                .await
-                .with_context(|| d.to_string())?;
-        }
+        tokio::try_join!(
+            page.cmd("Page.enable", json!({})),
+            page.cmd("Runtime.enable", json!({})),
+            page.cmd("Network.enable", json!({})),
+            page.cmd("DOM.enable", json!({})),
+        )?;
+        page.cmd("Page.setLifecycleEventsEnabled", json!({"enabled":true}))
+            .await?;
+        sessions.insert(target_id.to_string(), page.session.clone());
         Ok(page)
     }
 
@@ -378,6 +391,9 @@ impl Browser {
         self.conn
             .send("Target.closeTarget", json!({"targetId": target_id}), None)
             .await?;
+        if let Some(session) = self.conn.sessions.lock().await.remove(target_id) {
+            self.conn.accessibility.lock().await.remove(&session);
+        }
         Ok(())
     }
 }
@@ -392,6 +408,16 @@ pub struct Page {
 impl Page {
     pub async fn cmd(&self, method: &str, params: Value) -> Result<Value> {
         self.conn.send(method, params, Some(&self.session)).await
+    }
+
+    /// Keep AX node identity and the renderer's computed cache alive across lifts.
+    pub async fn enable_accessibility(&self) -> Result<()> {
+        let mut enabled = self.conn.accessibility.lock().await;
+        if !enabled.contains(&self.session) {
+            self.cmd("Accessibility.enable", json!({})).await?;
+            enabled.insert(self.session.clone());
+        }
+        Ok(())
     }
 
     /// One harmless native wait probes registration and the opt-in switch at attach.
@@ -819,6 +845,54 @@ mod tests {
             session: "actor-test".into(),
             target: "target-test".into(),
         }
+    }
+
+    #[tokio::test]
+    async fn repeated_attachment_and_lift_enable_domains_once() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(stream).await.unwrap();
+            let mut calls = HashMap::<String, usize>::new();
+            while let Some(Ok(request)) = ws.next().await {
+                let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
+                let method = request["method"].as_str().unwrap();
+                *calls.entry(method.to_string()).or_default() += 1;
+                let result = if method == "Target.attachToTarget" {
+                    json!({"sessionId":"reused"})
+                } else {
+                    json!({})
+                };
+                ws.send(Message::Text(
+                    json!({"id":request["id"],"result":result}).to_string(),
+                ))
+                .await
+                .unwrap();
+                if method == "Browser.getVersion" {
+                    break;
+                }
+            }
+            calls
+        });
+        let browser = Browser {
+            conn: Connection::connect_ws(&format!("ws://{address}"))
+                .await
+                .unwrap(),
+        };
+        let first = browser.attach("tab").await.unwrap();
+        first.enable_accessibility().await.unwrap();
+        let second = browser.attach("tab").await.unwrap();
+        second.enable_accessibility().await.unwrap();
+        assert_eq!(first.session, second.session);
+        browser
+            .conn
+            .send("Browser.getVersion", json!({}), None)
+            .await
+            .unwrap();
+        let calls = server.await.unwrap();
+        assert_eq!(calls.len(), 8);
+        assert!(calls.values().all(|n| *n == 1), "{calls:?}");
     }
 
     #[tokio::test]
