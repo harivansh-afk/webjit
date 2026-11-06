@@ -1,0 +1,3 @@
+
+== webjit-hook warm: wall 7.033 s, setup+model 6.77 s, tools 0.00 s, turns 1, pass True
+    0.00   6.77  6.77s setup+model final answer

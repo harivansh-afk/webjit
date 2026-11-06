@@ -87,11 +87,17 @@ session. Only a matching program runs synchronously: successful live replay
 emits the answer, final URL and elapsed wall time for the first model turn.
 On a cache miss it launches a detached `webjit prefetch URL` and emits
 a one-line opening notice. Call do directly in that session without navigating
-again; inspect targets inside the program. Prefetch uses the same owned browser
-as MCP prewarm and the same session lock as do. It settles while holding that
-lock. The hook waits at most 80 ms for the helper to acknowledge session-lock
-ownership, then returns while Chrome loads. A busy session or failed handoff
-cancels the helper and emits nothing. MCP prewarm takes only the browser lock.
+again; inspect targets inside the program. Prefetch uses the same owned browser as MCP prewarm, but prepares a private
+tab and publishes it only after navigation and settle succeed. do/look wait
+at most two seconds, then claim the URL and navigate a fresh tab; a late
+prefetch cannot replace that session. The hook waits at most 80 ms for the helper to acknowledge session-lock
+ownership to register the pending URL, then returns while Chrome loads. A busy session or failed handoff
+cancels the helper and emits nothing. MCP prewarm takes only the browser lock. Prefetch has a hard eight-second
+process deadline. stdout/stderr go to the state directory under `prefetch/`
+(eight logs, each capped at 64 KiB). `webjit doctor` reports the latest outcome
+(`running`, `ok`, `timeout`, or `error`), elapsed milliseconds and log path.
+The immediate hook note includes running status and the previous outcome;
+a future completion cannot be included in an already-returned note.
 The helper survives prompt-hook exit and keeps stdout/stderr off the hook
 and MCP transports.
 If a saved program acts on the initial page before navigating elsewhere, the

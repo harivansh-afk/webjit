@@ -1,0 +1,98 @@
+[
+  {
+    "trial": 0,
+    "url": "http://127.0.0.1:44407/dropdown",
+    "hook_and_initialize_ms": 10.722,
+    "note": "webjit is opening http://127.0.0.1:44407/dropdown?trial=0 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 4.3296,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:44407/dropdown?trial=0"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994627084453660-3747983",
+      "url": "http://127.0.0.1:44407/dropdown?trial=0",
+      "session": "default",
+      "outcome": "error",
+      "ms": 2012,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-stall-fixed/local/0/state/webjit/prefetch/1793994627084453660-3747983.log",
+      "cdp": "http://127.0.0.1:37337",
+      "target": "CBD4AE1084C667E232E278DB8DB93058",
+      "error": "consumer took over after two-second wait"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 1,
+    "url": "http://127.0.0.1:44407/dropdown",
+    "hook_and_initialize_ms": 29.208,
+    "note": "webjit is opening http://127.0.0.1:44407/dropdown?trial=1 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 2.2365,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:44407/dropdown?trial=1"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994633746795187-3749451",
+      "url": "http://127.0.0.1:44407/dropdown?trial=1",
+      "session": "default",
+      "outcome": "error",
+      "ms": 2027,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-stall-fixed/local/1/state/webjit/prefetch/1793994633746795187-3749451.log",
+      "cdp": "http://127.0.0.1:35283",
+      "target": "85C2844D04DC749D623CE15D2BB7B964",
+      "error": "consumer took over after two-second wait"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 2,
+    "url": "http://127.0.0.1:44407/dropdown",
+    "hook_and_initialize_ms": 9.203,
+    "note": "webjit is opening http://127.0.0.1:44407/dropdown?trial=2 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 2.2228,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:44407/dropdown?trial=2"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994638246131469-3750040",
+      "url": "http://127.0.0.1:44407/dropdown?trial=2",
+      "session": "default",
+      "outcome": "error",
+      "ms": 2022,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-stall-fixed/local/2/state/webjit/prefetch/1793994638246131469-3750040.log",
+      "cdp": "http://127.0.0.1:46797",
+      "target": "FE1A02CB9A8DAA0E39E7527304D3B7C6",
+      "error": "consumer took over after two-second wait"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  }
+]

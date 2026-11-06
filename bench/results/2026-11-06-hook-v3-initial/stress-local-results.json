@@ -1,0 +1,932 @@
+[
+  {
+    "trial": 0,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 43.324,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=0 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4811,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=0"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994678392609369-3758692",
+      "url": "http://127.0.0.1:43837/dropdown?trial=0",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1297,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/0/state/webjit/prefetch/1793994678392609369-3758692.log",
+      "cdp": "http://127.0.0.1:44189",
+      "target": "53B2827E9B8516EB5128EAADC553FDAC"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 1,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 45.557,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=1 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4466,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=1"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994682242383395-3759612",
+      "url": "http://127.0.0.1:43837/dropdown?trial=1",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1303,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/1/state/webjit/prefetch/1793994682242383395-3759612.log",
+      "cdp": "http://127.0.0.1:39759",
+      "target": "0E33B2A95C0FB713090552F72AA203A8"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 2,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 44.165,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=2 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3943,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=2"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994686051601565-3760241",
+      "url": "http://127.0.0.1:43837/dropdown?trial=2",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1301,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/2/state/webjit/prefetch/1793994686051601565-3760241.log",
+      "cdp": "http://127.0.0.1:38891",
+      "target": "E04061702D902D37AAC6CE26DDC51FF6"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 3,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 31.726,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=3 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.423,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=3"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994689823998278-3760635",
+      "url": "http://127.0.0.1:43837/dropdown?trial=3",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1269,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/3/state/webjit/prefetch/1793994689823998278-3760635.log",
+      "cdp": "http://127.0.0.1:42797",
+      "target": "BB52F575BE9B9866F8BC65939D9B1F6E"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 4,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 39.076,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=4 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4442,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=4"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994693584131594-3761103",
+      "url": "http://127.0.0.1:43837/dropdown?trial=4",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1308,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/4/state/webjit/prefetch/1793994693584131594-3761103.log",
+      "cdp": "http://127.0.0.1:35399",
+      "target": "83A607DD01BEDBD94CE002D7BB41944F"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 5,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 27.152,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=5 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3996,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=5"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994697392762747-3761837",
+      "url": "http://127.0.0.1:43837/dropdown?trial=5",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1277,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/5/state/webjit/prefetch/1793994697392762747-3761837.log",
+      "cdp": "http://127.0.0.1:34053",
+      "target": "1F7D552B126A9BDA2271B2E497C670B9"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 6,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 39.81,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=6 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3836,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=6"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994701131424672-3762583",
+      "url": "http://127.0.0.1:43837/dropdown?trial=6",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1276,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/6/state/webjit/prefetch/1793994701131424672-3762583.log",
+      "cdp": "http://127.0.0.1:38495",
+      "target": "D57EBF86C6C20B6B255D6DADA55B59B7"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 7,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 41.228,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=7 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3911,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=7"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994704917500942-3763593",
+      "url": "http://127.0.0.1:43837/dropdown?trial=7",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1281,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/7/state/webjit/prefetch/1793994704917500942-3763593.log",
+      "cdp": "http://127.0.0.1:35999",
+      "target": "1DFC75CACC84329EC18F08C7785F824D"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 8,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 31.389,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=8 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4798,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=8"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994708680762271-3764450",
+      "url": "http://127.0.0.1:43837/dropdown?trial=8",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1309,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/8/state/webjit/prefetch/1793994708680762271-3764450.log",
+      "cdp": "http://127.0.0.1:36343",
+      "target": "C932793F539FD0852B38515D1920CE17"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 9,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 29.142,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=9 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4121,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=9"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994712521306714-3764915",
+      "url": "http://127.0.0.1:43837/dropdown?trial=9",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1280,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/9/state/webjit/prefetch/1793994712521306714-3764915.log",
+      "cdp": "http://127.0.0.1:41605",
+      "target": "903B23AB484A909AB4E1F2E79DB368F1"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 10,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 59.935,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=10 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5493,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=10"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994716374385675-3765782",
+      "url": "http://127.0.0.1:43837/dropdown?trial=10",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1349,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/10/state/webjit/prefetch/1793994716374385675-3765782.log",
+      "cdp": "http://127.0.0.1:40341",
+      "target": "51BA54304743E70BD7BBE1319E9CE13E"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 11,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 64.086,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=11 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3971,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=11"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994720397202637-3766584",
+      "url": "http://127.0.0.1:43837/dropdown?trial=11",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1292,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/11/state/webjit/prefetch/1793994720397202637-3766584.log",
+      "cdp": "http://127.0.0.1:40861",
+      "target": "466CC803A03F12D9697465EBA1B72014"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 12,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 39.62,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=12 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5024,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=12"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994724204863270-3767140",
+      "url": "http://127.0.0.1:43837/dropdown?trial=12",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1311,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/12/state/webjit/prefetch/1793994724204863270-3767140.log",
+      "cdp": "http://127.0.0.1:41683",
+      "target": "B521AAC4812B1E5BF470E763D1D6A848"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 13,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 57.079,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=13 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4723,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=13"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994728131096033-3767672",
+      "url": "http://127.0.0.1:43837/dropdown?trial=13",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1318,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/13/state/webjit/prefetch/1793994728131096033-3767672.log",
+      "cdp": "http://127.0.0.1:34395",
+      "target": "9024F1BFF0C0B86E427F1344B5CD8B0A"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 14,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 79.121,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=14 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4887,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=14"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994732114576585-3768217",
+      "url": "http://127.0.0.1:43837/dropdown?trial=14",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1320,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/14/state/webjit/prefetch/1793994732114576585-3768217.log",
+      "cdp": "http://127.0.0.1:36455",
+      "target": "33E38705E43F6F65BE3AF85E6B9F0C8F"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 15,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 75.447,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=15 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5079,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=15"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994736077189900-3768982",
+      "url": "http://127.0.0.1:43837/dropdown?trial=15",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1333,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/15/state/webjit/prefetch/1793994736077189900-3768982.log",
+      "cdp": "http://127.0.0.1:45893",
+      "target": "464F418EEA71549A1E8E45C70CB3860B"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 16,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 53.658,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=16 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4709,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=16"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994740072463281-3769533",
+      "url": "http://127.0.0.1:43837/dropdown?trial=16",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1352,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/16/state/webjit/prefetch/1793994740072463281-3769533.log",
+      "cdp": "http://127.0.0.1:34007",
+      "target": "7C3E0C311C19E0BB225E14F99503E440"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 17,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 66.904,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=17 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4979,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=17"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994744011592109-3770077",
+      "url": "http://127.0.0.1:43837/dropdown?trial=17",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1309,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/17/state/webjit/prefetch/1793994744011592109-3770077.log",
+      "cdp": "http://127.0.0.1:45027",
+      "target": "7CBE3C7CF63B709ED938055316B40ECB"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 18,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 86.966,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=18 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5279,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=18"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994747932503838-3771092",
+      "url": "http://127.0.0.1:43837/dropdown?trial=18",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1340,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/18/state/webjit/prefetch/1793994747932503838-3771092.log",
+      "cdp": "http://127.0.0.1:44555",
+      "target": "0E27120B9DA69E3C0991AFDBAD77F7AF"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 19,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 52.387,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=19 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5456,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=19"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994751901694299-3771477",
+      "url": "http://127.0.0.1:43837/dropdown?trial=19",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1370,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/19/state/webjit/prefetch/1793994751901694299-3771477.log",
+      "cdp": "http://127.0.0.1:34315",
+      "target": "1148EBCF729D17D4DC3CE73D9FD41427"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 20,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 84.062,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=20 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4542,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=20"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994755900463039-3772558",
+      "url": "http://127.0.0.1:43837/dropdown?trial=20",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1346,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/20/state/webjit/prefetch/1793994755900463039-3772558.log",
+      "cdp": "http://127.0.0.1:36369",
+      "target": "6481C83BD4FDE898CA418D71BE6D7594"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 21,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 35.134,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=21 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4083,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=21"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994759735111739-3773646",
+      "url": "http://127.0.0.1:43837/dropdown?trial=21",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1280,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/21/state/webjit/prefetch/1793994759735111739-3773646.log",
+      "cdp": "http://127.0.0.1:39127",
+      "target": "E562716D442A70E48215B767814A73DF"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 22,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 33.874,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=22 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.3942,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=22"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994763537336889-3774734",
+      "url": "http://127.0.0.1:43837/dropdown?trial=22",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1271,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/22/state/webjit/prefetch/1793994763537336889-3774734.log",
+      "cdp": "http://127.0.0.1:39843",
+      "target": "CAC88905783D678453C73C9B227F9FD2"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 23,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 40.163,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=23 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4539,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=23"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994767300744592-3775850",
+      "url": "http://127.0.0.1:43837/dropdown?trial=23",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1301,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/23/state/webjit/prefetch/1793994767300744592-3775850.log",
+      "cdp": "http://127.0.0.1:45699",
+      "target": "1B1E75C2862C54ED272C91EDC9E707EE"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 24,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 32.068,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=24 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.465,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=24"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994771121564932-3777179",
+      "url": "http://127.0.0.1:43837/dropdown?trial=24",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1288,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/24/state/webjit/prefetch/1793994771121564932-3777179.log",
+      "cdp": "http://127.0.0.1:38263",
+      "target": "1E99025B7731ABDFCFBBCFF2F02A294B"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 25,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 43.322,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=25 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4126,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=25"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994775004845305-3778289",
+      "url": "http://127.0.0.1:43837/dropdown?trial=25",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1271,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/25/state/webjit/prefetch/1793994775004845305-3778289.log",
+      "cdp": "http://127.0.0.1:43717",
+      "target": "D0C6CF3A69D10EF007DE50CF6CFEB9B9"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 26,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 32.019,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=26 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4436,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=26"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994778783184596-3779481",
+      "url": "http://127.0.0.1:43837/dropdown?trial=26",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1295,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/26/state/webjit/prefetch/1793994778783184596-3779481.log",
+      "cdp": "http://127.0.0.1:34137",
+      "target": "20085054FA6A785DBCA8345D646CF6F1"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 27,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 29.573,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=27 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4099,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=27"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994782582351589-3780529",
+      "url": "http://127.0.0.1:43837/dropdown?trial=27",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1279,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/27/state/webjit/prefetch/1793994782582351589-3780529.log",
+      "cdp": "http://127.0.0.1:43217",
+      "target": "9F7948AF23B079E5575FF1F14BBE0774"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 28,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 32.578,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=28 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.4405,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=28"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994786373078896-3781355",
+      "url": "http://127.0.0.1:43837/dropdown?trial=28",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1249,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/28/state/webjit/prefetch/1793994786373078896-3781355.log",
+      "cdp": "http://127.0.0.1:33257",
+      "target": "80741D5C93329A87FC2DB281E638E73C"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "trial": 29,
+    "url": "http://127.0.0.1:43837/dropdown",
+    "hook_and_initialize_ms": 25.209,
+    "note": "webjit is opening http://127.0.0.1:43837/dropdown?trial=29 in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+    "do_seconds": 1.5488,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Option 2\naction: select combobox: value changed\nurl: http://127.0.0.1:43837/dropdown?trial=29"
+        }
+      ],
+      "isError": false
+    },
+    "prefetch": {
+      "id": "1793994790186497689-3782453",
+      "url": "http://127.0.0.1:43837/dropdown?trial=29",
+      "session": "default",
+      "outcome": "ok",
+      "ms": 1293,
+      "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-final-stress/local/29/state/webjit/prefetch/1793994790186497689-3782453.log",
+      "cdp": "http://127.0.0.1:34243",
+      "target": "B779B01CDFAFD462DC97218E8136EEE2"
+    },
+    "pass": true,
+    "cleanup": {
+      "code": 0,
+      "stderr": ""
+    }
+  }
+]

@@ -7,6 +7,7 @@ mod hook;
 mod jit;
 mod mcp;
 mod ops;
+mod prefetch;
 mod profile;
 mod program;
 mod screenshot;
@@ -245,7 +246,16 @@ async fn go(cli: &Cli) -> Result<bool> {
             }
             value
         }
-        Cmd::Doctor => browser::doctor(cli.cdp.as_deref()).await?,
+        Cmd::Doctor => {
+            let mut value = browser::doctor(cli.cdp.as_deref()).await?;
+            value["prefetch"] = prefetch::diagnostic();
+            value["text"] = json!(format!(
+                "{}\nprefetch: {}",
+                value["text"].as_str().unwrap_or_default(),
+                value["prefetch"]
+            ));
+            value
+        }
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
         Cmd::Hook { cmd } => {
@@ -253,7 +263,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             return Ok(true);
         }
         Cmd::Prefetch { url, notify_ready } => {
-            hook::prefetch(cli.cdp.as_deref(), name, url, *notify_ready).await?;
+            prefetch::run(cli.cdp.as_deref(), name, url, *notify_ready).await?;
             return Ok(true);
         }
         Cmd::Skills {

@@ -1,0 +1,28 @@
+{
+  "hook": "webjit is opening http://127.0.0.1:46447/page in session default; use do() directly on that page without navigate. Prefetch is running (0 ms); previous outcome: none / 0 ms. do/look wait at most 2 s before navigating independently. Inspect unknown targets with read_lines('main'). Use single-role targets such as heading @1. CSS find(..., by='css') returns a list; pass one result to read/click, e.g. read(refs[0]). Pass the complete user prompt unchanged as task.\n",
+  "do_wall": 2.145635460037738,
+  "stdout": "Ready after takeover\nurl: http://127.0.0.1:46447/page\n",
+  "stderr": "",
+  "exit": 0,
+  "injected_fault": [
+    {
+      "method": "Page.navigate",
+      "url": "http://127.0.0.1:46447/page",
+      "time": 1793995707.1036873
+    }
+  ],
+  "diagnostic": {
+    "id": "1793995707078534834-4001259",
+    "url": "http://127.0.0.1:46447/page",
+    "session": "default",
+    "outcome": "error",
+    "ms": 2015,
+    "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-verified-fault/state/webjit/prefetch/1793995707078534834-4001259.log",
+    "cdp": "http://127.0.0.1:46447",
+    "target": "19501B3298B6DA2D97D9F2392C234BC6",
+    "error": "consumer took over after two-second wait"
+  },
+  "logs": [
+    "prefetch 1793995707078534834-4001259: browser endpoint\nprefetch 1793995707078534834-4001259: connect http://127.0.0.1:46447\nprefetch 1793995707078534834-4001259: create unpublished tab\nprefetch 1793995707078534834-4001259: attach 19501B3298B6DA2D97D9F2392C234BC6\nprefetch 1793995707078534834-4001259: navigate http://127.0.0.1:46447/page\nprefetch outcome: {\"id\":\"1793995707078534834-4001259\",\"url\":\"http://127.0.0.1:46447/page\",\"session\":\"default\",\"outcome\":\"error\",\"ms\":2015,\"log\":\"/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-verified-fault/state/webjit/prefetch/1793995707078534834-4001259.log\",\"cdp\":\"http://127.0.0.1:46447\",\"target\":\"19501B3298B6DA2D97D9F2392C234BC6\",\"error\":\"consumer took over after two-second wait\"}\n"
+  ]
+}

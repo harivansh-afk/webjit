@@ -1,0 +1,13 @@
+{
+  "process_wall": 2.0106947750318795,
+  "outcome": {
+    "id": "1793995540410797144-3975516",
+    "url": "http://127.0.0.1:54321/page",
+    "session": "default",
+    "outcome": "error",
+    "ms": 2006,
+    "log": "/home/rathi/Documents/Git/webjit/.worktrees/hook/.local/hook-v3-startup-cancel/state/webjit/prefetch/1793995540410797144-3975516.log",
+    "error": "consumer took over after two-second wait"
+  },
+  "baseline": false
+}
