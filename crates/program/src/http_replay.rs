@@ -102,6 +102,10 @@ pub fn plan(source: &str) -> Option<Plan> {
                 }
             }
             ast::Stmt::For(_) => collection_statement(stmt, &mut bindings, url.as_deref())?,
+            ast::Stmt::FunctionDef(f) => {
+                function(f, &bindings, url.as_deref())?;
+                bindings.insert(f.name.to_string(), true);
+            }
             ast::Stmt::If(s) => {
                 expression(&s.test, &bindings, url.as_deref())?;
                 let original = bindings.clone();
@@ -233,6 +237,85 @@ fn collection_statement(
             }
         }
         _ => return None,
+    }
+    Some(())
+}
+/// A user-defined function is pure when every statement of its body passes the
+/// same GET-only, DOM-free analysis. Parameters are opaque data.
+fn function(
+    f: &ast::StmtFunctionDef,
+    bindings: &HashMap<String, bool>,
+    base: Option<&str>,
+) -> Option<()> {
+    if f.is_async || !f.decorator_list.is_empty() {
+        return None;
+    }
+    let mut scope = bindings.clone();
+    scope.insert(f.name.to_string(), true);
+    for p in f.parameters.iter() {
+        let name = p.name().as_str();
+        if reserved(name) || pure(name) {
+            return None;
+        }
+        if let Some(default) = p.default() {
+            expression(default, &scope, base)?;
+        }
+        scope.insert(name.to_owned(), true);
+    }
+    block(&f.body, &mut scope, base)
+}
+fn block(body: &[ast::Stmt], scope: &mut HashMap<String, bool>, base: Option<&str>) -> Option<()> {
+    for stmt in body {
+        match stmt {
+            ast::Stmt::Assign(_) => assignments(std::slice::from_ref(stmt), scope, base)?,
+            ast::Stmt::AugAssign(a) => {
+                let ast::Expr::Name(n) = a.target.as_ref() else {
+                    return None;
+                };
+                if reserved(n.id.as_str()) || pure(n.id.as_str()) {
+                    return None;
+                }
+                let data = expression(&a.value, scope, base)?
+                    | scope.get(n.id.as_str()).copied().unwrap_or(false);
+                scope.insert(n.id.to_string(), data);
+            }
+            ast::Stmt::Expr(_) => collection_statement(stmt, scope, base)?,
+            ast::Stmt::For(s) => {
+                if s.is_async || !s.orelse.is_empty() {
+                    return None;
+                }
+                let ast::Expr::Name(n) = s.target.as_ref() else {
+                    return None;
+                };
+                if reserved(n.id.as_str()) || pure(n.id.as_str()) {
+                    return None;
+                }
+                let data = expression(&s.iter, scope, base)?;
+                scope.insert(n.id.to_string(), data);
+                block(&s.body, scope, base)?;
+            }
+            ast::Stmt::If(s) => {
+                expression(&s.test, scope, base)?;
+                block(&s.body, scope, base)?;
+                for clause in &s.elif_else_clauses {
+                    if let Some(test) = &clause.test {
+                        expression(test, scope, base)?;
+                    }
+                    block(&clause.body, scope, base)?;
+                }
+            }
+            ast::Stmt::Return(r) => {
+                if let Some(value) = &r.value {
+                    expression(value, scope, base)?;
+                }
+            }
+            ast::Stmt::FunctionDef(f) => {
+                function(f, scope, base)?;
+                scope.insert(f.name.to_string(), true);
+            }
+            ast::Stmt::Pass(_) | ast::Stmt::Break(_) | ast::Stmt::Continue(_) => {}
+            _ => return None,
+        }
     }
     Some(())
 }
@@ -383,6 +466,8 @@ fn expression(
                             self.data = true;
                         }
                         ast::Expr::Name(n) if pure(n.id.as_str()) => {}
+                        // A program-defined function or lambda, already analysed.
+                        ast::Expr::Name(n) if self.bindings.contains_key(n.id.as_str()) => {}
                         ast::Expr::Attribute(a)
                             if a.attr.as_str() == "loads"
                                 && matches!(a.value.as_ref(), ast::Expr::Name(n) if n.id == "json") =>
@@ -538,6 +623,35 @@ mod tests {
             ),
         ] {
             assert!(plan(&bad).is_none(), "{bad}");
+        }
+    }
+    #[test]
+    fn user_defined_functions_replay_over_http_when_their_bodies_are_pure() {
+        let source = include_str!("../tests/fixtures/fetch_topics_defs.py");
+        let planned = plan(source).unwrap();
+        assert_eq!(
+            planned.url,
+            "https://meta.discourse.org/latest.json?order=created&ascending=false"
+        );
+        assert!(planned.source.contains("def cname"));
+        let prefixed = format!(
+            "navigate('https://meta.discourse.org/latest?order=created')\nexpect_url('https://meta.discourse.org/latest?order=created')\n{source}"
+        );
+        let planned = plan(&prefixed).unwrap();
+        assert_eq!(
+            planned.url,
+            "https://meta.discourse.org/latest?order=created"
+        );
+        assert!(planned.source.starts_with("pass\npass\n"));
+        for (from, to) in [
+            (
+                "if not c: return 'unknown'",
+                "if not c: return read('main')",
+            ),
+            ("if not c: return 'unknown'", "if not c: return js('1')"),
+            ("if not c: return 'unknown'", "if not c: click('e1')"),
+        ] {
+            assert!(plan(&source.replace(from, to)).is_none(), "{to}");
         }
     }
     #[test]
