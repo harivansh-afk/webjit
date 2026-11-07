@@ -199,13 +199,13 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     ab_config.write_text("{}")
     env["AGENT_BROWSER_CONFIG"] = str(ab_config)
     suite = manifest.get("suite", "smoke")
-    prompt = task["goal"] if suite == "omw-easy" else PROMPT + task["goal"]
+    prompt = task["goal"] if suite in ("omw-easy", "real") else PROMPT + task["goal"]
     argv = ["claude", "-p", prompt, "--output-format", "json", "--verbose",
             "--bare", "--setting-sources", "", "--disable-slash-commands", "--no-chrome",
             "--no-session-persistence", "--strict-mcp-config", "--mcp-config", str(config),
             "--permission-mode", "dontAsk", "--tools", "" if is_webjit else "Bash",
-            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
-            "--disallowedTools", "mcp__webjit__run,WebFetch,WebSearch",
+            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__functions,mcp__webjit__run,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
+            "--disallowedTools", "WebFetch,WebSearch",
             "--append-system-prompt-file", str(artifacts / f"{arm}-guidance.md")]
     if manifest.get("model"):
         argv += ["--model", manifest["model"]]
@@ -345,7 +345,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
-    run.add_argument("--suite", choices=["smoke", "omw-easy"], default="smoke")
+    run.add_argument("--suite", choices=["smoke", "omw-easy", "real"], default="smoke")
     run.add_argument("--arms", default="webjit,agent-browser")
     run.add_argument("--tasks", default="all", help="comma-separated task IDs, or all")
     run.add_argument("--repeats", type=int, default=1)
@@ -370,7 +370,7 @@ def main():
     args.label = args.suite if args.label is None else args.label
     if args.repeats < 1 or args.parallel < 1 or not re.fullmatch(r"[A-Za-z0-9_-]+", args.label):
         parser.error("repeats/parallel must be positive; label must use letters, numbers, _ or -")
-    tasks = json.loads((ROOT / "bench" / ("tasks.json" if args.suite == "smoke" else "omw-easy.json")).read_text())
+    tasks = json.loads((ROOT / "bench" / {"smoke": "tasks.json", "omw-easy": "omw-easy.json", "real": "real-tasks.json"}[args.suite]).read_text())
     ids = args.tasks.split(",") if args.tasks != "all" else [t["id"] for t in tasks]
     arms = args.arms.split(",")
     if len(set(ids)) != len(ids) or set(ids) - {t["id"] for t in tasks} or len(set(arms)) != len(arms) or set(arms) - set(ARMS):
