@@ -23,22 +23,22 @@ fn keyless_mechanical_rules_reject_side_effects_and_non_payloads() {
         "/api?operation=checkout",
     ] {
         let mut es = template::templates(&[record(route, data())]);
-        label::label(&mut es);
-        generate::generate(&mut es);
+        label::label(&mut es).unwrap();
+        generate::generate(&mut es).unwrap();
         assert_eq!(es[0]["generated"], false, "{route}");
     }
     for value in [json!("text"), json!(42), json!(true), json!({}), json!([])] {
         let mut es = template::templates(&[record("/api/items", value)]);
-        label::label(&mut es);
-        generate::generate(&mut es);
+        label::label(&mut es).unwrap();
+        generate::generate(&mut es).unwrap();
         assert_eq!(es[0]["generated"], false);
     }
     for method in ["HEAD", "POST", "PUT", "PATCH", "DELETE"] {
         let mut r = record("/api/items", data());
         r["request"]["method"] = json!(method);
         let mut es = template::templates(&[r]);
-        label::label(&mut es);
-        generate::generate(&mut es);
+        label::label(&mut es).unwrap();
+        generate::generate(&mut es).unwrap();
         assert_eq!(es[0]["generated"], false, "{method}");
     }
 }
@@ -58,8 +58,8 @@ fn graphql_parser_and_operation_names_control_replay() {
         r["request"]["method"] = json!("POST");
         r["request"]["post_data"] = json!(json!({"operationName":name,"query":query}).to_string());
         let mut es = template::templates(&[r]);
-        label::label(&mut es);
-        generate::generate(&mut es);
+        label::label(&mut es).unwrap();
+        generate::generate(&mut es).unwrap();
         assert_eq!(es[0]["generated"], safe, "{query}");
         if safe {
             assert_eq!(es[0]["function"], "search_items");
@@ -70,8 +70,8 @@ fn graphql_parser_and_operation_names_control_replay() {
 #[test]
 fn concrete_replay_path_cannot_turn_a_parameter_into_a_write() {
     let mut es = template::templates(&[record("/api/items/1", data())]);
-    label::label(&mut es);
-    generate::generate(&mut es);
+    label::label(&mut es).unwrap();
+    generate::generate(&mut es).unwrap();
     let sdk = webjit_program::sdk::Sdk {
         source: String::new(),
         endpoints: es,
@@ -118,8 +118,8 @@ fn graphql_get_pins_the_operation_and_exposes_only_variables() {
     let mut r = record("/graphql", data());
     r["request"]["url"] = json!(url.as_str());
     let mut es = template::templates(&[r.clone()]);
-    label::label(&mut es);
-    let source = generate::generate_monty(&mut es);
+    label::label(&mut es).unwrap();
+    let source = generate::generate_monty(&mut es).unwrap();
     assert_eq!(es[0]["generated"], true);
     assert_eq!(es[0]["params"].as_array().unwrap().len(), 1);
     assert_eq!(es[0]["params"][0]["name"], "q");
@@ -153,8 +153,8 @@ fn graphql_get_pins_the_operation_and_exposes_only_variables() {
     assert!(sdk.authorize(&id, url.as_str(), "GET").is_err());
     r["request"]["url"] = json!(url.as_str());
     let mut es = template::templates(&[r]);
-    label::label(&mut es);
-    generate::generate(&mut es);
+    label::label(&mut es).unwrap();
+    generate::generate(&mut es).unwrap();
     assert_eq!(es[0]["generated"], false);
 }
 
@@ -164,8 +164,8 @@ fn object_payload_with_scalar_arrays_preserves_the_object() {
         "/api/item",
         json!({"name":"Book","tags":["fiction"]}),
     )]);
-    label::label(&mut es);
-    generate::generate(&mut es);
+    label::label(&mut es).unwrap();
+    generate::generate(&mut es).unwrap();
     assert_eq!(es[0]["generated"], true);
     assert_eq!(es[0]["row_path"], json!([]));
     assert_eq!(es[0]["row_fields"][0]["name"], "name");
@@ -190,7 +190,7 @@ fn legacy_generated_flags_cannot_authorize_write_named_queries() {
 fn ordinary_search_text_is_not_a_graphql_operation() {
     let mut es = template::templates(&[record("/api/items?query=querying", data())]);
     assert!(es[0]["graphql"].is_null());
-    label::label(&mut es);
-    generate::generate(&mut es);
+    label::label(&mut es).unwrap();
+    generate::generate(&mut es).unwrap();
     assert_eq!(es[0]["generated"], true);
 }

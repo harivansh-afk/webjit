@@ -19,19 +19,19 @@ fn local_template_and_generation_goldens() {
             "{name} templates"
         );
         let mut es = webjit_jit::template::templates(&rs);
-        webjit_jit::label::label(&mut es);
+        webjit_jit::label::label(&mut es).unwrap();
         assert_eq!(
             serde_json::json!(es),
             read(dir.join("labelled.json")),
             "{name} mechanical classification"
         );
-        let source = webjit_jit::generate::generate(&mut es);
+        let source = webjit_jit::generate::generate(&mut es).unwrap();
         assert_eq!(
             source,
             std::fs::read_to_string(dir.join("sdk.py")).unwrap(),
             "{name} CPython source"
         );
-        let monty = webjit_jit::generate::generate_monty(&mut es);
+        let monty = webjit_jit::generate::generate_monty(&mut es).unwrap();
         assert_eq!(
             monty,
             std::fs::read_to_string(dir.join("sdk.monty.py")).unwrap(),

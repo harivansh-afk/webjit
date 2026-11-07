@@ -1,5 +1,6 @@
 //! Local, conservative replay classification. No credentials, cache, or network.
 use crate::{array, generate, string, template, truth};
+use anyhow::Context;
 use serde_json::{json, Value};
 
 /// Match URL/operation words, including camelCase and percent-encoded routes.
@@ -70,7 +71,9 @@ pub fn replay_reason(e: &Value) -> Option<&'static str> {
     None
 }
 
-pub fn label(endpoints: &mut [Value]) {
+pub fn label(endpoints: &mut [Value]) -> anyhow::Result<()> {
+    crate::format::endpoints(endpoints, false)
+        .context("label input; repair the indexed endpoint")?;
     for e in endpoints {
         let safe = replay_reason(e).is_none();
         let (_, row) = generate::row_shape(&e["response_schema"]);
@@ -122,4 +125,5 @@ pub fn label(endpoints: &mut [Value]) {
             }
         }
     }
+    Ok(())
 }

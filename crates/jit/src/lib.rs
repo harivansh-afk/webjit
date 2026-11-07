@@ -76,20 +76,6 @@ pub mod ingest;
 pub mod label;
 pub mod naming;
 pub mod pagination;
-pub fn site_host(site: &str) -> anyhow::Result<String> {
-    let u = url::Url::parse(site)?;
-    anyhow::ensure!(
-        matches!(u.scheme(), "http" | "https"),
-        "site must be an HTTP(S) URL"
-    );
-    Ok(u.host_str()
-        .ok_or_else(|| anyhow::anyhow!("missing host"))?
-        .to_owned())
-}
-pub fn site_origin(site: &str) -> anyhow::Result<String> {
-    site_host(site)?;
-    Ok(url::Url::parse(site)?.origin().ascii_serialization())
-}
 // Most patterns are reused per endpoint/row. Cache compilation across the pipeline.
 fn regex(pattern: &str) -> Result<regex::Regex, regex::Error> {
     static CACHE: std::sync::LazyLock<
@@ -99,7 +85,12 @@ fn regex(pattern: &str) -> Result<regex::Regex, regex::Error> {
     if let Some(re) = cache.get(pattern) {
         return Ok(re.clone());
     }
-    let re = regex::Regex::new(pattern)?;
+    let re = regex::RegexBuilder::new(pattern)
+        .size_limit(256 * 1024)
+        .build()?;
+    if cache.len() >= 128 {
+        cache.clear();
+    }
     cache.insert(pattern.into(), re.clone());
     Ok(re)
 }
@@ -108,6 +99,10 @@ pub mod collect;
 mod inline;
 pub mod platform;
 pub use inline::{
-    brief_section, brief_section_at, inline_functions, inline_functions_at, prefetch_section,
-    FunctionBrief,
+    brief_section, brief_section_at, inline_functions, inline_functions_at, FunctionBrief,
 };
+
+mod format;
+mod privacy;
+mod retention;
+mod storage;

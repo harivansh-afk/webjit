@@ -17,7 +17,7 @@ pub fn safe_link(raw: &str, text: &str, origin: &str) -> bool {
         && !label::denied(&format!("{} {} {text}", u.path(), u.query().unwrap_or("")))
 }
 
-pub async fn explore(origin: &str, _cdp: &str, atlas: &Path, _goal: &str) -> Result<Value> {
+pub async fn explore(origin: &str, atlas: &Path) -> Result<Value> {
     let u = Url::parse(origin)?;
     ensure!(
         safe_link(u.as_str(), "", origin),
@@ -108,6 +108,7 @@ pub async fn explore(origin: &str, _cdp: &str, atlas: &Path, _goal: &str) -> Res
     let dest = atlas.join(u.host_str().context("missing host")?);
     ingest::private_dir(&dest)?;
     let _lock = ingest::lock(&dest.join(".compile.lock"), false).await?;
+    crate::retention::atlas(atlas, &dest)?;
     let compilation = ingest::compile_host(&records, &dest).await?;
     Ok(
         json!({"status":if errors.is_empty(){"complete"}else{"partial"},"origin":root,"pages_loaded":records.len(),"requests":seen.len(),"errors":errors,"compilation":compilation,"endpoints_after":compilation["endpoints"],"transport":"static GET; scripts disabled"}),

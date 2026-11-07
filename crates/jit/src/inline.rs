@@ -45,6 +45,9 @@ fn bounded(records: &[Value], url: &url::Url) -> Vec<Value> {
             continue;
         }
         bytes += size;
+        if crate::format::record(row).is_err() {
+            continue;
+        }
         let mut row = row.clone();
         for part in ["request", "response"] {
             row[part]["headers"] = webjit_cdp::recording::redact(&row[part]["headers"]);
@@ -84,7 +87,7 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
     let dest = root.join(host);
     if std::fs::metadata(dest.join("endpoints.json")).is_ok_and(|m| m.len() > 8 * 1024 * 1024) {
         eprintln!(
-            "inline JIT: oversized atlas skipped; browser actions remain available and background ingest will rebuild this host"
+            "inline JIT: oversized atlas skipped; browser actions remain available and move the original aside and recompile this host"
         );
         return vec![];
     }
@@ -108,20 +111,18 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
         if std::fs::metadata(dest.join("endpoints.json")).is_ok_and(|m| m.len() > 8 * 1024 * 1024) {
             return Ok(());
         }
+        crate::retention::atlas(root, &dest)?;
         ingest::compile_host_local(&rows, &dest)?;
-        let mut identities = ingest::read_json(&dest.join("platform.json"), json!({}))?;
+        let mut identities = crate::format::identities(&dest.join("platform.json"))?;
         let origin = parsed.origin().ascii_serialization();
         let identity = crate::platform::fingerprint(&rows, &origin);
         if !identity["id"].is_null()
             || identity["conflicted"] == true
             || identities[&origin].is_null()
         {
-            identities[&origin] = identity;
+            crate::format::set_identity(&mut identities, &origin, identity);
         }
-        ingest::atomic(
-            &dest.join("platform.json"),
-            &serde_json::to_string_pretty(&identities)?,
-        )?;
+        crate::format::write_identities(&dest.join("platform.json"), &mut identities)?;
         Ok(())
     };
     if let Err(error) = compile() {
@@ -186,8 +187,4 @@ pub fn brief_section_at(root: &Path, url: &str, records: &[Value], max_chars: us
 }
 pub fn brief_section(url: &str, records: &[Value], max_chars: usize) -> String {
     brief_section_at(&webjit_program::sdk::atlas_root(), url, records, max_chars)
-}
-/// Hook/prefetch uses the identical first-visit path and bound, with no post-run dependency.
-pub fn prefetch_section(url: &str, records: &[Value], max_chars: usize) -> String {
-    brief_section(url, records, max_chars)
 }

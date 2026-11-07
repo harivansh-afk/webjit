@@ -90,7 +90,7 @@ fn no_body_not_schema() {
 #[test]
 fn typed_rows_replay_and_page_helper() {
     let mut es = labelled(&[record("/api/items/123?q=book&page=1", data())]);
-    let source = generate(&mut es);
+    let source = generate(&mut es).unwrap();
     let e = &es[0];
     let rows = webjit_program::sdk::rows(e, &data()).unwrap();
     assert_eq!(rows[0], json!({"name":"Book","cost":12.5,"meta_sku":"a"}));
@@ -140,7 +140,7 @@ fn unsafe_and_cross_origin() {
         let mut es = labelled(&[record("/api", data())]);
         es[0]["method"] = json!(method);
         es[0]["safe"] = json!(true);
-        generate(&mut es);
+        generate(&mut es).unwrap();
         assert_eq!(es[0]["generated"], false);
     }
     let mut es = labelled(&[record("/api", data())]);
@@ -217,7 +217,7 @@ fn single_entity_uses_raw_paths() {
         "/graphql",
         json!({"data":{"product":{"name":"Book"}}}),
     )]);
-    generate(&mut es);
+    generate(&mut es).unwrap();
     assert_eq!(es[0]["row_path"], json!(["data", "product"]));
     assert_eq!(es[0]["row_fields"][0]["name"], "name");
 }
@@ -233,13 +233,13 @@ fn cursor_uses_response_token() {
             json!({"results":[{"name":"B"}],"nextCursor":null}),
         ),
     ]);
-    generate(&mut es);
+    generate(&mut es).unwrap();
     assert_eq!(es[0]["pagination"]["mode"], "cursor");
     es[0]
         .as_object_mut()
         .unwrap()
         .shift_remove("pagination_observations");
-    generate(&mut es);
+    generate(&mut es).unwrap();
     assert_eq!(es[0]["pagination"]["response_path"], json!(["nextCursor"]));
 }
 #[test]
@@ -252,7 +252,7 @@ fn growing_size_deduplicates_prefix() {
         ),
     ]);
     es[0]["params"][0]["semantics"] = json!("size");
-    generate(&mut es);
+    generate(&mut es).unwrap();
     assert_eq!(
         es[0]["pagination"],
         json!({"mode":"growing_size","param_index":0,"increment":1,"observed":true})
@@ -294,19 +294,19 @@ fn generator_brief_collision_and_dictionary_variant() {
     let mut second = es[0].clone();
     second["id"] = json!("e_two");
     es.push(second);
-    let source = generate(&mut es);
+    let source = generate(&mut es).unwrap();
     assert_eq!(es[0]["function"], "detail_recipe");
     assert_eq!(es[1]["function"], "detail_recipe_2");
     assert!(source.contains("recipe_id: int"));
-    let monty = generate_monty(&mut es);
+    let monty = generate_monty(&mut es).unwrap();
     assert!(!monty.contains("yield"));
     assert_eq!(monty.matches("class ").count(), 1);
 }
 #[test]
 fn plain_namespace_and_schema_deopt_preserve_cpython() {
     let mut es = labelled(&[record("/api", data())]);
-    let python = generate(&mut es);
-    let monty = generate_monty(&mut es);
+    let python = generate(&mut es).unwrap();
+    let monty = generate_monty(&mut es).unwrap();
     assert!(python.contains("@dataclass"));
     assert!(!python.contains("json.loads"));
     assert!(!monty.contains("class Deopt("));
@@ -318,7 +318,7 @@ fn generated_monty_executes_recorded_rows_and_schema_deopts() {
     use monty::{MontyRepl, ReplProgress};
     use monty_types::{CompileOptions, PrintWriter, ResourceLimits, ResourceTracker};
     let mut es = labelled(&[record("/api", data())]);
-    let source = generate_monty(&mut es);
+    let source = generate_monty(&mut es).unwrap();
     for bad in [false, true] {
         let response = if bad {
             json!({"results":[{"name":42,"cost":"oops"}]})
