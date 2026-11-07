@@ -99,7 +99,8 @@ pub mod collect;
 mod inline;
 pub mod platform;
 pub use inline::{
-    brief_section, brief_section_at, inline_functions, inline_functions_at, FunctionBrief,
+    brief_section, brief_section_at, compile_program_fetches, inline_functions,
+    inline_functions_at, FunctionBrief,
 };
 
 mod format;

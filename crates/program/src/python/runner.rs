@@ -242,7 +242,7 @@ impl Executor {
                                     "wall_ms":host_started.elapsed().as_secs_f64()*1000.,"validation_ms":validation_ms,
                                     "settle_ms":settle_before.zip(self.surface.settle_time_ms()).map(|(a,b)| (b-a).max(0.)),
                                     "success":result.is_ok()}));
-                                if call.function_name == "table" {
+                                if matches!(call.function_name.as_str(), "table" | "fetch") {
                                     if let Ok(value) = &result {
                                         self.charge_object(value.as_ref())?;
                                         derivations.table(self.call_position, object_json(value.as_ref(), 0)?);

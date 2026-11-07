@@ -1254,6 +1254,65 @@ async fn http_replay_uses_profile_cookies_and_grounds_fresh_json_without_a_page(
     assert!(exec.proof_summary().is_none());
 }
 
+#[tokio::test]
+async fn fetch_only_transcript_on_blank_page_is_grounded_recorded_and_replayable() {
+    use crate::{
+        http_replay::{plan, HttpSurface},
+        Executor, Status,
+    };
+    let s = server(|raw| {
+        assert!(raw.starts_with("GET /latest.json?order=created&ascending=false "), "{raw}");
+        Reply::json(json!({"users":[{"id":100,"username":"alice"}],"topic_list":{"topics":[
+            {"title":"Older topic","id":7,"created_at":"2026-11-07T12:04:26.123Z","posts_count":2,"slug":"older-topic"},
+            {"title":"Newest topic","id":8,"created_at":"2026-11-07T12:28:09.123Z","posts_count":1,"slug":"newest-topic"},
+            {"title":"Pinned topic","id":9,"created_at":"2026-11-07T12:58:17.123Z","posts_count":1,"slug":"pinned-topic","pinned":true}
+        ]}}))
+    }).await;
+    let source = include_str!("../tests/fixtures/fetch_topics.py")
+        .replace("https://meta.discourse.org", &s.url);
+    let browser = Arc::new(HttpSurface {
+        session: Mock::new("about:blank"),
+        url: s.url.clone(),
+    });
+    let mut cold = Executor::new(browser.clone())
+        .with_sdk(None)
+        .with_task("newest topics and zero replies");
+    let original = cold.run_python(&source).await;
+    assert_eq!(original.status, Status::Done, "{}", original.reason);
+    assert!(cold.unverified.is_empty(), "{:?}", cold.unverified);
+    assert!(cold.proof_summary().is_some());
+    assert_eq!(cold.fetch_records.len(), 1);
+    assert_eq!(cold.fetch_records[0]["program_fetch"], true);
+    assert!(crate::write_kinds(&source, &cold.action_outcomes).is_empty());
+    let answer: Value = serde_json::from_str(&original.answer).unwrap();
+    assert_eq!(answer[0]["id"], 8);
+    assert_eq!(answer[0]["replies"], 0);
+    assert_eq!(answer.as_array().unwrap().len(), 2);
+    let plan = plan(&source).unwrap();
+    let mut replay = Executor::new(Arc::new(HttpSurface {
+        session: Mock::new("about:blank"),
+        url: plan.url,
+    }))
+    .with_sdk(None)
+    .with_task("newest topics and zero replies");
+    let result = replay.run_python(&plan.source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, original.answer);
+    assert!(replay.proof_summary().is_some());
+    assert!(!browser
+        .session
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Page.navigate"));
+    // Reading one genuine field never grounds an invented field in the same dict.
+    let invented = source.replace("'title':t['title']", "'title':'Fabricated topic'");
+    let result = replay.run_python(&invented).await;
+    assert_eq!(result.status, Status::Done);
+    assert!(replay.proof_summary().is_none());
+}
+
 // Browser-side test double: navigation/settle are observed, HTTP is a real local socket.
 #[async_trait::async_trait]
 impl webjit_core::Surface for Mock {
