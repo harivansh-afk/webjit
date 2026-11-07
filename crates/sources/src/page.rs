@@ -10,9 +10,6 @@ impl Provider for Hydration {
     fn name(&self) -> Source {
         Source::Hydration
     }
-    fn cost_class(&self) -> CostClass {
-        CostClass::PageRead
-    }
     async fn extract(&self, page: &Page) -> Result<Vec<Record>> {
         decode_snapshot(self.name(), &snapshot(page, self.name()).await?)
     }
@@ -24,9 +21,6 @@ impl Provider for Hydration {
 impl Provider for JsonLd {
     fn name(&self) -> Source {
         Source::JsonLd
-    }
-    fn cost_class(&self) -> CostClass {
-        CostClass::PageRead
     }
     async fn extract(&self, page: &Page) -> Result<Vec<Record>> {
         decode_snapshot(self.name(), &snapshot(page, self.name()).await?)

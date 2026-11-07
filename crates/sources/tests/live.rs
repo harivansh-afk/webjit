@@ -236,3 +236,104 @@ async fn live_three_census_sites() -> Result<()> {
     server.abort();
     result
 }
+
+/// Disposable local browser + loopback HTTP only; no public-site acceptance.
+#[tokio::test]
+#[ignore = "requires isolated WEBJIT_CDP; offline source collection and legacy sitemap HTTP adapter"]
+async fn local_collection_and_sitemap_shared_transport() -> Result<()> {
+    let endpoint =
+        std::env::var("WEBJIT_CDP").context("set WEBJIT_CDP to an isolated owned browser")?;
+    let endpoint_url = url::Url::parse(&endpoint)?;
+    anyhow::ensure!(
+        matches!(
+            endpoint_url.host_str(),
+            Some("127.0.0.1" | "localhost" | "[::1]")
+        ) && endpoint_url.port_or_known_default() != Some(19222),
+        "use an isolated loopback browser, never port 19222"
+    );
+    let browser = Browser::connect(&endpoint).await?;
+    let (base, server) = fixture_server().await?;
+    let result = async {
+        for (name, fixture) in support::fixtures() {
+            let (context, page) = owned_page(&browser, &format!("{base}/{name}")).await?;
+            let check = async {
+                tokio::time::timeout(Duration::from_secs(3), page.eval("new Promise(resolve => document.readyState === 'complete' ? resolve(true) : window.addEventListener('load', () => resolve(true), {once:true}))")).await.context("local fixture did not finish loading")??;
+                let collection = collect(&page, false, webjit_jit::schema::build).await;
+                anyhow::ensure!(
+                    collection.diagnostics.is_empty(),
+                    "{name}: {:?}",
+                    collection.diagnostics
+                );
+                let expected = fixture["expected"].as_object().unwrap();
+                anyhow::ensure!(
+                    collection.functions.len() == expected.len(),
+                    "{name}: {:?}",
+                    collection.functions
+                );
+                for f in collection.functions {
+                    anyhow::ensure!(
+                        Some(f.rows.len() as u64) == expected[&f.name].as_u64(),
+                        "{name}: wrong rows for {}",
+                        f.name
+                    );
+                }
+                Ok::<_, anyhow::Error>(())
+            }
+            .await;
+            browser
+                .conn
+                .send(
+                    "Target.disposeBrowserContext",
+                    json!({"browserContextId":context}),
+                    None,
+                )
+                .await?;
+            check?;
+        }
+        let (context, page) = owned_page(&browser, &format!("{base}/discovery")).await?;
+        let check = async {
+            let collection = collect(&page, true, webjit_jit::schema::build).await;
+            anyhow::ensure!(
+                collection.diagnostics.is_empty(),
+                "{:?}",
+                collection.diagnostics
+            );
+            let f = collection
+                .functions
+                .iter()
+                .find(|f| f.provenance.source == Source::Sitemap)
+                .context("sitemap adapter returned no URL snapshot")?;
+            anyhow::ensure!(
+                f.discovery_only
+                    && f.answer_weight == 0.0
+                    && f.rows.len() == 3
+                    && f.url_templates.len() == 2,
+                "invalid sitemap snapshot: {f:?}"
+            );
+            let recording = page.conn.recording.lock().unwrap();
+            anyhow::ensure!(
+                recording
+                    .rows
+                    .iter()
+                    .filter(|r| r["request"]["method"] == "GET")
+                    .count()
+                    >= 3,
+                "legacy adapter did not record robots/index/child GETs"
+            );
+            Ok::<_, anyhow::Error>(())
+        }
+        .await;
+        browser
+            .conn
+            .send(
+                "Target.disposeBrowserContext",
+                json!({"browserContextId":context}),
+                None,
+            )
+            .await?;
+        check
+    }
+    .await;
+    server.abort();
+    result
+}

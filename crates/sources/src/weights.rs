@@ -1,14 +1,14 @@
+use crate::store::{lock, read, valid_key, write, RETENTION_SECONDS};
 use crate::*;
-use fs2::FileExt;
-use serde::de::DeserializeOwned;
+use anyhow::ensure;
 use std::{
     collections::BTreeMap,
-    fs::{self, OpenOptions},
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU64, Ordering},
 };
 
 const HALF_LIFE_SECONDS: f64 = 30.0 * 86400.0;
+const MAX_KEYS: usize = 4096;
+const MAX_WEIGHT_BYTES: usize = 2 * MAX_BYTES;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Observation {
     contribution: f64,
@@ -20,13 +20,41 @@ impl Observation {
             * 2.0_f64.powf(-(time.saturating_sub(self.updated_at) as f64) / HALF_LIFE_SECONDS)
     }
 }
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct State {
+    version: u32,
     hosts: BTreeMap<String, BTreeMap<String, Observation>>,
     platforms: BTreeMap<String, BTreeMap<String, Observation>>,
 }
-/// Disk-backed per-host/platform contribution estimates. Missing evidence uses the
-/// census prior. No answer text, row values or task contents enter the weight file.
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            version: 1,
+            hosts: BTreeMap::new(),
+            platforms: BTreeMap::new(),
+        }
+    }
+}
+/// Immutable priors for a whole retrieval. No disk IO occurs in `weight`.
+pub struct WeightSnapshot {
+    state: State,
+    time: u64,
+}
+impl WeightSnapshot {
+    pub fn weight(&self, source: Source, host: &str, platform: &str) -> f64 {
+        let observation = |map: &BTreeMap<String, BTreeMap<String, Observation>>, key: &str| {
+            map.get(key)
+                .and_then(|m| m.get(source.name()))
+                .map(|v| v.value(self.time))
+                .unwrap_or(1.0)
+        };
+        source.prior()
+            * (observation(&self.state.hosts, host) * observation(&self.state.platforms, platform))
+                .sqrt()
+    }
+}
+/// Source priors with optional imported historical observations. Production does not
+/// award credit: these are ranking hints, never learned grounding or confidence scores.
 pub struct Weights {
     atlas: PathBuf,
 }
@@ -36,224 +64,228 @@ impl Weights {
             atlas: atlas.as_ref().to_owned(),
         }
     }
-    pub fn credit(&self, source: Source, host: &str, platform: &str, ok: bool) -> Result<()> {
-        self.credit_at(source, host, platform, ok, now())
+    /// Exactly one bounded weights read, under a nonblocking stable lock. Migrate the
+    /// known unversioned envelope and remove expired keys before applying count/byte caps.
+    pub fn snapshot(&self) -> Result<WeightSnapshot> {
+        self.snapshot_at(now())
     }
-    fn credit_at(
-        &self,
-        source: Source,
-        host: &str,
-        platform: &str,
-        ok: bool,
-        time: u64,
-    ) -> Result<()> {
-        anyhow::ensure!(
-            !host.is_empty() && !platform.is_empty(),
-            "credit needs host and platform provenance; use the emitted function provenance"
+    fn snapshot_at(&self, time: u64) -> Result<WeightSnapshot> {
+        let path = self.atlas.join("source-weights.json");
+        let _lock = lock(&path.with_extension("lock"))?;
+        let value: Option<Value> = read(&path)?;
+        let Some(mut value) = value else {
+            return Ok(WeightSnapshot {
+                state: State::default(),
+                time,
+            });
+        };
+        let legacy = value.get("version").is_none();
+        ensure!(
+            value.is_object(),
+            "invalid weights envelope in {}; restore a backup or export and remove it",
+            path.display()
         );
-        // URLs are never answer-bearing. A grounding caller cannot promote them.
-        if source == Source::Sitemap {
-            return Ok(());
+        if legacy {
+            value["version"] = Value::from(1);
         }
-        update_json::<State, _>(&self.atlas.join("source-weights.json"), |state| {
-            for observations in [
-                state.hosts.entry(host.into()).or_default(),
-                state.platforms.entry(platform.into()).or_default(),
-            ] {
-                let old = observations
-                    .get(source.name())
-                    .map(|v| v.value(time))
-                    .unwrap_or(1.0);
-                observations.insert(
-                    source.name().into(),
-                    Observation {
-                        contribution: 0.9 * old + if ok { 0.1 } else { 0.0 },
-                        updated_at: time,
-                    },
+        ensure!(value["version"].as_u64() == Some(1), "unsupported source weights version in {}; upgrade webjit or export and remove it to reset priors", path.display());
+        let mut state: State = serde_json::from_value(value).with_context(|| {
+            format!(
+                "invalid weights in {}; restore a backup or export and remove it",
+                path.display()
+            )
+        })?;
+        let mut changed = legacy;
+        for map in [&mut state.hosts, &mut state.platforms] {
+            for (key, observations) in map.iter() {
+                ensure!(
+                    valid_key(key) && observations.len() <= 3,
+                    "invalid weights provenance in {}; export and remove it to reset priors",
+                    path.display()
                 );
+                for (source, obs) in observations {
+                    ensure!(matches!(source.as_str(), "hydration" | "json_ld" | "sitemap") && obs.contribution.is_finite() && (0.0..=1.0).contains(&obs.contribution) && obs.updated_at <= time.saturating_add(86400), "invalid numeric weight or timestamp in {}; export and remove it to reset priors", path.display());
+                }
             }
-            Ok(())
-        })
+            for observations in map.values_mut() {
+                let before = observations.len();
+                observations
+                    .retain(|_, obs| time.saturating_sub(obs.updated_at) <= RETENTION_SECONDS);
+                changed |= before != observations.len();
+            }
+            let before = map.len();
+            map.retain(|_, observations| !observations.is_empty());
+            changed |= before != map.len();
+            if map.len() > MAX_KEYS {
+                let mut keys: Vec<_> = map
+                    .iter()
+                    .map(|(key, obs)| (updated_at(obs), key.clone()))
+                    .collect();
+                keys.sort();
+                for (_, key) in keys.into_iter().take(map.len() - MAX_KEYS) {
+                    map.remove(&key);
+                }
+                changed = true;
+            }
+        }
+        let mut oldest: Vec<_> = state
+            .hosts
+            .iter()
+            .map(|(key, obs)| (updated_at(obs), false, key.clone()))
+            .chain(
+                state
+                    .platforms
+                    .iter()
+                    .map(|(key, obs)| (updated_at(obs), true, key.clone())),
+            )
+            .collect();
+        oldest.sort();
+        let mut oldest = oldest.into_iter();
+        let bytes = loop {
+            let bytes = serde_json::to_vec(&state)?;
+            if bytes.len() <= MAX_WEIGHT_BYTES {
+                break bytes;
+            }
+            // Evict oldest keys in small batches; a near-limit legacy file must
+            // not trigger a full serialization/linear scan for each removed key.
+            let batch = ((state.hosts.len() + state.platforms.len()) / 8).max(1);
+            for (_, platform, key) in oldest.by_ref().take(batch) {
+                if platform {
+                    state.platforms.remove(&key);
+                } else {
+                    state.hosts.remove(&key);
+                }
+            }
+            changed = true;
+        };
+        if changed {
+            write(&path, &bytes)?;
+        }
+        Ok(WeightSnapshot { state, time })
     }
-    pub fn weight(&self, source: Source, host: &str, platform: &str) -> Result<f64> {
-        self.weight_at(source, host, platform, now())
-    }
-    fn weight_at(&self, source: Source, host: &str, platform: &str, time: u64) -> Result<f64> {
-        let state: State = read_json(&self.atlas.join("source-weights.json"))?;
-        Ok(weight(&state, source, host, platform, time))
-    }
-    /// URL-scoped snapshots only. Returns owned briefs so the consumer can merge them
-    /// with AX/network entries without coupling source storage to program internals.
+    /// Rank URL-scoped snapshots with one immutable set of priors.
     pub fn rank(&self, url: &str) -> Result<Vec<(FunctionBrief, f64)>> {
-        let url = http_url(url)?;
-        let host = url.host_str().unwrap();
-        let catalog: BTreeMap<String, Vec<FunctionBrief>> =
-            read_json(&self.atlas.join(host).join("sources.json"))?;
-        let state: State = read_json(&self.atlas.join("source-weights.json"))?;
-        let mut out: Vec<_> = catalog
-            .get(url.as_str())
+        let functions = crate::snapshots(&self.atlas, url)?;
+        let snapshot = self.snapshot()?;
+        let mut out: Vec<_> = functions
             .into_iter()
-            .flatten()
-            .cloned()
             .map(|f| {
-                let mut w = weight(
-                    &state,
+                let mut weight = snapshot.weight(
                     f.provenance.source,
                     &f.provenance.host,
                     &f.provenance.platform,
-                    now(),
                 );
                 if !f.discovery_only {
-                    w *= f.answer_weight / f.provenance.source.prior();
+                    weight *= f.answer_weight / f.provenance.source.prior();
                 }
-                (f, w)
+                (f, weight)
             })
             .collect();
         out.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.name.cmp(&b.0.name)));
         Ok(out)
     }
 }
-fn weight(state: &State, source: Source, host: &str, platform: &str, time: u64) -> f64 {
-    let h = state
-        .hosts
-        .get(host)
-        .and_then(|m| m.get(source.name()))
-        .map(|v| v.value(time))
-        .unwrap_or(1.0);
-    let p = state
-        .platforms
-        .get(platform)
-        .and_then(|m| m.get(source.name()))
-        .map(|v| v.value(time))
-        .unwrap_or(1.0);
-    source.prior() * (h * p).sqrt()
-}
-/// Grounding hook: call once per attempted grounding; false for unused/rejected rows.
-pub fn credit(source: Source, host: &str, platform: &str, ok: bool) -> Result<()> {
-    Weights::open(webjit_core::atlas_dir()).credit(source, host, platform, ok)
+fn updated_at(observations: &BTreeMap<String, Observation>) -> u64 {
+    observations
+        .values()
+        .map(|o| o.updated_at)
+        .max()
+        .unwrap_or(0)
 }
 pub fn rank(url: &str) -> Result<Vec<(FunctionBrief, f64)>> {
     Weights::open(webjit_core::atlas_dir()).rank(url)
-}
-fn read_json<T: DeserializeOwned + Default>(path: &Path) -> Result<T> {
-    match fs::read(path) {
-        Ok(bytes) => {
-            anyhow::ensure!(
-                bytes.len() <= 32 * MAX_BYTES,
-                "source store exceeds 32 MiB; prune old page snapshots"
-            );
-            serde_json::from_slice(&bytes).with_context(|| {
-                format!(
-                    "invalid source store {}; restore or remove this file",
-                    path.display()
-                )
-            })
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(T::default()),
-        Err(e) => Err(e)
-            .with_context(|| format!("cannot read {}; check atlas permissions", path.display())),
-    }
-}
-/// Serialize read-modify-write across processes and rename atomically. Lock files are
-/// intentionally stable; removing one would let different processes lock different inodes.
-pub(crate) fn update_json<
-    T: DeserializeOwned + Serialize + Default,
-    F: FnOnce(&mut T) -> Result<()>,
->(
-    path: &Path,
-    update: F,
-) -> Result<()> {
-    let parent = path
-        .parent()
-        .context("source store has no parent directory")?;
-    fs::create_dir_all(parent)?;
-    let lock = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(path.with_extension("lock"))?;
-    lock.lock_exclusive()
-        .context("cannot lock source store; check atlas permissions")?;
-    let mut state: T = read_json(path)?;
-    update(&mut state)?;
-    let bytes = serde_json::to_vec_pretty(&state)?;
-    anyhow::ensure!(
-        bytes.len() <= 32 * MAX_BYTES,
-        "source store exceeds 32 MiB; prune old page snapshots"
-    );
-    static SEQ: AtomicU64 = AtomicU64::new(0);
-    let tmp = path.with_extension(format!(
-        "{}-{}.tmp",
-        std::process::id(),
-        SEQ.fetch_add(1, Ordering::Relaxed)
-    ));
-    let result = (|| -> Result<()> {
-        use std::{io::Write, os::unix::fs::OpenOptionsExt};
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&tmp)?;
-        file.write_all(&bytes)?;
-        file.sync_all()?;
-        fs::rename(&tmp, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(tmp);
-    }
-    result
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::store::tests::Temp;
+    use serde_json::json;
+    use std::fs;
     #[test]
-    fn contribution_decay_host_platform_and_reload() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/tmp")
-            .join(format!("webjit-source-weights-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        let weights = Weights::open(&root);
-        let s = Source::Hydration;
-        assert_eq!(weights.weight_at(s, "a.test", "next", 0).unwrap(), 1.0);
-        weights.credit_at(s, "a.test", "next", false, 0).unwrap();
-        assert!((weights.weight_at(s, "a.test", "next", 0).unwrap() - 0.9).abs() < 1e-9);
-        assert!((weights.weight_at(s, "b.test", "next", 0).unwrap() - 0.9_f64.sqrt()).abs() < 1e-9);
-        assert_eq!(weights.weight_at(s, "b.test", "nuxt", 0).unwrap(), 1.0);
-        weights.credit_at(s, "a.test", "next", true, 0).unwrap();
+    fn legacy_weights_decay_migrate_gc_and_snapshot_never_rereads() {
+        let temp = Temp::new();
+        let path = temp.0.join("source-weights.json");
+        fs::write(
+            &path,
+            serde_json::to_vec(&json!({
+                "hosts":{"a.test":{"hydration":{"contribution":0.9,"updated_at":0}}}, "platforms":{}
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let weights = Weights::open(&temp.0);
+        let snapshot = weights.snapshot_at(HALF_LIFE_SECONDS as u64).unwrap();
         assert!(
-            (Weights::open(&root)
-                .weight_at(s, "a.test", "next", 0)
-                .unwrap()
-                - 0.91)
-                .abs()
-                < 1e-9
+            (snapshot.weight(Source::Hydration, "a.test", "next") - 0.45_f64.sqrt()).abs() < 1e-9
         );
-        assert!(
-            (weights
-                .weight_at(s, "a.test", "next", HALF_LIFE_SECONDS as u64)
-                .unwrap()
-                - 0.455)
-                .abs()
-                < 1e-9
+        assert_eq!(read::<Value>(&path).unwrap().unwrap()["version"], 1);
+        fs::write(&path, "broken").unwrap();
+        for _ in 0..100 {
+            assert!(snapshot.weight(Source::Hydration, "a.test", "next") < 1.0);
+        }
+        assert!(weights.snapshot().is_err());
+        let mut hosts = serde_json::Map::new();
+        for i in 0..MAX_KEYS + 2 {
+            hosts.insert(
+                format!("h{i:04}.test"),
+                json!({"hydration":{"contribution":0.5,"updated_at":now()}}),
+            );
+        }
+        hosts.insert(
+            "expired.test".into(),
+            json!({"hydration":{"contribution":0.5,"updated_at":0}}),
         );
-        weights
-            .credit_at(Source::Sitemap, "a.test", "next", true, 0)
-            .unwrap();
+        fs::write(
+            &path,
+            serde_json::to_vec(&json!({"hosts":hosts,"platforms":{}})).unwrap(),
+        )
+        .unwrap();
+        let state = weights.snapshot().unwrap();
+        assert_eq!(state.state.hosts.len(), MAX_KEYS);
+        assert!(!state.state.hosts.contains_key("expired.test"));
         assert_eq!(
-            weights
-                .weight_at(Source::Sitemap, "a.test", "next", 0)
-                .unwrap(),
-            0.5
+            state.weight(Source::Hydration, "expired.test", "missing"),
+            1.0
         );
-        fs::write(root.join("source-weights.json"), "broken").unwrap();
-        assert!(weights.credit_at(s, "a.test", "next", true, 0).is_err());
-        assert_eq!(
-            fs::read_to_string(root.join("source-weights.json")).unwrap(),
-            "broken"
-        );
-        fs::remove_dir_all(root).unwrap();
+        assert!(fs::metadata(path).unwrap().len() <= MAX_WEIGHT_BYTES as u64);
+    }
+    #[test]
+    fn weights_gc_evicts_before_serialized_byte_cap() {
+        let temp = Temp::new();
+        let path = temp.0.join("source-weights.json");
+        let mut map = serde_json::Map::new();
+        for i in 0..MAX_KEYS {
+            let key = format!("h{i:04}{}", "x".repeat(245));
+            map.insert(
+                key,
+                json!({"hydration":{"contribution":0.5,"updated_at":now()}}),
+            );
+        }
+        let value = json!({"version":1,"hosts":map,"platforms":map});
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+        assert!(fs::metadata(&path).unwrap().len() > MAX_WEIGHT_BYTES as u64);
+        let weights = Weights::open(&temp.0).snapshot().unwrap();
+        assert!(weights.state.hosts.len() + weights.state.platforms.len() < MAX_KEYS * 2);
+        assert!(fs::metadata(path).unwrap().len() <= MAX_WEIGHT_BYTES as u64);
+    }
+
+    #[test]
+    fn future_invalid_and_bad_provenance_weights_reject_without_rewriting() {
+        let temp = Temp::new();
+        let path = temp.0.join("source-weights.json");
+        for value in [
+            json!({"version":2,"hosts":{},"platforms":{}}),
+            json!(42),
+            json!({"hosts":{"../bad":{"hydration":{"contribution":0.5,"updated_at":0}}},"platforms":{}}),
+            json!({"hosts":{"ok":{"hydration":{"contribution":2.0,"updated_at":0}}},"platforms":{}}),
+            json!({"hosts":{"ok":{"unknown":{"contribution":0.5,"updated_at":0}}},"platforms":{}}),
+            json!({"hosts":{"ok":{"hydration":{"contribution":0.5,"updated_at":u64::MAX}}},"platforms":{}}),
+        ] {
+            let bytes = serde_json::to_vec(&value).unwrap();
+            fs::write(&path, &bytes).unwrap();
+            assert!(Weights::open(&temp.0).snapshot().is_err());
+            assert_eq!(fs::read(&path).unwrap(), bytes);
+        }
     }
 }

@@ -2,12 +2,14 @@
 mod compile;
 mod page;
 mod sitemap;
+mod store;
 mod weights;
 
 pub use compile::{brief_section, compile, ingest, FunctionBrief, RowField};
 pub use page::{decode_report, decode_snapshot, Hydration, JsonLd};
 pub use sitemap::{parse_sitemap, robots_sitemaps, url_template, Sitemap, SitemapDocument};
-pub use weights::{credit, rank, Weights};
+pub use store::snapshots;
+pub use weights::{rank, WeightSnapshot, Weights};
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
@@ -54,12 +56,6 @@ impl Source {
         }
     }
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CostClass {
-    PageRead,
-    BoundedGet,
-}
-
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Provenance {
     pub source: Source,
@@ -132,7 +128,6 @@ pub(crate) fn http_url(raw: &str) -> Result<url::Url> {
 #[async_trait]
 pub trait Provider: Send + Sync {
     fn name(&self) -> Source;
-    fn cost_class(&self) -> CostClass;
     async fn extract(&self, page: &Page) -> Result<Vec<Record>>;
     async fn extract_report(&self, page: &Page) -> Result<Collection> {
         Ok(Collection {
