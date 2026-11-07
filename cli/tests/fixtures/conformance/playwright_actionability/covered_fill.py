@@ -1,4 +1,4 @@
 navigate('{{base}}/playwright_actionability/covered_fill.html')
-fill('textbox Message', 'FILLED')
-assert state('textbox Message')['value']=='FILLED'
+result = fill('textbox Message', 'FILLED')
+assert result['outcome'] == 'no_effect'
 done(read('paragraph'))

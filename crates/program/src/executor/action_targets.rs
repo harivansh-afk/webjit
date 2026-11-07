@@ -9,6 +9,38 @@ pub(super) struct PreparedAction {
     pub before: Option<serde_json::Value>,
 }
 impl Executor {
+    pub(super) fn strict_target(&self, tree: &Tree, raw: &str) -> Result<(), SurfaceError> {
+        let Ok(target) = crate::parse_target(raw) else {
+            return Ok(());
+        };
+        if target.r#ref.is_some() || crate::target::has_index(raw) {
+            return Ok(());
+        }
+        let role = target.role.trim().to_lowercase();
+        let mut exact = tree.root.walk().filter(|n| {
+            (role.is_empty() || n.role.to_lowercase() == role)
+                && (target.name.is_empty() || n.name == target.name)
+        });
+        let first = exact.next();
+        let second = exact.next();
+        if let (Some(a), Some(b)) = (first, second) {
+            let candidates = [a, b]
+                .into_iter()
+                .map(|n| {
+                    format!(
+                        "{} {} (e{})",
+                        n.role,
+                        webjit_core::quote(&n.name.chars().take(90).collect::<String>()),
+                        n.r#ref
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(SurfaceError::Lookup(format!("ambiguous target {raw:?}; choose a distinct ref or explicit @index; closest: {candidates}")));
+        }
+        Ok(())
+    }
+
     pub(super) fn resolve_write<'a>(
         &self,
         tree: &'a Tree,

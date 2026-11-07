@@ -211,6 +211,7 @@ pub struct Executor {
     read_tree: Option<ReadTree>,
     scroll_action: Option<ScrollAction>,
     reveal_target: Option<RevealTarget>,
+    prepare_target: Option<PrepareTarget>,
     pub evidence_log: Vec<serde_json::Value>,
     pub action_outcomes: Vec<serde_json::Value>,
     pending_action_error: Option<String>,
@@ -243,6 +244,9 @@ pub struct Executor {
 }
 
 mod action_targets;
+#[path = "executor/actionability.rs"]
+mod actionability;
+pub use actionability::{PreparationError, PrepareTarget};
 mod actions;
 mod guards;
 mod navigation;

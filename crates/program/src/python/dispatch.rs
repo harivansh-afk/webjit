@@ -93,6 +93,9 @@ impl Executor {
             let raw = arg(args, 0, "target")
                 .and_then(|v| v.as_str().map(str::to_owned))
                 .unwrap_or_default();
+            if matches!(name, "click" | "fill" | "select") {
+                self.strict_target(&tree, &raw).map_err(surface_error)?;
+            }
             let resolved = crate::parse_target(&raw)
                 .ok()
                 .and_then(|t| self.resolve_write(&tree, &t).ok().map(|(n, _)| n.r#ref));

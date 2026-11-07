@@ -334,23 +334,78 @@ impl ChromeSurface {
         }
     }
 
-    async fn actionable(&self, r: Ref) -> Result<(f64, f64, String)> {
+    /// Preparation may identify detachment; no browser input has been dispatched.
+    pub async fn prepare_target(
+        &self,
+        r: Ref,
+        editable: bool,
+    ) -> Result<(), webjit_program::PreparationError> {
+        self.actionable(r, editable)
+            .await
+            .map(|_| ())
+            .map_err(
+                |error| match error.downcast::<webjit_program::PreparationError>() {
+                    Ok(error) => error,
+                    Err(error) => webjit_program::PreparationError::Failed(err(error)),
+                },
+            )
+    }
+
+    async fn check_action_node(&self, oid: &str, editable: bool) -> Result<()> {
+        let state = self.call(oid, r#"function(){
+            if(!this.isConnected) return 'detached';
+            const style=this.ownerDocument.defaultView.getComputedStyle(this);
+            if(style.visibility==='hidden' || style.visibility==='collapse' || style.display==='none' || !this.getClientRects().length) return 'not visible';
+            if(this.matches(':disabled') || this.closest('[aria-disabled=true]')) return 'disabled';
+            if(this.readOnly || this.getAttribute('aria-readonly')==='true') return 'readonly';
+            return 'ready';
+        }"#).await?;
+        match state.as_str() {
+            Some("detached") => Err(webjit_program::PreparationError::Detached.into()),
+            Some("readonly") if !editable => Ok(()),
+            Some("ready") => Ok(()),
+            Some(reason) => Err(anyhow!(
+                "target is {reason}; inspect an actionable control before retrying"
+            )),
+            None => Err(anyhow!(
+                "target state unavailable; inspect the page before retrying"
+            )),
+        }
+    }
+
+    /// Measure document/navigation effects in the managed top page even when the
+    /// control belongs to a same-origin child frame. Retain that actual control
+    /// for value/checkedness evidence, rather than the top page's active iframe.
+    async fn mark_target(&self, oid: &str) -> Result<(u64, u64, String, u64, u64)> {
+        let mark = self.settler.mark_action(None).await?;
+        self.call(
+            oid,
+            r#"function(){
+            const q = window.top.__webjitQuiet;
+            q.action.target = this;
+            q.action.value = q.controlState(this);
+        }"#,
+        )
+        .await?;
+        Ok(mark)
+    }
+
+    async fn actionable(&self, r: Ref, editable: bool) -> Result<(f64, f64, String)> {
         // One deadline covers lifting, scrolling, animation frames, hit testing and retries.
         let mut reason = "target did not become stable and visible".to_string();
         let result = tokio::time::timeout(self.settler.budget(), async {
-            let tree = self.tree().await.map_err(|e| anyhow!("{e}"))?;
-            if tree.root.walk().find(|n| n.r#ref == r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
-                return Err(anyhow!("target is disabled"));
-            }
+            // Scrolling can start animation-frame work that ends only on input.
+            // Actionability checks live DOM state/geometry, not page-wide idle.
+            // Cached labels are used only to describe an interceptor below.
+            let tree = self.cache.lock().await.as_ref().map(|(tree, _)| tree.clone());
             let oid = self.object(r).await?;
-            if self.call(&oid, "function(){return this.matches(':disabled') || this.closest('[aria-disabled=true]') !== null}").await? == true {
-                return Err(anyhow!("target is disabled"));
-            }
+            self.check_action_node(&oid, editable).await?;
             self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
             let mut previous = Value::Null;
             let mut obstruction = None;
             loop {
                 self.settler.stable_frame().await?;
+                self.check_action_node(&oid, editable).await?;
                 let quads = self.page.cmd("DOM.getContentQuads", json!({"backendNodeId": r})).await?;
                 if previous != quads || quads["quads"].as_array().is_none_or(|q| q.is_empty()) {
                     previous = quads;
@@ -390,7 +445,7 @@ impl ChromeSurface {
                     "arguments": [{"objectId": oid}], "returnByValue": true,
                     "functionDeclaration": "function(target){ for(let n=this; n; n=n.assignedSlot || n.parentNode || n.host) {if(n===target) return true;} return false; }"})).await?;
                 if check["result"]["value"] == true { return Ok((x.round(), y.round(), oid)); }
-                let description = if let Some(n) = tree.root.walk().find(|n| n.r#ref == hit) {
+                let description = if let Some(n) = tree.as_ref().and_then(|t| t.root.walk().find(|n| n.r#ref == hit)) {
                     format!("{} {}", n.role, webjit_core::quote(&n.name))
                 } else {
                     let n = self.page.cmd("DOM.describeNode", json!({"backendNodeId": hit})).await?;
@@ -458,7 +513,7 @@ impl ChromeSurface {
     ) -> Result<Effect, SurfaceError> {
         self.prepare_action().await;
         let oid = self.object(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let target = if action.get("click").is_some() {
             self.follow_in_tab(&oid).await.map_err(err)?
         } else {
@@ -855,8 +910,8 @@ impl Surface for ChromeSurface {
         if self.foreground {
             let _ = self.page.bring_to_front().await;
         }
-        let (x, y, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let (x, y, oid) = self.actionable(r, false).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let target = self.follow_in_tab(&oid).await.map_err(err)?;
         let dispatched = async {
             self.mouse("mouseMoved", x, y, json!({}))
@@ -916,8 +971,8 @@ impl Surface for ChromeSurface {
         if self.foreground {
             let _ = self.page.bring_to_front().await;
         }
-        let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let (_, _, oid) = self.actionable(r, true).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         self.page
             .cmd(
                 "Runtime.callFunctionOn",
@@ -980,8 +1035,8 @@ impl Surface for ChromeSurface {
                 .await;
         }
         let _s = span("select");
-        let (_, _, oid) = self.actionable(r).await.map_err(err)?;
-        let mark = self.settler.mark_action(Some(&oid)).await.map_err(err)?;
+        let (_, _, oid) = self.actionable(r, false).await.map_err(err)?;
+        let mark = self.mark_target(&oid).await.map_err(err)?;
         let res = self
             .page
             .cmd(

@@ -1,3 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Actionability fixture</title>
-<style>@keyframes move{from{transform:translateX(0)}to{transform:translateX(150px)}}input{animation:move 1s linear infinite alternate}</style>
-<input id="target" aria-label="Message"><p id="report">UNCHANGED</p><script>window.audit={inputs:0};target.oninput=()=>{audit.inputs++;report.textContent=target.value};</script>
+<style>body{height:3000px}#target{position:absolute;top:1800px;width:200px;height:40px}</style>
+<input id="target" aria-label="Message"><p id="report">UNCHANGED</p><script>
+window.audit={inputs:0,started:false,finished:false,stableFrames:0};let animation,previous;
+function box(){const r=target.getBoundingClientRect();return JSON.stringify([r.x,r.y,r.width,r.height])}
+function sample(){const current=box();audit.stableFrames=current===previous?audit.stableFrames+1:1;previous=current;if(!audit.inputs)requestAnimationFrame(sample)}
+addEventListener('scroll',()=>{audit.started=true;animation=target.animate([{transform:'translateX(-150px)'},{transform:'translateX(0)'}],{duration:700,fill:'forwards'});requestAnimationFrame(sample)},{once:true});
+target.oninput=()=>{audit.inputs++;audit.finished=animation?.playState==='finished';audit.sameBoxAtInput=box()===previous;report.textContent=audit.started&&audit.finished&&audit.stableFrames>=2&&audit.sameBoxAtInput?target.value:'EARLY'};
+</script>

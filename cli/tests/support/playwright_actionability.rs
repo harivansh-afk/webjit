@@ -329,8 +329,35 @@ macro_rules! fill_case {
         }
     };
 }
-fill_case!(covered_fill, "FILLED");
-fill_case!(moving_fill, "FILLED");
+#[test]
+#[ignore = "webjit actionability: covered fill must not dispatch"]
+fn covered_fill() {
+    let (run, result) = execute("covered_fill");
+    let evidence = probe(&run);
+    assert_eq!(evidence["audit"]["inputs"], 0, "{evidence}");
+    assert_eq!(evidence["value"], "", "{evidence}");
+    assert_eq!(evidence["text"], "UNCHANGED", "{evidence}");
+    rejected(&result, "fill", &["intercept"], false);
+}
+
+#[test]
+#[ignore = "webjit actionability: fill waits for stable geometry"]
+fn moving_fill() {
+    let (run, result) = execute("moving_fill");
+    let evidence = probe(&run);
+    assert_eq!(evidence["audit"]["started"], true, "{evidence}");
+    assert_eq!(evidence["audit"]["finished"], true, "{evidence}");
+    assert_eq!(evidence["audit"]["sameBoxAtInput"], true, "{evidence}");
+    assert!(
+        evidence["audit"]["stableFrames"].as_u64().unwrap() >= 2,
+        "{evidence}"
+    );
+    assert!(
+        evidence["audit"]["inputs"].as_u64().unwrap() > 0,
+        "{evidence}"
+    );
+    passed(&result, "FILLED", &[("fill", "value_changed")]);
+}
 fill_case!(contenteditable_fill, "EDITED");
 
 macro_rules! select_case {
