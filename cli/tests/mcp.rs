@@ -228,3 +228,124 @@ async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
     std::fs::remove_dir_all(data)?;
     Ok(())
 }
+
+/// Hermetic browser test: only the owned loopback fixture, no model or provider.
+#[tokio::test]
+#[ignore = "requires disposable stock Chromium; all HTTP is loopback"]
+async fn mcp_unverified_fetch_compiles_before_the_next_look() -> anyhow::Result<()> {
+    use tokio::io::AsyncReadExt;
+    let root = support::unique_root("mcp-compilation");
+    for dir in ["data", "state", "run"] {
+        std::fs::create_dir_all(root.join(dir))?;
+    }
+    let binary = env!("CARGO_BIN_EXE_webjit");
+    struct Cleanup(PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_webjit"));
+            let _ = support::isolated(&mut cmd, &self.0)
+                .args(["browser", "stop"])
+                .output();
+        }
+    }
+    let _cleanup = Cleanup(root.clone());
+    let _port = std::net::TcpListener::bind("127.0.0.1:19223").ok();
+    let mut start = std::process::Command::new(binary);
+    support::isolated(&mut start, &root)
+        .args(["browser", "start", "--headless"])
+        .env(
+            "WEBJIT_CHROMIUM",
+            support::browser().map_err(anyhow::Error::msg)?,
+        );
+    let started = Command::from(start).output().await?;
+    anyhow::ensure!(
+        started.status.success(),
+        "{}",
+        String::from_utf8_lossy(&started.stderr)
+    );
+    drop(_port);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let url = format!("http://{}", listener.local_addr()?);
+    let server = tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut raw = [0; 4096];
+                let n = stream.read(&mut raw).await.unwrap_or(0);
+                let api = String::from_utf8_lossy(&raw[..n]).contains("/latest.json?");
+                let (mime, body) = if api {
+                    (
+                        "application/json",
+                        r#"{"users":[{"username":"unrelated"}],"topic_list":{"topics":[{"id":7,"title":"Newest topic","created_at":"2026-11-07"}]}}"#,
+                    )
+                } else {
+                    (
+                        "text/html",
+                        "<!doctype html><title>Topics</title><main>Local topics</main>",
+                    )
+                };
+                let reply=format!("HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len());
+                let _ = stream.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    let mut command = std::process::Command::new(binary);
+    support::isolated(&mut command, &root)
+        .arg("mcp")
+        .env("WEBJIT_JIT", "1");
+    let mut child = Command::from(command)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::from(std::fs::File::create(root.join("mcp.log"))?))
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut client = Client {
+        input: child.stdin.take(),
+        output: BufReader::new(child.stdout.take().unwrap()),
+        child,
+    };
+    client.request(1,"initialize",json!({"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}})).await?;
+    client
+        .send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}))
+        .await?;
+    let task = "the newest topics and their titles";
+    let program=format!("navigate('{url}')\nr=fetch('{url}/latest.json?order=created&ascending=false')\ndone('Invented result 999999')");
+    let done = client
+        .call(2, "do", json!({"program":program,"task":task}))
+        .await?;
+    assert!(
+        done["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("unverified:"),
+        "{done}"
+    );
+    assert!(!root.join("data/webjit/registry").exists());
+    // No sleeps: the next call must join the background compiler, not race it.
+    let look = client.call(3, "look", json!({"task":task})).await?;
+    let text = look["content"][0]["text"].as_str().unwrap();
+    let sdk = text.split("sdk:").nth(1).expect("SDK section");
+    assert!(
+        sdk.lines()
+            .find(|s| s.contains("site."))
+            .unwrap()
+            .contains("site.latest_topics("),
+        "{text}"
+    );
+    assert!(
+        sdk.contains("ascending: bool") && sdk.contains("order: str"),
+        "{text}"
+    );
+    std::fs::write(root.join("look.json"), serde_json::to_vec_pretty(&look)?)?;
+    let logs = std::fs::read_dir(root.join("data/webjit/runs"))?
+        .filter_map(Result::ok)
+        .map(|e| e.path().join("ingest.log"))
+        .filter(|p| p.exists())
+        .collect::<Vec<_>>();
+    assert!(logs.iter().any(|p| std::fs::read_to_string(p)
+        .unwrap()
+        .contains("\"status\":\"ok\"")));
+    drop(client.input.take());
+    tokio::time::timeout(Duration::from_secs(10), client.child.wait()).await??;
+    server.abort();
+    Ok(())
+}

@@ -48,6 +48,10 @@ pub fn plan(source: &str) -> Option<Plan> {
                 let ast::Expr::Call(c) = s.value.as_ref() else {
                     return None;
                 };
+                if matches!(c.func.as_ref(), ast::Expr::Attribute(_)) {
+                    collection_statement(stmt, &mut bindings, url.as_deref())?;
+                    continue;
+                }
                 let ast::Expr::Name(n) = c.func.as_ref() else {
                     return None;
                 };
@@ -97,6 +101,7 @@ pub fn plan(source: &str) -> Option<Plan> {
                     _ => return None,
                 }
             }
+            ast::Stmt::For(_) => collection_statement(stmt, &mut bindings, url.as_deref())?,
             ast::Stmt::If(s) => {
                 expression(&s.test, &bindings, url.as_deref())?;
                 let original = bindings.clone();
@@ -171,6 +176,65 @@ pub fn first_fetch_url(source: &str) -> Option<String> {
     let mut first = First(None);
     first.visit_body(&parsed.syntax().body);
     first.0
+}
+// Local list mutations are pure, but their arguments and loop bodies still
+// undergo the same GET-only/DOM-free analysis as ordinary expressions.
+fn collection_statement(
+    stmt: &ast::Stmt,
+    bindings: &mut HashMap<String, bool>,
+    base: Option<&str>,
+) -> Option<()> {
+    match stmt {
+        ast::Stmt::Expr(s) => {
+            let ast::Expr::Call(c) = s.value.as_ref() else {
+                return None;
+            };
+            let ast::Expr::Attribute(a) = c.func.as_ref() else {
+                return None;
+            };
+            let ast::Expr::Name(n) = a.value.as_ref() else {
+                return None;
+            };
+            let mut data = *bindings.get(n.id.as_str())?;
+            match a.attr.as_str() {
+                "append" if c.arguments.args.len() == 1 && c.arguments.keywords.is_empty() => {
+                    data |= expression(&c.arguments.args[0], bindings, base)?;
+                }
+                "sort" if c.arguments.args.is_empty() => {
+                    for kw in &c.arguments.keywords {
+                        if !matches!(kw.arg.as_ref()?.as_str(), "key" | "reverse") {
+                            return None;
+                        }
+                        expression(&kw.value, bindings, base)?;
+                    }
+                }
+                _ => return None,
+            }
+            bindings.insert(n.id.to_string(), data);
+        }
+        ast::Stmt::For(s) => {
+            if s.is_async || !s.orelse.is_empty() {
+                return None;
+            }
+            let ast::Expr::Name(n) = s.target.as_ref() else {
+                return None;
+            };
+            if reserved(n.id.as_str()) || pure(n.id.as_str()) {
+                return None;
+            }
+            let data = expression(&s.iter, bindings, base)?;
+            bindings.insert(n.id.to_string(), data);
+            for stmt in &s.body {
+                if matches!(stmt, ast::Stmt::Assign(_)) {
+                    assignments(std::slice::from_ref(stmt), bindings, base)?;
+                } else {
+                    collection_statement(stmt, bindings, base)?;
+                }
+            }
+        }
+        _ => return None,
+    }
+    Some(())
 }
 fn assignments(
     body: &[ast::Stmt],
@@ -372,6 +436,8 @@ fn expression(
 /// Cookie commands still go to the live Chrome profile, scoped to each target URL.
 pub struct HttpSurface<S> {
     pub session: S,
+    /// Cold requests have no visited document; never borrow profile credentials.
+    pub anonymous: bool,
     pub url: String,
 }
 impl<S: Session> Session for HttpSurface<S> {
@@ -439,15 +505,41 @@ impl<S: Session + Send> Surface for HttpSurface<S> {
         {
             return Err(unavailable());
         }
-        crate::sdk_fetch::execute(self, url, method, body, headers, false, vec![], json!({}))
-            .await
-            .map_err(SurfaceError::Action)
+        crate::sdk_fetch::execute(
+            self,
+            url,
+            method,
+            body,
+            headers,
+            false,
+            vec![],
+            json!({"cookies":if self.anonymous {"none"} else {"profile"}}),
+        )
+        .await
+        .map_err(SurfaceError::Action)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn imperative_projection_is_http_only_but_loop_effects_are_rejected() {
+        let source = include_str!("../tests/fixtures/fetch_topics_fstring.py");
+        let compiled = plan(source).unwrap();
+        assert!(compiled.source.starts_with("pass"));
+        for bad in [
+            source.replace("out.append(", "read("),
+            source.replace("for t in", "for fetch in"),
+            source.replace("t['created_at'], reverse", "js('document.title'), reverse"),
+            source.replace(
+                "t['title']",
+                "fetch('https://meta.discourse.org/save', method='POST')",
+            ),
+        ] {
+            assert!(plan(&bad).is_none(), "{bad}");
+        }
+    }
     #[test]
     fn fetch_only_transcript_needs_no_navigation_and_rejects_dom_or_writes() {
         let source = include_str!("../tests/fixtures/fetch_topics.py");

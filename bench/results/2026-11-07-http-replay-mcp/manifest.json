@@ -1,0 +1,31 @@
+{
+  "tasks": [
+    {
+      "id": "discourse-newest",
+      "site": "meta.discourse.org",
+      "goal": "what are the 5 newest topics on meta.discourse.org right now (newest created, not most active) and which of them have zero replies so far",
+      "expect": [
+        "replies"
+      ]
+    }
+  ],
+  "arms": [
+    "webjit"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "model": null,
+  "git_commit": "5b828e373246ea8406c6f2a7528056b055c01969",
+  "webjit_sha256": "4a2d573323ecc27589aa1571520afa106219c5d0a663abf46d7ac5c6a1579d16",
+  "harness_sha256": "952ba7d7767677b3241d343dcd56fc38a40937c279f25182e58b1e9e38135022",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit": "1096344d782e2b44dbcb109f68b50833066ff33c12cd6f2d5f5fd35903bb2ec2"
+  },
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/http-replay/.local/bench/2026-11-07-http-replay-mcp/webjit",
+  "suite": "real"
+}

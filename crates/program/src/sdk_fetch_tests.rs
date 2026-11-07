@@ -1212,6 +1212,7 @@ async fn http_replay_uses_profile_cookies_and_grounds_fresh_json_without_a_page(
     *session.cookies.lock().unwrap() =
         json!([{"name":"session","value":"fixture","domain":"127.0.0.1","httpOnly":true}]);
     let surface = Arc::new(HttpSurface {
+        anonymous: false,
         session,
         url: s.url.clone(),
     });
@@ -1274,6 +1275,7 @@ async fn fetch_only_transcript_on_blank_page_is_grounded_recorded_and_replayable
     let source = include_str!("../tests/fixtures/fetch_topics.py")
         .replace("https://meta.discourse.org", &s.url);
     let browser = Arc::new(HttpSurface {
+        anonymous: true,
         session: Mock::new("about:blank"),
         url: s.url.clone(),
     });
@@ -1286,6 +1288,8 @@ async fn fetch_only_transcript_on_blank_page_is_grounded_recorded_and_replayable
     assert!(cold.proof_summary().is_some());
     assert_eq!(cold.fetch_records.len(), 1);
     assert_eq!(cold.fetch_records[0]["program_fetch"], true);
+    assert_eq!(cold.fetch_records[0]["request"]["cookies"], "none");
+    assert_eq!(browser.session.cookie_reads.load(Ordering::SeqCst), 0);
     assert!(crate::write_kinds(&source, &cold.action_outcomes).is_empty());
     let answer: Value = serde_json::from_str(&original.answer).unwrap();
     assert_eq!(answer[0]["id"], 8);
@@ -1293,6 +1297,7 @@ async fn fetch_only_transcript_on_blank_page_is_grounded_recorded_and_replayable
     assert_eq!(answer.as_array().unwrap().len(), 2);
     let plan = plan(&source).unwrap();
     let mut replay = Executor::new(Arc::new(HttpSurface {
+        anonymous: false,
         session: Mock::new("about:blank"),
         url: plan.url,
     }))

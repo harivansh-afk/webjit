@@ -14,6 +14,23 @@ const RUN_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 static ACTIVE: std::sync::LazyLock<
     std::sync::Mutex<std::collections::HashMap<PathBuf, RetentionLock>>,
 > = std::sync::LazyLock::new(Default::default);
+// Child processes survive the CLI's exit. In an MCP server retain their handles
+// so the next observation sees the completed atlas, without delaying do itself.
+static PENDING: tokio::sync::Mutex<Vec<tokio::process::Child>> =
+    tokio::sync::Mutex::const_new(Vec::new());
+pub async fn wait_pending() -> Result<()> {
+    tokio::time::timeout(Duration::from_secs(15), async {
+        let mut pending = PENDING.lock().await;
+        for child in pending.iter_mut() {
+            let status = child.wait().await?;
+            if !status.success() {
+                eprintln!("JIT ingest exited {status}; inspect runs/*/ingest.log; live page observation remains available");
+            }
+        }
+        pending.clear();
+        Ok::<_, anyhow::Error>(())
+    }).await.context("JIT compilation is still pending after 15 s; retry look to see the compiled functions")?
+}
 fn rotation(root: &Path) -> Result<RetentionLock> {
     let start = std::time::Instant::now();
     loop {
@@ -195,7 +212,9 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
         let _active = ACTIVE.lock().unwrap().remove(run);
         // Cover process handoff/cancellation until detached ingest owns the run lock.
         webjit_jit::ingest::atomic(&run.join(".pending"), "detached ingest pending")?;
-        let log = std::fs::File::create(path.with_file_name("ingest.log"))?;
+        use std::io::Write;
+        let mut log = std::fs::File::create(path.with_file_name("ingest.log"))?;
+        writeln!(log, "ingest queued: {}", path.display())?;
         let mut command = tokio::process::Command::new(std::env::current_exe()?);
         command
             .arg("jit")
@@ -205,7 +224,7 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
             .arg(webjit_core::atlas_dir())
             .arg("--remove-recording")
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
+            .stdout(log.try_clone()?)
             .stderr(log);
         unsafe {
             command.pre_exec(|| {
@@ -215,7 +234,10 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
                 Ok(())
             });
         }
-        command.spawn()?;
+        let child = command.spawn()?;
+        let mut pending = PENDING.lock().await;
+        pending.retain_mut(|child| child.try_wait().ok().flatten().is_none());
+        pending.push(child);
         Ok::<_, anyhow::Error>(())
     }
     .await;
