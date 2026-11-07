@@ -795,7 +795,6 @@ async fn replay_bound(
             } else {
                 ReplayMode::Browser
             },
-            wall_s: start.elapsed().as_secs_f64(),
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
