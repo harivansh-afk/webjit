@@ -79,7 +79,7 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
             let body = if post {
                 "<!doctype html><title>Saved</title><main>Submitted</main>"
             } else if changed_form.load(Ordering::SeqCst) {
-                "<!doctype html><title>Form</title><main><p>Revised form</p><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
+                "<!doctype html><title>Form</title><main><p>Revised form</p><form method=post action=/different-destination><label>Message<input name=message></label><button>Submit</button></form></main>"
             } else {
                 "<!doctype html><title>Form</title><main><form method=post action=/submitted><label>Message<input name=message></label><button>Submit</button></form></main>"
             };
@@ -122,21 +122,21 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
         .unwrap()
         .contains("write contract: recorded"));
     assert_eq!(submissions.load(Ordering::SeqCst), 1);
-    let second = browser.command(&["do", file.to_str().unwrap(), "--task", &task]);
+    let registry = webjit_registry::Registry::open(browser.root.join("data/webjit/registry"));
+    let id = registry.nearest("127.0.0.1", &task, 1)[0].id.clone();
+    let second = browser.command(&["do", "--reuse", &id, "--confirm-writes", "--task", &task]);
     println!(
         "REGISTRY_REPLAY {}",
         serde_json::to_string_pretty(&second).unwrap()
     );
     assert_eq!(second["success"], true, "{second}");
     let text = second["text"].as_str().unwrap();
-    assert!(
-        text.lines().any(|line| line.starts_with("replayed (")),
-        "{text}"
-    );
+    let replay: Value = serde_json::from_str(text).unwrap();
+    assert_eq!(replay["replayed"], true, "{text}");
     assert!(text.contains("write contract: checked"), "{text}");
     assert_eq!(submissions.load(Ordering::SeqCst), 2);
     changed.store(true, Ordering::SeqCst);
-    let third = browser.command(&["do", file.to_str().unwrap(), "--task", &task]);
+    let third = browser.command(&["do", "--reuse", &id, "--confirm-writes", "--task", &task]);
     println!(
         "CHANGED_FORM {}",
         serde_json::to_string_pretty(&third).unwrap()

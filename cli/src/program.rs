@@ -41,6 +41,7 @@ pub struct ProgramResult {
     pub failure: Option<webjit_program::RuntimeFailure>,
     pub url: String,
     pub wall_s: f64,
+    pub host_calls: Vec<Value>,
     pub replayed: bool,
     pub replay_mode: ReplayMode,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -184,7 +185,26 @@ impl ProgramResult {
     fn full_text(&self) -> String {
         let _profile = crate::profile::span("trailer");
         let mut text = self.error.clone().unwrap_or_default();
-        let write_marker = if self.writes.is_empty() {
+        let searches = self
+            .action_outcomes
+            .iter()
+            .filter_map(|r| r["search"].as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        let write_marker = if !searches.is_empty() {
+            format!(
+                "\n[writes: {}; search: {}]",
+                if self.writes.is_empty() {
+                    "none".into()
+                } else {
+                    self.writes
+                        .iter()
+                        .map(|w| w.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                },
+                searches.into_iter().collect::<Vec<_>>().join(", ")
+            )
+        } else if self.writes.is_empty() {
             String::new()
         } else {
             format!(
@@ -209,7 +229,12 @@ impl ProgramResult {
         for action in &self.action_outcomes {
             if action["kind"] == "write_contract" {
                 text.push_str(&format!(
-                    "\nwrite contract: {}",
+                    "\n{} contract: {}",
+                    if action["report"]["effect"]["search"].is_string() {
+                        "search"
+                    } else {
+                        "write"
+                    },
                     if action["checked"] == true {
                         "checked"
                     } else {
@@ -605,6 +630,7 @@ pub async fn execute(
     });
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
+        host_calls: outcome.host_calls,
         writes: webjit_program::write_kinds(src, &exec.action_outcomes),
         continuation,
         navigation_urls: exec.navigation_urls(),
@@ -715,9 +741,20 @@ async fn replay_bound(
         finish_graph(&surface).await;
     }
     tabs.close_all().await;
+    // Page chrome is not evidence for a fetch-only answer. In particular, forum
+    // topics about access walls must not invalidate a complete successful API read.
+    let page_block = if http.is_some()
+        || outcome.status != Status::Done
+        || exec.proof_summary().is_none()
+        || exec.fetch_grounded_answer(&outcome.answer)
+    {
+        None
+    } else {
+        blocked(&surface.verified_brief(1500).await?)
+    };
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
-        && (http.is_some() || blocked(&surface.verified_brief(1500).await?).is_none());
+        && page_block.is_none();
     registry.record(&bound.path, accepted);
     if accepted {
         if let Some(base) = variant {
@@ -750,6 +787,8 @@ async fn replay_bound(
             outcome.brief
         };
         return Ok(Some(ProgramResult {
+            wall_s: start.elapsed().as_secs_f64(),
+            host_calls: outcome.host_calls,
             failure: outcome.failure,
             replay_mode: if http.is_some() {
                 ReplayMode::Http
@@ -763,7 +802,10 @@ async fn replay_bound(
                 "DEOPT at step {}: replay stopped: {}\n{}",
                 outcome.step,
                 if outcome.reason.is_empty() {
-                    format!("unverified: {}", exec.unverified.join(", "))
+                    page_block.map(|reason| format!("page blocked: {reason}; inspect the page before replaying"))
+                        .unwrap_or_else(|| if exec.unverified.is_empty() {
+                            "grounding proof missing; inspect the live reads and repair the program".into()
+                        } else { format!("unverified: {}", exec.unverified.join(", ")) })
                 } else {
                     outcome.reason
                 },
@@ -779,6 +821,7 @@ async fn replay_bound(
         }));
     }
     Ok(accepted.then(|| ProgramResult {
+        host_calls: outcome.host_calls,
         writes: if http.is_some() {
             vec![]
         } else {
