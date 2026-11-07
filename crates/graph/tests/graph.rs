@@ -419,12 +419,10 @@ fn route_uses_source_weights_without_promoting_sitemap_to_answer_fields() {
             .unwrap(),
         "search results"
     );
-    let weights = sources::Weights::open(&temp.0);
-    for _ in 0..10 {
-        weights
-            .credit(sources::Source::Hydration, "mediawiki", "mediawiki", false)
-            .unwrap();
-    }
+    fs::write(temp.0.join("source-weights.json"), serde_json::to_vec(&json!({
+        "hosts": {"mediawiki": {"hydration": {"contribution": 0.1, "updated_at": g.pages[&search.id].last_seen}}},
+        "platforms": {}
+    })).unwrap()).unwrap();
     assert_eq!(
         store.route("mediawiki", &start.id, "price").unwrap()[0]
             .labels
@@ -566,4 +564,28 @@ fn future_captcha_announcement_links_are_not_access_walls() {
     ] {
         assert!(graph::blocked_page(&tree_from_html("https://a.test/", body)).is_some());
     }
+}
+
+#[test]
+fn versioned_source_snapshots_still_join_observed_graph_pages() {
+    let temp = Temp::new();
+    let store = Store::open(&temp.0);
+    let tree = fixtures("a.test")[0].clone();
+    let record = sources::Record::new(
+        sources::Source::Hydration,
+        &tree.url,
+        "mediawiki",
+        "__INITIAL_STATE__".into(),
+        json!({"products":[{"id":1,"name":"Desk","price":12}]}),
+    )
+    .unwrap();
+    sources::ingest(&temp.0, &tree.url, &[record], webjit_jit::schema::build).unwrap();
+    let page = store.observe(&tree, Some("mediawiki"), &[]).unwrap();
+    let graph = store.load("mediawiki").unwrap();
+    assert!(graph.pages[&page.id]
+        .calls
+        .iter()
+        .any(|call| call.function == "hydration.products"
+            && call.fields.contains(&"price".into())
+            && call.source == Some(sources::Source::Hydration)));
 }

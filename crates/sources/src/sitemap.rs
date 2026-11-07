@@ -142,9 +142,6 @@ impl Provider for Sitemap {
     fn name(&self) -> Source {
         Source::Sitemap
     }
-    fn cost_class(&self) -> CostClass {
-        CostClass::BoundedGet
-    }
     async fn extract(&self, page: &Page) -> Result<Vec<Record>> {
         let report = self.extract_report(page).await?;
         anyhow::ensure!(

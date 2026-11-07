@@ -1,6 +1,5 @@
 use crate::*;
-use serde_json::json;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RowField {
@@ -8,7 +7,7 @@ pub struct RowField {
     pub path: Vec<String>,
     pub schema: Value,
 }
-/// Portable brief/ingest adapter. Rows are snapshots, not generated network endpoints.
+/// Page-local extracted snapshots. Names identify data; they are not runtime functions.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FunctionBrief {
     pub name: String,
@@ -25,55 +24,6 @@ pub struct FunctionBrief {
     #[serde(default)]
     pub url_templates: Vec<String>,
     pub answer_weight: f64,
-}
-impl FunctionBrief {
-    /// Metadata for a future source-aware compiler adapter. Deliberately generated=false:
-    /// no request template or observed-origin authority can be inferred from a snapshot.
-    pub fn ingest_metadata(&self) -> Value {
-        json!({"function":self.name,"signature":self.signature,"description":self.description,
-            "row_type":self.row_type,"response_schema":{"type":"array","items":self.row_schema},
-            "row_path":[],"row_fields":self.row_fields,"provenance":self.provenance,
-            "page_url":self.page_url,"record_paths":self.record_paths,
-            "source_snapshot":true,"generated":false,"discovery_only":self.discovery_only,"answer_weight":self.answer_weight,"url_templates":self.url_templates})
-    }
-    /// Execute a snapshot function. Sitemap accepts a collapsed template or '*' only.
-    pub fn call(&self, pattern: Option<&str>) -> Result<Vec<Value>> {
-        if self.discovery_only {
-            let pattern =
-                pattern.context("sitemap.urls requires a template or '*'; see the brief")?;
-            Ok(self
-                .rows
-                .iter()
-                .filter(|v| {
-                    pattern == "*"
-                        || v.as_str()
-                            .is_some_and(|u| url_template(u).as_deref() == Some(pattern))
-                })
-                .cloned()
-                .collect())
-        } else {
-            anyhow::ensure!(
-                pattern.is_none(),
-                "{} takes no arguments; refresh the page to update its rows",
-                self.name
-            );
-            Ok(self
-                .rows
-                .iter()
-                .map(|row| {
-                    Value::Object(
-                        self.row_fields
-                            .iter()
-                            .map(|field| {
-                                let value = field.path.iter().fold(row, |v, key| &v[key]);
-                                (field.name.clone(), value.clone())
-                            })
-                            .collect(),
-                    )
-                })
-                .collect())
-        }
-    }
 }
 fn ident(raw: &str) -> String {
     let mut out = String::new();
@@ -434,6 +384,36 @@ pub fn compile(records: &[Record], infer: SchemaInference) -> Vec<FunctionBrief>
     }
     out
 }
+fn read_recipe(function: &FunctionBrief) -> String {
+    if function.discovery_only {
+        return "URLs are discovery hints; navigate to inspect contents".into();
+    }
+    let path = function
+        .record_paths
+        .first()
+        .map(String::as_str)
+        .unwrap_or("");
+    let parts: Vec<_> = path.split('/').collect();
+    let index = parts
+        .get(1)
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(0);
+    let expression = match parts[0] {
+        "jsonld" => format!("document.querySelectorAll('script[type=\"application/ld+json\"]')[{index}].textContent"),
+        "microdata" => format!("document.querySelectorAll('[itemscope][itemtype]')[{index}].outerHTML"),
+        "astro" => format!("document.querySelectorAll('astro-island[props]')[{index}].getAttribute('props')"),
+        "script" => {
+            if parts.get(1).is_some_and(|s| s.parse::<usize>().is_ok()) {
+                format!("document.querySelectorAll('script[type=\"application/json\"]')[{index}].textContent")
+            } else {
+                format!("document.getElementById({}).textContent", serde_json::to_string(parts.get(1).unwrap_or(&"")).unwrap())
+            }
+        }
+        global => format!("Object.getOwnPropertyDescriptor(window, {})?.value", serde_json::to_string(global).unwrap()),
+    };
+    format!("read: js({})", serde_json::to_string(&expression).unwrap())
+}
+
 /// Render ranked entries with source tags; counts Unicode characters, preserves complete
 /// lines, and includes discovery labels. Does not render untrusted field values.
 pub fn brief_section(ranked: &[(FunctionBrief, f64)], max_chars: usize) -> String {
@@ -441,16 +421,17 @@ pub fn brief_section(ranked: &[(FunctionBrief, f64)], max_chars: usize) -> Strin
     let mut used = 0;
     for (function, weight) in ranked {
         let line = format!(
-            "[{}{}] {} ({:.3}, {} rows)\n",
+            "[{}{}] {}: {} snapshot rows (prior {:.3}); {}\n",
             function.provenance.source.name(),
             if function.discovery_only {
                 ":discovery"
             } else {
                 ""
             },
-            function.signature,
+            function.name,
+            function.rows.len(),
             weight,
-            function.rows.len()
+            read_recipe(function)
         );
         let chars = line.chars().count();
         if used + chars > max_chars {
@@ -470,18 +451,12 @@ pub fn ingest(
     records: &[Record],
     infer: SchemaInference,
 ) -> Result<Vec<FunctionBrief>> {
-    let host = http_url(page_url)?.host_str().unwrap().to_owned();
+    let url = http_url(page_url)?;
     anyhow::ensure!(
-        records
-            .iter()
-            .all(|r| r.page_url == http_url(page_url).unwrap().as_str()),
+        records.iter().all(|r| r.page_url == url.as_str()),
         "record page differs from ingest URL; ingest each page separately"
     );
     let functions = compile(records, infer);
-    let path = atlas.join(host).join("sources.json");
-    crate::weights::update_json::<BTreeMap<String, Vec<FunctionBrief>>, _>(&path, |catalog| {
-        catalog.insert(http_url(page_url)?.to_string(), functions.clone());
-        Ok(())
-    })?;
+    crate::store::ingest(atlas, url.as_str(), &functions)?;
     Ok(functions)
 }

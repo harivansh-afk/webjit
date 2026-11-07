@@ -18,11 +18,6 @@ fn extractor_fixtures_functions_rows_and_provenance() {
                 "{name}: {}",
                 f.name
             );
-            assert_eq!(f.call(None).unwrap().len(), f.rows.len());
-            assert_eq!(
-                webjit_program::sdk::rows(&f.ingest_metadata(), &json!(f.rows)).unwrap(),
-                json!(f.call(None).unwrap())
-            );
             assert!(f.signature.ends_with("Row]"));
             assert_eq!(f.provenance.host, "fixture.test");
             assert_eq!(f.provenance.source, source);
@@ -32,7 +27,6 @@ fn extractor_fixtures_functions_rows_and_provenance() {
                 .row_fields
                 .iter()
                 .any(|field| matches!(field.name.as_str(), "name" | "headline" | "products")));
-            assert_eq!(f.ingest_metadata()["generated"], false);
             if name == "apollo" || name == "relay" && f.name.ends_with("Product") {
                 assert_eq!(f.rows[0]["id"], "p1");
                 assert_eq!(f.rows[0]["name"], "Desk");
@@ -119,13 +113,6 @@ fn sitemap_index_templates_and_discovery_never_answer() {
     assert_eq!(f.answer_weight, 0.0);
     assert_eq!(f.url_templates.len(), 2);
     assert!(f.discovery_only);
-    assert_eq!(
-        f.call(Some("https://fixture.test/products/{id}/{slug}"))
-            .unwrap()
-            .len(),
-        2
-    );
-    assert!(f.call(None).is_err());
 }
 #[test]
 fn ranking_ingest_url_scope_and_brief_budget() {
@@ -156,17 +143,18 @@ fn ranking_ingest_url_scope_and_brief_budget() {
     let ranked = store.rank("https://fixture.test/catalog").unwrap();
     assert_eq!(ranked[0].0.name, "hydration.products");
     assert!(store.rank("https://fixture.test/other").unwrap().is_empty());
-    for _ in 0..10 {
-        store
-            .credit(Source::Hydration, "fixture.test", "next", false)
-            .unwrap();
-    }
+    std::fs::write(root.join("source-weights.json"), serde_json::to_vec(&json!({
+        "hosts": {"fixture.test": {"hydration": {"contribution": 0.3, "updated_at": records[0].provenance.extracted_at}}},
+        "platforms": {}
+    })).unwrap()).unwrap();
     let ranked = store.rank("https://fixture.test/catalog").unwrap();
     assert_eq!(ranked[0].0.name, "jsonld.Product");
-    let section = brief_section(&ranked, 170);
-    assert!(section.chars().count() <= 170);
-    assert!(section.starts_with("[json_ld] jsonld.Product()"));
+    let section = brief_section(&ranked, 400);
+    assert!(section.chars().count() <= 400);
+    assert!(section.starts_with("[json_ld] jsonld.Product:"));
     assert_eq!(brief_section(&ranked, 1), "");
+    assert!(section.contains("read: js("));
+    assert!(!section.contains("jsonld.Product()"));
     ingest(
         &root,
         "https://fixture.test/catalog",

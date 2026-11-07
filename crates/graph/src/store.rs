@@ -47,7 +47,7 @@ impl Store {
         let graph: Graph = read(&self.file(scope)?)?;
         ensure!(
             graph.version == 1,
-            "unsupported graph version; upgrade webjit or remove its graph.json"
+            "unsupported graph version in {}; upgrade webjit or export and remove this file to rebuild observations", self.file(scope)?.display()
         );
         Ok(graph)
     }
@@ -93,7 +93,7 @@ impl Store {
             }
             let calls = self.calls(raw, platform.as_deref(), records)?;
             for file in self.files(host(&u)?, platform.as_deref())? {
-                update(&file, |g| {
+                update(&self.atlas, &file, |g| {
                     for id in &ids {
                         if let Some(p) = g.pages.get_mut(*id) {
                             p.calls.extend(calls.clone());
@@ -115,7 +115,7 @@ impl Store {
                 && scope
                     .chars()
                     .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':'))
-                && !matches!(scope, "." | ".."),
+                && !scope.starts_with('.'),
             "invalid graph scope; use a platform id or host name"
         );
         let shared = self.atlas.join(".platforms").join(scope).join("graph.json");
@@ -145,7 +145,7 @@ impl Store {
         let p = page_type(tree, platform);
         let calls = self.calls(&tree.url, platform, records)?;
         for file in self.files(h, platform)? {
-            update(&file, |g| {
+            update(&self.atlas, &file, |g| {
                 g.platform = platform.map(str::to_owned);
                 let entry = g.pages.entry(p.id.clone()).or_insert(Page {
                     page_type: p.clone(),
@@ -187,7 +187,7 @@ impl Store {
         evidence: &str,
     ) -> Result<()> {
         for file in self.files(host, platform)? {
-            update(&file, |g| {
+            update(&self.atlas, &file, |g| {
                 // A bounded observation may already have evicted the source.
                 if !g.pages.contains_key(&from.id) || !g.pages.contains_key(&to.id) {
                     return Ok(());
@@ -346,12 +346,8 @@ impl Store {
                 }
             }
         }
-        let snapshots: BTreeMap<String, Vec<sources::FunctionBrief>> =
-            read(&self.atlas.join(host(&u)?).join("sources.json"))?;
-        for f in snapshots
-            .get(raw)
-            .into_iter()
-            .flatten()
+        for f in sources::snapshots(&self.atlas, raw)?
+            .iter()
             .filter(|f| !f.discovery_only)
         {
             out.push(DataCall {
@@ -414,21 +410,18 @@ pub(crate) fn read<T: DeserializeOwned + Default>(path: &Path) -> Result<T> {
         )
     })
 }
-fn update(file: &Path, change: impl FnOnce(&mut Graph) -> Result<()>) -> Result<()> {
+fn update(atlas: &Path, file: &Path, change: impl FnOnce(&mut Graph) -> Result<()>) -> Result<()> {
     let parent = file.parent().unwrap();
+    fs::create_dir_all(atlas)?;
+    // Global GC -> one graph lock at a time; never source/compiler locks.
+    let _gc = graph_lock(&atlas.join(".graph-gc.lock"))?;
+    gc(atlas, file)?;
     fs::create_dir_all(parent)?;
-    let lock = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .open(file.with_extension("lock"))?;
-    lock.lock_exclusive()?;
+    let _lock = graph_lock(&file.with_extension("lock"))?;
     let mut graph: Graph = read(file)?;
     ensure!(
         graph.version == 1,
-        "unsupported graph version; upgrade webjit or remove {}",
+        "unsupported graph version; upgrade webjit or export and remove {} to rebuild observations",
         file.display()
     );
     change(&mut graph)?;
@@ -510,7 +503,7 @@ mod tests {
         let file = root.join("host/graph.json");
         let tree = crate::tree_from_html("https://host/", "<title>Home</title><main></main>");
         let p = crate::page_type(&tree, None);
-        update(&file, |g| {
+        update(&root, &file, |g| {
             for i in 0..300 {
                 let mut p = p.clone();
                 p.id = format!("id{i:04}");
@@ -561,7 +554,13 @@ mod tests {
             let tree = tree.clone();
             workers.push(std::thread::spawn(move || {
                 for _ in 0..4 {
-                    store.observe(&tree, None, &[]).unwrap();
+                    loop {
+                        match store.observe(&tree, None, &[]) {
+                            Ok(_) => break,
+                            Err(e) if format!("{e:#}").contains("busy") => std::thread::yield_now(),
+                            Err(e) => panic!("{e:#}"),
+                        }
+                    }
                 }
             }));
         }
@@ -575,5 +574,233 @@ mod tests {
             .extension()
             .is_some_and(|e| e == "tmp")));
         fs::remove_dir_all(root).unwrap();
+    }
+}
+
+fn graph_lock(path: &Path) -> Result<fs::File> {
+    let lock = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(path)
+        .with_context(|| {
+            format!(
+                "cannot open graph lock {}; check atlas permissions",
+                path.display()
+            )
+        })?;
+    lock.try_lock_exclusive().with_context(|| {
+        format!(
+            "graph lock {} is busy or unavailable; retry after the current observation finishes",
+            path.display()
+        )
+    })?;
+    Ok(lock)
+}
+
+const MAX_HOST_GRAPHS: usize = 128;
+const MAX_PLATFORM_GRAPHS: usize = 64;
+const MAX_GLOBAL_BYTES: u64 = 128 * 1024 * 1024;
+const RETENTION_SECONDS: u64 = 180 * 86400;
+/// Evict graph files only: host/platform directories may contain compiler-owned data.
+/// Stable lock inodes remain in place, including for evicted scopes.
+fn gc(atlas: &Path, keep: &Path) -> Result<()> {
+    let mut files = Vec::new();
+    for (root, shared) in [(atlas.to_owned(), false), (atlas.join(".platforms"), true)] {
+        let entries = match fs::read_dir(root) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => {
+                return Err(e).context("cannot scan graph retention; check atlas permissions")
+            }
+        };
+        for entry in entries {
+            let entry = entry?;
+            if !entry.file_type()?.is_dir() || (entry.file_name() == ".platforms" && !shared) {
+                continue;
+            }
+            let path = entry.path().join("graph.json");
+            if path == keep {
+                continue;
+            }
+            let meta = match fs::symlink_metadata(&path) {
+                Ok(meta) => meta,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(e) => {
+                    return Err(e).with_context(|| {
+                        format!("cannot inspect {}; check atlas permissions", path.display())
+                    })
+                }
+            };
+            if !meta.is_file() {
+                continue;
+            }
+            let time = meta
+                .modified()?
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            files.push((time, path, meta.len(), shared));
+        }
+    }
+    files.sort();
+    let mut hosts = files.iter().filter(|f| !f.3).count();
+    let mut platforms = files.len() - hosts;
+    let mut bytes: u64 = files.iter().map(|f| f.2).sum();
+    let keep_shared = keep
+        .parent()
+        .and_then(|p| p.parent())
+        .is_some_and(|p| p == atlas.join(".platforms"));
+    let host_cap = MAX_HOST_GRAPHS - usize::from(!keep_shared);
+    let platform_cap = MAX_PLATFORM_GRAPHS - usize::from(keep_shared);
+    for (time, path, size, shared) in files {
+        let over_count = if shared {
+            platforms > platform_cap
+        } else {
+            hosts > host_cap
+        };
+        if !over_count
+            && bytes + MAX_BYTES <= MAX_GLOBAL_BYTES
+            && now().saturating_sub(time) <= RETENTION_SECONDS
+        {
+            continue;
+        }
+        let Ok(_lock) = graph_lock(&path.with_extension("lock")) else {
+            continue;
+        };
+        fs::remove_file(&path)
+            .with_context(|| format!("cannot evict {}; check atlas permissions", path.display()))?;
+        bytes -= size;
+        if shared {
+            platforms -= 1;
+        } else {
+            hosts -= 1;
+        }
+    }
+    ensure!(
+        hosts <= host_cap && platforms <= platform_cap && bytes + MAX_BYTES <= MAX_GLOBAL_BYTES,
+        "graph retention is full of active catalogs; retry after their observations finish"
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod retention_tests {
+    use super::*;
+    struct Temp(PathBuf);
+    impl Temp {
+        fn new(label: &str) -> Self {
+            let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../.local/graph-retention-tests")
+                .join(format!("{}-{label}", std::process::id()));
+            fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+    }
+    impl Drop for Temp {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+    #[test]
+    fn future_version_load_and_update_fail_without_overwriting() {
+        let temp = Temp::new("version");
+        let path = temp.0.join("test.example/graph.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let graph = Graph {
+            version: 2,
+            ..Graph::default()
+        };
+        let bytes = serde_json::to_vec(&graph).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let err = Store::open(&temp.0).load("test.example").unwrap_err();
+        assert!(err.to_string().contains(&path.display().to_string()));
+        assert!(err.to_string().contains("export"));
+        assert!(update(&temp.0, &path, |_| Ok(())).is_err());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+    #[test]
+    fn global_gc_bounds_hosts_platforms_and_preserves_locked_shared_data() {
+        let temp = Temp::new("gc");
+        for (root, cap) in [
+            (temp.0.clone(), MAX_HOST_GRAPHS),
+            (temp.0.join(".platforms"), MAX_PLATFORM_GRAPHS),
+        ] {
+            for i in 0..cap + 1 {
+                let dir = root.join(format!("scope{i:03}"));
+                fs::create_dir_all(&dir).unwrap();
+                fs::write(
+                    dir.join("graph.json"),
+                    serde_json::to_vec(&Graph::default()).unwrap(),
+                )
+                .unwrap();
+                fs::write(dir.join("endpoints.json"), "keep").unwrap();
+            }
+        }
+        let active = temp.0.join(".platforms/scope000/graph.json");
+        let guard = graph_lock(&active.with_extension("lock")).unwrap();
+        let new = temp.0.join("new.example/graph.json");
+        update(&temp.0, &new, |_| Ok(())).unwrap();
+        assert!(active.exists());
+        assert!(active.with_extension("lock").exists());
+        for (root, cap) in [
+            (temp.0.clone(), MAX_HOST_GRAPHS),
+            (temp.0.join(".platforms"), MAX_PLATFORM_GRAPHS),
+        ] {
+            assert_eq!(
+                fs::read_dir(&root)
+                    .unwrap()
+                    .flatten()
+                    .filter(|e| e.path().join("graph.json").exists())
+                    .count(),
+                cap
+            );
+            assert_eq!(
+                fs::read_to_string(root.join("scope001/endpoints.json")).unwrap(),
+                "keep"
+            );
+        }
+        drop(guard);
+    }
+    #[test]
+    fn graph_gc_applies_byte_and_age_budgets_before_publication() {
+        let temp = Temp::new("gc-bytes");
+        for i in 0..35 {
+            let path = temp.0.join(format!("host{i:03}.test/graph.json"));
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::File::create(path).unwrap().set_len(MAX_BYTES).unwrap();
+        }
+        let expired = temp.0.join(".platforms/expired/graph.json");
+        fs::create_dir_all(expired.parent().unwrap()).unwrap();
+        fs::File::create(&expired)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(std::time::UNIX_EPOCH))
+            .unwrap();
+        update(&temp.0, &temp.0.join("new.test/graph.json"), |_| Ok(())).unwrap();
+        assert!(!expired.exists());
+        let bytes: u64 = fs::read_dir(&temp.0)
+            .unwrap()
+            .flatten()
+            .filter_map(|e| fs::metadata(e.path().join("graph.json")).ok())
+            .map(|m| m.len())
+            .sum();
+        assert!(bytes <= MAX_GLOBAL_BYTES);
+    }
+
+    #[test]
+    fn graph_lock_contention_returns_without_waiter_and_retries_work() {
+        let temp = Temp::new("locks");
+        let path = temp.0.join("test.example/graph.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let guard = graph_lock(&path.with_extension("lock")).unwrap();
+        let start = std::time::Instant::now();
+        let err = update(&temp.0, &path, |_| Ok(())).unwrap_err();
+        assert!(err.to_string().contains("retry"));
+        assert!(start.elapsed() < std::time::Duration::from_secs(1));
+        drop(guard);
+        update(&temp.0, &path, |_| Ok(())).unwrap();
+        assert!(path.exists());
     }
 }
