@@ -41,11 +41,6 @@
   q.idleCallback = window.requestIdleCallback && requestIdleCallback.bind(window);
   const nativeChannel = MessageChannel;
   const microtask = queueMicrotask.bind(window);
-  // Keep the renderer scheduling frames across headless/background navigation.
-  // This is native infrastructure, not application work: it cannot hold its
-  // own readiness fence. In particular, app rAF/idle callbacks must get a turn.
-  const pump = () => q.frame(pump);
-  q.frame(pump);
   q.lastChange = performance.now();
   const notify = () => { for (const f of Array.from(q.listeners)) f(); };
   const touch = q.touch = () => { q.lastChange = performance.now(); q.version++; notify(); };
@@ -101,7 +96,7 @@
       if (visible(n) && !n.matches('input,textarea') && (n.getAttribute('aria-busy') === 'true' || loading(n))) return 'indicator:' + n.tagName + '#' + n.id + '.' + n.className;
     }
     // Literal loading/redirect shells also occur without ARIA or CSS conventions.
-    if (select('p,li,div,span,button,article,[role="status"]').some(n =>
+    if (select('p,li,div,span,button,article,main,section,[role="status"]').some(n =>
       n.childElementCount === 0 && /^(loading|please wait|redirecting)(?:\s*[.\u2026]*)?$/i.test(n.textContent.trim()) && visible(n) && loading(n))) return 'loading-text';
     // A positive result header paired with an empty collection is not content.
     for (const header of root.querySelectorAll('p,h1,h2,h3,h4,[role="status"],[aria-live]')) {
@@ -121,22 +116,58 @@
     }
     return false;
   };
+  // Admitted data requests are a bounded cohort of navigation/action work, not
+  // a network-idle condition. Autonomous post-load fetch/XHR share a shorter
+  // tail from load; input and explicit agent scripts keep the whole window
+  // for the data work they start.
+  const backgroundTailMs = 100;
+  let scheduled = 0, strictCallback = 0;
+  let loadedAt = document.readyState === 'complete' ? performance.now() : null;
+  let loadFinished = loadedAt !== null;
+  addEventListener('load', () => {
+    loadedAt = performance.now();
+    // readyState becomes complete before load handlers run. Drain that dispatch
+    // before accepting a certificate or treating new work as background work.
+    const channel = new nativeChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close(); channel.port2.close(); loadFinished = true; touch();
+    };
+    channel.port2.postMessage(null);
+  }, {once:true});
+  q.actionAt = -Infinity;
+  q.markAction = () => { q.actionAt = performance.now(); q.restart(); };
+  const owned = () => performance.now() <= q.actionAt + requestWindowMs;
   q.inflight = new Map();
   let requestId = 0;
-  const end = id => {
-    const request = q.inflight.get(id);
-    if (!request) return;
-    q.cancelTimer(request.expire); q.inflight.delete(id); q.pending--; notify();
-  };
-  const start = url => {
+  const start = (url, bodyRead) => {
     q.requests++;
-    if (performance.now() > q.requestUntil) return null;
+    // Past the admission window a request is never a fence; its eventual DOM
+    // writes still invalidate the certificate.
+    if (performance.now() > q.requestUntil) return () => {};
     const id = ++requestId;
-    q.inflight.set(id, {url: String(url), expire: q.timer(() => end(id), requestWindowMs)});
-    q.pending++; notify(); return id;
+    q.inflight.set(id, {url: String(url)});
+    q.pending++; notify();
+    let done = false, timer = null;
+    const finish = expired => {
+      if (done) return;
+      done = true; q.cancelTimer(timer); q.inflight.delete(id); q.pending--;
+      // Completion without a DOM effect keeps the certificate. An expired
+      // fetch is still open: its headers may be about to start a tracked body
+      // read, so the certificate needs a fresh quiet interval. XHR completes
+      // atomically at loadend and needs none.
+      if (expired && bodyRead) touch(); else notify();
+    };
+    let expiry = requestWindowMs;
+    // Only autonomous post-load requests share the tail. Input, parser,
+    // load-handler and scheduled-callback requests keep the whole cohort
+    // window. Expiry merely allows an idle checkpoint: busy UI/frameworks
+    // still veto it.
+    if (!owned() && loadFinished && !scheduled) expiry = Math.min(expiry, Math.max(0, loadedAt + backgroundTailMs - performance.now()));
+    timer = q.timer(() => finish(true), expiry);
+    return () => finish(false);
   };
   const f = window.fetch;
-  window.fetch = function(...a) { const id = start(a[0] && a[0].url || a[0]); try { return f.apply(this, a).finally(() => end(id)); } catch (e) { end(id); throw e; } };
+  window.fetch = function(...a) { const end = start(a[0] && a[0].url || a[0], true); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
   const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
   const urls = new WeakMap();
   XMLHttpRequest.prototype.open = function(method, url, ...args) {
@@ -144,44 +175,72 @@
     urls.set(this, typeof url === 'string' ? url : 'XMLHttpRequest'); return result;
   };
   XMLHttpRequest.prototype.send = function(...a) {
-    const id = start(urls.get(this) || "XMLHttpRequest"); let done = false; const fin = () => { if (!done) { done = true; end(id); } };
+    const fin = start(urls.get(this) || "XMLHttpRequest");
     this.addEventListener('loadend', fin, {once: true});
     try { return send.apply(this, a); } catch (e) { fin(); throw e; }
   };
-  // Preserve imminent one-shot hydration work, bounded to two seconds.
-  // Long housekeeping timers and animation loops are not readiness signals.
-  // Explicit framework hydration and requests retain their independent fences.
-  // Pending work gates readiness while it runs, but a callback with no DOM
-  // effect must not change the content generation or restart DOM stability.
-  // In particular, performance observers can schedule callbacks during an AX
-  // capture. Treating those callbacks as mutations causes an endless re-lift.
-  const begin = () => { q.pending++; notify(); };
-  const complete = () => microtask(() => { q.pending--; notify(); });
+  // Track one-shot work, including chained hydration timers, idle work, body
+  // reads and React's MessageChannel scheduler. Completion runs after callback
+  // microtasks. Pending work gates readiness while it runs, but a callback with
+  // no DOM effect must not change the content generation or restart DOM
+  // stability: performance observers can schedule callbacks during an AX
+  // capture, and treating those as mutations causes an endless re-lift.
+  const begin = () => { scheduled++; q.pending++; notify(); };
+  const complete = () => microtask(() => { scheduled--; q.pending--; notify(); });
+  // fetch resolves at headers. Consuming a response body may finish in a later
+  // task; retain that work without cloning or buffering response bytes ourselves.
+  for (const name of ['text','json','arrayBuffer','blob','formData','bytes']) {
+    const read = Response.prototype[name];
+    if (!read) continue;
+    Response.prototype[name] = function(...args) {
+      begin();
+      try { return read.apply(this, args).finally(complete); }
+      catch (error) { complete(); throw error; }
+    };
+  }
   const instrument = (schedule, cancel, name, cancelName) => {
-    const work = new Set();
+    const work = new Map();
     window[name] = function(callback, ...args) {
+      // Preserve main's exclusion of long housekeeping timers.
       if (name === 'setTimeout' && Number(args[0]) >= 2000) return schedule(callback, ...args);
+      // Deferred page initialization and its timer chains stay strict, bounded
+      // to two seconds each. Only autonomous post-load timeouts may outlive
+      // this observation's tail.
+      const background = name === 'setTimeout' && loadFinished &&
+        !owned() && !strictCallback && !q.frameworkBusy() && !q.scanBusy();
       begin(); let id;
-      const expire = q.timer(() => { if (work.delete(id)) complete(); }, 2000);
+      const entry = {active: true, expiry: null};
+      const release = () => { if (entry.active) { entry.active = false; complete(); } };
       try {
         id = schedule(function(...values) {
-          const tracked = work.delete(id); q.cancelTimer(expire);
+          if (!work.delete(id)) return;
+          q.cancelTimer(entry.expiry);
+          // Expiration ends the wait, never cancels application work. A later
+          // callback still invalidates the certificate and owns its microtasks.
+          if (!entry.active) { entry.active = true; begin(); }
+          if (!background) strictCallback++;
           try { typeof callback === 'function' ? callback.apply(this, values) : (0, eval)(String(callback)); }
-          finally { if (tracked) complete(); }
+          finally { if (!background) microtask(() => { strictCallback--; }); release(); }
         }, ...args);
-        work.add(id); return id;
-      } catch (error) { q.cancelTimer(expire); complete(); throw error; }
+        work.set(id, entry);
+        entry.expiry = q.timer(release, background ? Math.max(0, loadedAt + backgroundTailMs - performance.now()) : 2000);
+        return id;
+      } catch (error) { release(); throw error; }
     };
     window[cancelName] = function(id) {
-      if (work.delete(id)) complete();
+      const entry = work.get(id);
+      if (entry) {
+        work.delete(id); q.cancelTimer(entry.expiry);
+        if (entry.active) { entry.active = false; complete(); }
+      }
       return cancel(id);
     };
   };
   instrument(q.timer, q.cancelTimer, 'setTimeout', 'clearTimeout');
   // Timer IDs share a pool: either cancellation API can cancel a timeout.
   window.clearInterval = window.clearTimeout;
-  // Animation loops are not hydration fences. Their DOM writes are observed.
-  // Keeping a scheduled rAF pending deadlocks background tabs on Wikipedia.
+  // Decorative animation loops are not work fences; their DOM writes still
+  // invalidate the scoped mutation certificate and its 150 ms quiet interval.
   if (q.idleCallback) instrument(q.idleCallback, cancelIdleCallback.bind(window), 'requestIdleCallback', 'cancelIdleCallback');
   window.MessageChannel = function() {
     const channel = new nativeChannel();
@@ -226,22 +285,42 @@
     // Server data alone is not evidence of an outstanding client hydration.
     return false;
   };
-  let checkpoint = false;
-  q.reason = () => document.readyState === 'loading' ? 'document' : q.inflight.size ? 'requests:' + Array.from(q.inflight.values(), r => r.url).join(',') : q.pending ? 'scheduled-work:' + q.pending :
+  q.reason = () => !loadFinished || document.readyState !== 'complete' ? 'document' : q.inflight.size ? 'requests:' + Array.from(q.inflight.values(), r => r.url).join(',') : q.pending ? 'scheduled-work:' + q.pending :
     performance.now() - q.lastChange < 150 ? 'dom-quiescence' : q.frameworkBusy() ? 'hydration' : q.scanBusy();
+  let checkpoint = false;
   q.checkpoint = () => {
-    if (checkpoint || q.ready()) return;
+    if (checkpoint || q.pending || !loadFinished || document.readyState !== 'complete' || q.ready()) return;
     checkpoint = true;
-    // Native timer avoids background rAF/idle starvation and wakes even when
-    // the only remaining fence is an unchanged decorative loading indicator.
-    q.timer(() => {
+    const quietLeft = 150 - (performance.now() - q.lastChange);
+    if (quietLeft > 0) {
+      q.timer(() => { checkpoint = false; q.checkpoint(); }, quietLeft);
+      return;
+    }
+    const version = q.version;
+    const certify = () => microtask(() => {
       checkpoint = false;
-      if (!q.reason()) q.certified = q.version;
-      for (const f of Array.from(q.listeners)) f();
-    }, Math.max(10, 150 - (performance.now() - q.lastChange)));
+      const ready = q.version === version && !q.pending && !q.frameworkBusy() && !q.scanBusy();
+      if (ready) q.certified = version;
+      // A persistent busy indicator must not spin native tasks. Work/mutations
+      // wake listeners directly; recheck CSS/decorative busy transitions too.
+      if (ready || q.version !== version || q.pending) notify();
+      else q.timer(notify, 50);
+    });
+    // Application idle callbacks are tracked above and must finish first.
+    // Once no work remains, drain a native task and its microtasks, then check
+    // the mutation generation and visible layout. Waiting for an extra native
+    // rAF here adds no application evidence and headless Chrome can throttle it
+    // to 1 Hz even with focus emulation. Input geometry still waits real frames.
+    const channel = new nativeChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close(); channel.port2.close(); certify();
+    };
+    channel.port2.postMessage(null);
   };
-  q.ready = () => document.readyState !== 'loading' && !q.pending && q.certified === q.version && !q.frameworkBusy();
+  q.ready = () => loadFinished && document.readyState === 'complete' && !q.pending && q.certified === q.version && !q.frameworkBusy();
   q.stamp = () => q.ready() ? [performance.timeOrigin, q.version] : null;
   addEventListener('DOMContentLoaded', q.restart); addEventListener('load', touch);
+  // Frame replacement is not a mutation of its owner element.
+  addEventListener('load', event => { if (event.target?.matches?.('iframe,frame')) touch(); }, true);
   try { new PerformanceObserver(list => { for (const entry of list.getEntries()) q.workMs += entry.duration; }).observe({type: 'longtask', buffered: true}); } catch (_) {}
 })();

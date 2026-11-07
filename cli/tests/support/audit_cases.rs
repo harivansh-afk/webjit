@@ -90,7 +90,45 @@ fn audit_t7_virtualized_recycled_rows() {
     let result = program(&run, "virtual", "first=read('list Records')\nscroll(2500)\ntail=read('list Records')\nassert 'ROW-001' in first and 'ROW-100' in tail\ndone('ROW-100')");
     recovered_or_incomplete(&result, "ROW-100");
 }
+#[test]
+#[ignore = "audit T7; owner slice 7: disposable stock Chromium"]
+fn audit_t7_cross_origin_frame_outside_read_scope_is_complete() {
+    let run = Run::new("audit_t7_frame_scope");
+    run.start();
+    let result = program(
+        &run,
+        "foreign-sibling",
+        "safe=read('region Safe')\nassert 'SAFE-71' in safe\ndone(safe)",
+    );
+    ready_exact(&result, "SAFE-71");
+    let whole = program(&run, "foreign-sibling", "done(read('main'))");
+    incomplete(&whole);
+    assert!(
+        whole["error"]
+            .as_str()
+            .unwrap()
+            .contains("reason=cross-origin"),
+        "{whole}"
+    );
+}
 read_case!(audit_t8_worker_updates, "worker", "WORKER-FRESH-71");
+
+#[test]
+#[ignore = "audit T8; owner slice 7: disposable stock Chromium"]
+fn audit_t8_held_worker_bootstrap_does_not_block_readiness() {
+    let run = Run::new("audit_t8_held_worker");
+    run.start();
+    let result = program(&run, "held-worker", "done(read('article'))");
+    ready_exact(&result, "HELD-WORKER-71");
+    assert!(result["wall_s"].as_f64().unwrap() < 3., "{result}");
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/audit/held-worker.js"));
+}
 read_case!(
     audit_t8_navigation_during_observation,
     "navigation",

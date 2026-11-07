@@ -16,6 +16,7 @@ pub async fn raw_snapshot(page: &Page) -> Result<Value> {
         meta["url"].as_str().unwrap_or_default(),
         meta["title"].as_str().unwrap_or_default(),
     )?;
+    mark_frame_scope(page, &mut tree).await?;
     // Raw fixture AX material contains only the main frame. Do not certify
     // document scope when child frames are absent from that raw payload.
     match page.cmd("Page.getFrameTree", json!({})).await {
@@ -41,6 +42,9 @@ pub fn tree_from_raw(raw: &Value) -> Result<Tree> {
     )?;
     if raw["completeness"]["complete"] == false {
         mark_partial(&mut tree);
+        if raw["completeness"]["reason"] == "cross-origin" {
+            tree.root.states.push("cross-origin".into());
+        }
     }
     Ok(tree)
 }
@@ -78,7 +82,24 @@ pub async fn complete_snapshot(page: &Page) -> Result<Tree> {
     Ok(tree)
 }
 
+async fn mark_frame_scope(page: &Page, tree: &mut Tree) -> Result<()> {
+    let scope = page
+        .eval(&format!(
+            "({}).call(window)",
+            include_str!("frame_scope.js")
+        ))
+        .await?;
+    if scope["partial"] == true {
+        mark_partial(tree);
+    }
+    if scope["crossOrigin"] == true {
+        tree.root.states.push("cross-origin".into());
+    }
+    Ok(())
+}
+
 async fn append_frames(page: &Page, tree: &mut Tree) -> Result<()> {
+    mark_frame_scope(page, tree).await?;
     let frames = match page.cmd("Page.getFrameTree", json!({})).await {
         Ok(frames) => frames,
         Err(_) => {
@@ -103,6 +124,16 @@ async fn append_frames(page: &Page, tree: &mut Tree) -> Result<()> {
         if depth > 32 || seen.len() >= 64 || !seen.insert(id) || remaining == 0 {
             mark_partial(tree);
             continue;
+        }
+        // The DOM scope scan already accounted for visible inaccessible owners.
+        // Do not address another renderer through this session's DOM domain.
+        match (origin, frame["frame"]["securityOrigin"].as_str()) {
+            (Some(parent), Some(child)) if parent != child => continue,
+            (None, _) | (_, None) => {
+                mark_partial(tree);
+                continue;
+            }
+            _ => {}
         }
         // An owner may detach or become inaccessible between these commands.
         // Keep the readable document, but never certify the omitted frame.
@@ -198,10 +229,20 @@ fn mark_partial(tree: &mut Tree) {
 async fn ax_material(page: &Page) -> Result<(Value, Value)> {
     // Measure before AX work, which can stall Chrome on very large documents.
     let meta = page
-        .eval("({url: location.href, title: document.title, elements: document.querySelectorAll('*').length})")
+        .eval(r#"({url: location.href, title: document.title, elements: document.querySelectorAll('*').length,
+            empty: location.href === 'about:blank' && document.readyState === 'complete' &&
+                !document.styleSheets.length && !document.adoptedStyleSheets.length &&
+                document.documentElement?.childNodes.length === 2 &&
+                document.head?.childNodes.length === 0 && document.body?.childNodes.length === 0 &&
+                !document.documentElement.attributes.length && !document.head.attributes.length && !document.body.attributes.length &&
+                !document.documentElement.shadowRoot && !document.head.shadowRoot && !document.body.shadowRoot})"#)
         .await
         .unwrap_or(Value::Null);
-    if meta["elements"].as_u64().unwrap_or_default() > 20_000 {
+    // The pre-navigation graph observation commonly sees a pristine blank tab.
+    // Initializing AX there keeps Chrome's full cache active while the next
+    // document loads, defeating the bounded path for a very large destination.
+    // A script-populated about:blank still takes the ordinary semantic AX path.
+    if meta["empty"] == true || meta["elements"].as_u64().unwrap_or_default() > 20_000 {
         return Ok((bounded_ax(page, None, 192).await?, meta));
     }
     page.enable_accessibility().await?;
@@ -231,6 +272,7 @@ pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
 
 pub(crate) fn subtree_from_ax(ax: &Value, url: &str, title: &str, backend: u64) -> Result<Tree> {
     let mut tree = build_tree(ax, url, title)?;
+    let cross_origin = ax["crossOrigin"] == true;
     let partial = ax["partial"] == true || tree.root.states.iter().any(|s| s == "partial");
     // AX can omit a plain container. CSS selected that physical subtree, so
     // retain its identity without inventing an interactive role or states.
@@ -252,6 +294,9 @@ pub(crate) fn subtree_from_ax(ax: &Value, url: &str, title: &str, backend: u64) 
             ..Default::default()
         };
     }
+    if cross_origin {
+        tree.root.states.push("cross-origin".into());
+    }
     Ok(tree)
 }
 
@@ -272,7 +317,7 @@ async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<
         r#"function() {{
         const root = this === window ? document : this;
         const nodes = [], parents = [], pending = [{{node:root,parent:-1,depth:0}}];
-        let inaccessible = false;
+        let inaccessible = false, crossOrigin = false;
         while(pending.length && nodes.length < {budget}) {{
           const {{node:n,parent,depth}} = pending.pop();
           if(depth >= 96) {{ inaccessible = true; continue; }}
@@ -281,16 +326,16 @@ async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<
           const index = nodes.length;
           nodes.push(n); parents.push(parent);
           const children = n.shadowRoot ? n.shadowRoot.childNodes : n.childNodes;
-          if(n.tagName === 'IFRAME') {{
-            try {{ if(n.contentDocument && pending.length + nodes.length < {budget}) pending.push({{node:n.contentDocument,parent:index,depth:depth+1}}); else inaccessible = true; }}
-            catch(_) {{ inaccessible = true; }}
+          if(n.tagName === 'IFRAME' || n.tagName === 'FRAME') {{
+            try {{ if(n.contentDocument && pending.length + nodes.length < {budget}) pending.push({{node:n.contentDocument,parent:index,depth:depth+1}}); else {{ inaccessible = true; crossOrigin ||= !n.contentDocument; }} }}
+            catch(_) {{ inaccessible = true; crossOrigin = true; }}
           }}
           for(let i=children.length-1;i>=0;i--) {{
             if(pending.length + nodes.length >= {budget}) {{ inaccessible = true; continue; }}
             pending.push({{node:children[i],parent:index,depth:depth+1}});
           }}
         }}
-        nodes.parents = parents; nodes.partial = pending.length > 0 || inaccessible;
+        nodes.crossOrigin = crossOrigin; nodes.parents = parents; nodes.partial = pending.length > 0 || inaccessible;
         return nodes;
     }}"#
     );
@@ -323,7 +368,7 @@ async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<
         let oid = array["result"]["objectId"].as_str().context("bounded DOM traversal failed")?;
         let (props, metadata) = tokio::try_join!(
             page.cmd("Runtime.getProperties",json!({"objectId":oid,"ownProperties":true})),
-            page.cmd("Runtime.callFunctionOn",json!({"objectId":oid,"functionDeclaration":r#"function(){return {parents:this.parents,partial:this.partial,title:document.title,
+            page.cmd("Runtime.callFunctionOn",json!({"objectId":oid,"functionDeclaration":r#"function(){return {parents:this.parents,partial:this.partial,crossOrigin:this.crossOrigin,title:document.title,
                 texts:this.map(n => n.nodeType === 3 && n.parentElement?.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !n.parentElement.closest('[aria-hidden=true],[inert]') ? n.nodeValue : null)}}"#,"returnByValue":true})),
         )?;
         let parents = metadata["result"]["value"]["parents"].as_array().context("DOM parents")?;
@@ -373,7 +418,7 @@ async fn bounded_ax(page: &Page, backend: Option<u64>, budget: usize) -> Result<
         // carry semantic controls; overviews expose literal visible text.
         // Missing/ignored DOM nodes must retain children so they can be spliced.
         partial |= link_dom_parents(&mut nodes, parents);
-        Ok(json!({"nodes":nodes,"partial":partial}))
+        Ok(json!({"nodes":nodes,"partial":partial,"crossOrigin":metadata["result"]["value"]["crossOrigin"]}))
     }.await;
     let _ = page
         .cmd("Runtime.releaseObjectGroup", json!({"objectGroup":group}))

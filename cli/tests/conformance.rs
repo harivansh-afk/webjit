@@ -126,6 +126,7 @@ impl Server {
                                 | "long_poll/stream"
                                 | "long_poll/events"
                                 | "submit_navigation/suggestions.js"
+                                | "audit/held-worker.js"
                         ) {
                             // Exercise both no response and headers with an unfinished
                             // body. Keep serving other requests while these stay open.
@@ -1398,6 +1399,29 @@ fn readiness_budget_is_readable_evidence_not_program_failure() {
                         .contains("Continuous activity")),
             "{result}"
         );
+    }
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn empty_document_is_an_explicit_complete_observation() {
+    let run = Run::new("empty_document");
+    run.start();
+    for url in [
+        format!("{}/empty_document/index.html", run.server.base),
+        "about:blank".into(),
+    ] {
+        let result = run.cli(&["look", &url]);
+        assert_eq!(result["completeness"]["complete"], true, "{result}");
+        let text = result["text"].as_str().unwrap();
+        assert!(
+            text.contains("(empty document: no content rendered)"),
+            "{result}"
+        );
+        assert!(result["wall_s"].as_f64().is_some(), "{result}");
+        let text = run.cli(&["get", "text"]);
+        assert_eq!(text["completeness"]["complete"], true, "{text}");
+        assert_eq!(text["ready"], true, "{text}");
     }
 }
 
