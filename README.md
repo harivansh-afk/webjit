@@ -33,6 +33,7 @@ webjit doctor
 claude mcp add webjit -- webjit mcp
 codex mcp add webjit -- webjit mcp
 webjit look https://example.com
+webjit --json look https://example.com  # structured observation/replay status
 ```
 
 webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on first use. Linux arm64 users should install Chromium with their package manager and, if needed, set `WEBJIT_CHROMIUM` to its executable. Patched Chromium remains available through the Nix package or `webjit browser install --manifest <URL>`.
@@ -74,7 +75,7 @@ done({"title": read('heading'), "price": read_re(r'£\d+\.\d+')})
 
 Chrome must already expose a local DevTools endpoint; an ordinary running browser cannot be attached.
 `webjit browser attach http://127.0.0.1:9222`
-Sessions use new background tabs sharing that profile's login and cookies.
+Sessions use new background tabs sharing that profile's login, cookies and account authority. JS and SDK requests can act with those accounts.
 `webjit browser detach` returns to the owned browser. See [attachment setup](docs/REFERENCE.md#attach-your-chrome).
 
 ## Optional Claude Code hook

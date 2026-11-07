@@ -32,7 +32,7 @@ The authoritative schemas and server instructions are in [mcp.rs](../cli/src/mcp
 | `do` | Required `task`; optional `program`, `reuse`, `args`, `base`, `confirm_writes`, `session` | Answer, final URL and execution evidence; failed execution returns DEOPT step/reason and a fresh brief with the MCP error flag. |
 | `screenshot` | Optional `session` | Viewport JPEG image plus URL text. |
 
-`look` includes typed controls and refs, observed data calls, compiled `sdk:` signatures, source functions, reusable programs and `route:` suggestions when available. A route is guidance; resolve its slots from live page state. Text results have no structured-content wrapper.
+`look` includes typed controls and refs, observed data calls, compiled `sdk:` signatures, source read recipes, reusable programs and `route:` suggestions when available. A route is guidance; resolve its slots from live page state. Text results have no structured-content wrapper.
 
 Pass the full user request unchanged as `task`. Prefer a whole-task `do` beginning with `navigate(url)` for a fresh task. Use `look(url,task)` when inspecting first or trying replay. After look, continue the current page without navigating again. A replayed answer completes the task.
 
@@ -106,7 +106,7 @@ Fetch writes need user authorization and `allow_write=True`. Compiled site funct
 
 ## CLI
 
-`webjit --help` lists the current surface. Global flags: `--cdp ENDPOINT`, `--session NAME`, `--json`, `--verbose`, `--help`, `--version`. Put the timing flag `--profile` before the subcommand (for example `webjit --profile look URL`); `backfill --profile PATH` selects browser history instead. JSON selects machine-readable output.
+`webjit --help` lists the current surface. Global flags: `--cdp ENDPOINT`, `--session NAME`, `--json`, `--help`, `--version`. Put the timing flag `--profile` before the subcommand (for example `webjit --profile look URL`); `backfill --profile PATH` selects browser history instead. JSON selects machine-readable output, including `look` and `do`. A look has `kind: page`, `replay`, or `incomplete`; replay carries the current program fields (`success`, `answer`, `replayed`, `deopts`, observations and action outcomes). Every result has `ok`; execution failures exit nonzero. A delivered incomplete look observation keeps exit zero; inspect its completeness before making content claims. The prompt hook reads these fields, so answer text cannot masquerade as a replay marker.
 
 | Command | Arguments / options |
 |---|---|
@@ -154,7 +154,7 @@ webjit browser detach
 
 Use a non-default profile directory for remote debugging. An ordinary running browser without CDP cannot be attached. Omitting the endpoint tries local `DevToolsActivePort` files and then the conventional loopback endpoint; custom profiles usually require an explicit endpoint. `--cdp` / `WEBJIT_CDP` override saved attachment preferences. An unavailable attachment fails with recovery steps.
 
-Attached sessions create background tabs sharing the existing profile. Reads, actions, settle and cookie-bearing fetch/SDK calls work there; focus emulation keeps the page active without selecting its tab. webjit closes only tabs it created. Detach and owned-browser stop leave external Chrome running. `browser foreground on|off` currently records a preference only; foreground retry/restoration is not implemented.
+Attached sessions create background tabs sharing the existing profile. Reads, actions, settle and cookie-bearing fetch/SDK calls work there; focus emulation keeps the page active without selecting its tab. webjit closes only tabs it created. Detach and owned-browser stop leave external Chrome running. Foreground retry preferences are unsupported. Use an owned headed browser for manual login. Attached JS and SDK requests carry the profile's account authority.
 
 ### Prompt hook
 
@@ -180,7 +180,7 @@ webjit do --reuse ID --args '{"p1":"Dune"}' --task TASK
 webjit do replacement.py --base ID --task TASK
 webjit jit ingest RECORDING --atlas DIR
 webjit jit compile RECORDINGS_DIR --atlas DIR [--out DIR] [--host HOST]
-webjit jit explore ORIGIN --cdp ENDPOINT --atlas DIR [--goal TASK]
+webjit jit explore ORIGIN --atlas DIR
 webjit graph seed --platform mediawiki
 webjit graph seed --platform wordpress --host https://wptavern.com/
 webjit graph route --scope mediawiki --from TYPE_ID --goal 'read first paragraph'
@@ -188,7 +188,7 @@ webjit graph route --scope mediawiki --from TYPE_ID --goal 'read first paragraph
 
 Brackets indicate optional arguments, not literal shell text. Atlas options default to local storage when omitted. There is no separate atlas or sources CLI command. Inspect available `site` functions through look and use them from Python. [The compiler](JIT-RUST.md) ingests observed JSON/HTML reads into host endpoints and shared positively fingerprinted platform shapes. Unknown platforms stay host-local. Static exploration uses bounded same-origin GETs without browser cookies or scripts. Normal programs learn dynamic sites through observed traffic.
 
-[Sources](SOURCES.md) add page-local hydration and JSON-LD functions; passive collection is wired into look. Sitemap discovery is an opt-in library facility, not a normal automatic crawl. [Graph](GRAPH.md) records observed transitions and retrieves route suggestions; it does not execute retrieved routes. Seed uses public static GETs and requires a positive platform fingerprint. Source/graph inspection must retain provenance; discovery URLs are not answer evidence.
+[Sources](SOURCES.md) collect page-local hydration and JSON-LD snapshots during look. The sources section supplies executable `js(...)` or `read_lines('main')` recipes; snapshot labels are descriptions, and there is no hydration/jsonld callable namespace. Source rankings use priors until feedback is wired into the runtime. Sitemap discovery is an opt-in library facility, not a normal automatic crawl. [Graph](GRAPH.md) records observed transitions and retrieves route suggestions; it does not execute retrieved routes. Seed uses public static GETs and requires a positive platform fingerprint. Source/graph inspection must retain provenance; discovery URLs are not answer evidence.
 
 ## Environment and local data
 
@@ -197,13 +197,13 @@ Brackets indicate optional arguments, not literal shell text. Atlas options defa
 | `WEBJIT_CDP` | Explicit endpoint; overrides saved attachment and owned startup. |
 | `WEBJIT_SESSION` | Default session, overridden by `--session`. |
 | `WEBJIT_CHROMIUM` | Browser executable, overriding discovery. |
-| `WEBJIT_JIT` | `0` disables recording and compilation. |
+| `WEBJIT_JIT` | `0` disables recording and compilation; source snapshots and graph observations still persist during look. |
 | `WEBJIT_NO_SCREENSHOT` | `1` disables program screenshot capture. |
-| `WEBJIT_PROFILE_JSON` | Append settle timing diagnostics to this path. |
+| `WEBJIT_PROFILE_JSON` | Private JSONL timing output; rotate at 1 MiB with one `.1` backup. At most 4096 recent spans stay in memory. |
 | `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_RUNTIME_DIR` | Override local storage/state/session roots. |
 | `CLAUDE_CONFIG_DIR` | User settings directory for global hook installation. |
 
-`WEBJIT_CHROMIUM_DEFAULT` is a build-time Nix setting. Installer-only variables are documented in the README. `doctor` prints resolved paths and connection/storage status.
+`WEBJIT_CHROMIUM_DEFAULT` is a build-time Nix setting. Installer-only variables are documented in the README. `doctor` performs read-only discovery, a two-second version/CDP probe, and one bounded storage traversal (10000 files / 300 ms). It reports install provenance, permission-based writability, filesystem free bytes, retained sensitive-data categories and detected corrupt/stale stores. `storage.complete=false` means accounting was cut short. It never starts Chrome or attaches a tab; schema inspection skips files above 2 MiB and reports them as unverified.
 
 Data defaults to `~/.local/share/webjit` on Linux or `~/Library/Application Support/webjit` on macOS, unless XDG overrides it. State uses the platform state directory (or data/state fallback); session mappings use a private runtime directory keyed by the data root, with a private temporary fallback.
 
@@ -224,3 +224,10 @@ Data defaults to `~/.local/share/webjit` on Linux or `~/Library/Application Supp
 ```
 
 Post-program ingest runs in a detached instance of the executable. It cannot change the completed task's result. Successful ingest deletes raw recordings; failure diagnostics are retained under a bounded run limit. Profiles, registry programs, atlas snapshots and requested screenshots persist locally and can contain private site data.
+
+
+Automatic `screenshot` output is private (directory 0700, files 0600). Its managed manifest retains at most 100 images, 64 MiB and seven days, pruning at the next automatic capture. Explicit `screenshot --out PATH` writes a private file and stays outside automatic retention, including paths inside the screenshot directory. Images expose unmasked viewport content. MCP screenshot images go to the host client; program screenshot captures are counted and discarded.
+
+MCP keeps at most 32 inactive/reusable session handles in memory; evicting a handle preserves its on-disk tab mapping. Session names accept 1–96 bytes and persisted ref histories retain at most 2048 identities and 256 KiB of labels; labels above 4 KiB are omitted from repair history. Ref, task and navigation sidecars use bounded diagnostic reads and private atomic replacement. Preserve corrupt originals before repair/removal. `close` holds the session lock, checks the saved endpoint, confirms target closure and removes the session's sidecars; stable lock files remain in place.
+
+Observation limits fail incomplete: AX trees stop at 96 levels, 100000 nodes and 16 MiB of copied text. Visible cross-origin/detached frames, frame budgets or invalid AX/DOM relationships make document scope partial. Raw fixtures contain main-frame AX only, so raw snapshots remain incomplete when child frames exist. Read an accessible selected subtree to recover narrower evidence. Compact output carries coverage from emitted refs, including clipped labels/values, instead of treating a literal ellipsis in page content as truncation.
