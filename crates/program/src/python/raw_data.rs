@@ -26,8 +26,60 @@ impl Executor {
                     self.tree = None;
                     let expr = s(0)?;
                     let safe_expr = optional_attribute_read(&expr).unwrap_or_else(|| expr.clone());
+                    // A stored contract admits js only when the first run proved
+                    // every call read-only; anything else is refused before dispatch.
+                    if self.writes.expected.is_some() && !self.writes.js_read_only {
+                        let reason = "JavaScript has unclassified write effects; inspect the page and run a new program with explicit authorization".to_owned();
+                        self.failure = Some(RuntimeFailure {
+                            class: FailureClass::Contract,
+                            phase: self.dispatch_phase,
+                            message: reason.clone(),
+                        });
+                        self.writes.failed = Some(reason.clone());
+                        return Err(reason);
+                    }
+                    // Fail closed: an unobserved or interrupted evaluation stays an unknown write.
+                    let attempted = self.writes.attempted;
                     self.dispatched();
-                    let value = self.env(surface.js(&safe_expr)).await?;
+                    self.record_action(
+                        serde_json::json!({"kind":"js","write":true,"outcome":"unknown"}),
+                    );
+                    let (value, effect) = self.env(surface.js_observed(&safe_expr)).await?;
+                    let read_only = effect.as_ref().is_some_and(|e| {
+                        !e.dom_mutated
+                            && !e.navigation_started
+                            && !e.url_changed
+                            && !e.value_changed
+                            && !e.form_submitted
+                            && !e.non_get_request
+                    });
+                    if let Some(report) = self
+                        .action_outcomes
+                        .iter_mut()
+                        .rev()
+                        .find(|a| a["kind"] == "js")
+                    {
+                        if let Some(effect) = &effect {
+                            report["effect"] = serde_json::json!(effect);
+                        }
+                        if read_only {
+                            report["write"] = serde_json::json!(false);
+                            report["outcome"] = serde_json::json!("read");
+                        }
+                    }
+                    if read_only {
+                        self.writes.attempted = attempted;
+                    } else if self.writes.expected.is_some() {
+                        // A stored read contract never covers page-changing JavaScript.
+                        let reason = "JavaScript changed the page outside its stored read contract; inspect the page and run a new program with explicit authorization".to_owned();
+                        self.failure = Some(RuntimeFailure {
+                            class: FailureClass::Contract,
+                            phase: self.dispatch_phase,
+                            message: reason.clone(),
+                        });
+                        self.writes.failed = Some(reason.clone());
+                        return Err(reason);
+                    }
                     if value.is_null() {
                         self.sdk_warnings
                             .push("js read returned None (missing node or value)".into());
@@ -147,8 +199,14 @@ impl Executor {
                                 )
                             })
                         });
+                    let bytes = response["bytes_read"]
+                        .as_u64()
+                        .or_else(|| response["text"].as_str().map(|t| t.len() as u64))
+                        .unwrap_or_else(|| response["body"].to_string().len() as u64);
                     self.record_action(serde_json::json!({"kind":"fetch", "write":write,
-                        "allow_write":boolean(args, 4, "allow_write", false)?, "mutation":mutation}));
+                        "allow_write":boolean(args, 4, "allow_write", false)?, "mutation":mutation,
+                        "method":method, "url":fetch_url.as_str(), "status":response["status"], "bytes":bytes,
+                        "complete":response["truncated"] != true && response["encoding_errors"] != true}));
                     response
                 }
             };

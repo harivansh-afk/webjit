@@ -62,21 +62,8 @@ impl Executor {
             self.action_serial += 1;
         }
         // Runtime dispatch sees the original host name even through Python aliases.
-        // Arbitrary JavaScript has no verifiable effect contract, including fetch().
-        if name == "js" {
-            if self.writes.expected.is_some() {
-                let reason = "JavaScript has unclassified write effects; inspect the page and run a new program with explicit authorization".to_owned();
-                self.failure = Some(RuntimeFailure {
-                    class: FailureClass::Contract,
-                    phase: self.dispatch_phase,
-                    message: reason.clone(),
-                });
-                self.writes.failed = Some(reason.clone());
-                return Err(reason);
-            }
-            self.writes.attempted = true;
-            self.record_action(serde_json::json!({"kind":"js","write":true,"outcome":"unknown"}));
-        } else if !FUNCTIONS.contains(&name) {
+        // JavaScript is classified by its observed page effect in raw_host.
+        if name != "js" && !FUNCTIONS.contains(&name) {
             self.record_action(serde_json::json!({"kind":"unknown","outcome":"rejected"}));
             self.writes.failed =
                 Some("unknown host effects; inspect the program before replay".into());

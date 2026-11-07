@@ -276,6 +276,57 @@ fn unknown_hosts_only_see_published_platform_descriptors() {
     assert_eq!(found[0].0.id, "published");
 }
 #[test]
+fn brief_leads_with_saved_programs_their_task_parameters_and_call_syntax() {
+    let task = "https://books.test/ price of Dune";
+    let source =
+        "navigate('https://books.test/')\nclick(find('Dune')[0])\ndone(read('p.price_color'))";
+    // The recorded click was a GET link navigation: a read-only program.
+    let link_click = json!({"kind":"click","graph_target":{"role":"link"},"effect":{"navigation_started":true,"request_started":true,"non_get_request":false}});
+    let mut saved = from_program(
+        task,
+        source,
+        goal_slots(task, source).unwrap(),
+        &[],
+        &evidence(),
+        &[link_click],
+    )
+    .unwrap();
+    saved.id = "saved".into();
+    saved.name = "book_price".into();
+    saved.named = true;
+    assert!(saved.contract.proven, "{:?}", saved.contract);
+    let hint = catalog(vec![saved.clone()]).brief_section("https://books.test/", "", None, 1400);
+    assert!(hint.starts_with("functions: book_price("), "{hint}");
+    assert!(
+        hint.contains("; task: price of Dune; run book_price(")
+            && hint.contains("p1=\"Dune\"")
+            && hint.contains(", or look(url, task)"),
+        "{hint}"
+    );
+    assert!(!hint.contains("https://books.test/ price"), "{hint}");
+    let two = catalog(vec![saved, function("api", "get_price", host())]).brief_section(
+        "https://books.test/",
+        "",
+        None,
+        1400,
+    );
+    let lines = two.lines().collect::<Vec<_>>();
+    assert!(lines[0].starts_with("functions: book_price("), "{two}");
+    let api = lines
+        .iter()
+        .find(|l| l.starts_with("  get_price("))
+        .unwrap_or_else(|| panic!("{two}"));
+    assert!(
+        api.contains("; run get_price(query=str)") && !api.contains("look("),
+        "{two}"
+    );
+    assert!(!lines.iter().any(|l| l.trim_end().ends_with(':')), "{two}");
+    assert_eq!(
+        catalog(vec![]).brief_section("https://books.test/", "", None, 1400),
+        "functions: none"
+    );
+}
+#[test]
 fn rendering_is_budgeted_and_shares_stable_callable_names_with_prelude() {
     let mut verbose = function("verbose", "article", host());
     verbose.named = true;

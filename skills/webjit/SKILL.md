@@ -5,10 +5,13 @@ description: Complete browser tasks with persistent Chrome and named, guarded Py
 
 # webjit
 
-Start with `look(url, task)`, passing the user's full request unchanged as task.
-A matching proven read task can return its live answer immediately; if so, the
-task is complete. Otherwise the brief's `functions:` hint lists saved functions for this site. If one fits,
-call `run(name, params)` to complete the task with live evidence. Use
+Start with `look(url, task)`, passing the user's request verbatim as task.
+A matching proven read task replays live: a result starting `replayed live now`
+is the current answer, so report it and do not run `do`. Otherwise the brief
+starts with `functions:`, the site's saved programs and functions with the task
+each answered and how to run it. If one fits,
+call `run(name, params)` to complete the task with live evidence. A `look`
+without task reuses the session's last task. Use
 `functions(site, query)` for the full ranked list, signatures, docs, sample rows
 and statistics. Samples illustrate shape; only a live call supplies answers.
 
@@ -21,8 +24,9 @@ ranked candidates. Never close the browser.
 
 On a partial page, read a scoped element or table; document-wide read_re can
 fail on an unrelated inaccessible frame. Prefer table('table') and observed
-cells for structured fields. Arbitrary js is unproven and prevents saving;
-the current URL is already in look. After DEOPT, repair with another do using
+cells for structured fields. js that changes the page is unproven and prevents
+saving; read-only js is classified by its settled effect. The current URL is
+already in look. After DEOPT, repair with another do using
 the original full task, then call done(answer, save="name") when the task is
 complete, even if the error context already showed the needed values.
 

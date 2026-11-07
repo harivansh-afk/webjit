@@ -83,6 +83,7 @@ struct MockSurface {
     predispatch_error: Mutex<Option<&'static str>>,
     pending_settles: AtomicUsize,
     no_box: bool,
+    js_mutates: bool,
     delay: Duration,
     active: Arc<AtomicUsize>,
     peak: Arc<AtomicUsize>,
@@ -91,6 +92,7 @@ impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
             table_data: None,
+            js_mutates: false,
             no_effect: false,
             ready: true,
             url: Mutex::new(trees[0].url.clone()),
@@ -263,12 +265,75 @@ impl Surface for MockSurface {
         }
         Ok(serde_json::json!({"items":[{"name":"Observed","url":"https://example.com/detail"}]}))
     }
+    async fn js_observed(
+        &self,
+        expr: &str,
+    ) -> Result<(serde_json::Value, Option<webjit_core::Effect>), SurfaceError> {
+        let value = self.js(expr).await?;
+        Ok((
+            value,
+            Some(webjit_core::Effect {
+                dom_mutated: self.js_mutates,
+                ..Default::default()
+            }),
+        ))
+    }
     async fn url(&self) -> Result<String, SurfaceError> {
         self.record("url".into())?;
         Ok(self.url.lock().unwrap().clone())
     }
 }
 
+#[tokio::test]
+async fn javascript_is_classified_by_its_settled_effect_and_replays_under_a_read_contract() {
+    let src = "x = js('document.title')\ndone(x)";
+    let mut proven = None;
+    for (mutates, replay) in [(false, false), (true, false), (false, true), (true, true)] {
+        let mut page = MockSurface::new(vec![fixture()]);
+        page.js_mutates = mutates;
+        let page = Arc::new(page);
+        let mut exec = Executor::new(page.clone()).with_sdk(None);
+        if replay {
+            exec = exec.with_write_contracts(proven.as_ref().unwrap());
+        }
+        let result = exec.run_python(src).await;
+        let kinds = webjit_program::write_kinds(src, &exec.action_outcomes);
+        if !mutates {
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert!(kinds.is_empty(), "{kinds:?}");
+            assert!(!exec.write_attempted());
+            assert_eq!(exec.action_outcomes[0]["outcome"], "read");
+            let proof = exec.proof_summary().unwrap().clone();
+            assert_eq!(
+                proof.get("__webjit_js_read_only:1").map(String::as_str),
+                Some("guard")
+            );
+            proven = Some(proof);
+        } else if !replay {
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert_eq!(kinds, vec![webjit_program::WriteKind::Unknown]);
+            assert!(exec.write_attempted());
+            // A first run whose js changed the page never earns the js read proof,
+            // so a contract from it refuses js before dispatch.
+            let unproven = exec.proof_summary().unwrap().clone();
+            assert!(!unproven.contains_key("__webjit_js_read_only:1"));
+            let page = Arc::new(MockSurface::new(vec![fixture()]));
+            let mut refused = Executor::new(page.clone())
+                .with_sdk(None)
+                .with_write_contracts(&unproven);
+            let refusal = refused.run_python(src).await;
+            assert_eq!(refusal.status, Status::Deopt);
+            assert_eq!(page.count("js"), 0, "{:?}", page.calls());
+        } else {
+            assert_eq!(result.status, Status::Deopt);
+            assert!(
+                result.reason.contains("changed the page"),
+                "{}",
+                result.reason
+            );
+        }
+    }
+}
 #[tokio::test]
 async fn python_computes_over_structured_reads_in_one_session() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));

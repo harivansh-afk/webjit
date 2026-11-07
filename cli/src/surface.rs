@@ -931,6 +931,16 @@ impl Surface for ChromeSurface {
         self.invalidate().await;
         self.page.js(expression).await.map_err(err)
     }
+    async fn js_observed(&self, expression: &str) -> Result<(Value, Option<Effect>), SurfaceError> {
+        self.record_action("js", None, expression).await;
+        self.invalidate().await;
+        let mark = self.settler.mark_action(None).await.map_err(err)?;
+        let value = self.page.js(expression).await.map_err(err)?;
+        self.settle().await?;
+        let effect = self.settler.effect(mark).await.map_err(err)?;
+        // An undecodable effect report classifies as unknown rather than read-only.
+        Ok((value, serde_json::from_value(effect).ok()))
+    }
     async fn fetch(
         &self,
         url: &str,

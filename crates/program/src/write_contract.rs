@@ -11,6 +11,9 @@ pub fn replay_eligible(proof: &BTreeMap<String, String>) -> bool {
     proof.get(RUNTIME_KEY).is_some_and(|kind| kind == "guard")
 }
 pub const KEY: &str = "__webjit_write_contracts:";
+/// First-run proof that every JavaScript call settled without a page effect.
+/// Only such programs may dispatch js again under a stored contract.
+pub const JS_READ_KEY: &str = "__webjit_js_read_only:1";
 #[derive(Default)]
 pub(super) struct Writes {
     // None collects first-run effects. Some installs a stored replay contract,
@@ -20,6 +23,7 @@ pub(super) struct Writes {
     pub seen: HashSet<String>,
     pub failed: Option<String>,
     pub attempted: bool,
+    pub js_read_only: bool,
 }
 pub(super) fn digest(value: &Value) -> String {
     format!("{:x}", Sha256::digest(value.to_string().as_bytes()))
@@ -156,6 +160,7 @@ impl Executor {
     /// Set even for an empty proof: legacy writes without a contract fail before dispatch.
     pub fn with_write_contracts(mut self, proof: &BTreeMap<String, String>) -> Self {
         self.writes.expected = Some(Vec::new());
+        self.writes.js_read_only = proof.get(JS_READ_KEY).is_some_and(|kind| kind == "guard");
         for key in proof.keys().filter_map(|k| k.strip_prefix(KEY)) {
             match serde_json::from_str(key) {
                 Ok(contracts) => self.writes.expected = Some(contracts),
@@ -253,6 +258,14 @@ impl Executor {
         }
         if let Some(proof) = &mut self.proof_summary {
             proof.insert(RUNTIME_KEY.into(), "guard".into());
+            let js = self
+                .action_outcomes
+                .iter()
+                .filter(|a| a["kind"] == "js")
+                .collect::<Vec<_>>();
+            if !js.is_empty() && js.iter().all(|a| a["write"] == false) {
+                proof.insert(JS_READ_KEY.into(), "guard".into());
+            }
         }
         if !self.writes.reports.is_empty() {
             if let Some(proof) = &mut self.proof_summary {

@@ -126,6 +126,8 @@ pub enum LookResult {
         url: String,
         title: String,
         completeness: Value,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        task_source: Option<&'static str>,
     },
     Replay {
         #[serde(flatten)]
@@ -145,8 +147,20 @@ impl LookResult {
     }
     pub fn text(&self) -> String {
         match self {
+            Self::Page {
+                text,
+                task_source: Some(source),
+                ..
+            } => format!("task: ({source})\n{text}"),
             Self::Page { text, .. } | Self::Incomplete { text, .. } => text.clone(),
             Self::Replay { result } => result.text(),
+        }
+    }
+    fn set_task_source(&mut self, source: &'static str) {
+        match self {
+            Self::Page { task_source, .. } => *task_source = Some(source),
+            Self::Replay { result } => result.task_source = Some(source),
+            Self::Incomplete { .. } => {}
         }
     }
     pub fn success(&self) -> bool {
@@ -340,6 +354,32 @@ impl Ops {
         url: Option<&str>,
         task: Option<&str>,
     ) -> Result<LookResult> {
+        valid_name(name)?;
+        // A session remembers the last task any tool received; a taskless look
+        // matches against it instead of against nothing.
+        let remembered: Option<String> = if task.is_none() {
+            read_json(&session::path(name).with_extension("request.json"))?
+        } else {
+            None
+        };
+        let Some(remembered) = remembered else {
+            return self.look_resolved(name, url, task).await;
+        };
+        match self.look_resolved(name, url, Some(&remembered)).await {
+            Ok(mut result) => {
+                result.set_task_source("from session");
+                Ok(result)
+            }
+            Err(error) => Err(error.context("task: (from session)")),
+        }
+    }
+
+    async fn look_resolved(
+        &self,
+        name: &str,
+        url: Option<&str>,
+        task: Option<&str>,
+    ) -> Result<LookResult> {
         let setup =
             tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.open_session(name, None))
                 .await;
@@ -404,6 +444,7 @@ impl Ops {
                 url: brief.url,
                 title: brief.title,
                 completeness: brief.completeness,
+                task_source: None,
             })
         })
         .await
@@ -440,8 +481,10 @@ impl Ops {
             !task.trim().is_empty(),
             "task is empty; pass the user's request"
         );
-        let (b, s, _lock) = self.open_session(name, None).await?;
+        valid_name(name)?;
+        // Session task memory is independent of whether the browser opens.
         write_state(&session::path(name).with_extension("request.json"), &task)?;
+        let (b, s, _lock) = self.open_session(name, None).await?;
         let pending_path = session::path(name).with_extension("task.json");
         let prior: Option<program::Continuation> = read_json(&pending_path)?;
         // Navigation evidence belongs to the task, including successful intermediate do calls.

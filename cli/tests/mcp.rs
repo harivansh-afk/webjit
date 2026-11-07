@@ -147,7 +147,11 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
         assert_ne!(repaired["isError"], true, "{repaired}");
         let replay = client.call(12, "look", json!({"url":url,"task":repair_task,"session":session})).await?;
         let text = replay["content"][0]["text"].as_str().unwrap();
-        assert!(text.starts_with("url:") && text.contains("functions:"), "{text}");
+        assert!(text.starts_with("functions:") && text.contains("url:"), "{text}");
+        // A taskless look matches against the session's last task.
+        let remembered = client.call(13, "look", json!({"url":url,"session":session})).await?;
+        let text = remembered["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("task: (from session)"), "{text}");
         Ok(())
     }.await;
     drop(client.input.take());
@@ -225,6 +229,90 @@ async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
             .await??
             .success()
     );
+    std::fs::remove_dir_all(data)?;
+    Ok(())
+}
+
+/// Session task memory needs no browser: do records the task before opening one,
+/// and a taskless look resolves it even when the browser is unavailable.
+#[tokio::test]
+async fn mcp_session_remembers_the_last_task_for_taskless_look() -> anyhow::Result<()> {
+    let data = support::unique_root("mcp-session-task");
+    std::fs::create_dir_all(&data)?;
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_webjit"));
+    support::isolated(&mut command, &data)
+        .arg("mcp")
+        .env("WEBJIT_CHROMIUM", data.join("no-browser"));
+    let mut child = Command::from(command)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut client = Client {
+        input: child.stdin.take(),
+        output: BufReader::new(child.stdout.take().unwrap()),
+        child,
+    };
+    client
+        .request(
+            1,
+            "initialize",
+            json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"t", "version":"1"}}),
+        )
+        .await?;
+    client
+        .send(json!({"jsonrpc":"2.0", "method":"notifications/initialized"}))
+        .await?;
+    let list = client.request(2, "tools/list", json!({})).await?;
+    let description = |name: &str| {
+        list["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == name)
+            .unwrap()["description"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let look = description("look");
+    assert!(
+        look.contains("verbatim")
+            && look.contains("replayed live now")
+            && look.contains("last task"),
+        "{look}"
+    );
+    assert!(description("do").contains("verbatim"));
+    let task = "Read the invoice total at https://invoice.test/";
+    let attempt = client
+        .call(
+            3,
+            "do",
+            json!({"task":task, "program":"done(read('main'))", "session":"memory"}),
+        )
+        .await?;
+    assert_eq!(attempt["isError"], true, "{attempt}");
+    let taskless = client
+        .call(
+            4,
+            "look",
+            json!({"url":"https://invoice.test/", "session":"memory"}),
+        )
+        .await?;
+    let text = taskless["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("task: (from session)"), "{text}");
+    let fresh = client
+        .call(
+            5,
+            "look",
+            json!({"url":"https://invoice.test/", "session":"fresh"}),
+        )
+        .await?;
+    let text = fresh["content"][0]["text"].as_str().unwrap();
+    assert!(!text.contains("from session"), "{text}");
+    drop(client.input.take());
+    tokio::time::timeout(Duration::from_secs(10), client.child.wait()).await??;
     std::fs::remove_dir_all(data)?;
     Ok(())
 }

@@ -71,6 +71,7 @@ fn sample_excerpt(value: &Value) -> Value {
 impl Catalog {
     /// Character budget includes header, whitespace, and the top function's real sample.
     /// Omit complete entries instead of truncating call syntax or JSON.
+    /// One entry per line: signature, the task it answered, and how to run it.
     pub fn brief_section(
         &self,
         url: &str,
@@ -78,6 +79,8 @@ impl Catalog {
         page_type: Option<&str>,
         max_chars: usize,
     ) -> String {
+        const HEADER: &str = "functions: ";
+        const SEPARATOR: &str = "\n  ";
         let mut entries = Vec::new();
         let mut sample = String::new();
         for (f, _, _) in self.rank(url, task, page_type, self.functions.len()) {
@@ -93,7 +96,7 @@ impl Catalog {
                     continue;
                 }
             }
-            let line = self.signature(&f);
+            let line = self.hint_line(&f);
             let first_sample = if entries.is_empty() {
                 f.sample
                     .as_ref()
@@ -102,7 +105,7 @@ impl Catalog {
                         crate::privacy::scrub(&mut row);
                         let excerpt = sample_excerpt(&row);
                         format!(
-                            "\n  sample: {excerpt}{}",
+                            "{SEPARATOR}sample: {excerpt}{}",
                             if excerpt == row { "" } else { " (excerpt)" }
                         )
                     })
@@ -110,9 +113,9 @@ impl Catalog {
             } else {
                 String::new()
             };
-            let size = "functions: ".len()
+            let size = HEADER.len()
                 + entries.iter().map(String::len).sum::<usize>()
-                + entries.len() * 2
+                + entries.len() * SEPARATOR.len()
                 + line.len()
                 + sample.len()
                 + first_sample.len();
@@ -127,15 +130,59 @@ impl Catalog {
                 break;
             }
         }
-        if entries.is_empty() {
-            if max_chars >= "functions: none".len() {
+        let Some((first, rest)) = entries.split_first() else {
+            return if max_chars >= "functions: none".len() {
                 "functions: none".into()
             } else {
                 String::new()
-            }
-        } else {
-            format!("functions: {}{sample}", entries.join(", "))
+            };
+        };
+        let mut out = format!("{HEADER}{first}{sample}");
+        for entry in rest {
+            out.push_str(SEPARATOR);
+            out.push_str(entry);
         }
+        out
+    }
+    /// Signature, the task the function answered, and a concrete call.
+    pub fn hint_line(&self, f: &Function) -> String {
+        let mut line = self.signature(f);
+        let task = f
+            .docstring
+            .task
+            .split_whitespace()
+            .skip_while(|word| word.contains("://"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !task.is_empty() {
+            let shown = if task.chars().count() > 90 {
+                format!("{}…", task.chars().take(89).collect::<String>())
+            } else {
+                task.clone()
+            };
+            line.push_str(&format!("; task: {shown}"));
+        }
+        let args = f
+            .signature
+            .params
+            .iter()
+            .map(|p| {
+                format!(
+                    "{}={}",
+                    p.name,
+                    p.default
+                        .as_ref()
+                        .map(literal)
+                        .unwrap_or_else(|| p.r#type.python().to_owned())
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        line.push_str(&format!("; run {}({args})", self.aliases[&f.id]));
+        if f.kind == Kind::Program && !task.is_empty() {
+            line.push_str(", or look(url, task)");
+        }
+        line
     }
     pub fn signature(&self, f: &Function) -> String {
         let params = f

@@ -503,6 +503,14 @@ pub trait Surface: Send + Sync {
     async fn js(&self, _expression: &str) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("js unavailable".into()))
     }
+    /// Evaluate JavaScript and report its settled page effect. `None` means the
+    /// backend cannot observe effects, so the call classifies as an unknown write.
+    async fn js_observed(
+        &self,
+        expression: &str,
+    ) -> Result<(serde_json::Value, Option<Effect>), SurfaceError> {
+        Ok((self.js(expression).await?, None))
+    }
     async fn fetch(
         &self,
         _url: &str,

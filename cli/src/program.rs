@@ -28,6 +28,14 @@ pub enum ReplayMode {
     #[default]
     Browser,
 }
+impl ReplayMode {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::Http => "http",
+            Self::Browser => "browser",
+        }
+    }
+}
 
 #[derive(Serialize, Default)]
 pub struct ProgramResult {
@@ -46,6 +54,9 @@ pub struct ProgramResult {
     pub host_calls: Vec<Value>,
     pub replayed: bool,
     pub replay_mode: ReplayMode,
+    /// Set when the task came from session memory instead of the call.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_source: Option<&'static str>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub writes: Vec<webjit_program::WriteKind>,
     pub saved: Option<String>,
@@ -99,7 +110,11 @@ impl ProgramResult {
         }
         let mut entries = Vec::new();
         for action in &self.action_outcomes {
-            if matches!(action["kind"].as_str(), Some("write_contract" | "read")) {
+            // Fetches render once, from their observation, with request and status.
+            if matches!(
+                action["kind"].as_str(),
+                Some("write_contract" | "read" | "fetch")
+            ) {
                 continue;
             }
             let effect = &action["effect"];
@@ -116,49 +131,78 @@ impl ProgramResult {
                     flags.push(label);
                 }
             }
+            // Control state is reported only when it was observed; an action
+            // without a control has nothing to verify and says nothing about it.
             let state = &action["state"];
             let state = if state.is_object() {
                 let current = format!("states={} value={}", state["states"], state["value"]);
-                if action["before"].is_object() {
+                let current = if action["before"].is_object() {
                     format!("before={} after={current}", action["before"])
                 } else {
                     current
-                }
+                };
+                format!(" {}", compact(&current, 180))
             } else {
-                "state=unavailable".into()
+                String::new()
             };
+            let target = compact(
+                action["resolved_target"]
+                    .as_str()
+                    .or_else(|| action["target"].as_str())
+                    .unwrap_or(""),
+                100,
+            );
             entries.push((
                 action["sequence"].as_u64().unwrap_or(0),
                 format!(
-                    "{} {} kind={} {}",
+                    "{}{}{} kind={}{state}",
                     action["kind"].as_str().unwrap_or("action"),
-                    compact(
-                        action["resolved_target"]
-                            .as_str()
-                            .or_else(|| action["target"].as_str())
-                            .unwrap_or(""),
-                        100
-                    ),
+                    if target.is_empty() { "" } else { " " },
+                    target,
                     if flags.is_empty() {
                         "none".into()
                     } else {
                         flags.join("+")
                     },
-                    compact(&state, 180)
                 ),
             ));
         }
         for read in &self.observations {
+            let sequence = read["sequence"].as_u64().unwrap_or(0);
+            let target = read["target"].as_str().unwrap_or("");
+            let complete = if read["completeness"]["complete"] == true {
+                "complete"
+            } else {
+                "partial"
+            };
+            if read["kind"] == "fetch" {
+                let request = self
+                    .action_outcomes
+                    .iter()
+                    .find(|a| a["kind"] == "fetch" && a["url"] == read["target"]);
+                let bytes = request
+                    .and_then(|a| a["bytes"].as_u64())
+                    .unwrap_or(read["text"].as_str().unwrap_or("").len() as u64);
+                entries.push((
+                    sequence,
+                    format!(
+                        "fetch {} {} {}, {} KB, {complete}",
+                        request.and_then(|a| a["method"].as_str()).unwrap_or("GET"),
+                        compact(target, 100),
+                        read["status"]
+                            .as_u64()
+                            .map(|s| s.to_string())
+                            .unwrap_or_else(|| "no status".into()),
+                        bytes.div_ceil(1024),
+                    ),
+                ));
+                continue;
+            }
             entries.push((
-                read["sequence"].as_u64().unwrap_or(0),
+                sequence,
                 format!(
-                    "read {} completeness={} reason={} excerpt_truncated={} excerpt={}",
-                    compact(read["target"].as_str().unwrap_or(""), 100),
-                    if read["completeness"]["complete"] == true {
-                        "complete"
-                    } else {
-                        "partial"
-                    },
+                    "read {} completeness={complete} reason={} excerpt_truncated={} excerpt={}",
+                    compact(target, 100),
                     read["completeness"]["reason"].as_str().unwrap_or("none"),
                     read["text"].as_str().unwrap_or("").chars().count() > 120,
                     compact(read["text"].as_str().unwrap_or(""), 120)
@@ -191,6 +235,23 @@ impl ProgramResult {
 
     fn full_text(&self) -> String {
         let _profile = crate::profile::span("trailer");
+        let mut text = String::new();
+        if self.replayed && self.success {
+            text.push_str(&format!(
+                "replayed live now ({:.1} s, {}): answer complete, evidence {}\n",
+                self.wall_s,
+                self.replay_mode.as_str(),
+                if self.unverified.is_empty() {
+                    "grounded"
+                } else {
+                    "partly grounded"
+                }
+            ));
+        }
+        if let Some(source) = self.task_source {
+            text.push_str(&format!("task: ({source})\n"));
+        }
+        let prefix = std::mem::take(&mut text);
         let mut text = self.error.clone().unwrap_or_default();
         let searches = self
             .action_outcomes
@@ -226,7 +287,7 @@ impl ProgramResult {
         if !text.is_empty() {
             text.push_str(&write_marker);
             text.push_str(&self.evidence_trailer());
-            return text;
+            return prefix + &text;
         }
         text.push_str(&self.answer);
         if let Some(name) = &self.saved {
@@ -266,14 +327,31 @@ impl ProgramResult {
                 .map(|(_, label)| *label)
                 .collect::<Vec<_>>()
                 .join(", ");
+            let kind = action["kind"].as_str().unwrap_or("action");
+            if kind == "fetch" {
+                // A request has a status, not a page effect to verify.
+                text.push_str(&format!(
+                    "\naction: fetch {} {}: {}",
+                    action["method"].as_str().unwrap_or("GET"),
+                    action["url"]
+                        .as_str()
+                        .or_else(|| action["target"].as_str())
+                        .unwrap_or(""),
+                    action["status"]
+                        .as_u64()
+                        .map(|s| s.to_string())
+                        .unwrap_or_else(|| "completed".into())
+                ));
+                continue;
+            }
+            let target = action["target"].as_str().unwrap_or("");
             text.push_str(&format!(
-                "\naction: {} {}: {}",
-                action["kind"].as_str().unwrap_or("action"),
-                action["target"].as_str().unwrap_or(""),
+                "\naction: {kind}{}{target}: {}",
+                if target.is_empty() { "" } else { " " },
                 if action["outcome"] == "no_effect" {
                     action["reason"].as_str().unwrap_or("no_effect")
                 } else if flags.is_empty() {
-                    action["outcome"].as_str().unwrap_or("unverified")
+                    action["outcome"].as_str().unwrap_or("completed")
                 } else {
                     &flags
                 }
@@ -287,7 +365,7 @@ impl ProgramResult {
             text.push_str(&format!("\nunverified: {}", self.unverified.join(", ")));
         }
         text.push_str(&self.evidence_trailer());
-        text
+        prefix + &text
     }
 }
 
@@ -654,6 +732,7 @@ pub async fn execute(
         } else {
             ReplayMode::Browser
         },
+        task_source: None,
         saved,
         function_events: exec.function_events.clone(),
         diagnostics,
@@ -1058,6 +1137,63 @@ mod tests {
         assert!(result.text().contains("evidence:"));
     }
 
+    #[test]
+    fn replayed_results_lead_with_the_live_answer_header_and_name_requests() {
+        let mut result = ProgramResult {
+            success: true,
+            replayed: true,
+            replay_mode: ReplayMode::Http,
+            wall_s: 0.42,
+            answer: "[{\"title\":\"Newest\"}]".into(),
+            url: "https://meta.discourse.org/latest?order=created".into(),
+            action_outcomes: vec![
+                serde_json::json!({"sequence":0,"kind":"navigate","target":"https://meta.discourse.org/latest?order=created","effect":{"navigation_started":true}}),
+                serde_json::json!({"sequence":1,"kind":"fetch","write":false,"method":"GET","url":"https://meta.discourse.org/latest.json?order=created","status":200,"bytes":31_000,"complete":true}),
+            ],
+            observations: vec![
+                serde_json::json!({"sequence":2,"kind":"fetch","target":"https://meta.discourse.org/latest.json?order=created","status":200,"text":"topic_list: ...","completeness":{"complete":true}}),
+            ],
+            ..Default::default()
+        };
+        let text = result.text();
+        assert!(
+            text.starts_with("replayed live now (0.4 s, http): answer complete, evidence grounded\n[{\"title\":\"Newest\"}]"),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "action: fetch GET https://meta.discourse.org/latest.json?order=created: 200"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("fetch GET https://meta.discourse.org/latest.json?order=created 200, 31 KB, complete"),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "navigate https://meta.discourse.org/latest?order=created kind=navigation\n"
+            ) || text.ends_with("kind=navigation"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("unverified") && !text.contains("unavailable"),
+            "{text}"
+        );
+        result.task_source = Some("from session");
+        let text = result.text();
+        assert!(
+            text.lines().nth(1) == Some("task: (from session)"),
+            "{text}"
+        );
+        result.replayed = false;
+        result.unverified = vec!["999".into()];
+        let text = result.text();
+        assert!(
+            !text.starts_with("replayed") && text.contains("unverified: 999"),
+            "{text}"
+        );
+    }
     #[test]
     fn inferred_site_keys_use_chromes_url_normalization() {
         let source = "navigate('https://example.test')\ndone(read('main'))";

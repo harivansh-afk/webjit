@@ -71,20 +71,23 @@ pub async fn observe(
         .filter(|l| !l.starts_with("url ") && !l.starts_with("title "))
         .collect::<Vec<_>>()
         .join("\n");
+    Ok(PageBrief {
+        text: page_text(&hint, &tree.url, &tree.title, &structure),
+        url: tree.url,
+        title: tree.title,
+        completeness: compact.completeness,
+    })
+}
+/// Saved capabilities lead the brief so a warm visit sees them before the tree.
+pub fn page_text(hint: &str, url: &str, title: &str, structure: &str) -> String {
     let fallback = if structure.lines().any(|l| l.starts_with("structure:")) {
         ""
     } else {
         "structure: document\n"
     };
-    Ok(PageBrief {
-        text: format!(
-            "url: {}\ntitle: {}\n{hint}\n{fallback}{structure}\nfetch(url, method='GET', headers=None, body=None) -> {{status, headers, body (parsed JSON or str), text, json}}",
-            tree.url, tree.title
-        ),
-        url: tree.url,
-        title: tree.title,
-        completeness: compact.completeness,
-    })
+    format!(
+        "{hint}\nurl: {url}\ntitle: {title}\n{fallback}{structure}\nfetch(url, method='GET', headers=None, body=None) -> {{status, headers, body (parsed JSON or str), text, json}}"
+    )
 }
 pub fn records(surface: &crate::surface::ChromeSurface) -> Vec<Value> {
     let recording = surface.page.conn.recording.lock().unwrap();
@@ -106,4 +109,33 @@ pub fn records(surface: &crate::surface::ChromeSurface) -> Vec<Value> {
     }
     records.reverse();
     records
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn saved_capabilities_lead_the_brief_and_absence_is_one_line() {
+        let present = super::page_text(
+            "functions: book_price(p1:str='Dune') -> object; task: price of Dune; run book_price(p1='Dune'), or look(url, task)",
+            "https://books.test/",
+            "Books",
+            "structure: tables: 1\ne1 heading \"Books\"",
+        );
+        assert!(present.starts_with("functions: book_price("), "{present}");
+        assert_eq!(present.lines().nth(1), Some("url: https://books.test/"));
+        assert!(
+            !present.lines().any(|l| l.trim_end().ends_with(':')),
+            "{present}"
+        );
+        let absent = super::page_text("functions: none", "https://books.test/", "Books", "");
+        assert!(
+            absent.starts_with(
+                "functions: none\nurl: https://books.test/\ntitle: Books\nstructure: document\n"
+            ),
+            "{absent}"
+        );
+        assert!(
+            !absent.lines().any(|l| l.trim_end().ends_with(':')),
+            "{absent}"
+        );
+    }
 }
