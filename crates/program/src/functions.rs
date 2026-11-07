@@ -222,7 +222,11 @@ impl Executor {
         self.tree = None;
         let parent_expected = self.writes.expected.take();
         let parent_reports = std::mem::take(&mut self.writes.reports);
+        let parent_js_read_only = self.writes.js_read_only;
         self.writes.expected = Some(expected);
+        self.writes.js_read_only = proof
+            .get(write_contract::JS_READ_KEY)
+            .is_some_and(|kind| kind == "guard");
         self.functions.depth += 1;
         let outcome = Box::pin(self.run_python(source)).await;
         self.functions.depth -= 1;
@@ -231,6 +235,7 @@ impl Executor {
         evidence_log.append(&mut self.evidence_log);
         self.evidence_log = evidence_log;
         self.writes.expected = parent_expected;
+        self.writes.js_read_only = parent_js_read_only;
         let mut child_reports = std::mem::take(&mut self.writes.reports);
         self.writes.reports = parent_reports;
         self.writes.reports.append(&mut child_reports);

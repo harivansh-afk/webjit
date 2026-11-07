@@ -120,8 +120,9 @@ fn endpoint_rows_must_contribute_and_working_page_tier_is_remembered() {
     .unwrap();
     run.cli(&["do", file.to_str().unwrap(), "--task", &task]);
     let cold = run.cli(&["look", &url]);
+    // The program itself is a saved capability; the recorded endpoint is not yet.
     assert!(
-        cold["text"].as_str().unwrap().contains("functions: none"),
+        !cold["text"].as_str().unwrap().contains("get_price_title("),
         "{cold}"
     );
     fs::write(

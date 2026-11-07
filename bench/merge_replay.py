@@ -34,7 +34,7 @@ for p in paragraphs[:5]:
 BOOKS_TASK = "Books to Scrape: price of A Light in the Attic"
 BOOKS = """navigate('https://books.toscrape.com/')
 click(find('A Light in the Attic')[0])
-done(read('p.price_color'))
+done(read(find('p.price_color', by='css')[0]))
 """
 
 

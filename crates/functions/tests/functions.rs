@@ -775,6 +775,39 @@ fn candidates_never_enter_hints_and_named_functions_outrank_candidates() {
     let hint = c.brief_section("https://books.test/", "price", None, 1400);
     assert!(hint.contains("named_read("), "{hint}");
     assert!(!hint.contains(" price("), "{hint}");
+    // An unnamed program that already answered is shown after named functions;
+    // one that never succeeded is not.
+    let task = "https://books.test/ price of Dune";
+    let source = "navigate('https://books.test/')\ndone(read('p.price_color'))";
+    let mut answered = from_program(
+        task,
+        source,
+        goal_slots(task, source).unwrap(),
+        &[],
+        &evidence(),
+        &[],
+    )
+    .unwrap();
+    answered.id = "answered".into();
+    answered.name = "price_of_dune".into();
+    answered.stats.successes = 1;
+    let mut unused = answered.clone();
+    unused.id = "unused".into();
+    unused.name = "unused_program".into();
+    unused.stats.successes = 0;
+    let with_program = catalog(vec![
+        answered,
+        unused,
+        function("named", "named_read", host()),
+    ]);
+    let hint = with_program.brief_section("https://books.test/", "price of Dune", None, 1400);
+    assert!(hint.starts_with("functions: named_read("), "{hint}");
+    assert!(
+        hint.contains("\n  price_of_dune(")
+            && hint.contains("; task: price of Dune; run price_of_dune("),
+        "{hint}"
+    );
+    assert!(!hint.contains("unused_program("), "{hint}");
     assert_eq!(
         c.rank("https://books.test/", "price", None, 2)[0].0.id,
         "named"

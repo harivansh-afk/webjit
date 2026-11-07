@@ -15,6 +15,16 @@ impl Programs {
         source: &str,
         proof: &BTreeMap<String, String>,
     ) -> String {
+        self.insert_with_reports(url, task, source, proof, &[])
+    }
+    pub fn insert_with_reports(
+        &self,
+        url: &str,
+        task: &str,
+        source: &str,
+        proof: &BTreeMap<String, String>,
+        reports: &[Value],
+    ) -> String {
         let evidence = ProgramEvidence {
             url: url.into(),
             platform: None,
@@ -28,7 +38,7 @@ impl Programs {
             webjit_functions::goal_slots(task, source).unwrap(),
             &[],
             &evidence,
-            &[],
+            reports,
         )
         .unwrap();
         let id = f.id.clone();

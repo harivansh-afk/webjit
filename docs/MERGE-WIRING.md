@@ -103,6 +103,82 @@ GET-search replay fixtures now enable request recording, which is required to
 certify a submission as GET navigation. Hint-only checks omit `--task` so they
 inspect the brief rather than triggering the restored automatic replay.
 
+## Interface fixes after the merge
+
+Real Claude Code runs on main showed three interface defects; wiring fixes the
+causes rather than the rendering alone.
+
+- A successful replay now starts with one line,
+  `replayed live now (0.4 s, http): answer complete, evidence grounded`, then
+  the answer. Fetch actions render as `action: fetch GET <url>: 200` and their
+  evidence as `fetch GET <url> 200, 31 KB, complete`; actions without a control
+  no longer print `unverified` or `state=unavailable`. The `look` description
+  says a replayed result is the live answer.
+- The brief leads with `functions:`; each entry is one line with the
+  signature, the task it answered and a concrete `run name(...)` call (programs
+  add `or look(url, task)`). A proven program that already answered a task is
+  listed even without a `save` name; recorded endpoint candidates still wait
+  for an answer link. No empty section is printed.
+- `js()` is classified by its settled page effect. Read-only JavaScript no
+  longer marks a program `writes: unknown`, so the Hacker News
+  navigate→js→navigate program becomes a saved, replayable capability. Its
+  first run records `__webjit_js_read_only:1` in the proof; a stored contract
+  admits js only with that proof and re-verifies the effect after dispatch.
+  Unobserved or page-changing js stays an unknown write.
+- `do` records the session task before the browser opens, and a `look` without
+  task reuses it, reporting `task: (from session)` and `task_source`.
+
+Hermetic coverage: `program::tests::replayed_results_lead_with_the_live_answer_header_and_name_requests`,
+`brief::tests::saved_capabilities_lead_the_brief_and_absence_is_one_line`,
+`brief_leads_with_saved_programs_their_task_parameters_and_call_syntax`,
+`javascript_is_classified_by_its_settled_effect_and_replays_under_a_read_contract`,
+`javascript_is_classified_by_its_observed_effect`, and the stdio
+`mcp_session_remembers_the_last_task_for_taskless_look`.
+
 ## Verification
 
-Final commands, counts and live measurements are recorded below after validation.
+Second merge (main `dadf74d7`, then `bc8589bc`): the inline per-do compile gave
+way to main's `jit::finish` after every do plus `wait_pending` in look; the
+new `HttpSurface.anonymous` flag is `false` for nested `site.*` replays; the
+grounded-computation conformance cases query `webjit_functions::Store` instead
+of the removed registry; `LookResult::Page` carries both `wall_s` and
+`task_source`.
+
+| Command | Result |
+|---|---|
+| `cargo build --release` | Passed |
+| `cargo test --workspace --release` (default threads) | 554 passed, 0 failed, 192 ignored |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Passed |
+| `cargo fmt --all` | Clean |
+
+Live, isolated headless stock Chromium and per-job XDG dirs
+(`python3 bench/merge_replay.py --label <label>`; raw results under
+`.local/merge-replay/<label>/`):
+
+| Case | Pass | Median wall_s |
+|---|---:|---:|
+| Discourse cold do, then 5× `look --task` (`replay_mode: "http"`, < 0.6 s) | 5/5 | 0.30 |
+| Discourse plain `look` in a fresh session leads with the saved program | yes | 1.7 |
+| Discourse taskless `look` in the same session replays with `task: (from session)` | yes | 0.31 |
+| Wikipedia Aardvark 5× `look --task` | 5/5 | 12.7 |
+| Wikipedia Platypus slot 5× `look --task` | 5/5 | 9.7 |
+| Books Soumission slot 5× `look --task` | 5/5 | 1.3 |
+| MCP stdio: five tools; `look`/`do` descriptions say verbatim; `look` names `replayed live now` | yes | – |
+
+The Books cold program uses `read(find('p.price_color', by='css')[0])`: the
+bare `read('p.price_color')` target fails on that page with
+`partial_tree` (inaccessible content in the selected scope).
+
+Real harness (`python3 bench/measure.py run --suite real --arms webjit --tasks discourse-newest,hn-show --repeats 1 --label wiring-probe`):
+
+| Task | Phase | Pass | Turns | Wall s | Warm path |
+|---|---|---:|---:|---:|---|
+| discourse-newest | cold | yes | 3 | 13.5 | look, do(save) |
+| discourse-newest | warm | yes | 2 | 8.0 | one `look` replayed over HTTP; the model answered from it |
+| hn-show | cold | yes | 4 | 20.7 | look, do, repair do(save) |
+| hn-show | warm | yes | 3 | 14.3 | `look` led with the saved js program; one `run` replayed it live |
+
+Raw transcripts: `bench/results/2026-11-07-wiring-probe2.jsonl` and its
+directory. The earlier `wiring-probe` cohort (same binary minus the nested
+js-proof fix) had HN warm at 6 turns because `run` refused the stored
+read-only js; it is retained beside it.

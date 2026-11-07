@@ -308,6 +308,27 @@ async fn javascript_is_classified_by_its_settled_effect_and_replays_under_a_read
                 proof.get("__webjit_js_read_only:1").map(String::as_str),
                 Some("guard")
             );
+            // A stored function built from that run replays its js nested in
+            // another program; the parent's contract state is restored afterwards.
+            let programs = Arc::new(functions::Programs::default());
+            let id = programs.insert_with_reports(
+                "https://example.com/",
+                "read the title via js",
+                src,
+                &proof,
+                &exec.action_outcomes,
+            );
+            let page = Arc::new(MockSurface::new(vec![fixture()]));
+            let mut nested = Executor::new(page.clone())
+                .with_sdk(None)
+                .with_functions(programs);
+            let result = nested
+                .run_python(&format!(
+                    "answer=_functions_call({id:?},{{}})\ndone(answer)"
+                ))
+                .await;
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert_eq!(page.count("js"), 1, "{:?}", page.calls());
             proven = Some(proof);
         } else if !replay {
             assert_eq!(result.status, Status::Done, "{}", result.reason);

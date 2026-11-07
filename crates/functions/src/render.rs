@@ -83,9 +83,16 @@ impl Catalog {
         const SEPARATOR: &str = "\n  ";
         let mut entries = Vec::new();
         let mut sample = String::new();
-        for (f, _, _) in self.rank(url, task, page_type, self.functions.len()) {
+        // Named and answer-linked functions lead. A proven program that already
+        // answered a task is this site's saved capability even without a name;
+        // recorded endpoint candidates stay out until an answer links them.
+        let mut ranked = self.rank(url, task, page_type, self.functions.len());
+        ranked.sort_by_key(|(f, _, _)| !(f.named || f.evidence_linked));
+        for (f, _, _) in ranked {
+            let shown =
+                f.named || f.evidence_linked || (f.kind == Kind::Program && f.stats.successes > 0);
             if !f.contract.proven
-                || !(f.named || f.evidence_linked)
+                || !shown
                 || f.disabled_on_hosts
                     .contains(&webjit_core::url::site_key(url).unwrap_or_default())
             {
