@@ -1,0 +1,1 @@
+(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[17],{15:function(e,t,n){const ROOT='/api',suffix='/catalog';async function search(query,page){return fetch(`${ROOT}${suffix}?q=${query}&page=${page}`,{method:'GET'})}fetch('/api/featured');fetch('/api/checkout',{method:'POST'});}}]);

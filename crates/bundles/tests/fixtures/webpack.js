@@ -1,0 +1,1 @@
+(self.webpackChunkapp=self.webpackChunkapp||[]).push([[8],{10:(e,t,n)=>{const r='/api/one';function f(id){return fetch(r+'/'+id)}},11:(e,t,n)=>{const r='/api/two';fetch(r);function f(r){return fetch('/api/unknown/'+r)}},12:()=>{const end='/items',start='/api';fetch(start+end);let x='/old';x=location.pathname;fetch(x+'/rows')}}]);
