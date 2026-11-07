@@ -613,7 +613,8 @@ impl Ops {
                 };
                 let text = node.lines();
                 Ok(
-                    json!({"text": text,"completeness":webjit_lift::completeness(&t,None),"ready":true}),
+                    json!({"text": text,"completeness":webjit_lift::completeness(&t,None),
+                        "ready":!t.root.states.iter().any(|s| matches!(s.as_str(), "pending_render" | "budget"))}),
                 )
             }
             other => bail!("get {other}: use text, url or title"),

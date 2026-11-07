@@ -82,6 +82,8 @@ done(answer)
 | `parallel_read` | Independent reads in temporary tabs, closed after execution. |
 | `done` | End immediately with a nonempty answer; record grounding and save eligible successes. |
 
+A navigation or content read that exhausts its readiness budget returns the available content and continues. Its evidence has `ready: false` and `completeness: {complete: false, reason: "budget", ...}`; `done()` can return that observed content. Use an explicit `wait()` or `expect()` when readiness is required: those guards fail on incomplete readiness evidence.
+
 Targets are observed refs such as `e42`, role/name strings such as `button "Submit"`, or indexed roles such as `link "Next" @2`. Prefer role/name for reuse. A stale ref repairs only to a unique compatible remembered role/name. Missing landmarks fall back to the document for reads; actions stay strict. `main heading` means a main named "heading", not a descendant selector. Use `find('main h1', by='css')`, then read one returned target.
 
 Typed helpers available inside Python:

@@ -1,0 +1,47 @@
+
+running 24 tests
+test audit_cases::audit_t10_contradicted_lowercase_claim ... ok
+test audit_cases::audit_t10_recombined_table_relationship ... ok
+test audit_cases::audit_t10_transformed_table_answer ... ok
+test audit_cases::audit_t11_aliased_js_auto_replay ... ok
+test audit_cases::audit_t11_cancelled_child_after_commit_cleans_up_once ... ok
+test audit_cases::audit_t11_dispatch_timeout_after_commit_is_not_retried ... ok
+test audit_cases::audit_t11_intercepted_popup_cannot_manufacture_success ... ok
+test audit_cases::audit_t11_js_auto_replay ... ok
+test audit_cases::audit_t11_nested_js_reuse_requires_contract_before_dispatch ... ok
+test audit_cases::audit_t11_stale_js_capability_dispatches_zero_writes ... ok
+test audit_cases::audit_t7_deep_nested_frames ... ok
+test audit_cases::audit_t7_inaccessible_cross_origin_frame ... FAILED
+test audit_cases::audit_t7_nested_shadow_roots ... ok
+test audit_cases::audit_t7_virtualized_recycled_rows ... ok
+test audit_cases::audit_t8_event_stream_loss_never_certifies_shell ... ok
+test audit_cases::audit_t8_late_attachment_preexisting_callback ... ok
+test audit_cases::audit_t8_navigation_during_observation ... ok
+test audit_cases::audit_t8_perpetual_unrelated_timers_allow_ready_content ... ok
+test audit_cases::audit_t8_worker_updates ... FAILED
+test audit_cases::audit_t9_alternative_count_wording ... ok
+test audit_cases::audit_t9_cursor_continuation_recovers_tail ... ok
+test audit_cases::audit_t9_empty_cursor_page_cannot_prove_absence ... ok
+test audit_cases::audit_t9_localized_count ... ok
+test audit_cases::audit_t9_scoped_read_cannot_prove_site_count ... ok
+
+failures:
+
+---- audit_cases::audit_t7_inaccessible_cross_origin_frame stdout ----
+
+thread 'audit_cases::audit_t7_inaccessible_cross_origin_frame' (267252) panicked at cli/tests/support/audit_cases.rs:26:5:
+{"success":false,"answer":"","error":"DEOPT at step 3: line 3: Traceback (most recent call last):\n  File \"<python-input-3>\", line 3, in <module>\n    assert 'FRAME-TAIL-71' in text\nAssertionError: assert 'FRAME-TAIL-71' in 'Restricted records'\nstatement:\nassert 'FRAME-TAIL-71' in text\n\nurl http://127.0.0.1:38577/audit/index.html?mode=foreign-frame\ntitle \"Audit acceptance\"","url":"http://127.0.0.1:38577/audit/index.html?mode=foreign-frame","wall_s":10.202423307,"replayed":false,"unverified":[],"unverified_tokens":[],"observations":[{"sequence":1,"kind":"navigate","target":"http://127.0.0.1:38577/audit/index.html?mode=foreign-frame","text":"","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}},{"sequence":2,"kind":"read","target":"main","text":"Restricted records","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}}],"action_outcomes":[{"kind":"navigate","target":"http://127.0.0.1:38577/audit/index.html?mode=foreign-frame","outcome":"effect","reason":null,"effect":{"navigation_started":true,"non_get_request":false},"graph_error":"graph not recorded: page is still rendering; retry observation after it settles","sequence":0}],"programs":["navigate('http://127.0.0.1:38577/audit/index.html?mode=foreign-frame')\ntext=read('main')\nassert 'FRAME-TAIL-71' in text\ndone('FRAME-TAIL-71')"],"deopts":1,"ok":false}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- audit_cases::audit_t8_worker_updates stdout ----
+
+thread 'audit_cases::audit_t8_worker_updates' (279340) panicked at cli/tests/support/audit_cases.rs:14:5:
+exact answer needs complete ready evidence: {"success":true,"answer":"WORKER-FRESH-71","url":"http://127.0.0.1:39239/audit/index.html?mode=worker","wall_s":10.233165958,"replayed":false,"unverified":[],"unverified_tokens":[],"observations":[{"sequence":1,"kind":"navigate","target":"http://127.0.0.1:39239/audit/index.html?mode=worker","text":"","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}},{"sequence":2,"kind":"read","target":"main","text":"WORKER-FRESH-71","ready":false,"completeness":{"complete":false,"reason":"budget","continuation":{"command":["get","text"]}}}],"action_outcomes":[{"kind":"navigate","target":"http://127.0.0.1:39239/audit/index.html?mode=worker","outcome":"effect","reason":null,"effect":{"navigation_started":true,"non_get_request":false},"graph_error":"graph not recorded: page is still rendering; retry observation after it settles","sequence":0}],"programs":["navigate('http://127.0.0.1:39239/audit/index.html?mode=worker')\ntext=read('main')\nassert 'WORKER-FRESH-71' in text\ndone('WORKER-FRESH-71')"],"deopts":0,"ok":true}
+
+
+failures:
+    audit_cases::audit_t7_inaccessible_cross_origin_frame
+    audit_cases::audit_t8_worker_updates
+
+test result: FAILED. 22 passed; 2 failed; 0 ignored; 0 measured; 74 filtered out; finished in 173.04s
+

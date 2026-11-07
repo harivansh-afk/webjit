@@ -1,3 +1,5 @@
+Historical run before continuation authorization; superseded by READINESS-CONTINUATION.md.
+
 Readiness follow-up, 2026-11-07
 
 Status: INCOMPLETE pending permission to edit the reserved crates/program and

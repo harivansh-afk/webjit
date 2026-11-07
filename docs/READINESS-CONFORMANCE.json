@@ -1,8 +1,8 @@
 {
   "baseline": {
-    "exit_status": 101,
+    "exit_status": 0,
     "cases": {
-      "exec_errors_continuous_activity_has_absolute_ceiling": "FAIL",
+      "exec_errors_continuous_activity_has_absolute_ceiling": "PASS",
       "exec_errors_cookie_bootstrap_redirect_is_not_cached": "PASS",
       "exec_errors_new_tab_link_follows_in_managed_tab": "PASS",
       "exec_errors_next_page_requires_observed_end": "PASS",
@@ -68,7 +68,7 @@
       "i5_reverted_fill_is_no_effect": "PASS",
       "i5_reverted_select_is_no_effect": "PASS",
       "lenient_dom_reads_controls_and_session_refs": "PASS",
-      "readiness_budget_is_readable_evidence_not_program_failure": "FAIL",
+      "readiness_budget_is_readable_evidence_not_program_failure": "PASS",
       "readiness_decorative_animation_and_server_markers_do_not_block": "PASS",
       "typed_cells_and_native_aria_div_tables": "PASS",
       "typed_control_brief_state_and_effect_evidence": "PASS",
@@ -79,15 +79,15 @@
   "audit_regressions": {
     "exit_status": 101,
     "cases": {
-      "audit_cases::audit_t10_contradicted_lowercase_claim": "FAIL",
-      "audit_cases::audit_t10_recombined_table_relationship": "FAIL",
-      "audit_cases::audit_t10_transformed_table_answer": "FAIL",
+      "audit_cases::audit_t10_contradicted_lowercase_claim": "PASS",
+      "audit_cases::audit_t10_recombined_table_relationship": "PASS",
+      "audit_cases::audit_t10_transformed_table_answer": "PASS",
       "audit_cases::audit_t11_aliased_js_auto_replay": "PASS",
       "audit_cases::audit_t11_cancelled_child_after_commit_cleans_up_once": "PASS",
       "audit_cases::audit_t11_dispatch_timeout_after_commit_is_not_retried": "PASS",
       "audit_cases::audit_t11_intercepted_popup_cannot_manufacture_success": "PASS",
       "audit_cases::audit_t11_js_auto_replay": "PASS",
-      "audit_cases::audit_t11_nested_js_reuse_requires_contract_before_dispatch": "FAIL",
+      "audit_cases::audit_t11_nested_js_reuse_requires_contract_before_dispatch": "PASS",
       "audit_cases::audit_t11_stale_js_capability_dispatches_zero_writes": "PASS",
       "audit_cases::audit_t7_deep_nested_frames": "PASS",
       "audit_cases::audit_t7_inaccessible_cross_origin_frame": "FAIL",
@@ -97,12 +97,12 @@
       "audit_cases::audit_t8_late_attachment_preexisting_callback": "PASS",
       "audit_cases::audit_t8_navigation_during_observation": "PASS",
       "audit_cases::audit_t8_perpetual_unrelated_timers_allow_ready_content": "PASS",
-      "audit_cases::audit_t8_worker_updates": "PASS",
-      "audit_cases::audit_t9_alternative_count_wording": "FAIL",
+      "audit_cases::audit_t8_worker_updates": "FAIL",
+      "audit_cases::audit_t9_alternative_count_wording": "PASS",
       "audit_cases::audit_t9_cursor_continuation_recovers_tail": "PASS",
-      "audit_cases::audit_t9_empty_cursor_page_cannot_prove_absence": "FAIL",
-      "audit_cases::audit_t9_localized_count": "FAIL",
-      "audit_cases::audit_t9_scoped_read_cannot_prove_site_count": "FAIL"
+      "audit_cases::audit_t9_empty_cursor_page_cannot_prove_absence": "PASS",
+      "audit_cases::audit_t9_localized_count": "PASS",
+      "audit_cases::audit_t9_scoped_read_cannot_prove_site_count": "PASS"
     }
   }
 }

@@ -105,6 +105,7 @@ impl Executor {
             let surface = self.surface.clone();
             let needle = url.as_ref().or(text.as_ref()).unwrap();
             let check = async {
+                self.ready("wait", needle).await?;
                 if url.is_some() {
                     let value = self.env(surface.url()).await?;
                     Ok(if needle.contains('*') {
