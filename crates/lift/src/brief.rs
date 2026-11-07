@@ -179,6 +179,8 @@ fn content_status(tree: &Tree, omitted: bool) -> Value {
         Some("budget")
     } else if tree.root.states.iter().any(|s| s == "pending_render") {
         Some("pending_render")
+    } else if tree.root.states.iter().any(|s| s == "cross-origin") {
+        Some("cross-origin")
     } else if partial {
         Some("partial_tree")
     } else if omitted {

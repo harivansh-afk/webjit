@@ -133,3 +133,17 @@ fn numeric_and_empty_control_values_survive_ax_lifting() {
         assert_eq!(tree.root.value.as_deref(), Some(expected));
     }
 }
+
+#[test]
+fn cross_origin_reason_survives_raw_fixture_and_compact_rendering() {
+    let raw = serde_json::json!({
+        "url":"https://example.test/", "title":"Frames",
+        "ax":{"nodes":[{"nodeId":"1","role":{"value":"RootWebArea"},"name":{"value":"Frames"}}]},
+        "completeness":{"complete":false,"reason":"cross-origin"}
+    });
+    let tree = webjit_lift::tree_from_raw(&raw).unwrap();
+    let status = webjit_lift::compact_observation(&tree, 1500, false).completeness;
+    assert_eq!(status["complete"], false);
+    assert_eq!(status["reason"], "cross-origin");
+    assert!(status["continuation"]["command"].is_array());
+}
