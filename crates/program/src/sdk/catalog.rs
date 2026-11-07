@@ -1,9 +1,24 @@
 use super::*;
+fn host_dir(root: &Path, url: &url::Url) -> Result<std::path::PathBuf, String> {
+    let host = webjit_core::url::site_key_for_url(url).map_err(|e| e.to_string())?;
+    let canonical = root.join(host);
+    let raw = url.host_str().ok_or("site URL needs a host")?;
+    // Read legacy aliases without destroying them. New compiler output always
+    // uses the canonical key; never mix exact-origin transport grants.
+    let legacy = root.join(raw);
+    Ok(
+        if canonical.join("endpoints.json").exists() || !legacy.join("endpoints.json").exists() {
+            canonical
+        } else {
+            legacy
+        },
+    )
+}
 impl Sdk {
     pub fn load(root: &Path, url: &str) -> Result<Option<Self>, String> {
         if let Ok(parsed) = url::Url::parse(url) {
-            if let Some(host) = parsed.host_str() {
-                let path = root.join(host).join("endpoints.json");
+            if matches!(parsed.scheme(), "http" | "https") && parsed.host_str().is_some() {
+                let path = host_dir(root, &parsed)?.join("endpoints.json");
                 if std::fs::metadata(&path).is_ok_and(|m| m.len() > ATLAS_BYTES as u64) {
                     eprintln!(
                         "SDK skipped: {} exceeds 8 MiB; recompile this host from fresh recordings",
@@ -26,7 +41,7 @@ impl Sdk {
         let Some(host) = url.host_str() else {
             return Ok(None);
         };
-        let dir = root.join(host);
+        let dir = host_dir(root, &url)?;
         validate_descriptor(&dir)?;
         let mut endpoints = Vec::new();
         let mut origins = vec![url.origin().ascii_serialization()];
@@ -123,14 +138,14 @@ impl Sdk {
         let Ok(url) = url::Url::parse(url) else {
             return vec![];
         };
-        let Some(host) = url.host_str() else {
+        let root = webjit_core::atlas_dir();
+        let Ok(dir) = host_dir(&root, &url) else {
             return vec![];
         };
-        let root = webjit_core::atlas_dir();
-        if validate_descriptor(&root.join(host)).is_err() {
+        if validate_descriptor(&dir).is_err() {
             return vec![];
         }
-        let path = root.join(host).join("endpoints.json");
+        let path = dir.join("endpoints.json");
         read_optional(&path)
             .ok()
             .and_then(|value| {

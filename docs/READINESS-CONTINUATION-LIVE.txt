@@ -69,4 +69,3 @@ https://example.com 0     at ms     dur ms  span
     283.6       69.2      brief.sources
 
 owned browser stopped
-

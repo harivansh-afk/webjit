@@ -698,7 +698,7 @@ async fn timeout_retries_get_once() {
         let n = h.fetch_add(1, Ordering::SeqCst);
         let mut r = Reply::json(json!({"ok":true}));
         if n == 0 {
-            r.delay = 80;
+            r.delay = 750;
         }
         r
     })
@@ -711,7 +711,7 @@ async fn timeout_retries_get_once() {
         Value::Null,
         false,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await
     .unwrap();
@@ -726,7 +726,7 @@ async fn writes_never_retry_timeout_or_auth() {
         h.fetch_add(1, Ordering::SeqCst);
         let mut x = echo(r);
         x.status = 401;
-        x.delay = 80;
+        x.delay = 750;
         x
     })
     .await;
@@ -740,7 +740,7 @@ async fn writes_never_retry_timeout_or_auth() {
         Value::Null,
         true,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await;
     assert!(r.is_err());
@@ -948,12 +948,15 @@ async fn http2_transport() {
 
 #[tokio::test]
 async fn body_timeout_retries_get_once() {
+    // Leave the successful retry scheduler headroom under default-thread builds.
+    // The first body still exceeds its deadline; exact retry/hit assertions stay.
+
     let hits = Arc::new(AtomicUsize::new(0));
     let h = hits.clone();
     let s = server(move |_| {
         let mut r = Reply::json(json!({"fresh":true}));
         if h.fetch_add(1, Ordering::SeqCst) == 0 {
-            r.body_delay = 80;
+            r.body_delay = 750;
         }
         r
     })
@@ -966,7 +969,7 @@ async fn body_timeout_retries_get_once() {
         Value::Null,
         false,
         vec![],
-        json!({"timeout_ms":30}),
+        json!({"timeout_ms":250}),
     )
     .await
     .unwrap();

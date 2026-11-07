@@ -264,6 +264,19 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
             });
         if let Some(i) = candidate {
             let e = &endpoints[i];
+            // A rejected replay tier is not new schema evidence. Preserve the
+            // browser-proven contract so the remembered working tier can run
+            // again; fresh browser observations can still update that shape.
+            if r["request"]["transport"] == "process"
+                && webjit_program::sdk::validate(
+                    &template::response_value(r),
+                    &e["response_schema"],
+                    "$",
+                )
+                .is_err()
+            {
+                continue;
+            }
             let slot = *bucket_index
                 .entry(string(&e["id"]).to_owned())
                 .or_insert_with(|| {
@@ -506,16 +519,13 @@ pub async fn ingest(recording: &Path, atlas: &Path) -> Result<Value> {
         if !matches!(u.scheme(), "http" | "https") {
             continue;
         }
-        let Some(host) = u
-            .host_str()
-            .filter(|h| !matches!(*h, "." | "..") && !h.contains('/'))
-        else {
+        let Ok(host) = webjit_core::url::site_key_for_url(&u) else {
             continue;
         };
-        if let Some((_, rs)) = groups.iter_mut().find(|(h, _)| h == host) {
+        if let Some((_, rs)) = groups.iter_mut().find(|(h, _)| h == &host) {
             rs.push(row)
         } else {
-            groups.push((host.into(), vec![row]));
+            groups.push((host, vec![row]));
         }
     }
     let mut reports = vec![];

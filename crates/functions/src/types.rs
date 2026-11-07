@@ -122,6 +122,8 @@ pub struct Stats {
     pub uses: u64,
     /// Used for LRU including failed calls; last_success cannot represent that.
     pub last_used: Option<u64>,
+    #[serde(default)]
+    pub tier: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -145,6 +147,12 @@ pub enum Origin {
 pub struct Function {
     pub id: String,
     pub name: String,
+    /// Explicit agent name; otherwise this descriptor is a candidate.
+    #[serde(default)]
+    pub named: bool,
+    /// Endpoint/provider rows contributed to a grounded answer.
+    #[serde(default)]
+    pub evidence_linked: bool,
     pub kind: Kind,
     pub scope: Scope,
     pub signature: Signature,
@@ -269,18 +277,27 @@ impl Default for Document {
 /// Program slots bind whole AST literals and execute inside the caller's budget.
 /// Provider calls re-extract the live payload; saved samples are never results.
 pub trait Runtime {
-    fn api(&mut self, function: &Function, args: &BTreeMap<String, Value>) -> Result<Value>;
-    fn provider(&mut self, function: &Function, args: &BTreeMap<String, Value>) -> Result<Value>;
-    fn program(&mut self, function: &Function, args: &BTreeMap<String, Value>) -> Result<Value>;
+    type Output;
+    fn api(&mut self, function: &Function, args: &BTreeMap<String, Value>) -> Result<Self::Output>;
+    fn provider(
+        &mut self,
+        function: &Function,
+        args: &BTreeMap<String, Value>,
+    ) -> Result<Self::Output>;
+    fn program(
+        &mut self,
+        function: &Function,
+        args: &BTreeMap<String, Value>,
+    ) -> Result<Self::Output>;
 }
 /// The runtime supplies its current trusted platform; a model cannot assert one.
-pub fn dispatch(
-    runtime: &mut impl Runtime,
+pub fn dispatch<O>(
+    runtime: &mut impl Runtime<Output = O>,
     function: &Function,
     url: &str,
     platform: Option<&str>,
     args: &BTreeMap<String, Value>,
-) -> Result<Value> {
+) -> Result<O> {
     function.validate()?;
     let host = webjit_core::url::site_key_for_url(&webjit_core::url::parse_http_url(url)?)?;
     if let Scope::Platform(owner) = &function.scope {
@@ -298,7 +315,7 @@ pub fn dispatch(
     }
 }
 
-pub(crate) fn identifier(s: &str) -> bool {
+pub fn identifier(s: &str) -> bool {
     !s.is_empty() && s.len() <= 96 && s.as_bytes()[0].is_ascii_lowercase()
         && s.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
         && !"and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield self site functions".split_whitespace().any(|w| s == w)

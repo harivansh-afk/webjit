@@ -198,7 +198,11 @@ pub struct Executor {
     failure: Option<RuntimeFailure>,
     transition_observer: Option<TransitionObserver>,
     writes: write_contract::Writes,
-    reuse: reuse::ReuseState,
+    functions: functions::FunctionState,
+    pub save: Option<String>,
+    pub function_events: Vec<serde_json::Value>,
+    pub data_reads: Vec<(usize, String, bool)>,
+    pub used_data: Vec<String>,
     sdk: Option<crate::sdk::Sdk>,
     sdk_loaded: bool,
     sdk_url: Option<String>,
@@ -263,5 +267,5 @@ mod python;
 #[path = "validation.rs"]
 mod validation;
 
-#[path = "reuse.rs"]
-pub(crate) mod reuse;
+#[path = "functions.rs"]
+pub(crate) mod functions;

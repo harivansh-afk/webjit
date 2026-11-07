@@ -1094,7 +1094,7 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     let data = webjit_core::data_dir();
     let state = state_dir();
     let sessions = crate::session::dir();
-    let registry = webjit_registry::Registry::default_root();
+    let registry = webjit_core::atlas_dir();
     let jit = if !webjit_core::jit_enabled() {
         "built in; disabled".to_owned()
     } else {
@@ -1103,11 +1103,11 @@ pub async fn doctor(explicit: Option<&str>) -> Result<Value> {
     let atlas = webjit_core::atlas_dir();
     let profile = data.join("profile");
     let downloads = bytes(&data.join("chrome")).saturating_add(bytes(&data.join("browser")));
-    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\npreferred: {mode}\nCDP authority: {ATTACH_AUTHORITY}\nprofile: {} ({} bytes; cookies and account storage)\ndownloads: {downloads} bytes; stop owned browser then use `webjit browser clean --downloads` or `--profile`\nAgent engine probe (owned only): {agent:?}\nowned browser: {}\nCDP: {} ({})\nregistry: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
+    let text = format!("JIT: {jit}\natlas: {} ({} bytes)\nbrowser: {browser}\nkind: {browser_kind} — {features}\npreferred: {mode}\nCDP authority: {ATTACH_AUTHORITY}\nprofile: {} ({} bytes; cookies and account storage)\ndownloads: {downloads} bytes; stop owned browser then use `webjit browser clean --downloads` or `--profile`\nAgent engine probe (owned only): {agent:?}\nowned browser: {}\nCDP: {} ({})\nfunctions atlas: {} ({} bytes)\ndata: {} ({} bytes)\nstate: {} ({} bytes)\nsessions: {} ({} bytes)",
         atlas.display(), bytes(&atlas), profile.display(), bytes(&profile), if owned.is_some() { "running" } else { "stopped" }, endpoint.as_deref().unwrap_or("not started; first browser command starts it"), if reachable { "reachable" } else { "not connected" },
         registry.display(), bytes(&registry), data.display(), bytes(&data), state.display(), bytes(&state), sessions.display(), bytes(&sessions));
     Ok(
-        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"mode":mode,"authority":ATTACH_AUTHORITY,"profile_bytes":bytes(&profile),"download_bytes":downloads,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":reachable,"cdp":endpoint,"reachable":reachable,"registry":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
+        json!({"jit":jit,"atlas":atlas,"browser":browser,"browser_kind":browser_kind,"mode":mode,"authority":ATTACH_AUTHORITY,"profile_bytes":bytes(&profile),"download_bytes":downloads,"features":features,"agent_engine":agent,"browser_found":binary.is_ok(),"running":reachable,"cdp":endpoint,"reachable":reachable,"functions":registry,"data_dir":data,"state_dir":state,"session_dir":sessions,"text":text}),
     )
 }
 

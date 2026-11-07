@@ -40,6 +40,7 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
     struct Statements {
         kinds: BTreeSet<WriteKind>,
         click: bool,
+        js: bool,
     }
     impl<'a> Visitor<'a> for Statements {
         fn visit_expr(&mut self, expr: &'a ast::Expr) {
@@ -85,8 +86,8 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
                                 insert(WriteKind::Fetch);
                             }
                         }
-                        // A nested saved program can hide writes from the surrounding source.
-                        "reuse" | "js" => insert(WriteKind::Unknown),
+                        // Unexecuted JavaScript has no observed effect to classify.
+                        "js" => self.js = true,
                         _ => (),
                     }
                 }
@@ -100,6 +101,7 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
     let mut statements = Statements {
         kinds: BTreeSet::new(),
         click: false,
+        js: false,
     };
     statements.visit_body(&module.syntax().body);
     // Permission to fetch is not itself an effect. Runtime classification also
@@ -130,7 +132,13 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
         }
         let effect = &report["effect"];
         match report["kind"].as_str() {
-            Some("js" | "reuse" | "unknown") => {
+            Some("js") => {
+                // Runtime classified the settled effect; an unobserved call stays unknown.
+                if report["write"] != false {
+                    statements.kinds.insert(WriteKind::Unknown);
+                }
+            }
+            Some("unknown") => {
                 statements.kinds.insert(WriteKind::Unknown);
             }
             Some("fill") => {
@@ -210,6 +218,9 @@ pub fn write_kinds(source: &str, reports: &[Value]) -> Vec<WriteKind> {
     if statements.click && clicks == 0 {
         statements.kinds.insert(WriteKind::Unknown);
     }
+    if statements.js && !reports.iter().any(|r| r["kind"] == "js") {
+        statements.kinds.insert(WriteKind::Unknown);
+    }
     statements.kinds.into_iter().collect()
 }
 
@@ -276,6 +287,24 @@ mod tests {
         ] {
             assert_eq!(write_kinds(source, &[report]), expected, "{source}");
         }
+    }
+    #[test]
+    fn javascript_is_classified_by_its_observed_effect() {
+        assert_eq!(write_kinds("x = js('1+1')", &[]), vec![WriteKind::Unknown]);
+        assert_eq!(
+            write_kinds(
+                "x = js('1+1')",
+                &[
+                    json!({"kind":"js","write":true,"outcome":"unknown","effect":{"dom_mutated":true}})
+                ]
+            ),
+            vec![WriteKind::Unknown]
+        );
+        assert!(write_kinds(
+            "x = js('document.title')\ndone(x)",
+            &[json!({"kind":"js","write":false,"outcome":"read","effect":{"dom_mutated":false}})]
+        )
+        .is_empty());
     }
     #[test]
     fn get_permission_and_page_posts_are_not_program_writes() {

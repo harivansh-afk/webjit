@@ -18,7 +18,7 @@ webjit-cdp = { path = "../crates/cdp" }
 webjit-lift = { path = "../crates/lift" }
 webjit-settle = { path = "../crates/settle" }
 webjit-program = { path = "../crates/program" }
-webjit-registry = { path = "../crates/registry" }
+webjit-functions = { path = "../crates/functions" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

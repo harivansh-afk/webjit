@@ -81,7 +81,7 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
     if !matches!(parsed.scheme(), "http" | "https") {
         return vec![];
     }
-    let Some(host) = parsed.host_str() else {
+    let Ok(host) = webjit_core::url::site_key_for_url(&parsed) else {
         return vec![];
     };
     let dest = root.join(host);

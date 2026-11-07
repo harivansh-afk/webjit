@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": "discourse-newest",
+      "site": "meta.discourse.org",
+      "goal": "what are the 5 newest topics on meta.discourse.org right now (newest created, not most active) and which of them have zero replies so far",
+      "expect": [
+        "replies"
+      ]
+    },
+    {
+      "id": "hn-show",
+      "site": "news.ycombinator.com",
+      "goal": "on hacker news, find the highest ranked Show HN on the front page right now, open its comments and tell me: the title, points, and a one-line gist of the first top-level comment",
+      "expect": [
+        "Show HN",
+        "points"
+      ]
+    }
+  ],
+  "arms": [
+    "webjit"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "model": null,
+  "git_commit": "a51ef96412df12c02d11be3cdccf5a70555443f5",
+  "webjit_sha256": "78aef29c01730f00ea04e90c9cf4e8aca0f7495d20186ecce647d5a5bee0cfe9",
+  "harness_sha256": "f2435ca1da376f54efab49fd46299efc11c117d5e33f1d3ca63d2f320deeb370",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit": "0d2620a96136942c768b07f6d8ae86cae3efee673275d7692df97afc94459e3f"
+  },
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/wiring/.local/bench/2026-11-07-wiring-probe2/webjit",
+  "suite": "real"
+}

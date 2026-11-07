@@ -51,6 +51,8 @@ fn base(
     Function {
         id,
         name,
+        named: false,
+        evidence_linked: false,
         kind,
         scope,
         signature: Signature::default(),
@@ -343,10 +345,12 @@ pub fn from_program(
         && !f.contract.write_kinds.contains(&WriteKind::Unknown)
         && (f.contract.write_kinds.is_empty()
             || (!f.contract.post_effect.is_empty()
-                && f.contract
-                    .post_effect
-                    .iter()
-                    .all(|effect| effect["identity"].is_string() && !effect["effect"].is_null())));
+                && f.contract.post_effect.iter().all(|effect| {
+                    (effect["identity"].is_string()
+                        || effect["identity"].is_object()
+                        || effect["identity"].is_array())
+                        && !effect["effect"].is_null()
+                })));
     f.page_types = evidence.page_types.clone();
     if let Some(result) = evidence
         .result

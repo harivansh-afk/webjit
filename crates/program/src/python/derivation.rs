@@ -28,6 +28,35 @@ impl Derivations {
             self.tables.clear();
         }
     }
+    /// The fetch shape exposes the same payload as body/json/text. Retain only
+    /// aliases the AST can select, avoiding three copies against the same cap.
+    /// Whole-wrapper answers still require exact equality with the VM result.
+    pub(super) fn fetch(&mut self, position: usize, mut value: Value, body: &[ast::Stmt]) {
+        struct Keys(std::collections::BTreeSet<String>);
+        impl<'a> Visitor<'a> for Keys {
+            fn visit_expr(&mut self, expr: &'a ast::Expr) {
+                if let ast::Expr::StringLiteral(s) = expr {
+                    self.0.insert(s.value.to_str().into());
+                }
+                walk_expr(self, expr);
+            }
+        }
+        let mut keys = Keys(Default::default());
+        keys.visit_body(body);
+        if ["body", "json", "text"]
+            .iter()
+            .any(|key| keys.0.contains(*key))
+        {
+            if let Some(object) = value.as_object_mut() {
+                for key in ["body", "json", "text"] {
+                    if !keys.0.contains(key) {
+                        object.remove(key);
+                    }
+                }
+            }
+        }
+        self.table(position, value);
+    }
     pub(super) fn allocation_allowance(&self) -> usize {
         if self.tables.is_empty() || self.bytes > RETAINED_LIMIT {
             0
@@ -763,6 +792,204 @@ fn compare(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {
     }
 }
 
+/// Conservative data lineage for publication: an executed data read must flow
+/// through the done expression. Matching sample/answer text alone is insufficient.
+pub(super) fn used_data(source: &str, reads: &[(usize, String, bool)], done: usize) -> Vec<String> {
+    use std::collections::BTreeSet;
+    #[derive(Clone, Default)]
+    struct Links {
+        rows: BTreeSet<String>,
+        wrappers: BTreeSet<String>,
+    }
+    impl Links {
+        fn extend(&mut self, other: Self) {
+            self.rows.extend(other.rows);
+            self.wrappers.extend(other.wrappers);
+        }
+        fn select(mut self, key: &ast::Expr) -> Self {
+            match key {
+                ast::Expr::StringLiteral(s)
+                    if matches!(s.value.to_str(), "body" | "json" | "text") =>
+                {
+                    self.rows.append(&mut self.wrappers)
+                }
+                ast::Expr::NumberLiteral(_) => (), // requests()[index] still carries a response wrapper
+                _ => self.wrappers.clear(),        // status/headers are not endpoint rows
+            }
+            self
+        }
+    }
+    fn deps(
+        expr: &ast::Expr,
+        bindings: &HashMap<String, Links>,
+        reads: &[(usize, String, bool)],
+    ) -> Links {
+        struct Dependencies<'a> {
+            bindings: &'a HashMap<String, Links>,
+            reads: &'a [(usize, String, bool)],
+            found: Links,
+        }
+        impl<'a> Visitor<'a> for Dependencies<'_> {
+            fn visit_expr(&mut self, expr: &'a ast::Expr) {
+                self.found.extend(deps(expr, self.bindings, self.reads));
+            }
+        }
+        match expr {
+            ast::Expr::Name(n) => bindings.get(n.id.as_str()).cloned().unwrap_or_default(),
+            ast::Expr::Subscript(s) => deps(&s.value, bindings, reads).select(&s.slice),
+            ast::Expr::Call(c) => {
+                let mut found = Links::default();
+                for (_, url, wrapper) in reads
+                    .iter()
+                    .filter(|(pos, _, _)| *pos == c.range().start().to_usize())
+                {
+                    if *wrapper {
+                        found.wrappers.insert(url.clone());
+                    } else {
+                        found.rows.insert(url.clone());
+                    }
+                }
+                if !found.rows.is_empty() || !found.wrappers.is_empty() {
+                    return found;
+                }
+                if let ast::Expr::Attribute(attr) = c.func.as_ref() {
+                    if attr.attr.as_str() == "get" {
+                        if let Some(key) = c.arguments.args.first() {
+                            return deps(&attr.value, bindings, reads).select(key);
+                        }
+                    }
+                }
+                let pure = match c.func.as_ref() {
+                    ast::Expr::Name(n) => {
+                        [
+                            "str", "int", "float", "len", "sorted", "list", "dict", "tuple", "sum",
+                            "min", "max", "pick", "where", "latest", "earliest", "sort_by",
+                        ]
+                        .contains(&n.id.as_str())
+                            && !bindings.contains_key(n.id.as_str())
+                    }
+                    ast::Expr::Attribute(a) => {
+                        matches!(a.value.as_ref(), ast::Expr::Name(n) if n.id.as_str() == "json")
+                            && matches!(a.attr.as_str(), "dumps" | "loads")
+                    }
+                    _ => false,
+                };
+                if pure {
+                    for arg in c
+                        .arguments
+                        .args
+                        .iter()
+                        .chain(c.arguments.keywords.iter().map(|k| &k.value))
+                    {
+                        found.extend(deps(arg, bindings, reads));
+                    }
+                }
+                found
+            }
+            _ => {
+                let mut visitor = Dependencies {
+                    bindings,
+                    reads,
+                    found: Links::default(),
+                };
+                walk_expr(&mut visitor, expr);
+                visitor.found
+            }
+        }
+    }
+    let Ok(module) = parse_module(source) else {
+        return vec![];
+    };
+    let mut bindings = HashMap::new();
+    for statement in &module.syntax().body {
+        match statement {
+            ast::Stmt::Assign(a) => {
+                let value = deps(&a.value, &bindings, reads);
+                for target in &a.targets {
+                    if let ast::Expr::Name(n) = target {
+                        bindings.insert(n.id.to_string(), value.clone());
+                    } else {
+                        return vec![];
+                    }
+                }
+            }
+            ast::Stmt::Expr(e) => {
+                if let ast::Expr::Call(c) = e.value.as_ref() {
+                    if c.range().start().to_usize() == done {
+                        return c
+                            .arguments
+                            .args
+                            .first()
+                            .or_else(|| {
+                                c.arguments
+                                    .keywords
+                                    .iter()
+                                    .find(|k| {
+                                        k.arg.as_ref().is_some_and(|a| a.as_str() == "answer")
+                                    })
+                                    .map(|k| &k.value)
+                            })
+                            .map(|e| {
+                                let mut links = deps(e, &bindings, reads);
+                                links.rows.append(&mut links.wrappers);
+                                links.rows.into_iter().collect()
+                            })
+                            .unwrap_or_default();
+                    }
+                    if !matches!(c.func.as_ref(), ast::Expr::Name(n) if FUNCTIONS.contains(&n.id.as_str()))
+                    {
+                        bindings.clear();
+                    }
+                }
+            }
+            ast::Stmt::If(branch) => {
+                let assignment_branch = |body: &[ast::Stmt]| -> Option<HashMap<String, Links>> {
+                    let mut values = bindings.clone();
+                    for stmt in body {
+                        let ast::Stmt::Assign(a) = stmt else {
+                            return None;
+                        };
+                        let links = deps(&a.value, &values, reads);
+                        for target in &a.targets {
+                            let ast::Expr::Name(n) = target else {
+                                return None;
+                            };
+                            values.insert(n.id.to_string(), links.clone());
+                        }
+                    }
+                    Some(values)
+                };
+                let mut branches = vec![assignment_branch(&branch.body)];
+                for clause in &branch.elif_else_clauses {
+                    branches.push(assignment_branch(&clause.body));
+                }
+                if !branch.elif_else_clauses.iter().any(|c| c.test.is_none()) {
+                    branches.push(Some(bindings.clone()));
+                }
+                let Some(branches) = branches.into_iter().collect::<Option<Vec<_>>>() else {
+                    bindings.clear();
+                    continue;
+                };
+                bindings = branches[0]
+                    .iter()
+                    .filter_map(|(key, value)| {
+                        let mut value = value.clone();
+                        for branch in &branches[1..] {
+                            let other = branch.get(key)?;
+                            value.rows.retain(|url| other.rows.contains(url));
+                            value.wrappers.retain(|url| other.wrappers.contains(url));
+                        }
+                        Some((key.clone(), value))
+                    })
+                    .collect();
+            }
+            ast::Stmt::Import(_) | ast::Stmt::ImportFrom(_) | ast::Stmt::Assert(_) => (),
+            _ => bindings.clear(),
+        }
+    }
+    vec![]
+}
+
 fn truth(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -776,6 +1003,31 @@ fn truth(value: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn publication_requires_answer_data_lineage_not_status_or_unused_traffic() {
+        for (suffix, used) in [
+            ("done(r['body'][0]['title'])", true),
+            ("data=r['body']\ndone(data)", true),
+            ("done(str(r))", true),
+            ("done(r['status'])", false),
+            ("done(r.get('status'))", false),
+            ("done(read('main'))", false),
+            ("r={}\ndone(r)", false),
+            ("done(ignore(r))", false),
+        ] {
+            let source = format!("r=fetch('/api')\n{suffix}");
+            let result = used_data(
+                &source,
+                &[(
+                    source.find("fetch(").unwrap(),
+                    "https://example.test/api".into(),
+                    true,
+                )],
+                source.find("done(").unwrap(),
+            );
+            assert_eq!(!result.is_empty(), used, "{source}");
+        }
+    }
     fn derive(source: &str) -> Option<String> {
         let mut d = Derivations::default();
         d.table(
@@ -833,12 +1085,17 @@ mod tests {
             for field in 0..30 { row[format!("metadata_{field}")] = serde_json::json!("unused value"); }
             row
         }).collect();
-        let mut d = Derivations::default();
-        d.table(
-            source.find("fetch(").unwrap(),
-            serde_json::json!({"body":{"topic_list":{"topics":topics}}}),
-        );
+        let source = source.replace("done(out)", "done(out,save='latest_topics')");
+        let source = source.as_str();
         let parsed = parse_module(source).unwrap();
+        let body = serde_json::json!({"topic_list":{"topics":topics}});
+        let response = serde_json::json!({"body":body,"json":body,"text":body.to_string(),"status":200,"headers":{}});
+        let mut d = Derivations::default();
+        d.fetch(
+            source.find("fetch(").unwrap(),
+            response,
+            &parsed.syntax().body,
+        );
         let derived = d
             .answer(source, &parsed.syntax().body, source.find("done(").unwrap())
             .unwrap();

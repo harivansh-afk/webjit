@@ -1,7 +1,11 @@
 //! Named, typed site functions. Retrieval is deterministic; the host model chooses calls.
 //! This crate neither executes programs nor makes network or model calls.
 mod adapters;
+mod binding;
 mod privacy;
+mod replay;
+pub use binding::{bind_program, first_navigation_url, goal_slots};
+pub use replay::{bind_proof, goal_url, origin_key, BoundProgram};
 mod rank;
 mod render;
 mod store;

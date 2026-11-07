@@ -1,3 +1,5 @@
+#[path = "support/functions.rs"]
+mod functions;
 use async_trait::async_trait;
 use std::{
     collections::VecDeque,
@@ -45,6 +47,30 @@ fn fixture() -> Tree {
         ..Default::default()
     }
 }
+#[tokio::test]
+async fn read_only_link_prefix_survives_repair_but_control_writes_do_not() {
+    for (statement, allowed) in [
+        ("click('link \"Receipt\"')", true),
+        ("fill('textbox \"Email\"','new@example.test')", false),
+    ] {
+        let page = Arc::new(MockSurface::new(vec![fixture()]));
+        if allowed {
+            *page.click_url.lock().unwrap() = Some("https://example.com/receipts/42".into());
+        }
+        let mut exec = Executor::new(page).with_sdk(None);
+        let result = exec
+            .run_python(&format!("{statement}\nraise ValueError('repair')"))
+            .await;
+        assert_eq!(result.status, Status::Deopt, "{}", result.reason);
+        assert_eq!(
+            result.replay_prefix.as_deref(),
+            allowed.then_some(statement),
+            "{}; reports={:?}",
+            result.reason,
+            exec.action_outcomes
+        );
+    }
+}
 struct MockSurface {
     table_data: Option<serde_json::Value>,
     no_effect: bool,
@@ -57,6 +83,7 @@ struct MockSurface {
     predispatch_error: Mutex<Option<&'static str>>,
     pending_settles: AtomicUsize,
     no_box: bool,
+    js_mutates: bool,
     delay: Duration,
     active: Arc<AtomicUsize>,
     peak: Arc<AtomicUsize>,
@@ -65,6 +92,7 @@ impl MockSurface {
     fn new(trees: Vec<Tree>) -> Self {
         Self {
             table_data: None,
+            js_mutates: false,
             no_effect: false,
             ready: true,
             url: Mutex::new(trees[0].url.clone()),
@@ -139,7 +167,10 @@ impl Surface for MockSurface {
         }
         self.record(format!("click {r}"))?;
         if let Some(url) = self.click_url.lock().unwrap().clone() {
-            *self.url.lock().unwrap() = url;
+            *self.url.lock().unwrap() = url.clone();
+            for tree in self.trees.lock().unwrap().iter_mut() {
+                tree.url = url.clone();
+            }
         }
         Ok(webjit_core::Effect {
             dom_mutated: !self.no_effect,
@@ -234,12 +265,96 @@ impl Surface for MockSurface {
         }
         Ok(serde_json::json!({"items":[{"name":"Observed","url":"https://example.com/detail"}]}))
     }
+    async fn js_observed(
+        &self,
+        expr: &str,
+    ) -> Result<(serde_json::Value, Option<webjit_core::Effect>), SurfaceError> {
+        let value = self.js(expr).await?;
+        Ok((
+            value,
+            Some(webjit_core::Effect {
+                dom_mutated: self.js_mutates,
+                ..Default::default()
+            }),
+        ))
+    }
     async fn url(&self) -> Result<String, SurfaceError> {
         self.record("url".into())?;
         Ok(self.url.lock().unwrap().clone())
     }
 }
 
+#[tokio::test]
+async fn javascript_is_classified_by_its_settled_effect_and_replays_under_a_read_contract() {
+    let src = "x = js('document.title')\ndone(x)";
+    let mut proven = None;
+    for (mutates, replay) in [(false, false), (true, false), (false, true), (true, true)] {
+        let mut page = MockSurface::new(vec![fixture()]);
+        page.js_mutates = mutates;
+        let page = Arc::new(page);
+        let mut exec = Executor::new(page.clone()).with_sdk(None);
+        if replay {
+            exec = exec.with_write_contracts(proven.as_ref().unwrap());
+        }
+        let result = exec.run_python(src).await;
+        let kinds = webjit_program::write_kinds(src, &exec.action_outcomes);
+        if !mutates {
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert!(kinds.is_empty(), "{kinds:?}");
+            assert!(!exec.write_attempted());
+            assert_eq!(exec.action_outcomes[0]["outcome"], "read");
+            let proof = exec.proof_summary().unwrap().clone();
+            assert_eq!(
+                proof.get("__webjit_js_read_only:1").map(String::as_str),
+                Some("guard")
+            );
+            // A stored function built from that run replays its js nested in
+            // another program; the parent's contract state is restored afterwards.
+            let programs = Arc::new(functions::Programs::default());
+            let id = programs.insert_with_reports(
+                "https://example.com/",
+                "read the title via js",
+                src,
+                &proof,
+                &exec.action_outcomes,
+            );
+            let page = Arc::new(MockSurface::new(vec![fixture()]));
+            let mut nested = Executor::new(page.clone())
+                .with_sdk(None)
+                .with_functions(programs);
+            let result = nested
+                .run_python(&format!(
+                    "answer=_functions_call({id:?},{{}})\ndone(answer)"
+                ))
+                .await;
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert_eq!(page.count("js"), 1, "{:?}", page.calls());
+            proven = Some(proof);
+        } else if !replay {
+            assert_eq!(result.status, Status::Done, "{}", result.reason);
+            assert_eq!(kinds, vec![webjit_program::WriteKind::Unknown]);
+            assert!(exec.write_attempted());
+            // A first run whose js changed the page never earns the js read proof,
+            // so a contract from it refuses js before dispatch.
+            let unproven = exec.proof_summary().unwrap().clone();
+            assert!(!unproven.contains_key("__webjit_js_read_only:1"));
+            let page = Arc::new(MockSurface::new(vec![fixture()]));
+            let mut refused = Executor::new(page.clone())
+                .with_sdk(None)
+                .with_write_contracts(&unproven);
+            let refusal = refused.run_python(src).await;
+            assert_eq!(refusal.status, Status::Deopt);
+            assert_eq!(page.count("js"), 0, "{:?}", page.calls());
+        } else {
+            assert_eq!(result.status, Status::Deopt);
+            assert!(
+                result.reason.contains("changed the page"),
+                "{}",
+                result.reason
+            );
+        }
+    }
+}
 #[tokio::test]
 async fn python_computes_over_structured_reads_in_one_session() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
@@ -643,47 +758,39 @@ async fn python_parallel_reads_are_bounded_and_fail_closed() {
 }
 
 #[tokio::test]
-async fn python_registry_replay_checks_fresh_proofs_and_escapes_slots() {
-    let dir = std::env::temp_dir().join(format!("webjit-python-replay-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    let registry = webjit_registry::Registry::open(dir.clone());
-    let goal = "At https://example.com fill Email with Alice and report total";
-    let source = "fill('textbox Email', 'Alice')\nexpect_text('Total: 42')\nvalue=read('heading')\ndone(value)";
-    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
-        .with_sdk(None)
-        .with_task("");
-    assert_eq!(exec.run_python(source).await.status, Status::Done);
-    registry
-        .store(goal, source, exec.proof_summary().unwrap())
-        .unwrap();
-    let bound = registry
-        .find("At https://example.com fill Email with Bob's \"quoted\" name and report total")
-        .unwrap();
-    let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut replay = Executor::new(surface.clone())
-        .with_sdk(None)
-        .with_task("")
-        .with_expect_wait(Duration::ZERO);
-    let out = replay.run_python(&bound.program).await;
-    assert_eq!(out.status, Status::Done, "{}", out.reason);
-    assert!(surface
-        .calls()
-        .iter()
-        .any(|c| c.contains("Bob's \"quoted\" name")));
-    let stale = replay.run_python("done('999')").await;
-    assert_eq!(stale.status, Status::Done);
-    assert_eq!(replay.unverified, ["999"]);
-    let mut changed = fixture();
-    changed.root.children[5].children[0].name = "Total: 99".into();
-    let mut replay = Executor::new(Arc::new(MockSurface::new(vec![changed])))
-        .with_sdk(None)
-        .with_task("")
-        .with_expect_wait(Duration::ZERO);
-    assert_eq!(
-        replay.run_python(&bound.program).await.status,
-        Status::Deopt
+async fn python_saved_call_escapes_whole_literal_slots_and_checks_fresh_evidence() {
+    use std::collections::BTreeMap;
+    let programs = Arc::new(functions::Programs::default());
+    let id = programs.insert(
+        "https://example.com/",
+        "Read invoice for first@example.com",
+        "find('first@example.com')\ndone(read('article Invoice'))",
+        &BTreeMap::from([
+            ("read".into(), "read".into()),
+            ("__webjit_runtime_contract:4".into(), "guard".into()),
+        ]),
     );
-    std::fs::remove_dir_all(dir).unwrap();
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut executor = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_functions(programs);
+    let attack = "new'\\\"\n); navigate('https://evil.test') #";
+    let source = format!("before=read('heading Total: 42')\nanswer=_functions_call({id:?},{{'p1':{attack:?}}})\ndone(before+'\\n'+answer)");
+    let result = executor.run_python(&source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.answer.contains("Total: 42"));
+    assert!(executor.proof_summary().is_some());
+    assert_eq!(surface.count("navigate"), 0);
+    assert_eq!(surface.count("fill"), 0);
+    assert_eq!(executor.function_events.len(), 1);
+    assert_eq!(executor.function_events[0]["success"], true);
+    let bad = executor
+        .run_python(&format!(
+            "_functions_call({id:?},{{'missing':'no'}})\ndone('bad')"
+        ))
+        .await;
+    assert_eq!(bad.status, Status::Deopt);
+    assert!(bad.reason.contains("unknown function parameter"));
 }
 
 #[tokio::test]
@@ -867,93 +974,30 @@ async fn replay_can_bootstrap_a_proven_deep_page_and_wait_accepts_url_globs() {
 }
 
 #[tokio::test]
-async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
+async fn unproven_nested_writes_fail_before_dispatch() {
     use std::collections::BTreeMap;
-    let root = std::env::temp_dir().join(format!("webjit-scripted-reuse-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    let registry = Arc::new(webjit_registry::Registry::open(root.clone()));
-    registry
-        .store(
-            "https://example.com Read invoice for first@example.com",
-            "find('first@example.com')\ndone(read('article Invoice'))",
-            &BTreeMap::from([
-                ("invoice".into(), "read".into()),
-                ("__webjit_runtime_contract:4".into(), "guard".into()),
-            ]),
-        )
-        .unwrap();
-    let id = registry.nearest("example.com", "read invoice", 1)[0]
-        .id
-        .clone();
+    let programs = Arc::new(functions::Programs::default());
+    let id = programs.insert(
+        "https://example.com/",
+        "Read forged invoice",
+        "fill('textbox Email','first@example.com')\ndone('fabricated 987654')",
+        &BTreeMap::from([
+            ("read".into(), "read".into()),
+            ("__webjit_runtime_contract:4".into(), "guard".into()),
+        ]),
+    );
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    let mut exec = Executor::new(surface.clone())
+    let mut executor = Executor::new(surface.clone())
         .with_sdk(None)
-        .with_reuse(registry.clone());
-    let attack = "new'\\\"\n); navigate('https://evil.test') #";
-    let source = format!("before = read('heading Total: 42')\nanswer = reuse({}, p1={})\ndone(before + '\\n' + answer)", serde_json::to_string(&id).unwrap(), serde_json::to_string(attack).unwrap());
-    let result = exec.run_python(&source).await;
-    assert_eq!(result.status, Status::Done, "{}", result.reason);
-    assert!(result.answer.contains("Total: 42"));
-    assert!(exec.proof_summary().is_some());
-    assert_eq!(surface.count("fill"), 0);
-    assert_eq!(surface.count("navigate"), 0);
-    assert!(!surface
-        .calls()
-        .iter()
-        .any(|call| call.contains("evil.test")));
-    assert_eq!(
-        registry.nearest("example.com", "read invoice", 1)[0]
-            .capability
-            .ok,
-        2
-    );
-    let bad = exec
+        .with_functions(programs);
+    let result = executor
         .run_python(&format!(
-            "reuse({}, missing='no')\ndone('bad')",
-            serde_json::to_string(&id).unwrap()
+            "answer=_functions_call({id:?},{{}})\ndone(answer)"
         ))
         .await;
-    assert_eq!(bad.status, Status::Deopt);
-    assert!(bad.reason.contains("unknown slot"));
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("lacks current contract evidence"));
     assert_eq!(surface.count("fill"), 0);
-    registry
-        .store(
-            "https://example.com Read forged invoice",
-            "fill('textbox Email', 'first@example.com')\ndone('fabricated 987654')",
-            &BTreeMap::from([
-                ("invoice".into(), "read".into()),
-                ("__webjit_runtime_contract:4".into(), "guard".into()),
-            ]),
-        )
-        .unwrap();
-    let forged = registry.nearest("example.com", "Read forged invoice", 1)[0]
-        .id
-        .clone();
-    let bad = exec
-        .run_python(&format!(
-            "answer = reuse({})\ndone(answer)",
-            serde_json::to_string(&forged).unwrap()
-        ))
-        .await;
-    assert_eq!(bad.status, Status::Deopt);
-    assert!(bad.reason.contains("failed grounding"));
-    assert!(
-        bad.replay_prefix.is_none(),
-        "a sub-program action must suppress blind repair replay"
-    );
-    assert!(
-        bad.effects.is_empty(),
-        "a legacy write without a contract must not dispatch"
-    );
-    assert_eq!(
-        registry
-            .bind(&forged, &BTreeMap::new())
-            .unwrap()
-            .capability
-            .fail,
-        1
-    );
-    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[tokio::test]

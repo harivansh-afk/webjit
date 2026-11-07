@@ -30,7 +30,7 @@ impl Provider for JsonLd {
     }
 }
 async fn snapshot(page: &Page, source: Source) -> Result<Value> {
-    let expression = format!("({})({})", include_str!("extract.js"), json!(source.name()));
+    let expression = live_expression(source, None);
     let result = tokio::time::timeout(
         Duration::from_secs(3),
         page.cmd(
@@ -68,6 +68,35 @@ pub fn decode_report(source: Source, snapshot: &Value) -> Result<Collection> {
         diagnostics,
         ..Collection::default()
     })
+}
+
+/// The same bounded, getter-free extractor serves discovery and live function calls.
+pub fn live_expression(source: Source, path: Option<&str>) -> String {
+    let extract = format!("({})({})", include_str!("extract.js"), json!(source.name()));
+    let Some(path) = path else {
+        return extract;
+    };
+    let parts = path.split('/').collect::<Vec<_>>();
+    let root_len = if matches!(
+        parts.first(),
+        Some(&"script" | &"jsonld" | &"microdata" | &"astro")
+    ) {
+        2
+    } else {
+        1
+    };
+    let root = parts
+        .iter()
+        .take(root_len)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("/");
+    let pointer = parts
+        .iter()
+        .skip(root_len)
+        .map(|part| part.replace("~1", "/").replace("~0", "~"))
+        .collect::<Vec<_>>();
+    format!("(()=>{{const data={extract};if(data.incomplete)throw Error('published source extraction incomplete; read a smaller DOM target');const item=data.items.find(x=>x.path==={});if(!item)throw Error('published source missing; inspect the page');let value=item.value;for(const key of {}){{if(value===null||value===undefined||!(key in Object(value)))throw Error('published source path changed; inspect the page');value=value[key]}}return value}})()",json!(root),json!(pointer))
 }
 
 /// Decode the bounded wire shape returned by extract.js. Also accepts saved fixtures.

@@ -1,3 +1,9 @@
+> Named-function wiring recheck (2026-11-07): final full serial run 67/70 baseline
+> and 24/24 audit; all three deadline failures passed serial focused rechecks.
+> Latest per-case results are 94/94 with no regressions against the snapshot below.
+> The full-run timing failures remain recorded. See [WIRING](WIRING.md) for commands,
+> benchmark failures and [exact case evidence](../bench/results/2026-11-07-wiring-conformance.json).
+
 # Release acceptance (slice 8)
 
 Run from the checkout root with Rust, `uv`, and a locally installed stock Chromium:

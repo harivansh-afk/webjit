@@ -76,7 +76,7 @@ values become `{value}`. Unrecognized control names become `{label}` and require
 fresh resolution. Ref IDs never persist. Routes are suggestions, not replay grants.
 
 The CLI executor factory installs `TransitionObserver` for direct Python execution,
-registry replay and independent parallel navigation executors. The observer sees
+named function calls and independent parallel navigation executors. The observer sees
 actual before/after typed trees and effect reports at settled action boundaries.
 Failed/no-effect actions do not add edges. Successful observed transitions remain
 when a later program guard deopts. Cross-origin navigation observes its destination
@@ -164,27 +164,17 @@ On a first host visit, its authoritative fingerprint must already be published i
 with a freshly fingerprinted tree can call `Store::route(platform, type_id, goal)`
 immediately. The helper neither infers software from a hostname nor navigates.
 
-## Look brief integration
+## Function ranking integration
 
-`cli/src/brief.rs::page(surface, goal)` appends reuse suggestions after SDK and
-sources, then up to two `route:` lines within 240 Unicode characters. It observes
-the fresh typed tree and calls `Store::brief_from` with that exact structural ID,
-so URL-template ambiguity cannot select a different start type. Passive platform
-publication happens first, allowing the first look on a new host to reuse seed
-routes. Blocked/incomplete trees never get route suggestions.
+Look observes the fresh typed tree and supplies its structural page-type ID to
+`functions::Catalog::brief_section`. Graph routes remain an internal/maintenance
+retrieval API; they do not add a second menu to the agent brief. Blocked or
+incomplete trees do not establish a current page identity.
 
-The supplied task drives scoring; without a task, `find read paragraph` is the
-default discovery goal. Only scores >= 2.5 appear: one full-strength lexical
-match survives the maximum path penalty, but a search waypoint bonus alone does
-not. Lines that do not fit are omitted whole. Routes remain suggestions whose
-slots must be resolved against fresh page state, never automatic replay grants.
-
-Every ordinary `do` and registry replay installs the existing executor observer;
-record joins retain the session's rows plus the observed transition URLs, including
-independent parallel tabs; final observations use their own session's rows. The browser regression
-checks increasing effect counts after two ordinary executions and an unseeded look route.
-Read-only runs still observe their final page, and a later deopt retains earlier
-successful effects. The skill encourages route use and typed table comparisons.
+Ordinary do and named program calls install the executor transition observer.
+Final observations use their own session rows; navigation and read evidence remain
+separate from route suggestions. See [Functions](FUNCTIONS.md) for the runtime
+surface.
 
 ## Seed command
 

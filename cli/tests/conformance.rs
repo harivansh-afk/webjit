@@ -986,7 +986,7 @@ fn typed_platform_functions_on_first_look() {
     let run = Run::new("typed_platform_functions_on_first_look");
     run.start();
     let atlas = run.root.join("data/webjit/atlas");
-    let record = json!({"origin":"https://seed.test","request":{"url":"https://seed.test/wp-json/wp/v2/posts?search=book","method":"GET","headers":{}},"response":{"status":200,"mime":"application/json","headers":{"X-Powered-By":"WordPress"},"body":"[{\"id\":1,\"title\":\"Book\"}]"}});
+    let record = json!({"origin":"https://seed.test","request":{"url":"https://seed.test/wp-json/wp/v2/pages?search=book","method":"GET","headers":{}},"response":{"status":200,"mime":"application/json","headers":{"X-Powered-By":"WordPress"},"body":"[{\"id\":1,\"title\":\"Book\"}]"}});
     tokio::runtime::Runtime::new()
         .unwrap()
         .block_on(webjit_jit::ingest::compile_host(
@@ -995,19 +995,28 @@ fn typed_platform_functions_on_first_look() {
         ))
         .unwrap();
     let shared = fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap();
+    assert!(
+        !serde_json::from_slice::<Value>(&shared)
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .is_empty(),
+        "seed must publish a safe platform endpoint"
+    );
     let url = format!("{}/typed/index.html", run.server.base);
     assert!(!atlas.join("127.0.0.1").exists());
     let brief = run.cli_jit(&["look", &url], true);
     let text = brief["text"].as_str().unwrap();
-    assert!(text.contains("sdk:") && text.contains("site."), "{text}");
-    let section = text
-        .split("sdk:")
-        .nth(1)
-        .unwrap()
-        .split("sources:")
-        .next()
-        .unwrap();
-    assert!(section.chars().count() <= 500, "{section}");
+    assert!(
+        text.contains("functions: none"),
+        "unused recordings must remain candidates: {text}"
+    );
+    assert!(
+        !text.contains("sdk:") && !text.contains("sources:"),
+        "{text}"
+    );
+    let functions = run.cli(&["functions", "--site", &url]);
+    assert!(functions["functions"].as_array().is_some_and(|items| items.iter().any(|f| f["name"] == "get_id_title" && f["candidate"] == true)), "shared platform endpoints must be inspectable without advertising unused rows: {functions}");
     assert_eq!(
         fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap(),
         shared
@@ -1607,10 +1616,18 @@ fn readiness_cross_origin_submit_with_pending_suggestions_settles_under_one_seco
 fn record_replay_gate(run: &Run, source: &str, task: &str) -> String {
     let path = run.root.join("replay.py");
     fs::write(&path, source.replace("FIXTURE", &run.server.base)).unwrap();
-    let first = run.cli(&["do", path.to_str().unwrap(), "--task", task]);
+    let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", task], true);
     assert_eq!(first["success"], true, "{first}");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
-    registry.nearest("127.0.0.1", task, 1)[0].id.clone()
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+    registry
+        .catalog(&run.server.base)
+        .unwrap()
+        .rank(&run.server.base, task, None, 20)
+        .into_iter()
+        .find(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+        .unwrap()
+        .0
+        .id
 }
 
 #[test]
@@ -1620,9 +1637,11 @@ fn replay_gate_fetch_answer_ignores_unrelated_page_block_words() {
     run.start();
     let task = "list the newest topic titles";
     let id = record_replay_gate(&run, "navigate('FIXTURE/replay/topics.html')\ndata=fetch('FIXTURE/replay/topics.json')\ndone([t['title'] for t in data['body']['topic_list']['topics'][:5]])", task);
-    let replay = run.cli(&["do", "--reuse", &id, "--task", task]);
+    let replay = run.cli_jit(&["run", &id], true);
     assert_eq!(replay["replayed"], true, "{replay}");
     assert_eq!(replay["unverified"], json!([]));
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["function_events"][0]["tier"], "http", "{replay}");
 }
 
 #[test]
@@ -1632,18 +1651,9 @@ fn replay_gate_fill_ignores_unrelated_tree_and_autocomplete_changes() {
     run.start();
     let task = "search for Aardvark";
     let id = record_replay_gate(&run, "navigate('FIXTURE/replay/search.html')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", task);
-    let replay = run.cli(&["do", "--reuse", &id, "--confirm-writes", "--task", task]);
+    let replay = run.cli_jit(&["run", &id], true);
     assert_eq!(replay["replayed"], true, "{replay}");
-    let variant = run.cli(&[
-        "do",
-        "--reuse",
-        &id,
-        "--args",
-        r#"{"p1":"Platypus"}"#,
-        "--confirm-writes",
-        "--task",
-        "search for Platypus",
-    ]);
+    let variant = run.cli_jit(&["run", &id, "--params", r#"{"p1":"Platypus"}"#], true);
     assert_eq!(variant["replayed"], true, "{variant}");
     assert!(variant["url"].as_str().unwrap().contains("Platypus"));
 }
@@ -1658,15 +1668,7 @@ fn replay_gate_link_navigation_accepts_new_slot() {
         "navigate('FIXTURE/replay/books.html')\nclick(find('Aardvark')[0])\ndone(read('main'))",
         "read Aardvark",
     );
-    let replay = run.cli(&[
-        "do",
-        "--reuse",
-        &id,
-        "--args",
-        r#"{"p1":"Soumission"}"#,
-        "--task",
-        "read Soumission",
-    ]);
+    let replay = run.cli_jit(&["run", &id, "--params", r#"{"p1":"Soumission"}"#], true);
     assert_eq!(replay["replayed"], true, "{replay}");
     assert!(replay["writes"].as_array().is_none_or(Vec::is_empty));
     assert!(replay["url"].as_str().unwrap().contains("Soumission"));
@@ -1770,18 +1772,22 @@ fn replay_get_search_automatic_and_new_slot() {
                 .contains("writes: none; search: 127.0.0.1"),
             "{first}"
         );
-        let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
-        let nearest = registry.nearest("127.0.0.1", &task, 1);
-        assert!(nearest[0].capability.writes.is_empty());
-        assert_eq!(nearest[0].capability.search_sites(), vec!["127.0.0.1"]);
+        let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+        let nearest = registry
+            .catalog(&run.server.base)
+            .unwrap()
+            .rank(&run.server.base, &task, None, 20)
+            .into_iter()
+            .filter(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+            .map(|(f, _, _)| f)
+            .collect::<Vec<_>>();
+        assert!(nearest[0].contract.write_kinds.is_empty());
+        assert_eq!(nearest[0].search_sites(), vec!["127.0.0.1"]);
         let id = &nearest[0].id;
         for term in ["Aardvark", "Platypus"] {
             let goal = task.replace("Aardvark", term);
             let args = format!(r#"{{"p1":"{term}"}}"#);
-            let explicit = run.cli_jit(
-                &["do", "--reuse", id, "--args", &args, "--task", &goal],
-                true,
-            );
+            let explicit = run.cli_jit(&["run", id, "--params", &args], true);
             assert_eq!(explicit["replayed"], true, "{explicit}");
             let auto = run.cli_jit(
                 &[
@@ -1810,9 +1816,16 @@ fn replay_search_post_is_still_a_write() {
         let first = run.cli_jit(&["do", path.to_str().unwrap(), "--task", &task], true);
         assert_eq!(first["success"], true, "{first}");
         assert!(!first["writes"].as_array().unwrap().is_empty(), "{first}");
-        let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
-        let nearest = registry.nearest("127.0.0.1", &task, 1);
-        assert!(!nearest[0].capability.writes.is_empty());
+        let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+        let nearest = registry
+            .catalog(&run.server.base)
+            .unwrap()
+            .rank(&run.server.base, &task, None, 20)
+            .into_iter()
+            .filter(|(f, _, _)| f.kind == webjit_functions::Kind::Program)
+            .map(|(f, _, _)| f)
+            .collect::<Vec<_>>();
+        assert!(!nearest[0].contract.write_kinds.is_empty());
         let auto = run.cli_jit(
             &[
                 "look",
@@ -1891,13 +1904,14 @@ fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
         cold["writes"].as_array().is_none_or(|a| a.is_empty()),
         "{cold}"
     );
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
     let goal = format!("{}/ {task}", run.server.base);
     let bound = registry
-        .find(&goal)
+        .find_program(&goal)
+        .unwrap()
         .expect("fetch-only cold program must be saved");
     assert_eq!(bound.program, source);
-    assert!(bound.capability.writes.is_empty());
+    assert!(bound.function.contract.write_kinds.is_empty());
     let look_url = format!("{origin}/index.html?order=created");
     let replay = run.cli_jit(&["look", &look_url, "--task", task], true);
     assert_eq!(replay["success"], true, "{replay}");
@@ -1907,18 +1921,15 @@ fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
     let brief = run.cli_jit(&["look", &look_url], true);
     let text = brief["text"].as_str().unwrap();
     let sdk = text
-        .split("sdk:")
+        .split("functions:")
         .nth(1)
-        .expect("compiled SDK in next brief");
+        .expect("compiled function in next brief");
     assert!(
-        sdk.lines()
-            .find(|l| l.contains("site."))
-            .unwrap()
-            .contains("site.latest_topics("),
+        sdk.lines().next().unwrap().contains("latest_topics("),
         "{text}"
     );
     assert!(
-        sdk.contains("order: str") && sdk.contains("ascending: bool"),
+        sdk.contains("order:str") && sdk.contains("ascending:bool"),
         "{text}"
     );
     // The real flow first failed after navigate/fetch, then submitted the
@@ -1931,7 +1942,8 @@ fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
     let repaired = run.cli_jit(&["do", file.to_str().unwrap(), "--task", repair_task], true);
     assert_eq!(repaired["success"], true, "{repaired}");
     let bound = registry
-        .find(&format!("{}/ {repair_task}", run.server.base))
+        .find_program(&format!("{}/ {repair_task}", run.server.base))
+        .unwrap()
         .expect("repair must be saved");
     assert_eq!(bound.program, source);
     let replay = run.cli_jit(&["look", &look_url, "--task", repair_task], true);
@@ -1952,7 +1964,7 @@ fn grounded_computation_cold_and_http_replay() {
         .replace("/latest?order=", "/index.html?order=")
         .replace("/latest.json?", "/derived.json?");
     let file = run.root.join("derived.py");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
     let url = format!("{}/http_replay/index.html?order=created", run.server.base);
     fs::write(&file, source).unwrap();
     let task = "list newest topics and count their replies";
@@ -1965,7 +1977,8 @@ fn grounded_computation_cold_and_http_replay() {
     assert_eq!(answer[0]["replies"], 14);
     assert!(
         registry
-            .find(&format!("{}/ {task}", run.server.base))
+            .find_program(&format!("{}/ {task}", run.server.base))
+            .unwrap()
             .is_some(),
         "grounded program not stored"
     );
@@ -1990,7 +2003,7 @@ fn grounded_computation_rejects_fabricated_leaves() {
         .replace("/latest?order=", "/index.html?order=")
         .replace("/latest.json?", "/derived.json?");
     let file = run.root.join("derived.py");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let registry = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
     let url_expression = format!(
         "f\"{}/http_replay/t/{{t['slug']}}/{{t['id']}}\"",
         run.server.base
@@ -2021,7 +2034,8 @@ fn grounded_computation_rejects_fabricated_leaves() {
         );
         assert!(
             registry
-                .find(&format!("{}/ {task}", run.server.base))
+                .find_program(&format!("{}/ {task}", run.server.base))
+                .unwrap()
                 .is_none(),
             "fabrication was stored"
         );

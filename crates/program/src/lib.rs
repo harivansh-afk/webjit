@@ -7,7 +7,7 @@ pub mod sdk;
 pub mod sdk_fetch;
 mod target;
 mod write_kinds;
-pub use executor::reuse::{ReuseProgram, ReuseRegistry};
+pub use executor::functions::{FunctionBody, FunctionLibrary, FunctionPlan};
 pub use executor::{
     effect_report, Capture, DispatchPhase, Executor, FailureClass, Outcome, PreparationError,
     PrepareTarget, ReadTree, RefMemory, RevealTarget, RuntimeFailure, ScrollAction, Status,

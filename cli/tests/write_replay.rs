@@ -1,4 +1,4 @@
-//! Real form submission, stored and then replayed through the CLI registry.
+//! Real form submission, stored and then replayed through named CLI functions.
 mod support;
 use serde_json::Value;
 use std::{
@@ -31,7 +31,7 @@ impl Browser {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let label = format!("command-{}", NEXT.fetch_add(1, Ordering::Relaxed));
         let output = support::capture(&mut command, &self.root, &label, Duration::from_secs(70))?;
-        if args.first() == Some(&"do") {
+        if matches!(args.first(), Some(&"do" | &"run")) {
             return Ok(
                 serde_json::json!({"success":output.status.success(),"text":String::from_utf8_lossy(&output.stdout),"status":output.status.to_string(),"stderr":String::from_utf8_lossy(&output.stderr),"artifacts":output.artifacts}),
             );
@@ -52,7 +52,7 @@ impl Drop for Browser {
 }
 #[test]
 #[ignore = "starts isolated stock Chromium and a local form server"]
-fn local_form_submission_replays_from_registry_with_live_effect_check() {
+fn local_form_function_requires_task_and_checks_live_effect() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let url = format!("http://{}/", listener.local_addr().unwrap());
@@ -107,7 +107,7 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
         true
     );
     drop(preferred);
-    let program=format!("navigate({url:?})\nexpect_url({url:?})\nexpect('button \"Submit\"')\nfill('textbox Message', 'Hello')\nclick('button \"Submit\"')\ndone(read('main'))\n");
+    let program=format!("navigate({url:?})\nexpect_url({url:?})\nexpect('button \"Submit\"')\nfill('textbox Message', 'Hello')\nclick('button \"Submit\"')\ndone(read('main'),save='submit_form')\n");
     let file = browser.root.join("submit.py");
     fs::write(&file, &program).unwrap();
     let task = format!("Submit the form at {url}");
@@ -122,21 +122,23 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
         .unwrap()
         .contains("write contract: recorded"));
     assert_eq!(submissions.load(Ordering::SeqCst), 1);
-    let registry = webjit_registry::Registry::open(browser.root.join("data/webjit/registry"));
-    let id = registry.nearest("127.0.0.1", &task, 1)[0].id.clone();
-    let second = browser.command(&["do", "--reuse", &id, "--confirm-writes", "--task", &task]);
+    browser.command(&["look", &url, "--task", &format!("Read only at {url}")]);
+    let refused = browser.command(&["run", "submit_form"]);
+    assert_eq!(refused["success"], false, "{refused}");
+    assert_eq!(submissions.load(Ordering::SeqCst), 1);
+    browser.command(&["look", &url, "--task", &task]);
+    let second = browser.command(&["run", "submit_form"]);
     println!(
         "REGISTRY_REPLAY {}",
         serde_json::to_string_pretty(&second).unwrap()
     );
     assert_eq!(second["success"], true, "{second}");
     let text = second["text"].as_str().unwrap();
-    let replay: Value = serde_json::from_str(text).unwrap();
-    assert_eq!(replay["replayed"], true, "{text}");
+    assert!(text.contains("function_events"), "{text}");
     assert!(text.contains("write contract: checked"), "{text}");
     assert_eq!(submissions.load(Ordering::SeqCst), 2);
     changed.store(true, Ordering::SeqCst);
-    let third = browser.command(&["do", "--reuse", &id, "--confirm-writes", "--task", &task]);
+    let third = browser.command(&["run", "submit_form"]);
     println!(
         "CHANGED_FORM {}",
         serde_json::to_string_pretty(&third).unwrap()
@@ -152,7 +154,7 @@ fn local_form_submission_replays_from_registry_with_live_effect_check() {
         2,
         "changed form must deopt before submitting"
     );
-    println!("PASS first_visit_submitted=true submissions=2 registry_replayed=true live_contract_checked=true changed_form_deopt=true");
+    println!("PASS first_visit_submitted=true submissions=2 named_call=true live_contract_checked=true changed_form_deopt=true");
     drop(browser);
     stopped.store(true, Ordering::SeqCst);
     server.join().unwrap();

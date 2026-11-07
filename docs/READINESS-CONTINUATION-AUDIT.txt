@@ -44,4 +44,3 @@ failures:
     audit_cases::audit_t8_worker_updates
 
 test result: FAILED. 22 passed; 2 failed; 0 ignored; 0 measured; 74 filtered out; finished in 173.04s
-

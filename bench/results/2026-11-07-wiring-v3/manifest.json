@@ -1,0 +1,82 @@
+{
+  "mode": "run",
+  "phase": "cold",
+  "keep_data": true,
+  "warm_from": null,
+  "tasks": [
+    {
+      "id": "pypi-history",
+      "goal": "Start at https://pypi.org/project/httpx/. Open Release history, then open the pinned 0.28.1 release. Report that release's version and release date in YYYY-MM-DD format. Read only; visit the history and release pages rather than answering from memory.",
+      "expect": [
+        "0.28.1",
+        "2024-12-06"
+      ],
+      "source": "tasks.json:pypi, expanded through release history",
+      "root": "https://pypi.org/",
+      "backfill": true,
+      "census_id": "pypi",
+      "data_source": "PyPI JSON API and release feed"
+    },
+    {
+      "id": "books-next",
+      "goal": "Start at https://books.toscrape.com/. Follow next to catalogue page 2, then open its first book. Report its full title, price and UPC from the product page. Read only; visit both intermediate and detail pages.",
+      "expect": [
+        "In Her Wake",
+        "12.84",
+        "23356462d1320d61"
+      ],
+      "source": "tasks.json:books-next, expanded to product detail",
+      "root": "https://books.toscrape.com/",
+      "backfill": false,
+      "census_id": "books-next"
+    },
+    {
+      "id": "hn-comment",
+      "goal": "Start at https://news.ycombinator.com/. Navigate to the archived discussion https://news.ycombinator.com/item?id=8863, then open the permalink of BrandonM's top-level comment beginning 'I have a few qualms'. Report the story title, that comment's author and the filesystem tool it names for mounting an FTP account locally. Read only; visit the discussion and the comment permalink.",
+      "expect": [
+        "Dropbox",
+        "BrandonM",
+        "curlftpfs"
+      ],
+      "source": "new: archived Hacker News discussion and comment permalink",
+      "root": "https://news.ycombinator.com/",
+      "backfill": true,
+      "census_id": "hn-top",
+      "data_source": "Hacker News Firebase API; census observed feed"
+    },
+    {
+      "id": "docs-buffer",
+      "goal": "Start at https://docs.rs/crate/itoa/1.0.15. Open this pinned version's Documentation, then the Buffer struct page. Report the crate version, the method that creates a buffer and the method that formats an integer, preserving their API names. Include the formatted output string in the documented example. Read only; visit the documentation index and struct page.",
+      "expect": [
+        "1.0.15",
+        "new",
+        "format",
+        "1234"
+      ],
+      "source": "new: versioned Rust documentation API traversal",
+      "root": "https://docs.rs/",
+      "backfill": true,
+      "census_id": "docs-dependencies",
+      "data_source": "docs.rs hydration and crate metadata"
+    }
+  ],
+  "arms": [
+    "webjit"
+  ],
+  "repeats": 2,
+  "model": "sonnet",
+  "parallel": 1,
+  "prompt": "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n",
+  "git_commit": "94aa85e17c63bc53d8b46a59cd58174d582748b8",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/wiring/.local/bench/2026-11-07-wiring-v3/webjit",
+  "webjit_sha256": "9e739d0f084a41ab92704e919777ed1c6cd1899b58df8f3445dc5a3a16da737f",
+  "harness_sha256": "96f0d27e21c000bef3fc710b6f85dc344743f076104a2e326347883b148e841c",
+  "runner_sha256": "6992a82ad4d8b5404739b6f12de2c58268cc03520f8a1d65175c984f799ff768",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "guidance_sha256": {
+    "webjit": "76314d5411224b5f0edc8b018c4b8070bbcfb97bba7e283e5b1a0bb4d69eff38"
+  },
+  "chromium_version": "Chromium 149.0.7827.114"
+}

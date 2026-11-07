@@ -453,6 +453,11 @@ impl Effect {
 /// Writes return effects after settling. Navigation and scrolling require explicit `settle`.
 #[async_trait::async_trait]
 pub trait Surface: Send + Sync {
+    /// An HTTP-only replay context sharing this browser's cookies, with no DOM access.
+    fn http_replay_surface(&self, _url: &str) -> Option<std::sync::Arc<dyn Surface>> {
+        None
+    }
+
     /// Fresh full typed tree of the page.
     async fn tree(&self) -> Result<Tree, SurfaceError>;
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -497,6 +502,14 @@ pub trait Surface: Send + Sync {
     }
     async fn js(&self, _expression: &str) -> Result<serde_json::Value, SurfaceError> {
         Err(SurfaceError::Action("js unavailable".into()))
+    }
+    /// Evaluate JavaScript and report its settled page effect. `None` means the
+    /// backend cannot observe effects, so the call classifies as an unknown write.
+    async fn js_observed(
+        &self,
+        expression: &str,
+    ) -> Result<(serde_json::Value, Option<Effect>), SurfaceError> {
+        Ok((self.js(expression).await?, None))
     }
     async fn fetch(
         &self,

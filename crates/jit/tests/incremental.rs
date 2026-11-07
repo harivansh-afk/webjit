@@ -3,6 +3,23 @@ use common::*;
 use serde_json::json;
 use webjit_jit::{ingest::*, label, template};
 #[tokio::test]
+async fn failed_process_tier_cannot_poison_the_browser_schema() {
+    let tmp = Temp::new();
+    let observed = record("/api/items", json!([{"title":"Book","price":42}]));
+    compile_host(std::slice::from_ref(&observed), &tmp.0)
+        .await
+        .unwrap();
+    let before = endpoints(&tmp.0);
+    let mut failed = record("/api/items", json!({"drift":true}));
+    failed["request"]["transport"] = json!("process");
+    compile_host(&[observed, failed], &tmp.0).await.unwrap();
+    let after = endpoints(&tmp.0);
+    assert_eq!(after.len(), 1);
+    assert_eq!(after[0]["id"], before[0]["id"]);
+    assert_eq!(after[0]["response_schema"], before[0]["response_schema"]);
+    assert_eq!(after[0]["generated"], true);
+}
+#[tokio::test]
 async fn initial_readiness_requires_complete_atlas() {
     let tmp = Temp::new();
     let rs = vec![record("/api/items/1", data())];

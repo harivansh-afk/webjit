@@ -280,14 +280,6 @@ impl ChromeSurface {
         Ok(report)
     }
 
-    pub(crate) fn with_response_body<R>(
-        &self,
-        response: &Value,
-        read: impl FnOnce(&Value) -> R,
-    ) -> R {
-        self.bodies.lock().unwrap().with(response, read)
-    }
-
     pub(crate) async fn trim_ref_memory(&self, limit: usize) {
         let cache = self.cache.lock().await;
         let current: std::collections::HashSet<_> = cache
@@ -350,7 +342,10 @@ impl ChromeSurface {
         if v.get("exceptionDetails").is_some() {
             return Err(anyhow!(
                 "target script failed: {}",
-                v["exceptionDetails"]["text"]
+                v["exceptionDetails"]["exception"]["description"]
+                    .as_str()
+                    .or_else(|| v["exceptionDetails"]["text"].as_str())
+                    .unwrap_or("unknown script error")
             ));
         }
         Ok(v["result"]["value"].clone())
@@ -793,6 +788,14 @@ impl ChromeSurface {
 
 #[async_trait]
 impl Surface for ChromeSurface {
+    fn http_replay_surface(&self, url: &str) -> Option<Arc<dyn Surface>> {
+        Some(Arc::new(webjit_program::http_replay::HttpSurface {
+            session: self.page.clone(),
+            anonymous: false,
+            url: url.to_owned(),
+        }))
+    }
+
     async fn tree(&self) -> Result<Tree, SurfaceError> {
         match tokio::time::timeout(
             std::time::Duration::from_secs(13),
@@ -938,6 +941,16 @@ impl Surface for ChromeSurface {
             ))
             .await
             .map_err(err)
+    }
+    async fn js_observed(&self, expression: &str) -> Result<(Value, Option<Effect>), SurfaceError> {
+        self.record_action("js", None, expression).await;
+        self.invalidate().await;
+        let mark = self.settler.mark_action(None).await.map_err(err)?;
+        let value = self.page.js(expression).await.map_err(err)?;
+        self.settle().await?;
+        let effect = self.settler.effect(mark).await.map_err(err)?;
+        // An undecodable effect report classifies as unknown rather than read-only.
+        Ok((value, serde_json::from_value(effect).ok()))
     }
     async fn fetch(
         &self,
@@ -1098,7 +1111,7 @@ impl Surface for ChromeSurface {
 
     async fn form_identity(&self, r: Ref) -> Result<Value, SurfaceError> {
         let oid = self.object(r).await.map_err(err)?;
-        self.call(&oid, "function(){const f=this.form || this.closest('form'); const hint=this.type==='search' || !!this.closest('[role=search]'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod'),search_hint:hint} : hint ? {search_hint:true} : null}")
+        self.call(&oid, "function(){const f=this.form || this.closest?.('form'); const hint=this.type==='search' || !!this.closest?.('[role=search]'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod'),search_hint:hint} : hint ? {search_hint:true} : null}")
             .await.map_err(err)
     }
 

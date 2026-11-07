@@ -15,12 +15,12 @@ scraper = "0.24"
 libc = "0.2"
 webjit-program = { path = "../program" }
 webjit-cdp = { path = "../cdp" }
+webjit-core = { path = "../core" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 reqwest.workspace = true
 
 [dev-dependencies]
-webjit-core = { path = "../core" }
 async-trait.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 monty = "1.4.0"

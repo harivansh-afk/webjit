@@ -90,7 +90,7 @@ impl ValidationPlan {
                         | "expect_url"
                         | "js"
                         | "fetch"
-                        | "reuse"
+                        | "_functions_call"
                         | "read"
                         | "read_lines"
                         | "table"

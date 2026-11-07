@@ -1,12 +1,21 @@
 # Benchmarks
 
+Current function wiring uses the five shipped MCP tools, identical task prompts
+and guidance for cold/warm runs, and fresh browser state for both tools. Learned
+webjit functions and agent-browser flows live in each arm's retained data root;
+`AGENT_BROWSER_FLOWS_DIR` preserves flows independently of the fresh HOME/profile.
+No task-specific program or answer is supplied by the harness. The tables below
+are historical runtime measurements; current wiring acceptance is recorded with
+its frozen binary and transcript manifests.
+
+
 These are measurements of the Rust runtime with host-authored Python programs. Retired figures from the earlier runtime are not evidence for this version. No historical screenshot-agent timing or accuracy claim is carried forward.
 
 ## Method
 
 Each attempt runs real headless Claude Code through `claude -p`, rather than a model SDK or a synthetic agent loop. Both arms receive the same task prompt and recorded model. The earlier runs record `claude-opus-5-5`; the Reliability cohort below uses Sonnet. Manifests and transcripts identify the actual model, binary, guidance and versions. The exact protocol and metric definitions are in [bench/README.md](../bench/README.md); the harness and judge are [measure.py](../bench/measure.py) and [judge.py](../bench/judge.py).
 
-Headless browser arms use isolated per-task profiles and local storage. A warm webjit attempt retains its own learned registry/atlas state but gets a fresh browser profile; agent-browser gets another fresh attempt. The real-Chrome arms attach to separate harness-owned headed Chromium profiles, running under a private display when needed. Their profiles persist within each arm across tasks; they are initially clean profiles, not the user's authenticated daily Chrome. Claude Code remains headless even when Chrome is headed. Parallel workers and profile history can affect timing.
+Headless browser arms use isolated per-task profiles and local storage. A warm webjit attempt retains its own learned function/atlas state but gets a fresh browser profile; agent-browser gets another fresh attempt. The real-Chrome arms attach to separate harness-owned headed Chromium profiles, running under a private display when needed. Their profiles persist within each arm across tasks; they are initially clean profiles, not the user's authenticated daily Chrome. Claude Code remains headless even when Chrome is headed. Parallel workers and profile history can affect timing.
 
 The smoke suite uses substring checks on final answers. Those checks do not prove task completion, factual correctness or that an action happened. Online-Mind2Web uses a strict Opus text-evidence judge: it checks every task requirement against recorded tool inputs/results and the final answer. Submitted code and plausible claims are not evidence of execution. Screenshots are omitted, so this is not the official visual WebJudge protocol. Missing, errored or invalidated judgments are pending, never passes. No recorded attempt is excluded for CAPTCHA, blocked access, impossible tasks, execution errors or poor answers. Selected development cohorts remain labelled as selected cohorts. The OMW split is named Easy; descriptions of hard sites here refer to live-site difficulty, not a different dataset split.
 
@@ -654,7 +663,7 @@ Smoke passes use saved substring results. For OMW, this inventory recomputes evi
 | [hardspeed-after](../bench/results/hardspeed-after.jsonl) | webjit-real / cold | 7/8 | 0 | 36.221 | 7.000 | 61228.000 | 0.098 |
 | [hardspeed-before](../bench/results/hardspeed-before.jsonl) | webjit-real / cold | 6/8 | 0 | 61.597 | 8.500 | 63745.000 | 0.104 |
 
-Hook stress tests, injected fault timings and profiles are separate from task-success scores. Their complete tables and limitations remain in [hook verification](HOOK-V3.md). Graph and source extraction checks are recorded in [graph acceptance](GRAPH-WIRING-LIVE.txt) and [source acceptance](SOURCES-LIVE.txt); extraction/route availability is not judged task completion.
+Hook stress tests, injected fault timings and profiles are separate from task-success scores. Those hook experiments describe the retired runtime; their raw task transcripts remain in the historical result directories. Graph and source extraction checks are recorded in [graph acceptance](GRAPH-WIRING-LIVE.txt) and [source acceptance](SOURCES-LIVE.txt); extraction/route availability is not judged task completion.
 
 ## What we do not claim
 

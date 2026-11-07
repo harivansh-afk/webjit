@@ -88,7 +88,10 @@ pub fn plan(source: &str) -> Option<Plan> {
                     }
                     "done" => {
                         if c.arguments.args.len() != 1
-                            || !c.arguments.keywords.is_empty()
+                            || c.arguments.keywords.iter().any(|k| {
+                                !k.arg.as_ref().is_some_and(|n| n == "save")
+                                    || !matches!(k.value, ast::Expr::StringLiteral(_))
+                            })
                             || !expression(&c.arguments.args[0], &bindings, url.as_deref())?
                         {
                             return None;

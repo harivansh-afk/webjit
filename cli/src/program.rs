@@ -1,6 +1,6 @@
-//! Caller-authored Python execution and evidence-checked registry replay.
+//! Explicit Python execution, named functions and grounded candidates.
 use crate::surface::{ChromeSurface, ChromeTabs};
-use anyhow::{Context, Result};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{sync::Arc, time::Instant};
@@ -17,6 +17,8 @@ pub struct Continuation {
     pub cacheable: bool,
     #[serde(default)]
     pub navigation_urls: Vec<String>,
+    #[serde(default)]
+    pub effect_reports: Vec<Value>,
 }
 
 #[derive(Serialize, Default)]
@@ -25,6 +27,14 @@ pub enum ReplayMode {
     Http,
     #[default]
     Browser,
+}
+impl ReplayMode {
+    fn as_str(&self) -> &'static str {
+        match self {
+            Self::Http => "http",
+            Self::Browser => "browser",
+        }
+    }
 }
 
 #[derive(Serialize, Default)]
@@ -44,8 +54,14 @@ pub struct ProgramResult {
     pub host_calls: Vec<Value>,
     pub replayed: bool,
     pub replay_mode: ReplayMode,
+    /// Set when the task came from session memory instead of the call.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_source: Option<&'static str>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub writes: Vec<webjit_registry::WriteKind>,
+    pub writes: Vec<webjit_program::WriteKind>,
+    pub saved: Option<String>,
+    pub function_events: Vec<Value>,
+    pub diagnostics: Vec<String>,
     pub unverified: Vec<String>,
     pub unverified_tokens: Vec<String>,
     pub observations: Vec<Value>,
@@ -73,7 +89,7 @@ pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<Stri
     if find_url(task).is_some() {
         return Some(task.to_owned());
     }
-    let url = webjit_registry::first_navigation_url(src)
+    let url = webjit_functions::first_navigation_url(src)
         .or_else(|| webjit_program::http_replay::first_fetch_url(src))
         .unwrap_or_else(|| current_url.to_owned());
     let url = reqwest::Url::parse(&url)
@@ -94,7 +110,11 @@ impl ProgramResult {
         }
         let mut entries = Vec::new();
         for action in &self.action_outcomes {
-            if matches!(action["kind"].as_str(), Some("write_contract" | "read")) {
+            // Fetches render once, from their observation, with request and status.
+            if matches!(
+                action["kind"].as_str(),
+                Some("write_contract" | "read" | "fetch")
+            ) {
                 continue;
             }
             let effect = &action["effect"];
@@ -111,49 +131,78 @@ impl ProgramResult {
                     flags.push(label);
                 }
             }
+            // Control state is reported only when it was observed; an action
+            // without a control has nothing to verify and says nothing about it.
             let state = &action["state"];
             let state = if state.is_object() {
                 let current = format!("states={} value={}", state["states"], state["value"]);
-                if action["before"].is_object() {
+                let current = if action["before"].is_object() {
                     format!("before={} after={current}", action["before"])
                 } else {
                     current
-                }
+                };
+                format!(" {}", compact(&current, 180))
             } else {
-                "state=unavailable".into()
+                String::new()
             };
+            let target = compact(
+                action["resolved_target"]
+                    .as_str()
+                    .or_else(|| action["target"].as_str())
+                    .unwrap_or(""),
+                100,
+            );
             entries.push((
                 action["sequence"].as_u64().unwrap_or(0),
                 format!(
-                    "{} {} kind={} {}",
+                    "{}{}{} kind={}{state}",
                     action["kind"].as_str().unwrap_or("action"),
-                    compact(
-                        action["resolved_target"]
-                            .as_str()
-                            .or_else(|| action["target"].as_str())
-                            .unwrap_or(""),
-                        100
-                    ),
+                    if target.is_empty() { "" } else { " " },
+                    target,
                     if flags.is_empty() {
                         "none".into()
                     } else {
                         flags.join("+")
                     },
-                    compact(&state, 180)
                 ),
             ));
         }
         for read in &self.observations {
+            let sequence = read["sequence"].as_u64().unwrap_or(0);
+            let target = read["target"].as_str().unwrap_or("");
+            let complete = if read["completeness"]["complete"] == true {
+                "complete"
+            } else {
+                "partial"
+            };
+            if read["kind"] == "fetch" {
+                let request = self
+                    .action_outcomes
+                    .iter()
+                    .find(|a| a["kind"] == "fetch" && a["url"] == read["target"]);
+                let bytes = request
+                    .and_then(|a| a["bytes"].as_u64())
+                    .unwrap_or(read["text"].as_str().unwrap_or("").len() as u64);
+                entries.push((
+                    sequence,
+                    format!(
+                        "fetch {} {} {}, {} KB, {complete}",
+                        request.and_then(|a| a["method"].as_str()).unwrap_or("GET"),
+                        compact(target, 100),
+                        read["status"]
+                            .as_u64()
+                            .map(|s| s.to_string())
+                            .unwrap_or_else(|| "no status".into()),
+                        bytes.div_ceil(1024),
+                    ),
+                ));
+                continue;
+            }
             entries.push((
-                read["sequence"].as_u64().unwrap_or(0),
+                sequence,
                 format!(
-                    "read {} completeness={} reason={} excerpt_truncated={} excerpt={}",
-                    compact(read["target"].as_str().unwrap_or(""), 100),
-                    if read["completeness"]["complete"] == true {
-                        "complete"
-                    } else {
-                        "partial"
-                    },
+                    "read {} completeness={complete} reason={} excerpt_truncated={} excerpt={}",
+                    compact(target, 100),
                     read["completeness"]["reason"].as_str().unwrap_or("none"),
                     read["text"].as_str().unwrap_or("").chars().count() > 120,
                     compact(read["text"].as_str().unwrap_or(""), 120)
@@ -186,6 +235,23 @@ impl ProgramResult {
 
     fn full_text(&self) -> String {
         let _profile = crate::profile::span("trailer");
+        let mut text = String::new();
+        if self.replayed && self.success {
+            text.push_str(&format!(
+                "replayed live now ({:.1} s, {}): answer complete, evidence {}\n",
+                self.wall_s,
+                self.replay_mode.as_str(),
+                if self.unverified.is_empty() {
+                    "grounded"
+                } else {
+                    "partly grounded"
+                }
+            ));
+        }
+        if let Some(source) = self.task_source {
+            text.push_str(&format!("task: ({source})\n"));
+        }
+        let prefix = std::mem::take(&mut text);
         let mut text = self.error.clone().unwrap_or_default();
         let searches = self
             .action_outcomes
@@ -221,11 +287,14 @@ impl ProgramResult {
         if !text.is_empty() {
             text.push_str(&write_marker);
             text.push_str(&self.evidence_trailer());
-            return text;
+            return prefix + &text;
         }
         text.push_str(&self.answer);
-        if self.replayed {
-            text.push_str(&format!("\nreplayed ({:.3}s)", self.wall_s));
+        if let Some(name) = &self.saved {
+            text.push_str(&format!("\nsaved: {name}"));
+        }
+        for diagnostic in &self.diagnostics {
+            text.push_str(&format!("\n{diagnostic}"));
         }
         text.push_str(&write_marker);
         for action in &self.action_outcomes {
@@ -258,14 +327,31 @@ impl ProgramResult {
                 .map(|(_, label)| *label)
                 .collect::<Vec<_>>()
                 .join(", ");
+            let kind = action["kind"].as_str().unwrap_or("action");
+            if kind == "fetch" {
+                // A request has a status, not a page effect to verify.
+                text.push_str(&format!(
+                    "\naction: fetch {} {}: {}",
+                    action["method"].as_str().unwrap_or("GET"),
+                    action["url"]
+                        .as_str()
+                        .or_else(|| action["target"].as_str())
+                        .unwrap_or(""),
+                    action["status"]
+                        .as_u64()
+                        .map(|s| s.to_string())
+                        .unwrap_or_else(|| "completed".into())
+                ));
+                continue;
+            }
+            let target = action["target"].as_str().unwrap_or("");
             text.push_str(&format!(
-                "\naction: {} {}: {}",
-                action["kind"].as_str().unwrap_or("action"),
-                action["target"].as_str().unwrap_or(""),
+                "\naction: {kind}{}{target}: {}",
+                if target.is_empty() { "" } else { " " },
                 if action["outcome"] == "no_effect" {
                     action["reason"].as_str().unwrap_or("no_effect")
                 } else if flags.is_empty() {
-                    action["outcome"].as_str().unwrap_or("unverified")
+                    action["outcome"].as_str().unwrap_or("completed")
                 } else {
                     &flags
                 }
@@ -279,7 +365,7 @@ impl ProgramResult {
             text.push_str(&format!("\nunverified: {}", self.unverified.join(", ")));
         }
         text.push_str(&self.evidence_trailer());
-        text
+        prefix + &text
     }
 }
 
@@ -338,9 +424,7 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
         Executor::new(surface.clone() as Arc<dyn Surface>)
             .with_transition_observer(graph_observer)
             .with_ref_memory(surface.ref_memory.clone())
-            .with_reuse(Arc::new(webjit_registry::Registry::open(
-                webjit_registry::Registry::default_root(),
-            )))
+            .with_functions(crate::functions::library())
             .with_tabs(tabs.clone(), 6)
             .with_read_tree(read_tree)
             .with_scroll_action(scroll)
@@ -402,28 +486,7 @@ async fn finish_graph(surface: &ChromeSurface) {
     }
 }
 
-/// Options for the do reuse/edit fast paths. MCP callers can pass these through request_source.
-#[derive(Default, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct DoOptions {
-    pub reuse: Option<String>,
-    #[serde(default)]
-    pub confirm_writes: bool,
-    #[serde(default)]
-    pub args: std::collections::BTreeMap<String, String>,
-    pub base: Option<String>,
-}
-
-/// Carry a typed request through the existing Ops continuation/session machinery.
-/// The header is consumed before Python runs; ordinary source remains unchanged.
-pub fn request_source(source: &str, options: &DoOptions) -> Result<String> {
-    Ok(format!(
-        "# webjit-do: {}\n{source}",
-        serde_json::to_string(options)?
-    ))
-}
-
-/// Execute caller-authored Python. Cache only returns with checked evidence.
+/// Execute caller-authored Python, then publish only grounded results.
 pub async fn execute(
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
@@ -432,118 +495,29 @@ pub async fn execute(
     prior: Option<&Continuation>,
     navigation_urls: &[String],
 ) -> Result<ProgramResult> {
-    let (src, options) = if let Some(request) = src.strip_prefix("# webjit-do: ") {
-        let (header, source) = request.split_once('\n').unwrap_or((request, ""));
-        (source, serde_json::from_str::<DoOptions>(header)?)
-    } else {
-        (src, DoOptions::default())
-    };
-    anyhow::ensure!(
-        options.reuse.is_none() || options.base.is_none(),
-        "reuse and base are mutually exclusive; choose replay or a replacement program"
-    );
-    anyhow::ensure!(
-        options.reuse.is_some() || options.args.is_empty(),
-        "args requires reuse; put literals in a replacement program"
-    );
     let start = Instant::now();
-    let registry = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
     let initial_url = surface.url().await?;
-    if let Some(id) = &options.reuse {
-        anyhow::ensure!(
-            src.trim().is_empty(),
-            "reuse cannot also take program source; use base for an edited replacement"
-        );
-        let bound = registry.bind(id, &options.args)?;
-        if http_plan(&bound).is_none() {
-            bound
-                .capability
-                .check_write_reuse(task, options.confirm_writes)?;
-        }
-        let key = task_key(task, &bound.program, &initial_url)
-            .context("reuse requires a task; pass the user's new request")?;
-        anyhow::ensure!(
-            webjit_registry::site_of(&key).as_deref() == Some(&bound.capability.site),
-            "reuse belongs to {}; use base with a replacement program for a different host",
-            bound.capability.site
-        );
-        let mut result = replay_bound(&registry, browser, surface, &key, bound, Some(id))
-            .await?
-            .context("reuse did not complete; inspect the page and repair the program")?;
-        if !result.success {
-            result.continuation = Some(Continuation {
-                task: task.unwrap_or_default().to_owned(),
-                source: String::new(),
-                url: initial_url,
-                cacheable: false,
-                navigation_urls: result.navigation_urls.clone(),
-            });
-        }
-        return Ok(result);
-    }
-    if let Some(id) = &options.base {
-        registry.bind(id, &Default::default())?;
-        anyhow::ensure!(
-            !src.trim().is_empty(),
-            "base requires a replacement program"
-        );
-    }
     let remembered = prior
         .filter(|p| task == Some(p.task.as_str()))
         .map(|p| p.navigation_urls.as_slice())
         .unwrap_or_default();
-    let prior = prior.filter(|_| options.base.is_none());
-    let repairing = prior.is_some_and(|p| task == Some(p.task.as_str()));
     let prior = prior.filter(|p| {
         // An explicit restart at the task's first URL supersedes a repair history.
         let restart = task
             .and_then(find_url)
-            .zip(webjit_registry::first_navigation_url(src))
+            .zip(webjit_functions::first_navigation_url(src))
             .is_some_and(|(a, b)| reqwest::Url::parse(&a).ok() == reqwest::Url::parse(&b).ok());
         !restart && task == Some(p.task.as_str())
     });
     let key = task_key(task, src, &initial_url);
     let goal = key.as_deref();
-    if let Some((goal, bound)) = goal
-        .filter(|_| options.base.is_none() && !repairing)
-        .and_then(|goal| {
-            registry
-                .find(goal)
-                .filter(|bound| bound.program.trim() == src.trim())
-                .map(|bound| (goal, bound))
-        })
-    {
-        anyhow::ensure!(bound.capability.writes.is_empty() || http_plan(&bound).is_some(),
-            "saved program has write effects; use reuse with confirm_writes=True or run an explicitly edited program");
-        if let Some(mut result) = replay_bound(
-            &registry,
-            browser.clone(),
-            surface.clone(),
-            goal,
-            bound,
-            None,
-        )
-        .await?
-        {
-            if !result.success {
-                result.continuation = Some(Continuation {
-                    task: task.unwrap_or_default().to_owned(),
-                    source: String::new(),
-                    url: initial_url,
-                    cacheable: false,
-                    navigation_urls: result.navigation_urls.clone(),
-                });
-            }
-            return Ok(result);
-        }
-    }
     let http = webjit_program::http_replay::plan(src);
     let captures = crate::screenshot::Captures::default();
     let (exec, tabs) = executor(browser, surface.clone());
     // A literal data-only request on a fresh tab supplies its own HTTP origin.
     // It cannot use the blank document as the transport's same-origin context.
     let exec =
-        if initial_url == "about:blank" && webjit_registry::first_navigation_url(src).is_none() {
+        if initial_url == "about:blank" && webjit_functions::first_navigation_url(src).is_none() {
             if let Some(plan) = &http {
                 Executor::new(Arc::new(webjit_program::http_replay::HttpSurface {
                     session: surface.page.clone(),
@@ -557,7 +531,7 @@ pub async fn execute(
         } else {
             exec
         };
-    let sdk_url = webjit_registry::first_navigation_url(src).or_else(|| task.and_then(find_url));
+    let sdk_url = webjit_functions::first_navigation_url(src).or_else(|| task.and_then(find_url));
     let policy_url = task
         .and_then(find_url)
         .unwrap_or_else(|| initial_url.clone());
@@ -608,8 +582,30 @@ pub async fn execute(
         .unwrap_or(canonical);
     let bootstrap = prior.map(|p| p.url.as_str()).unwrap_or(&initial_url);
     let cacheable = prior.is_none_or(|p| p.cacheable);
+    let effect_reports = prior
+        .into_iter()
+        .flat_map(|p| p.effect_reports.iter())
+        .chain(exec.action_outcomes.iter())
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut saved = None;
+    let mut diagnostics = Vec::new();
     if success && cacheable {
-        let site_url = webjit_registry::first_navigation_url(&source)
+        let tree = surface.tree().await.ok();
+        let records = crate::brief::records(&surface);
+        let platform = tree.as_ref().and_then(|tree| {
+            graph::Store::open(webjit_core::atlas_dir())
+                .platform(&tree.url, &records)
+                .ok()
+                .flatten()
+        });
+        let page_types = tree
+            .as_ref()
+            .map(|tree| {
+                std::collections::BTreeSet::from([graph::page_type(tree, platform.as_deref()).id])
+            })
+            .unwrap_or_default();
+        let site_url = webjit_functions::first_navigation_url(&source)
             .or_else(|| exec.first_navigation.clone())
             .or_else(|| http.as_ref().map(|p| p.url.clone()))
             .unwrap_or_else(|| bootstrap.to_owned());
@@ -620,8 +616,8 @@ pub async fn execute(
                 key
             }
         });
-        if let (Some(goal), Some(proof)) = (storage_key.as_deref(), exec.proof_summary()) {
-            let stored = if webjit_registry::first_navigation_url(&source).is_none()
+        if let (Some(task), Some(proof)) = (storage_key.as_deref(), exec.proof_summary()) {
+            let stored = if webjit_functions::first_navigation_url(&source).is_none()
                 && exec.first_navigation.is_none()
                 && http.is_none()
             {
@@ -632,16 +628,79 @@ pub async fn execute(
             } else {
                 source
             };
-            if webjit_registry::site_of(goal).is_some() {
-                registry.store_linked(
-                    goal,
+            let persist = || -> Result<Option<String>> {
+                let store = crate::functions::store()?;
+                let mut combined_proof = proof.clone();
+                combined_proof.retain(|key, _| !key.starts_with("__webjit_write_contracts:"));
+                let contracts = effect_reports
+                    .iter()
+                    .filter(|r| r["kind"] == "write_contract")
+                    .map(|r| r["report"].clone())
+                    .collect::<Vec<_>>();
+                if !contracts.is_empty() {
+                    combined_proof.insert(
+                        format!(
+                            "__webjit_write_contracts:{}",
+                            serde_json::to_string(&contracts)?
+                        ),
+                        "guard".into(),
+                    );
+                }
+                let evidence = webjit_functions::ProgramEvidence {
+                    url: site_url.clone(),
+                    platform: platform.clone(),
+                    proof: combined_proof,
+                    result: Some(
+                        serde_json::from_str(&outcome.answer)
+                            .unwrap_or_else(|_| serde_json::json!(outcome.answer)),
+                    ),
+                    page_types: page_types.clone(),
+                };
+                let called = exec
+                    .function_events
+                    .iter()
+                    .filter(|event| event["success"] == true)
+                    .filter_map(|event| event["id"].as_str().map(str::to_owned))
+                    .collect();
+                let stored = store.catalog(&site_url)?.bind_calls(&stored, &called)?;
+                let slots = webjit_functions::goal_slots(task, &stored)?;
+                let mut function = webjit_functions::from_program(
+                    task,
                     &stored,
-                    proof,
-                    &exec.action_outcomes,
-                    options.base.as_deref(),
+                    slots,
+                    &webjit_program::write_kinds(src, &effect_reports),
+                    &evidence,
+                    &effect_reports,
                 )?;
+                if let webjit_functions::Origin::Program { evidence, .. } = &mut function.origin {
+                    evidence["summary"] = serde_json::json!({"grounded":true, "observations":exec.evidence_log.iter().take(16).map(|o| serde_json::json!({"kind":o["kind"], "target":o["target"], "ready":o["ready"], "completeness":o["completeness"], "excerpt":o["text"].as_str().unwrap_or_default().chars().take(240).collect::<String>()})).collect::<Vec<_>>(), "observation_count":exec.evidence_log.len(), "navigation_urls":exec.navigation_urls()});
+                }
+                if let Some(name) = &exec.save {
+                    anyhow::ensure!(function.contract.proven, "save lacks a proven effect contract; use explicit browser reads/actions and save again");
+                    function.name = name.clone();
+                    function.named = true;
+                    function.id = crate::functions::named_id(&function, name);
+                }
+                store.upsert(function)?;
+                Ok(exec.save.clone())
+            };
+            match persist() {
+                Ok(name) => saved = name,
+                Err(error) => diagnostics.push(format!(
+                    "function not saved: {error}; the completed action was not repeated"
+                )),
             }
+        } else if exec.save.is_some() {
+            diagnostics.push("function not saved: answer lacks grounded evidence; read the requested fields live before saving".into());
         }
+        surface.page.conn.flush_recording().await;
+        if let Err(error) =
+            crate::functions::ingest(&site_url, &crate::brief::records(&surface), &exec.used_data)
+        {
+            diagnostics.push(format!("recording candidates not saved: {error}"));
+        }
+    } else if success && exec.save.is_some() {
+        diagnostics.push("function not saved: an earlier failed action has no replayable prefix; inspect completed writes, then save a fresh read program".into());
     }
     let continuation = (!success).then(|| {
         let prefix = outcome
@@ -656,6 +715,7 @@ pub async fn execute(
             url: bootstrap.to_owned(),
             cacheable: cacheable && prefix.is_some(),
             navigation_urls: exec.navigation_urls(),
+            effect_reports,
         }
     });
     let error = (!success).then(|| {
@@ -666,6 +726,16 @@ pub async fn execute(
     });
     let screenshots = captures.load(std::sync::atomic::Ordering::Relaxed);
     Ok(ProgramResult {
+        replayed: !exec.function_events.is_empty(),
+        replay_mode: if exec.function_events.iter().any(|e| e["tier"] == "http") {
+            ReplayMode::Http
+        } else {
+            ReplayMode::Browser
+        },
+        task_source: None,
+        saved,
+        function_events: exec.function_events.clone(),
+        diagnostics,
         host_calls: outcome.host_calls,
         writes: webjit_program::write_kinds(src, &exec.action_outcomes),
         continuation,
@@ -684,29 +754,26 @@ pub async fn execute(
         deopts: u32::from(!success),
         screenshots,
         sdk_events: exec.sdk_events.clone(),
-        ..Default::default()
     })
 }
 
 pub async fn replay(
-    registry: &webjit_registry::Registry,
+    registry: &webjit_functions::Store,
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     goal: &str,
 ) -> Result<Option<ProgramResult>> {
-    let Some(bound) = registry.find(goal).or_else(|| {
+    let Some(bound) = registry.find_program(goal)?.or_else(|| {
         registry
-            .find(&origin_key(goal)?)
-            .filter(|b| http_plan(b).is_some())
+            .find_program(&origin_key(goal)?)
+            .ok()
+            .flatten()
+            .filter(|b| b.http_plan().is_some())
     }) else {
         return Ok(None);
     };
-    if (!bound.capability.writes.is_empty() && http_plan(&bound).is_none())
-        || !bound
-            .capability
-            .proof_summary
-            .as_ref()
-            .is_some_and(webjit_program::runtime_replay_eligible)
+    if (!bound.function.contract.write_kinds.is_empty() && http_plan(&bound).is_none())
+        || !webjit_program::runtime_replay_eligible(&bound.proof)
     {
         return Ok(None);
     }
@@ -748,41 +815,22 @@ fn remember_fetch_records(surface: &ChromeSurface, records: &[Value]) {
 }
 
 fn origin_key(goal: &str) -> Option<String> {
-    let (url, task) = goal.split_once(' ')?;
-    let url = reqwest::Url::parse(url).ok()?;
-    if !matches!(url.scheme(), "http" | "https") {
-        return None;
-    }
-    Some(format!("{}/ {task}", url.origin().ascii_serialization()))
+    webjit_functions::origin_key(goal)
 }
 
-fn http_plan(bound: &webjit_registry::Bound) -> Option<webjit_program::http_replay::Plan> {
-    // Navigation itself is removed. Never erase actual/unknown program effects.
-    if bound
-        .capability
-        .writes
-        .iter()
-        .any(|k| *k != webjit_program::WriteKind::Navigate)
-    {
-        return None;
-    }
-    webjit_program::http_replay::plan(&bound.program)
+fn http_plan(bound: &webjit_functions::BoundProgram) -> Option<webjit_program::http_replay::Plan> {
+    bound.http_plan()
 }
 
-async fn replay_bound(
-    registry: &webjit_registry::Registry,
+pub async fn replay_bound(
+    registry: &webjit_functions::Store,
     browser: Arc<Browser>,
     surface: Arc<ChromeSurface>,
     goal: &str,
-    bound: webjit_registry::Bound,
+    bound: webjit_functions::BoundProgram,
     variant: Option<&str>,
 ) -> Result<Option<ProgramResult>> {
-    if !bound
-        .capability
-        .proof_summary
-        .as_ref()
-        .is_some_and(webjit_program::runtime_replay_eligible)
-    {
+    if !webjit_program::runtime_replay_eligible(&bound.proof) {
         return Ok(Some(ProgramResult {
             error: Some("stored program predates runtime write classification; inspect the page and run a new program".into()),
             deopts: 1,
@@ -803,15 +851,9 @@ async fn replay_bound(
     } else {
         exec
     };
-    let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
+    let landing = webjit_functions::first_navigation_url(&bound.program).or_else(|| find_url(goal));
     let mut exec = exec
-        .with_write_contracts(
-            bound
-                .capability
-                .proof_summary
-                .as_ref()
-                .unwrap_or(&Default::default()),
-        )
+        .with_write_contracts(&bound.proof)
         .with_navigation_policy(landing.as_deref())
         .with_sdk_url(landing.as_deref())
         .with_task(goal);
@@ -839,17 +881,18 @@ async fn replay_bound(
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
         && page_block.is_none();
-    registry.record(&bound.path, accepted);
+    registry.record(
+        &bound.function.scope,
+        &bound.function.id,
+        accepted,
+        crate::functions::now(),
+    )?;
     if accepted {
-        if let Some(base) = variant {
-            registry.store_linked(
-                goal,
-                &bound.program,
-                exec.proof_summary().unwrap(),
-                &exec.action_outcomes,
-                Some(base),
-            )?;
-        }
+        registry.remember_tier(
+            &bound.function.scope,
+            &bound.function.id,
+            if http.is_some() { "http" } else { "program" },
+        )?;
     }
     let url = if let Some(plan) = &http {
         plan.url.clone()
@@ -879,7 +922,7 @@ async fn replay_bound(
             } else {
                 ReplayMode::Browser
             },
-            writes: bound.capability.writes.clone(),
+            writes: bound.function.contract.write_kinds.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
                 "DEOPT at step {}: replay stopped: {}\n{}",
@@ -908,7 +951,7 @@ async fn replay_bound(
         writes: if http.is_some() {
             vec![]
         } else {
-            bound.capability.writes
+            bound.function.contract.write_kinds
         },
         navigation_urls: exec.navigation_urls(),
         success: true,
@@ -971,69 +1014,84 @@ fn blocked(brief: &str) -> Option<String> {
 mod navigation_policy_tests;
 
 #[cfg(test)]
-#[path = "reuse_tests.rs"]
-mod reuse_tests;
-
-#[cfg(test)]
 mod tests {
     use super::*;
+    fn store_program(store: &webjit_functions::Store, goal: &str, source: &str, reports: &[Value]) {
+        let f = webjit_functions::from_program(
+            goal,
+            source,
+            webjit_functions::goal_slots(goal, source).unwrap(),
+            &[],
+            &webjit_functions::ProgramEvidence {
+                url: find_url(goal).unwrap(),
+                platform: None,
+                proof: std::collections::BTreeMap::from([
+                    ("automatic grounding".into(), "read".into()),
+                    ("__webjit_runtime_contract:4".into(), "guard".into()),
+                ]),
+                result: None,
+                page_types: Default::default(),
+            },
+            reports,
+        )
+        .unwrap();
+        store.upsert(f).unwrap();
+    }
+
     #[test]
     fn http_plan_discards_only_navigation_effects() {
         let root = tempfile::tempdir().unwrap();
-        let registry = webjit_registry::Registry::open(root.path().to_owned());
+        let registry = webjit_functions::Store::open(root.path());
         let goal = "https://example.test/ newest topics";
         let source =
             "navigate('https://example.test/')\ndata = fetch('/latest.json')\ndone(data['body'])";
-        registry
-            .store_linked(
-                goal,
-                source,
-                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
-                &[serde_json::json!({"kind":"navigate","effect":{"non_get_request":true}})],
-                None,
-            )
-            .unwrap();
-        let mut bound = registry.find(goal).unwrap();
-        assert!(bound.capability.writes.is_empty());
+        store_program(
+            &registry,
+            goal,
+            source,
+            &[serde_json::json!({"kind":"navigate","effect":{"non_get_request":true}})],
+        );
+        let mut bound = registry.find_program(goal).unwrap().unwrap();
+        assert!(bound.function.contract.write_kinds.is_empty());
         assert!(http_plan(&bound).is_some());
         // Current recording classifies navigation separately from writes;
         // persisted capabilities from before that split remain replayable.
-        bound.capability.writes = vec![webjit_program::WriteKind::Navigate];
+        bound.function.contract.write_kinds = vec![webjit_program::WriteKind::Navigate];
         assert!(http_plan(&bound).is_some());
         for kind in [
             webjit_program::WriteKind::Fetch,
             webjit_program::WriteKind::Unknown,
             webjit_program::WriteKind::Submit,
         ] {
-            bound.capability.writes = vec![kind];
+            bound.function.contract.write_kinds = vec![kind];
             assert!(http_plan(&bound).is_none());
         }
     }
     #[test]
     fn fetch_only_program_is_stored_by_origin_with_no_write_capability() {
         let root = tempfile::tempdir().unwrap();
-        let registry = webjit_registry::Registry::open(root.path().to_owned());
+        let registry = webjit_functions::Store::open(root.path());
         let source = include_str!("../../crates/program/tests/fixtures/fetch_topics.py");
         let task = "what are the 5 newest topics on meta.discourse.org right now and which have zero replies";
         let key = task_key(Some(task), source, "about:blank").unwrap();
         let key = origin_key(&key).unwrap();
-        registry
-            .store_linked(
-                &key,
-                source,
-                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
-                &[serde_json::json!({"kind":"fetch","write":false})],
-                None,
-            )
-            .unwrap();
+        store_program(
+            &registry,
+            &key,
+            source,
+            &[serde_json::json!({"kind":"fetch","write":false})],
+        );
         let look = task_key(
             Some(task),
             "",
             "https://meta.discourse.org/latest?order=created",
         )
         .unwrap();
-        let bound = registry.find(&origin_key(&look).unwrap()).unwrap();
-        assert!(bound.capability.writes.is_empty());
+        let bound = registry
+            .find_program(&origin_key(&look).unwrap())
+            .unwrap()
+            .unwrap();
+        assert!(bound.function.contract.write_kinds.is_empty());
         assert_eq!(bound.program, source);
         assert!(http_plan(&bound).is_some());
     }
@@ -1079,6 +1137,63 @@ mod tests {
         assert!(result.text().contains("evidence:"));
     }
 
+    #[test]
+    fn replayed_results_lead_with_the_live_answer_header_and_name_requests() {
+        let mut result = ProgramResult {
+            success: true,
+            replayed: true,
+            replay_mode: ReplayMode::Http,
+            wall_s: 0.42,
+            answer: "[{\"title\":\"Newest\"}]".into(),
+            url: "https://meta.discourse.org/latest?order=created".into(),
+            action_outcomes: vec![
+                serde_json::json!({"sequence":0,"kind":"navigate","target":"https://meta.discourse.org/latest?order=created","effect":{"navigation_started":true}}),
+                serde_json::json!({"sequence":1,"kind":"fetch","write":false,"method":"GET","url":"https://meta.discourse.org/latest.json?order=created","status":200,"bytes":31_000,"complete":true}),
+            ],
+            observations: vec![
+                serde_json::json!({"sequence":2,"kind":"fetch","target":"https://meta.discourse.org/latest.json?order=created","status":200,"text":"topic_list: ...","completeness":{"complete":true}}),
+            ],
+            ..Default::default()
+        };
+        let text = result.text();
+        assert!(
+            text.starts_with("replayed live now (0.4 s, http): answer complete, evidence grounded\n[{\"title\":\"Newest\"}]"),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "action: fetch GET https://meta.discourse.org/latest.json?order=created: 200"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("fetch GET https://meta.discourse.org/latest.json?order=created 200, 31 KB, complete"),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "navigate https://meta.discourse.org/latest?order=created kind=navigation\n"
+            ) || text.ends_with("kind=navigation"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("unverified") && !text.contains("unavailable"),
+            "{text}"
+        );
+        result.task_source = Some("from session");
+        let text = result.text();
+        assert!(
+            text.lines().nth(1) == Some("task: (from session)"),
+            "{text}"
+        );
+        result.replayed = false;
+        result.unverified = vec!["999".into()];
+        let text = result.text();
+        assert!(
+            !text.starts_with("replayed") && text.contains("unverified: 999"),
+            "{text}"
+        );
+    }
     #[test]
     fn inferred_site_keys_use_chromes_url_normalization() {
         let source = "navigate('https://example.test')\ndone(read('main'))";

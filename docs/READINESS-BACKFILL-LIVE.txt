@@ -50,4 +50,3 @@ Doctor backfill: {"last_backfill":1794028316,"started_at":1794028315,"done":8,"f
 test backfill::tests::live_ten_census_sites_and_six_before_after ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 27.55s
-
