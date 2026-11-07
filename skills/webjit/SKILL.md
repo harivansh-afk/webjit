@@ -54,6 +54,7 @@ selectors: `read('main heading')` means a main named "heading". Read a heading
 with `read('heading @1')` or its observed name; for CSS use
 `find('main h1', by='css')`. Stale refs repair only to a unique remembered role/name.
 read returns text; read_lines adds raw and typed (kind,value,format/unit) to node dicts; table(target) returns rows keyed by merged headers, each cell {raw,typed}.
+Use route: as navigation guidance, resolve its slots from the live page, and use table with latest/sort_by/where for typed comparisons and filtering.
 Pure helpers: latest(rows,key), earliest(rows,key), sort_by(rows,key), where(rows,**eq), pick(rows,*fields) use typed cell values; latest/earliest return a row.
 parse_date(s,locale='en-US') returns ISO or None; parse_money(s,locale='en-US') returns amount/currency/symbol or None; raw is always retained in reads.
 state returns a live node dict; checkedness is `'checked' in state(t)['states']`.

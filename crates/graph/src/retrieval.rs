@@ -213,9 +213,22 @@ impl Store {
         let Some(start) = start else {
             return Ok(String::new());
         };
-        let routes = self.route(host, &start.page_type.id, goal)?;
+        self.brief_from(host, &start.page_type.id, goal, max_chars)
+    }
+
+    /// Render suggestions from the observed structural type, without URL ambiguity.
+    pub fn brief_from(
+        &self,
+        scope: &str,
+        from: &str,
+        goal: &str,
+        max_chars: usize,
+    ) -> Result<String> {
+        let routes = self.route(scope, from, goal)?;
         let mut out = String::new();
-        for p in routes.into_iter().take(2) {
+        // One full-strength token match survives the four-action length penalty.
+        // A search-waypoint bonus alone is insufficient.
+        for p in routes.into_iter().filter(|p| p.score >= 2.5).take(2) {
             let line = format!(
                 "route: {} via {}; fields: {}",
                 p.labels.join(" -> "),

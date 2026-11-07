@@ -228,6 +228,15 @@ fn routing_reuses_platform_and_ranks_destination_fields_with_search_path() {
     assert!(section.contains("{query}"));
     assert!(section.contains("{title}"));
     assert!(section.chars().count() <= 500);
+    let compact = store
+        .brief_section("https://b.test/wiki/MediaWiki", "find read paragraph", 240)
+        .unwrap();
+    assert!(compact.starts_with("route:"));
+    assert!(compact.chars().count() <= 240);
+    assert!(store
+        .brief_section("https://b.test/wiki/MediaWiki", "unmatched", 240)
+        .unwrap()
+        .is_empty());
     assert!(store
         .brief_section("https://b.test/wiki/MediaWiki", "paragraph", 12)
         .unwrap()
@@ -408,6 +417,17 @@ fn route_uses_source_weights_without_promoting_sitemap_to_answer_fields() {
     assert!(store.route("mediawiki", &start.id, "price").unwrap()[0]
         .destination_fields
         .contains(&"price".into()));
+    let ranked = store.route("mediawiki", &start.id, "price").unwrap();
+    assert!(ranked.iter().any(|path| path.score < 2.5));
+    let brief = store
+        .brief_from("mediawiki", &start.id, "price", 1000)
+        .unwrap();
+    assert_eq!(
+        brief.lines().count(),
+        1,
+        "weak source-only route must be omitted: {brief}"
+    );
+    assert!(brief.contains("-> article"));
 }
 
 #[tokio::test]

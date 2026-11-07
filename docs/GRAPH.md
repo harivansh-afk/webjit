@@ -164,16 +164,27 @@ On a first host visit, its authoritative fingerprint must already be published i
 with a freshly fingerprinted tree can call `Store::route(platform, type_id, goal)`
 immediately. The helper neither infers software from a hostname nor navigates.
 
-## Brief insertion point (deliberately not wired)
+## Look brief integration
 
-In `cli/src/brief.rs::page`, after the SDK/source sections are appended and just
-before `Ok(text)`, append a nonempty
-`graph::brief_section(&tree.url, goal, remaining_chars)?`. The owning brief job
-must supply the actual task goal: today's `page(surface)` does not take one.
-After a fresh tree/platform observation, the more precise adapter can call
-`Store::route` with its explicit type ID instead of URL-template lookup. Preserve
-normal AX, network, source, challenge and completeness reporting. This branch
-does not edit `brief.rs` or insert a task-goal plumbing change there.
+`cli/src/brief.rs::page(surface, goal)` appends reuse suggestions after SDK and
+sources, then up to two `route:` lines within 240 Unicode characters. It observes
+the fresh typed tree and calls `Store::brief_from` with that exact structural ID,
+so URL-template ambiguity cannot select a different start type. Passive platform
+publication happens first, allowing the first look on a new host to reuse seed
+routes. Blocked/incomplete trees never get route suggestions.
+
+The supplied task drives scoring; without a task, `find read paragraph` is the
+default discovery goal. Only scores >= 2.5 appear: one full-strength lexical
+match survives the maximum path penalty, but a search waypoint bonus alone does
+not. Lines that do not fit are omitted whole. Routes remain suggestions whose
+slots must be resolved against fresh page state, never automatic replay grants.
+
+Every ordinary `do` and registry replay installs the existing executor observer;
+record joins retain the session's rows plus the observed transition URLs, including
+independent parallel tabs; final observations use their own session's rows. The browser regression
+checks increasing effect counts after two ordinary executions and an unseeded look route.
+Read-only runs still observe their final page, and a later deopt retains earlier
+successful effects. The skill encourages route use and typed table comparisons.
 
 ## Seed command
 
@@ -229,14 +240,20 @@ shared graph unchanged and no target
 host graph. It disposes its context even on errors.
 
 Live commands, observed results and final acceptance checks are recorded in
-[GRAPH-LIVE.txt](GRAPH-LIVE.txt). The brief adapter, speculative prefetch (#61),
+[GRAPH-LIVE.txt](GRAPH-LIVE.txt). Speculative prefetch (#61),
 automatic route execution, and universal cross-theme/locale classification remain
 outside this implementation.
 
-Final acceptance: `cargo build --release` passed; `cargo test --workspace --release`
+Original graph acceptance (before brief integration): `cargo build --release` passed; `cargo test --workspace --release`
 passed (312 passed, 0 failed, 87 ignored);
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all`,
 `cargo fmt --all --check` and `git diff --check` passed. The ignored MediaWiki
 cross-host test passed separately (1 passed). The owned browser was stopped and
 status confirmed `running: false`. Cargo retains the pre-existing manifest warning
 that `webjit` and `wj` share the CLI entry point.
+
+Brief integration acceptance and exact commands are recorded in
+[GRAPH-WIRING-LIVE.txt](GRAPH-WIRING-LIVE.txt), including 61/61 serial conformance,
+6/6 cold + 6/6 warm smoke on the final unchanged binary (`graph-wire-verified`),
+the fresh-data route, and the separate unresolved
+cross-title replay check. The MCP contract is 3,955 bytes.

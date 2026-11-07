@@ -177,13 +177,7 @@ impl Ops {
             s.navigate(&url).await?;
             s.settle().await?;
         }
-        let mut brief = crate::brief::page(&s).await?;
-        if let Some(task) = task {
-            if let Some(section) = webjit_registry::brief_section(s.url().await?.as_str(), task) {
-                brief.push('\n');
-                brief.push_str(&section);
-            }
-        }
+        let brief = crate::brief::page(&s, task).await?;
         self.remember_refs(name, &s, Some(&brief)).await?;
         crate::jit::finish(&b.conn).await;
         Ok(brief)

@@ -3,7 +3,10 @@ use serde_json::Value;
 use sources as webjit_sources;
 use webjit_core::Surface;
 
-pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<String> {
+pub async fn page(
+    surface: &crate::surface::ChromeSurface,
+    goal: Option<&str>,
+) -> anyhow::Result<String> {
     let _profile = crate::profile::span("brief");
     let tree = surface.tree().await?;
     let compact = {
@@ -97,6 +100,35 @@ pub async fn page(surface: &crate::surface::ChromeSurface) -> anyhow::Result<Str
     if !source_section.is_empty() {
         text.push_str("\nsources:\n");
         text.push_str(&source_section);
+    }
+    if let Some(goal) = goal {
+        if let Some(section) = webjit_registry::brief_section(tree.url.as_str(), goal) {
+            text.push('\n');
+            text.push_str(&section);
+        }
+    }
+    let store = graph::Store::open(&atlas);
+    let platform = store.platform(&tree.url, &records)?;
+    // Observe the actual tree before retrieval, including a first visit to a host.
+    if (tree.url.starts_with("https://") || tree.url.starts_with("http://"))
+        && graph::blocked_page(&tree).is_none()
+        && !tree
+            .root
+            .states
+            .iter()
+            .any(|s| matches!(s.as_str(), "partial" | "pending_render"))
+    {
+        let observed = store.observe(&tree, platform.as_deref(), &records)?;
+        let section = store.brief_from(
+            reqwest::Url::parse(&tree.url)?.host_str().unwrap_or(""),
+            &observed.id,
+            goal.unwrap_or("find read paragraph"),
+            240,
+        )?;
+        if !section.is_empty() {
+            text.push('\n');
+            text.push_str(&section);
+        }
     }
     Ok(text)
 }

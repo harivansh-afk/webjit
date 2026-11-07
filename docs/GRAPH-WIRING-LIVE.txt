@@ -1,0 +1,259 @@
+Graph brief integration acceptance (2026-11-06)
+Branch graph rebased onto main 1576f74. Owned headless Chromium only; no Xvfb.
+Daily browser port 19222 was not used.
+
+Fresh data/state/runtime: .local/graph-wire-live/{data,state,run}
+Commands:
+  export XDG_DATA_HOME=$PWD/.local/graph-wire-live/data
+  export XDG_STATE_HOME=$PWD/.local/graph-wire-live/state
+  export XDG_RUNTIME_DIR=$PWD/.local/graph-wire-live/run
+  target/release/webjit graph seed --platform mediawiki
+  target/release/webjit browser start --headless
+  target/release/webjit look https://www.mediawiki.org/
+
+Seed result:
+graph seed mediawiki: 29 pages, 8 page types, 131 transitions, 30 GET attempts; 1 errors
+
+Look result:
+url: https://www.mediawiki.org/wiki/MediaWiki
+title: MediaWiki
+structure: banner, contentinfo, main, navigation x6, search | lists: 15 (1, 3, 2, 4, 1, 1, 1, 6 items) | forms: 4 (searchbox "Search mediawiki.org", button "Search" ; radio "Small", radio "Standard", radio "Large" ; radio "Standard", radio "Wide") | headings: 6
+
+e312 main
+  e313 sectionheader
+    e314 heading "MediaWiki is a collaboration and documentation platform brought to you by a vibrant community."
+  e319 navigation "Namespaces"
+    e322 list
+      e323 listitem
+        e324 link "Main Page" -> https://www.mediawiki.org/wiki/MediaWiki [disabled=false]
+      e326 listitem
+        e327 link "Discussion" -> https://www.mediawiki.org/wiki/Talk:MediaWiki [disabled=false]
+  e338 navigation "Views"
+    e341 list
+      e342 listitem
+        e343 link "Read" -> https://www.mediawiki.org/wiki/MediaWiki [disabled=false]
+      e345 listitem
+        e346 link "View source" -> https://www.mediawiki.org/w/index.php?title=MediaWiki&actio… [disabled=false]
+      e348 listitem
+        e349 link "View history" -> https://www.mediawiki.org/w/index.php?title=MediaWiki&actio… [disabled=false]
+      e351 listitem
+        e352 link "Save" -> https://www.mediawiki.org/wiki/MediaWiki# [disabled=false]
+  e355 navigation "Page tools"
+    e357 button "Tools" [hasPopup=menu, disabled=false]
+  e491 navigation "Appearance"
+    e497 button "Hide Appearance" [disabled=false]
+    e1428 list
+      e1451 listitem
+        e1448 form
+          e1434 radio "Small" [checked=false, disabled=false]
+          e1439 radio "Standard" [checked, disabled=false]
+          e1444 radio "Large" [checked=false, disabled=false]
+    e1455 list
+      e1473 listitem
+        e1470 form
+          e1461 radio "Standard" [checked, disabled=false]
+          e1466 radio "Wide" [checked=false, disabled=false]
+    e1477 list
+      e1502 listitem
+        e1499 form
+          e1485 radio "Automatic" [checked=false, disabled=false]
+          e1490 radio "Light" [checked, disabled=false]
+          e1495 radio "Dark" [checked=false, disabled=false]
+  e498 generic "MediaWiki is a collaboration and documentation platform brought to you by a vibrant community."
+    e505 paragraph
+    e518 paragraph
+      e519 link "tens of thousands of websites" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Sites_usi… [disabled=false]
+      e520 link "thousands of companies and organisations" -> https://www.mediawiki.org/wiki/Special:MyLanguage/MediaWiki… [disabled=false]
+      e521 link "multilingual" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Localisat… [disabled=false]
+      e522 link "free and open" -> https://en.wikipedia.org/wiki/FLOSS [disabled=false]
+      e523 link "Find out more" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Wh… [disabled=false]
+      e524 link "if MediaWiki is right for you" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:De… [disabled=false]
+    e527 heading "Set up and run MediaWiki"
+    e536 list
+      e537 listitem
+        e676 ListMarker "•"
+        e539 link "Download" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Download [disabled=false]
+        e540 link "install" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:In… [disabled=false]
+        e541 link "configure" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Sy… [disabled=false]
+      e542 listitem
+        e677 ListMarker "•"
+        e543 link "extensions" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Ex… [disabled=false]
+      e544 listitem
+        e678 ListMarker "•"
+        e545 link "errors and symptoms" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Co… [disabled=false]
+        e546 link "FAQ" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:FAQ [disabled=false]
+          e547 Abbr "Frequently asked questions"
+      e548 listitem
+        e679 ListMarker "•"
+        e549 link "hosting services" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Hosting_s… [disabled=false]
+      e550 listitem
+        e680 ListMarker "•"
+        e551 link "Get professional development and consulting" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Professio… [disabled=false]
+      e554 listitem
+        e681 ListMarker "•"
+        e555 link "MediaWiki Stakeholders" -> https://www.mediawiki.org/wiki/Special:MyLanguage/MediaWiki… [disabled=false]
+    e557 heading "Edit and use MediaWiki"
+    e566 list
+      e567 listitem
+        e682 ListMarker "•"
+        e568 link "Learn how to navigate" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Help:Navi… [disabled=false]
+      e571 listitem
+        e683 ListMarker "•"
+        e573 link "Learn how to edit a page" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Help:Edit… [disabled=false]
+      e576 listitem
+        e684 ListMarker "•"
+        e577 link "Learn more about reading, editing, and personal customisation" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Help:Cont… [disabled=false]
+    e581 heading "Develop and extend code"
+    e590 list
+      e591 listitem
+        e685 ListMarker "•"
+        e592 link "developer documentation" -> https://www.mediawiki.org/wiki/Special:MyLanguage/Developer… [disabled=false]
+      e593 listitem
+        e686 ListMarker "•"
+        e594 link "Wikimedia Developer Portal" -> https://developer.wikimedia.org/ [disabled=false]
+    e597 heading "Get help and contribute"
+    e606 list
+      e607 listitem
+        e687 ListMarker "•"
+        e608 link "support desk" -> https://www.mediawiki.org/wiki/Project:Support_desk [disabled=false]
+      e609 listitem
+        e688 ListMarker "•"
+      e611 listitem
+        e689 ListMarker "•"
+    e616 heading "News"
+... 160 more lines (use focus or full)
+completeness=partial reason=budget continuation=["get","text"]
+data: none
+sdk:
+  site.detail_wiki() -> list[DetailWikiRow]; rows {title:str | None,headings:list | None,links:list | None,tables:list | None,text_blocks:list | None}; e.g. site.detail_wiki()
+sources:
+[json_ld] jsonld.Article() -> list[ArticleRow] (0.900, 1 rows)
+[json_ld] jsonld.ImageObject() -> list[ImageObjectRow] (0.900, 1 rows)
+[json_ld] jsonld.Organization() -> list[OrganizationRow] (0.225, 2 rows)
+
+route: main page -> search results -> article via fill searchbox Search {query} + Enter; click link {title}; fields: headings, links, paragraph, tables, text_blocks, title, url
+
+Final binary MCP initialize + tools/list contract: 3,955 bytes (<4,000).
+Final binary look repeated successfully with the same 176-character route line.
+
+cargo test --release --test conformance -- --ignored --test-threads=1
+61 passed, 0 failed; serial, 237.10 seconds.
+
+With the owned browser's WEBJIT_CDP and the above isolated XDG directories:
+cargo test --release --bin webjit ordinary_programs_grow_graph_without_seeding -- --ignored --nocapture --test-threads=1
+1 passed. Two ordinary programs increased effect counts, no graph_error reports,
+and look on the local fixture displayed a route without seeding that host.
+
+Additional exploratory check:
+The existing ignored books_price_reuse_with_a_different_title test failed when
+replaying Dune as Foundation: "write contract missing or target changed" at the
+click. Cold execution recorded graph effects successfully. This cross-title replay
+failure remains unresolved; the separate ordinary-program regression above passes.
+
+uv run --script bench/measure.py run --tasks dropdown,checkboxes,books-price,dynamic-loading,form-multi,wiki-table --arms webjit --phase both --parallel 1 --label graph-wire
+RUN  dropdown repeat=1 webjit cold
+RUN  dropdown repeat=1 webjit warm
+RUN  checkboxes repeat=1 webjit cold
+RUN  checkboxes repeat=1 webjit warm
+RUN  books-price repeat=1 webjit cold
+RUN  books-price repeat=1 webjit warm
+RUN  dynamic-loading repeat=1 webjit cold
+RUN  dynamic-loading repeat=1 webjit warm
+RUN  form-multi repeat=1 webjit cold
+RUN  form-multi repeat=1 webjit warm
+RUN  wiki-table repeat=1 webjit cold
+RUN  wiki-table repeat=1 webjit warm
+Results: bench/results/2026-11-06-graph-wire.jsonl; parallel tasks: 1
+PASS dropdown webjit cold: 7.697s 
+PASS dropdown webjit warm: 10.13s 
+PASS checkboxes webjit cold: 10.345s 
+PASS checkboxes webjit warm: 10.364s 
+PASS books-price webjit cold: 10.367s 
+PASS books-price webjit warm: 7.26s 
+PASS dynamic-loading webjit cold: 9.792s 
+PASS dynamic-loading webjit warm: 10.236s 
+PASS form-multi webjit cold: 10.642s 
+PASS form-multi webjit warm: 10.984s 
+PASS wiki-table webjit cold: 10.701s 
+PASS wiki-table webjit warm: 8.337s 
+| Arm | Phase | Pass | Median wall (s) | Turns | Tokens | Cost ($) | Consistency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| webjit | cold | 6/6 (100%) | 10.356 | 2.000 | 7720.500 | 0.027 | — |
+| webjit | warm | 6/6 (100%) | 10.183 | 3.000 | 15395.500 | 0.038 | — |
+
+Errors: 0. Medians include failures; unavailable metrics are omitted.
+
+Artifacts: bench/results/2026-11-06-graph-wire.jsonl and adjacent graph-wire/ directory.
+Release binary SHA-256 unchanged throughout smoke. No Xvfb.
+Smoke uses the existing substring judge, not an independent factual/action audit.
+The wiki-table warm program used table(); no latest/sort_by/where calls were observed.
+Its answer correctly noted the current table lacks a release-year column, then
+included the widely known 1991 year; the substring judge still passed it.
+
+Cleanup: webjit browser stop; webjit browser status -> owned browser stopped.
+
+Final checks:
+cargo build --release: passed.
+cargo test --workspace --release: 323 passed, 0 failed, 93 ignored.
+cargo clippy --workspace --all-targets -- -D warnings: passed.
+cargo fmt --all; cargo fmt --all --check; git diff --check: passed.
+Cargo retains the existing shared webjit/wj entry-point manifest warning.
+
+Validation follow-up after retaining parallel-tab transition URL records:
+The graph-wire-final smoke also passed 6/6 cold + 6/6 warm, but Cargo replaced
+the release executable during that run, so it is intermediate evidence only.
+The full workspace again passed 323 tests, with 93 ignored. Clippy and fmt passed.
+A repeated serial conformance run passed 60/61: i3_partial_tree_cannot_prove_count
+hit the harness's 18-second command timeout. It then passed alone in 17.46s
+without code changes. Complete serial rerun and stable-binary smoke follow below.
+
+A further serial rerun passed 59/61. i1_main_fallback_keeps_content hit an
+18-second Chromium startup timeout. i5_reverted_select_is_no_effect reported
+CDP DOM.getNodeForLocation: No node found at given location; its effect outcome
+was no_effect, but the error text missed the assertion. No graph/runtime changes
+or weakened assertions were made to address these intermittent browser failures.
+
+Final serial acceptance, unchanged code/binary:
+cargo test --release --test conformance -- --ignored --test-threads=1
+61 passed, 0 failed; 234.19 seconds. Both earlier browser failures also passed
+individually (2.66s select, 2.60s startup). Final unseeded ordinary-program graph
+regression: 1 passed in 0.73s.
+
+Final smoke acceptance (finished 2026-11-07 UTC):
+uv run --script bench/measure.py run --tasks dropdown,checkboxes,books-price,dynamic-loading,form-multi,wiki-table --arms webjit --phase both --parallel 1 --label graph-wire-verified
+RUN  dropdown repeat=1 webjit cold
+RUN  dropdown repeat=1 webjit warm
+RUN  checkboxes repeat=1 webjit cold
+RUN  checkboxes repeat=1 webjit warm
+RUN  books-price repeat=1 webjit cold
+RUN  books-price repeat=1 webjit warm
+RUN  dynamic-loading repeat=1 webjit cold
+RUN  dynamic-loading repeat=1 webjit warm
+RUN  form-multi repeat=1 webjit cold
+RUN  form-multi repeat=1 webjit warm
+RUN  wiki-table repeat=1 webjit cold
+RUN  wiki-table repeat=1 webjit warm
+Results: bench/results/2026-11-06-graph-wire-verified.jsonl; parallel tasks: 1
+PASS dropdown webjit cold: 9.218s 
+PASS dropdown webjit warm: 8.332s 
+PASS checkboxes webjit cold: 10.33s 
+PASS checkboxes webjit warm: 11.715s 
+PASS books-price webjit cold: 5.267s 
+PASS books-price webjit warm: 7.683s 
+PASS dynamic-loading webjit cold: 9.861s 
+PASS dynamic-loading webjit warm: 10.754s 
+PASS form-multi webjit cold: 10.113s 
+PASS form-multi webjit warm: 8.928s 
+PASS wiki-table webjit cold: 10.096s 
+PASS wiki-table webjit warm: 19.896s 
+| Arm | Phase | Pass | Median wall (s) | Turns | Tokens | Cost ($) | Consistency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| webjit | cold | 6/6 (100%) | 9.979 | 2.000 | 7720.500 | 0.026 | — |
+| webjit | warm | 6/6 (100%) | 9.841 | 3.000 | 12588.500 | 0.031 | — |
+
+Errors: 0. Medians include failures; unavailable metrics are omitted.
+
+Artifacts: bench/results/2026-11-06-graph-wire-verified.jsonl and adjacent directory.
+No builds or source changes during this run. Before/after SHA-256 identical:
+46cbf8854ffe115fae1198bc240c914b6b44b1c08d3a5ff21e58deb5d422651a  target/release/webjit
+Observed typed helper calls: []

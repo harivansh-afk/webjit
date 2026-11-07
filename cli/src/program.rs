@@ -225,7 +225,21 @@ fn executor(browser: Arc<Browser>, surface: Arc<ChromeSurface>) -> (Executor, Ar
             let store = graph_store.clone();
             Box::pin(async move {
                 surface.page.conn.flush_recording().await;
-                let records = surface.page.conn.recording.lock().unwrap().rows.clone();
+                let records = surface
+                    .page
+                    .conn
+                    .recording
+                    .lock()
+                    .unwrap()
+                    .rows
+                    .iter()
+                    .filter(|row| {
+                        row["session"] == surface.page.session
+                            || row["page_url"] == before.url
+                            || row["page_url"] == after.url
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
                 store
                     .record_report(&before, &report, &after, &records)
                     .and_then(|_| tag_graph_page(&surface, &after, &store, &records))
@@ -304,7 +318,17 @@ async fn finish_graph(surface: &ChromeSurface) {
             return Ok(());
         }
         surface.page.conn.flush_recording().await;
-        let records = surface.page.conn.recording.lock().unwrap().rows.clone();
+        let records = surface
+            .page
+            .conn
+            .recording
+            .lock()
+            .unwrap()
+            .rows
+            .iter()
+            .filter(|row| row["session"] == surface.page.session)
+            .cloned()
+            .collect::<Vec<_>>();
         let store = graph::Store::open(webjit_core::atlas_dir());
         let platform = store.platform(&tree.url, &records)?;
         store.observe(&tree, platform.as_deref(), &records)?;
