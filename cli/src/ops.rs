@@ -1,13 +1,156 @@
 //! Shared one-shot browser operations for the CLI and MCP server.
 use crate::{profile::span, program, session, surface::ChromeSurface};
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::HashMap,
+    io::{Read, Write},
+    path::Path,
+    sync::Arc,
+    time::Instant,
+};
 use tokio::sync::Mutex;
 use webjit_cdp::Browser;
 use webjit_core::{resolve, Surface, Target};
 
-type Sessions = HashMap<String, (Arc<Browser>, Arc<ChromeSurface>)>;
+const MAX_SESSIONS: usize = 32;
+const MAX_SIDECAR_BYTES: u64 = 2 * 1024 * 1024;
+const MAX_REFS: usize = 2048;
+struct CachedSession {
+    browser: Arc<Browser>,
+    surface: Arc<ChromeSurface>,
+    used: Instant,
+}
+type Sessions = HashMap<String, CachedSession>;
+
+// Local adapters until slice 2's core::storage API is available. Missing state is
+// distinct from corrupt state; never overwrite the latter during recovery.
+pub(crate) fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<Option<T>> {
+    let file = match std::fs::File::open(path) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => {
+            return Err(e).with_context(|| {
+                format!(
+                    "Cannot read {}; check permissions and retry",
+                    path.display()
+                )
+            })
+        }
+    };
+    anyhow::ensure!(
+        file.metadata()?.len() <= MAX_SIDECAR_BYTES,
+        "State {} exceeds 2 MiB; preserve it elsewhere, then repair or remove this file",
+        path.display()
+    );
+    let mut bytes = Vec::new();
+    file.take(MAX_SIDECAR_BYTES + 1).read_to_end(&mut bytes)?;
+    anyhow::ensure!(
+        bytes.len() as u64 <= MAX_SIDECAR_BYTES,
+        "State {} exceeds 2 MiB; preserve it elsewhere, then repair or remove this file",
+        path.display()
+    );
+    serde_json::from_slice(&bytes).with_context(|| format!("Invalid state {}; preserve the original, then repair or remove this file and retry",path.display())).map(Some)
+}
+
+pub(crate) fn private_dir(path: &Path) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::create_dir_all(path)?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))?;
+    Ok(())
+}
+pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    std::fs::create_dir_all(parent)?;
+    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
+    temp.write_all(bytes)?;
+    temp.as_file().sync_all()?;
+    temp.persist(path).with_context(|| {
+        format!(
+            "Cannot publish {}; check directory permissions and retry",
+            path.display()
+        )
+    })?;
+    std::fs::File::open(parent)?.sync_all()?;
+    Ok(())
+}
+fn write_state(path: &Path, value: &impl serde::Serialize) -> Result<()> {
+    let bytes = serde_json::to_vec(value)?;
+    anyhow::ensure!(
+        bytes.len() as u64 <= MAX_SIDECAR_BYTES,
+        "Session state exceeds 2 MiB; narrow the task and retry"
+    );
+    private_dir(&session::dir())?;
+    write_private(path, &bytes)
+}
+fn saved_session(name: &str) -> Result<Option<session::Session>> {
+    let saved: Option<session::Session> = read_json(&session::path(name))?;
+    if let Some(saved) = &saved {
+        anyhow::ensure!(
+            !saved.target.is_empty()
+                && reqwest::Url::parse(&saved.cdp)
+                    .is_ok_and(|u| matches!(u.scheme(), "http" | "https")),
+            "Invalid session {}; repair or remove this file and reopen the page",
+            session::path(name).display()
+        );
+    }
+    Ok(saved)
+}
+type SavedRefs = (String, String, HashMap<u64, (String, String)>);
+fn restore_refs(surface: &ChromeSurface, endpoint: &str, saved: Option<SavedRefs>) {
+    let mut memory = saved
+        .filter(|(target, cdp, _)| *target == surface.page.target && cdp == endpoint)
+        .map(|(_, _, memory)| memory)
+        .unwrap_or_default();
+    crate::surface::bound_ref_memory(&mut memory, &Default::default(), MAX_REFS);
+    *surface.ref_memory.lock().unwrap() = memory;
+}
+fn valid_name(name: &str) -> Result<()> {
+    anyhow::ensure!(
+        !name.is_empty() && name.len() <= 96,
+        "Session name must contain 1–96 bytes; choose a shorter name"
+    );
+    Ok(())
+}
+
+/// A look is either an observation or a typed live program result. Text is a
+/// boundary renderer; hook and JSON consumers never infer status from prose.
+#[derive(serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LookResult {
+    Page {
+        text: String,
+        url: String,
+        title: String,
+        completeness: Value,
+    },
+    Replay {
+        #[serde(flatten)]
+        result: Box<program::ProgramResult>,
+    },
+    Incomplete {
+        text: String,
+        completeness: Value,
+    },
+}
+impl LookResult {
+    pub fn text(&self) -> String {
+        match self {
+            Self::Page { text, .. } | Self::Incomplete { text, .. } => text.clone(),
+            Self::Replay { result } => result.text(),
+        }
+    }
+    pub fn success(&self) -> bool {
+        match self {
+            Self::Replay { result } => result.success,
+            Self::Incomplete { .. } => true,
+            Self::Page { .. } => true,
+        }
+    }
+}
 
 #[derive(Clone)]
 pub struct Ops {
@@ -46,12 +189,24 @@ impl Ops {
         name: &str,
         create_url: Option<&str>,
     ) -> Result<(Arc<Browser>, Arc<ChromeSurface>, std::fs::File)> {
+        valid_name(name)?;
         let _s = span("connect");
         let (creation_lock, fallback) = crate::prefetch::handoff(name).await?;
         let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
-        if let Some((browser, surface)) = self.sessions.lock().await.get(name).cloned() {
+        let saved = saved_session(name)?;
+        let saved_refs: Option<SavedRefs> =
+            read_json(&session::path(name).with_extension("refs.json"))?;
+        let cached = {
+            let mut sessions = self.sessions.lock().await;
+            sessions.get_mut(name).map(|entry| {
+                entry.used = Instant::now();
+                (entry.browser.clone(), entry.surface.clone())
+            })
+        };
+        if let Some((browser, surface)) = cached {
             if fallback.is_none()
-                && session::load(name)
+                && saved
+                    .as_ref()
                     .is_some_and(|s| s.cdp == endpoint && s.target == surface.page.target)
                 && browser
                     .targets()
@@ -59,11 +214,28 @@ impl Ops {
                     .iter()
                     .any(|t| t.id == surface.page.target)
             {
+                restore_refs(&surface, &endpoint, saved_refs);
                 return Ok((browser, surface, creation_lock));
             }
         }
+        {
+            let mut sessions = self.sessions.lock().await;
+            sessions.remove(name);
+            while sessions.len() >= MAX_SESSIONS {
+                let oldest = sessions
+                    .iter()
+                    .filter(|(_, entry)| Arc::strong_count(&entry.surface) == 1)
+                    .min_by_key(|(_, entry)| entry.used)
+                    .map(|(name, _)| name.clone());
+                if let Some(oldest) = oldest {
+                    sessions.remove(&oldest);
+                } else {
+                    bail!("All 32 session handles are active; wait for a task to finish and retry");
+                }
+            }
+        }
         let browser = Arc::new(Browser::connect(&endpoint).await?);
-        let existing = session::load(name).filter(|s| s.cdp == endpoint && fallback.is_none());
+        let existing = saved.filter(|s| s.cdp == endpoint && fallback.is_none());
         let target = match (existing, create_url) {
             (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
             (_, url) => {
@@ -73,8 +245,8 @@ impl Ops {
                         crate::browser::attached(&endpoint),
                     )
                     .await?;
-                session::save(
-                    name,
+                write_state(
+                    &session::path(name),
                     &session::Session {
                         target: id.clone(),
                         cdp: endpoint.clone(),
@@ -84,55 +256,48 @@ impl Ops {
             }
         };
         let surface = Arc::new(session::attach(&browser, &target, &endpoint).await?);
-        if let Some((saved_target, saved_cdp, memory)) =
-            std::fs::read(session::path(name).with_extension("refs.json"))
-                .ok()
-                .and_then(|bytes| {
-                    serde_json::from_slice::<(
-                        String,
-                        String,
-                        std::collections::HashMap<u64, (String, String)>,
-                    )>(&bytes)
-                    .ok()
-                })
-        {
-            if saved_target == target && saved_cdp == endpoint {
-                *surface.ref_memory.lock().unwrap() = memory;
-            }
-        }
+        restore_refs(&surface, &endpoint, saved_refs);
         if let Some(url) = fallback {
             surface.navigate(&url).await?;
             surface.settle().await?;
         }
-        self.sessions
-            .lock()
-            .await
-            .insert(name.to_owned(), (browser.clone(), surface.clone()));
+        let mut sessions = self.sessions.lock().await;
+        if sessions.len() < MAX_SESSIONS {
+            sessions.insert(
+                name.to_owned(),
+                CachedSession {
+                    browser: browser.clone(),
+                    surface: surface.clone(),
+                    used: Instant::now(),
+                },
+            );
+        }
         Ok((browser, surface, creation_lock))
     }
 
     async fn remember_refs(
         &self,
         name: &str,
-        surface: &ChromeSurface,
+        surface: &Arc<ChromeSurface>,
         brief: Option<&str>,
     ) -> Result<()> {
         if let Some(brief) = brief {
-            let saved_surface = self.sessions.lock().await.get(name).unwrap().1.clone();
+            let saved_surface = surface.clone();
             webjit_program::Executor::new(saved_surface)
                 .with_ref_memory(surface.ref_memory.clone())
                 .remember_brief(brief)
                 .await?;
         }
-        let current = session::load(name)
+        let current = saved_session(name)?
             .ok_or_else(|| anyhow::anyhow!("session disappeared; reopen the page"))?;
-        std::fs::write(
-            session::path(name).with_extension("refs.json"),
-            serde_json::to_vec(&(
+        surface.trim_ref_memory(MAX_REFS).await;
+        write_state(
+            &session::path(name).with_extension("refs.json"),
+            &(
                 current.target,
                 current.cdp,
                 &*surface.ref_memory.lock().unwrap(),
-            ))?,
+            ),
         )?;
         Ok(())
     }
@@ -145,10 +310,21 @@ impl Ops {
         Ok(json!({"url": t.url, "title": t.title, "quiet": quiet}))
     }
 
-    pub async fn look(&self, name: &str, url: Option<&str>, task: Option<&str>) -> Result<String> {
+    pub async fn observe(
+        &self,
+        name: &str,
+        url: Option<&str>,
+        task: Option<&str>,
+    ) -> Result<LookResult> {
         tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.look_inner(name, url, task))
             .await
-            .unwrap_or_else(|_| Ok("completeness=incomplete reason=budget\nPage observation exceeded 15 s; use look again or read a smaller target. An interrupted action must be inspected before retrying.".into()))
+            .unwrap_or_else(|_| Ok(LookResult::Incomplete { text:"completeness=incomplete reason=budget\nPage observation exceeded 15 s; use look again or read a smaller target. An interrupted action must be inspected before retrying.".into(), completeness:json!({"complete":false,"reason":"budget","continuation":{"command":["look"]}}) }))
+    }
+
+    // Compatibility for existing program/browser tests; production consumes observe.
+    #[cfg(test)]
+    pub async fn look(&self, name: &str, url: Option<&str>, task: Option<&str>) -> Result<String> {
+        Ok(self.observe(name, url, task).await?.text())
     }
 
     async fn look_inner(
@@ -156,11 +332,14 @@ impl Ops {
         name: &str,
         url: Option<&str>,
         task: Option<&str>,
-    ) -> Result<String> {
+    ) -> Result<LookResult> {
         let (b, s, _lock) = self.open_session(name, None).await?;
         let url = url.map(normalize_url).transpose()?;
         if let Some(task) = task {
-            let current = url.clone().unwrap_or(s.url().await?);
+            let current = match &url {
+                Some(url) => url.clone(),
+                None => s.url().await?,
+            };
             let key = program::task_key(Some(task), "", &current).unwrap();
             let registry =
                 webjit_registry::Registry::open(webjit_registry::Registry::default_root());
@@ -168,7 +347,9 @@ impl Ops {
                 crate::jit::finish(&b.conn).await;
                 self.remember_refs(name, &s, None).await?;
                 if result.success {
-                    return Ok(result.text());
+                    return Ok(LookResult::Replay {
+                        result: Box::new(result),
+                    });
                 }
                 let pending = program::Continuation {
                     task: task.to_owned(),
@@ -177,21 +358,25 @@ impl Ops {
                     cacheable: false,
                     navigation_urls: result.navigation_urls.clone(),
                 };
-                std::fs::write(
-                    session::path(name).with_extension("task.json"),
-                    serde_json::to_vec(&pending)?,
-                )?;
-                return Ok(result.text());
+                write_state(&session::path(name).with_extension("task.json"), &pending)?;
+                return Ok(LookResult::Replay {
+                    result: Box::new(result),
+                });
             }
         }
         if let Some(url) = url {
             s.navigate(&url).await?;
             s.settle().await?;
         }
-        let brief = crate::brief::page(&s, task).await?;
-        self.remember_refs(name, &s, Some(&brief)).await?;
+        let brief = crate::brief::observe(&s, task).await?;
+        self.remember_refs(name, &s, Some(&brief.text)).await?;
         crate::jit::finish(&b.conn).await;
-        Ok(brief)
+        Ok(LookResult::Page {
+            text: brief.text,
+            url: brief.url,
+            title: brief.title,
+            completeness: brief.completeness,
+        })
     }
 
     pub async fn do_task(
@@ -217,19 +402,19 @@ impl Ops {
         task: &str,
     ) -> Result<program::ProgramResult> {
         anyhow::ensure!(
+            src.len() <= 1024 * 1024 && task.len() <= 65536,
+            "Program/task exceeds the 1 MiB / 64 KiB input limit; narrow the task and retry"
+        );
+        anyhow::ensure!(
             !task.trim().is_empty(),
             "task is empty; pass the user's request"
         );
         let (b, s, _lock) = self.open_session(name, None).await?;
         let pending_path = session::path(name).with_extension("task.json");
-        let prior: Option<program::Continuation> = std::fs::read(&pending_path)
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok());
+        let prior: Option<program::Continuation> = read_json(&pending_path)?;
         // Navigation evidence belongs to the task, including successful intermediate do calls.
         let navigation_path = session::path(name).with_extension("navigation.json");
-        let mut navigation_urls = std::fs::read(&navigation_path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<(String, Vec<String>)>(&bytes).ok())
+        let mut navigation_urls = read_json::<(String, Vec<String>)>(&navigation_path)?
             .filter(|(saved_task, _)| saved_task == task)
             .map(|(_, urls)| urls)
             .unwrap_or_default();
@@ -246,14 +431,12 @@ impl Ops {
         navigation_urls.extend(result.navigation_urls.iter().cloned());
         navigation_urls.sort();
         navigation_urls.dedup();
-        std::fs::write(
-            &navigation_path,
-            serde_json::to_vec(&(task, navigation_urls))?,
-        )?;
+        navigation_urls.truncate(256);
+        write_state(&navigation_path, &(task, navigation_urls))?;
         if let Some(pending) = &result.continuation {
-            std::fs::write(&pending_path, serde_json::to_vec(pending)?)?;
+            write_state(&pending_path, pending)?;
         } else {
-            let _ = std::fs::remove_file(&pending_path);
+            remove_state(&pending_path)?;
         }
         crate::jit::finish(&b.conn).await;
         Ok(result)
@@ -266,20 +449,7 @@ impl Ops {
 
     pub async fn screenshot(&self, name: &str, out: Option<&str>) -> Result<Value> {
         let shot = self.capture(name).await?;
-        let path = out.map(std::path::PathBuf::from).unwrap_or_else(|| {
-            webjit_core::data_dir().join("screenshots").join(format!(
-                "webjit-screenshot-{}-{}.jpg",
-                std::process::id(),
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_nanos()
-            ))
-        });
-        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::write(&path, &shot.bytes)?;
+        let path = crate::screenshot::save(&shot, out)?;
         Ok(json!({"path":path, "width":shot.width, "height":shot.height, "bytes":shot.bytes.len()}))
     }
 
@@ -294,17 +464,15 @@ impl Ops {
         let (_b, s, _lock) = self.open_session(name, None).await?;
         s.settle().await?;
         if raw {
-            let mut snapshot = webjit_lift::raw_snapshot(&s.page).await?;
-            snapshot["completeness"] = webjit_lift::completeness(&s.tree().await?, None);
-            return Ok(snapshot);
+            return webjit_lift::raw_snapshot(&s.page).await;
         }
         let t = s.tree().await?;
-        let text = if full {
-            t.render()
+        let (text, completeness) = if full {
+            (t.render(), webjit_lift::completeness(&t, None))
         } else {
-            webjit_lift::compact(&t, budget, interactive)
+            let compact = webjit_lift::compact_observation(&t, budget, interactive);
+            (compact.text, compact.completeness)
         };
-        let completeness = webjit_lift::completeness(&t, if full { None } else { Some(&text) });
         let text = format!(
             "url: {}\ntitle: {}\n{}",
             t.url,
@@ -464,6 +632,10 @@ impl Ops {
     }
 
     async fn program_inner(&self, name: &str, src: &str, goal: Option<&str>) -> Result<Value> {
+        anyhow::ensure!(
+            src.len() <= 1024 * 1024,
+            "Program exceeds 1 MiB; narrow the program and retry"
+        );
         let (b, s, _lock) = self.open_session(name, Some("about:blank")).await?;
         Ok(serde_json::to_value({
             let result = program::execute(b.clone(), s.clone(), src, goal, None, &[]).await?;
@@ -490,16 +662,148 @@ impl Ops {
         .await
     }
     pub async fn close(&self, name: &str) -> Result<Value> {
-        self.sessions.lock().await.remove(name);
-        if let Some(sess) = session::load(name) {
-            if self.cdp.as_ref().is_some_and(|cdp| *cdp != sess.cdp) {
-                bail!("Session belongs to another CDP endpoint; use that endpoint to close it");
-            }
-            if let Ok(b) = Browser::connect(&sess.cdp).await {
-                let _ = b.close_target(&sess.target).await;
+        valid_name(name)?;
+        let _lock = session::lock(name).await?;
+        let saved = saved_session(name)?;
+        let mut existed = false;
+        if let Some(saved) = saved {
+            anyhow::ensure!(
+                self.cdp
+                    .as_ref()
+                    .is_none_or(|cdp| cdp.trim_end_matches('/') == saved.cdp.trim_end_matches('/')),
+                "Session belongs to another CDP endpoint; use {} to close it",
+                saved.cdp
+            );
+            let browser = Browser::connect(&saved.cdp).await.with_context(|| format!("Cannot connect to {} to close the session; restore that browser and retry close",saved.cdp))?;
+            existed = browser
+                .targets()
+                .await?
+                .iter()
+                .any(|t| t.id == saved.target);
+            if existed {
+                browser
+                    .close_target(&saved.target)
+                    .await
+                    .context("Session tab closure failed; inspect the tab and retry close")?;
+                tokio::time::timeout(std::time::Duration::from_secs(2), async {
+                    while browser
+                        .targets()
+                        .await?
+                        .iter()
+                        .any(|t| t.id == saved.target)
+                    {
+                        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                    }
+                    Ok::<_, anyhow::Error>(())
+                })
+                .await
+                .context("Cannot confirm session tab closed; inspect it and retry close")??;
             }
         }
-        session::clear(name);
-        Ok(json!({"closed": true}))
+        // Keep the stable lock inode. Remove only this session's data after
+        // successful/confirmed closure; a failed close retains recovery state.
+        for extension in ["refs.json", "task.json", "navigation.json", "prefetch.json"] {
+            remove_state(&session::path(name).with_extension(extension))?;
+        }
+        remove_state(&session::path(name))?;
+        self.sessions.lock().await.remove(name);
+        Ok(json!({"closed":true,"tab_closed":existed}))
+    }
+}
+fn remove_state(path: &Path) -> Result<()> {
+    match std::fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e).with_context(|| {
+            format!(
+                "Cannot remove {}; check permissions and retry close",
+                path.display()
+            )
+        }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn state_reads_distinguish_absent_corrupt_and_oversized_without_repair() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("state.json");
+        assert!(read_json::<Value>(&path).unwrap().is_none());
+        std::fs::write(&path, b"broken").unwrap();
+        assert!(read_json::<Value>(&path)
+            .unwrap_err()
+            .to_string()
+            .contains("Invalid state"));
+        assert_eq!(std::fs::read(&path).unwrap(), b"broken");
+        std::fs::File::create(&path)
+            .unwrap()
+            .set_len(MAX_SIDECAR_BYTES + 1)
+            .unwrap();
+        assert!(read_json::<Value>(&path)
+            .unwrap_err()
+            .to_string()
+            .contains("exceeds 2 MiB"));
+    }
+    #[test]
+    fn private_publication_is_atomic_and_repairs_owned_file_mode() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("state.json");
+        std::fs::write(&path, b"old").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        write_private(&path, b"new").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"new");
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
+        assert!(valid_name(&"x".repeat(97)).is_err());
+    }
+    #[tokio::test]
+    #[ignore = "requires isolated XDG roots and disposable stock Chromium at WEBJIT_CDP"]
+    async fn close_serializes_preserves_failed_state_and_removes_sidecars() -> Result<()> {
+        let name = format!("close-contract-{}", std::process::id());
+        let ops = Ops::new(Some(std::env::var("WEBJIT_CDP")?));
+        ops.observe(
+            &name,
+            Some("data:text/html,<main>close contract</main>"),
+            None,
+        )
+        .await?;
+        let refs = session::path(&name).with_extension("refs.json");
+        let original = std::fs::read(&refs)?;
+        write_private(&refs, b"broken refs")?;
+        assert!(ops.observe(&name, None, None).await.is_err());
+        assert_eq!(std::fs::read(&refs)?, b"broken refs");
+        write_private(&refs, &original)?;
+        for ext in ["task.json", "navigation.json"] {
+            write_state(
+                &session::path(&name).with_extension(ext),
+                &json!({"test":true}),
+            )?;
+        }
+        let target = saved_session(&name)?.unwrap().target;
+        let wrong = Ops::new(Some("http://127.0.0.1:1".into()));
+        assert!(wrong.close(&name).await.is_err());
+        assert_eq!(saved_session(&name)?.unwrap().target, target);
+        let lock = session::lock(&name).await?;
+        let copy = ops.clone();
+        let name2 = name.clone();
+        let closing = tokio::spawn(async move { copy.close(&name2).await });
+        tokio::time::sleep(std::time::Duration::from_millis(30)).await;
+        assert!(!closing.is_finished());
+        drop(lock);
+        assert_eq!(closing.await??["tab_closed"], true);
+        for ext in [
+            "json",
+            "refs.json",
+            "task.json",
+            "navigation.json",
+            "prefetch.json",
+        ] {
+            assert!(!session::path(&name).with_extension(ext).exists());
+        }
+        assert!(session::path(&name).with_extension("lock").exists());
+        Ok(())
     }
 }

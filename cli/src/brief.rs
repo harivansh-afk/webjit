@@ -3,21 +3,37 @@ use serde_json::Value;
 use sources as webjit_sources;
 use webjit_core::Surface;
 
+pub struct PageBrief {
+    pub text: String,
+    pub url: String,
+    pub title: String,
+    pub completeness: Value,
+}
+
+#[cfg(test)]
 pub async fn page(
     surface: &crate::surface::ChromeSurface,
     goal: Option<&str>,
 ) -> anyhow::Result<String> {
+    Ok(observe(surface, goal).await?.text)
+}
+
+pub async fn observe(
+    surface: &crate::surface::ChromeSurface,
+    goal: Option<&str>,
+) -> anyhow::Result<PageBrief> {
     let _profile = crate::profile::span("brief");
     let tree = surface.tree().await?;
     let compact = {
         let _profile = crate::profile::span("compact");
-        webjit_lift::compact(&tree, 1500, false)
+        webjit_lift::compact_observation(&tree, 1500, false)
     };
     let mut text = format!(
         "url: {}\ntitle: {}\n{}",
         tree.url,
         tree.title,
         compact
+            .text
             .lines()
             .filter(|l| !l.starts_with("url ") && !l.starts_with("title "))
             .collect::<Vec<_>>()
@@ -29,42 +45,54 @@ pub async fn page(
     }
     text.push_str("\ndata:");
     let _data_profile = crate::profile::span("brief.data");
-    let requests = surface.requests(None).await?;
-    let current_page = {
+    surface.page.conn.flush_recording().await;
+    let (data, mut records) = {
         let recording = surface.page.conn.recording.lock().unwrap();
-        recording
+        let mut lines = std::collections::BTreeSet::new();
+        let mut records = Vec::new();
+        let mut bytes = 0usize;
+        // Select before cloning. Compiler material is capped independently of
+        // the recording's connection-wide budget; summaries parse only current
+        // page JSON, once, without first duplicating all response bodies.
+        for row in recording
             .rows
             .iter()
+            .rev()
             .filter(|row| row["session"] == surface.page.session)
-            .map(|row| {
-                row["page_url"]
+            .take(128)
+        {
+            if row["page_url"]
+                .as_str()
+                .is_some_and(|u| u.split('#').next() == tree.url.split('#').next())
+                && row["response"]["mime"]
                     .as_str()
-                    .is_some_and(|u| u.split('#').next() == tree.url.split('#').next())
-            })
-            .collect::<Vec<_>>()
+                    .is_some_and(|m| m.contains("json"))
+            {
+                let summary = surface.with_response_body(&row["response"], |body| {
+                    summary(
+                        row["request"]["method"].as_str().unwrap_or("GET"),
+                        row["request"]["url"].as_str().unwrap_or(""),
+                        body,
+                    )
+                });
+                if let Some(summary) = summary {
+                    if lines.len() < 16 {
+                        lines.insert(summary);
+                    }
+                }
+            }
+            let size =
+                crate::surface::value_allocation(row).saturating_add(std::mem::size_of::<Value>());
+            if bytes.saturating_add(size) <= 8 * 1024 * 1024 {
+                bytes += size;
+                records.push(row.clone());
+            }
+        }
+        records.reverse();
+        (lines.into_iter().collect::<Vec<_>>().join("\n"), records)
     };
-    let requests = Value::Array(
-        requests
-            .as_array()
-            .into_iter()
-            .flatten()
-            .zip(current_page)
-            .filter(|(_, current)| *current)
-            .map(|(request, _)| request.clone())
-            .collect(),
-    );
-    let data = data_summary(&requests);
     text.push_str(if data.is_empty() { " none" } else { "\n" });
     text.push_str(&data);
-    let mut records = {
-        let recording = surface.page.conn.recording.lock().unwrap();
-        recording
-            .rows
-            .iter()
-            .filter(|row| row["session"] == surface.page.session)
-            .cloned()
-            .collect::<Vec<_>>()
-    };
     drop(_data_profile);
     let _sources_profile = crate::profile::span("brief.sources");
     let atlas = webjit_program::sdk::atlas_root();
@@ -91,8 +119,7 @@ pub async fn page(
     } else {
         Vec::new()
     };
-    let source_section =
-        webjit_sources::brief_section(&ranked, 700usize.saturating_sub(sdk.chars().count() + 12));
+    let source_section = source_reads(&ranked, 700usize.saturating_sub(sdk.chars().count() + 12));
     if !sdk.is_empty() {
         text.push('\n');
         text.push_str(&sdk);
@@ -108,7 +135,11 @@ pub async fn page(
         }
     }
     let store = graph::Store::open(&atlas);
-    let platform = store.platform(&tree.url, &records)?;
+    let platform = if tree.url.starts_with("https://") || tree.url.starts_with("http://") {
+        store.platform(&tree.url, &records)?
+    } else {
+        None
+    };
     // Observe the actual tree before retrieval, including a first visit to a host.
     if (tree.url.starts_with("https://") || tree.url.starts_with("http://"))
         && graph::blocked_page(&tree).is_none()
@@ -130,7 +161,71 @@ pub async fn page(
             text.push_str(&section);
         }
     }
-    Ok(text)
+    let completeness = compact.completeness;
+    Ok(PageBrief {
+        text,
+        url: tree.url,
+        title: tree.title,
+        completeness,
+    })
+}
+
+fn source_reads(ranked: &[(webjit_sources::FunctionBrief, f64)], budget: usize) -> String {
+    let mut out = String::new();
+    for (source, _) in ranked.iter().take(8) {
+        let path = source
+            .record_paths
+            .first()
+            .map(String::as_str)
+            .unwrap_or("");
+        let expression = if let Some(path) = path.strip_prefix("script/") {
+            let id = path.split('/').next().unwrap_or("");
+            if id.parse::<usize>().is_ok() {
+                format!("JSON.parse(document.querySelectorAll('script[type=\"application/json\"]')[{id}].textContent)")
+            } else {
+                format!(
+                    "JSON.parse(document.getElementById({}).textContent)",
+                    serde_json::json!(id)
+                )
+            }
+        } else if let Some(path) = path.strip_prefix("jsonld/") {
+            let index = path.split('/').next().unwrap_or("0");
+            if index.parse::<usize>().is_err() {
+                continue;
+            }
+            format!("JSON.parse(document.querySelectorAll('script[type=\"application/ld+json\"]')[{index}].textContent)")
+        } else if source.provenance.source == webjit_sources::Source::Hydration
+            && path.starts_with("__")
+        {
+            format!(
+                "window[{}]",
+                serde_json::json!(path.split('/').next().unwrap_or(path))
+            )
+        } else {
+            // Microdata/Astro and future providers still have a live DOM read.
+            // The snapshot's generated name is never advertised as a callable.
+            String::new()
+        };
+        if source.discovery_only {
+            continue;
+        }
+        let recipe = if expression.is_empty() {
+            "read_lines('main')".into()
+        } else {
+            format!("js({})", serde_json::to_string(&expression).unwrap())
+        };
+        let line = format!(
+            "[{} snapshot] {} rows; read: {}\n",
+            source.provenance.source.name(),
+            source.rows.len(),
+            recipe
+        );
+        if out.chars().count() + line.chars().count() > budget {
+            break;
+        }
+        out.push_str(&line);
+    }
+    out
 }
 
 fn rows(value: &Value) -> Option<&Vec<Value>> {
@@ -178,32 +273,46 @@ fn template(raw: &str) -> String {
         }
     )
 }
-fn data_summary(requests: &Value) -> String {
-    let mut lines = std::collections::BTreeSet::new();
-    for request in requests.as_array().into_iter().flatten() {
-        let body = &request["body"];
-        if !body.is_array() && !body.is_object() {
-            continue;
-        }
-        let array = rows(body);
-        let row = array.and_then(|a| a.first()).unwrap_or(body);
-        let fields = row
-            .as_object()
-            .map(|o| {
-                let mut keys = o.keys().cloned().collect::<Vec<_>>();
-                keys.sort();
-                keys.join(", ")
-            })
-            .unwrap_or_default();
-        lines.insert(format!(
-            "{} {} | fields: {} | rows: {}",
-            request["method"].as_str().unwrap_or("GET"),
-            template(request["url"].as_str().unwrap_or("")),
-            fields,
-            array.map_or(1, Vec::len)
-        ));
+fn summary(method: &str, url: &str, body: &Value) -> Option<String> {
+    if !body.is_array() && !body.is_object() {
+        return None;
     }
-    lines.into_iter().take(16).collect::<Vec<_>>().join("\n")
+    let array = rows(body);
+    let row = array.and_then(|a| a.first()).unwrap_or(body);
+    let fields = row
+        .as_object()
+        .map(|o| {
+            let mut keys = o.keys().map(String::as_str).collect::<Vec<_>>();
+            keys.sort_unstable();
+            keys.join(", ")
+        })
+        .unwrap_or_default();
+    Some(format!(
+        "{} {} | fields: {} | rows: {}",
+        method,
+        template(url),
+        fields,
+        array.map_or(1, Vec::len)
+    ))
+}
+#[cfg(test)]
+fn data_summary(requests: &Value) -> String {
+    requests
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|request| {
+            summary(
+                request["method"].as_str().unwrap_or("GET"),
+                request["url"].as_str().unwrap_or(""),
+                &request["body"],
+            )
+        })
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .take(16)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 #[cfg(test)]
@@ -219,5 +328,55 @@ mod tests {
         assert!(s.contains("POST https://api.test/graphql | fields: price, title | rows: 1"));
         assert!(s.contains("GET https://api.test/books/{id}?q={q} | fields: name | rows: 2"));
         assert!(!s.contains("secret") && !s.contains("private title") && !s.contains("html"));
+    }
+}
+
+#[cfg(test)]
+mod source_contract_tests {
+    use super::*;
+    fn source() -> Vec<(webjit_sources::FunctionBrief, f64)> {
+        let record = webjit_sources::Record {
+            source: webjit_sources::Source::Hydration,
+            path: "script/__NEXT_DATA__".into(),
+            value: serde_json::json!({"props":{"items":[{"label":"SOURCE-READ-17"}]}}),
+            bytes: 64,
+            provenance: webjit_sources::Provenance {
+                source: webjit_sources::Source::Hydration,
+                host: "source.test".into(),
+                platform: "next".into(),
+                extracted_at: 1,
+            },
+            page_url: "https://source.test/".into(),
+        };
+        webjit_sources::compile(&[record], webjit_jit::schema::build)
+            .into_iter()
+            .map(|s| (s, 1.))
+            .collect()
+    }
+    #[test]
+    fn source_descriptions_advertise_live_recipes_instead_of_namespaces() {
+        let text = source_reads(&source(), 700);
+        assert!(text.contains("read: js("), "{text}");
+        assert!(text.contains("getElementById"), "{text}");
+        assert!(!text.contains("hydration.items("));
+    }
+    #[tokio::test]
+    #[ignore = "requires disposable stock Chromium at WEBJIT_CDP"]
+    async fn advertised_hydration_recipe_executes_in_current_program_runtime() -> anyhow::Result<()>
+    {
+        let browser = webjit_cdp::Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        let target = browser.new_target("about:blank", true).await?;
+        let result=async {
+            let surface=std::sync::Arc::new(crate::surface::ChromeSurface::attach(&browser,&target,false).await?);
+            surface.navigate("data:text/html,<main>Source fixture</main><script id=__NEXT_DATA__ type=application/json>{\"props\":{\"items\":[{\"label\":\"SOURCE-READ-17\"}]}}</script>").await?;
+            let text=source_reads(&source(),700);
+            let recipe=text.lines().next().unwrap().split_once("read: ").unwrap().1;
+            let result=webjit_program::Executor::new(surface).run_python(&format!("data={recipe}\ndone(data['props']['items'][0]['label'])")).await;
+            anyhow::ensure!(result.status==webjit_program::Status::Done,"{}",result.reason);
+            anyhow::ensure!(result.answer=="SOURCE-READ-17","{}",result.answer);
+            Ok(())
+        }.await;
+        browser.close_target(&target).await?;
+        result
     }
 }

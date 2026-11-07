@@ -71,15 +71,22 @@ impl Mcp {
     #[tool(description = "Page brief with data, SDK, routes and reuse. Pass task for live replay.")]
     async fn look(&self, Parameters(p): Parameters<Look>) -> CallToolResult {
         let _profile = crate::profile::span("tool.look");
-        result(
-            self.ops
-                .look(
-                    p.session.as_deref().unwrap_or(&self.default_session),
-                    p.url.as_deref(),
-                    p.task.as_deref(),
-                )
-                .await,
-        )
+        match self
+            .ops
+            .observe(
+                p.session.as_deref().unwrap_or(&self.default_session),
+                p.url.as_deref(),
+                p.task.as_deref(),
+            )
+            .await
+        {
+            Ok(value) => {
+                let mut response = result(Ok(value.text()));
+                response.is_error = Some(!value.success());
+                response
+            }
+            Err(error) => result(Err(error)),
+        }
     }
     #[tool(
         name = "do",

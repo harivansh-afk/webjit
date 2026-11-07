@@ -2,6 +2,8 @@
 
 mod backfill;
 mod brief;
+// Legacy doctor stays with slice 5; the bounded read-only CLI probe lives below.
+#[allow(dead_code)]
 mod browser;
 mod browser_install;
 mod graph;
@@ -13,12 +15,15 @@ mod prefetch;
 mod profile;
 mod program;
 mod screenshot;
+// Ops uses diagnostic bounded reads and checked deletion; legacy adapters stay
+// in the session owner's file until its additive API lands.
+#[allow(dead_code)]
 mod session;
 mod surface;
 
 use crate::profile::span;
 use anyhow::{Context, Result};
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use serde_json::json;
 
 const SKILL: &str = include_str!("../../skills/webjit/SKILL.md");
@@ -40,7 +45,7 @@ struct Cli {
     #[arg(long, global = true, env = "WEBJIT_CDP")]
     cdp: Option<String>,
     /// Session name: one tab per session.
-    #[arg(long, global = true, env = "WEBJIT_SESSION", default_value = "default")]
+    #[arg(long, global = true, env = "WEBJIT_SESSION", default_value = "default", value_parser = session_name)]
     session: String,
     /// JSON output.
     #[arg(long, global = true)]
@@ -48,9 +53,6 @@ struct Cli {
     /// Print a span tree of where the milliseconds went.
     #[arg(long)]
     profile: bool,
-    /// Show detailed errors.
-    #[arg(long, global = true)]
-    verbose: bool,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -205,7 +207,12 @@ enum RegistryCmd {
 
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
-    let cli = Cli::parse();
+    let matches = Cli::command()
+        .mut_subcommand("browser", |command| {
+            command.mut_subcommand("foreground", |command| command.hide(true))
+        })
+        .get_matches();
+    let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
     if cli.profile {
         profile::enable();
     }
@@ -236,6 +243,8 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Backfill(options) => backfill::run(options, cli.cdp.as_deref()).await?,
         Cmd::Graph { cmd } => graph::run(cmd).await?,
         Cmd::Jit { args } => {
+            validate_jit_args(args)?;
+            anyhow::ensure!(args.first().is_none_or(|s| s != "explore") || cli.cdp.is_none(), "JIT commands use static local compilation/GETs; omit --cdp and unset WEBJIT_CDP for this command");
             if args.first().is_some_and(|s| s == "ingest")
                 && args.iter().any(|s| s == "--remove-recording")
             {
@@ -261,7 +270,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             value
         }
         Cmd::Doctor => {
-            let mut value = browser::doctor(cli.cdp.as_deref()).await?;
+            let mut value = diagnostics(cli.cdp.as_deref()).await?;
             value["prefetch"] = prefetch::diagnostic();
             value["backfill"] = backfill::diagnostic();
             value["text"] = json!(format!(
@@ -272,7 +281,11 @@ async fn go(cli: &Cli) -> Result<bool> {
             ));
             value
         }
-        Cmd::Browser { cmd } => browser::run(cmd).await?,
+        Cmd::Browser { cmd } => {
+            anyhow::ensure!(!matches!(cmd,browser::BrowserCmd::Foreground{..}),
+                "Foreground retries are not implemented; use browser start --headed for owned Chrome or attach for background tabs");
+            browser::run(cmd).await?
+        }
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
         Cmd::Hook { cmd } => {
             hook::run(cmd, cli.cdp.as_deref(), name).await?;
@@ -289,8 +302,11 @@ async fn go(cli: &Cli) -> Result<bool> {
             return Ok(true);
         }
         Cmd::Look { url, task } => {
-            println!("{}", ops.look(name, url.as_deref(), task.as_deref()).await?);
-            return Ok(true);
+            let result = ops.observe(name, url.as_deref(), task.as_deref()).await?;
+            let mut value = serde_json::to_value(&result)?;
+            value["text"] = json!(result.text());
+            value["success"] = json!(result.success());
+            value
         }
         Cmd::Do {
             file,
@@ -300,10 +316,10 @@ async fn go(cli: &Cli) -> Result<bool> {
             args,
             base,
         } => {
-            let src = match file.as_deref() {
-                _ if reuse.is_some() => String::new(),
-                Some(f) if f != "-" => std::fs::read_to_string(f)?,
-                _ => std::io::read_to_string(std::io::stdin())?,
+            let src = if reuse.is_some() {
+                String::new()
+            } else {
+                read_program(file.as_deref())?
             };
             let src = if reuse.is_some() || base.is_some() {
                 program::request_source(
@@ -323,8 +339,9 @@ async fn go(cli: &Cli) -> Result<bool> {
                 src
             };
             let result = ops.do_task(name, &src, task).await?;
-            println!("{}", result.text());
-            return Ok(result.success);
+            let mut value = serde_json::to_value(&result)?;
+            value["text"] = json!(result.text());
+            value
         }
         Cmd::Open { url } => ops.open(name, url).await?,
         Cmd::Snapshot {
@@ -348,12 +365,15 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Scroll { dy } => ops.scroll(name, *dy).await?,
         Cmd::Get { what, target } => ops.get(name, what, &target.join(" ")).await?,
         Cmd::Settle => ops.settle(name).await?,
-        Cmd::Explore { origin } => ops.explore(name, origin).await?,
+        Cmd::Explore { origin } => {
+            anyhow::ensure!(
+                cli.cdp.is_none(),
+                "Static exploration uses public GETs; omit --cdp and unset WEBJIT_CDP for explore"
+            );
+            ops.explore(name, origin).await?
+        }
         Cmd::Program { file, goal } => {
-            let src = match file {
-                Some(f) => std::fs::read_to_string(f)?,
-                None => std::io::read_to_string(std::io::stdin())?,
-            };
+            let src = read_program(file.as_deref())?;
             ops.program(name, &src, goal.as_deref()).await?
         }
         Cmd::Close => ops.close(name).await?,
@@ -414,7 +434,7 @@ async fn go(cli: &Cli) -> Result<bool> {
     }
     let failed = value["success"] == false;
     value["ok"] = json!(!failed);
-    if failed && !cli.json {
+    if failed && !cli.json && !matches!(cli.cmd, Cmd::Do { .. } | Cmd::Look { .. }) {
         anyhow::bail!(
             "{}",
             value["error"]
@@ -453,14 +473,507 @@ async fn go(cli: &Cli) -> Result<bool> {
             | Cmd::Browser { .. }
             | Cmd::Registry { .. }
             | Cmd::Explore { .. } => value["text"].as_str().unwrap_or_default().into(),
-            Cmd::Look { .. }
-            | Cmd::Do { .. }
-            | Cmd::Mcp
-            | Cmd::Hook { .. }
-            | Cmd::Prefetch { .. }
-            | Cmd::Skills { .. } => unreachable!(),
+            Cmd::Look { .. } | Cmd::Do { .. } => value["text"].as_str().unwrap_or_default().into(),
+            Cmd::Mcp | Cmd::Hook { .. } | Cmd::Prefetch { .. } | Cmd::Skills { .. } => {
+                unreachable!()
+            }
         };
         println!("{text}");
     }
     Ok(!failed)
+}
+
+// The legacy JIT adapter is owned by slice 3. Reject inert/unknown options at
+// the public CLI boundary instead of silently accepting them there.
+fn validate_jit_args(args: &[String]) -> Result<()> {
+    let operation = args.first().map(String::as_str).unwrap_or("");
+    let flags: &[&str] = match operation {
+        "explore" => &["--atlas"],
+        "ingest" => &["--atlas", "--remove-recording"],
+        "compile" => &["--atlas", "--out", "--host"],
+        _ => anyhow::bail!("Unknown JIT operation; use ingest, compile or explore"),
+    };
+    anyhow::ensure!(
+        args.get(1).is_some_and(|s| !s.starts_with('-')),
+        "JIT {operation} needs an input path/origin; see webjit skills get"
+    );
+    let mut seen = std::collections::HashSet::new();
+    let mut index = 2;
+    while index < args.len() {
+        let flag = args[index].as_str();
+        anyhow::ensure!(
+            flags.contains(&flag) && seen.insert(flag),
+            "Unknown or repeated JIT {operation} option {flag}; supported options: {}",
+            flags.join(", ")
+        );
+        index += 1;
+        if flag != "--remove-recording" {
+            anyhow::ensure!(
+                args.get(index).is_some_and(|s| !s.starts_with('-')),
+                "JIT option {flag} needs a value; see webjit skills get"
+            );
+            index += 1;
+        }
+    }
+    Ok(())
+}
+
+/// Read-only diagnosis: no browser start, page attach, store repair or write probe.
+async fn diagnostics(explicit: Option<&str>) -> Result<serde_json::Value> {
+    use std::{
+        os::unix::fs::PermissionsExt,
+        path::{Path, PathBuf},
+    };
+    let data = webjit_core::data_dir();
+    let state = browser::state_dir();
+    let sessions = session::dir();
+    let mut issues = Vec::new();
+    let mut read = |path: &Path| -> serde_json::Value {
+        match ops::read_json::<serde_json::Value>(path) {
+            Ok(Some(value)) => value,
+            Ok(None) => serde_json::Value::Null,
+            Err(error) => {
+                issues.push(format!("{error:#}"));
+                serde_json::Value::Null
+            }
+        }
+    };
+    let installed = read(&data.join("browser/installed.json"));
+    let owned = read(&state.join("browser.json"));
+    let attachment = read(&state.join("attachment.json"));
+    let chrome = {
+        use std::io::Read;
+        std::fs::File::open(data.join("chrome/current"))
+            .ok()
+            .and_then(|file| {
+                if file.metadata().ok()?.len() > 4096 {
+                    return None;
+                }
+                let mut bytes = Vec::new();
+                file.take(4097).read_to_end(&mut bytes).ok()?;
+                (bytes.len() <= 4096)
+                    .then(|| String::from_utf8(bytes).ok())
+                    .flatten()
+                    .map(|s| PathBuf::from(s.trim()))
+            })
+    };
+    let executable = |path: &Path| {
+        path.metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    };
+    let on_path = |name: &std::ffi::OsStr| -> Option<PathBuf> {
+        let direct = PathBuf::from(name);
+        if direct.components().count() > 1 {
+            return executable(&direct).then_some(direct);
+        }
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+            .map(|p| p.join(name))
+            .find(|p| executable(p))
+    };
+    let (binary, provenance) =
+        if let Some(name) = std::env::var_os("WEBJIT_CHROMIUM").filter(|n| !n.is_empty()) {
+            (on_path(&name), "WEBJIT_CHROMIUM")
+        } else if let Some(path) = option_env!("WEBJIT_CHROMIUM_DEFAULT")
+            .map(PathBuf::from)
+            .filter(|p| executable(p))
+        {
+            (Some(path), "Nix build default")
+        } else if let Some(path) = installed["path"]
+            .as_str()
+            .map(PathBuf::from)
+            .filter(|p| executable(p))
+        {
+            (
+                Some(path),
+                "patched install record; manifest digest recorded",
+            )
+        } else if let Some(path) = chrome.filter(|p| executable(p)) {
+            (Some(path), "Chrome for Testing install pointer")
+        } else {
+            let mut candidates: Vec<PathBuf> = [
+                "chromium",
+                "chromium-browser",
+                "google-chrome",
+                "google-chrome-stable",
+                "brave-browser",
+                "microsoft-edge",
+            ]
+            .iter()
+            .filter_map(|n| on_path(n.as_ref()))
+            .collect();
+            if cfg!(target_os = "macos") {
+                let mut roots = vec![PathBuf::from("/Applications")];
+                if let Some(base) = directories::BaseDirs::new() {
+                    roots.push(base.home_dir().join("Applications"));
+                }
+                for root in roots {
+                    for app in [
+                        "Google Chrome",
+                        "Chromium",
+                        "Brave Browser",
+                        "Microsoft Edge",
+                    ] {
+                        let path = root.join(format!("{app}.app/Contents/MacOS/{app}"));
+                        if executable(&path) {
+                            candidates.push(path);
+                        }
+                    }
+                }
+            }
+            (candidates.into_iter().next(), "system discovery")
+        };
+    let version = if let Some(path) = &binary {
+        use tokio::io::AsyncReadExt;
+        let probe = async {
+            let mut child = tokio::process::Command::new(path)
+                .arg("--version")
+                .env("APPIMAGE_EXTRACT_AND_RUN", "1")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::null())
+                .kill_on_drop(true)
+                .spawn()?;
+            let mut bytes = Vec::new();
+            child
+                .stdout
+                .take()
+                .unwrap()
+                .take(8193)
+                .read_to_end(&mut bytes)
+                .await?;
+            anyhow::ensure!(
+                bytes.len() <= 8192,
+                "browser --version output exceeded 8 KiB"
+            );
+            anyhow::ensure!(child.wait().await?.success(), "browser --version failed");
+            Ok::<_, anyhow::Error>(String::from_utf8_lossy(&bytes).trim().to_owned())
+        };
+        match tokio::time::timeout(std::time::Duration::from_secs(2), probe).await {
+            Ok(Ok(version)) => Some(version),
+            other => {
+                issues.push(format!("Browser version unavailable ({other:?}); check WEBJIT_CHROMIUM or run browser install"));
+                None
+            }
+        }
+    } else {
+        issues.push("No executable Chrome found; install Chromium or set WEBJIT_CHROMIUM".into());
+        None
+    };
+    let endpoint = explicit
+        .map(str::to_owned)
+        .or_else(|| attachment["endpoint"].as_str().map(str::to_owned))
+        .or_else(|| {
+            owned["port"]
+                .as_u64()
+                .filter(|p| *p > 0 && *p <= 65535)
+                .map(|p| format!("http://127.0.0.1:{p}"))
+        });
+    // Diagnose configured mode from the already bounded state. The lifecycle
+    // helper can recover ownership by scanning process/profile state; doctor
+    // must not invoke that unbounded recovery path.
+    let configured_owned = owned["port"]
+        .as_u64()
+        .filter(|p| *p > 0 && *p <= 65535)
+        .map(|p| format!("http://127.0.0.1:{p}"));
+    let attached = endpoint.as_deref().is_some_and(|endpoint| {
+        Some(endpoint.trim_end_matches('/')) != configured_owned.as_deref()
+    });
+    if let Some(endpoint) = &endpoint {
+        let url = reqwest::Url::parse(endpoint)
+            .context("Invalid doctor CDP endpoint; pass http://127.0.0.1:PORT and retry doctor")?;
+        anyhow::ensure!(matches!(url.scheme(),"http"|"https"),"Doctor needs a CDP HTTP(S) endpoint; pass http://127.0.0.1:PORT instead of a WebSocket URL");
+    }
+    let reachable = if let Some(endpoint) = &endpoint {
+        let http = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(2))
+            .redirect(reqwest::redirect::Policy::none())
+            .build()?;
+        let probe = async {
+            let mut response = http
+                .get(format!("{}/json/version", endpoint.trim_end_matches('/')))
+                .send()
+                .await?
+                .error_for_status()?;
+            anyhow::ensure!(
+                response.content_length().is_none_or(|n| n <= 65536),
+                "CDP version reply exceeds 64 KiB"
+            );
+            let mut bytes = Vec::new();
+            while let Some(chunk) = response.chunk().await? {
+                anyhow::ensure!(
+                    bytes.len() + chunk.len() <= 65536,
+                    "CDP version reply exceeds 64 KiB"
+                );
+                bytes.extend_from_slice(&chunk);
+            }
+            let version: serde_json::Value = serde_json::from_slice(&bytes)?;
+            anyhow::ensure!(
+                version["Browser"].as_str().is_some_and(|s| !s.is_empty())
+                    && version["webSocketDebuggerUrl"]
+                        .as_str()
+                        .and_then(|s| reqwest::Url::parse(s).ok())
+                        .is_some_and(|u| matches!(u.scheme(), "ws" | "wss")),
+                "endpoint did not return a CDP version reply"
+            );
+            Ok::<_, anyhow::Error>(())
+        };
+        matches!(
+            tokio::time::timeout(std::time::Duration::from_secs(2), probe).await,
+            Ok(Ok(()))
+        )
+    } else {
+        false
+    };
+    if let Some(endpoint) = endpoint.as_ref().filter(|_| !reachable) {
+        issues.push(format!("CDP {endpoint} did not answer /json/version successfully within two seconds; restart that browser or correct --cdp and retry doctor"));
+    }
+    let roots = [data.clone(), state.clone(), sessions.clone()];
+    let paths: Vec<_> = roots.iter().map(|root| path_diagnostic(root)).collect();
+    let storage = storage_diagnostic(&roots);
+    issues.extend(
+        storage["issues"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.as_str().map(str::to_owned)),
+    );
+    let jit = if webjit_core::jit_enabled() {
+        "built in; deterministic local compiler"
+    } else {
+        "built in; disabled"
+    };
+    let features =
+        "standard CDP; process-side HTTP fetch; background tabs; native Agent engine not probed";
+    let authority="Attached tabs share the browser profile's cookies and account authority; JS and SDK fetches use that authority. Doctor never starts or attaches a page.";
+    let text=format!("JIT: {jit}\nfeatures: {features}\nbrowser: {} ({})\nprovenance: {provenance}\nCDP: {} ({})\n{authority}\npaths: {}\nstorage: {}\nissues: {}",
+        binary.as_ref().map(|p|p.display().to_string()).unwrap_or_else(||"unavailable".into()),version.as_deref().unwrap_or("version unavailable"),endpoint.as_deref().unwrap_or("not started"),if reachable{"reachable"}else{"not connected"},serde_json::to_string(&paths)?,storage,issues.join("; "));
+    Ok(
+        json!({"browser":binary,"browser_found":binary.is_some(),"version":version,"install_provenance":provenance,"install_record":installed,"jit":jit,"features":features,"agent_engine":null,"websocket_verified":false,"cdp":endpoint,"reachable":reachable,"running":reachable,"mode":if attached{"attached"}else{"owned"},"authority":authority,"paths":paths,"storage":storage,"issues":issues,"data_dir":data,"state_dir":state,"session_dir":sessions,"atlas":webjit_core::atlas_dir(),"registry":webjit_registry::Registry::default_root(),"text":text}),
+    )
+}
+fn path_diagnostic(path: &std::path::Path) -> serde_json::Value {
+    use std::os::unix::ffi::OsStrExt;
+    let mut existing = path;
+    while !existing.exists() {
+        if let Some(parent) = existing.parent() {
+            existing = parent
+        } else {
+            break;
+        }
+    }
+    let mut free = None;
+    let mut writable = false;
+    if let Ok(c) = std::ffi::CString::new(existing.as_os_str().as_bytes()) {
+        unsafe {
+            writable = libc::access(c.as_ptr(), libc::W_OK | libc::X_OK) == 0;
+            let mut stat: libc::statvfs = std::mem::zeroed();
+            if libc::statvfs(c.as_ptr(), &mut stat) == 0 {
+                free = Some((stat.f_bavail as u64).saturating_mul(stat.f_frsize as u64));
+            }
+        }
+    }
+    json!({"path":path,"exists":path.exists(),"writable_by_permissions":writable,"free_bytes":free,"check":"read-only permission/free-space inspection; no write attempted","next_step":if writable{"none"}else{"fix directory ownership/permissions or select a writable XDG root"}})
+}
+fn storage_diagnostic(roots: &[std::path::PathBuf]) -> serde_json::Value {
+    use std::collections::BTreeMap;
+    let mut roots = roots.to_vec();
+    roots.sort();
+    roots.dedup();
+    let roots: Vec<_> = roots
+        .iter()
+        .filter(|p| {
+            !roots
+                .iter()
+                .any(|other| *p != other && p.starts_with(other))
+        })
+        .cloned()
+        .collect();
+    let mut pending = roots;
+    let mut categories: BTreeMap<&str, u64> = BTreeMap::new();
+    let mut files = 0usize;
+    let mut issues = Vec::new();
+    let mut complete = true;
+    let started = std::time::Instant::now();
+    while let Some(path) = pending.pop() {
+        if files >= 10000 || started.elapsed() > std::time::Duration::from_millis(300) {
+            complete = false;
+            break;
+        }
+        let meta = match path.symlink_metadata() {
+            Ok(m) => m,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => {
+                issues.push(format!(
+                    "Cannot inspect {}: {e}; check permissions",
+                    path.display()
+                ));
+                continue;
+            }
+        };
+        if meta.is_dir() {
+            match std::fs::read_dir(&path) {
+                Ok(entries) => {
+                    for entry in entries.take(10001) {
+                        if pending.len() >= 10000 {
+                            complete = false;
+                            break;
+                        }
+                        match entry {
+                            Ok(entry) => pending.push(entry.path()),
+                            Err(e) => {
+                                issues.push(format!(
+                                    "Cannot list {}: {e}; check permissions",
+                                    path.display()
+                                ));
+                                break;
+                            }
+                        }
+                    }
+                }
+                Err(e) => issues.push(format!(
+                    "Cannot list {}: {e}; check permissions",
+                    path.display()
+                )),
+            }
+        } else if meta.is_file() {
+            files += 1;
+            let category = if path.components().any(|p| p.as_os_str() == "profile") {
+                "browser profile (cookies/storage)"
+            } else if path.components().any(|p| p.as_os_str() == "screenshots") {
+                "screenshots (viewport text/images)"
+            } else if path.components().any(|p| p.as_os_str() == "registry") {
+                "programs (tasks/slots/evidence)"
+            } else if path.components().any(|p| p.as_os_str() == "atlas") {
+                "atlas (URLs/source rows/response samples)"
+            } else if path.components().any(|p| p.as_os_str() == "runs") {
+                "recordings (URLs/bodies/actions)"
+            } else {
+                "state/logs (tabs/refs/tasks/diagnostics)"
+            };
+            *categories.entry(category).or_default() += meta.len();
+            if path.extension().is_some_and(|e| e == "json")
+                && !path.components().any(|p| p.as_os_str() == "profile")
+            {
+                if meta.len() > 2 * 1024 * 1024 {
+                    issues.push(format!("{}: schema not inspected (over diagnostic 2 MiB limit); inspect/export this store before resetting",path.display()));
+                    continue;
+                }
+                match ops::read_json::<serde_json::Value>(&path) {
+                    Ok(Some(value)) => {
+                        let name = path.file_name().unwrap_or_default().to_string_lossy();
+                        let bad = match name.as_ref() {
+                            "graph.json" => {
+                                value["version"] != 1
+                                    || !value["pages"].is_object()
+                                    || !value["edges"].is_array()
+                            }
+                            "endpoints.json" => value
+                                .as_array()
+                                .or_else(|| value["endpoints"].as_array())
+                                .is_none_or(|entries| {
+                                    entries.iter().any(|entry| !entry.is_object())
+                                }),
+                            "browser.json" => !value["port"].is_u64() || !value["pid"].is_u64(),
+                            _ => !value.is_object() && !value.is_array(),
+                        };
+                        if bad {
+                            issues.push(format!("{}: stale/invalid store schema; preserve/export it, then repair or reset",path.display()));
+                        }
+                    }
+                    Err(e) => issues.push(format!("{e:#}")),
+                    _ => {}
+                }
+            }
+            if meta
+                .modified()
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age.as_secs() > 30 * 86400)
+                && category.starts_with("state/logs")
+            {
+                issues.push(format!(
+                    "{}: state/log older than 30 days; inspect before removing orphan session data",
+                    path.display()
+                ));
+            }
+        }
+        if issues.len() > 32 {
+            issues.truncate(32);
+            complete = false;
+            break;
+        }
+    }
+    json!({"categories_bytes":categories,"files":files,"complete":complete,"limit":"10000 files / 300 ms; symlinks skipped; overlapping roots scanned once","issues":issues})
+}
+
+fn read_program(file: Option<&str>) -> Result<String> {
+    use std::io::Read;
+    let reader: Box<dyn Read> = match file {
+        Some(path) if path != "-" => Box::new(std::fs::File::open(path).with_context(|| {
+            format!("Cannot read program {path}; check the path/permissions and retry")
+        })?),
+        _ => Box::new(std::io::stdin()),
+    };
+    let mut source = String::new();
+    reader
+        .take(1024 * 1024 + 1)
+        .read_to_string(&mut source)
+        .context("Cannot read UTF-8 Python; repair the program and retry")?;
+    anyhow::ensure!(
+        source.len() <= 1024 * 1024,
+        "Program exceeds 1 MiB; narrow the program and retry"
+    );
+    Ok(source)
+}
+
+fn session_name(name: &str) -> std::result::Result<String, String> {
+    if name.is_empty() || name.len() > 96 {
+        Err("session name must contain 1–96 bytes".into())
+    } else {
+        Ok(name.to_owned())
+    }
+}
+#[cfg(test)]
+mod contract_tests {
+    use super::*;
+    #[test]
+    fn inert_flags_and_incomplete_jit_options_are_rejected() {
+        assert!(Cli::try_parse_from(["webjit", "--verbose", "look"]).is_err());
+        assert!(Cli::try_parse_from(["webjit", "--session", &"x".repeat(97), "look"]).is_err());
+        for args in [
+            vec!["explore", "https://example.test/", "--goal", "task"],
+            vec!["compile", "recordings", "--atlas"],
+            vec!["ingest", "input", "--unknown"],
+        ] {
+            assert!(
+                validate_jit_args(&args.into_iter().map(str::to_owned).collect::<Vec<_>>())
+                    .is_err()
+            );
+        }
+        assert!(validate_jit_args(
+            &[
+                "ingest",
+                "requests.jsonl",
+                "--atlas",
+                "atlas",
+                "--remove-recording"
+            ]
+            .map(str::to_owned)
+        )
+        .is_ok());
+    }
+    #[test]
+    fn doctor_counts_nested_roots_once_and_detects_bad_schema() {
+        let root = tempfile::tempdir().unwrap();
+        let nested = root.path().join("atlas");
+        std::fs::create_dir(&nested).unwrap();
+        std::fs::write(nested.join("endpoints.json"), b"42").unwrap();
+        let value = storage_diagnostic(&[root.path().to_owned(), nested]);
+        assert_eq!(value["files"], 1);
+        assert_eq!(
+            value["categories_bytes"]["atlas (URLs/source rows/response samples)"],
+            2
+        );
+        assert_eq!(value["issues"].as_array().unwrap().len(), 1);
+    }
 }

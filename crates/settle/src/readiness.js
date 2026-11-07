@@ -1,6 +1,35 @@
 (() => {
   if (window.__webjitQuiet) return;
   const q = window.__webjitQuiet = {pending: 0, mutations: 0, requests: 0, workMs: 0, version: 0, certified: -1, listeners: new Set()};
+  // Streaming DOM digest: no full outerHTML or retained document strings per
+  // action. A ceiling fails before dispatch instead of comparing an excerpt.
+  q.domDigest = () => {
+    let a = 2166136261, b = 5381, chars = 0, nodes = 0;
+    const add = value => {
+      const text = String(value ?? '');
+      if ((chars += text.length) > 8 * 1024 * 1024) throw Error('incomplete action evidence: DOM text budget; choose a smaller page');
+      for (let i=0; i<text.length; i++) { const c=text.charCodeAt(i); a=Math.imul(a^c,16777619); b=Math.imul(b,33)^c; }
+      a=Math.imul(a^0,16777619); b=Math.imul(b,33);
+    };
+    const scan = (node,depth) => {
+      if (++nodes > 250000 || depth > 96) throw Error('incomplete action evidence: DOM depth/node budget; choose a smaller page');
+      add(node.nodeType); add(node.nodeName);
+      if (node.nodeType === 3 || node.nodeType === 8) add(node.nodeValue);
+      if (node.attributes) for (const attr of node.attributes) { add(attr.name); add(attr.value); }
+      for (let child=node.firstChild; child; child=child.nextSibling) scan(child,depth+1);
+      if (node.shadowRoot) scan(node.shadowRoot,depth+1);
+      add('/');
+    };
+    scan(document,0); return [a>>>0,b>>>0,chars,nodes].join(':');
+  };
+  q.controlState = target => {
+    if (!target) return null;
+    const value = target.value, checked = target.checked;
+    const content = target.isContentEditable ? target.textContent : null;
+    if ((typeof value === 'string' && value.length > 65536) || (content && content.length > 65536))
+      throw Error('incomplete action evidence: target value exceeds 64 KiB; choose a smaller field');
+    return JSON.stringify([value,checked,content]);
+  };
   // All instrumentation waits use originals, so they cannot wait on themselves.
   q.timer = setTimeout.bind(window); q.cancelTimer = clearTimeout.bind(window);
   q.frame = requestAnimationFrame.bind(window); q.cancelFrame = cancelAnimationFrame.bind(window);
@@ -24,7 +53,8 @@
     new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(root, {subtree: true, childList: true, attributes: true, characterData: true});
   };
   q.observe(document);
-  q.busy = (root = document) => {
+  q.busy = (root = document, depth = 0) => {
+    if (depth >= 96) return true;
     const visible = n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
       !n.closest('[aria-hidden="true"],[inert]') && Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0);
     // "placeholder" also names permanent header spacing and decorative icons.
@@ -42,11 +72,11 @@
       if (lists.length && lists.every(n => !n.querySelector('li,[role="listitem"],[role="row"],tr'))) return true;
     }
     for (const host of root.querySelectorAll('*')) {
-      if (host.shadowRoot && visible(host)) { q.observe(host.shadowRoot); if(q.busy(host.shadowRoot)) return true; }
+      if (host.shadowRoot && visible(host)) { q.observe(host.shadowRoot); if(q.busy(host.shadowRoot,depth+1)) return true; }
       if (host.tagName === 'IFRAME' && visible(host)) {
         try {
           const doc = host.contentDocument;
-          if (doc) { q.observe(doc); if (doc.defaultView.__webjitQuiet) doc.defaultView.__webjitQuiet.checkpoint(); if(doc.readyState !== 'complete' || (doc.defaultView.__webjitQuiet && !doc.defaultView.__webjitQuiet.ready()) || q.busy(doc)) return true; }
+          if (doc) { q.observe(doc); if (doc.defaultView.__webjitQuiet) doc.defaultView.__webjitQuiet.checkpoint(); if(doc.readyState !== 'complete' || (doc.defaultView.__webjitQuiet && !doc.defaultView.__webjitQuiet.ready()) || q.busy(doc,depth+1)) return true; }
         } catch (_) { /* Cross-origin frames are marked incomplete by lift. */ }
       }
     }

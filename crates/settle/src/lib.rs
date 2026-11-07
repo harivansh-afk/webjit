@@ -77,6 +77,7 @@ pub struct Settler {
     net: Arc<Mutex<NetState>>,
     changed: Arc<Notify>,
     pub timeout: Duration,
+    event_task: tokio::task::JoinHandle<()>,
 }
 
 impl Settler {
@@ -96,7 +97,7 @@ impl Settler {
         let changed2 = changed.clone();
         let (mut rx, session) = page.events();
         let net2 = net.clone();
-        tokio::spawn(async move {
+        let event_task = tokio::spawn(async move {
             loop {
                 let ev = match rx.recv().await {
                     Ok(e) => e,
@@ -105,7 +106,11 @@ impl Settler {
                         changed2.notify_one();
                         continue;
                     }
-                    Err(_) => break,
+                    Err(_) => {
+                        net2.lock().unwrap().lost_events = true;
+                        changed2.notify_one();
+                        break;
+                    }
                 };
                 if ev.session.as_deref() != Some(session.as_str()) {
                     continue;
@@ -125,7 +130,11 @@ impl Settler {
                             s.writes += 1;
                         }
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
-                        s.pending.insert(id, kind);
+                        if s.pending.len() >= 4096 {
+                            s.lost_events = true;
+                        } else {
+                            s.pending.insert(id, kind);
+                        }
                     }
                     "Network.loadingFinished" | "Network.loadingFailed" => {
                         s.pending.remove(&id);
@@ -153,6 +162,7 @@ impl Settler {
             net,
             changed,
             timeout: Duration::from_secs(5),
+            event_task,
         })
     }
 
@@ -191,49 +201,46 @@ impl Settler {
             .unwrap()
             .mark(&self.page.session, kind, target)
     }
-    pub fn action_mark(&self) -> Value {
-        self.page
-            .conn
-            .recording
-            .lock()
-            .unwrap()
-            .action(&self.page.session)
-    }
-
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
     pub async fn mark_action(
         &self,
         object_id: Option<&str>,
     ) -> Result<(u64, u64, String, u64, u64)> {
-        self.page.eval(QUIET_SCRIPT).await?;
         let function = r#"function() {
             const q = window.__webjitQuiet;
             q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
-                        url: location.href, dom: document.documentElement.outerHTML};
+                        url: location.href, dom: q.domDigest()};
             const t = q.action.target;
-            q.action.value = t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null;
+            q.action.value = q.controlState(t);
             q.mutations = 0; q.requests = 0; q.submissions = 0;
+            return location.href;
         }"#;
-        if let Some(oid) = object_id {
-            self.page
+        let url = if let Some(oid) = object_id {
+            let result = self
+                .page
                 .cmd(
                     "Runtime.callFunctionOn",
-                    json!({"objectId": oid, "functionDeclaration": function}),
+                    json!({"objectId":oid,"functionDeclaration":function,"returnByValue":true}),
                 )
                 .await?;
+            anyhow::ensure!(
+                result.get("exceptionDetails").is_none(),
+                "Cannot mark action: {}; inspect a smaller target before retrying",
+                result["exceptionDetails"]
+            );
+            result["result"]["value"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned()
         } else {
             self.page
                 .eval(&format!("({function}).call(window)"))
-                .await?;
-        }
-        let url = self
-            .page
-            .eval("location.href")
-            .await?
-            .as_str()
-            .unwrap_or_default()
-            .to_string();
+                .await?
+                .as_str()
+                .unwrap_or_default()
+                .to_owned()
+        };
         let s = self.net.lock().unwrap();
         Ok((s.requests, s.navigations, url, s.writes, s.submissions))
     }
@@ -243,14 +250,17 @@ impl Settler {
             const q = window.__webjitQuiet, a = q && q.action;
             const t = a && a.target;
             return {focus_moved: !a || a.focus !== document.activeElement,
-                value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),
-                dom_mutated: !!a && a.dom !== document.documentElement.outerHTML, request_started: !!q && q.requests > 0,
+                value_changed: !!a && a.value !== (q.controlState(t)),
+                dom_mutated: !!a && a.dom !== q.domDigest(), request_started: !!q && q.requests > 0,
                 form_submitted: !!q && q.submissions > 0,
-                navigation_started: false, url_changed: !!a && a.url !== location.href};
+                navigation_started: false, url: location.href, stamp: q ? q.stamp() : null, url_changed: !!a && a.url !== location.href};
         })()"#).await?;
-        let url = self.page.eval("location.href").await?;
-        v["url_changed"] = json!(url.as_str() != Some(mark.2.as_str()));
+        v["url_changed"] = json!(v["url"].as_str() != Some(mark.2.as_str()));
+        v.as_object_mut().unwrap().remove("url");
         let s = self.net.lock().unwrap();
+        if !s.quiet() {
+            v["stamp"] = Value::Null;
+        }
         v["request_started"] = json!(v["request_started"] == true || s.requests > mark.0);
         v["navigation_started"] = json!(s.navigations > mark.1);
         v["non_get_request"] = json!(s.writes > mark.3);
@@ -332,6 +342,12 @@ impl Settler {
                 return Ok(false);
             }
         }
+    }
+}
+
+impl Drop for Settler {
+    fn drop(&mut self) {
+        self.event_task.abort();
     }
 }
 

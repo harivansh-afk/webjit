@@ -14,11 +14,112 @@ use webjit_settle::{NavigationBarrier, Settler};
 
 use crate::profile::span;
 
+// Bounded decoded bodies shared by requests() and the page brief. Public CDP
+// Recording remains owned by slice 4; this adapter never reparses a retained row.
+#[derive(Default)]
+struct BodyCache {
+    entries: std::collections::VecDeque<(u64, String, bool, Value, usize)>,
+    bytes: usize,
+}
+impl BodyCache {
+    fn with<R>(&mut self, response: &Value, read: impl FnOnce(&Value) -> R) -> R {
+        use std::hash::{Hash, Hasher};
+        let Some(raw) = response["body"].as_str() else {
+            return read(&Value::Null);
+        };
+        let mime = response["mime"].as_str().unwrap_or("");
+        let is_json = webjit_cdp::recording::json_mime(mime);
+        let mut hash = std::collections::hash_map::DefaultHasher::new();
+        raw.hash(&mut hash);
+        mime.hash(&mut hash);
+        let key = hash.finish();
+        if let Some((_, _, _, value, _)) = self
+            .entries
+            .iter()
+            .find(|(id, text, json, _, _)| *id == key && text == raw && *json == is_json)
+        {
+            return read(value);
+        }
+        let value = if is_json {
+            serde_json::from_str(raw).unwrap_or_else(|_| json!(raw))
+        } else {
+            json!(raw)
+        };
+        let bytes = raw.len().saturating_add(value_allocation(&value));
+        const LIMIT: usize = 32 * 1024 * 1024;
+        if bytes > LIMIT {
+            return read(&value);
+        }
+        while self.bytes.saturating_add(bytes) > LIMIT || self.entries.len() >= 64 {
+            if let Some((_, _, _, _, bytes)) = self.entries.pop_front() {
+                self.bytes -= bytes;
+            } else {
+                break;
+            }
+        }
+        self.bytes += bytes;
+        self.entries
+            .push_back((key, raw.to_owned(), is_json, value, bytes));
+        read(&self.entries.back().unwrap().3)
+    }
+}
+
+pub(crate) fn value_allocation(v: &Value) -> usize {
+    match v {
+        Value::String(s) => s.capacity(),
+        Value::Array(a) => {
+            a.capacity() * std::mem::size_of::<Value>()
+                + a.iter().map(value_allocation).sum::<usize>()
+        }
+        Value::Object(o) => o
+            .iter()
+            .map(|(k, v)| {
+                k.capacity() + std::mem::size_of::<(String, Value)>() + 48 + value_allocation(v)
+            })
+            .sum(),
+        _ => 0,
+    }
+}
+
+pub(crate) fn bound_ref_memory(
+    memory: &mut std::collections::HashMap<Ref, (String, String)>,
+    current: &std::collections::HashSet<Ref>,
+    limit: usize,
+) {
+    // An enormous label is useful on its live node, but must not be copied
+    // across future commands as repair history. Missing history fails closed.
+    memory.retain(|_, (role, name)| role.len().saturating_add(name.len()) <= 4096);
+    let mut ids: Vec<_> = memory.keys().copied().collect();
+    ids.sort_unstable_by_key(|id| {
+        (
+            std::cmp::Reverse(current.contains(id)),
+            std::cmp::Reverse(*id),
+        )
+    });
+    let mut bytes = 0usize;
+    let keep: std::collections::HashSet<_> = ids
+        .into_iter()
+        .filter(|id| {
+            let (role, name) = &memory[id];
+            let size = role.len() + name.len();
+            if bytes + size > 256 * 1024 {
+                return false;
+            }
+            bytes += size;
+            true
+        })
+        .take(limit)
+        .collect();
+    memory.retain(|id, _| keep.contains(id));
+}
+
 pub struct ChromeSurface {
     pub page: Page,
+    bodies: std::sync::Mutex<BodyCache>,
     settler: Settler,
     navigation: Option<NavigationBarrier>,
     native_settled: Mutex<Option<bool>>,
+    post_action_stamp: std::sync::Mutex<Option<Value>>,
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, Value)>>,
@@ -53,9 +154,11 @@ impl ChromeSurface {
         let settler = Settler::attach(page.clone()).await?;
         Ok(Self {
             page,
+            bodies: Default::default(),
             settler,
             navigation,
             native_settled: Mutex::new(None),
+            post_action_stamp: std::sync::Mutex::new(None),
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
             subtrees: Mutex::new(Vec::new()),
@@ -84,7 +187,7 @@ impl ChromeSurface {
 
     async fn materialize_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
         let _profile = span("read");
-        let tree = self.fresh_tree().await?;
+        let tree = self.tree().await?;
         let omitted_ref = target
             .as_ref()
             .and_then(|t| t.r#ref)
@@ -137,6 +240,24 @@ impl ChromeSurface {
         Ok(report)
     }
 
+    pub(crate) fn with_response_body<R>(
+        &self,
+        response: &Value,
+        read: impl FnOnce(&Value) -> R,
+    ) -> R {
+        self.bodies.lock().unwrap().with(response, read)
+    }
+
+    pub(crate) async fn trim_ref_memory(&self, limit: usize) {
+        let cache = self.cache.lock().await;
+        let current: std::collections::HashSet<_> = cache
+            .as_ref()
+            .into_iter()
+            .flat_map(|(tree, _)| tree.root.walk().map(|n| n.r#ref))
+            .collect();
+        bound_ref_memory(&mut self.ref_memory.lock().unwrap(), &current, limit);
+    }
+
     async fn record_action(&self, kind: &str, r: Option<Ref>, fallback: &str) {
         let target = if let Some(r) = r {
             self.cache
@@ -144,8 +265,9 @@ impl ChromeSurface {
                 .await
                 .as_ref()
                 .and_then(|(t, _)| {
-                    t.index()
-                        .get(&r)
+                    t.root
+                        .walk()
+                        .find(|n| n.r#ref == r)
                         .map(|n| format!("{} {}", n.role, webjit_core::quote(&n.name)))
                 })
                 .unwrap_or_else(|| format!("e{r}"))
@@ -158,6 +280,7 @@ impl ChromeSurface {
     async fn invalidate(&self) {
         *self.cache.lock().await = None;
         *self.native_settled.lock().await = None;
+        *self.post_action_stamp.lock().unwrap() = None;
         self.subtrees.lock().await.clear();
     }
 
@@ -216,7 +339,7 @@ impl ChromeSurface {
         let mut reason = "target did not become stable and visible".to_string();
         let result = tokio::time::timeout(self.settler.budget(), async {
             let tree = self.tree().await.map_err(|e| anyhow!("{e}"))?;
-            if tree.index().get(&r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
+            if tree.root.walk().find(|n| n.r#ref == r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
                 return Err(anyhow!("target is disabled"));
             }
             let oid = self.object(r).await?;
@@ -267,7 +390,7 @@ impl ChromeSurface {
                     "arguments": [{"objectId": oid}], "returnByValue": true,
                     "functionDeclaration": "function(target){ for(let n=this; n; n=n.assignedSlot || n.parentNode || n.host) {if(n===target) return true;} return false; }"})).await?;
                 if check["result"]["value"] == true { return Ok((x.round(), y.round(), oid)); }
-                let description = if let Some(n) = tree.index().get(&hit) {
+                let description = if let Some(n) = tree.root.walk().find(|n| n.r#ref == hit) {
                     format!("{} {}", n.role, webjit_core::quote(&n.name))
                 } else {
                     let n = self.page.cmd("DOM.describeNode", json!({"backendNodeId": hit})).await?;
@@ -361,7 +484,11 @@ impl ChromeSurface {
         self.settler.restart_quiet_window().await.map_err(err)?;
         let quiet = self.wait().await.map_err(err)?;
         *self.native_settled.lock().await = Some(quiet);
-        let effect = self.settler.effect(mark).await.map_err(err)?;
+        let mut effect = self.settler.effect(mark).await.map_err(err)?;
+        *self.post_action_stamp.lock().unwrap() = effect
+            .as_object_mut()
+            .and_then(|v| v.remove("stamp"))
+            .filter(|stamp| !stamp.is_null());
         let _ = self
             .page
             .cmd(
@@ -439,15 +566,23 @@ fn err(e: anyhow::Error) -> SurfaceError {
 
 impl ChromeSurface {
     async fn tree_within_budget(&self) -> Result<Tree, SurfaceError> {
-        if let Some((t, stamp)) = self.cache.lock().await.clone() {
-            if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
-                return Ok(t);
+        {
+            // Validate the small certificate before paying for an owned Tree.
+            let cache = self.cache.lock().await;
+            if let Some((tree, stamp)) = cache.as_ref() {
+                if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == *stamp {
+                    return Ok(tree.clone());
+                }
             }
         }
         let deadline = std::time::Instant::now() + webjit_cdp::budget::HOST_CALL;
         loop {
             let ready = self.settle().await?;
-            let before = self.settler.content_stamp().await.map_err(err)?;
+            let post = self.post_action_stamp.lock().unwrap().take();
+            let before = match post {
+                Some(stamp) => stamp,
+                None => self.settler.content_stamp().await.map_err(err)?,
+            };
             let _s = span("lift");
             let t = webjit_lift::snapshot(&self.page).await.map_err(err)?;
             let mut t = t;
@@ -526,16 +661,40 @@ impl Surface for ChromeSurface {
             )
             .await
             .map_err(err)?;
-        let mut refs = Vec::new();
-        for id in result["nodeIds"].as_array().into_iter().flatten() {
-            let node = self
-                .page
-                .cmd("DOM.describeNode", json!({"nodeId":id}))
-                .await
-                .map_err(err)?;
-            if let Some(id) = node["node"]["backendNodeId"].as_u64() {
-                refs.push(id);
+        let ids = result["nodeIds"].as_array().ok_or_else(|| {
+            SurfaceError::Lookup("CSS query returned no node identities; retry find".into())
+        })?;
+        if ids.len() > 4096 {
+            return Err(SurfaceError::Lookup(
+                "incomplete CSS query: more than 4096 matches; narrow the selector and retry find"
+                    .into(),
+            ));
+        }
+        let mut refs = Vec::with_capacity(ids.len());
+        for batch in ids.chunks(32) {
+            let mut tasks = tokio::task::JoinSet::new();
+            for (index, id) in batch.iter().enumerate() {
+                let page = self.page.clone();
+                let id = id.clone();
+                tasks.spawn(async move {
+                    (
+                        index,
+                        page.cmd("DOM.describeNode", json!({"nodeId":id})).await,
+                    )
+                });
             }
+            let mut ordered = vec![None; batch.len()];
+            while let Some(result) = tasks.join_next().await {
+                let (index, node) = result.map_err(|e| err(e.into()))?;
+                ordered[index] = Some(
+                    node.map_err(err)?["node"]["backendNodeId"]
+                        .as_u64()
+                        .ok_or_else(|| {
+                            SurfaceError::Lookup("CSS target detached; retry find".into())
+                        })?,
+                );
+            }
+            refs.extend(ordered.into_iter().flatten());
         }
         if self
             .cache
@@ -546,7 +705,7 @@ impl Surface for ChromeSurface {
         {
             let mut subtrees = self.subtrees.lock().await;
             for r in &refs {
-                if !subtrees.contains(r) {
+                if subtrees.len() < 64 && !subtrees.contains(r) {
                     subtrees.push(*r);
                 }
             }
@@ -583,13 +742,12 @@ impl Surface for ChromeSurface {
 
     async fn requests(&self, filter: Option<&str>) -> Result<Value, SurfaceError> {
         self.page.conn.flush_recording().await;
-        Ok(self
-            .page
-            .conn
-            .recording
-            .lock()
-            .unwrap()
-            .requests(&self.page.session, filter))
+        let recording = self.page.conn.recording.lock().unwrap();
+        let mut bodies = self.bodies.lock().unwrap();
+        Ok(Value::Array(recording.rows.iter().filter(|row|row["session"]==self.page.session && filter.is_none_or(|f|row["request"]["url"].as_str().unwrap_or("").contains(f)))
+            .map(|row|{let response=&row["response"];
+                bodies.with(response,|body|json!({"url":row["request"]["url"],"method":row["request"]["method"],"status":response["status"],"mime":response["mime"],"size":response["size"],"action":row["action"]["index"],"body":body}))
+            }).collect()))
     }
     async fn js(&self, expression: &str) -> Result<Value, SurfaceError> {
         self.record_action("js", None, expression).await;
@@ -842,7 +1000,7 @@ impl Surface for ChromeSurface {
             .await
             .map_err(err)?;
         if res["result"]["value"].as_bool() != Some(true) {
-            return Err(SurfaceError::Action(format!("no option {value:?} in e{r}")));
+            return Err(SurfaceError::Action(format!("no enabled option {value:?} in e{r}; inspect the available options and retry select")));
         }
         self.finish(mark).await
     }
@@ -1095,5 +1253,84 @@ mod hit_test_tests {
         .await;
         browser.close_target(&target).await?;
         result
+    }
+}
+
+#[cfg(test)]
+mod observation_contract_tests {
+    use super::*;
+    #[tokio::test]
+    #[ignore = "requires disposable stock Chromium at WEBJIT_CDP"]
+    async fn css_batches_preserve_selector_order_and_cache_rejects_mutation() -> Result<()> {
+        let browser = Browser::connect(&std::env::var("WEBJIT_CDP")?).await?;
+        let target = browser.new_target("about:blank", true).await?;
+        let result = async {
+            let surface = ChromeSurface::attach(&browser, &target, false).await?;
+            let buttons = (0..80)
+                .map(|i| format!("<button>Button {i}</button>"))
+                .collect::<String>();
+            surface
+                .navigate(&format!("data:text/html,<main>{buttons}</main>"))
+                .await?;
+            let tree = surface.tree().await?;
+            let refs = surface.find_css("button").await?;
+            assert_eq!(refs.len(), 80);
+            let index = tree.index();
+            for (i, r) in refs.iter().enumerate() {
+                assert_eq!(index[r].name, format!("Button {i}"));
+            }
+            surface
+                .page
+                .eval("document.querySelector('button').textContent='Changed'")
+                .await?;
+            let tree = surface.tree().await?;
+            assert!(tree
+                .root
+                .walk()
+                .any(|n| n.role == "button" && n.name == "Changed"));
+            surface.trim_ref_memory(8).await;
+            Ok(())
+        }
+        .await;
+        browser.close_target(&target).await?;
+        result
+    }
+}
+
+#[cfg(test)]
+mod body_cache_tests {
+    use super::*;
+    #[test]
+    fn ref_history_bounds_bytes_and_keeps_current_identities_first() {
+        let mut memory: std::collections::HashMap<Ref, (String, String)> = (0..500)
+            .map(|id| (id, ("button".into(), "x".repeat(2048))))
+            .collect();
+        memory.insert(999, ("button".into(), "x".repeat(100000)));
+        bound_ref_memory(&mut memory, &std::collections::HashSet::from([1]), 2048);
+        assert!(memory.contains_key(&1));
+        assert!(!memory.contains_key(&999));
+        assert!(
+            memory
+                .values()
+                .map(|(r, n)| r.len() + n.len())
+                .sum::<usize>()
+                <= 256 * 1024
+        );
+    }
+    #[test]
+    fn decoded_bodies_are_reused_without_stale_values_and_eviction_is_bounded() {
+        let mut cache = BodyCache::default();
+        let row = json!({"mime":"application/json","body":"{\"price\":17}"});
+        for _ in 0..4 {
+            assert_eq!(cache.with(&row, |body| body["price"].clone()), 17);
+        }
+        assert_eq!(cache.entries.len(), 1);
+        let row = json!({"mime":"text/plain","body":"{\"price\":17}"});
+        assert!(cache.with(&row, Value::is_string));
+        for n in 0..100 {
+            let row = json!({"mime":"application/json","body":format!("{{\"price\":{n}}}")});
+            assert_eq!(cache.with(&row, |body| body["price"].clone()), n);
+        }
+        assert!(cache.entries.len() <= 64 && cache.bytes <= 32 * 1024 * 1024);
     }
 }
