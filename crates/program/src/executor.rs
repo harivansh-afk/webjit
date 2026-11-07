@@ -1555,6 +1555,12 @@ impl Executor {
                 };
                 let base = self.env(surface.url()).await?;
                 self.allow_navigation(url, &base)?;
+                let requests_before = surface
+                    .requests(None)
+                    .await
+                    .ok()
+                    .and_then(|v| v.as_array().map(Vec::len))
+                    .unwrap_or(0);
                 if self.first_navigation.is_none() {
                     self.first_navigation = Some(url.clone());
                 }
@@ -1568,6 +1574,13 @@ impl Executor {
                 let mut report = serde_json::json!({"kind":"navigate","target":url,"outcome":"effect","reason":null,"effect":{"navigation_started":true}});
                 self.record_action(report.clone());
                 self.ready("navigate", url).await?;
+                let requests = surface.requests(None).await.unwrap_or_default();
+                report["effect"]["non_get_request"] = serde_json::json!(requests
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .skip(requests_before)
+                    .any(|r| r["method"].as_str().is_none_or(|m| m != "GET")));
                 self.check_landing().await?;
                 self.record_transition(graph_before, &mut report).await;
                 if let Some(recorded) = self.action_outcomes.last_mut() {

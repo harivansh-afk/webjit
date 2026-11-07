@@ -24,6 +24,7 @@ pub const QUIET_SCRIPT: &str = r#"(() => {
   const touch = () => { q.idle = performance.now(); for (const f of q.listeners) f(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
+  addEventListener('submit', () => { q.submissions = (q.submissions || 0) + 1; }, true);
   const observed = new WeakSet();
   q.observe = root => {
     if (observed.has(root)) return;
@@ -126,6 +127,8 @@ struct NetState {
     last_activity: Option<Instant>,
     requests: u64,
     navigations: u64,
+    writes: u64,
+    submissions: u64,
 }
 
 impl NetState {
@@ -184,6 +187,12 @@ impl Settler {
                 match ev.method.as_str() {
                     "Network.requestWillBeSent" => {
                         s.requests += 1;
+                        if ev.params["request"]["method"]
+                            .as_str()
+                            .is_none_or(|m| m != "GET")
+                        {
+                            s.writes += 1;
+                        }
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
                         if !BACKGROUND_TYPES.contains(&kind.as_str()) {
                             s.last_activity = Some(Instant::now());
@@ -195,6 +204,14 @@ impl Settler {
                             if !BACKGROUND_TYPES.contains(&kind.as_str()) {
                                 s.last_activity = Some(Instant::now());
                             }
+                        }
+                    }
+                    "Page.frameRequestedNavigation" => {
+                        if matches!(
+                            ev.params["reason"].as_str(),
+                            Some("formSubmissionGet" | "formSubmissionPost")
+                        ) {
+                            s.submissions += 1;
                         }
                     }
                     "Page.frameStartedNavigating"
@@ -242,7 +259,10 @@ impl Settler {
 
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
-    pub async fn mark_action(&self, object_id: Option<&str>) -> Result<(u64, u64, String)> {
+    pub async fn mark_action(
+        &self,
+        object_id: Option<&str>,
+    ) -> Result<(u64, u64, String, u64, u64)> {
         self.page.eval(QUIET_SCRIPT).await?;
         let function = r#"function() {
             const q = window.__webjitQuiet;
@@ -250,7 +270,7 @@ impl Settler {
                         url: location.href, dom: document.documentElement.outerHTML};
             const t = q.action.target;
             q.action.value = t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null;
-            q.mutations = 0; q.requests = 0;
+            q.mutations = 0; q.requests = 0; q.submissions = 0;
         }"#;
         if let Some(oid) = object_id {
             self.page
@@ -272,16 +292,17 @@ impl Settler {
             .unwrap_or_default()
             .to_string();
         let s = self.net.lock().unwrap();
-        Ok((s.requests, s.navigations, url))
+        Ok((s.requests, s.navigations, url, s.writes, s.submissions))
     }
 
-    pub async fn effect(&self, mark: (u64, u64, String)) -> Result<Value> {
+    pub async fn effect(&self, mark: (u64, u64, String, u64, u64)) -> Result<Value> {
         let mut v = self.page.eval(r#"(() => {
             const q = window.__webjitQuiet, a = q && q.action;
             const t = a && a.target;
             return {focus_moved: !a || a.focus !== document.activeElement,
                 value_changed: !!a && a.value !== (t ? JSON.stringify([t.value, t.checked, t.textContent && t.isContentEditable ? t.textContent : null]) : null),
                 dom_mutated: !!a && a.dom !== document.documentElement.outerHTML, request_started: !!q && q.requests > 0,
+                form_submitted: !!q && q.submissions > 0,
                 navigation_started: false, url_changed: !!a && a.url !== location.href};
         })()"#).await?;
         let url = self.page.eval("location.href").await?;
@@ -289,6 +310,8 @@ impl Settler {
         let s = self.net.lock().unwrap();
         v["request_started"] = json!(v["request_started"] == true || s.requests > mark.0);
         v["navigation_started"] = json!(s.navigations > mark.1);
+        v["non_get_request"] = json!(s.writes > mark.3);
+        v["form_submitted"] = json!(v["form_submitted"] == true || s.submissions > mark.4);
         Ok(v)
     }
 

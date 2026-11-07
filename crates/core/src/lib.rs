@@ -421,6 +421,10 @@ pub struct Effect {
     pub navigation_started: bool,
     pub url_changed: bool,
     #[serde(default)]
+    pub form_submitted: bool,
+    #[serde(default)]
+    pub non_get_request: bool,
+    #[serde(default)]
     pub obscured_bypassed: bool,
     #[serde(default)]
     pub handler_fired: bool,

@@ -389,3 +389,18 @@ async fn cold_navigation_policy_preserves_caught_assertion_control_flow() {
     assert_eq!(result.status, Status::Done, "{}", result.reason);
     assert_eq!(page.writes.load(Ordering::SeqCst), 1);
 }
+
+#[tokio::test]
+async fn recorded_fetch_reports_classify_graphql_mutations_and_post_writes() {
+    use webjit_program::{write_kinds, WriteKind};
+    for (source, expected) in [
+        (FETCH, vec![WriteKind::Fetch]),
+        ("fetch('/graphql',method='POST',body={'query':'mutation Delete { remove { id } }'},allow_write=True)\ndone('changed')", vec![WriteKind::Fetch, WriteKind::Mutation]),
+    ] {
+        let page = Arc::new(Page::default());
+        let mut exec = Executor::new(page).with_sdk(None);
+        let result = exec.run_python(source).await;
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+        assert_eq!(write_kinds(source, &exec.action_outcomes), expected);
+    }
+}

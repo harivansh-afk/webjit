@@ -32,6 +32,8 @@ pub struct ProgramResult {
     pub url: String,
     pub wall_s: f64,
     pub replayed: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub writes: Vec<webjit_registry::WriteKind>,
     pub unverified: Vec<String>,
     pub unverified_tokens: Vec<String>,
     pub observations: Vec<Value>,
@@ -158,7 +160,20 @@ impl ProgramResult {
     pub fn text(&self) -> String {
         let _profile = crate::profile::span("trailer");
         let mut text = self.error.clone().unwrap_or_default();
+        let write_marker = if self.writes.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "\n[writes: {}]",
+                self.writes
+                    .iter()
+                    .map(|kind| kind.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        };
         if !text.is_empty() {
+            text.push_str(&write_marker);
             text.push_str(&self.evidence_trailer());
             return text;
         }
@@ -166,6 +181,7 @@ impl ProgramResult {
         if self.replayed {
             text.push_str(&format!("\nreplayed ({:.3}s)", self.wall_s));
         }
+        text.push_str(&write_marker);
         for action in &self.action_outcomes {
             if action["kind"] == "write_contract" {
                 text.push_str(&format!(
@@ -346,6 +362,8 @@ async fn finish_graph(surface: &ChromeSurface) {
 pub struct DoOptions {
     pub reuse: Option<String>,
     #[serde(default)]
+    pub confirm_writes: bool,
+    #[serde(default)]
     pub args: std::collections::BTreeMap<String, String>,
     pub base: Option<String>,
 }
@@ -391,6 +409,9 @@ pub async fn execute(
             "reuse cannot also take program source; use base for an edited replacement"
         );
         let bound = registry.bind(id, &options.args)?;
+        bound
+            .capability
+            .check_write_reuse(task, options.confirm_writes)?;
         let key = task_key(task, &bound.program, &initial_url)
             .context("reuse requires a task; pass the user's new request")?;
         anyhow::ensure!(
@@ -435,14 +456,25 @@ pub async fn execute(
     });
     let key = task_key(task, src, &initial_url);
     let goal = key.as_deref();
-    if let Some(goal) = goal.filter(|goal| {
-        options.base.is_none()
-            && !repairing
-            && registry
+    if let Some((goal, bound)) = goal
+        .filter(|_| options.base.is_none() && !repairing)
+        .and_then(|goal| {
+            registry
                 .find(goal)
-                .is_some_and(|bound| bound.program.trim() == src.trim())
-    }) {
-        if let Some(mut result) = replay(&registry, browser.clone(), surface.clone(), goal).await? {
+                .filter(|bound| bound.program.trim() == src.trim())
+                .map(|bound| (goal, bound))
+        })
+    {
+        if let Some(mut result) = replay_bound(
+            &registry,
+            browser.clone(),
+            surface.clone(),
+            goal,
+            bound,
+            None,
+        )
+        .await?
+        {
             result.url = surface.url().await?;
             if !result.success {
                 result.continuation = Some(Continuation {
@@ -508,7 +540,13 @@ pub async fn execute(
                 source
             };
             if webjit_registry::site_of(goal).is_some() {
-                registry.store_linked(goal, &stored, proof, options.base.as_deref())?;
+                registry.store_linked(
+                    goal,
+                    &stored,
+                    proof,
+                    &exec.action_outcomes,
+                    options.base.as_deref(),
+                )?;
             }
         }
     }
@@ -563,6 +601,9 @@ pub async fn replay(
     let Some(bound) = registry.find(goal) else {
         return Ok(None);
     };
+    if !bound.capability.writes.is_empty() {
+        return Ok(None);
+    }
     replay_bound(registry, browser, surface, goal, bound, None).await
 }
 
@@ -601,6 +642,7 @@ async fn replay_bound(
                 goal,
                 &bound.program,
                 exec.proof_summary().unwrap(),
+                &exec.action_outcomes,
                 Some(base),
             )?;
         }
@@ -620,6 +662,7 @@ async fn replay_bound(
             outcome.brief
         };
         return Ok(Some(ProgramResult {
+            writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
                 "DEOPT at step {}: replay stopped: {}\n{}",
@@ -641,6 +684,7 @@ async fn replay_bound(
         }));
     }
     Ok(accepted.then(|| ProgramResult {
+        writes: bound.capability.writes,
         navigation_urls: exec.navigation_urls(),
         success: true,
         answer: outcome.answer,

@@ -1,0 +1,74 @@
+Hook write safety live transcript - 2026-11-07
+
+Isolated stock Chromium; local form fixture; no model or provider calls.
+Command: WEBJIT_CDP=<isolated browser> cargo test --release --test hook_safety -- --ignored --exact hook_refuses_form_and_confirmed_reuse_checks_the_write_contract --nocapture
+
+warning: cli/Cargo.toml: file `/home/rathi/Documents/Git/webjit/.worktrees/hook-safety/cli/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `webjit`
+  * `bin` target `wj`
+warning: `webjit` (manifest) generated 1 warning
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 27.21s
+     Running tests/hook_safety.rs (target/release/deps/hook_safety-b2e8067d528d99b5)
+
+running 1 test
+$ webjit do --task Submit Hello at http://127.0.0.1:35427/
+Submitted
+action: navigate http://127.0.0.1:35427/: navigation
+action: fill textbox "Message": value changed, focus moved
+write contract: recorded
+action: click button "Submit": navigation, focus moved
+write contract: recorded
+url: http://127.0.0.1:35427/submitted
+evidence:
+read main completeness=complete excerpt=Submitted
+click button "Submit" (e17) kind=navigation+focus state=unavailable
+fill textbox "Message" (e7) kind=value+focus before={"states":["disabled=false"],"value":null} after=states=["focused","disabled=false"] value="Hello"
+navigate http://127.0.0.1:35427/ kind=navigation state=unavailable
+
+$ webjit hook prompt
+webjit has a saved program for this task that performs writes (fill, submit); it was not run. Call do(task=..., reuse='0ff48110') to run it under write contracts.
+
+$ webjit look http://127.0.0.1:35427/ --task Submit Hello at http://127.0.0.1:35427/
+url: http://127.0.0.1:35427/
+title: Form
+structure: main | forms: 1 (textbox "Message", button "Submit")
+
+e34 main
+  e28 form
+    e38 text "Message"
+    e29 textbox "Message" [disabled=false]
+    e37 button "Submit" [disabled=false]
+      e39 text "Submit"
+e27 document "Form" -> http://127.0.0.1:35427/ [focused]
+completeness=complete
+data: none
+reuse:
+0ff48110 Submit {p1} at http://127.0.0.1:35427/ [p1="Hello"] navigate→fill→click ok=1 [writes: fill, submit]
+
+$ webjit do --reuse 0ff48110 --task Submit Hello at http://127.0.0.1:35427/
+error: saved program [writes: fill, submit] requires confirm_writes=True; obtain user authorization before reusing it
+
+$ webjit do --reuse 0ff48110 --task Submit Hello at http://127.0.0.1:35427/ --confirm-writes
+Submitted
+replayed (0.494s)
+[writes: fill, submit]
+action: navigate http://127.0.0.1:35427/: navigation
+action: fill textbox "Message": value changed, focus moved
+write contract: checked
+action: click button "Submit": navigation, focus moved
+write contract: checked
+url: http://127.0.0.1:35427/submitted
+evidence:
+read main completeness=complete excerpt=Submitted
+click button "Submit" (e52) kind=navigation+focus state=unavailable
+fill textbox "Message" (e42) kind=value+focus before={"states":["disabled=false"],"value":null} after=states=["focused","disabled=false"] value="Hello"
+navigate http://127.0.0.1:35427/ kind=navigation state=unavailable
+
+PASS hook_submissions=0 look_submissions=0 unconfirmed_submissions=0 confirmed_submissions=1 contracts=checked
+$ webjit close
+closed
+
+test hook_refuses_form_and_confirmed_reuse_checks_the_write_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.08s

@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
+pub use webjit_program::WriteKind;
 
 /// Bump whenever replay eligibility or evidence validation becomes stricter.
 pub const CONTRACT_VERSION: u32 = 3;
@@ -29,6 +30,9 @@ pub struct Capability {
     pub contract_version: u32,
     #[serde(default)]
     pub proof_summary: Option<ProofSummary>,
+    /// Missing metadata predates write classification and must fail closed.
+    #[serde(default = "legacy_writes")]
+    pub writes: Vec<WriteKind>,
     pub site: String,
     /// Goal with `{p1}`, `{p2}` slots; matched case-insensitively, whitespace-insensitively.
     pub goal_template: String,
@@ -43,11 +47,32 @@ pub struct Capability {
 }
 
 impl Capability {
+    pub fn write_label(&self) -> String {
+        self.writes
+            .iter()
+            .map(|kind| kind.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    pub fn check_write_reuse(&self, task: Option<&str>, confirm_writes: bool) -> Result<()> {
+        anyhow::ensure!(
+            task.is_some_and(|t| !t.trim().is_empty()),
+            "reuse requires a task; pass the user's new request"
+        );
+        anyhow::ensure!(self.writes.is_empty() || confirm_writes,
+            "saved program [writes: {}] requires confirm_writes=True; obtain user authorization before reusing it", self.write_label());
+        Ok(())
+    }
     pub fn replay_eligible(&self) -> bool {
         self.contract_version == CONTRACT_VERSION
             && self.language == "py"
             && self.proof_summary.as_ref().is_some_and(valid_proof)
     }
+}
+
+fn legacy_writes() -> Vec<WriteKind> {
+    vec![WriteKind::Unknown]
 }
 
 fn valid_proof(proof: &ProofSummary) -> bool {
@@ -252,7 +277,7 @@ impl Registry {
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
     pub fn store(&self, goal: &str, program: &str, proof: &ProofSummary) -> Result<PathBuf> {
-        self.store_linked(goal, program, proof, None)
+        self.store_linked(goal, program, proof, &[], None)
     }
 
     /// Store a new, independently grounded variant and retain its ancestry.
@@ -261,6 +286,7 @@ impl Registry {
         goal: &str,
         program: &str,
         proof: &ProofSummary,
+        reports: &[serde_json::Value],
         base: Option<&str>,
     ) -> Result<PathBuf> {
         if let Some(id) = base {
@@ -305,6 +331,7 @@ impl Registry {
             language: language.to_string(),
             contract_version: CONTRACT_VERSION,
             proof_summary: Some(proof.clone()),
+            writes: webjit_program::write_kinds(program, reports),
             site,
             goal_template: goal_t,
             program: prog_t,
@@ -353,7 +380,7 @@ impl Registry {
 }
 
 mod nearest;
-pub use nearest::{brief_section, Nearest, Site};
+pub use nearest::{brief_section, id as capability_id, Nearest, Site};
 
 fn chrono_now() -> String {
     let secs = std::time::SystemTime::now()
@@ -484,6 +511,41 @@ fn parameterize_python(goal: &str, program: &str) -> (String, String, BTreeMap<S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn writes_persist_and_legacy_requires_confirmation_until_restored() {
+        let dir = std::env::temp_dir().join(format!("webjit-reg-writes-{}", std::process::id()));
+        let reg = Registry::open(dir.clone());
+        let goal = "Submit Hello at https://example.com/";
+        let proof = BTreeMap::from([("submitted".into(), "read".into())]);
+        let path = reg
+            .store(goal, "fill('textbox', 'Hello', submit=True)", &proof)
+            .unwrap();
+        let cap = reg.find(goal).unwrap().capability;
+        assert_eq!(cap.writes, vec![WriteKind::Fill, WriteKind::Submit]);
+        assert_eq!(cap.write_label(), "fill, submit");
+        assert!(cap
+            .check_write_reuse(Some(goal), false)
+            .unwrap_err()
+            .to_string()
+            .contains("[writes: fill, submit]"));
+        assert!(cap.check_write_reuse(Some(goal), true).is_ok());
+        for task in [None, Some(""), Some("  ")] {
+            assert!(cap.check_write_reuse(task, true).is_err());
+        }
+        let mut legacy: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        legacy.as_object_mut().unwrap().remove("writes");
+        std::fs::write(&path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+        let cap = reg.find(goal).unwrap().capability;
+        assert_eq!(cap.writes, vec![WriteKind::Unknown]);
+        assert!(cap.check_write_reuse(Some(goal), false).is_err());
+        reg.store(goal, "done(read('main'))", &proof).unwrap();
+        let cap = reg.find(goal).unwrap().capability;
+        assert!(cap.writes.is_empty());
+        assert!(cap.check_write_reuse(Some(goal), false).is_ok());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn skips_and_prunes_legacy_or_missing_proofs_without_migration() {
