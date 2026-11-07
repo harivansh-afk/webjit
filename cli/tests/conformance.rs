@@ -1365,3 +1365,118 @@ fn readiness_budget_is_readable_evidence_not_program_failure() {
         );
     }
 }
+
+// Replay-gate regressions use only the loopback fixture server and an owned browser.
+fn record_replay_gate(run: &Run, source: &str, task: &str) -> String {
+    let path = run.root.join("replay.py");
+    fs::write(&path, source.replace("FIXTURE", &run.server.base)).unwrap();
+    let first = run.cli(&["do", path.to_str().unwrap(), "--task", task]);
+    assert_eq!(first["success"], true, "{first}");
+    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    registry.nearest("127.0.0.1", task, 1)[0].id.clone()
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_fetch_answer_ignores_unrelated_page_block_words() {
+    let run = Run::new("replay_gate_fetch");
+    run.start();
+    let task = "list the newest topic titles";
+    let id = record_replay_gate(&run, "navigate('FIXTURE/replay/topics.html')\ndata=fetch('FIXTURE/replay/topics.json')\ndone([t['title'] for t in data['body']['topic_list']['topics'][:5]])", task);
+    let replay = run.cli(&["do", "--reuse", &id, "--task", task]);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    assert_eq!(replay["unverified"], json!([]));
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_fill_ignores_unrelated_tree_and_autocomplete_changes() {
+    let run = Run::new("replay_gate_fill");
+    run.start();
+    let task = "search for Aardvark";
+    let id = record_replay_gate(&run, "navigate('FIXTURE/replay/search.html')\nfill('searchbox Search', 'Aardvark', submit=True)\ndone(read('main'))", task);
+    let replay = run.cli(&["do", "--reuse", &id, "--confirm-writes", "--task", task]);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    let variant = run.cli(&[
+        "do",
+        "--reuse",
+        &id,
+        "--args",
+        r#"{"p1":"Platypus"}"#,
+        "--confirm-writes",
+        "--task",
+        "search for Platypus",
+    ]);
+    assert_eq!(variant["replayed"], true, "{variant}");
+    assert!(variant["url"].as_str().unwrap().contains("Platypus"));
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_link_navigation_accepts_new_slot() {
+    let run = Run::new("replay_gate_link");
+    run.start();
+    let id = record_replay_gate(
+        &run,
+        "navigate('FIXTURE/replay/books.html')\nclick(find('Aardvark')[0])\ndone(read('main'))",
+        "read Aardvark",
+    );
+    let replay = run.cli(&[
+        "do",
+        "--reuse",
+        &id,
+        "--args",
+        r#"{"p1":"Soumission"}"#,
+        "--task",
+        "read Soumission",
+    ]);
+    assert_eq!(replay["replayed"], true, "{replay}");
+    assert!(replay["writes"].as_array().is_none_or(Vec::is_empty));
+    assert!(replay["url"].as_str().unwrap().contains("Soumission"));
+}
+
+#[test]
+#[ignore = "hermetic replay fixture: starts isolated stock Chromium"]
+fn replay_gate_navigate_does_not_own_page_posts() {
+    let run = Run::new("replay_gate_page_post");
+    run.start();
+    let path = run.root.join("navigate.py");
+    fs::write(
+        &path,
+        format!(
+            "navigate('{}/replay/telemetry.html')\ndone('ready')",
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli_jit(
+        &[
+            "do",
+            path.to_str().unwrap(),
+            "--task",
+            "open the telemetry fixture",
+        ],
+        true,
+    );
+    assert!(
+        run.server
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|p| p == "/audit/commit"),
+        "page POST did not run"
+    );
+    assert!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["kind"] == "navigate" && r["effect"]["non_get_request"] == true),
+        "POST was not observed: {result}"
+    );
+    assert!(
+        result["writes"].as_array().is_none_or(Vec::is_empty),
+        "{result}"
+    );
+}

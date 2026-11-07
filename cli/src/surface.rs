@@ -981,6 +981,12 @@ impl Surface for ChromeSurface {
         self.finish(mark).await
     }
 
+    async fn form_identity(&self, r: Ref) -> Result<Value, SurfaceError> {
+        let oid = self.object(r).await.map_err(err)?;
+        self.call(&oid, "function(){const f=this.form || this.closest('form'); return f ? {name:f.getAttribute('aria-label') || f.getAttribute('name') || '',action:f.action,method:f.method,target:f.target,control_name:this.getAttribute('name') || '',submit_action:this.getAttribute('formaction'),submit_method:this.getAttribute('formmethod')} : null}")
+            .await.map_err(err)
+    }
+
     async fn fill_control(&self, r: Ref) -> Result<Ref, SurfaceError> {
         let oid = self.object(r).await.map_err(err)?;
         let result = self.page.cmd("Runtime.callFunctionOn", json!({"objectId":oid,

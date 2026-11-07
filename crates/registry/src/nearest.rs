@@ -81,6 +81,70 @@ pub fn id(path: &std::path::Path) -> String {
         .to_string()
 }
 
+// Contracts retain structured identities so explicitly bound slots can be checked
+// against the new request. Only complete literals and URL path/query components
+// are substituted; origins, partial matches and unrelated fields stay unchanged.
+fn bind_contract_value(value: &mut serde_json::Value, replacements: &BTreeMap<String, String>) {
+    use serde_json::Value;
+    match value {
+        Value::String(text) => {
+            if let Some(replacement) = replacements.get(text) {
+                *text = replacement.clone();
+            } else if let Ok(mut url) = webjit_core::url::Url::parse(text) {
+                if !matches!(url.scheme(), "http" | "https") {
+                    return;
+                }
+                let encode = |s: &str| {
+                    let mut url = webjit_core::url::Url::parse("https://slot.invalid/").unwrap();
+                    url.path_segments_mut().unwrap().push(s);
+                    url.path().trim_start_matches('/').to_owned()
+                };
+                let segments: BTreeMap<_, _> = replacements
+                    .iter()
+                    .map(|(a, b)| (encode(a), encode(b)))
+                    .collect();
+                let path = url
+                    .path()
+                    .split('/')
+                    .map(|part| segments.get(part).map(String::as_str).unwrap_or(part))
+                    .collect::<Vec<_>>()
+                    .join("/");
+                url.set_path(&path);
+                if url
+                    .query_pairs()
+                    .any(|(_, value)| replacements.contains_key(value.as_ref()))
+                {
+                    let pairs: Vec<_> = url
+                        .query_pairs()
+                        .map(|(k, v)| {
+                            (
+                                k.into_owned(),
+                                replacements
+                                    .get(v.as_ref())
+                                    .cloned()
+                                    .unwrap_or_else(|| v.into_owned()),
+                            )
+                        })
+                        .collect();
+                    url.query_pairs_mut().clear().extend_pairs(pairs);
+                }
+                *text = url.into();
+            }
+        }
+        Value::Array(values) => {
+            for value in values {
+                bind_contract_value(value, replacements);
+            }
+        }
+        Value::Object(values) => {
+            for value in values.values_mut() {
+                bind_contract_value(value, replacements);
+            }
+        }
+        _ => (),
+    }
+}
+
 impl Registry {
     /// Site-local suggestions, with same-platform hosts as a fallback. Never executes code.
     /// Identity, shared task tokens, path prefix, success rate, recency, then id break ties.
@@ -215,8 +279,36 @@ impl Registry {
                 .cloned()
                 .unwrap_or_else(|| value.to_string())
         });
+        let mut capability = cap.clone();
+        let replacements = cap
+            .params
+            .iter()
+            .filter_map(|(key, old)| {
+                values
+                    .get(key)
+                    .filter(|new| *new != old)
+                    .map(|new| (old.clone(), new.clone()))
+            })
+            .collect::<BTreeMap<_, _>>();
+        if !replacements.is_empty() {
+            if let Some(proof) = &mut capability.proof_summary {
+                let keys: Vec<_> = proof
+                    .keys()
+                    .filter(|key| key.starts_with("__webjit_write_contracts:"))
+                    .cloned()
+                    .collect();
+                for key in keys {
+                    let mut contracts: serde_json::Value = serde_json::from_str(
+                        key.strip_prefix("__webjit_write_contracts:").unwrap(),
+                    )?;
+                    bind_contract_value(&mut contracts, &replacements);
+                    let kind = proof.remove(&key).unwrap();
+                    proof.insert(format!("__webjit_write_contracts:{contracts}"), kind);
+                }
+            }
+        }
         Ok(Bound {
-            capability: cap.clone(),
+            capability,
             args: values,
             program,
             path: entry.path.clone(),

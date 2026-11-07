@@ -111,6 +111,23 @@ impl Executor {
         self.failure_target = None;
     }
     /// Present only after automatic grounding against this run's observations.
+    /// A successful, complete fetch can ground an answer independently of page chrome.
+    pub fn fetch_grounded_answer(&self, answer: &str) -> bool {
+        let bodies: Vec<_> = self
+            .evidence_log
+            .iter()
+            .filter(|o| {
+                o["kind"] == "fetch"
+                    && o["completeness"]["complete"] == true
+                    && o["status"]
+                        .as_u64()
+                        .is_some_and(|s| (200..300).contains(&s))
+            })
+            .filter_map(|o| o["text"].as_str().map(str::to_owned))
+            .collect();
+        !bodies.is_empty() && crate::grounding::unverified(answer, "", &bodies, &[]).is_empty()
+    }
+
     pub fn proof_summary(&self) -> Option<&std::collections::BTreeMap<String, String>> {
         self.proof_summary.as_ref()
     }

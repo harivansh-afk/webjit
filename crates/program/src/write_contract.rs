@@ -104,7 +104,7 @@ impl Executor {
             self.writes.failed.is_some() || expected.len() != self.writes.reports.len()
         })
     }
-    pub(super) fn before_write(&mut self, identity: Value, again: bool) -> Result<String, String> {
+    pub(super) fn before_write(&mut self, identity: Value, again: bool) -> Result<Value, String> {
         let key = digest(&identity);
         let replay = self.writes.expected.is_some();
         let failure = if let Some(reason) = &self.writes.failed {
@@ -115,7 +115,7 @@ impl Executor {
                 .expected
                 .as_ref()
                 .and_then(|v| v.get(self.writes.reports.len()))
-                .is_none_or(|c| c["identity"] != key || c["effect"].is_null())
+                .is_none_or(|c| c["identity"] != identity || c["effect"].is_null())
         {
             Some("write contract missing or target changed; inspect the live page and repair the program".into())
         } else if self.writes.seen.contains(&key) && (replay || !again) {
@@ -138,10 +138,10 @@ impl Executor {
             "write did not complete its effect check; inspect the live page before continuing"
                 .into(),
         );
-        Ok(key)
+        Ok(identity)
     }
-    pub(super) fn after_write(&mut self, key: String, effect: Value) -> Result<(), String> {
-        let report = json!({"identity":key,"effect":effect});
+    pub(super) fn after_write(&mut self, identity: Value, effect: Value) -> Result<(), String> {
+        let report = json!({"identity":identity,"effect":effect});
         let checked = self.writes.expected.is_some();
         let matches = self
             .writes

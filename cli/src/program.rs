@@ -680,9 +680,19 @@ async fn replay_bound(
     let outcome = exec.run_python(&bound.program).await;
     finish_graph(&surface).await;
     tabs.close_all().await;
+    // Page chrome is not evidence for a fetch-only answer. In particular, forum
+    // topics about access walls must not invalidate a complete successful API read.
+    let page_block = if outcome.status != Status::Done
+        || exec.proof_summary().is_none()
+        || exec.fetch_grounded_answer(&outcome.answer)
+    {
+        None
+    } else {
+        blocked(&surface.verified_brief(1500).await?)
+    };
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
-        && blocked(&surface.verified_brief(1500).await?).is_none();
+        && page_block.is_none();
     registry.record(&bound.path, accepted);
     if accepted {
         if let Some(base) = variant {
@@ -710,6 +720,7 @@ async fn replay_bound(
             outcome.brief
         };
         return Ok(Some(ProgramResult {
+            wall_s: start.elapsed().as_secs_f64(),
             failure: outcome.failure,
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
@@ -717,7 +728,10 @@ async fn replay_bound(
                 "DEOPT at step {}: replay stopped: {}\n{}",
                 outcome.step,
                 if outcome.reason.is_empty() {
-                    format!("unverified: {}", exec.unverified.join(", "))
+                    page_block.map(|reason| format!("page blocked: {reason}; inspect the page before replaying"))
+                        .unwrap_or_else(|| if exec.unverified.is_empty() {
+                            "grounding proof missing; inspect the live reads and repair the program".into()
+                        } else { format!("unverified: {}", exec.unverified.join(", ")) })
                 } else {
                     outcome.reason
                 },

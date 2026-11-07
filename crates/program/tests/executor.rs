@@ -388,7 +388,7 @@ async fn python_reads_refresh_after_fill_and_between_reads() {
     let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(surface.count("fill"), 1);
-    assert_eq!(surface.count("tree"), 7); // Includes the post-action evidence snapshot.
+    assert_eq!(surface.count("tree"), 8); // Includes form association and post-action evidence snapshots.
 }
 
 #[tokio::test]

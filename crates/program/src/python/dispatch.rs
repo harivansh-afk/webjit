@@ -81,7 +81,7 @@ impl Executor {
                 Some("unknown host effects; inspect the program before replay".into());
             return Err(format!("NameError: unknown host function {name}"));
         }
-        let dom_write = matches!(name, "click" | "fill" | "select" | "key" | "press");
+        let mut dom_write = matches!(name, "click" | "fill" | "select" | "key" | "press");
         let dom_contract = if dom_write {
             let tree = self
                 .surface
@@ -96,6 +96,14 @@ impl Executor {
             let resolved = crate::parse_target(&raw)
                 .ok()
                 .and_then(|t| self.resolve_write(&tree, &t).ok().map(|(n, _)| n.r#ref));
+            let resolved = if matches!(name, "key" | "press") {
+                tree.root
+                    .walk()
+                    .find(|n| n.states.iter().any(|s| s == "focused"))
+                    .map(|n| n.r#ref)
+            } else {
+                resolved
+            };
             let resolved = if name == "fill" {
                 match resolved {
                     Some(r) => Some(self.env(self.surface.clone().fill_control(r)).await?),
@@ -104,8 +112,26 @@ impl Executor {
             } else {
                 resolved
             };
+            // A resolved HTTP(S) link is navigation. Inputs and clickable controls
+            // retain contracts; unresolved targets still fail closed on replay.
+            if name == "click"
+                && resolved
+                    .and_then(|r| tree.root.walk().find(|n| n.r#ref == r))
+                    .is_some_and(|n| {
+                        n.role == "link"
+                            && n.href.as_deref().is_some_and(|href| {
+                                url::Url::parse(&tree.url)
+                                    .and_then(|u| u.join(href))
+                                    .is_ok_and(|u| matches!(u.scheme(), "http" | "https"))
+                            })
+                    })
+            {
+                dom_write = false;
+            }
             let target = resolved.and_then(|r| webjit_core::canonical(&tree, r));
-            if target.is_none() && !matches!(name, "key" | "press") {
+            if !dom_write {
+                None
+            } else if target.is_none() && !matches!(name, "key" | "press") {
                 if self.writes.expected.is_some() {
                     let reason = "write target cannot be resolved on the live page; inspect the brief and repair the program".to_owned();
                     self.writes.failed = Some(reason.clone());
@@ -113,13 +139,17 @@ impl Executor {
                 }
                 None
             } else {
+                let form = match resolved {
+                    Some(r) => self.env(self.surface.clone().form_identity(r)).await?,
+                    None => serde_json::Value::Null,
+                };
                 let identity = serde_json::json!([
                     name,
                     tree.url,
-                    document.clone(),
+                    form,
                     target.as_ref().map(target_text).unwrap_or(raw),
                     args.args()
-                        .skip(1)
+                        .skip(usize::from(!matches!(name, "key" | "press")))
                         .map(|v| object_json(v, 0).unwrap_or_default())
                         .collect::<Vec<_>>(),
                     args.kwargs()
@@ -193,6 +223,16 @@ impl Executor {
                 return Err(error);
             }
         };
+        if matches!(name, "click" | "fill" | "select" | "key" | "press") {
+            if let Some(report) = self
+                .action_outcomes
+                .iter_mut()
+                .skip(action_count)
+                .find(|r| r["kind"] == action_kind)
+            {
+                report["write"] = serde_json::json!(dom_write);
+            }
+        }
         if dom_write && dom_contract.is_none() {
             // An off-tree target may be usable through CSS, but lacks a stable contract.
             self.writes.attempted = true;
@@ -221,7 +261,7 @@ impl Executor {
             let effect = if tree.url != url {
                 serde_json::json!({"url":tree.url})
             } else if after != before {
-                serde_json::json!({"target":target.map(|t| target_text(&t)),"value_hash":write_contract::digest(&serde_json::json!(after))})
+                serde_json::json!({"target":target.map(|t| target_text(&t)),"value":after})
             } else if document_after != document {
                 serde_json::json!({"document_hash":document_after})
             } else {
@@ -247,7 +287,9 @@ impl Executor {
             let target = arg(args, 0, if name == "fetch" { "url" } else { "target" })
                 .and_then(|v| v.as_str().map(str::to_owned))
                 .unwrap_or_else(|| "document".into());
-            let text = if name == "exists" {
+            let text = if name == "fetch" {
+                crate::grounding::text(&json["body"])
+            } else if name == "exists" {
                 self.tree
                     .as_ref()
                     .map(|t| t.root.prose())
@@ -275,6 +317,9 @@ impl Executor {
                 None
             };
             self.record_observation(name, &target, &text, reason);
+            if name == "fetch" {
+                self.evidence_log.last_mut().unwrap()["status"] = json["status"].clone();
+            }
         }
         if matches!(
             name,
