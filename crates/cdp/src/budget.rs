@@ -1,8 +1,24 @@
 //! Deadlines are resource budgets, never evidence that a page is ready.
+#[cfg(not(test))]
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+#[cfg(not(test))]
 static LATENCY_US: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(test)]
+thread_local! { static TEST_LATENCY_US: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
+
+fn latency_us() -> u64 {
+    #[cfg(test)]
+    {
+        TEST_LATENCY_US.get()
+    }
+    #[cfg(not(test))]
+    {
+        LATENCY_US.load(Ordering::Relaxed)
+    }
+}
 
 /// Adaptive budgets allow for load, but may never extend these walls.
 pub const HOST_CALL: Duration = Duration::from_secs(15);
@@ -11,6 +27,9 @@ pub const PROGRAM: Duration = Duration::from_secs(60);
 /// Retain a decaying high-water mark: a busy renderer gets time to recover.
 pub(crate) fn observe(elapsed: Duration) {
     let sample = elapsed.as_micros().min(u64::MAX as u128) as u64;
+    #[cfg(test)]
+    TEST_LATENCY_US.set(sample.max(TEST_LATENCY_US.get().saturating_mul(7) / 8));
+    #[cfg(not(test))]
     let _ = LATENCY_US.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
         Some(sample.max(old.saturating_mul(7) / 8))
     });
@@ -30,7 +49,7 @@ pub fn scale() -> f64 {
     // Twenty milliseconds is the reference CDP round trip, not a delay. Both
     // host contention and observed renderer/transport latency extend deadlines.
     (1. + runnable / cores)
-        .max(LATENCY_US.load(Ordering::Relaxed) as f64 / 20_000.)
+        .max(latency_us() as f64 / 20_000.)
         .clamp(1., 64.)
 }
 
