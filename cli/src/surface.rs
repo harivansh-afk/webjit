@@ -626,6 +626,29 @@ impl ChromeSurface {
             .map(|_| ())
     }
 
+    async fn dismiss_input_popup(&self, oid: &str) -> Result<()> {
+        // Chrome handles browser UI before delivering the key to the renderer.
+        // Do not let that same Escape clear a search input or invoke a page's
+        // suggestion/cancel handler (Wikipedia clears its query on Escape).
+        let guard = self.page.cmd("Runtime.callFunctionOn", json!({
+            "objectId":oid, "objectGroup":"webjit-write",
+            "functionDeclaration":r#"function(){
+                const w=this.ownerDocument.defaultView, controller=new w.AbortController();
+                const stop=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}};
+                for(const type of ['keydown','keyup']) w.addEventListener(type,stop,{capture:true,signal:controller.signal});
+                return ()=>controller.abort();
+            }"#
+        })).await?;
+        let cleanup = guard["result"]["objectId"]
+            .as_str()
+            .context("could not guard Escape; inspect the input and retry")?;
+        let dispatched = self.key_event("Escape", 0).await;
+        let restored = self.call(cleanup, "function(){this()}").await;
+        dispatched?;
+        restored?;
+        Ok(())
+    }
+
     async fn key_event(&self, key: &str, modifiers: u64) -> Result<()> {
         let (code, vk, text) = key_info(key);
         let (code, vk) = if key.len() == 1 && key.as_bytes()[0].is_ascii_alphanumeric() {
@@ -1069,43 +1092,57 @@ impl Surface for ChromeSurface {
         }
         let (_, _, oid) = self.actionable(r, true).await.map_err(err)?;
         let mark = self.mark_target(&oid).await.map_err(err)?;
-        self.page
-            .cmd(
-                "Runtime.callFunctionOn",
-                json!({"objectId": &oid, "functionDeclaration": "function(){this.focus(); this.select && this.select(); if(this.isContentEditable){ const s=getSelection(), r=document.createRange(); r.selectNodeContents(this); s.removeAllRanges(); s.addRange(r); }}"}),
-            )
-            .await
-            .map_err(err)?;
-        self.key_event("Backspace", 0).await.map_err(err)?;
-        self.page
-            .cmd("Input.insertText", json!({"text": text}))
-            .await
-            .map_err(err)?;
+        // Browser suggestions are outside the DOM/AX tree. Suppress them where
+        // Chrome permits it, and dismiss with a real key event after focusing.
+        let autocomplete = self.call(&oid, "function(){const old=this.getAttribute('autocomplete'); this.setAttribute('autocomplete','off'); return old}").await.map_err(err)?;
         let read = "function(){return 'value' in this ? this.value : this.textContent}";
-        if self.call(&oid, read).await.map_err(err)?.as_str() != Some(text) {
-            self.call(&oid, "function(){this.focus(); this.select && this.select(); if(this.isContentEditable){const s=getSelection(),r=document.createRange();r.selectNodeContents(this);s.removeAllRanges();s.addRange(r);}}").await.map_err(err)?;
-            self.key_event("Backspace", 0).await.map_err(err)?;
-            for c in text.chars() {
-                let text = c.to_string();
-                for kind in ["keyDown", "keyUp"] {
-                    let mut params = json!({"type": kind, "key": text});
-                    if kind == "keyDown" {
-                        params["text"] = json!(text);
+        let result = async {
+            for attempt in 0..2 {
+                self.call(&oid, "function(){this.focus()}").await.map_err(err)?;
+                self.dismiss_input_popup(&oid).await.map_err(err)?;
+                if self.call(&oid, "function(){return this.getRootNode().activeElement === this}").await.map_err(err)? != true {
+                    return Err(SurfaceError::Action(format!("fill focus moved away from e{r}; inspect the field before retrying")));
+                }
+                if attempt == 0 {
+                    self.call(&oid, "function(){this.select && this.select(); if(this.isContentEditable){const s=getSelection(),r=document.createRange();r.selectNodeContents(this);s.removeAllRanges();s.addRange(r)}}").await.map_err(err)?;
+                    self.key_event("Backspace", 0).await.map_err(err)?;
+                } else {
+                    // Use the browser's editing command rather than the page's
+                    // select method; insertText preserves Unicode and replaces
+                    // the selection without an intermediate empty input event.
+                    self.page.cmd("Input.dispatchKeyEvent", json!({"type":"keyDown", "key":"a", "code":"KeyA", "modifiers":2, "windowsVirtualKeyCode":65, "commands":["selectAll"]})).await.map_err(err)?;
+                    self.page.cmd("Input.dispatchKeyEvent", json!({"type":"keyUp", "key":"a", "code":"KeyA", "modifiers":2, "windowsVirtualKeyCode":65})).await.map_err(err)?;
+                }
+                self.page.cmd("Input.insertText", json!({"text":text})).await.map_err(err)?;
+                // Dismiss again because insertion itself can open suggestions.
+                self.dismiss_input_popup(&oid).await.map_err(err)?;
+                self.settler.restart_quiet_window().await.map_err(err)?;
+                if !self.wait().await.map_err(err)? {
+                    return Err(SurfaceError::Action(format!("fill page did not settle for e{r}; inspect pending page work before retrying")));
+                }
+                if self.call(&oid, read).await.map_err(err)?.as_str() == Some(text) {
+                    if submit {
+                        self.dismiss_input_popup(&oid).await.map_err(err)?;
+                        if self.call(&oid, "function(){return this.getRootNode().activeElement === this ? ('value' in this ? this.value : this.textContent) : null}").await.map_err(err)?.as_str() != Some(text) {
+                            continue;
+                        }
+                        self.key_event("Enter", 0).await.map_err(err)?;
                     }
-                    self.page
-                        .cmd("Input.dispatchKeyEvent", params)
-                        .await
-                        .map_err(err)?;
+                    return Ok(());
                 }
             }
-            if self.call(&oid, read).await.map_err(err)?.as_str() != Some(text) {
-                return Err(SurfaceError::Action(format!(
-                    "fill value did not equal requested text for e{r}"
-                )));
-            }
-        }
-        if submit {
-            self.key_event("Enter", 0).await.map_err(err)?;
+            Err(SurfaceError::Action(format!(
+                "fill value did not equal requested text for e{r} after retry; inspect the field and its input handlers"
+            )))
+        }.await;
+        // Also restore on errors. A submitted navigation may have destroyed the
+        // old document, in which case there is no surviving attribute to restore.
+        let restore = self.page.cmd("Runtime.callFunctionOn", json!({"objectId":oid,
+            "arguments":[{"value":autocomplete}],
+            "functionDeclaration":"function(old){if(old===null)this.removeAttribute('autocomplete');else this.setAttribute('autocomplete',old)}"})).await;
+        result?;
+        if !submit {
+            restore.map_err(err)?;
         }
         let effect = self.finish(mark).await?;
         if !submit
@@ -1116,9 +1153,7 @@ impl Surface for ChromeSurface {
                 .as_str()
                 != Some(text)
         {
-            return Err(SurfaceError::Action(format!(
-                "fill value did not equal requested text for e{r}; read the field and retry"
-            )));
+            return Err(SurfaceError::Action(format!("fill value changed after completion for e{r}; inspect the field and its input handlers")));
         }
         Ok(effect)
     }
@@ -1170,6 +1205,28 @@ impl Surface for ChromeSurface {
                 "Shift" => mods |= 8,
                 "Meta" | "Cmd" => mods |= 4,
                 k => key = k,
+            }
+        }
+        if key == "Enter" && mods == 0 {
+            let active = self
+                .page
+                .cmd(
+                    "Runtime.evaluate",
+                    json!({
+                        "expression":"(()=>{let e=document.activeElement;while(e?.shadowRoot?.activeElement)e=e.shadowRoot.activeElement;return e})()", "objectGroup":"webjit-write"
+                    }),
+                )
+                .await
+                .map_err(err)?;
+            if let Some(oid) = active["result"]["objectId"].as_str() {
+                let value = self.call(oid, "function(){return this.matches('input:not([type=button]):not([type=submit]):not([type=reset]),textarea') ? this.value : null}").await.map_err(err)?;
+                if !value.is_null() {
+                    self.dismiss_input_popup(oid).await.map_err(err)?;
+                    let after = self.call(oid, "function(){return this.getRootNode().activeElement === this ? this.value : null}").await.map_err(err)?;
+                    if after != value {
+                        return Err(SurfaceError::Action("field value or focus changed while dismissing suggestions; inspect the field before pressing Enter again".into()));
+                    }
+                }
             }
         }
         self.key_event(key, mods).await.map_err(err)?;
