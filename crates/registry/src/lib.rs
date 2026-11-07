@@ -15,11 +15,18 @@ use serde::{Deserialize, Serialize};
 pub use webjit_program::WriteKind;
 
 /// Bump whenever replay eligibility or evidence validation becomes stricter.
-pub const CONTRACT_VERSION: u32 = 3;
+pub const CONTRACT_VERSION: u32 = 4;
+/// Disk structure and proof semantics evolve independently of replay policy.
+pub const SCHEMA_VERSION: u32 = 1;
+pub const EVIDENCE_VERSION: u32 = 1;
 pub type ProofSummary = BTreeMap<String, String>;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Capability {
+    #[serde(default)]
+    pub schema_version: u32,
+    #[serde(default)]
+    pub evidence_version: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub platform: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -65,7 +72,9 @@ impl Capability {
         Ok(())
     }
     pub fn replay_eligible(&self) -> bool {
-        self.contract_version == CONTRACT_VERSION
+        self.schema_version == SCHEMA_VERSION
+            && self.evidence_version == EVIDENCE_VERSION
+            && self.contract_version == CONTRACT_VERSION
             && self.language == "py"
             && self.proof_summary.as_ref().is_some_and(valid_proof)
     }
@@ -101,17 +110,17 @@ pub struct Registry {
 
 /// Host of the first URL in a goal, without a leading `www.`.
 pub fn site_of(goal: &str) -> Option<String> {
-    let url = goal
-        .split_whitespace()
-        .find(|w| w.starts_with("http://") || w.starts_with("https://"))?;
-    let host = url
-        .split("//")
-        .nth(1)?
-        .split('/')
-        .next()?
-        .split(':')
-        .next()?;
-    Some(host.trim_start_matches("www.").to_lowercase())
+    webjit_core::url::site_key(goal_url(goal)?).ok()
+}
+
+fn goal_url(goal: &str) -> Option<&str> {
+    goal.split_whitespace().find(|word| {
+        word.get(..7)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("http://"))
+            || word
+                .get(..8)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case("https://"))
+    })
 }
 
 /// First literal navigate URL, parsed as Python rather than scanning quoted source.
@@ -193,50 +202,53 @@ impl Registry {
         Self { root }
     }
 
-    fn site_dir(&self, site: &str) -> PathBuf {
-        self.root.join(site.replace(['/', ':'], "_"))
-    }
-
+    /// Compatibility wrapper. Checked callers can use `list_checked` and `status`.
     pub fn list(&self, site: Option<&str>) -> Vec<(PathBuf, Capability)> {
-        let mut out = Vec::new();
-        let dirs: Vec<PathBuf> = match site {
-            Some(s) => vec![self.site_dir(s)],
-            None => std::fs::read_dir(&self.root)
-                .map(|r| {
-                    r.filter_map(|e| e.ok())
-                        .map(|e| e.path())
-                        .filter(|p| p.is_dir())
-                        .collect()
-                })
-                .unwrap_or_default(),
-        };
-        for d in dirs {
-            if let Ok(entries) = std::fs::read_dir(&d) {
-                for e in entries.filter_map(|e| e.ok()) {
-                    let p = e.path();
-                    if p.extension().map(|x| x == "json").unwrap_or(false) {
-                        if let Ok(s) = std::fs::read_to_string(&p) {
-                            if let Ok(c) = serde_json::from_str::<Capability>(&s) {
-                                out.push((p, c));
-                            }
-                        }
-                    }
+        match self.snapshot(site) {
+            Ok(snapshot) => {
+                for d in &snapshot.status.diagnostics {
+                    eprintln!("registry {}: {}", d.path.display(), d.message);
                 }
+                snapshot
+                    .entries
+                    .iter()
+                    .map(|e| (e.path.clone(), e.cap.clone()))
+                    .collect()
+            }
+            Err(e) => {
+                eprintln!("registry: {e:#}");
+                Vec::new()
             }
         }
-        out
     }
 
     /// Find a stored program whose goal template matches this goal; bind its arguments.
     pub fn find(&self, goal: &str) -> Option<Bound> {
-        let site = site_of(goal)?;
+        match self.find_checked(goal) {
+            Ok(found) => found,
+            Err(e) => {
+                eprintln!("registry: {e:#}");
+                None
+            }
+        }
+    }
+
+    pub fn find_checked(&self, goal: &str) -> Result<Option<Bound>> {
+        let Some(site) = site_of(goal) else {
+            return Ok(None);
+        };
+        let snapshot = self.snapshot(Some(&site))?;
+        for d in &snapshot.status.diagnostics {
+            eprintln!("registry {}: {}", d.path.display(), d.message);
+        }
         let goal_n = squash(goal);
         let mut best: Option<Bound> = None;
-        for (path, cap) in self.list(Some(&site)) {
-            if !cap.replay_eligible() || cap.fail > cap.ok + 2 {
+        for entry in &snapshot.entries {
+            let cap = &entry.cap;
+            if !cap.replay_eligible() || cap.fail > cap.ok.saturating_add(2) {
                 continue;
             }
-            let Ok(re) = template_regex(&cap.goal_template) else {
+            let Some(re) = &entry.template else {
                 continue;
             };
             let Some(m) = re.captures(&goal_n) else {
@@ -259,10 +271,10 @@ impl Registry {
                     .unwrap_or_else(|| value.to_string())
             });
             let cand = Bound {
-                capability: cap,
+                capability: cap.clone(),
                 args,
                 program,
-                path,
+                path: entry.path.clone(),
             };
             let better = best
                 .as_ref()
@@ -272,7 +284,7 @@ impl Registry {
                 best = Some(cand);
             }
         }
-        best
+        Ok(best)
     }
 
     /// Store a successful (goal, program) pair as a capability. Returns its path.
@@ -289,6 +301,16 @@ impl Registry {
         reports: &[serde_json::Value],
         base: Option<&str>,
     ) -> Result<PathBuf> {
+        let input_bytes = proof.iter().fold(
+            goal.len()
+                .saturating_add(program.len())
+                .saturating_add(base.map_or(0, str::len)),
+            |total, (label, kind)| total.saturating_add(label.len()).saturating_add(kind.len()),
+        );
+        anyhow::ensure!(
+            input_bytes <= MAX_ENTRY_BYTES as usize,
+            "task/program/proof exceeds {MAX_ENTRY_BYTES} bytes; shorten it and retry"
+        );
         if let Some(id) = base {
             self.bind(id, &BTreeMap::new())?;
         }
@@ -297,12 +319,17 @@ impl Registry {
             valid_proof(proof),
             "registry requires evidence-checked Python proof"
         );
-        let site = site_of(goal).context("goal has no URL; cannot key the capability")?;
+        let task_url = goal_url(goal)
+            .context("goal has no URL; include an absolute HTTP(S) URL in the task")?;
+        let site = webjit_core::url::site_key(task_url)?;
         let (goal_t, prog_t, params) = parameterize(goal, program);
-        let dir = self.site_dir(&site);
-        std::fs::create_dir_all(&dir)?;
+        // Serialize global retention, then the site's read-modify-write transaction.
+        let _root = self.mutation_lock()?;
+        let dir = self.prepare_site(&site)?;
+        let site_lock = disk::lock(&dir.join(".lock"))?;
         let slug: String = normalize(&goal_t)
             .chars()
+            .take(96)
             .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
             .collect::<String>()
             .split('-')
@@ -322,10 +349,22 @@ impl Registry {
             format!("{:08x}", h.finish() as u32)
         };
         let path = dir.join(format!("{slug}-{hash}.json"));
-        let existing = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|s| serde_json::from_str::<Capability>(&s).ok());
+        let existing: Option<Capability> = disk::load_capability(&path)?;
+        if let Some(cap) = &existing {
+            anyhow::ensure!(
+                cap.schema_version <= SCHEMA_VERSION && cap.evidence_version <= EVIDENCE_VERSION,
+                "{} uses a future registry version; upgrade webjit or move the entry aside",
+                path.display()
+            );
+            anyhow::ensure!(
+                cap.site == site,
+                "{} has a mismatched site; inspect it and move it aside",
+                path.display()
+            );
+        }
         let cap = Capability {
+            schema_version: SCHEMA_VERSION,
+            evidence_version: EVIDENCE_VERSION,
             platform: Site::from_goal(goal).platform,
             base: base.map(str::to_owned),
             language: language.to_string(),
@@ -337,48 +376,44 @@ impl Registry {
             program: prog_t,
             params,
             created: chrono_now(),
-            ok: existing.as_ref().map(|c| c.ok).unwrap_or(0) + 1,
-            fail: 0,
+            ok: existing
+                .as_ref()
+                .map(|c| c.ok)
+                .unwrap_or(0)
+                .saturating_add(1),
+            fail: existing.as_ref().map(|c| c.fail).unwrap_or(0),
         };
-        std::fs::write(&path, serde_json::to_string_pretty(&cap)?)?;
+        let bytes = serde_json::to_vec_pretty(&cap)?;
+        anyhow::ensure!(
+            bytes.len() as u64 <= MAX_ENTRY_BYTES,
+            "capability exceeds {MAX_ENTRY_BYTES} bytes; shorten the task/program and retry"
+        );
+        webjit_core::storage::write_private_atomic(&path, &bytes)?;
+        drop(site_lock);
+        self.gc_locked(Limits::default(), Some(&path))?;
         Ok(path)
     }
 
+    /// Compatibility wrapper reports failures to stderr; use `record_checked` to handle them.
+    #[allow(clippy::ptr_arg)] // Preserve the original public wrapper signature.
     pub fn record(&self, path: &PathBuf, success: bool) {
-        if let Ok(s) = std::fs::read_to_string(path) {
-            if let Ok(mut c) = serde_json::from_str::<Capability>(&s) {
-                if success {
-                    c.ok += 1
-                } else {
-                    c.fail += 1
-                }
-                let _ = std::fs::write(path, serde_json::to_string_pretty(&c).unwrap_or_default());
-            }
+        if let Err(e) = self.record_checked(path, success) {
+            eprintln!("registry: {e:#}");
         }
     }
 
-    /// Remove entries that cannot participate in the current evidence contract.
-    pub fn prune(&self, site: Option<&str>) -> Result<usize> {
-        let mut removed = 0;
-        for (path, cap) in self.list(site) {
-            if !cap.replay_eligible() {
-                std::fs::remove_file(path)?;
-                removed += 1;
-            }
-        }
-        Ok(removed)
-    }
-
+    /// Compatibility wrapper counts successful removals and reports deletion failures.
     pub fn clear(&self, site: Option<&str>) -> usize {
-        let items = self.list(site);
-        let n = items.len();
-        for (p, _) in items {
-            let _ = std::fs::remove_file(p);
+        let (removed, result) = self.clear_progress(site);
+        if let Err(e) = result {
+            eprintln!("registry clear removed {removed} entries before failing: {e:#}");
         }
-        n
+        removed
     }
 }
 
+mod disk;
+pub use disk::{Diagnostic, GcReport, Limits, Status, MAX_ENTRY_BYTES};
 mod nearest;
 pub use nearest::{brief_section, id as capability_id, Nearest, Site};
 
@@ -619,6 +654,14 @@ mod tests {
             Some("github.com")
         );
         assert!(site_of("no url here").is_none());
+        assert_eq!(
+            site_of("open HTTPS://Example.COM now").as_deref(),
+            Some("example.com")
+        );
+        assert_eq!(
+            site_of("open https://user@safe.test").as_deref(),
+            Some("safe.test")
+        );
     }
     #[test]
     fn template_spacing_and_requirement_labels_are_not_goal_wildcards() {

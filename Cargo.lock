@@ -3674,6 +3674,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
+ "url",
 ]
 
 [[package]]
@@ -3774,13 +3775,13 @@ name = "webjit-registry"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "libc",
  "regex",
  "ruff_python_ast",
  "ruff_python_parser",
  "ruff_text_size",
  "serde",
  "serde_json",
- "url",
  "webjit-core",
  "webjit-program",
 ]
