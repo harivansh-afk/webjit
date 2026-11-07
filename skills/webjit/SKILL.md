@@ -6,16 +6,16 @@ description: Complete browser tasks with persistent Chrome and whole-task Python
 # webjit
 
 Prefer ONE `do(program, task)`: start with navigate(url), inspect and complete the
-whole task inside Python, then done(answer). Copy the user's full browser task
+task in Python, then done(answer). Copy the user's full browser task
 unchanged into task. Compute every requested field from live reads and include
 it in done; use that returned answer in your final response.
 
-For repeat requests, or when the server reports saved programs, start with
+For repeat requests or available saved programs, start with
 `look(url, task)`.
-Also use look when you need a brief before writing Python. After look,
-continue the current page without navigating again. look replays matching read-only successes live; do always honors new code.
+Use look for a brief before Python; then continue without navigating again. look replays matching read-only successes live; do always honors new code.
 A replayed answer completes the task. Never close.
-Optional screenshot returns an image for visual questions.
+Replace a saved program with `do(program=...,base='ID',task=...)`.
+screenshot returns an image for visual questions.
 
 Saved programs that perform writes appear in `reuse:` with `[writes: fill, submit]`
 (or their other write kinds). Run them with
@@ -48,7 +48,7 @@ navigate(url); click(target); fill(target,text,submit=False); select(target,valu
 press(name); scroll(pixels_or_direction)
 expect_url(glob); expect_text(text,present=True); expect(target,present=True)
 read(target); read_all(target); read_lines(target); table(target); read_re(pattern)
-exists(target); state(target); find(query,by='text'); wait(seconds_or_target); wait(text=None,url=None,timeout=10,ms=None)
+exists(target); state(target); find(query,by='text'); wait(); wait(seconds_or_target); wait(text=None,url=None,timeout=10,ms=None)
 requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False)
 js(expr); brief(); screenshot(); parallel_read(urls,target); done(answer)
 ```
