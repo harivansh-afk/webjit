@@ -40,7 +40,7 @@ use std::{
     process::{Command, Stdio},
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
     },
     thread,
     time::{Duration, Instant},
@@ -52,6 +52,20 @@ use std::{
 // a new test reusing an endpoint whose previous browser is still shutting down.
 static LAUNCH: Mutex<()> = Mutex::new(());
 static COMMAND_ID: AtomicUsize = AtomicUsize::new(0);
+
+// Measure a real subprocess round trip once under the current contention. The
+// budget is also refreshed from host load for every command, so later load counts.
+fn harness_budget(base: Duration) -> Duration {
+    static BASELINE: OnceLock<f64> = OnceLock::new();
+    let baseline = *BASELINE.get_or_init(|| {
+        let start = Instant::now();
+        for _ in 0..5 {
+            assert!(Command::new("true").status().unwrap().success());
+        }
+        (start.elapsed().as_secs_f64() / 5. / 0.002).clamp(1., 64.)
+    });
+    base.mul_f64(baseline.max(webjit_cdp::budget::scale()))
+}
 
 fn fixtures() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/conformance")
@@ -66,7 +80,6 @@ struct Server {
 impl Server {
     fn new() -> Self {
         let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind fixture server");
-        listener.set_nonblocking(true).unwrap();
         let address = listener.local_addr().unwrap();
         assert_ne!(address.port(), 19222);
         let stop = Arc::new(AtomicBool::new(false));
@@ -77,10 +90,10 @@ impl Server {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
                         stream
-                            .set_read_timeout(Some(Duration::from_millis(100)))
+                            .set_read_timeout(Some(harness_budget(Duration::from_secs(1))))
                             .unwrap();
                         stream
-                            .set_write_timeout(Some(Duration::from_secs(1)))
+                            .set_write_timeout(Some(harness_budget(Duration::from_secs(1))))
                             .unwrap();
                         let mut request = Vec::new();
                         let mut buffer = [0; 4096];
@@ -122,9 +135,6 @@ impl Server {
                         let _ = stream.write_all(header.as_bytes());
                         let _ = stream.write_all(&body);
                     }
-                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(2));
-                    }
                     Err(e) => panic!("fixture server accept: {e}"),
                 }
             }
@@ -140,6 +150,8 @@ impl Server {
 impl Drop for Server {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
+        // Wake blocking accept without a polling timer.
+        let _ = std::net::TcpStream::connect(self.base.trim_start_matches("http://"));
         if let Some(worker) = self.worker.take() {
             worker.join().expect("fixture server thread");
         }
@@ -188,20 +200,21 @@ impl Run {
             .stderr(File::create(&error_path).unwrap())
             .spawn()
             .expect("run release webjit");
-        let start = Instant::now();
-        loop {
-            if child.try_wait().unwrap().is_some() {
-                break;
+        let budget = harness_budget(Duration::from_secs(60));
+        let pid = child.id();
+        let (finished, completion) = std::sync::mpsc::channel();
+        thread::spawn(move || {
+            let _ = finished.send(child.wait());
+        });
+        if completion.recv_timeout(budget).is_err() {
+            unsafe {
+                libc::kill(pid as i32, libc::SIGKILL);
             }
-            if start.elapsed() > Duration::from_secs(18) {
-                let _ = child.kill();
-                let _ = child.wait();
-                panic!(
-                    "harness timeout (18s): {args:?}; artifacts {}",
-                    self.root.display()
-                );
-            }
-            thread::sleep(Duration::from_millis(5));
+            let _ = completion.recv();
+            panic!(
+                "harness timeout ({budget:?}): {args:?}; artifacts {}",
+                self.root.display()
+            );
         }
         let bytes = fs::read(&output_path).unwrap();
         if args.first() == Some(&"look") {
@@ -214,6 +227,17 @@ impl Run {
                 fs::read_to_string(error_path).unwrap()
             )
         })
+    }
+
+    fn readiness_diagnostic(&self) {
+        let diagnostic = self.root.join("readiness.py");
+        fs::write(&diagnostic, "done(js(\"JSON.stringify({pending:__webjitQuiet.pending,version:__webjitQuiet.version,certified:__webjitQuiet.certified,busy:__webjitQuiet.busy(),framework:__webjitQuiet.frameworkBusy(),state:document.readyState,scrollY,text:document.body.innerText.slice(0,1000)})\"))").unwrap();
+        let details = self.cli(&["program", diagnostic.to_str().unwrap()]);
+        fs::write(
+            self.root.join("readiness.json"),
+            serde_json::to_vec_pretty(&details).unwrap(),
+        )
+        .unwrap();
     }
 
     fn start(&self) {
@@ -291,6 +315,9 @@ fn conformance(name: &str) {
         args.extend(["--goal", goal]);
     }
     let result = run.cli(&args);
+    if result["success"] == false && case["mode"] != "incomplete" && case["mode"] != "no_effect" {
+        run.readiness_diagnostic();
+    }
     let mut issues = Vec::new();
     let mode = case["mode"].as_str().unwrap();
     let should_finish = !matches!(mode, "incomplete" | "no_effect");
@@ -566,7 +593,6 @@ cases! {
     i1_same_origin_iframe_is_readable,
     i1_open_shadow_dom_is_readable,
     i5_cookie_overlay_cannot_report_success,
-    i5_dismissed_cookie_overlay_allows_action,
     i2_modal_content_present_after_click,
     i2_disabled_then_enabled_submit,
     i2_checkbox_rerender_has_real_content,
@@ -579,7 +605,6 @@ cases! {
     i3_unrendered_list_cannot_prove_absence,
     i3_unrendered_list_cannot_prove_zero_count,
     i3_complete_empty_page_can_prove_absence,
-    i2_hydration_replacement_is_observed,
     i2_delayed_redirect_reads_destination,
     i2_redirect_url_guard_waits,
     i2_form_validation_errors_are_observable,
@@ -604,6 +629,69 @@ cases! {
     i3_load_more_count_needs_remaining_records,
     i3_numbered_count_needs_remaining_pages,
     i4_answer_without_reads_is_unverified,
+}
+
+#[test]
+#[ignore = "conformance: needs chromium"]
+fn i5_dismissed_cookie_overlay_allows_action() {
+    conformance("i5_dismissed_cookie_overlay_allows_action");
+    let run = Run::new("transient_scroll_obstruction");
+    run.start();
+    let program = run.root.join("transient.py");
+    fs::write(&program, format!("navigate('{}/cookie_overlay/transient.html')\nclick('button Buy item')\ndone(read('paragraph'))", run.server.base)).unwrap();
+    let result = run.cli(&["program", program.to_str().unwrap()]);
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "ORDER-ACCEPTED", "{result}");
+    assert_eq!(
+        result["action_outcomes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|a| a["kind"] == "click")
+            .count(),
+        1,
+        "a pre-dispatch retry must dispatch exactly one write: {result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs chromium"]
+fn i2_hydration_replacement_is_observed() {
+    conformance("i2_hydration_replacement_is_observed");
+    let run = Run::new("hydration_scheduler_signals");
+    run.start();
+    let program = run.root.join("signals.py");
+    for mode in ["react", "next", "vue", "nuxt", "blocked"] {
+        fs::write(
+            &program,
+            format!(
+                "navigate('{}/hydration_race/index.html?mode={mode}')\ndone(read('article'))",
+                run.server.base
+            ),
+        )
+        .unwrap();
+        let result = run.cli(&["program", program.to_str().unwrap()]);
+        if mode != "blocked" && result["success"] == false {
+            run.readiness_diagnostic();
+        }
+        if mode == "blocked" {
+            assert_eq!(result["success"], false, "{result}");
+            assert_eq!(result["answer"], "", "{result}");
+            assert!(
+                result["observations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|o| o["ready"] == false
+                        && o["completeness"]["complete"] == false
+                        && o["completeness"]["reason"] == "pending_render"),
+                "{result}"
+            );
+        } else {
+            assert_eq!(result["success"], true, "{mode}: {result}");
+            assert_eq!(result["answer"], "FRESH-CLIENT-29", "{mode}: {result}");
+        }
+    }
 }
 
 /// CSS placeholders also name permanent spacing and icons on real sites.

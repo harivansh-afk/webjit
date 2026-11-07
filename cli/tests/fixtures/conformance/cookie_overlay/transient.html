@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Transient scroll overlay</title>
+<main style="margin-top:3000px"><button onclick="receipt.textContent='ORDER-ACCEPTED'">Buy item</button><p id="receipt">Order pending</p></main>
+<script>
+// The overlay appears only when actionability scrolls, after navigation/readiness.
+addEventListener('scroll', () => {
+  const cover = document.createElement('div');
+  cover.style = 'position:fixed;inset:0;background:#ddd;z-index:99';
+  document.body.append(cover);
+  let frames = 0;
+  const render = () => { if (++frames === 6) cover.remove(); else requestAnimationFrame(render); };
+  requestAnimationFrame(render);
+}, {once:true});
+</script>

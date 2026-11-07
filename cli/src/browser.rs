@@ -463,7 +463,7 @@ fn process_stamp(text: &str) -> Option<String> {
 fn client() -> reqwest::Client {
     reqwest::Client::builder()
         .no_proxy()
-        .timeout(Duration::from_secs(1))
+        .timeout(webjit_cdp::budget::scaled(Duration::from_secs(1)))
         .build()
         .expect("HTTP client")
 }
@@ -745,14 +745,23 @@ async fn start(headed: bool, headless: bool) -> Result<Value> {
     )
 }
 async fn wait_ready(s: &State) -> bool {
-    for _ in 0..150 {
+    let deadline =
+        tokio::time::Instant::now() + webjit_cdp::budget::scaled(Duration::from_secs(15));
+    let started = std::time::Instant::now();
+    while tokio::time::Instant::now() < deadline {
         if !s.alive() {
             return false;
         }
         if version(&s.endpoint()).await.is_ok() {
             return true;
         }
-        tokio::time::sleep(Duration::from_millis(100)).await;
+        // Back off according to observed launch/HTTP latency, never a fixed
+        // number of retries. Only a successful CDP response establishes readiness.
+        let delay = started.elapsed() / 4;
+        tokio::time::sleep(
+            delay.min(deadline.saturating_duration_since(tokio::time::Instant::now())),
+        )
+        .await;
     }
     false
 }
@@ -764,14 +773,19 @@ async fn stop() -> Result<Value> {
             {
                 return Err(std::io::Error::last_os_error().into());
             }
-            for _ in 0..30 {
+            let stopping = std::time::Instant::now();
+            let budget = webjit_cdp::budget::scaled(Duration::from_secs(3));
+            while stopping.elapsed() < budget {
                 // Reap when this invocation is the parent; ECHILD is expected
                 // when a previous CLI invocation launched the browser.
                 unsafe { libc::waitpid(s.pid as i32, std::ptr::null_mut(), libc::WNOHANG) };
                 if !s.alive() {
                     break;
                 }
-                tokio::time::sleep(Duration::from_millis(100)).await;
+                tokio::time::sleep(
+                    (stopping.elapsed() / 4).min(budget.saturating_sub(stopping.elapsed())),
+                )
+                .await;
             }
             if s.alive() || version(&s.endpoint()).await.is_ok() {
                 if unsafe { libc::kill(-(s.pid as i32), libc::SIGKILL) } != 0
@@ -779,12 +793,17 @@ async fn stop() -> Result<Value> {
                 {
                     return Err(std::io::Error::last_os_error().into());
                 }
-                for _ in 0..20 {
+                let stopping = std::time::Instant::now();
+                let budget = webjit_cdp::budget::scaled(Duration::from_secs(2));
+                while stopping.elapsed() < budget {
                     unsafe { libc::waitpid(s.pid as i32, std::ptr::null_mut(), libc::WNOHANG) };
                     if !s.alive() {
                         break;
                     }
-                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    tokio::time::sleep(
+                        (stopping.elapsed() / 4).min(budget.saturating_sub(stopping.elapsed())),
+                    )
+                    .await;
                 }
                 if s.alive() || version(&s.endpoint()).await.is_ok() {
                     bail!("Chromium did not stop after SIGKILL; state retained; inspect PID {} and retry `webjit browser stop`", s.pid);

@@ -1,0 +1,35 @@
+//! Deadlines are resource budgets, never evidence that a page is ready.
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
+
+static LATENCY_US: AtomicU64 = AtomicU64::new(0);
+
+/// Retain a decaying high-water mark: a busy renderer gets time to recover.
+pub(crate) fn observe(elapsed: Duration) {
+    let sample = elapsed.as_micros().min(u64::MAX as u128) as u64;
+    let _ = LATENCY_US.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+        Some(sample.max(old.saturating_mul(7) / 8))
+    });
+}
+
+pub fn scale() -> f64 {
+    let cores = std::thread::available_parallelism().map_or(1., |n| n.get() as f64);
+    let runnable = std::fs::read_to_string("/proc/loadavg")
+        .ok()
+        .and_then(|s| {
+            let fields: Vec<_> = s.split_whitespace().collect();
+            let average = fields.first()?.parse::<f64>().ok()?;
+            let running = fields.get(3)?.split('/').next()?.parse::<f64>().ok()?;
+            Some(average.max(running))
+        })
+        .unwrap_or(0.);
+    // Twenty milliseconds is the reference CDP round trip, not a delay. Both
+    // host contention and observed renderer/transport latency extend deadlines.
+    (1. + runnable / cores)
+        .max(LATENCY_US.load(Ordering::Relaxed) as f64 / 20_000.)
+        .clamp(1., 64.)
+}
+
+pub fn scaled(base: Duration) -> Duration {
+    base.mul_f64(scale())
+}

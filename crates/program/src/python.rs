@@ -377,7 +377,7 @@ impl Executor {
             .or(ms.map(|n| n / 1000.0))
             .unwrap_or(self.expect_wait.as_secs_f64())
             .min(self.expect_wait.as_secs_f64());
-        let budget = Duration::from_secs_f64(duration);
+        let budget = webjit_cdp::budget::scaled(Duration::from_secs_f64(duration));
         let deadline = Instant::now() + budget;
         if text.is_none() && url.is_none() {
             // A bare wait is readiness, never evidence of text, absence or a count.
@@ -482,10 +482,12 @@ impl Executor {
                     "TimeoutError: wait timeout: condition not met after {duration}s"
                 ));
             }
-            tokio::time::sleep(
-                Duration::from_millis(50).min(deadline.saturating_duration_since(Instant::now())),
+            self.env(
+                self.surface
+                    .clone()
+                    .wait_for_change(deadline.saturating_duration_since(Instant::now())),
             )
-            .await;
+            .await?;
         }
     }
 
@@ -588,6 +590,7 @@ impl Executor {
         };
         let action_kind = if name == "press" { "key" } else { name };
         let action_count = self.action_outcomes.len();
+        let observation_count = self.evidence_log.len();
         let value = match self.python_host_inner(name, args, vars).await {
             Ok(value) => {
                 if matches!(
@@ -611,6 +614,13 @@ impl Executor {
                 json_object(self.action_outcomes.last().unwrap())
             }
             Err(error) => {
+                if error.contains("pending_render") && self.evidence_log.len() == observation_count
+                {
+                    let target = arg(args, 0, "target")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("document");
+                    self.record_observation(name, target, "", Some("pending_render"));
+                }
                 if self.writes.expected.is_some()
                     && (name.starts_with("expect") || name == "require" || dom_write)
                 {
@@ -1112,6 +1122,7 @@ impl Executor {
             let t = target()?;
             self.ready(name, &s(0)?).await?;
             self.observe().await?;
+            self.rendered_tree(name, &s(0)?)?;
             if let Some(id) = t.r#ref {
                 if let Some(canonical) = webjit_core::canonical(self.tree.as_ref().unwrap(), id) {
                     self.canon.insert(id, canonical);
@@ -1155,20 +1166,28 @@ impl Executor {
                 } else {
                     None
                 };
-                let deadline = Instant::now() + self.expect_wait;
+                // A custom surface may report a transient generation change. Await
+                // activity before retrying it; exhausted browser budgets are terminal.
+                let deadline = Instant::now() + webjit_cdp::budget::scaled(self.expect_wait);
                 let mut snapshot = self.env(read_tree(selected.clone())).await;
-                // A read may race one more hydration commit after settle. Retry
-                // the observation within the readiness budget; no write repeats.
                 while snapshot
                     .as_ref()
                     .err()
-                    .is_some_and(|e| e.contains("pending_render"))
+                    .is_some_and(|e| e.contains("pending_render") && !e.contains("budget"))
                     && Instant::now() < deadline
                 {
-                    tokio::time::sleep(Duration::from_millis(50)).await;
-                    snapshot = match tokio::time::timeout_at(deadline.into(), self.env(read_tree(selected.clone()))).await {
+                    let surface = self.surface.clone();
+                    let retry =
+                        async {
+                            self.env(surface.wait_for_change(
+                                deadline.saturating_duration_since(Instant::now()),
+                            ))
+                            .await?;
+                            self.env(read_tree(selected.clone())).await
+                        };
+                    snapshot = match tokio::time::timeout_at(deadline.into(), retry).await {
                         Ok(result) => result,
-                        Err(_) => Err("incomplete pending_render: read exceeded the readiness budget; retry after content renders".into()),
+                        Err(_) => Err("incomplete pending_render: read exhausted the readiness budget; retry after content renders".into()),
                     };
                 }
                 match snapshot {
@@ -1403,11 +1422,12 @@ impl Executor {
         let mut lines = source.lines();
         self.begin_evidence_run();
         self.sdk_responses.clear();
-        let deadline = Instant::now() + LIMIT;
+        let limit = webjit_cdp::budget::scaled(LIMIT);
+        let deadline = Instant::now() + limit;
         let limits = ResourceLimits {
             max_memory: Some(64 * 1024 * 1024),
-            max_feed_duration: Some(LIMIT),
-            max_turn_duration: Some(LIMIT),
+            max_feed_duration: Some(limit),
+            max_turn_duration: Some(limit),
             ..ResourceLimits::default()
         };
         let mut repl = Some(MontyRepl::new(

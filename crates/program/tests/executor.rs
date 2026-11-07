@@ -1215,6 +1215,35 @@ async fn pending_targets_and_reads_retry_within_the_readiness_budget() {
 }
 
 #[tokio::test]
+async fn exhausted_read_budget_is_terminal_and_incomplete() {
+    let attempts = Arc::new(AtomicUsize::new(0));
+    let read_attempts = attempts.clone();
+    let read: webjit_program::ReadTree = Arc::new(move |_| {
+        read_attempts.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async {
+            Err(SurfaceError::Action(
+                "incomplete pending_render: readiness budget exhausted".into(),
+            ))
+        })
+    });
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    let mut executor = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_read_tree(read);
+    let out = executor.run_python("done(read('heading'))").await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.answer.is_empty());
+    assert_eq!(attempts.load(Ordering::SeqCst), 1);
+    assert_eq!(surface.count("click"), 0);
+    assert_eq!(executor.evidence_log[0]["ready"], false);
+    assert_eq!(executor.evidence_log[0]["completeness"]["complete"], false);
+    assert_eq!(
+        executor.evidence_log[0]["completeness"]["reason"],
+        "pending_render"
+    );
+}
+
+#[tokio::test]
 async fn navigation_domain_policy_preserves_cross_site_boundary() {
     for (goal, destination, allowed) in [
         (

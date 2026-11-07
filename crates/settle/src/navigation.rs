@@ -6,9 +6,6 @@ use serde_json::{json, Value};
 use tokio::sync::{broadcast, Mutex};
 use webjit_cdp::{Event, Page};
 
-const CAP: Duration = Duration::from_secs(2);
-const QUIET: Duration = Duration::from_millis(300);
-
 struct State {
     events: broadcast::Receiver<Event>,
     frame: String,
@@ -134,6 +131,7 @@ impl NavigationBarrier {
     pub async fn settle(&self, timeout_ms: u64) -> Result<NativeSettleResult> {
         let first = self.page.agent_wait_stable(timeout_ms).await?;
         let start = Instant::now();
+        let budget = Duration::from_millis(timeout_ms);
         let mut state = self.state.lock().await;
         let (observed, reason, capped) = loop {
             state.drain(&self.page.session);
@@ -146,18 +144,11 @@ impl NavigationBarrier {
             if state.loaded {
                 break (true, "load", false);
             }
-            if state.dcl && state.activity.elapsed() >= QUIET {
-                break (true, "domContentLoadedQuiet", false);
-            }
-            if start.elapsed() >= CAP {
+            if start.elapsed() >= budget {
                 break (true, "cap", true);
             }
-            let cap_left = CAP.saturating_sub(start.elapsed());
-            let delay = if state.dcl {
-                cap_left.min(QUIET.saturating_sub(state.activity.elapsed()))
-            } else {
-                cap_left
-            };
+            let cap_left = budget.saturating_sub(start.elapsed());
+            let delay = cap_left;
             match tokio::time::timeout(delay, state.events.recv()).await {
                 Ok(Ok(event)) if event.session.as_deref() == Some(self.page.session.as_str()) => {
                     state.consume(&event, Instant::now())

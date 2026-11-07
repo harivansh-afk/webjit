@@ -1,9 +1,7 @@
 //! Quiescence: "the page has finished reacting to what we just did".
 //!
-//! Main frame decides. Quiet means: parsed document, no in-page fetch or XHR pending, no
-//! DOM mutation for 50 ms, no visible loading indicator, and no
-//! blocking network request younger than two seconds. Visible same-origin frames and
-//! open shadow roots participate without depending on animation frames.
+//! Readiness follows pending browser/framework work and renderer idle checkpoints.
+//! Budget exhaustion is incomplete evidence, never proof of readiness.
 
 mod navigation;
 pub mod profile;
@@ -18,91 +16,35 @@ use serde_json::{json, Value};
 use tokio::sync::Notify;
 use webjit_cdp::Page;
 
-pub const QUIET_SCRIPT: &str = r#"(() => {
-  if (window.__webjitQuiet) return;
-  const q = window.__webjitQuiet = {pending: 0, mutations: 0, requests: 0, idle: performance.now(), listeners: new Set()};
-  const touch = () => { q.idle = performance.now(); for (const f of q.listeners) f(); };
-  addEventListener('scroll', touch, true);
-  addEventListener('resize', touch);
-  const observed = new WeakSet();
-  q.observe = root => {
-    if (observed.has(root)) return;
-    observed.add(root);
-    new MutationObserver(records => { q.mutations += records.length; touch(); }).observe(root, {subtree: true, childList: true, attributes: true, characterData: true});
-  };
-  q.observe(document);
-  q.busy = (root = document) => {
-    const visible = n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
-      !n.closest('[aria-hidden="true"],[inert]') && Array.from(n.getClientRects()).some(r => r.width > 0 && r.height > 0);
-    // "placeholder" also names permanent header spacing and decorative icons.
-    // Loading text, semantic busy flags, skeletons and empty collections remain guards.
-    const indicators = '[aria-busy="true"],[role="progressbar"]:not([aria-valuenow]),#loading,[class*="skeleton" i],[class*="spinner" i]';
-    if (Array.from(root.querySelectorAll(indicators)).some(n => visible(n) && !n.matches('input,textarea'))) return true;
-    // Literal loading/redirect shells also occur without ARIA or CSS conventions.
-    if (Array.from(root.querySelectorAll('p,li,div,span,button,article,[role="status"]')).some(n =>
-      n.childElementCount === 0 && /^(loading|please wait|redirecting)(?:\s*[.\u2026]*)?$/i.test(n.textContent.trim()) && visible(n))) return true;
-    // A positive result header paired with an empty collection is not content.
-    for (const header of root.querySelectorAll('p,h1,h2,h3,h4,[role="status"],[aria-live]')) {
-      if (!/\b[1-9][\d,]*\s+(?:results?|products?|items?|records?)\b/i.test(header.textContent) || !visible(header)) continue;
-      const scope = header.closest('main,section,article,[role="region"]') || root;
-      const lists = Array.from(scope.querySelectorAll('ul,ol,[role="list"],[role="grid"],tbody')).filter(n => n.checkVisibility({opacityProperty:true,visibilityProperty:true}) && !n.closest('[aria-hidden="true"],[inert]'));
-      if (lists.length && lists.every(n => !n.querySelector('li,[role="listitem"],[role="row"],tr'))) return true;
-    }
-    for (const host of root.querySelectorAll('*')) {
-      if (host.shadowRoot && visible(host)) { q.observe(host.shadowRoot); if(q.busy(host.shadowRoot)) return true; }
-      if (host.tagName === 'IFRAME' && visible(host)) {
-        try {
-          const doc = host.contentDocument;
-          if (doc) { q.observe(doc); if(doc.readyState === 'loading' || q.busy(doc)) return true; }
-        } catch (_) { /* Cross-origin frames are marked incomplete by lift. */ }
-      }
-    }
-    return false;
-  };
-  const start = () => { q.pending++; q.requests++; touch(); };
-  const end = () => { q.pending--; touch(); };
-  const f = window.fetch;
-  window.fetch = function(...a) { start(); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
-  const send = XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.send = function(...a) {
-    start(); let done = false; const fin = () => { if (!done) { done = true; end(); } };
-    this.addEventListener('loadend', fin, {once: true});
-    try { return send.apply(this, a); } catch (e) { fin(); throw e; }
-  };
-  // Retain the renderer's frame pump for the input stability checks. Readiness
-  // never waits on it: background/emulated-focus targets may suspend callbacks.
-  const tick = () => requestAnimationFrame(tick);
-  requestAnimationFrame(tick);
-})();"#;
+pub const QUIET_SCRIPT: &str = include_str!("readiness.js");
 
-// A renderer timer is armed for the actual quiet deadline and reset by mutations,
-// requests and lifecycle events. No host readyState polling or unconditional sleep.
-// AX reads flush layout without requiring a paint. Background tabs can suspend
-// rAF even with emulated focus; visual stability frames belong to actionability.
 const QUIET_WAIT: &str = r#"(timeout => new Promise(resolve => {
   const q = window.__webjitQuiet;
   if (!q) { resolve(false); return; }
-  let timer, done = false;
+  let done = false;
   const finish = ready => {
     if (done) return;
-    done = true; clearTimeout(timer); clearTimeout(cap);
-    q.listeners.delete(check);
-    removeEventListener('DOMContentLoaded', check); removeEventListener('load', check);
-    removeEventListener('transitionend', check, true); removeEventListener('animationend', check, true);
+    done = true; q.cancelTimer(cap); q.listeners.delete(check);
     resolve(ready);
   };
   const check = () => {
-    clearTimeout(timer);
-    if (document.readyState === 'loading' || q.pending) return;
-    const remaining = 50 - (performance.now() - q.idle);
-    if (remaining > 0) timer = setTimeout(check, remaining + 1);
-    else if (!q.busy()) finish(true);
+    if (q.ready()) finish(true);
+    else q.checkpoint();
   };
-  const cap = setTimeout(() => finish(false), timeout);
-  q.listeners.add(check);
-  addEventListener('DOMContentLoaded', check); addEventListener('load', check);
-  addEventListener('transitionend', check, true); addEventListener('animationend', check, true);
-  check();
+  // DOM size and already-observed renderer work contribute before the first
+  // idle checkpoint: a large initial parse must not consume its own budget.
+  const size = Math.max(1, Math.min(4, Math.log10(1 + document.getElementsByTagName('*').length) / 2));
+  timeout = timeout * size + Math.min(timeout * 3, q.workMs);
+  const start = performance.now(), work = q.workMs, mutations = q.mutations;
+  const expire = () => {
+    const elapsed = performance.now() - start;
+    const activity = (q.workMs - work) * (1 + (q.mutations - mutations) / Math.max(1, elapsed));
+    const left = Math.min(timeout * 4, timeout + activity) - elapsed;
+    if (left > 0) cap = q.timer(expire, left);
+    else finish(false);
+  };
+  let cap = q.timer(expire, timeout);
+  q.listeners.add(check); check();
 }))"#;
 
 const BACKGROUND_TYPES: &[&str] = &[
@@ -118,26 +60,22 @@ const BACKGROUND_TYPES: &[&str] = &[
     "Media",
     "Font",
 ];
-const STALE: Duration = Duration::from_secs(2);
 
 #[derive(Default)]
 struct NetState {
-    pending: HashMap<String, (Instant, String)>,
-    last_activity: Option<Instant>,
+    pending: HashMap<String, String>,
     requests: u64,
     navigations: u64,
+    lost_events: bool,
 }
 
 impl NetState {
-    fn quiet(&self, now: Instant) -> bool {
-        let blocking = self.pending.values().any(|(t, kind)| {
-            !BACKGROUND_TYPES.contains(&kind.as_str()) && now.duration_since(*t) < STALE
-        });
-        let idle = self
-            .last_activity
-            .map(|t| now.duration_since(t) >= Duration::from_millis(50))
-            .unwrap_or(true);
-        !blocking && idle
+    fn quiet(&self) -> bool {
+        let blocking = self
+            .pending
+            .values()
+            .any(|kind| !BACKGROUND_TYPES.contains(&kind.as_str()));
+        !blocking && !self.lost_events
     }
 }
 
@@ -170,7 +108,11 @@ impl Settler {
             loop {
                 let ev = match rx.recv().await {
                     Ok(e) => e,
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                        net2.lock().unwrap().lost_events = true;
+                        changed2.notify_one();
+                        continue;
+                    }
                     Err(_) => break,
                 };
                 if ev.session.as_deref() != Some(session.as_str()) {
@@ -185,23 +127,15 @@ impl Settler {
                     "Network.requestWillBeSent" => {
                         s.requests += 1;
                         let kind = ev.params["type"].as_str().unwrap_or_default().to_string();
-                        if !BACKGROUND_TYPES.contains(&kind.as_str()) {
-                            s.last_activity = Some(Instant::now());
-                        }
-                        s.pending.insert(id, (Instant::now(), kind));
+                        s.pending.insert(id, kind);
                     }
                     "Network.loadingFinished" | "Network.loadingFailed" => {
-                        if let Some((_, kind)) = s.pending.remove(&id) {
-                            if !BACKGROUND_TYPES.contains(&kind.as_str()) {
-                                s.last_activity = Some(Instant::now());
-                            }
-                        }
+                        s.pending.remove(&id);
                     }
                     "Page.frameStartedNavigating"
                     | "Page.frameNavigated"
                     | "Page.navigatedWithinDocument" => {
                         s.navigations += 1;
-                        s.last_activity = Some(Instant::now());
                     }
                     _ => {}
                 }
@@ -216,10 +150,30 @@ impl Settler {
         })
     }
 
-    /// Call right after dispatching input or a navigation: the quiet window restarts here, so
-    /// settle cannot return before the page has had a quiet window to react.
-    pub fn restart_quiet_window(&self) {
-        self.net.lock().unwrap().last_activity = Some(Instant::now());
+    /// Invalidate the idle certificate at the input boundary.
+    pub async fn restart_quiet_window(&self) -> Result<()> {
+        let result = self
+            .page
+            .eval("window.__webjitQuiet && __webjitQuiet.touch()")
+            .await;
+        match result {
+            Ok(_) => Ok(()),
+            // Input may have committed navigation before this invalidation
+            // reaches the old context. The new document starts uncertified;
+            // settle must observe its load/idle signals, never repeat the input.
+            Err(error)
+                if [
+                    "navigated or closed",
+                    "Execution context was destroyed",
+                    "Cannot find context",
+                ]
+                .iter()
+                .any(|text| error.to_string().contains(text)) =>
+            {
+                Ok(())
+            }
+            Err(error) => Err(error),
+        }
     }
 
     /// Recorder attribution uses the same action boundary on both browser engines.
@@ -292,31 +246,49 @@ impl Settler {
         Ok(v)
     }
 
-    fn network_quiet(&self, now: Instant) -> bool {
-        self.net.lock().unwrap().quiet(now)
+    fn network_quiet(&self) -> bool {
+        self.net.lock().unwrap().quiet()
     }
 
-    /// Nonblocking readiness metadata for bounded observations.
-    pub async fn content_ready(&self) -> Result<bool> {
-        Ok(self.page.eval("document.readyState !== 'loading' && !!window.__webjitQuiet && !__webjitQuiet.pending && performance.now()-__webjitQuiet.idle >= 50 && !__webjitQuiet.busy()").await? == true)
+    /// A mutation/navigation certificate brackets each read and cached tree.
+    pub async fn content_stamp(&self) -> Result<Value> {
+        if !self.network_quiet() {
+            return Ok(Value::Null);
+        }
+        self.page
+            .eval("window.__webjitQuiet ? __webjitQuiet.stamp() : null")
+            .await
+    }
+
+    pub fn budget(&self) -> Duration {
+        webjit_cdp::budget::scaled(self.timeout)
+    }
+
+    /// Wait for an actual rendering frame; no timer can impersonate one.
+    pub async fn stable_frame(&self) -> Result<()> {
+        self.page
+            .eval("new Promise(resolve => __webjitQuiet.frame(() => resolve(true)))")
+            .await?;
+        Ok(())
     }
 
     /// Returns true when quiet, false on timeout. Elapsed is reported by the caller's span.
     pub async fn settle(&self) -> Result<bool> {
         let start = Instant::now();
+        let budget = self.budget();
         loop {
             let now = Instant::now();
-            if now.duration_since(start) > self.timeout {
+            if now.duration_since(start) > budget {
                 tracing::debug!(
                     "settle timeout: {:?}",
                     self.net.lock().unwrap().pending.keys().count()
                 );
                 return Ok(false);
             }
-            let left = self.timeout.saturating_sub(start.elapsed());
+            let left = budget.saturating_sub(start.elapsed());
             let expression = format!("{QUIET_WAIT}({})", left.as_millis());
             let renderer_span = profile::span("readiness.renderer");
-            let ready = match tokio::time::timeout(left, self.page.eval(&expression)).await {
+            let ready = match tokio::time::timeout(left * 28, self.page.eval(&expression)).await {
                 Ok(Ok(v)) => v == true,
                 Err(_) => return Ok(false),
                 Ok(Err(_)) => {
@@ -330,30 +302,18 @@ impl Settler {
             if !ready {
                 return Ok(false);
             }
-            if self.network_quiet(Instant::now()) {
+            if self.network_quiet() {
                 return Ok(true);
             }
-            let delay = {
-                let s = self.net.lock().unwrap();
-                let now = Instant::now();
-                let idle = s
-                    .last_activity
-                    .map(|t| Duration::from_millis(50).saturating_sub(now.duration_since(t)))
-                    .unwrap_or_default();
-                s.pending
-                    .values()
-                    .filter(|(_, k)| !BACKGROUND_TYPES.contains(&k.as_str()))
-                    .map(|(t, _)| STALE.saturating_sub(now.duration_since(*t)))
-                    .filter(|d| !d.is_zero())
-                    .min()
-                    .unwrap_or(idle)
-                    .max(idle)
-            }
-            .min(self.timeout.saturating_sub(start.elapsed()));
             let _network_span = profile::span("readiness.network");
-            tokio::select! {
-                _ = self.changed.notified() => {},
-                _ = tokio::time::sleep(delay) => {},
+            if tokio::time::timeout(
+                budget.saturating_sub(start.elapsed()),
+                self.changed.notified(),
+            )
+            .await
+            .is_err()
+            {
+                return Ok(false);
             }
         }
     }
@@ -365,19 +325,19 @@ mod tests {
 
     #[test]
     fn pixel_resources_do_not_block_text_but_scripts_and_data_do() {
-        let now = Instant::now();
         let mut state = NetState::default();
         for kind in ["Image", "Font", "Media", "Ping", "Beacon"] {
-            state.pending.insert(kind.into(), (now, kind.into()));
+            state.pending.insert(kind.into(), kind.into());
         }
-        assert!(state.quiet(now));
+        assert!(state.quiet());
         for kind in ["Document", "Stylesheet", "Script", "Fetch", "XHR"] {
-            state.pending.insert("content".into(), (now, kind.into()));
-            assert!(!state.quiet(now), "{kind} must retain its readiness fence");
+            state.pending.insert("content".into(), kind.into());
+            assert!(!state.quiet(), "{kind} must retain its readiness fence");
             state.pending.remove("content");
         }
-        state.last_activity = Some(now);
-        assert!(!state.quiet(now));
-        assert!(state.quiet(now + Duration::from_millis(50)));
+        state.pending.insert("slow".into(), "Script".into());
+        assert!(!state.quiet(), "age never completes a blocking request");
+        state.pending.remove("slow");
+        assert!(state.quiet());
     }
 }

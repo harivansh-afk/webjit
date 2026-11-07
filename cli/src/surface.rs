@@ -21,7 +21,7 @@ pub struct ChromeSurface {
     native_settled: Mutex<Option<bool>>,
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
-    cache: Mutex<Option<(Tree, std::time::Instant)>>,
+    cache: Mutex<Option<(Tree, Value)>>,
     /// Explicitly queried containers are expanded even on a budgeted huge page.
     subtrees: Mutex<Vec<Ref>>,
     pub foreground: bool,
@@ -62,14 +62,24 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+        let budget = self.settler.budget() * 4;
+        tokio::time::timeout(budget, async {
+            loop {
+                if !self.settle().await? {
+                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while content is still loading; retry after pending work completes".into()));
+                }
+                let stamp = self.settler.content_stamp().await.map_err(err)?;
+                let tree = self.materialize_tree(target.clone()).await?;
+                if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
+                    return Ok(tree);
+                }
+            }
+        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: content changed or remained busy throughout the read budget; retry after it settles".into())))
+    }
+
+    async fn materialize_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
         let _profile = span("read");
-        if !self.settle().await? {
-            return Err(SurfaceError::Action("incomplete pending_render: content is still loading; retry the read after the page is ready".into()));
-        }
         let tree = self.fresh_tree().await?;
-        if tree.root.states.iter().any(|s| s == "pending_render") {
-            return Err(SurfaceError::Action("incomplete pending_render: content changed during the read; retry after it settles".into()));
-        }
         let omitted_ref = target
             .as_ref()
             .and_then(|t| t.r#ref)
@@ -181,7 +191,7 @@ impl ChromeSurface {
     async fn actionable(&self, r: Ref) -> Result<(f64, f64, String)> {
         // One deadline covers lifting, scrolling, animation frames, hit testing and retries.
         let mut reason = "target did not become stable and visible".to_string();
-        let result = tokio::time::timeout(std::time::Duration::from_secs(1), async {
+        let result = tokio::time::timeout(self.settler.budget(), async {
             let tree = self.tree().await.map_err(|e| anyhow!("{e}"))?;
             if tree.index().get(&r).is_some_and(|n| n.states.iter().any(|s| s == "disabled")) {
                 return Err(anyhow!("target is disabled"));
@@ -192,13 +202,9 @@ impl ChromeSurface {
             }
             self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
             let mut previous = Value::Null;
+            let mut obstruction = None;
             loop {
-                self.page.eval(r#"new Promise(resolve => {
-                    let frame, timer;
-                    const done = () => { cancelAnimationFrame(frame); clearTimeout(timer); resolve(true); };
-                    frame = requestAnimationFrame(done);
-                    timer = setTimeout(done, 50);
-                })"#).await?;
+                self.settler.stable_frame().await?;
                 let quads = self.page.cmd("DOM.getContentQuads", json!({"backendNodeId": r})).await?;
                 if previous != quads || quads["quads"].as_array().is_none_or(|q| q.is_empty()) {
                     previous = quads;
@@ -220,9 +226,18 @@ impl ChromeSurface {
                 // DOM hit test uses document CSS coordinates after scrolling.
                 let metrics = self.page.cmd("Page.getLayoutMetrics", json!({})).await?;
                 let (hit_x, hit_y) = document_hit_point(x, y, &metrics)?;
-                let hit = self.page.cmd("DOM.getNodeForLocation", json!({"x": hit_x, "y": hit_y,
-                    "includeUserAgentShadowDOM": true})).await?;
-                let hit = hit["backendNodeId"].as_u64().context("no hit target")?;
+                let hit = match self.page.cmd("DOM.getNodeForLocation", json!({"x": hit_x, "y": hit_y,
+                    "includeUserAgentShadowDOM": true})).await {
+                    Ok(hit) => hit["backendNodeId"].as_u64(),
+                    Err(error) if error.to_string().contains("No node found") => None,
+                    Err(error) => return Err(error),
+                };
+                let Some(hit) = hit else {
+                    reason = "no hit target on the last stable frame".into();
+                    self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
+                    previous = Value::Null;
+                    continue;
+                };
                 if hit == r { return Ok((x.round(), y.round(), oid)); }
                 let hit_oid = self.object(hit).await?;
                 let check = self.page.cmd("Runtime.callFunctionOn", json!({"objectId": hit_oid,
@@ -236,11 +251,23 @@ impl ChromeSurface {
                     n["node"]["localName"].as_str().unwrap_or("unknown").to_string()
                 };
                 reason = format!("click intercepted by {description}");
-                tokio::time::sleep(std::time::Duration::from_millis(60)).await;
+                let stamp = self.settler.content_stamp().await?;
+                if !stamp.is_null() && obstruction.as_ref() == Some(&(hit, stamp.clone())) {
+                    return Err(anyhow!("{reason}; dismiss the covering element and retry"));
+                }
+                obstruction = Some((hit, stamp));
+                // A miss is evidence only after readiness and another stable frame.
+                // Re-scroll every retry: late layout may have moved the target.
+                self.settler.settle().await?;
+                self.page.cmd("DOM.scrollIntoViewIfNeeded", json!({"backendNodeId": r})).await?;
                 previous = Value::Null;
             }
         }).await;
-        result.unwrap_or_else(|_| Err(anyhow!("{reason}")))
+        result.unwrap_or_else(|_| {
+            Err(anyhow!(
+                "incomplete actionability: {reason}; wait for a stable frame and retry"
+            ))
+        })
     }
 
     async fn prepare_action(&self) {
@@ -253,7 +280,10 @@ impl ChromeSurface {
         let _profile = span("readiness");
         let started = std::time::Instant::now();
         let result = if let Some(navigation) = &self.navigation {
-            match navigation.settle(5000).await {
+            match navigation
+                .settle(self.settler.budget().as_millis() as u64)
+                .await
+            {
                 Ok(result) if result.stable => self.settler.settle().await,
                 Ok(_) => Ok(false),
                 Err(error) => Err(error),
@@ -294,7 +324,7 @@ impl ChromeSurface {
 
     async fn finish(&self, mark: (u64, u64, String)) -> Result<Effect, SurfaceError> {
         self.invalidate().await;
-        self.settler.restart_quiet_window();
+        self.settler.restart_quiet_window().await.map_err(err)?;
         let quiet = self.wait().await.map_err(err)?;
         *self.native_settled.lock().await = Some(quiet);
         let effect = self.settler.effect(mark).await.map_err(err)?;
@@ -376,42 +406,51 @@ fn err(e: anyhow::Error) -> SurfaceError {
 #[async_trait]
 impl Surface for ChromeSurface {
     async fn tree(&self) -> Result<Tree, SurfaceError> {
-        if let Some((t, at)) = self.cache.lock().await.clone() {
-            // A tree older than half a second is stale even without our own action.
-            if at.elapsed() < std::time::Duration::from_millis(500) {
+        if let Some((t, stamp)) = self.cache.lock().await.clone() {
+            if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
                 return Ok(t);
             }
         }
-        let _s = span("lift");
-        let t = webjit_lift::snapshot(&self.page).await.map_err(err)?;
-        let mut t = t;
-        if t.root.states.iter().any(|s| s == "partial") {
-            for r in self.subtrees.lock().await.clone() {
-                let subtree = webjit_lift::snapshot_subtree(&self.page, r)
-                    .await
-                    .map_err(err)?;
-                fn replace(
-                    node: &mut webjit_core::Node,
-                    r: Ref,
-                    subtree: &webjit_core::Node,
-                ) -> bool {
-                    if node.r#ref == r {
-                        *node = subtree.clone();
-                        return true;
+        let deadline = std::time::Instant::now() + self.settler.budget() * 4;
+        loop {
+            let ready = self.settle().await?;
+            let before = self.settler.content_stamp().await.map_err(err)?;
+            let _s = span("lift");
+            let t = webjit_lift::snapshot(&self.page).await.map_err(err)?;
+            let mut t = t;
+            if t.root.states.iter().any(|s| s == "partial") {
+                for r in self.subtrees.lock().await.clone() {
+                    let subtree = webjit_lift::snapshot_subtree(&self.page, r)
+                        .await
+                        .map_err(err)?;
+                    fn replace(
+                        node: &mut webjit_core::Node,
+                        r: Ref,
+                        subtree: &webjit_core::Node,
+                    ) -> bool {
+                        if node.r#ref == r {
+                            *node = subtree.clone();
+                            return true;
+                        }
+                        node.children.iter_mut().any(|n| replace(n, r, subtree))
                     }
-                    node.children.iter_mut().any(|n| replace(n, r, subtree))
-                }
-                if !replace(&mut t.root, r, &subtree.root) {
-                    t.root.children.push(subtree.root);
+                    if !replace(&mut t.root, r, &subtree.root) {
+                        t.root.children.push(subtree.root);
+                    }
                 }
             }
+            let _readiness_profile = span("readiness.check");
+            let stamp = self.settler.content_stamp().await.map_err(err)?;
+            let consistent = ready && !before.is_null() && stamp == before;
+            if !consistent {
+                t.root.states.push("pending_render".into());
+            }
+            if consistent || !ready || std::time::Instant::now() >= deadline {
+                *self.cache.lock().await =
+                    Some((t.clone(), if consistent { stamp } else { Value::Null }));
+                return Ok(t);
+            }
         }
-        let _readiness_profile = span("readiness.check");
-        if !self.settler.content_ready().await.map_err(err)? {
-            t.root.states.push("pending_render".into());
-        }
-        *self.cache.lock().await = Some((t.clone(), std::time::Instant::now()));
-        Ok(t)
     }
 
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -476,7 +515,19 @@ impl Surface for ChromeSurface {
     }
 
     async fn table(&self, target: Ref) -> Result<Value, SurfaceError> {
-        webjit_lift::table(&self.page, target).await.map_err(err)
+        let budget = self.settler.budget() * 4;
+        tokio::time::timeout(budget, async {
+            loop {
+                if !self.settle().await? {
+                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while table is still loading; retry after it settles".into()));
+                }
+                let before = self.settler.content_stamp().await.map_err(err)?;
+                let value = webjit_lift::table(&self.page, target).await.map_err(err)?;
+                if !before.is_null() && self.settler.content_stamp().await.map_err(err)? == before {
+                    return Ok(value);
+                }
+            }
+        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: table changed throughout the read budget; retry after it settles".into())))
     }
     async fn locale(&self) -> Result<String, SurfaceError> {
         Ok(self
@@ -580,7 +631,7 @@ impl Surface for ChromeSurface {
         let _s = span("navigate");
         self.invalidate().await;
         self.prepare_action().await;
-        self.settler.restart_quiet_window();
+        self.settler.restart_quiet_window().await.map_err(err)?;
         let r = self
             .page
             .cmd("Page.navigate", json!({"url": url}))
@@ -784,16 +835,20 @@ impl Surface for ChromeSurface {
         let h = m["cssVisualViewport"]["clientHeight"]
             .as_f64()
             .unwrap_or(600.0);
-        self.mouse(
-            "mouseWheel",
-            w / 2.0,
-            h / 2.0,
-            json!({"deltaX": 0, "deltaY": dy}),
-        )
-        .await
-        .map_err(err)?;
+        // Gesture completion is the compositor acknowledgement. MouseWheel's
+        // command reply only acknowledges enqueueing and can precede scrolling.
+        self.page
+            .cmd(
+                "Input.synthesizeScrollGesture",
+                json!({
+                    "x": w / 2.0, "y": h / 2.0, "yDistance": -(dy as f64),
+                    "gestureSourceType": "mouse", "preventFling": true,
+                }),
+            )
+            .await
+            .map_err(err)?;
         self.invalidate().await;
-        self.settler.restart_quiet_window();
+        self.settler.restart_quiet_window().await.map_err(err)?;
         Ok(())
     }
 
@@ -814,6 +869,24 @@ impl Surface for ChromeSurface {
         }
         *self.cache.lock().await = None;
         self.wait().await.map_err(err)
+    }
+
+    async fn wait_for_change(&self, budget: std::time::Duration) -> Result<bool, SurfaceError> {
+        let expression = format!(
+            r#"new Promise(resolve => {{
+            const q = window.__webjitQuiet;
+            if (!q) {{ resolve(false); return; }}
+            const changed = () => {{ q.cancelTimer(cap); q.listeners.delete(changed); resolve(true); }};
+            const cap = q.timer(() => {{ q.listeners.delete(changed); resolve(false); }}, {});
+            q.listeners.add(changed);
+        }})"#,
+            budget.as_millis()
+        );
+        self.page
+            .eval(&expression)
+            .await
+            .map(|v| v == true)
+            .map_err(err)
     }
 
     async fn url(&self) -> Result<String, SurfaceError> {

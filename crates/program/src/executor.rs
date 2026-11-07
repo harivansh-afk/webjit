@@ -331,24 +331,28 @@ impl Executor {
 
     async fn ready(&mut self, kind: &str, target: &str) -> Result<(), String> {
         let surface = self.surface.clone();
-        let deadline = Instant::now() + self.expect_wait;
         if self.env(surface.settle()).await? {
+            self.tree = None;
             return Ok(());
-        }
-        while Instant::now() < deadline {
-            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-            let surface = self.surface.clone();
-            match tokio::time::timeout_at(deadline.into(), self.env(surface.settle())).await {
-                Ok(Ok(true)) => return Ok(()),
-                Ok(Err(error)) => return Err(error),
-                _ => (),
-            }
         }
         self.record_observation(kind, target, "", Some("pending_render"));
         Err("incomplete pending_render: content is still loading; retry after it renders".into())
     }
 
+    fn rendered_tree(&mut self, kind: &str, target: &str) -> Result<(), String> {
+        if self
+            .tree
+            .as_ref()
+            .is_some_and(|t| t.root.states.iter().any(|s| s == "pending_render"))
+        {
+            self.record_observation(kind, target, "", Some("pending_render"));
+            return Err("incomplete pending_render: content changed during observation; retry after it settles".into());
+        }
+        Ok(())
+    }
+
     fn incomplete_tree(&mut self, kind: &str, target: &str) -> Result<(), String> {
+        self.rendered_tree(kind, target)?;
         let tree = self.tree.as_ref().unwrap();
         if tree.root.states.iter().any(|s| s == "partial") {
             let text = tree.root.prose();
@@ -939,7 +943,7 @@ impl Executor {
 
     async fn wait_pending_target(&mut self, target: &Target) -> Result<(), String> {
         self.observe().await?;
-        let deadline = Instant::now() + self.expect_wait;
+        let deadline = Instant::now() + webjit_cdp::budget::scaled(self.expect_wait);
         while self
             .resolve_write(self.tree.as_ref().unwrap(), target)
             .is_err()
@@ -962,7 +966,8 @@ impl Executor {
             {
                 break;
             }
-            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            let left = deadline.saturating_duration_since(Instant::now());
+            self.env(self.surface.clone().wait_for_change(left)).await?;
         }
         Ok(())
     }
@@ -1438,6 +1443,7 @@ impl Executor {
     }
 
     async fn check(&mut self, stmt: &Stmt) -> Result<(), String> {
+        self.rendered_tree("expect", &format!("{stmt:?}"))?;
         let Stmt::Expect {
             url,
             text,
@@ -1588,13 +1594,14 @@ impl Executor {
                     self.incomplete_tree("expect", &format!("{stmt:?}"))?;
                     self.count_evidence("No matches")?;
                 }
-                let deadline = Instant::now() + self.expect_wait;
+                let deadline = Instant::now() + webjit_cdp::budget::scaled(self.expect_wait);
                 loop {
                     self.observe().await?;
                     match self.check(stmt).await {
                         Ok(()) => break,
                         Err(_) if Instant::now() < deadline => {
-                            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                            let left = deadline.saturating_duration_since(Instant::now());
+                            self.env(self.surface.clone().wait_for_change(left)).await?;
                             let surface = self.surface.clone();
                             let _ = self.env(surface.settle()).await;
                             self.tree = None;

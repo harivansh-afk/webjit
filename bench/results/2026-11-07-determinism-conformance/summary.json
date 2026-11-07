@@ -1,0 +1,95 @@
+{
+  "load_command": "bench/conformance_under_load.sh",
+  "test_threads": 8,
+  "cpu_workers": 20,
+  "runs": [
+    {
+      "iteration": 1,
+      "passed": 61,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 90.57,
+      "host_load_at_start": "29.35 40.91 43.71 45/4163 2133013",
+      "log": "load-1.txt"
+    },
+    {
+      "iteration": 2,
+      "passed": 61,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 105.13,
+      "host_load_at_start": "48.12 44.02 44.55 68/4015 2156370",
+      "log": "load-2.txt"
+    },
+    {
+      "iteration": 3,
+      "passed": 61,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 111.78,
+      "host_load_at_start": "67.28 51.64 47.20 77/4009 2180092",
+      "log": "load-3.txt"
+    },
+    {
+      "iteration": 4,
+      "passed": 61,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 107.15,
+      "host_load_at_start": "77.50 60.12 50.77 54/3904 2205873",
+      "log": "load-4.txt"
+    },
+    {
+      "iteration": 5,
+      "passed": 61,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 104.28,
+      "host_load_at_start": "70.14 63.32 53.02 51/3984 2226428",
+      "log": "load-5.txt"
+    }
+  ],
+  "serial": {
+    "command": "cargo test --release --test conformance -- --ignored --test-threads=1",
+    "passed": 61,
+    "failed": 0,
+    "seconds": 448.27,
+    "log": "serial.txt"
+  },
+  "workspace": {
+    "command": "cargo test --workspace --release",
+    "passed": 312,
+    "failed": 0,
+    "ignored": 90
+  },
+  "clippy": {
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "exit_code": 0
+  },
+  "format": {
+    "command": "cargo fmt --all -- --check",
+    "exit_code": 0
+  },
+  "smoke": {
+    "results": "../2026-11-07-determinism-v1.jsonl",
+    "cold_passed": 5,
+    "warm_passed": 6,
+    "tasks_per_phase": 6,
+    "remaining": "wiki-table cold: host omitted initial release year absent from the General comparison table",
+    "execution_errors": 0,
+    "recovered_tool_deopts": [
+      {
+        "transcript": "../2026-11-07-determinism-v1/checkboxes-1-webjit-cold.json",
+        "error": "DEOPT at step 4: line 4: Traceback (most recent call last):\n  File \"<python-input-4>\", line 4, in <module>\n    if chk('checkbox @2'): click('checkbox @2')\n                           ~~~~~~~~~~~~~~~~~~~~\nRuntimeError: identical write already attempted in this program run; inspect its effect before continuing\nstatement:\nif chk('checkbox @2'): click('checkbox @2')\n\nurl https://the-internet.herokuapp.com/checkboxes\ntitle \"The Internet\"\nevidence:\nread checkbox @2 completeness=complete excerpt=role: checkbox name: value: null href: null states: checked disabled=false raw: typed: null\nclick checkbox \"\" (e107) kind=dom+value+focus before={\"states\":[\"checked=false\",\"disabled=false\"],\"value\":null} after=states=[\"focused\",\"checked\",\"disabled=false\"] value=null\nread checkbox @1 completeness=complete excerpt=role: checkbox name: value: null href: null states: checked=false disabled=false raw: typed: null\nnavigate https://the-internet.herokuapp.com/checkboxes kind=navigation state=unavailable"
+      },
+      {
+        "transcript": "../2026-11-07-determinism-v1/checkboxes-1-webjit-warm.json",
+        "error": "DEOPT at step 6: line 6: Traceback (most recent call last):\n  File \"<python-input-4>\", line 6, in <module>\n    click('checkbox @2')\n    ~~~~~~~~~~~~~~~~~~~~\nRuntimeError: identical write already attempted in this program run; inspect its effect before continuing\nstatement:\nif is_on('checkbox @2'):\n    click('checkbox @2')\n\nurl https://the-internet.herokuapp.com/checkboxes\ntitle \"The Internet\"\nevidence:\nread checkbox @2 completeness=complete excerpt=role: checkbox name: value: null href: null states: checked disabled=false raw: typed: null\nclick checkbox \"\" (e107) kind=dom+value+focus before={\"states\":[\"checked=false\",\"disabled=false\"],\"value\":null} after=states=[\"focused\",\"checked\",\"disabled=false\"] value=null\nread checkbox @1 completeness=complete excerpt=role: checkbox name: value: null href: null states: checked=false disabled=false raw: typed: null"
+      },
+      {
+        "transcript": "../2026-11-07-determinism-v1/wiki-table-1-webjit-cold.json",
+        "error": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    navigate('https://en.wikipedia.org/wiki/Comparison_of_programming_languages')\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete pending_render: content is still loading; retry after it renders\nstatement:\nnavigate('https://en.wikipedia.org/wiki/Comparison_of_programming_languages')\n\nurl https://en.wikipedia.org/wiki/Comparison_of_programming_languages\ntitle \"Comparison of programming languages - Wikipedia\"\ncandidate: e2418 searchbox \"Search Wikipedia\" [disabled=false]\ncandidate: e2492 heading \"Contents\"\ncandidate: e2564 heading \"Comparison of programming languages\"\ncandidate: e7386 radio \"Small\" [checked=false, disabled=false]\ncandidate: e7391 radio \"Standard\" [checked, disabled=false]\ne2415 form\n  e2418 searchbox \"Search Wikipedia\" [disabled=false]\n  e2425 button \"Search\" [disabled=false]\ne2488 navigation \"Contents\"\n  e2492 heading \"Contents\"\n  e2494 button \"Hide Contents\" [disabled=false]\ne2555 sectionheader\n  e2564 heading \"Comparison of programming languages\"\n  e2568 button \"12 languages\" [hasPopup=menu, disabled=false]\ne7400 form\n  e7386 radio \"Small\" [checked=false, disabled=false]\n  e7482 text \"Small\"\ne7400 form\n  e7482 text \"Small\"\n  e7391 radio \"Standard\" [checked, disabled=false]\n  e7483 text \"Standard\"\nevidence:\nread https://en.wikipedia.org/wiki/Comparison_of_programming_languages completeness=partial excerpt=\nnavigate https://en.wikipedia.org/wiki/Comparison_of_programming_languages kind=navigation state=unavailable"
+      }
+    ]
+  }
+}

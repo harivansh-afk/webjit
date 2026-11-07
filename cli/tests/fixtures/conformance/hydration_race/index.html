@@ -1,2 +1,24 @@
 <!doctype html><meta charset="utf-8"><title>Conformance hydration_race</title>
-<main><article id="content" aria-busy="true">STALE-SERVER-17</article></main><script>setTimeout(()=>{content.outerHTML="<article><p>FRESH-CLIENT-29</p></article>"},1800)</script>
+<main><article id="content">STALE-SERVER-17</article></main><script>
+// Deliberately no loading shell: a quiet-looking SSR tree is not hydrated.
+const mode = new URLSearchParams(location.search).get('mode');
+if (mode === 'blocked') content.setAttribute('aria-busy', 'true');
+else {
+  const root = {pendingLanes: 1};
+  const instance = {isMounted: false};
+  if (mode === 'react') document.body['__reactContainer$fixture'] = {stateNode: root};
+  if (mode === 'next') { window.__NEXT_DATA__ = {}; document.body['__reactContainer$fixture'] = {stateNode: root}; }
+  if (mode === 'vue') { document.body.setAttribute('data-v-app', ''); document.body.__vue_app__ = {_instance: instance}; }
+  if (mode === 'nuxt') window.$nuxt = {isHydrating: true};
+  setTimeout(() => requestIdleCallback(() => requestAnimationFrame(() => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => queueMicrotask(() => {
+      root.pendingLanes = 0; instance.isMounted = true;
+      if (window.$nuxt) window.$nuxt.isHydrating = false;
+      content.outerHTML = '<article><p>FRESH-CLIENT-29</p></article>';
+      channel.port1.close(); channel.port2.close();
+    });
+    channel.port2.postMessage(null);
+  })), 1800);
+}
+</script>

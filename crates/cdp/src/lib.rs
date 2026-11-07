@@ -4,6 +4,7 @@
 //! Attaches to a running Chrome (`--remote-debugging-port`) and retains action-attributed
 //! network recordings. Semantic page trees live in `webjit-lift`.
 
+pub mod budget;
 pub mod recording;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -55,6 +56,7 @@ type DocumentResponses = HashMap<(String, String), (String, u16)>;
 
 pub struct Connection {
     pub recording: Arc<Mutex<recording::Recording>>,
+    bodies_changed: Arc<tokio::sync::Notify>,
     tx: mpsc::Sender<String>,
     pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>,
     events: broadcast::Sender<Event>,
@@ -82,7 +84,7 @@ impl Connection {
             .no_proxy()
             .build()?
             .get(format!("{base}/json/version"))
-            .timeout(Duration::from_secs(3))
+            .timeout(budget::scaled(Duration::from_secs(3)))
             .send()
             .await
             .with_context(|| format!("no Chrome at {base}; start it with --remote-debugging-port"))?
@@ -97,8 +99,9 @@ impl Connection {
             max_frame_size: Some(MAX_CDP_BYTES),
             ..Default::default()
         };
-        let (ws, _) = tokio_tungstenite::connect_async_with_config(ws_url, Some(config), false)
-            .await
+        let (ws, _) = tokio::time::timeout(budget::scaled(Duration::from_secs(30)),
+            tokio_tungstenite::connect_async_with_config(ws_url, Some(config), false))
+            .await.context("Chrome websocket did not open within the load-scaled budget; restart the browser and retry")?
             .context("websocket")?;
         let (mut sink, mut stream) = ws.split();
         let (tx, mut rx) = mpsc::channel::<String>(256);
@@ -106,7 +109,9 @@ impl Connection {
         let pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>> = Default::default();
         let document_responses = Arc::new(Mutex::new(HashMap::new()));
         let recording = Arc::new(Mutex::new(recording::Recording::default()));
+        let bodies_changed = Arc::new(tokio::sync::Notify::new());
         let conn = Arc::new(Self {
+            bodies_changed: bodies_changed.clone(),
             recording: recording.clone(),
             document_responses: document_responses.clone(),
             tx,
@@ -194,6 +199,7 @@ impl Connection {
                         if let Some(i) = body_row {
                             let weak = weak.clone();
                             let recording = recording.clone();
+                            let bodies_changed = bodies_changed.clone();
                             let session = session.to_string();
                             let id = v["params"]["requestId"].clone();
                             tokio::spawn(async move {
@@ -224,6 +230,7 @@ impl Connection {
                                     None
                                 };
                                 recording.lock().unwrap().body(i, body);
+                                bodies_changed.notify_one();
                             });
                         }
                     }
@@ -263,13 +270,31 @@ impl Connection {
         if let Some(s) = session {
             msg["sessionId"] = Value::String(s.to_string());
         }
-        self.tx
-            .send(msg.to_string())
-            .await
-            .map_err(|_| anyhow!("connection closed"))?;
-        match tokio::time::timeout(timeout, rx).await {
-            Ok(Ok(r)) => r.map_err(|error| anyhow!("CDP {method} failed: {error:#}; {}", if method == "Page.navigate" || method == "Target.createTarget" { "check the URL and network connection, then retry" } else { "refresh the page and retry; if Chrome disconnected, run `webjit browser stop` first" })),
-            Ok(Err(_)) => bail!("connection closed during {method}"),
+        let started = std::time::Instant::now();
+        let timeout = budget::scaled(timeout);
+        let response = tokio::time::timeout(timeout, async {
+            self.tx
+                .send(msg.to_string())
+                .await
+                .map_err(|_| anyhow!("connection closed"))?;
+            rx.await
+                .map_err(|_| anyhow!("connection closed during {method}"))?
+        })
+        .await;
+        self.pending.lock().unwrap().remove(&id);
+        // Long-running evaluations intentionally await readiness. Only immediate
+        // protocol operations measure transport/renderer responsiveness.
+        if matches!(
+            method,
+            "Target.getTargets"
+                | "DOM.resolveNode"
+                | "Page.getLayoutMetrics"
+                | "Browser.getVersion"
+        ) {
+            budget::observe(started.elapsed());
+        }
+        match response {
+            Ok(r) => r.map_err(|error| anyhow!("CDP {method} failed: {error:#}; {}", if method == "Page.navigate" || method == "Target.createTarget" { "check the URL and network connection, then retry" } else { "refresh the page and retry; if Chrome disconnected, run `webjit browser stop` first" })),
             Err(_) => {
                 self.pending.lock().unwrap().remove(&id);
                 bail!("CDP {method} did not answer within {:?}; wait for the page to finish loading or use a smaller page, then retry", timeout)
@@ -280,9 +305,13 @@ impl Connection {
     /// Give already-finished responses time to deliver bodies. Continuous background
     /// traffic cannot indefinitely delay a run; late bodies retain body_truncated=true.
     pub async fn flush_recording(&self) {
-        let _ = tokio::time::timeout(Duration::from_secs(4), async {
-            while self.recording.lock().unwrap().bodies_pending != 0 {
-                tokio::time::sleep(Duration::from_millis(10)).await;
+        let _ = tokio::time::timeout(budget::scaled(Duration::from_secs(4)), async {
+            loop {
+                let changed = self.bodies_changed.notified();
+                if self.recording.lock().unwrap().bodies_pending == 0 {
+                    break;
+                }
+                changed.await;
             }
         })
         .await;
@@ -615,7 +644,7 @@ impl Page {
         // Redirects are explicit so each hop is authorized before credentials or bytes leave.
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
-            .timeout(Duration::from_secs(30))
+            .timeout(budget::scaled(Duration::from_secs(30)))
             .build()?;
         let mut method = reqwest::Method::from_bytes(method.as_bytes())?;
         let mut body = body;
@@ -985,7 +1014,7 @@ mod tests {
             let request: Value = serde_json::from_str(request.to_text().unwrap()).unwrap();
             assert_eq!(request["method"], "Network.getResponseBody");
             // Keep the socket open but never answer the body request.
-            tokio::time::sleep(Duration::from_secs(5)).await;
+            std::future::pending::<()>().await;
         });
         let conn = Connection::connect_ws(&format!("ws://{address}"))
             .await
@@ -999,7 +1028,7 @@ mod tests {
         .unwrap();
         let start = std::time::Instant::now();
         conn.flush_recording().await;
-        assert!(start.elapsed() < Duration::from_secs(4));
+        assert!(start.elapsed() < budget::scaled(Duration::from_secs(4)));
         assert_eq!(conn.recording.lock().unwrap().bodies_pending, 0);
         assert_eq!(
             conn.recording.lock().unwrap().rows[0]["response"]["body_truncated"],

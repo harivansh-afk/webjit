@@ -1,5 +1,90 @@
 # Offline browser conformance
 
+## Determinism audit (2026-11-06)
+
+The readiness deadline limits resource use; elapsed time never establishes readiness.
+Budgets scale by the larger of host load per available CPU and a decaying high-water
+mark of immediate CDP round-trip latency (1–64 times the base budget). Renderer
+DOM size (1-4 times), already observed work (up to three base budgets), and
+subsequent long-task duration/mutation activity (up to four times) add bounded
+credits before or during the readiness wait. Busy scans are measured as renderer
+work; successful certificates avoid scanning the whole DOM again at every stamp. A permanently busy page still terminates with incomplete evidence.
+
+| Location | Previous mechanism | Current mechanism |
+| --- | --- | --- |
+| `crates/settle/src/lib.rs`, `readiness.js` | 50 ms without mutations; fetch/XHR only; fixed 5 s cap | Scheduled timers, frames, idle callbacks and MessageChannel work must finish; document load, framework/busy markers and an idle checkpoint certify a mutation generation; scaled deadline with measured activity credits |
+| `crates/settle/src/lib.rs` network fence | Blocking requests older than 2 s silently ignored; 50 ms quiet timer | Request completion/failure events; age never makes a blocking request complete; bounded exhaustion returns false |
+| `crates/settle/src/navigation.rs` | 2 s navigation cap; DCL plus 300 ms quiet could substitute for load | Scaled navigation budget and actual main-frame load/same-document events, followed by native stability and renderer readiness |
+| `cli/src/surface.rs` tree/read | Cache fresh for 500 ms; readiness checked after ordinary lift | Document/mutation certificates validate cache entries and bracket complete/subtree materialization; changed reads retry within budget, then return incomplete |
+| `cli/src/surface.rs` scroll | Wheel enqueue reply followed by quiet/read could precede compositor scroll | CDP synthesized-scroll completion acknowledges the applied gesture before settle/effect/read |
+| `cli/src/surface.rs` hit testing | 1 s total; frame or 50 ms timer; 60 ms after miss | Scaled budget; actual stable frames, re-scroll and retry on missing/intercepted hits; repeated stable covering node is a deterministic obstruction; exhaustion reports incomplete actionability |
+| `crates/program/src/executor.rs` | 50 ms readiness/pending-target sleeps; 250 ms expect polling; fixed 10 s guard budget | Surface readiness owns its budget; pending targets/guards await page activity, with scaled guard budgets; no repeated writes after uncertain dispatch |
+| `crates/program/src/python.rs` | 50 ms read/wait polling; independent read retry budget; fixed 60 s program cap | Browser owns consistent-read retries; custom surfaces may retry transient changes after activity, never exhausted budgets; scaled wait/program budgets |
+| `crates/cdp/src/lib.rs` | Fixed 3/30 s HTTP/CDP timeouts; 10 ms recording-body polling | Load/latency-scaled deadlines; response/closure signals; body completion notification; timed-out bodies remain truncated |
+| `cli/src/browser.rs` | Fixed-count 100 ms startup/shutdown polling and 1 s HTTP timeout | Scaled deadlines, launch/progress-dependent backoff and scaled HTTP timeout; only a successful CDP response establishes startup readiness |
+| `cli/tests/conformance.rs` | Fixed 18 s command deadline, 5 ms child polling, 2 ms HTTP accept polling | Baseline subprocess measurement plus live load scaling; child completion channel and blocking accept with explicit shutdown wakeup; scaled socket budgets |
+
+The existing 61 tests now include a hydration case with no loading marker, chained
+timer/idle/frame/MessageChannel work, simulated React/Next/Vue/Nuxt pending markers,
+and permanently blocked hydration that must report `ready=false` and incomplete
+`pending_render` evidence. The overlay case also covers a scroll-induced temporary
+cover and verifies exactly one dispatched click. These fixtures test the supported
+signals, not particular installed framework versions. The native frame pump keeps
+headless/background renderer scheduling alive across navigations; application
+frames remain pending work, and no timer can impersonate a completed frame.
+
+Instrumentation is installed before scripts in future documents. Late attachment
+cannot discover arbitrary callbacks that were scheduled before instrumentation;
+unmarked work outside the tracked APIs, private framework internals, cross-origin
+frames and future external events have no universal browser hydration oracle.
+Continuous scheduled work conservatively exhausts the budget rather than certifying
+SSR content. A complete read certifies one unchanged observed generation, not all
+future page state. CDP or renderer failure remains an error, never complete evidence.
+
+Reproduce five consecutive loaded runs, each with eight conformance threads and one
+busy loop on every available CPU:
+
+```sh
+bench/conformance_under_load.sh
+```
+
+The script resolves Cargo's emitted test executable before starting CPU workers,
+then runs that exact binary with `--ignored --test-threads=8` on every iteration.
+This avoids Git-version build-script relinking between iterations. It preserves logs in `.local/determinism/load-{1..5}.log`,
+stops its own CPU workers on exit, and leaves each test's isolated browser cleanup
+to the harness. It never attaches to port 19222.
+
+## Verification on determinism (2026-11-07)
+
+| Exact command | Result |
+| --- | --- |
+| `cargo build --release` | PASS |
+| `cargo test --workspace --release` | 312 passed, 0 failed, 90 ignored |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS |
+| `cargo fmt --all` and `cargo fmt --all -- --check` | PASS |
+| `bench/conformance_under_load.sh` | **5/5 green**, each 61 passed, 0 failed; eight threads, 20 CPU workers |
+| `cargo test --release --test conformance -- --ignored --test-threads=1` | **61/61**, 448.27 s, concurrent load retained |
+| `uv run bench/measure.py run --tasks dropdown,checkboxes,books-price,dynamic-loading,form-multi,wiki-table --arms webjit --label determinism-v1` | **5/6 cold, 6/6 warm**, zero execution errors |
+
+The five loaded suite times were 90.57, 105.13, 111.78, 107.15 and 104.28 seconds.
+They exclude compilation. Initial host load averages ranged from 29.35 to 77.50;
+a workspace release build and other concurrent work contributed additional load.
+The script reaped its 20 workers. See the [summary and raw conformance logs](../bench/results/2026-11-07-determinism-conformance/summary.json).
+
+The strict smoke finish line remains **unmet for wiki-table cold**. The live General
+comparison table has no release-year column; the host returned Python's purpose
+and explicitly stopped without following Python's article for the year. The
+expected `1991` token was missing. All other tasks passed both phases, including
+dynamic loading. See [all smoke results](../bench/results/2026-11-07-determinism-v1.jsonl)
+and their linked raw transcripts. The benchmark goal and expected tokens retain
+the requested contract; clarifying which linked source may supply the year is a
+benchmark decision. Raw transcripts also contain three recovered tool deopts:
+Wikipedia's first cold navigation exhausted its readiness budget and failed closed;
+two checkbox calls hit the existing identical-write guard. Zero execution errors
+means the harness/model runs completed, not that every tool attempt succeeded.
+
+## Historical red baseline
+
 Baseline on branch `conformance`, product revision `c8b7d32`, 2026-11-06: **1 PASS, 54 FAIL**, all 55 cases completed in **68.34 s** with four test threads on stock Chromium 149.0.7827.114. FAIL is intentional: these are executable requirements for the later implementation job. Missing metadata alone fails a case even when the answer is correct; the table distinguishes those cases from content/action failures. Product code is unchanged.
 
 ```sh

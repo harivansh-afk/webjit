@@ -524,8 +524,12 @@ pub trait Surface: Send + Sync {
     async fn select(&self, r: Ref, value: &str) -> Result<Effect, SurfaceError>;
     async fn key(&self, keys: &str) -> Result<Effect, SurfaceError>;
     async fn scroll(&self, dy: i64) -> Result<(), SurfaceError>;
-    /// Wait until the page is quiet. Returns false on timeout (the caller proceeds anyway).
+    /// Wait until ready. False means incomplete evidence; callers must fail closed.
     async fn settle(&self) -> Result<bool, SurfaceError>;
+    /// Wait for page activity when a guard or pending target needs new evidence.
+    async fn wait_for_change(&self, _budget: std::time::Duration) -> Result<bool, SurfaceError> {
+        self.settle().await
+    }
     /// Cumulative time inside existing settle waits, if the surface measures it.
     fn settle_time_ms(&self) -> Option<f64> {
         None
