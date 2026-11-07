@@ -839,6 +839,11 @@ fn storage_diagnostic(roots: &[std::path::PathBuf]) -> serde_json::Value {
                 "atlas (URLs/source rows/response samples)"
             } else if path.components().any(|p| p.as_os_str() == "runs") {
                 "recordings (URLs/bodies/actions)"
+            } else if path
+                .components()
+                .any(|p| p.as_os_str() == "chrome" || p.as_os_str() == "browser")
+            {
+                "browser downloads (installed Chrome builds)"
             } else {
                 "state/logs (tabs/refs/tasks/diagnostics)"
             };
