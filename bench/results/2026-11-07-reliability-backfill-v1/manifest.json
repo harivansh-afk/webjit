@@ -1,0 +1,114 @@
+{
+  "mode": "backfill",
+  "tasks": [
+    {
+      "id": "wiki-search",
+      "goal": "Start at https://en.wikipedia.org/wiki/Main_Page. Use Wikipedia search for Rust programming language, visit the search results and then the Rust article. Read its introduction and report the language name and the three properties emphasized in its opening description. Read only; actually visit the intermediate pages.",
+      "expect": [
+        "Rust",
+        "performance",
+        "type safety",
+        "concurrency"
+      ],
+      "source": "tasks.json:wiki-search, expanded to search results then article",
+      "root": "https://en.wikipedia.org/",
+      "backfill": true,
+      "census_id": "wiki-search",
+      "data_source": "MediaWiki API and JSON-LD"
+    },
+    {
+      "id": "pypi-history",
+      "goal": "Start at https://pypi.org/project/httpx/. Open Release history, then open the pinned 0.28.1 release. Report that release's version and release date in YYYY-MM-DD format. Read only; visit the history and release pages rather than answering from memory.",
+      "expect": [
+        "0.28.1",
+        "2024-12-06"
+      ],
+      "source": "tasks.json:pypi, expanded through release history",
+      "root": "https://pypi.org/",
+      "backfill": true,
+      "census_id": "pypi",
+      "data_source": "PyPI JSON API and release feed"
+    },
+    {
+      "id": "mdn-methods",
+      "goal": "Start at https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array. Open the map method documentation, then follow its See also link to flatMap. On flatMap read Parameters and report the two method parameter names and the three callback argument names, preserving the documented spelling. Read only; visit both method pages.",
+      "expect": [
+        "callbackFn",
+        "thisArg",
+        "element",
+        "index",
+        "array"
+      ],
+      "source": "tasks.json:mdn-parameters, expanded to Array then map then flatMap",
+      "root": "https://developer.mozilla.org/",
+      "backfill": true,
+      "census_id": "mdn-parameters",
+      "data_source": "MDN network JSON and documentation feed"
+    },
+    {
+      "id": "github-tag",
+      "goal": "Start at https://github.com/python/cpython. Open the repository's Tags listing, then the v3.12.0 tag/release page (you may navigate to the pinned tag URL after visiting Tags). Report the tag name, the short commit hash shown and the signer username. Read only; visit Tags and the specific tag page, and read the values live.",
+      "expect": [
+        "v3.12.0",
+        "0fb18b0",
+        "Yhg1s"
+      ],
+      "source": "new: pinned GitHub tag metadata rather than changing repository counts",
+      "root": "https://github.com/",
+      "backfill": true,
+      "census_id": "github-language",
+      "data_source": "GitHub hydration and API"
+    },
+    {
+      "id": "hn-comment",
+      "goal": "Start at https://news.ycombinator.com/. Navigate to the archived discussion https://news.ycombinator.com/item?id=8863, then open the permalink of BrandonM's top-level comment beginning 'I have a few qualms'. Report the story title, that comment's author and the filesystem tool it names for mounting an FTP account locally. Read only; visit the discussion and the comment permalink.",
+      "expect": [
+        "Dropbox",
+        "BrandonM",
+        "curlftpfs"
+      ],
+      "source": "new: archived Hacker News discussion and comment permalink",
+      "root": "https://news.ycombinator.com/",
+      "backfill": true,
+      "census_id": "hn-top",
+      "data_source": "Hacker News Firebase API; census observed feed"
+    },
+    {
+      "id": "docs-buffer",
+      "goal": "Start at https://docs.rs/crate/itoa/1.0.15. Open this pinned version's Documentation, then the Buffer struct page. Report the crate version, the method that creates a buffer and the method that formats an integer, preserving their API names. Include the formatted output string in the documented example. Read only; visit the documentation index and struct page.",
+      "expect": [
+        "1.0.15",
+        "new",
+        "format",
+        "1234"
+      ],
+      "source": "new: versioned Rust documentation API traversal",
+      "root": "https://docs.rs/",
+      "backfill": true,
+      "census_id": "docs-dependencies",
+      "data_source": "docs.rs hydration and crate metadata"
+    }
+  ],
+  "arms": [
+    "webjit",
+    "agent-browser"
+  ],
+  "repeats": 1,
+  "model": "sonnet",
+  "parallel": 1,
+  "prompt": "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n",
+  "git_commit": "702fec97827ea82a16a148a068d35d4edf5b6948",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.worktrees/reliability/.local/bench/2026-11-07-reliability-backfill-v1/webjit",
+  "webjit_sha256": "c9824bdd959807b1f005cc3ae22d73ee88f68dacdc8e80eddcdcf923d45f5e58",
+  "harness_sha256": "bf971fe6bbe34ac1e25af5f6081998206589bbcfb405b082e98034f706b16297",
+  "runner_sha256": "c07174458c86ea73406d00a6d6deca9c82cde311411394a73db29449c780ed1e",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": "agent-browser 0.41.2",
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "guidance_sha256": {
+    "webjit": "432a0cce47f71e25b1e4eed7c88d7f26fdd356410e077745be92baf739470b78",
+    "agent-browser": "73d6d88a67caf7f9bd88c9d43a3bb91454d61827d986dc06b4afc4d2790e2484"
+  },
+  "chromium_version": "Chromium 149.0.7827.114",
+  "backfill_method": "emulated: webjit look <root> (backfill command unavailable)"
+}

@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-11-07T03:17:07.655035+00:00",
+  "concurrent_cold_results": "bench/results/2026-11-07-reliability-v1.jsonl",
+  "cold_completed_attempts": 92,
+  "cold_completed_task_counts": {
+    "pypi-history": 10,
+    "wiki-search": 10,
+    "mdn-methods": 10,
+    "books-next": 10,
+    "books-travel": 10,
+    "hn-comment": 10,
+    "docs-buffer": 10,
+    "quotes-author": 10,
+    "github-tag": 2,
+    "books-poetry": 10
+  },
+  "cold_only_remaining_task": "github-tag",
+  "backfill_parallel": 1,
+  "maximum_concurrent_browsers": 2,
+  "method": "All nine other cold tasks finished, including browser cleanup. Run one backfill worker alongside the sole remaining cold GitHub worker.",
+  "finished_utc": "2026-11-07T03:49:32.546712+00:00"
+}

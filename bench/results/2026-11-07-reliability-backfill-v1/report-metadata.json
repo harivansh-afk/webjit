@@ -1,0 +1,13 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--script",
+    "bench/reliability.py",
+    "report",
+    "bench/results/2026-11-07-reliability-backfill-v1.jsonl"
+  ],
+  "exit_code": 1,
+  "analysis_harness_sha256": "b9dc5fdddefe47e008a5bfdd2fc77d8029fddd66a1a37f685a25d0dbd52c26bd",
+  "results_sha256": "5878e825487a62b11ac38f14cae998bfd56f08a81281d2207a1bedb5cbd4c4b4"
+}

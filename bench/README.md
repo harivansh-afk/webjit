@@ -64,7 +64,8 @@ merely repeats the goal. It does not inspect screenshots or grade factual truth.
 ## Isolation and tool guidance
 
 - Both arms get exactly the same user prompt and inherit the same model/auth
-  environment; neither supplies `--model`. The actual model is recorded from
+  environment. `--model NAME` pins both arms; omitting it uses the CLI default.
+  The actual model is recorded from
   Claude's JSON, and fallback/multi-model routing is rejected.
 - `--bare --setting-sources '' --disable-slash-commands` excludes user/project
   settings, CLAUDE.md discovery, installed skills/plugins, hooks, and auto-memory.
@@ -252,3 +253,67 @@ official screenshot-based WebJudge protocol or a calibrated leaderboard score.
 The [four-task development sample](results/2026-11-06-omw-verified-release/validation.md)
 does not establish frontier performance;
 that requires the full public split, repeats, and an explicitly comparable protocol.
+
+## Reliability release gate
+
+Use the ten-task [reliability cohort](reliability-tasks.json) instead of the full
+83-task OMW matrix for a small repeated regression gate:
+
+```sh
+uv run --script bench/reliability.py run --repeats 5 --arms webjit,agent-browser \
+  --model sonnet --phase cold --parallel 2 --label reliability-release
+uv run --script bench/reliability.py report bench/results/<date>-reliability-release.jsonl
+uv run --script bench/reliability.py backfill --model sonnet --parallel 2 --label reliability-prepared
+uv run --script bench/test_reliability.py
+uv run --script bench/test_measure.py
+```
+
+`reliability.py` calls `measure.run_one` and shares its arm guidance and substring
+judge. It permits only the two headless arms and at most two workers. Defaults
+are five repeats, both arms, Sonnet, cold, two workers. Each repeat resets all
+learned data and uses a private browser profile. No model judge is called.
+Five tasks extend `tasks.json`; five add new navigation questions. The census
+record for every site loaded normally. The cohort spans eight hosts; Books to
+Scrape supplies three tasks. Prompts require two transitions or a filter;
+fixed answer substrings check content, not whether every required transition
+occurred. Pinning releases avoids changing version/count answers.
+
+The report includes planned tasks even when no rows exist. The release gate
+requires every planned webjit attempt to pass, at least 50 webjit attempts,
+and no missing baseline rows. Failed attempts remain terminal on resume; use
+a new label for a new measurement. Repeating an identical command resumes
+missing runs only; changed tasks, repeats, model, versions, parallelism,
+guidance, runner or binary require a new label. A saved executable is frozen
+per label; Git commit changes alone do not prevent resume. State is removed
+after each completed attempt to bound disk usage. JSON transcripts, stderr,
+guidance, source/binary hashes, versions and the original manifest remain.
+Results must be reported with that manifest, not a later task definition.
+
+Wall includes agent/browser startup and excludes cleanup. Tokens include all
+four input/output/cache categories. Medians and nearest-rank p90 include failed
+attempts with metrics; p90 of five observations is the maximum. Summary wall
+and token ratios divide the pooled webjit median by the pooled agent-browser
+median. Rows retain turns, costs and `deopts` counted from MCP `DEOPT` observations or JSON counters only in
+transcript tool results; agent prose and submitted code do not count.
+Reports re-read transcripts for deopts; missing raw output makes that count
+unavailable. Unavailable metrics remain absent, not zero. Both `run` and `report` exit 1
+when the release gate fails, including incomplete matrices or fewer than 50
+webjit attempts. `--dry-run` lists the planned 100 invocations and resume skips
+without requiring a binary, browser or Claude credentials.
+
+`backfill` selects the six marked platform/API-bearing tasks and measures each
+exactly once per arm. Every webjit task starts with independent empty storage,
+runs `webjit backfill <root>`, stops that browser, then receives a new browser
+profile/HOME/state/runtime with learned webjit data retained. If `backfill` is
+absent from the frozen binary's help, preparation explicitly uses
+`webjit look <root>` instead. The manifest and report say which method ran;
+preparation artifacts retain argv, stdout/stderr, wall and a learned-file
+inventory. Root preparation never executes the task. The existing runner's
+`warm` storage mechanism implements this **cold-after-backfill** measurement;
+rows distinguish that phase from ordinary second-task warm runs. Agent-browser
+gets empty cold storage. Preparation time is separate from timed task wall;
+this is first-task latency after preparation, not total install time. Failed
+preparation fails the comparison. The six-run backfill gate requires six passes
+and complete baseline rows, rather than the release matrix's 50 attempts.
+Compare these paired costs with the corresponding cold cohort to assess
+possible upside; one attempt cannot establish a causal backfill speedup.

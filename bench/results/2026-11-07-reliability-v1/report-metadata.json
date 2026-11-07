@@ -1,0 +1,13 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--script",
+    "bench/reliability.py",
+    "report",
+    "bench/results/2026-11-07-reliability-v1.jsonl"
+  ],
+  "exit_code": 1,
+  "analysis_harness_sha256": "b9dc5fdddefe47e008a5bfdd2fc77d8029fddd66a1a37f685a25d0dbd52c26bd",
+  "results_sha256": "3fa1e55d1ed2f3f44dc7c7cd49a1bf0dd58eac387e40644fb9894478dc343f17"
+}
