@@ -26,6 +26,21 @@ cargo build --release
 cargo test --release --test conformance -- --ignored --test-threads=1
 ```
 
+The long-poll readiness regressions can also run alone:
+
+```sh
+cargo test --release --test conformance readiness_ -- --ignored --test-threads=1
+```
+
+`readiness_long_poll_and_interval_settle_under_one_second` requires navigation
+and a complete five-item read in less than one second while an XHR receives no
+response and a harmless interval remains alive. The background-transports case
+also keeps response bodies open after headers, opens EventSource/WebSocket
+connections, and polls a local JSON endpoint every 40 ms. The fixture server
+retains these sockets without blocking other requests and closes them on teardown.
+Neither case needs public network access. The existing continuous-DOM-activity
+case must still report incomplete budget evidence.
+
 The audit counted 61 cases. This branch already had 69 before slice 8 (eight
 execution-error regressions were added after the audit). Slice 8 preserves them,
 adds one browser cleanup acceptance case and the strict T7–T11 audit group. Two

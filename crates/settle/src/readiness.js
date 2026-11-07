@@ -1,5 +1,10 @@
 (() => {
-  if (window.__webjitQuiet) return;
+  if (window.__webjitQuiet) {
+    // A tab instrumented by an older CLI keeps its hook until navigation.
+    // Let the new action boundary leave that document without a TypeError.
+    window.__webjitQuiet.restart ||= window.__webjitQuiet.touch;
+    return;
+  }
   const q = window.__webjitQuiet = {pending: 0, mutations: 0, requests: 0, workMs: 0, version: 0, certified: -1, listeners: new Set()};
   // Streaming DOM digest: no full outerHTML or retained document strings per
   // action. A ceiling fails before dispatch instead of comparing an excerpt.
@@ -42,7 +47,14 @@
   const pump = () => q.frame(pump);
   q.frame(pump);
   q.lastChange = performance.now();
-  const touch = q.touch = () => { q.lastChange = performance.now(); q.version++; for (const f of Array.from(q.listeners)) f(); };
+  const notify = () => { for (const f of Array.from(q.listeners)) f(); };
+  const touch = q.touch = () => { q.lastChange = performance.now(); q.version++; notify(); };
+  // Admit startup/action data work for a bounded window, not until the network
+  // goes silent. A poll may return headers and then stream forever. Its eventual
+  // DOM writes still invalidate the certificate after it leaves this cohort.
+  const requestWindowMs = 500;
+  q.requestUntil = performance.now() + requestWindowMs;
+  q.restart = () => { q.requestUntil = performance.now() + requestWindowMs; touch(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
   const observed = new WeakSet();
@@ -111,21 +123,40 @@
   };
   q.inflight = new Map();
   let requestId = 0;
-  const start = url => { const id = ++requestId; q.inflight.set(id, String(url)); q.pending++; q.requests++; touch(); return id; };
-  const end = id => { q.inflight.delete(id); q.pending--; touch(); };
+  const end = id => {
+    const request = q.inflight.get(id);
+    if (!request) return;
+    q.cancelTimer(request.expire); q.inflight.delete(id); q.pending--; notify();
+  };
+  const start = url => {
+    q.requests++;
+    if (performance.now() > q.requestUntil) return null;
+    const id = ++requestId;
+    q.inflight.set(id, {url: String(url), expire: q.timer(() => end(id), requestWindowMs)});
+    q.pending++; notify(); return id;
+  };
   const f = window.fetch;
   window.fetch = function(...a) { const id = start(a[0] && a[0].url || a[0]); try { return f.apply(this, a).finally(() => end(id)); } catch (e) { end(id); throw e; } };
-  const send = XMLHttpRequest.prototype.send;
+  const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+  const urls = new WeakMap();
+  XMLHttpRequest.prototype.open = function(method, url, ...args) {
+    const result = open.call(this, method, url, ...args);
+    urls.set(this, typeof url === 'string' ? url : 'XMLHttpRequest'); return result;
+  };
   XMLHttpRequest.prototype.send = function(...a) {
-    const id = start("XMLHttpRequest"); let done = false; const fin = () => { if (!done) { done = true; end(id); } };
+    const id = start(urls.get(this) || "XMLHttpRequest"); let done = false; const fin = () => { if (!done) { done = true; end(id); } };
     this.addEventListener('loadend', fin, {once: true});
     try { return send.apply(this, a); } catch (e) { fin(); throw e; }
   };
   // Preserve imminent one-shot hydration work, bounded to two seconds.
   // Long housekeeping timers and animation loops are not readiness signals.
   // Explicit framework hydration and requests retain their independent fences.
-  const begin = () => { q.pending++; touch(); };
-  const complete = () => microtask(() => { q.pending--; touch(); });
+  // Pending work gates readiness while it runs, but a callback with no DOM
+  // effect must not change the content generation or restart DOM stability.
+  // In particular, performance observers can schedule callbacks during an AX
+  // capture. Treating those callbacks as mutations causes an endless re-lift.
+  const begin = () => { q.pending++; notify(); };
+  const complete = () => microtask(() => { q.pending--; notify(); });
   const instrument = (schedule, cancel, name, cancelName) => {
     const work = new Set();
     window[name] = function(callback, ...args) {
@@ -196,8 +227,8 @@
     return false;
   };
   let checkpoint = false;
-  q.reason = () => document.readyState === 'loading' ? 'document' : q.inflight.size ? 'requests:' + Array.from(q.inflight.values()).join(',') : q.pending ? 'scheduled-work:' + q.pending :
-    performance.now() - q.lastChange < 150 ? 'mutation-or-request-quiescence' : q.frameworkBusy() ? 'hydration' : q.scanBusy();
+  q.reason = () => document.readyState === 'loading' ? 'document' : q.inflight.size ? 'requests:' + Array.from(q.inflight.values(), r => r.url).join(',') : q.pending ? 'scheduled-work:' + q.pending :
+    performance.now() - q.lastChange < 150 ? 'dom-quiescence' : q.frameworkBusy() ? 'hydration' : q.scanBusy();
   q.checkpoint = () => {
     if (checkpoint || q.ready()) return;
     checkpoint = true;
@@ -211,6 +242,6 @@
   };
   q.ready = () => document.readyState !== 'loading' && !q.pending && q.certified === q.version && !q.frameworkBusy();
   q.stamp = () => q.ready() ? [performance.timeOrigin, q.version] : null;
-  addEventListener('DOMContentLoaded', touch); addEventListener('load', touch);
+  addEventListener('DOMContentLoaded', q.restart); addEventListener('load', touch);
   try { new PerformanceObserver(list => { for (const entry of list.getEntries()) q.workMs += entry.duration; }).observe({type: 'longtask', buffered: true}); } catch (_) {}
 })();

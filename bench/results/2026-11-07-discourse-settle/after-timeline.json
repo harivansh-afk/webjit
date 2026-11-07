@@ -1,0 +1,3166 @@
+{
+  "requests": [
+    {
+      "start_s": 0.0822,
+      "type": "Document",
+      "url": "https://meta.discourse.org/latest?order=created",
+      "response_s": 0.5311,
+      "mime": "text/html",
+      "end_s": 0.8072
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/automation_main.Bb-bmg-9kwhngbl.digested.js",
+      "response_s": 0.7517,
+      "mime": "text/javascript",
+      "end_s": 0.7517
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/boards_main.rEJC10-fy3n3ewr.digested.js",
+      "response_s": 0.8094,
+      "mime": "text/javascript",
+      "end_s": 0.8113
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/chat_main.BQSzuc-fj7bnf4q.digested.js",
+      "response_s": 1.7334,
+      "mime": "text/javascript",
+      "end_s": 1.7336
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/checklist_main.Baa4Ik-mqwr7550.digested.js",
+      "response_s": 0.789,
+      "mime": "text/javascript",
+      "end_s": 0.789
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-ai_main.DKaRgk-j4lgojv0.digested.js",
+      "response_s": 0.9958,
+      "mime": "text/javascript",
+      "end_s": 0.9958
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-assign_main.BlymgY-ic1gzukh.digested.js",
+      "response_s": 0.8072,
+      "mime": "text/javascript",
+      "end_s": 0.8072
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-cakeday_main.Bc0WCv-r71not4f.digested.js",
+      "response_s": 0.7661,
+      "mime": "text/javascript",
+      "end_s": 0.7661
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-chat-integration_main.BTajIK-a8i2m19f.digested.js",
+      "response_s": 0.7555,
+      "mime": "text/javascript",
+      "end_s": 0.7555
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-customer-flair-plugin_main.CurrNz-qbxxejhe.digested.js",
+      "response_s": 0.7547,
+      "mime": "text/javascript",
+      "end_s": 0.7547
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-data-explorer_main.2sd7e2-g84h8qpy.digested.js",
+      "response_s": 0.7944,
+      "mime": "text/javascript",
+      "end_s": 0.7944
+    },
+    {
+      "start_s": 0.6239,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-deprecation-collector_main.Bz1iE3-61x31e4c.digested.js",
+      "response_s": 0.8084,
+      "mime": "text/javascript",
+      "end_s": 0.8087
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-details_main.hWoK3j-il5pj3p3.digested.js",
+      "response_s": 0.8209,
+      "mime": "text/javascript",
+      "end_s": 0.821
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-doc-categories_main.B0l1DL-5bbus1dh.digested.js",
+      "response_s": 1.5626,
+      "mime": "text/javascript",
+      "end_s": 1.5626
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-events_main.CJ2ZdO-ocvw7554.digested.js",
+      "response_s": 1.7258,
+      "mime": "text/javascript",
+      "end_s": 1.7259
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-gamification_main.D92TOk-cnupn3mz.digested.js",
+      "response_s": 0.8562,
+      "mime": "text/javascript",
+      "end_s": 0.8562
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-github_main.DkPy2_-sfk73ukc.digested.js",
+      "response_s": 0.8227,
+      "mime": "text/javascript",
+      "end_s": 0.8227
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-hubspot_main.ClfdyH-prdma8cz.digested.js",
+      "response_s": 0.8163,
+      "mime": "text/javascript",
+      "end_s": 0.8163
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-lazy-videos_main.raLewU-h58zag4g.digested.js",
+      "response_s": 0.8562,
+      "mime": "text/javascript",
+      "end_s": 0.8569
+    },
+    {
+      "start_s": 0.6242,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-local-dates_main.BgJnmu-ec8fq3qh.digested.js",
+      "response_s": 1.5007,
+      "mime": "text/javascript",
+      "end_s": 1.5008
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-math_main.B1NAOI-1ec2si7y.digested.js",
+      "response_s": 1.502,
+      "mime": "text/javascript",
+      "end_s": 1.502
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-new-features-feeds_main.QeAHoB-s01h4obo.digested.js",
+      "response_s": 1.4189,
+      "mime": "text/javascript",
+      "end_s": 1.4189
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-personalized-feed_main.Cn1NQa-94ywh8i7.digested.js",
+      "response_s": 1.502,
+      "mime": "text/javascript",
+      "end_s": 1.5021
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-presence_main.CbW2Z--qpmmxhul.digested.js",
+      "response_s": 1.4189,
+      "mime": "text/javascript",
+      "end_s": 1.4191
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-reactions_main.Bx39fk-lhjib6ff.digested.js",
+      "response_s": 1.5563,
+      "mime": "text/javascript",
+      "end_s": 1.5564
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-rewind_main.Cjg4ta-n2973hj1.digested.js",
+      "response_s": 1.5627,
+      "mime": "text/javascript",
+      "end_s": 1.5628
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-saved-searches_main.CC_hA2-ol2k36ih.digested.js",
+      "response_s": 1.0008,
+      "mime": "text/javascript",
+      "end_s": 1.0008
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-solved_main.DjL0x4-o2hctp92.digested.js",
+      "response_s": 1.5618,
+      "mime": "text/javascript",
+      "end_s": 1.5619
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-suggested-edits_main.OSfPAg-bebit67a.digested.js",
+      "response_s": 1.5615,
+      "mime": "text/javascript",
+      "end_s": 1.5618
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-templates_main.DIkTd9-oxcjioca.digested.js",
+      "response_s": 1.5619,
+      "mime": "text/javascript",
+      "end_s": 1.5619
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-theme-install-button_main.QvEMKc-a4cy1h06.digested.js",
+      "response_s": 1.0866,
+      "mime": "text/javascript",
+      "end_s": 1.0867
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-topic-voting_main.DDRbYz-lfagyknd.digested.js",
+      "response_s": 1.4939,
+      "mime": "text/javascript",
+      "end_s": 1.4939
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-user-notes_main.BfimaT-fidbad7p.digested.js",
+      "response_s": 1.0896,
+      "mime": "text/javascript",
+      "end_s": 1.0896
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-workflows_main.D-j3Ya-1yijthkz.digested.js",
+      "response_s": 1.5619,
+      "mime": "text/javascript",
+      "end_s": 1.5619
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-yearly-review_main.e0Qvzt-cux31iu3.digested.js",
+      "response_s": 1.0895,
+      "mime": "text/javascript",
+      "end_s": 1.0895
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/footnote_main.DEFmzz-i5ay7qv3.digested.js",
+      "response_s": 1.4966,
+      "mime": "text/javascript",
+      "end_s": 1.4966
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/plugins/footnote_extra-95ffab71.js",
+      "response_s": 1.7333,
+      "mime": "text/javascript",
+      "end_s": 1.7333
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/hosted-site_main.RBZRzf-ozyoe8ci.digested.js",
+      "response_s": 1.4964,
+      "mime": "text/javascript",
+      "end_s": 1.4964
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/live_main.DhmrgA-9mnwlw0i.digested.js",
+      "response_s": 1.7376,
+      "mime": "text/javascript",
+      "end_s": 1.7377
+    },
+    {
+      "start_s": 0.6243,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/poll_main.BF2vjL-5re9ypo0.digested.js",
+      "response_s": 1.7127,
+      "mime": "text/javascript",
+      "end_s": 1.7128
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/spoiler-alert_main.DbmNra-exjv4itp.digested.js",
+      "response_s": 1.5005,
+      "mime": "text/javascript",
+      "end_s": 1.5005
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/automation_chunk.B05OvtFu-9kwhngbl.digested.js",
+      "response_s": 1.0866,
+      "mime": "text/javascript",
+      "end_s": 1.0896
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/boards_chunk.UELpcUsl-fy3n3ewr.digested.js",
+      "response_s": 1.0866,
+      "mime": "text/javascript",
+      "end_s": 1.0896
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/chat_chunk.DXcD4IWy-fj7bnf4q.digested.js",
+      "response_s": 1.7056,
+      "mime": "text/javascript",
+      "end_s": 1.7058
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-ai_chunk.Ca2uct75-j4lgojv0.digested.js",
+      "response_s": 1.7082,
+      "mime": "text/javascript",
+      "end_s": 1.7126
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-data-explorer_chunk.CN-yzrUv-g84h8qpy.digested.js",
+      "response_s": 1.7066,
+      "mime": "text/javascript",
+      "end_s": 1.7069
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-gamification_chunk.B8_Lw9BX-cnupn3mz.digested.js",
+      "response_s": 1.5619,
+      "mime": "text/javascript",
+      "end_s": 1.562
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-hubspot_chunk.YsImqOdX-prdma8cz.digested.js",
+      "response_s": 1.4722,
+      "mime": "text/javascript",
+      "end_s": 1.4723
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-new-features-feeds_chunk.DWwRfoGA-s01h4obo.digested.js",
+      "response_s": 1.4707,
+      "mime": "text/javascript",
+      "end_s": 1.4707
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-solved_chunk.DsWerPYw-o2hctp92.digested.js",
+      "response_s": 1.4723,
+      "mime": "text/javascript",
+      "end_s": 1.4723
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/discourse-user-notes_chunk.welxYlPS-fidbad7p.digested.js",
+      "response_s": 1.4724,
+      "mime": "text/javascript",
+      "end_s": 1.4724
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/hosted-site_chunk.-IN_DlMP-ozyoe8ci.digested.js",
+      "response_s": 1.5625,
+      "mime": "text/javascript",
+      "end_s": 1.5625
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/plugins/live_chunk.wTxkHG51-9mnwlw0i.digested.js",
+      "response_s": 1.5464,
+      "mime": "text/javascript",
+      "end_s": 1.5464
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/extra-locales/92830e8424fdab005b1d4766de98dab246de7301/en/main.js",
+      "response_s": 1.7262,
+      "mime": "application/javascript",
+      "end_s": 1.7263
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/extra-locales/0ffe7a21317d2af4f704e60d5a6802a6b9fa84f4/en/mf.js?__ws=meta.discourse.org",
+      "response_s": 1.4069,
+      "mime": "application/javascript",
+      "end_s": 1.4069
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/extra-locales/e3437df97f295622d713b6c7e440c013d779b567/en/overrides.js?__ws=meta.discourse.org",
+      "response_s": 1.3998,
+      "mime": "application/javascript",
+      "end_s": 1.3998
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/3df6c89a83a8f88674dd01dc855426cfd35950d3.js?__ws=meta.discourse.org",
+      "response_s": 1.3999,
+      "mime": "text/javascript",
+      "end_s": 1.3999
+    },
+    {
+      "start_s": 0.6244,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/5e78116a348973d8934b6d34338885fe4a6d6911.js?__ws=meta.discourse.org",
+      "response_s": 1.4102,
+      "mime": "text/javascript",
+      "end_s": 1.4102
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/c6aa827eda329c0d79fec3d0345dfed2fcef411b.js?__ws=meta.discourse.org",
+      "response_s": 1.4074,
+      "mime": "text/javascript",
+      "end_s": 1.4074
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/115a8ea82b073ce8ad69d8a5128ca54669c1240a.js?__ws=meta.discourse.org",
+      "response_s": 1.4073,
+      "mime": "text/javascript",
+      "end_s": 1.4073
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/a18361ccefa6b276de32005d6dff0ffcee23286f.js?__ws=meta.discourse.org",
+      "response_s": 1.4067,
+      "mime": "text/javascript",
+      "end_s": 1.4068
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/b2242bcef5ca0a6ab2b23780fba0e2f48d6217d1.js?__ws=meta.discourse.org",
+      "response_s": 1.4031,
+      "mime": "text/javascript",
+      "end_s": 1.4032
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/a0c9701da0368d748976877e3559bc8acf1a0abc.js?__ws=meta.discourse.org",
+      "response_s": 1.3949,
+      "mime": "text/javascript",
+      "end_s": 1.3949
+    },
+    {
+      "start_s": 0.6245,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/a78e38e839ce15db6c165b5db26b36b15e6e917d.js?__ws=meta.discourse.org",
+      "response_s": 1.3947,
+      "mime": "text/javascript",
+      "end_s": 1.3947
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/585f6be152514022ad63f723c35ecfe71679e320.js?__ws=meta.discourse.org",
+      "response_s": 1.3908,
+      "mime": "text/javascript",
+      "end_s": 1.3908
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/fb0ec67e021147b5aa285af494d4a5cf69bf1cbe.js?__ws=meta.discourse.org",
+      "response_s": 1.3855,
+      "mime": "text/javascript",
+      "end_s": 1.3856
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/b397b9640d02095799edc499fe76bd34468f5d0e.js?__ws=meta.discourse.org",
+      "response_s": 1.3909,
+      "mime": "text/javascript",
+      "end_s": 1.3909
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/45459a23bf9a41354b88548031e3f0482098d159.js?__ws=meta.discourse.org",
+      "response_s": 1.3909,
+      "mime": "text/javascript",
+      "end_s": 1.3909
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/c54439ee013612c61a8514d3ba522e80fc058549.js?__ws=meta.discourse.org",
+      "response_s": 1.385,
+      "mime": "text/javascript",
+      "end_s": 1.385
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/baffd000b15a798d0fc0e19ee8fdbf39b591d251.js?__ws=meta.discourse.org",
+      "response_s": 1.3744,
+      "mime": "text/javascript",
+      "end_s": 1.3745
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/98cd7a0b1504af1054039233b9539b9c6ef254d5.js?__ws=meta.discourse.org",
+      "response_s": 1.3735,
+      "mime": "text/javascript",
+      "end_s": 1.3735
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/617f3fb0988093ca98e33e1c6db65bc60446ae57.js?__ws=meta.discourse.org",
+      "response_s": 1.3801,
+      "mime": "text/javascript",
+      "end_s": 1.3802
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/23c67ff1c801186d7d2a60c6ff7cad8f4c8e1593.js?__ws=meta.discourse.org",
+      "response_s": 1.3852,
+      "mime": "text/javascript",
+      "end_s": 1.3854
+    },
+    {
+      "start_s": 0.6246,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/3f27e8f34e2bee5f0c88811d2c826d5ca244d33b.js?__ws=meta.discourse.org",
+      "response_s": 1.3738,
+      "mime": "text/javascript",
+      "end_s": 1.3738
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/8b4e517d8e4940cf9db2cf7071af9ce1a1384544.js?__ws=meta.discourse.org",
+      "response_s": 1.3736,
+      "mime": "text/javascript",
+      "end_s": 1.3738
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/eb8ddc6326cfdfa62a6e568ccb4f3351541db955.js?__ws=meta.discourse.org",
+      "response_s": 1.3657,
+      "mime": "text/javascript",
+      "end_s": 1.3657
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/82ca6470861b395f818c9602c4047b5823af6e6d.js?__ws=meta.discourse.org",
+      "response_s": 1.3656,
+      "mime": "text/javascript",
+      "end_s": 1.3656
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/d51baf919c65d28c19ed28697b418f715df1d15e.js?__ws=meta.discourse.org",
+      "response_s": 1.3655,
+      "mime": "text/javascript",
+      "end_s": 1.3656
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/5ac958db5224f0058ffdc7b78cf1d295f456a529.js?__ws=meta.discourse.org",
+      "response_s": 1.3545,
+      "mime": "text/javascript",
+      "end_s": 1.3546
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/fd53dd278fb5fd8ffdf8ad0badc56c99a247a942.js?__ws=meta.discourse.org",
+      "response_s": 1.3516,
+      "mime": "text/javascript",
+      "end_s": 1.3516
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/browser-update-91688f13.js",
+      "response_s": 1.0008,
+      "mime": "text/javascript",
+      "end_s": 1.0008
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/browser-detect-47cf9e6d.js",
+      "response_s": 1.7337,
+      "mime": "text/javascript",
+      "end_s": 1.7337
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js",
+      "response_s": 1.9284,
+      "mime": "text/javascript",
+      "end_s": 1.9387
+    },
+    {
+      "start_s": 0.6307,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-f96lzs6p.digested.js",
+      "response_s": 1.4727,
+      "mime": "text/javascript",
+      "end_s": 1.4727
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-hq41ku7d.digested.js",
+      "response_s": 1.7076,
+      "mime": "text/javascript",
+      "end_s": 1.7077
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-jmmzc1no.digested.js",
+      "response_s": 1.7539,
+      "mime": "text/javascript",
+      "end_s": 1.7605
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js",
+      "response_s": 1.7263,
+      "mime": "text/javascript",
+      "end_s": 1.7331
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-jcceqytm.digested.js",
+      "response_s": 1.7339,
+      "mime": "text/javascript",
+      "end_s": 1.7376
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-earq0jcu.digested.js",
+      "response_s": 1.7053,
+      "mime": "text/javascript",
+      "end_s": 1.7054
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-npbukgo1.digested.js",
+      "response_s": 1.4763,
+      "mime": "text/javascript",
+      "end_s": 1.4763
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-b5lawyhh.digested.js",
+      "response_s": 1.7535,
+      "mime": "text/javascript",
+      "end_s": 1.7537
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-b0b2ldmd.digested.js",
+      "response_s": 1.5626,
+      "mime": "text/javascript",
+      "end_s": 1.5626
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-fwyzjdqf.digested.js",
+      "response_s": 1.7127,
+      "mime": "text/javascript",
+      "end_s": 1.7127
+    },
+    {
+      "start_s": 0.6308,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-fnb5gk1s.digested.js",
+      "response_s": 1.4726,
+      "mime": "text/javascript",
+      "end_s": 1.4727
+    },
+    {
+      "start_s": 0.6312,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-gu6onvfo.digested.js",
+      "response_s": 1.4757,
+      "mime": "text/javascript",
+      "end_s": 1.4758
+    },
+    {
+      "start_s": 0.6312,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-h11aus06.digested.js",
+      "response_s": 1.476,
+      "mime": "text/javascript",
+      "end_s": 1.476
+    },
+    {
+      "start_s": 0.6312,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-m57k1uh2.digested.js",
+      "response_s": 1.476,
+      "mime": "text/javascript",
+      "end_s": 1.4762
+    },
+    {
+      "start_s": 0.6312,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-b5koh09i.digested.js",
+      "response_s": 1.5475,
+      "mime": "text/javascript",
+      "end_s": 1.5476
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-eq1gwo0y.digested.js",
+      "response_s": 1.7189,
+      "mime": "text/javascript",
+      "end_s": 1.7191
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-oe1e5mev.digested.js",
+      "response_s": 1.7056,
+      "mime": "text/javascript",
+      "end_s": 1.7056
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-lsixrhgn.digested.js",
+      "response_s": 1.5464,
+      "mime": "text/javascript",
+      "end_s": 1.5464
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-ep3qv2nj.digested.js",
+      "response_s": 1.7338,
+      "mime": "text/javascript",
+      "end_s": 1.7339
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-lw13s40t.digested.js",
+      "response_s": 1.7054,
+      "mime": "text/javascript",
+      "end_s": 1.7056
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-kg0hypea.digested.js",
+      "response_s": 1.5465,
+      "mime": "text/javascript",
+      "end_s": 1.5465
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://global.discourse-cdn.com/meta/assets/br/chunk-blhg1o24.digested.js",
+      "response_s": 1.5476,
+      "mime": "text/javascript",
+      "end_s": 1.5477
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/94df000a93c214da27f869802b18b4ee2d06f3a0.js?__ws=meta.discourse.org",
+      "response_s": 1.3911,
+      "mime": "text/javascript",
+      "end_s": 1.3911
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/59000d18a8fb8241f481a8fc03ed92caeb15561a.js?__ws=meta.discourse.org",
+      "response_s": 1.3742,
+      "mime": "text/javascript",
+      "end_s": 1.3743
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/34a9409c656f28234b1ab34e007dddc5e57114e3.js?__ws=meta.discourse.org",
+      "response_s": 1.3736,
+      "mime": "text/javascript",
+      "end_s": 1.3736
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/4bfff510c80a431ab0008d7b37f9b5cbe00e8329.js?__ws=meta.discourse.org",
+      "response_s": 1.3739,
+      "mime": "text/javascript",
+      "end_s": 1.374
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/8e5b61694c71baf12fee0c0a14771e3d572fafab.js?__ws=meta.discourse.org",
+      "response_s": 1.3675,
+      "mime": "text/javascript",
+      "end_s": 1.3675
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/6982a808573d85cea686b9595f138a79bf5d1865.js?__ws=meta.discourse.org",
+      "response_s": 1.374,
+      "mime": "text/javascript",
+      "end_s": 1.3741
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/d67afeebfef3931b06d41d63d81e3d61702fc1d1.js?__ws=meta.discourse.org",
+      "response_s": 1.3907,
+      "mime": "text/javascript",
+      "end_s": 1.3907
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/29e26abd1831826b7c1b351a98bd16c62d14cff8.js?__ws=meta.discourse.org",
+      "response_s": 1.3888,
+      "mime": "text/javascript",
+      "end_s": 1.3888
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/154136e13167ead8ffb6cbc7baa798a27951005b.js?__ws=meta.discourse.org",
+      "response_s": 1.3947,
+      "mime": "text/javascript",
+      "end_s": 1.3947
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/3a634718995216b250621717e5329ece4709ee6e.js?__ws=meta.discourse.org",
+      "response_s": 1.4,
+      "mime": "text/javascript",
+      "end_s": 1.4002
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/10942af0d5e25cdc6b7d5ac8d143eb455dabe224.js?__ws=meta.discourse.org",
+      "response_s": 1.3942,
+      "mime": "text/javascript",
+      "end_s": 1.3944
+    },
+    {
+      "start_s": 0.6313,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/3336e23e2de358143dc9ec221d9d10288f5b0d34.js?__ws=meta.discourse.org",
+      "response_s": 1.4073,
+      "mime": "text/javascript",
+      "end_s": 1.4073
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/d7375aa417e3c7715758832cd26cb3ecb1cc37e5.js?__ws=meta.discourse.org",
+      "response_s": 1.4104,
+      "mime": "text/javascript",
+      "end_s": 1.4104
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/2896653c675d81829e4e96c2d35fe540946c7b37.js?__ws=meta.discourse.org",
+      "response_s": 1.4017,
+      "mime": "text/javascript",
+      "end_s": 1.4031
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/0f658f9331f337c117d3d3ce09bd135603712def.js?__ws=meta.discourse.org",
+      "response_s": 1.4075,
+      "mime": "text/javascript",
+      "end_s": 1.4075
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/66f07e8279c87368494720ccd1e44455a784fb8d.js?__ws=meta.discourse.org",
+      "response_s": 1.4103,
+      "mime": "text/javascript",
+      "end_s": 1.4104
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/27edd4735e1f0e79b4107b6c72672073e76bea27.js?__ws=meta.discourse.org",
+      "response_s": 1.4032,
+      "mime": "text/javascript",
+      "end_s": 1.4043
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/8262bdd072105600d2e3b2aea5596583b6f06f02.js?__ws=meta.discourse.org",
+      "response_s": 1.4101,
+      "mime": "text/javascript",
+      "end_s": 1.4101
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/de1ec1bfd61df3b6624b588fd96db2bcc62676d1.js?__ws=meta.discourse.org",
+      "response_s": 1.4188,
+      "mime": "text/javascript",
+      "end_s": 1.4188
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/3c6b7a3e76a7fcaa9436e1a4986915016e55e901.js?__ws=meta.discourse.org",
+      "response_s": 1.29,
+      "mime": "text/javascript",
+      "end_s": 1.29
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/755d60f76284fd7d9c1b0d55339eef3636abd022.js?__ws=meta.discourse.org",
+      "response_s": 1.29,
+      "mime": "text/javascript",
+      "end_s": 1.2901
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/7120f656cb602be0ca598b6050428c9a50fa8ffb.js?__ws=meta.discourse.org",
+      "response_s": 1.3515,
+      "mime": "text/javascript",
+      "end_s": 1.3515
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/887b26d72e42fe2f32b909aee1630ca02441d7be.js?__ws=meta.discourse.org",
+      "response_s": 1.3676,
+      "mime": "text/javascript",
+      "end_s": 1.3676
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/669bef8781f01d0a77681cbfd72cc40a21fdef1d.js?__ws=meta.discourse.org",
+      "response_s": 1.3535,
+      "mime": "text/javascript",
+      "end_s": 1.3535
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/dd12f772c3cf97f2120f42284117970216e35d8a.js?__ws=meta.discourse.org",
+      "response_s": 1.3516,
+      "mime": "text/javascript",
+      "end_s": 1.3517
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/c5cf4120caf72d6742533ea070c3ff701bc00368.js?__ws=meta.discourse.org",
+      "response_s": 1.3946,
+      "mime": "text/javascript",
+      "end_s": 1.3947
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/42cc6e1fe070af6588882f6a17c6e2bc6e359cef.js?__ws=meta.discourse.org",
+      "response_s": 1.3908,
+      "mime": "text/javascript",
+      "end_s": 1.3908
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/c12c3dbd12aa4b88612e03d730072b65dbb5ddef.js?__ws=meta.discourse.org",
+      "response_s": 1.3675,
+      "mime": "text/javascript",
+      "end_s": 1.3675
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/ef0e295ba580126b487e41e6befa916abe961349.js?__ws=meta.discourse.org",
+      "response_s": 1.3656,
+      "mime": "text/javascript",
+      "end_s": 1.3656
+    },
+    {
+      "start_s": 0.6314,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/db8f390624548b3c7cae1840e0a14f77b03359b3.js?__ws=meta.discourse.org",
+      "response_s": 1.3909,
+      "mime": "text/javascript",
+      "end_s": 1.391
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/d7205d12acbaf93018dec205572e52582d4296e4.js?__ws=meta.discourse.org",
+      "response_s": 1.2924,
+      "mime": "text/javascript",
+      "end_s": 1.2924
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/theme-javascripts/5c4fbc53ef16c2806e55a727373fd8cb8ee35d8b.js?__ws=meta.discourse.org",
+      "response_s": 1.3944,
+      "mime": "text/javascript",
+      "end_s": 1.3945
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Script",
+      "url": "https://www.discourse.org/js/script.outbound-links.tagged-events.js",
+      "response_s": 1.7538,
+      "mime": "application/javascript",
+      "end_s": 1.7539
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Script",
+      "url": "https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c",
+      "response_s": 1.7616,
+      "mime": "application/javascript",
+      "end_s": 1.762
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/color_definitions_meta-dark_145_331_a9f37f5bc7242d327ac9a0495f6359a4f42649b3.css?__ws=meta.discourse.org",
+      "response_s": 1.0708,
+      "mime": "text/css",
+      "end_s": 1.5182
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0566,
+      "mime": "text/css",
+      "end_s": 1.6623
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/automation_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9115,
+      "mime": "text/css",
+      "end_s": 1.0468
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/boards_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9115,
+      "mime": "text/css",
+      "end_s": 1.508
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/chat_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0533,
+      "mime": "text/css",
+      "end_s": 1.5564
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/checklist_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0775,
+      "mime": "text/css",
+      "end_s": 1.0826
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-ai_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0206,
+      "mime": "text/css",
+      "end_s": 1.5615
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-assign_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8562,
+      "mime": "text/css",
+      "end_s": 0.8569
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-cakeday_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8647,
+      "mime": "text/css",
+      "end_s": 0.8739
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-chat-integration_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0388,
+      "mime": "text/css",
+      "end_s": 1.0444
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-customer-flair-plugin_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8629,
+      "mime": "text/css",
+      "end_s": 0.8629
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-data-explorer_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.874,
+      "mime": "text/css",
+      "end_s": 0.88
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-details_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8687,
+      "mime": "text/css",
+      "end_s": 0.8739
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-doc-categories_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.874,
+      "mime": "text/css",
+      "end_s": 0.88
+    },
+    {
+      "start_s": 0.6315,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-events_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.874,
+      "mime": "text/css",
+      "end_s": 1.0468
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-gamification_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8885,
+      "mime": "text/css",
+      "end_s": 0.8885
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-github_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0127,
+      "mime": "text/css",
+      "end_s": 1.4561
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-hubspot_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8885,
+      "mime": "text/css",
+      "end_s": 0.8885
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-lazy-videos_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9207,
+      "mime": "text/css",
+      "end_s": 1.4561
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-local-dates_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0368,
+      "mime": "text/css",
+      "end_s": 1.0368
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-math_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8936,
+      "mime": "text/css",
+      "end_s": 0.8936
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-new-features-feeds_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0148,
+      "mime": "text/css",
+      "end_s": 1.4564
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-personalized-feed_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8886,
+      "mime": "text/css",
+      "end_s": 0.8886
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-presence_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0387,
+      "mime": "text/css",
+      "end_s": 1.0387
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-reactions_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8611,
+      "mime": "text/css",
+      "end_s": 0.8611
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-rewind_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0317,
+      "mime": "text/css",
+      "end_s": 1.5564
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-saved-searches_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0347,
+      "mime": "text/css",
+      "end_s": 1.0367
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-solved_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0567,
+      "mime": "text/css",
+      "end_s": 1.4626
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-suggested-edits_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9193,
+      "mime": "text/css",
+      "end_s": 1.0468
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-templates_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9193,
+      "mime": "text/css",
+      "end_s": 1.2757
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-theme-install-button_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0747,
+      "mime": "text/css",
+      "end_s": 1.0774
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-topic-voting_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9207,
+      "mime": "text/css",
+      "end_s": 1.0468
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-user-notes_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8937,
+      "mime": "text/css",
+      "end_s": 1.2756
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-workflows_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0643,
+      "mime": "text/css",
+      "end_s": 1.5564
+    },
+    {
+      "start_s": 0.6316,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-yearly-review_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0709,
+      "mime": "text/css",
+      "end_s": 1.0746
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/footnote_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8978,
+      "mime": "text/css",
+      "end_s": 1.2757
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/hosted-site_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.2654,
+      "mime": "text/css",
+      "end_s": 1.5614
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/live_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0127,
+      "mime": "text/css",
+      "end_s": 1.5189
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/poll_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0637,
+      "mime": "text/css",
+      "end_s": 1.508
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/spoiler-alert_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0228,
+      "mime": "text/css",
+      "end_s": 1.0228
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/chat_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0229,
+      "mime": "text/css",
+      "end_s": 1.4622
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-ai_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0229,
+      "mime": "text/css",
+      "end_s": 1.0296
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-events_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.9987,
+      "mime": "text/css",
+      "end_s": 1.0057
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-gamification_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.0318,
+      "mime": "text/css",
+      "end_s": 1.0318
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-reactions_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.2494,
+      "mime": "text/css",
+      "end_s": 1.2505
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/poll_desktop_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 0.8976,
+      "mime": "text/css",
+      "end_s": 0.8978
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_264_076bbcc4b6439c98459b81175fc280fbceabbcd0.css?__ws=meta.discourse.org",
+      "response_s": 1.0533,
+      "mime": "text/css",
+      "end_s": 1.0533
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_409_e9a18947a473db4a730094aad3bcf5f2cd936ec9.css?__ws=meta.discourse.org",
+      "response_s": 1.0637,
+      "mime": "text/css",
+      "end_s": 1.0637
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_334_d2d823d06c12266755e61c5480b84281c63efcd0.css?__ws=meta.discourse.org",
+      "response_s": 0.9081,
+      "mime": "text/css",
+      "end_s": 0.9082
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_129_6c2745d75ab0aa5fb562813e81c369a0dac9d7de.css?__ws=meta.discourse.org",
+      "response_s": 1.2605,
+      "mime": "text/css",
+      "end_s": 1.4626
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_171_8d9b53fbea47652c43e303509b355158f439b5f2.css?__ws=meta.discourse.org",
+      "response_s": 1.0567,
+      "mime": "text/css",
+      "end_s": 1.0637
+    },
+    {
+      "start_s": 0.6317,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_428_b4d26625066ed19d1dffad3b53c39ddd502091f1.css?__ws=meta.discourse.org",
+      "response_s": 0.8937,
+      "mime": "text/css",
+      "end_s": 0.8937
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_425_6ebe6e96fc224daf16876c027d73f5a4d5b1f083.css?__ws=meta.discourse.org",
+      "response_s": 1.0863,
+      "mime": "text/css",
+      "end_s": 1.0863
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_440_49527fd7a85321d88b981952d2b69913920b9563.css?__ws=meta.discourse.org",
+      "response_s": 0.8976,
+      "mime": "text/css",
+      "end_s": 1.2756
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_222_0d4210e37a829a7df4755ec4059733db65203770.css?__ws=meta.discourse.org",
+      "response_s": 1.2396,
+      "mime": "text/css",
+      "end_s": 1.2396
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_412_accaf09727bb14bf8c29110c39a20224be4d8e76.css?__ws=meta.discourse.org",
+      "response_s": 1.2424,
+      "mime": "text/css",
+      "end_s": 1.2424
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_180_faa9a29c69ec46b3c0807bf6f581905b91064cac.css?__ws=meta.discourse.org",
+      "response_s": 1.2637,
+      "mime": "text/css",
+      "end_s": 1.2646
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_202_0a9f71999bd70ae9ff8f919b96f4d056c2667903.css?__ws=meta.discourse.org",
+      "response_s": 1.2585,
+      "mime": "text/css",
+      "end_s": 1.2605
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_279_65702aa4e860f5b861c0dfd57f8774a309383c6d.css?__ws=meta.discourse.org",
+      "response_s": 1.2466,
+      "mime": "text/css",
+      "end_s": 1.2485
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_155_8d831c391dcf61c372b9ee9328adf4eb711ad314.css?__ws=meta.discourse.org",
+      "response_s": 1.0533,
+      "mime": "text/css",
+      "end_s": 1.0566
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_208_86ac0c125d13aac85d3b9aaf40740f3da083b92b.css?__ws=meta.discourse.org",
+      "response_s": 1.2783,
+      "mime": "text/css",
+      "end_s": 1.2783
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_184_6d035b06410d2718b768f5e2d4a8cc207de773fe.css?__ws=meta.discourse.org",
+      "response_s": 0.8569,
+      "mime": "text/css",
+      "end_s": 0.8611
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_230_d5af97723c5ab92bad4fd1e8cbb0e8d8ac271aa1.css?__ws=meta.discourse.org",
+      "response_s": 1.2784,
+      "mime": "text/css",
+      "end_s": 1.2802
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_236_ec616aa1955ce4ee14ce80471d6f348f2dc4edda.css?__ws=meta.discourse.org",
+      "response_s": 1.2875,
+      "mime": "text/css",
+      "end_s": 1.29
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_309_57f778a9481af5176d951bf70e0d1c8a78b1be25.css?__ws=meta.discourse.org",
+      "response_s": 1.4188,
+      "mime": "text/css",
+      "end_s": 1.4193
+    },
+    {
+      "start_s": 0.6318,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_331_d6b587545d16621a6b1155be6ab6b736f8ec53d8.css?__ws=meta.discourse.org",
+      "response_s": 1.4074,
+      "mime": "text/css",
+      "end_s": 1.5183
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_404_462080d6cd5876854e8e0a7bb18ab3930edf8580.css?__ws=meta.discourse.org",
+      "response_s": 0.9115,
+      "mime": "text/css",
+      "end_s": 0.9115
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_194_a264db3b30022c63f7b210017d2f28df26467791.css?__ws=meta.discourse.org",
+      "response_s": 1.4246,
+      "mime": "text/css",
+      "end_s": 1.4247
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_379_3243f658ddb7c54ce8d08cdc48096b8087a67101.css?__ws=meta.discourse.org",
+      "response_s": 1.4189,
+      "mime": "text/css",
+      "end_s": 1.4245
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_439_714a48a78ff23df0e17b56b7e46aca7d7351a2a2.css?__ws=meta.discourse.org",
+      "response_s": 1.2782,
+      "mime": "text/css",
+      "end_s": 1.2783
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_437_9e674cae58595a793e39c3eeb0470365d5559619.css?__ws=meta.discourse.org",
+      "response_s": 1.4264,
+      "mime": "text/css",
+      "end_s": 1.4265
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_358_744defc484f3b73b02439560791160cf3d0aa7e3.css?__ws=meta.discourse.org",
+      "response_s": 1.4385,
+      "mime": "text/css",
+      "end_s": 1.4386
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_165_19f3bdde27b654c45e495afe1569dc9e2cb2a25d.css?__ws=meta.discourse.org",
+      "response_s": 1.4387,
+      "mime": "text/css",
+      "end_s": 1.4445
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_298_9db312cfaa60801f798e386d7293357e37698511.css?__ws=meta.discourse.org",
+      "response_s": 1.0106,
+      "mime": "text/css",
+      "end_s": 1.0106
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_421_5d0ad3fa2a597777729d9173a95d61b3c4c32a32.css?__ws=meta.discourse.org",
+      "response_s": 1.448,
+      "mime": "text/css",
+      "end_s": 1.4481
+    },
+    {
+      "start_s": 0.6319,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_436_41cdb27038fc08fe0058cc484502abb8593d4d50.css?__ws=meta.discourse.org",
+      "response_s": 1.4246,
+      "mime": "text/css",
+      "end_s": 1.4246
+    },
+    {
+      "start_s": 0.6589,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/color_definitions_meta-light_144_331_fd0f28da322db825ad1853d85fc8fe23d1c13a9f.css?__ws=meta.discourse.org",
+      "response_s": 1.6645,
+      "mime": "text/css",
+      "end_s": 1.6645
+    },
+    {
+      "start_s": 0.6601,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_418_3d8b44a173fa89e3b6a873b06b751043ffb72235.css?__ws=meta.discourse.org",
+      "response_s": 1.0863,
+      "mime": "text/css",
+      "end_s": 1.0863
+    },
+    {
+      "start_s": 0.6602,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_267_61ca2af272e93b767a3c097d5fb5918f2cad51d9.css?__ws=meta.discourse.org",
+      "response_s": 1.4345,
+      "mime": "text/css",
+      "end_s": 1.4354
+    },
+    {
+      "start_s": 0.6602,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_434_dc9321d690d1130a1c84398eb28fb7723114415e.css?__ws=meta.discourse.org",
+      "response_s": 1.4445,
+      "mime": "text/css",
+      "end_s": 1.4446
+    },
+    {
+      "start_s": 0.6602,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/common_theme_355_ebd5d8b2fb50c2e71add1b850f7f480af47b1757.css?__ws=meta.discourse.org",
+      "response_s": 1.4274,
+      "mime": "text/css",
+      "end_s": 1.4302
+    },
+    {
+      "start_s": 0.6602,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/desktop_theme_222_68d2082cf15154e65867bf8ddc3a7e0cb98ccf11.css?__ws=meta.discourse.org",
+      "response_s": 1.4447,
+      "mime": "text/css",
+      "end_s": 1.4448
+    },
+    {
+      "start_s": 0.6602,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/desktop_theme_427_238f6d1eee01918f4dc652644e3f60b70e9a24ae.css?__ws=meta.discourse.org",
+      "response_s": 1.45,
+      "mime": "text/css",
+      "end_s": 1.4529
+    },
+    {
+      "start_s": 0.671,
+      "type": "Image",
+      "url": "data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"1.1\"><!-- LCP candidate image ........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................ --></svg>",
+      "response_s": 0.6711,
+      "mime": "image/svg+xml",
+      "end_s": 0.6711
+    },
+    {
+      "start_s": 0.676,
+      "type": "Manifest",
+      "url": "https://meta.discourse.org/manifest.webmanifest",
+      "response_s": 1.7149,
+      "mime": "application/manifest+json",
+      "end_s": 1.7153
+    },
+    {
+      "start_s": 1.7032,
+      "type": "Font",
+      "url": "https://sea3.discourse-cdn.com/meta/fonts/InterVariable.woff2?v=0.0.19",
+      "response_s": 1.7975,
+      "mime": "font/woff2",
+      "end_s": 1.7975
+    },
+    {
+      "start_s": 1.8412,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/chat_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.8678,
+      "mime": "text/css",
+      "end_s": 1.868
+    },
+    {
+      "start_s": 1.8412,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-ai_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.8705,
+      "mime": "text/css",
+      "end_s": 1.8734
+    },
+    {
+      "start_s": 1.8414,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-assign_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.8735,
+      "mime": "text/css",
+      "end_s": 1.8736
+    },
+    {
+      "start_s": 1.8661,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-customer-flair-plugin_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.8839,
+      "mime": "text/css",
+      "end_s": 1.884
+    },
+    {
+      "start_s": 1.8662,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-events_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.9105,
+      "mime": "text/css",
+      "end_s": 1.9105
+    },
+    {
+      "start_s": 1.8662,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-gamification_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.9163,
+      "mime": "text/css",
+      "end_s": 1.9183
+    },
+    {
+      "start_s": 1.8662,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-reactions_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.9106,
+      "mime": "text/css",
+      "end_s": 1.9154
+    },
+    {
+      "start_s": 1.8662,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/discourse-rewind_mobile_a94fb5abcf7d8c7c72111f8bdea2351df587d020.css?__ws=meta.discourse.org",
+      "response_s": 1.9106,
+      "mime": "text/css",
+      "end_s": 1.9106
+    },
+    {
+      "start_s": 1.973,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/mobile_theme_180_486e0c046e523534f0b16bd7225c7698bb0ae9ac.css?__ws=meta.discourse.org",
+      "response_s": 1.9832,
+      "mime": "text/css",
+      "end_s": 1.9889
+    },
+    {
+      "start_s": 1.9744,
+      "type": "Stylesheet",
+      "url": "https://sea3.discourse-cdn.com/meta/stylesheets/mobile_theme_184_ac7d5615eed49031f4360fa197435c9e697d8951.css?__ws=meta.discourse.org",
+      "response_s": 1.9913,
+      "mime": "text/css",
+      "end_s": 1.9913
+    },
+    {
+      "start_s": 2.0387,
+      "type": "Fetch",
+      "url": "https://www.discourse.org/api/event",
+      "response_s": 2.4065,
+      "mime": "text/plain",
+      "end_s": 3.8782
+    },
+    {
+      "start_s": 2.4325,
+      "type": "Script",
+      "url": "data:text/javascript,/* autogenerated missing optional plugin stub */const m=new Proxy({},{get:()=>null});export default new Proxy({},{get:()=>m});",
+      "response_s": 2.4325,
+      "mime": "text/javascript",
+      "end_s": 2.4325
+    },
+    {
+      "start_s": 2.6857,
+      "type": "Script",
+      "url": "https://sea3.discourse-cdn.com/meta/svg-sprite/meta.discourse.org/svg-331-d6e6a997be4d6a2249bdd018e8e780ac674b9fa1.js",
+      "response_s": 3.8799,
+      "mime": "application/javascript",
+      "end_s": 3.8806
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Fetch",
+      "url": "https://meta.discourse.org/srv/pv",
+      "response_s": 3.8815,
+      "mime": "",
+      "end_s": 3.9453
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://global.discourse-cdn.com/meta/original/3X/7/2/72c48f0ba34e7d18e501fe881dd14a04342aa719.png",
+      "response_s": 3.7506,
+      "mime": "image/png",
+      "end_s": 3.7506
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://avatars.discourse-cdn.com/v4/letter/r/ec9cab/24.png",
+      "response_s": 3.877,
+      "mime": "image/png",
+      "end_s": 3.877
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/awesomerobot/24/142900_2.png",
+      "response_s": 3.7507,
+      "mime": "image/jpeg",
+      "end_s": 3.7508
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/falco/24/179432_2.png",
+      "response_s": 3.7508,
+      "mime": "image/png",
+      "end_s": 3.7508
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/thoka/24/115652_2.png",
+      "response_s": 3.7508,
+      "mime": "image/jpeg",
+      "end_s": 3.7508
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/watchmanmonitor/24/430970_2.png",
+      "response_s": 3.7508,
+      "mime": "image/png",
+      "end_s": 3.7508
+    },
+    {
+      "start_s": 3.7429,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/olivia/24/324299_2.png",
+      "response_s": 3.7509,
+      "mime": "image/jpeg",
+      "end_s": 3.8455
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/asa/24/184869_2.png",
+      "response_s": 3.7509,
+      "mime": "image/png",
+      "end_s": 3.8483
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/rgj/24/523185_2.png",
+      "response_s": 3.7509,
+      "mime": "image/jpeg",
+      "end_s": 3.7509
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/dannii/24/129087_2.png",
+      "response_s": 3.751,
+      "mime": "image/png",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/twofoursixeight/24/583727_2.png",
+      "response_s": 3.751,
+      "mime": "image/jpeg",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/bayresistance/24/570183_2.png",
+      "response_s": 3.751,
+      "mime": "image/png",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/supermathie/24/507518_2.png",
+      "response_s": 3.7511,
+      "mime": "image/png",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.743,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/nathank/24/290039_2.png",
+      "response_s": 3.751,
+      "mime": "image/jpeg",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.7431,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/satonotdead/24/447830_2.png",
+      "response_s": 3.7512,
+      "mime": "image/png",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.7431,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/merefield/24/176214_2.png",
+      "response_s": 3.8696,
+      "mime": "image/jpeg",
+      "end_s": 3.8707
+    },
+    {
+      "start_s": 3.7431,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/szhorvat/24/154711_2.png",
+      "response_s": 3.7512,
+      "mime": "image/png",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.7431,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/natedhaliwal/24/313494_2.png",
+      "response_s": 3.7511,
+      "mime": "image/jpeg",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.7431,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/putty/24/370902_2.png",
+      "response_s": 3.7513,
+      "mime": "image/jpeg",
+      "end_s": 3.8564
+    },
+    {
+      "start_s": 3.7434,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/pmusaraj/24/119489_2.png",
+      "response_s": 3.7516,
+      "mime": "image/png",
+      "end_s": 3.8584
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/system/24/443519_2.png",
+      "response_s": 3.7516,
+      "mime": "image/png",
+      "end_s": 3.86
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/heliosurge/24/571810_2.png",
+      "response_s": 3.7517,
+      "mime": "image/jpeg",
+      "end_s": 3.86
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/hhf.technology/24/465129_2.png",
+      "response_s": 3.7517,
+      "mime": "image/png",
+      "end_s": 3.86
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/eisammy/24/528804_2.png",
+      "response_s": 3.7518,
+      "mime": "image/jpeg",
+      "end_s": 3.8643
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/elevate_community/24/583539_2.png",
+      "response_s": 3.7517,
+      "mime": "image/png",
+      "end_s": 3.8613
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/user592/24/573879_2.png",
+      "response_s": 3.7518,
+      "mime": "image/png",
+      "end_s": 3.8613
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/ed_s/24/134015_2.png",
+      "response_s": 3.7517,
+      "mime": "image/jpeg",
+      "end_s": 3.8613
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/meta-bot/24/582912_2.png",
+      "response_s": 3.8452,
+      "mime": "image/jpeg",
+      "end_s": 3.8452
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/luna_mora/24/527917_2.png",
+      "response_s": 3.8454,
+      "mime": "image/jpeg",
+      "end_s": 3.8454
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/tonja/24/566727_2.png",
+      "response_s": 3.8455,
+      "mime": "image/jpeg",
+      "end_s": 3.8455
+    },
+    {
+      "start_s": 3.7435,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/johnny_mcivor/24/218747_2.png",
+      "response_s": 3.8452,
+      "mime": "image/jpeg",
+      "end_s": 3.8452
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/zogstrip/24/512781_2.png",
+      "response_s": 3.7565,
+      "mime": "image/jpeg",
+      "end_s": 3.8681
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://avatars.discourse-cdn.com/v4/letter/a/34f0e0/24.png",
+      "response_s": 3.878,
+      "mime": "image/png",
+      "end_s": 3.878
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/dax/24/244677_2.png",
+      "response_s": 3.7565,
+      "mime": "image/png",
+      "end_s": 3.8681
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/saquetim/24/116400_2.png",
+      "response_s": 3.8455,
+      "mime": "image/png",
+      "end_s": 3.8455
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/martin/24/491371_2.png",
+      "response_s": 3.7565,
+      "mime": "image/jpeg",
+      "end_s": 3.8681
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/hugh/24/336717_2.png",
+      "response_s": 3.8455,
+      "mime": "image/png",
+      "end_s": 3.8455
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/mbauman/24/139835_2.png",
+      "response_s": 3.8694,
+      "mime": "image/jpeg",
+      "end_s": 3.8694
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/justin_grimm2/24/575264_2.png",
+      "response_s": 3.853,
+      "mime": "image/jpeg",
+      "end_s": 3.8534
+    },
+    {
+      "start_s": 3.7436,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/jagster/24/192154_2.png",
+      "response_s": 3.8483,
+      "mime": "image/jpeg",
+      "end_s": 3.8483
+    },
+    {
+      "start_s": 3.7437,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/small-lovely-cat/24/579066_2.png",
+      "response_s": 3.8696,
+      "mime": "image/jpeg",
+      "end_s": 3.8696
+    },
+    {
+      "start_s": 3.7442,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/sam/24/102149_2.png",
+      "response_s": 3.8682,
+      "mime": "image/png",
+      "end_s": 3.8682
+    },
+    {
+      "start_s": 3.7443,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/xlg256/24/555005_2.png",
+      "response_s": 3.8707,
+      "mime": "image/jpeg",
+      "end_s": 3.8722
+    },
+    {
+      "start_s": 3.7443,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/roke_julian_lockhart/24/540179_2.png",
+      "response_s": 3.8722,
+      "mime": "image/jpeg",
+      "end_s": 3.8734
+    },
+    {
+      "start_s": 3.7443,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/haydenjames/24/255678_2.png",
+      "response_s": 3.877,
+      "mime": "image/png",
+      "end_s": 3.877
+    },
+    {
+      "start_s": 3.7444,
+      "type": "XHR",
+      "url": "https://meta.discourse.org/discourse-post-event/events.json?category_id=207&include_subcategories=true&include_details=true&limit=15&after=2026-11-05T07%3A14%3A10.986Z&include_ongoing=true&order=asc",
+      "response_s": 4.3334,
+      "mime": "application/json",
+      "end_s": 4.3334
+    },
+    {
+      "start_s": 3.7445,
+      "type": "XHR",
+      "url": "https://meta.discourse.org/leaderboard?user_limit=8",
+      "response_s": 4.0737,
+      "mime": "application/json",
+      "end_s": 4.0742
+    },
+    {
+      "start_s": 3.7446,
+      "type": "XHR",
+      "url": "https://meta.discourse.org/hot.json",
+      "response_s": 4.2756,
+      "mime": "application/json",
+      "end_s": 4.2805
+    },
+    {
+      "start_s": 3.8782,
+      "type": "Other",
+      "url": "https://global.discourse-cdn.com/meta/optimized/3X/e/c/ecc92a52ee7353e03d5c0d1ea6521ce4541d9c25_2_512x512.png",
+      "response_s": 3.9444,
+      "mime": "image/png",
+      "end_s": 3.9453
+    },
+    {
+      "start_s": 3.8828,
+      "type": "XHR",
+      "url": "https://meta.discourse.org/message-bus/743aa95a72e3401b9ded78e0f00ba7a4/poll",
+      "response_s": 4.3175,
+      "mime": "text/plain"
+    },
+    {
+      "start_s": 4.0738,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/dax/24/244677_2.png",
+      "response_s": 4.1349,
+      "mime": "image/png",
+      "end_s": 4.1349
+    },
+    {
+      "start_s": 4.0738,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/zogstrip/24/512781_2.png",
+      "response_s": 4.1329,
+      "mime": "image/jpeg",
+      "end_s": 4.1329
+    },
+    {
+      "start_s": 4.0739,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/awesomerobot/24/142900_2.png",
+      "response_s": 4.133,
+      "mime": "image/jpeg",
+      "end_s": 4.133
+    },
+    {
+      "start_s": 4.0741,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/putty/24/370902_2.png",
+      "response_s": 4.1364,
+      "mime": "image/jpeg",
+      "end_s": 4.1364
+    },
+    {
+      "start_s": 4.0741,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/satonotdead/24/447830_2.png",
+      "response_s": 4.1364,
+      "mime": "image/png",
+      "end_s": 4.1364
+    },
+    {
+      "start_s": 4.0742,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/rgj/24/523185_2.png",
+      "response_s": 4.1349,
+      "mime": "image/jpeg",
+      "end_s": 4.1349
+    },
+    {
+      "start_s": 4.0742,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/southpaw/24/79352_2.png",
+      "response_s": 4.1373,
+      "mime": "image/jpeg",
+      "end_s": 4.1373
+    },
+    {
+      "start_s": 4.0742,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/kudzai/24/505724_2.png",
+      "response_s": 4.1377,
+      "mime": "image/png",
+      "end_s": 4.1377
+    },
+    {
+      "start_s": 4.2757,
+      "type": "Image",
+      "url": "https://avatars.discourse-cdn.com/v4/letter/r/ec9cab/24.png",
+      "response_s": 4.2826,
+      "mime": "image/png",
+      "end_s": 4.2826
+    },
+    {
+      "start_s": 4.2757,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/awesomerobot/24/142900_2.png",
+      "response_s": 4.2826,
+      "mime": "image/jpeg",
+      "end_s": 4.2826
+    },
+    {
+      "start_s": 4.2757,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/falco/24/179432_2.png",
+      "response_s": 4.2827,
+      "mime": "image/png",
+      "end_s": 4.2828
+    },
+    {
+      "start_s": 4.2757,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/thoka/24/115652_2.png",
+      "response_s": 4.2842,
+      "mime": "image/jpeg",
+      "end_s": 4.2842
+    },
+    {
+      "start_s": 4.2759,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/watchmanmonitor/24/430970_2.png",
+      "response_s": 4.2852,
+      "mime": "image/png",
+      "end_s": 4.2852
+    },
+    {
+      "start_s": 4.276,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/olivia/24/324299_2.png",
+      "response_s": 4.2862,
+      "mime": "image/jpeg",
+      "end_s": 4.2862
+    },
+    {
+      "start_s": 4.276,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/asa/24/184869_2.png",
+      "response_s": 4.2869,
+      "mime": "image/png",
+      "end_s": 4.2869
+    },
+    {
+      "start_s": 4.276,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/rgj/24/523185_2.png",
+      "response_s": 4.2881,
+      "mime": "image/jpeg",
+      "end_s": 4.2881
+    },
+    {
+      "start_s": 4.2763,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/bayresistance/24/570183_2.png",
+      "response_s": 4.2892,
+      "mime": "image/png",
+      "end_s": 4.2892
+    },
+    {
+      "start_s": 4.2763,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/supermathie/24/507518_2.png",
+      "response_s": 4.2882,
+      "mime": "image/png",
+      "end_s": 4.2882
+    },
+    {
+      "start_s": 4.2763,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/nathank/24/290039_2.png",
+      "response_s": 4.2895,
+      "mime": "image/jpeg",
+      "end_s": 4.2897
+    },
+    {
+      "start_s": 4.2767,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/satonotdead/24/447830_2.png",
+      "response_s": 4.2907,
+      "mime": "image/png",
+      "end_s": 4.2907
+    },
+    {
+      "start_s": 4.2767,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/merefield/24/176214_2.png",
+      "response_s": 4.2913,
+      "mime": "image/jpeg",
+      "end_s": 4.2924
+    },
+    {
+      "start_s": 4.2769,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/szhorvat/24/154711_2.png",
+      "response_s": 4.2987,
+      "mime": "image/png",
+      "end_s": 4.2987
+    },
+    {
+      "start_s": 4.277,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/natedhaliwal/24/313494_2.png",
+      "response_s": 4.2933,
+      "mime": "image/jpeg",
+      "end_s": 4.2986
+    },
+    {
+      "start_s": 4.279,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/putty/24/370902_2.png",
+      "response_s": 4.2931,
+      "mime": "image/jpeg",
+      "end_s": 4.2932
+    },
+    {
+      "start_s": 4.2792,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/dannii/24/129087_2.png",
+      "response_s": 4.2987,
+      "mime": "image/png",
+      "end_s": 4.2987
+    },
+    {
+      "start_s": 4.2792,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/pmusaraj/24/119489_2.png",
+      "response_s": 4.2987,
+      "mime": "image/png",
+      "end_s": 4.2987
+    },
+    {
+      "start_s": 4.2794,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/system/24/443519_2.png",
+      "response_s": 4.2987,
+      "mime": "image/png",
+      "end_s": 4.2988
+    },
+    {
+      "start_s": 4.2795,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/heliosurge/24/571810_2.png",
+      "response_s": 4.2987,
+      "mime": "image/jpeg",
+      "end_s": 4.2987
+    },
+    {
+      "start_s": 4.2795,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/hhf.technology/24/465129_2.png",
+      "response_s": 4.2989,
+      "mime": "image/png",
+      "end_s": 4.2989
+    },
+    {
+      "start_s": 4.2797,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/eisammy/24/528804_2.png",
+      "response_s": 4.2988,
+      "mime": "image/jpeg",
+      "end_s": 4.2989
+    },
+    {
+      "start_s": 4.2797,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/elevate_community/24/583539_2.png",
+      "response_s": 4.2989,
+      "mime": "image/png",
+      "end_s": 4.2989
+    },
+    {
+      "start_s": 4.2797,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/user592/24/573879_2.png",
+      "response_s": 4.299,
+      "mime": "image/png",
+      "end_s": 4.299
+    },
+    {
+      "start_s": 4.2804,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/luna_mora/24/527917_2.png",
+      "response_s": 4.3,
+      "mime": "image/jpeg",
+      "end_s": 4.3001
+    },
+    {
+      "start_s": 4.2804,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/tonja/24/566727_2.png",
+      "response_s": 4.299,
+      "mime": "image/jpeg",
+      "end_s": 4.299
+    },
+    {
+      "start_s": 4.2804,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/saquetim/24/116400_2.png",
+      "response_s": 4.303,
+      "mime": "image/png",
+      "end_s": 4.303
+    },
+    {
+      "start_s": 4.2804,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/martin/24/491371_2.png",
+      "response_s": 4.3007,
+      "mime": "image/jpeg",
+      "end_s": 4.3007
+    },
+    {
+      "start_s": 4.2804,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/hugh/24/336717_2.png",
+      "response_s": 4.3045,
+      "mime": "image/png",
+      "end_s": 4.3045
+    },
+    {
+      "start_s": 4.2805,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/mbauman/24/139835_2.png",
+      "response_s": 4.303,
+      "mime": "image/jpeg",
+      "end_s": 4.303
+    },
+    {
+      "start_s": 4.2805,
+      "type": "Image",
+      "url": "https://sea3.discourse-cdn.com/meta/user_avatar/meta.discourse.org/dax/24/244677_2.png",
+      "response_s": 4.3018,
+      "mime": "image/png",
+      "end_s": 4.3018
+    }
+  ],
+  "states": [
+    {
+      "at": 0.0141,
+      "url": "about:blank",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 13.899999856948853,
+          "dcl": 14.5,
+          "load": 14.899999856948853
+        }
+      ],
+      "workMs": 0.2999999523162842,
+      "mutations": 3,
+      "now": 348.2000000476837,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 3,
+      "certified": 3,
+      "age": 333.40000009536743,
+      "rows": 0
+    },
+    {
+      "at": 0.6411,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 0,
+      "mutations": 0,
+      "now": 557,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 0,
+      "certified": -1,
+      "age": 28.5,
+      "rows": 0
+    },
+    {
+      "at": 0.7427,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 662.5999999046326,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 86.19999980926514,
+      "rows": 0
+    },
+    {
+      "at": 0.8468,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 764.5,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 188.09999990463257,
+      "rows": 0
+    },
+    {
+      "at": 0.9503,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 869.9000000953674,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 293.5,
+      "rows": 0
+    },
+    {
+      "at": 1.0568,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 974,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 397.59999990463257,
+      "rows": 0
+    },
+    {
+      "at": 1.1599,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 1079.7999999523163,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 503.39999985694885,
+      "rows": 0
+    },
+    {
+      "at": 1.2654,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 1184.5999999046326,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 608.1999998092651,
+      "rows": 0
+    },
+    {
+      "at": 1.3799,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 1299.5,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 723.0999999046326,
+      "rows": 0
+    },
+    {
+      "at": 1.4859,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 587,
+      "now": 1404.7999999523163,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 38,
+      "certified": -1,
+      "age": 828.3999998569489,
+      "rows": 0
+    },
+    {
+      "at": 1.7062,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 589,
+      "now": 1625.2000000476837,
+      "pending": 0,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 39,
+      "certified": -1,
+      "age": 182.60000014305115,
+      "rows": 0
+    },
+    {
+      "at": 1.8414,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 671,
+      "now": 1760,
+      "pending": 2,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 42,
+      "certified": -1,
+      "age": 0.2999999523162842,
+      "rows": 0
+    },
+    {
+      "at": 1.9753,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "loading",
+      "timing": [
+        {
+          "domInteractive": 0,
+          "dcl": 0,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 776,
+      "now": 1893.5999999046326,
+      "pending": 1,
+      "requests": [],
+      "reason": "document",
+      "ready": false,
+      "version": 46,
+      "certified": -1,
+      "age": 1.5,
+      "rows": 0
+    },
+    {
+      "at": 2.4065,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "interactive",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 0
+        }
+      ],
+      "workMs": 73,
+      "mutations": 810,
+      "now": 2323.5999999046326,
+      "pending": 1,
+      "requests": [],
+      "reason": "scheduled-work:1",
+      "ready": false,
+      "version": 52,
+      "certified": -1,
+      "age": 8.099999904632568,
+      "rows": 0
+    },
+    {
+      "at": 3.8782,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 419,
+      "mutations": 7430,
+      "now": 3797.5999999046326,
+      "pending": 4,
+      "requests": [
+        [
+          1,
+          {
+            "url": "/srv/pv",
+            "expire": 89
+          }
+        ]
+      ],
+      "reason": "requests:/srv/pv",
+      "ready": false,
+      "version": 58,
+      "certified": -1,
+      "age": 140.90000009536743,
+      "rows": 31
+    },
+    {
+      "at": 4.3163,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2090,
+      "mutations": 8293,
+      "now": 4235.900000095367,
+      "pending": 0,
+      "requests": [],
+      "reason": "dom-quiescence",
+      "ready": false,
+      "version": 63,
+      "certified": -1,
+      "age": 41.30000019073486,
+      "rows": 31
+    },
+    {
+      "at": 4.4179,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2090,
+      "mutations": 8374,
+      "now": 4337.700000047684,
+      "pending": 0,
+      "requests": [],
+      "reason": "dom-quiescence",
+      "ready": false,
+      "version": 64,
+      "certified": -1,
+      "age": 86.60000014305115,
+      "rows": 31
+    },
+    {
+      "at": 4.548,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2098.300000190735,
+      "mutations": 8374,
+      "now": 4460.900000095367,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 64,
+      "certified": 64,
+      "age": 216.60000014305115,
+      "rows": 31
+    },
+    {
+      "at": 4.661,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2100.9000000953674,
+      "mutations": 8374,
+      "now": 4572.400000095367,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 64,
+      "certified": 64,
+      "age": 328.90000009536743,
+      "rows": 31
+    },
+    {
+      "at": 4.7795,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2106.7000000476837,
+      "mutations": 8374,
+      "now": 4686.400000095367,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 64,
+      "certified": 64,
+      "age": 447.40000009536743,
+      "rows": 31
+    },
+    {
+      "at": 4.8886,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2117.4000000953674,
+      "mutations": 8374,
+      "now": 4801.400000095367,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 64,
+      "certified": 64,
+      "age": 557.1000001430511,
+      "rows": 31
+    },
+    {
+      "at": 4.99,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2122.600000143051,
+      "mutations": 8374,
+      "now": 4909.799999952316,
+      "pending": 0,
+      "requests": [],
+      "reason": "dom-quiescence",
+      "ready": false,
+      "version": 65,
+      "certified": 64,
+      "age": 93.09999990463257,
+      "rows": 31
+    },
+    {
+      "at": 5.1553,
+      "url": "https://meta.discourse.org/latest?order=created",
+      "state": "complete",
+      "timing": [
+        {
+          "domInteractive": 1924,
+          "dcl": 2316,
+          "load": 2327.2999999523163
+        }
+      ],
+      "workMs": 2130.9000000953674,
+      "mutations": 8374,
+      "now": 5065,
+      "pending": 0,
+      "requests": [],
+      "reason": false,
+      "ready": true,
+      "version": 65,
+      "certified": 65,
+      "age": 258.2999999523163,
+      "rows": 31
+    }
+  ]
+}
