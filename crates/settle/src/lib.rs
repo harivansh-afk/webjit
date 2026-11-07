@@ -66,12 +66,9 @@ struct NetState {
     pending: HashMap<String, String>,
     requests: u64,
     navigations: u64,
-<<<<<<< HEAD
     lost_events: bool,
-=======
     writes: u64,
     submissions: u64,
->>>>>>> hook-safety
 }
 
 impl NetState {
