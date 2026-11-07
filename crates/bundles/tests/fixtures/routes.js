@@ -1,0 +1,1 @@
+const routes={catalog:'/products',detail:'/products/:productId',api:{list:'/api/items'},pages:[{name:'Help',path:'/help'},{name:'Details',path:'/items/:id'}]};const paths=['/api/rows','/offers/:slug'];
