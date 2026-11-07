@@ -170,6 +170,13 @@ impl ProgramResult {
         for read in &self.observations {
             let sequence = read["sequence"].as_u64().unwrap_or(0);
             let target = read["target"].as_str().unwrap_or("");
+            if read["kind"] == "provenance" {
+                entries.push((
+                    sequence,
+                    format!("provenance: {}", read["text"].as_str().unwrap_or("")),
+                ));
+                continue;
+            }
             let complete = if read["completeness"]["complete"] == true {
                 "complete"
             } else {
@@ -888,6 +895,7 @@ pub async fn replay_bound(
     let page_block = if http.is_some()
         || outcome.status != Status::Done
         || exec.proof_summary().is_none()
+        || exec.data_grounded()
         || exec.fetch_grounded_answer(&outcome.answer)
     {
         None
@@ -1204,9 +1212,15 @@ mod tests {
         );
         result.replayed = false;
         result.unverified = vec!["999".into()];
+        result.observations.push(serde_json::json!({"sequence":9,"kind":"provenance","target":"done",
+            "text":"unsupported construct 'while' at line 7","ready":true,"completeness":{"complete":true}}));
         let text = result.text();
         assert!(
             !text.starts_with("replayed") && text.contains("unverified: 999"),
+            "{text}"
+        );
+        assert!(
+            text.contains("\nprovenance: unsupported construct 'while' at line 7\n"),
             "{text}"
         );
     }

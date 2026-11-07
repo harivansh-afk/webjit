@@ -135,6 +135,17 @@ impl Executor {
             .collect();
         !bodies.is_empty() && crate::grounding::unverified(answer, "", &bodies, &[]).is_empty()
     }
+    /// The answer was grounded from complete fetch data alone, lexically or by
+    /// provenance, with no DOM read involved: page chrome cannot contradict it.
+    pub fn data_grounded(&self) -> bool {
+        self.evidence.is_empty()
+            && self.proof_summary.is_some()
+            && self.unverified.is_empty()
+            && self
+                .fetch_bodies
+                .iter()
+                .any(|b| b.complete && b.status.is_some_and(|s| (200..300).contains(&s)))
+    }
     /// Lexical grounding corpus: host returns plus fetch bodies from the data store.
     pub(super) fn grounding_corpus(&self) -> Vec<String> {
         self.evidence

@@ -225,13 +225,21 @@ impl Executor {
                                 if call.function_name == "done" {
                                     self.used_data = super::derivation::used_data(program_source, &self.data_reads, self.call_position);
                                     self.host_budget.charge(derivations.allocation_allowance())?;
-                                    if let Some((value, evidence)) = derivations.answer(program_source, &module.syntax().body, self.call_position) {
-                                        // Shadow evaluation may only contribute proved leaves after
-                                        // the entire reconstructed value matches the VM's actual result.
-                                        let actual = arg(&call.args, 0, "answer").and_then(|v| object_json(v, 0).ok());
-                                        if actual.as_ref() == Some(&value) {
-                                            for leaf in &evidence { self.host_budget.json(leaf)?; }
-                                            derived_values = evidence;
+                                    match derivations.answer(program_source, &module.syntax().body, self.call_position) {
+                                        Some((value, evidence)) => {
+                                            // Shadow evaluation may only contribute proved leaves after
+                                            // the entire reconstructed value matches the VM's actual result.
+                                            let actual = arg(&call.args, 0, "answer").and_then(|v| object_json(v, 0).ok());
+                                            if actual.as_ref() == Some(&value) {
+                                                for leaf in &evidence { self.host_budget.json(leaf)?; }
+                                                derived_values = evidence;
+                                            } else {
+                                                self.record_observation("provenance", "done", "reconstructed answer differs from the program result", None);
+                                            }
+                                        }
+                                        // The answer grounds lexically; the evidence names what stopped the shadow run.
+                                        None => if let Some(reason) = derivations.reason() {
+                                            self.record_observation("provenance", "done", &reason, None);
                                         }
                                     }
                                 }
