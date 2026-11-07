@@ -118,6 +118,58 @@ fn quoted(s: &str) -> Vec<String> {
     values
 }
 
+/// Structured answer keys are labels; every value leaf still needs evidence.
+pub(crate) fn unverified_value(
+    value: &Value,
+    task: &str,
+    evidence: &[String],
+    guards: &[String],
+    derived: &[Value],
+) -> Vec<String> {
+    if derived.contains(value) {
+        return Vec::new();
+    }
+    if let Value::String(text) = value {
+        return unverified(text, task, evidence, guards);
+    }
+    fn visit(
+        value: &Value,
+        task: &str,
+        evidence: &[String],
+        guards: &[String],
+        derived: &[Value],
+        missing: &mut Vec<String>,
+    ) {
+        if derived.contains(value) {
+            return;
+        }
+        match value {
+            Value::Array(a) => {
+                for v in a {
+                    visit(v, task, evidence, guards, derived, missing);
+                }
+            }
+            Value::Object(o) => {
+                for v in o.values() {
+                    visit(v, task, evidence, guards, derived, missing);
+                }
+            }
+            _ => {
+                // Quoting structured strings verifies the whole leaf, including a
+                // title whose individual words could occur in unrelated evidence.
+                for token in unverified(&value.to_string(), task, evidence, guards) {
+                    if !missing.contains(&token) {
+                        missing.push(token);
+                    }
+                }
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    visit(value, task, evidence, guards, derived, &mut missing);
+    missing
+}
+
 pub(crate) fn unverified(
     answer: &str,
     task: &str,

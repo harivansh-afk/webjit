@@ -2042,3 +2042,21 @@ async fn keyboard_actions_do_not_run_pointer_actionability_checks() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(surface.count("key"), 1);
 }
+
+#[tokio::test]
+async fn host_read_and_find_values_propagate_computed_leaf_grounding() {
+    for source in [
+        "text=read('heading')\ndone({'derived': text[:5] + '-suffix'})",
+        "refs=find('Save draft')\ndone({'derived': f'https://example.com/ref/{refs[0]}'})",
+    ] {
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+        let result = exec.run_python(source).await;
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+        assert!(
+            exec.unverified.is_empty(),
+            "{source}: {:?}",
+            exec.unverified
+        );
+        assert!(exec.proof_summary().is_some());
+    }
+}
