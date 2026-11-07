@@ -125,7 +125,7 @@ pub(crate) fn unverified(
     guards: &[String],
 ) -> Vec<String> {
     static SALIENT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r#"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{2,}[A-Z0-9_]*\b|https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
+        Regex::new(r#"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\b|\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{2,}[A-Z0-9_]*\b|https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
     });
     let corpus = std::iter::once(task.to_owned())
         .chain(evidence.iter().cloned())
@@ -240,6 +240,12 @@ mod tests {
         ] {
             assert!(unverified(claim, "", &evidence, &[]).is_empty(), "{claim}");
         }
+    }
+    #[test]
+    fn iso_timestamps_are_whole_facts() {
+        let timestamp = "2026-11-07T12:04:26.123Z";
+        assert!(unverified(timestamp, "", &[timestamp.into()], &[]).is_empty());
+        assert!(!unverified("2026-11-07T12:04:27.123Z", "", &[timestamp.into()], &[]).is_empty());
     }
     #[test]
     fn adjacent_empty_json_strings_are_not_syntax_evidence() {

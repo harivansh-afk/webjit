@@ -72,7 +72,9 @@ pub fn task_key(task: Option<&str>, src: &str, current_url: &str) -> Option<Stri
     if find_url(task).is_some() {
         return Some(task.to_owned());
     }
-    let url = webjit_registry::first_navigation_url(src).unwrap_or_else(|| current_url.to_owned());
+    let url = webjit_registry::first_navigation_url(src)
+        .or_else(|| webjit_program::http_replay::first_fetch_url(src))
+        .unwrap_or_else(|| current_url.to_owned());
     let url = reqwest::Url::parse(&url)
         .map(|u| u.to_string())
         .unwrap_or(url);
@@ -510,8 +512,25 @@ pub async fn execute(
             return Ok(result);
         }
     }
+    let http = webjit_program::http_replay::plan(src);
     let captures = crate::screenshot::Captures::default();
     let (exec, tabs) = executor(browser, surface.clone());
+    // A literal data-only request on a fresh tab supplies its own HTTP origin.
+    // It cannot use the blank document as the transport's same-origin context.
+    let exec =
+        if initial_url == "about:blank" && webjit_registry::first_navigation_url(src).is_none() {
+            if let Some(plan) = &http {
+                Executor::new(Arc::new(webjit_program::http_replay::HttpSurface {
+                    session: surface.page.clone(),
+                    url: plan.url.clone(),
+                }))
+                .with_sdk(None)
+            } else {
+                exec
+            }
+        } else {
+            exec
+        };
     let sdk_url = webjit_registry::first_navigation_url(src).or_else(|| task.and_then(find_url));
     let policy_url = task
         .and_then(find_url)
@@ -545,11 +564,28 @@ pub async fn execute(
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
     if success && exec.proof_summary().is_some() && !exec.fetch_records.is_empty() {
-        let site_url =
-            webjit_registry::first_navigation_url(src).unwrap_or_else(|| initial_url.clone());
-        webjit_jit::inline_functions(&exec.fetch_records, &site_url);
+        let site_url = webjit_registry::first_navigation_url(src)
+            .or_else(|| http.as_ref().map(|p| p.url.clone()))
+            .unwrap_or_else(|| initial_url.clone());
+        remember_fetch_records(&surface, &exec.fetch_records);
+        match tokio::time::timeout(std::time::Duration::from_secs(15),
+            webjit_jit::compile_program_fetches(&exec.fetch_records, &site_url)).await {
+            Ok(Ok(())) => {}
+            Ok(Err(e)) => eprintln!("program JIT: {e:#}; recorded task traffic retained for ingest"),
+            Err(_) => eprintln!("program JIT: compiler lock exceeded 15 s; recorded task traffic retained for ingest"),
+        }
     }
     let canonical = exec.canonical_python(src);
+    // A self-contained GET program supersedes a failed attempt; retaining its
+    // prefix would replay the original failure (or an unnecessary navigation).
+    let prior = if http.is_some()
+        && prior
+            .is_none_or(|p| p.cacheable && webjit_program::write_kinds(&p.source, &[]).is_empty())
+    {
+        None
+    } else {
+        prior
+    };
     let source = prior
         .map(|p| format!("{}\n{canonical}", p.source))
         .unwrap_or(canonical);
@@ -558,11 +594,19 @@ pub async fn execute(
     if success && cacheable {
         let site_url = webjit_registry::first_navigation_url(&source)
             .or_else(|| exec.first_navigation.clone())
+            .or_else(|| http.as_ref().map(|p| p.url.clone()))
             .unwrap_or_else(|| bootstrap.to_owned());
-        let storage_key = task_key(task, "", &site_url);
+        let storage_key = task_key(task, "", &site_url).map(|key| {
+            if http.is_some() {
+                origin_key(&key).unwrap_or(key)
+            } else {
+                key
+            }
+        });
         if let (Some(goal), Some(proof)) = (storage_key.as_deref(), exec.proof_summary()) {
             let stored = if webjit_registry::first_navigation_url(&source).is_none()
                 && exec.first_navigation.is_none()
+                && http.is_none()
             {
                 format!(
                     "navigate({0})\nexpect_url({0})\n{source}",
@@ -632,7 +676,11 @@ pub async fn replay(
     surface: Arc<ChromeSurface>,
     goal: &str,
 ) -> Result<Option<ProgramResult>> {
-    let Some(bound) = registry.find(goal) else {
+    let Some(bound) = registry.find(goal).or_else(|| {
+        registry
+            .find(&origin_key(goal)?)
+            .filter(|b| http_plan(b).is_some())
+    }) else {
         return Ok(None);
     };
     if (!bound.capability.writes.is_empty() && http_plan(&bound).is_none())
@@ -645,6 +693,47 @@ pub async fn replay(
         return Ok(None);
     }
     replay_bound(registry, browser, surface, goal, bound, None).await
+}
+
+fn remember_fetch_records(surface: &ChromeSurface, records: &[Value]) {
+    let mut recording = surface.page.conn.recording.lock().unwrap();
+    for record in records {
+        let existing = recording.rows.iter().rposition(|r| {
+            r["session"] == surface.page.session
+                && r["request"]["transport"] == "process"
+                && r["request"]["url"] == record["request"]["url"]
+        });
+        let index = if let Some(index) = existing {
+            index
+        } else {
+            let index = recording.rows.len();
+            recording.host_response(
+                &surface.page.session,
+                record["request"]["url"].as_str().unwrap_or_default(),
+                record["request"]["url"].as_str().unwrap_or_default(),
+                "GET",
+                &Value::Null,
+                record["response"]["status"].as_u64().unwrap_or(0) as u16,
+                "application/json",
+                record["response"]["body"].as_str().unwrap_or_default(),
+            );
+            if recording.rows.len() == index {
+                continue;
+            }
+            index
+        };
+        recording.rows[index]["program_fetch"] = Value::Bool(true);
+        recording.rows[index]["task"] = record["task"].clone();
+    }
+}
+
+fn origin_key(goal: &str) -> Option<String> {
+    let (url, task) = goal.split_once(' ')?;
+    let url = reqwest::Url::parse(url).ok()?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return None;
+    }
+    Some(format!("{}/ {task}", url.origin().ascii_serialization()))
 }
 
 fn http_plan(bound: &webjit_registry::Bound) -> Option<webjit_program::http_replay::Plan> {
@@ -881,6 +970,34 @@ mod tests {
             bound.capability.writes = vec![kind];
             assert!(http_plan(&bound).is_none());
         }
+    }
+    #[test]
+    fn fetch_only_program_is_stored_by_origin_with_no_write_capability() {
+        let root = tempfile::tempdir().unwrap();
+        let registry = webjit_registry::Registry::open(root.path().to_owned());
+        let source = include_str!("../../crates/program/tests/fixtures/fetch_topics.py");
+        let task = "what are the 5 newest topics on meta.discourse.org right now and which have zero replies";
+        let key = task_key(Some(task), source, "about:blank").unwrap();
+        let key = origin_key(&key).unwrap();
+        registry
+            .store_linked(
+                &key,
+                source,
+                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
+                &[serde_json::json!({"kind":"fetch","write":false})],
+                None,
+            )
+            .unwrap();
+        let look = task_key(
+            Some(task),
+            "",
+            "https://meta.discourse.org/latest?order=created",
+        )
+        .unwrap();
+        let bound = registry.find(&origin_key(&look).unwrap()).unwrap();
+        assert!(bound.capability.writes.is_empty());
+        assert_eq!(bound.program, source);
+        assert!(http_plan(&bound).is_some());
     }
     #[test]
     fn oversized_answers_expose_incompleteness_before_the_excerpt() {

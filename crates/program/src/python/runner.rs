@@ -233,7 +233,7 @@ impl Executor {
                                     self.failure = Some(RuntimeFailure { class: FailureClass::Budget, phase: self.dispatch_phase, message: message.clone() });
                                     Err(message)
                                 });
-                                if call.function_name == "table" {
+                                if matches!(call.function_name.as_str(), "table" | "fetch") {
                                     if let Ok(value) = &result {
                                         self.charge_object(value.as_ref())?;
                                         derivations.table(self.call_position, object_json(value.as_ref(), 0)?);

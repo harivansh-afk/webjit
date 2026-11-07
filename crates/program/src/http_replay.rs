@@ -16,12 +16,13 @@ pub struct Plan {
     pub source: String,
 }
 
-/// Prove a straight-line program's answer depends on GET data and pure expressions.
-/// Reject all DOM dependencies (even unused reads), aliases, dynamic calls and control flow.
+/// Prove the answer depends on GET data and pure expressions.
+/// Reject DOM dependencies (even unused reads), aliases and unproven control flow.
 pub fn plan(source: &str) -> Option<Plan> {
     let parsed = ruff_python_parser::parse_module(source).ok()?;
     let mut bindings = HashMap::new();
-    let mut url = None;
+    let mut url = first_fetch_url(source);
+    let mut navigated = false;
     let mut ranges = vec![];
     let mut fetched = false;
     let mut done = false;
@@ -51,7 +52,7 @@ pub fn plan(source: &str) -> Option<Plan> {
                     return None;
                 };
                 match n.id.as_str() {
-                    "navigate" if url.is_none() && !fetched => {
+                    "navigate" if !navigated && !fetched => {
                         if c.arguments.args.len() != 1 || !c.arguments.keywords.is_empty() {
                             return None;
                         }
@@ -66,6 +67,7 @@ pub fn plan(source: &str) -> Option<Plan> {
                             return None;
                         }
                         url = Some(parsed.to_string());
+                        navigated = true;
                         ranges.push(stmt.range());
                     }
                     "expect_url" if !fetched => {
@@ -92,6 +94,33 @@ pub fn plan(source: &str) -> Option<Plan> {
                     _ => return None,
                 }
             }
+            ast::Stmt::If(s) => {
+                expression(&s.test, &bindings, url.as_deref())?;
+                let original = bindings.clone();
+                let mut branches = vec![];
+                let mut branch = original.clone();
+                assignments(&s.body, &mut branch, url.as_deref())?;
+                branches.push(branch);
+                let mut has_else = false;
+                for clause in &s.elif_else_clauses {
+                    if let Some(test) = &clause.test {
+                        expression(test, &original, url.as_deref())?;
+                    } else {
+                        has_else = true;
+                    }
+                    let mut branch = original.clone();
+                    assignments(&clause.body, &mut branch, url.as_deref())?;
+                    branches.push(branch);
+                }
+                if !has_else {
+                    branches.push(original);
+                }
+                bindings = branches[0]
+                    .iter()
+                    .filter(|(name, _)| branches.iter().all(|b| b.contains_key(*name)))
+                    .map(|(name, data)| (name.clone(), *data && branches.iter().all(|b| b[name])))
+                    .collect();
+            }
             _ => return None,
         }
     }
@@ -104,13 +133,72 @@ pub fn plan(source: &str) -> Option<Plan> {
     }
     Some(Plan { url: url?, source })
 }
+/// An absolute literal fetch supplies the origin when no document is involved.
+pub fn first_fetch_url(source: &str) -> Option<String> {
+    struct First(Option<String>);
+    impl<'a> Visitor<'a> for First {
+        fn visit_expr(&mut self, expr: &'a ast::Expr) {
+            if let ast::Expr::Call(c) = expr {
+                if matches!(c.func.as_ref(), ast::Expr::Name(n) if n.id == "fetch")
+                    && self.0.is_none()
+                {
+                    let target = c.arguments.args.first().or_else(|| {
+                        c.arguments
+                            .keywords
+                            .iter()
+                            .find(|k| k.arg.as_ref().is_some_and(|n| n == "url"))
+                            .map(|k| &k.value)
+                    });
+                    if let Some(ast::Expr::StringLiteral(s)) = target {
+                        self.0 = url::Url::parse(s.value.to_str())
+                            .ok()
+                            .filter(|u| {
+                                matches!(u.scheme(), "http" | "https")
+                                    && u.username().is_empty()
+                                    && u.password().is_none()
+                            })
+                            .map(|u| u.to_string());
+                    }
+                }
+            }
+            walk_expr(self, expr);
+        }
+    }
+    let parsed = ruff_python_parser::parse_module(source).ok()?;
+    let mut first = First(None);
+    first.visit_body(&parsed.syntax().body);
+    first.0
+}
+fn assignments(
+    body: &[ast::Stmt],
+    bindings: &mut HashMap<String, bool>,
+    base: Option<&str>,
+) -> Option<()> {
+    for stmt in body {
+        let ast::Stmt::Assign(a) = stmt else {
+            return None;
+        };
+        let data = expression(&a.value, bindings, base)?;
+        for target in &a.targets {
+            let ast::Expr::Name(n) = target else {
+                return None;
+            };
+            if reserved(n.id.as_str()) || pure(n.id.as_str()) {
+                return None;
+            }
+            bindings.insert(n.id.to_string(), data);
+        }
+    }
+    Some(())
+}
 fn reserved(name: &str) -> bool {
-    matches!(name, "fetch" | "navigate" | "done" | "expect_url")
+    matches!(name, "fetch" | "navigate" | "done" | "expect_url" | "json")
 }
 fn pure(name: &str) -> bool {
     matches!(
         name,
-        "str"
+        "isinstance"
+            | "str"
             | "int"
             | "float"
             | "bool"
@@ -148,6 +236,11 @@ fn expression(
         fn visit_expr(&mut self, e: &'a ast::Expr) {
             match e {
                 ast::Expr::Name(n) => {
+                    if n.ctx == ast::ExprContext::Store
+                        && (reserved(n.id.as_str()) || pure(n.id.as_str()))
+                    {
+                        self.valid = false;
+                    }
                     self.valid &= !matches!(
                         n.id.as_str(),
                         "read"
@@ -224,6 +317,10 @@ fn expression(
                         }
                         ast::Expr::Name(n) if pure(n.id.as_str()) => {}
                         ast::Expr::Attribute(a)
+                            if a.attr.as_str() == "loads"
+                                && matches!(a.value.as_ref(), ast::Expr::Name(n) if n.id == "json") =>
+                            {}
+                        ast::Expr::Attribute(a)
                             if matches!(
                                 a.attr.as_str(),
                                 "get"
@@ -242,8 +339,14 @@ fn expression(
                         _ => self.valid = false,
                     }
                 }
-                ast::Expr::Lambda(_)
-                | ast::Expr::Named(_)
+                ast::Expr::Lambda(l) => {
+                    if let Some(params) = &l.parameters {
+                        self.valid &= params
+                            .iter()
+                            .all(|p| !reserved(p.name().as_str()) && !pure(p.name().as_str()));
+                    }
+                }
+                ast::Expr::Named(_)
                 | ast::Expr::Await(_)
                 | ast::Expr::Yield(_)
                 | ast::Expr::YieldFrom(_) => self.valid = false,
@@ -342,6 +445,26 @@ impl<S: Session + Send> Surface for HttpSurface<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn fetch_only_transcript_needs_no_navigation_and_rejects_dom_or_writes() {
+        let source = include_str!("../tests/fixtures/fetch_topics.py");
+        let plan = plan(source).unwrap();
+        assert_eq!(plan.source, source);
+        assert_eq!(
+            plan.url,
+            "https://meta.discourse.org/latest.json?order=created&ascending=false"
+        );
+        assert!(super::plan(&source.replace("data = r['body']", "data = read('main')")).is_none());
+        assert!(super::plan(
+            &source.replace("ascending=false')", "ascending=false', method='POST')")
+        )
+        .is_none());
+        assert!(super::plan(&source.replace("lambda t:", "lambda fetch:")).is_none());
+        assert!(
+            super::plan(&source.replace("data = json.loads(data)", "data = read('main')"))
+                .is_none()
+        );
+    }
     #[test]
     fn dependency_analysis_is_fail_closed() {
         let nav = "navigate('https://example.test/')\n";

@@ -158,6 +158,30 @@ pub fn inline_functions_at(root: &Path, records: &[Value], url: &str) -> Vec<Fun
         })
         .collect()
 }
+/// Successful program traffic must not be lost when detached passive ingest
+/// owns the host lock. Use that same compiler and wait asynchronously for it.
+pub async fn compile_program_fetches(records: &[Value], url: &str) -> anyhow::Result<()> {
+    if std::env::var("WEBJIT_JIT").as_deref() == Ok("0") {
+        return Ok(());
+    }
+    let parsed = url::Url::parse(url)?;
+    let root = webjit_program::sdk::atlas_root();
+    let dest = root.join(
+        parsed
+            .host_str()
+            .ok_or_else(|| anyhow::anyhow!("program fetch has no host"))?,
+    );
+    let rows = bounded(records, &parsed);
+    if rows.is_empty() {
+        return Ok(());
+    }
+    ingest::private_dir(&dest)?;
+    let _lock = ingest::lock(&dest.join(".compile.lock"), false).await?;
+    crate::retention::atlas(&root, &dest)?;
+    ingest::compile_host(&rows, &dest).await?;
+    Ok(())
+}
+
 pub fn inline_functions(records: &[Value], url: &str) -> Vec<FunctionBrief> {
     inline_functions_at(&webjit_program::sdk::atlas_root(), records, url)
 }

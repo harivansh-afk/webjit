@@ -1464,3 +1464,69 @@ done('should not submit')"#, run.server.base)).unwrap();
     let result = run.cli(&["program", program.to_str().unwrap()]);
     assert_eq!(result["success"], true, "{result}");
 }
+
+#[test]
+#[ignore = "requires disposable stock Chromium; loopback JSON only"]
+fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
+    let run = Run::new("http_replay_fetch_only_transcript");
+    run.start();
+    let origin = format!("{}/http_replay", run.server.base);
+    let source = include_str!("../../crates/program/tests/fixtures/fetch_topics.py")
+        .replace("https://meta.discourse.org", &origin);
+    let task = "what are the 5 newest topics and which have zero replies";
+    let file = run.root.join("task.py");
+    fs::write(&file, &source).unwrap();
+    let cold = run.cli_jit(&["do", file.to_str().unwrap(), "--task", task], true);
+    assert_eq!(cold["success"], true, "{cold}");
+    assert_eq!(cold["unverified"], json!([]), "{cold}");
+    assert!(
+        cold["writes"].as_array().is_none_or(|a| a.is_empty()),
+        "{cold}"
+    );
+    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let goal = format!("{}/ {task}", run.server.base);
+    let bound = registry
+        .find(&goal)
+        .expect("fetch-only cold program must be saved");
+    assert_eq!(bound.program, source);
+    assert!(bound.capability.writes.is_empty());
+    let look_url = format!("{origin}/index.html?order=created");
+    let replay = run.cli_jit(&["look", &look_url, "--task", task], true);
+    assert_eq!(replay["success"], true, "{replay}");
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["answer"], cold["answer"]);
+    assert_eq!(run.cli(&["get", "url"])["url"], "about:blank");
+    let brief = run.cli_jit(&["look", &look_url], true);
+    let text = brief["text"].as_str().unwrap();
+    let sdk = text
+        .split("sdk:")
+        .nth(1)
+        .expect("compiled SDK in next brief");
+    assert!(
+        sdk.lines()
+            .find(|l| l.contains("site."))
+            .unwrap()
+            .contains("site.latest_topics("),
+        "{text}"
+    );
+    assert!(
+        sdk.contains("order: str") && sdk.contains("ascending: bool"),
+        "{text}"
+    );
+    // The real flow first failed after navigate/fetch, then submitted the
+    // self-contained program above. That repaired source must also stand alone.
+    let repair_task = "newest topics after a failed attempt";
+    fs::write(&file, format!("navigate('{look_url}')\nr=fetch('{origin}/latest.json?order=created&ascending=false')\nraise ValueError('fixture failure')\ndone(r['body'])")).unwrap();
+    let failed = run.cli_jit(&["do", file.to_str().unwrap(), "--task", repair_task], true);
+    assert_eq!(failed["success"], false, "{failed}");
+    fs::write(&file, &source).unwrap();
+    let repaired = run.cli_jit(&["do", file.to_str().unwrap(), "--task", repair_task], true);
+    assert_eq!(repaired["success"], true, "{repaired}");
+    let bound = registry
+        .find(&format!("{}/ {repair_task}", run.server.base))
+        .expect("repair must be saved");
+    assert_eq!(bound.program, source);
+    let replay = run.cli_jit(&["look", &look_url, "--task", repair_task], true);
+    assert_eq!(replay["replay_mode"], "http", "{replay}");
+    assert_eq!(replay["answer"], cold["answer"]);
+}
