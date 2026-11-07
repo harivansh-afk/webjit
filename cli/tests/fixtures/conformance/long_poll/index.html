@@ -1,0 +1,11 @@
+<!doctype html>
+<title>Long-poll readiness</title>
+<main><h1>Topic list</h1><ul aria-label="Topics">
+<li>TOPIC-1</li><li>TOPIC-2</li><li>TOPIC-3</li><li>TOPIC-4</li><li>TOPIC-5</li>
+</ul></main>
+<script>
+const poll = new XMLHttpRequest();
+poll.open('GET', 'never');
+poll.send();
+setInterval(() => { window.heartbeat = (window.heartbeat || 0) + 1; }, 25);
+</script>

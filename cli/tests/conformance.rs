@@ -89,6 +89,7 @@ impl Server {
         let requests = Arc::new(Mutex::new(Vec::new()));
         let (stopping, recorded) = (stop.clone(), requests.clone());
         let worker = thread::spawn(move || {
+            let mut long_polls = Vec::new();
             while !stopping.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
@@ -119,6 +120,23 @@ impl Server {
                         };
                         let path = url.split('?').next().unwrap().trim_start_matches('/');
                         recorded.lock().unwrap().push(format!("/{path}"));
+                        if matches!(
+                            path,
+                            "long_poll/never" | "long_poll/stream" | "long_poll/events"
+                        ) {
+                            // Exercise both no response and headers with an unfinished
+                            // body. Keep serving other requests while these stay open.
+                            if path != "long_poll/never" {
+                                let mime = if path.ends_with("events") {
+                                    "text/event-stream"
+                                } else {
+                                    "text/plain"
+                                };
+                                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: {mime}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\ndata: ready\n\n");
+                            }
+                            long_polls.push(stream);
+                            continue;
+                        }
                         if path == "exec_errors/cookie-loop" {
                             let cookie = request.lines().any(|line| {
                                 line.to_ascii_lowercase().starts_with("cookie:")
@@ -1463,4 +1481,67 @@ done('should not submit')"#, run.server.base)).unwrap();
     .unwrap();
     let result = run.cli(&["program", program.to_str().unwrap()]);
     assert_eq!(result["success"], true, "{result}");
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_long_poll_and_interval_settle_under_one_second() {
+    let run = Run::new("readiness_long_poll");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/long_poll/index.html')\nrows = read_lines('list Topics')\nassert len(rows) >= 5\ndone(rows)",
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() < 1.0, "{result}");
+    let observations = result["observations"].as_array().unwrap();
+    assert!(
+        observations.iter().any(|o| o["kind"] == "read_lines"),
+        "{result}"
+    );
+    for observation in observations {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    assert!(run
+        .server
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|p| p == "/long_poll/never"));
+    assert!(
+        result["answer"].as_str().unwrap().contains("TOPIC-5"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_background_transports_do_not_require_network_silence() {
+    let run = Run::new("readiness_background_transports");
+    run.start();
+    let result = exec_error_program(
+        &run,
+        "navigate('FIXTURE/long_poll/background.html')\ndone(read('main'))",
+    );
+    assert_eq!(result["success"], true, "{result}");
+    assert_eq!(result["answer"], "BACKGROUND-READY", "{result}");
+    assert!(result["wall_s"].as_f64().unwrap() < 1.5, "{result}");
+    for observation in result["observations"].as_array().unwrap() {
+        assert_eq!(observation["ready"], true, "{result}");
+        assert_eq!(observation["completeness"]["complete"], true, "{result}");
+    }
+    let requests = run.server.requests.lock().unwrap();
+    for path in [
+        "/long_poll/never",
+        "/long_poll/stream",
+        "/long_poll/events",
+        "/long_poll/tick.json",
+    ] {
+        assert!(
+            requests.iter().any(|p| p == path),
+            "missing request {path}: {requests:?}"
+        );
+    }
 }
