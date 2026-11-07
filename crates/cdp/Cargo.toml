@@ -11,8 +11,10 @@ futures-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
-reqwest.workspace = true
+reqwest = { workspace = true, features = ["gzip", "brotli", "deflate", "http2"] }
 tracing.workspace = true
 
 base64 = "0.22"
 sha2 = "0.10"
+cookie = "0.18"
+encoding_rs = "0.8"
