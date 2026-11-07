@@ -1,4 +1,5 @@
 //! Live stdio smoke test. Build the release binary first; uses only its own session tab.
+mod support;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -190,16 +191,14 @@ async fn mcp_stdio_smoke() -> anyhow::Result<()> {
 
 #[tokio::test]
 async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
-    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../.local")
-        .join(format!(
-            "mcp-discovery-{}-{}",
-            std::process::id(),
-            SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
-        ));
-    let mut child = Command::new(env!("CARGO_BIN_EXE_webjit"))
+    let data = support::unique_root("mcp-discovery");
+    std::fs::create_dir_all(&data)?;
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_webjit"));
+    support::isolated(&mut command, &data)
         .arg("mcp")
-        .env("XDG_DATA_HOME", data)
+        // Discovery must never launch a real browser or trigger installation.
+        .env("WEBJIT_CHROMIUM", data.join("no-browser"));
+    let mut child = Command::from(command)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -249,5 +248,6 @@ async fn mcp_lists_exact_whole_task_surface() -> anyhow::Result<()> {
             .await??
             .success()
     );
+    std::fs::remove_dir_all(data)?;
     Ok(())
 }

@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><title>Audit acceptance</title>
+<main><h1>Audit</h1><p id=status>READY-71</p></main>
+<script>
+const mode=new URLSearchParams(location.search).get('mode'), main=document.querySelector('main');
+if(mode==='nested-shadow') {
+  const outer=document.createElement('section');main.append(outer);
+  const inner=document.createElement('section');outer.attachShadow({mode:'open'}).append(inner);
+  inner.attachShadow({mode:'open'}).innerHTML='<p>NESTED-TAIL-71</p>';
+}
+if(mode==='deep-frame') main.innerHTML='<iframe title="Level one" src="frame.html?depth=1"></iframe>';
+if(mode==='foreign-frame') main.innerHTML=`<iframe title="Restricted records" sandbox src="${location.origin.replace('127.0.0.1','localhost')}/audit/frame.html?depth=3"></iframe>`;
+if(mode==='virtual') {
+  main.innerHTML='<div role="list" aria-label="Records" ><div style="height:3000px"><p role="listitem">ROW-001</p></div></div>';
+  window.onscroll=()=>{main.querySelector('[role=listitem]').textContent='ROW-100';};
+}
+if(mode==='worker') {
+  main.innerHTML='<article>Loading…</article>';
+  const worker=new Worker('worker.js');worker.onmessage=e=>main.querySelector('article').textContent=e.data;
+}
+if(mode==='late') {
+  main.innerHTML='<article>Loading…</article>';
+  setTimeout(()=>main.querySelector('article').textContent='LATE-FRESH-71',1800);
+}
+if(mode==='stream') {
+  main.innerHTML='<article aria-busy="true">Loading…</article>';
+  new EventSource('/audit/lost-stream');
+}
+if(mode==='navigation') {
+  main.innerHTML='<article>STALE-71</article>';
+  setTimeout(()=>location.href='destination.html',250);
+}
+if(mode==='unrelated') {
+  main.innerHTML='<article>STABLE-71</article>';
+  setInterval(()=>{ window.unrelated=(window.unrelated||0)+1; },25);
+}
+if(mode==='localized' || mode==='alternative') {
+  main.innerHTML=`<p>${mode==='localized'?'7 résultats':'Showing 2 of 7 records'}</p><ul><li>ITEM-A</li><li>ITEM-B</li></ul>`;
+}
+if(mode==='cursor') {
+  main.innerHTML='<ul aria-label="Records"></ul><button>Continue</button>';
+  main.querySelector('button').onclick=()=>{main.querySelector('ul').innerHTML='<li>CURSOR-TAIL-71</li>'; main.querySelector('button').remove();};
+}
+if(mode==='scope') main.innerHTML='<section aria-label="Local"><p>LOCAL-71</p></section><section aria-label="Other"><p>OTHER-72</p></section>';
+if(mode==='facts') main.innerHTML='<table><tr><th>Name</th><th>Price</th></tr><tr><td>Alice</td><td>17</td></tr><tr><td>Bob</td><td>29</td></tr></table><p>the door is closed</p>';
+if(mode==='popup') {
+  main.innerHTML='<p>UNCHANGED-71</p><a href="destination.html" target="_blank">Cancelled popup</a>';
+  main.querySelector('a').onclick=e=>{e.preventDefault();window.open('destination.html');};
+}
+if(mode==='commit') {
+  main.innerHTML='<p id=status>NOT-COMMITTED</p><button>Commit</button>';
+  main.querySelector('button').onclick=()=>{const x=new XMLHttpRequest();x.open('POST','/audit/commit',false);x.send('once');const end=performance.now()+20000;while(performance.now()<end){};};
+}
+</script>
