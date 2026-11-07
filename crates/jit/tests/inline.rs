@@ -395,6 +395,15 @@ async fn ingest_skips_non_http_subresources_and_compiles_the_following_task_fetc
         .await
         .unwrap();
     assert_eq!(result[0]["status"], "ok");
+    let stored_brief = std::fs::read_to_string(atlas.join("example.com/sdk_brief.md")).unwrap();
+    assert!(
+        stored_brief
+            .lines()
+            .next()
+            .unwrap()
+            .contains("latest_topics("),
+        "{stored_brief}"
+    );
     let brief = brief_section_at(
         &atlas,
         "https://example.com/latest?order=created",

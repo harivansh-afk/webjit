@@ -344,6 +344,7 @@ impl Ops {
             Ok(result) => result?,
             Err(_) => return Ok(LookResult::observation_budget()),
         };
+        crate::jit::wait_pending().await?;
         let url = url.map(normalize_url).transpose()?;
         if let Some(task) = task {
             let current = match &url {
@@ -452,7 +453,9 @@ impl Ops {
             prior.as_ref(),
             &navigation_urls,
         )
-        .await?;
+        .await;
+        crate::jit::finish(&b.conn).await;
+        let result = result?;
         self.remember_refs(name, &s, None).await?;
         navigation_urls.extend(result.navigation_urls.iter().cloned());
         navigation_urls.sort();
@@ -464,7 +467,6 @@ impl Ops {
         } else {
             remove_state(&pending_path)?;
         }
-        crate::jit::finish(&b.conn).await;
         Ok(result)
     }
 

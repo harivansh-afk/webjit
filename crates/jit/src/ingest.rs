@@ -402,9 +402,13 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
         "{} exceeds atlas byte budget; use smaller recordings",
         path.display()
     );
-    let brief = endpoints
+    let mut brief_endpoints = endpoints
         .iter()
         .filter(|e| e["generated"] == true)
+        .collect::<Vec<_>>();
+    brief_endpoints.sort_by_key(|e| e["program_fetch"] != true);
+    let brief = brief_endpoints
+        .into_iter()
         .map(|e| format!("{}\n{}", string(&e["signature"]), string(&e["docstring"])))
         .collect::<Vec<_>>()
         .join("\n\n");

@@ -547,6 +547,7 @@ pub async fn execute(
             if let Some(plan) = &http {
                 Executor::new(Arc::new(webjit_program::http_replay::HttpSurface {
                     session: surface.page.clone(),
+                    anonymous: true,
                     url: plan.url.clone(),
                 }))
                 .with_sdk(None)
@@ -588,18 +589,9 @@ pub async fn execute(
     finish_graph(&surface).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
-    if success && exec.proof_summary().is_some() && !exec.fetch_records.is_empty() {
-        let site_url = webjit_registry::first_navigation_url(src)
-            .or_else(|| http.as_ref().map(|p| p.url.clone()))
-            .unwrap_or_else(|| initial_url.clone());
-        remember_fetch_records(&surface, &exec.fetch_records);
-        match tokio::time::timeout(std::time::Duration::from_secs(15),
-            webjit_jit::compile_program_fetches(&exec.fetch_records, &site_url)).await {
-            Ok(Ok(())) => {}
-            Ok(Err(e)) => eprintln!("program JIT: {e:#}; recorded task traffic retained for ingest"),
-            Err(_) => eprintln!("program JIT: compiler lock exceeded 15 s; recorded task traffic retained for ingest"),
-        }
-    }
+    // Endpoint evidence is independent of answer acceptance. The caller hands
+    // this recording to background ingest after every do, including deopts.
+    remember_fetch_records(&surface, &exec.fetch_records);
     let canonical = exec.canonical_python(src);
     // A self-contained GET program supersedes a failed attempt; retaining its
     // prefix would replay the original failure (or an unnecessary navigation).
@@ -748,6 +740,8 @@ fn remember_fetch_records(surface: &ChromeSurface, records: &[Value]) {
             }
             index
         };
+        recording.rows[index]["origin"] = record["origin"].clone();
+        recording.rows[index]["request"]["cookies"] = record["request"]["cookies"].clone();
         recording.rows[index]["program_fetch"] = Value::Bool(true);
         recording.rows[index]["task"] = record["task"].clone();
     }
@@ -802,6 +796,7 @@ async fn replay_bound(
     let exec = if let Some(plan) = &http {
         Executor::new(Arc::new(webjit_program::http_replay::HttpSurface {
             session: surface.page.clone(),
+            anonymous: false,
             url: plan.url.clone(),
         }))
         .with_sdk(None)

@@ -369,6 +369,8 @@ fn expression(
 /// Cookie commands still go to the live Chrome profile, scoped to each target URL.
 pub struct HttpSurface<S> {
     pub session: S,
+    /// Cold requests have no visited document; never borrow profile credentials.
+    pub anonymous: bool,
     pub url: String,
 }
 impl<S: Session> Session for HttpSurface<S> {
@@ -436,9 +438,18 @@ impl<S: Session + Send> Surface for HttpSurface<S> {
         {
             return Err(unavailable());
         }
-        crate::sdk_fetch::execute(self, url, method, body, headers, false, vec![], json!({}))
-            .await
-            .map_err(SurfaceError::Action)
+        crate::sdk_fetch::execute(
+            self,
+            url,
+            method,
+            body,
+            headers,
+            false,
+            vec![],
+            json!({"cookies":if self.anonymous {"none"} else {"profile"}}),
+        )
+        .await
+        .map_err(SurfaceError::Action)
     }
 }
 
