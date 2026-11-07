@@ -18,6 +18,7 @@ impl Executor {
             {
                 self.sdk_warnings.clear();
             }
+            self.fetch_records.clear();
             self.canon.clear();
             self.queried_css.clear();
             self.line_targets.clear();

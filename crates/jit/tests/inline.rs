@@ -295,3 +295,51 @@ fn inline_compiler_caps_the_written_atlas_in_bytes() {
             .is_some()
     );
 }
+
+#[test]
+fn program_fetch_selects_task_rows_lifts_query_and_leads_next_brief() {
+    let tmp = Temp::new();
+    let passive = record("/hot.json", json!({"users":[{"username":"alice"}]}));
+    inline_functions_at(&tmp.0, &[passive], "https://example.com");
+    let mut r = record(
+        "/latest.json?order=created",
+        json!({
+            "users":[{"username":"alice"}],
+            "topic_list":{"topics":[{"id":7,"title":"New topic","created_at":"2026-11-07","category_id":5}]}
+        }),
+    );
+    r["request"]["transport"] = json!("process");
+    r["action"]["kind"] = json!("fetch");
+    r["program_fetch"] = json!(true);
+    r["task"] = json!("titles of the five newest topics");
+    inline_functions_at(&tmp.0, &[r], "https://example.com");
+    let brief = brief_section_at(&tmp.0, "https://example.com", &[], 500);
+    assert!(
+        brief
+            .lines()
+            .nth(1)
+            .unwrap()
+            .contains("site.latest_topics(order: str)"),
+        "{brief}"
+    );
+    assert!(brief.contains("title:str"), "{brief}");
+    assert!(brief.contains("order='created'"), "{brief}");
+    let es = endpoints(&tmp.0.join("example.com"));
+    let e = es
+        .iter()
+        .find(|e| e["function"] == "latest_topics")
+        .unwrap();
+    assert_eq!(e["row_path"], json!(["topic_list", "topics"]));
+    assert_eq!(e["params"][0]["name"], "order");
+    let sdk = webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
+        .unwrap()
+        .unwrap();
+    assert!(sdk.source.contains("def latest_topics("));
+    let id = e["id"].as_str().unwrap();
+    assert!(sdk
+        .authorize(id, "https://example.com/latest.json?order=created", "GET")
+        .is_ok());
+    assert!(sdk
+        .authorize(id, "https://example.com/latest.json?order=delete", "GET")
+        .is_err());
+}

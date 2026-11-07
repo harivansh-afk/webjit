@@ -2,6 +2,7 @@
 mod executor;
 mod glob;
 mod grounding;
+pub mod http_replay;
 pub mod sdk;
 pub mod sdk_fetch;
 mod target;

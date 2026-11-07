@@ -20,6 +20,14 @@ pub struct Continuation {
 }
 
 #[derive(Serialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ReplayMode {
+    Http,
+    #[default]
+    Browser,
+}
+
+#[derive(Serialize, Default)]
 pub struct ProgramResult {
     #[serde(skip)]
     pub continuation: Option<Continuation>,
@@ -34,6 +42,7 @@ pub struct ProgramResult {
     pub url: String,
     pub wall_s: f64,
     pub replayed: bool,
+    pub replay_mode: ReplayMode,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub writes: Vec<webjit_registry::WriteKind>,
     pub unverified: Vec<String>,
@@ -429,9 +438,11 @@ pub async fn execute(
             "reuse cannot also take program source; use base for an edited replacement"
         );
         let bound = registry.bind(id, &options.args)?;
-        bound
-            .capability
-            .check_write_reuse(task, options.confirm_writes)?;
+        if http_plan(&bound).is_none() {
+            bound
+                .capability
+                .check_write_reuse(task, options.confirm_writes)?;
+        }
         let key = task_key(task, &bound.program, &initial_url)
             .context("reuse requires a task; pass the user's new request")?;
         anyhow::ensure!(
@@ -485,7 +496,7 @@ pub async fn execute(
                 .map(|bound| (goal, bound))
         })
     {
-        anyhow::ensure!(bound.capability.writes.is_empty(),
+        anyhow::ensure!(bound.capability.writes.is_empty() || http_plan(&bound).is_some(),
             "saved program has write effects; use reuse with confirm_writes=True or run an explicitly edited program");
         if let Some(mut result) = replay_bound(
             &registry,
@@ -497,7 +508,6 @@ pub async fn execute(
         )
         .await?
         {
-            result.url = surface.url().await?;
             if !result.success {
                 result.continuation = Some(Continuation {
                     task: task.unwrap_or_default().to_owned(),
@@ -544,6 +554,11 @@ pub async fn execute(
     finish_graph(&surface).await;
     tabs.close_all().await;
     let success = outcome.status == Status::Done;
+    if success && exec.proof_summary().is_some() && !exec.fetch_records.is_empty() {
+        let site_url =
+            webjit_registry::first_navigation_url(src).unwrap_or_else(|| initial_url.clone());
+        webjit_jit::inline_functions(&exec.fetch_records, &site_url);
+    }
     let canonical = exec.canonical_python(src);
     let source = prior
         .map(|p| format!("{}\n{canonical}", p.source))
@@ -630,7 +645,7 @@ pub async fn replay(
     let Some(bound) = registry.find(goal) else {
         return Ok(None);
     };
-    if !bound.capability.writes.is_empty()
+    if (!bound.capability.writes.is_empty() && http_plan(&bound).is_none())
         || !bound
             .capability
             .proof_summary
@@ -640,6 +655,19 @@ pub async fn replay(
         return Ok(None);
     }
     replay_bound(registry, browser, surface, goal, bound, None).await
+}
+
+fn http_plan(bound: &webjit_registry::Bound) -> Option<webjit_program::http_replay::Plan> {
+    // Navigation itself is removed. Never erase actual/unknown program effects.
+    if bound
+        .capability
+        .writes
+        .iter()
+        .any(|k| *k != webjit_program::WriteKind::Navigate)
+    {
+        return None;
+    }
+    webjit_program::http_replay::plan(&bound.program)
 }
 
 async fn replay_bound(
@@ -664,7 +692,17 @@ async fn replay_bound(
         }));
     }
     let start = Instant::now();
+    let http = http_plan(&bound);
     let (exec, tabs) = executor(browser, surface.clone());
+    let exec = if let Some(plan) = &http {
+        Executor::new(Arc::new(webjit_program::http_replay::HttpSurface {
+            session: surface.page.clone(),
+            url: plan.url.clone(),
+        }))
+        .with_sdk(None)
+    } else {
+        exec
+    };
     let landing = webjit_registry::first_navigation_url(&bound.program).or_else(|| find_url(goal));
     let mut exec = exec
         .with_write_contracts(
@@ -677,12 +715,19 @@ async fn replay_bound(
         .with_navigation_policy(landing.as_deref())
         .with_sdk_url(landing.as_deref())
         .with_task(goal);
-    let outcome = exec.run_python(&bound.program).await;
-    finish_graph(&surface).await;
+    let outcome = exec
+        .run_python(
+            http.as_ref()
+                .map_or(bound.program.as_str(), |p| p.source.as_str()),
+        )
+        .await;
+    if http.is_none() {
+        finish_graph(&surface).await;
+    }
     tabs.close_all().await;
     let accepted = outcome.status == Status::Done
         && exec.proof_summary().is_some_and(|p| !p.is_empty())
-        && blocked(&surface.verified_brief(1500).await?).is_none();
+        && (http.is_some() || blocked(&surface.verified_brief(1500).await?).is_none());
     registry.record(&bound.path, accepted);
     if accepted {
         if let Some(base) = variant {
@@ -695,9 +740,14 @@ async fn replay_bound(
             )?;
         }
     }
-    let url = surface.url().await?;
+    let url = if let Some(plan) = &http {
+        plan.url.clone()
+    } else {
+        surface.url().await?
+    };
     if !accepted
-        && (variant.is_some()
+        && (http.is_some()
+            || variant.is_some()
             || exec.write_attempted()
             || exec.write_contract_failed()
             || !outcome.effects.is_empty())
@@ -711,6 +761,12 @@ async fn replay_bound(
         };
         return Ok(Some(ProgramResult {
             failure: outcome.failure,
+            replay_mode: if http.is_some() {
+                ReplayMode::Http
+            } else {
+                ReplayMode::Browser
+            },
+            wall_s: start.elapsed().as_secs_f64(),
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
@@ -733,12 +789,21 @@ async fn replay_bound(
         }));
     }
     Ok(accepted.then(|| ProgramResult {
-        writes: bound.capability.writes,
+        writes: if http.is_some() {
+            vec![]
+        } else {
+            bound.capability.writes
+        },
         navigation_urls: exec.navigation_urls(),
         success: true,
         failure: outcome.failure,
         answer: outcome.answer,
         replayed: true,
+        replay_mode: if http.is_some() {
+            ReplayMode::Http
+        } else {
+            ReplayMode::Browser
+        },
         unverified: exec.unverified.clone(),
         unverified_tokens: exec.unverified.clone(),
         observations: exec.evidence_log.clone(),
@@ -796,6 +861,37 @@ mod reuse_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn http_plan_discards_only_navigation_effects() {
+        let root = tempfile::tempdir().unwrap();
+        let registry = webjit_registry::Registry::open(root.path().to_owned());
+        let goal = "https://example.test/ newest topics";
+        let source =
+            "navigate('https://example.test/')\ndata = fetch('/latest.json')\ndone(data['body'])";
+        registry
+            .store_linked(
+                goal,
+                source,
+                &std::collections::BTreeMap::from([("automatic grounding".into(), "read".into())]),
+                &[serde_json::json!({"kind":"navigate","effect":{"non_get_request":true}})],
+                None,
+            )
+            .unwrap();
+        let mut bound = registry.find(goal).unwrap();
+        assert_eq!(
+            bound.capability.writes,
+            vec![webjit_program::WriteKind::Navigate]
+        );
+        assert!(http_plan(&bound).is_some());
+        for kind in [
+            webjit_program::WriteKind::Fetch,
+            webjit_program::WriteKind::Unknown,
+            webjit_program::WriteKind::Submit,
+        ] {
+            bound.capability.writes = vec![kind];
+            assert!(http_plan(&bound).is_none());
+        }
+    }
     #[test]
     fn oversized_answers_expose_incompleteness_before_the_excerpt() {
         let result = ProgramResult {

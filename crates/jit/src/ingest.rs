@@ -301,6 +301,10 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
                     old["type"] = typ;
                 }
             }
+            if e["program_fetch"] == true {
+                previous["program_fetch"] = json!(true);
+                previous["task"] = e["task"].clone();
+            }
             for key in ["examples", "triggered_by", "observed_origins"] {
                 let mut unique: Vec<Value> = vec![];
                 let mut seen = HashSet::new();

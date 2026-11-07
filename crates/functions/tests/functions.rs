@@ -708,3 +708,24 @@ fn program_write_without_effect_contract_remains_unproven() {
             .is_none()
     );
 }
+
+#[test]
+fn program_endpoint_retains_task_name_and_topic_rows_in_ranked_brief() {
+    let task = "titles of the five newest topics in the support category";
+    let data = json!({"users":[{"username":"Alice"}],"topic_list":{"topics":[{"title":"Newest","id":7,"created_at":"2026-11-07"}]}});
+    let e = json!({"id":"latest","origin":"https://books.test","method":"GET","template":"/latest.json?order={order}","program_fetch":true,"task":"titles of the five newest topics","function":"latest_topics","params":[{"name":"order","python_name":"order","type":"str"}],"response_schema":webjit_jit::schema::build(std::slice::from_ref(&data)),"response_samples":[data]});
+    let f = from_endpoint(&e).unwrap();
+    assert_eq!(f.name, "latest_topics");
+    assert_eq!(f.sample.as_ref().unwrap()["title"], "Newest");
+    assert_eq!(f.signature.params[0].name, "order");
+    let catalog = catalog(vec![function("hot", "list_hot_users", host()), f]);
+    let brief = catalog.brief_section("https://books.test", task, None, 800);
+    assert!(
+        brief
+            .lines()
+            .nth(1)
+            .unwrap()
+            .contains("latest_topics(order:str)"),
+        "{brief}"
+    );
+}
