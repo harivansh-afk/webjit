@@ -28,6 +28,8 @@ impl Executor {
             self.writes.failed = None;
             self.writes.attempted = false;
         }
+        let program_source = source;
+        let mut derivations = super::derivation::Derivations::default();
         let mut lines = source.lines();
         self.begin_evidence_run();
         self.sdk_responses.clear();
@@ -61,13 +63,13 @@ impl Executor {
                 return Err("MemoryError: program source exceeds 1 MiB".into());
             }
             // Parse the complete module before even its first navigation/write.
-            let parsed = parse_module(source).map_err(|e| format!("SyntaxError: {e}"))?;
+            let module = parse_module(source).map_err(|e| format!("SyntaxError: {e}"))?;
             let mut imports = Imports::default();
-            imports.visit_body(&parsed.syntax().body);
+            imports.visit_body(&module.syntax().body);
             if let Some(error) = imports.error {
                 return Err(error);
             }
-            let plan = super::super::validation::ValidationPlan::collect(&parsed.syntax().body, source);
+            let plan = super::super::validation::ValidationPlan::collect(&module.syntax().body, source);
             match repl
                 .take()
                 .unwrap()
@@ -208,6 +210,17 @@ impl Executor {
                                     );
                                     continue;
                                 }
+                                if call.function_name == "done" {
+                                    self.host_budget.charge(derivations.allocation_allowance())?;
+                                    if let Some(answer) = derivations.answer(program_source, &module.syntax().body, self.call_position) {
+                                        // Only publish a derivation that equals the VM's actual result.
+                                        let actual = arg(&call.args, 0, "answer").and_then(|v| object_json(v, 0).ok());
+                                        if actual.as_ref().is_some_and(|v| v.as_str().map(str::to_owned).unwrap_or_else(|| v.to_string()) == answer) {
+                                            self.host_budget.charge(answer.len())?;
+                                            self.evidence.push(answer);
+                                        }
+                                    }
+                                }
                                 let result = tokio::time::timeout_at(
                                     host_deadline.into(),
                                     self.python_host(&call.function_name, &call.args, &mut vars),
@@ -219,6 +232,12 @@ impl Executor {
                                     self.failure = Some(RuntimeFailure { class: FailureClass::Budget, phase: self.dispatch_phase, message: message.clone() });
                                     Err(message)
                                 });
+                                if call.function_name == "table" {
+                                    if let Ok(value) = &result {
+                                        self.charge_object(value.as_ref())?;
+                                        derivations.table(self.call_position, object_json(value.as_ref(), 0)?);
+                                    }
+                                }
                                 if call.function_name == "done" {
                                     return result.map(|answer| {
                                         answer.as_ref().as_str().unwrap().to_string()

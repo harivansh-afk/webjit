@@ -171,12 +171,76 @@ pub(crate) fn unverified(
             missing.push(token.to_owned());
         }
     }
+    // Lexical relationship checks retain sentence/row boundaries. This is not
+    // semantic truth verification: only explicit copulas and table associations
+    // with a known subject are checked here.
+    static COPULA: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?i)(?:^|[.!?;]\s*|\n)([\p{L}][\p{L} ]{0,100}?)\s+(is|are|was|were)\s+([^.!?;\n]+)",
+        )
+        .unwrap()
+    });
+    for claim in COPULA.captures_iter(&answer) {
+        let subject = normalize(&claim[1]);
+        let relation = normalize(&claim[2]);
+        let predicate = normalize(&claim[3]);
+        let observed: Vec<_> = evidence
+            .iter()
+            .flat_map(|e| COPULA.captures_iter(e))
+            .filter(|c| normalize(&c[1]) == subject && normalize(&c[2]) == relation)
+            .map(|c| normalize(&c[3]))
+            .collect();
+        if !observed.is_empty() && !observed.contains(&predicate) {
+            missing.push(claim[0].trim().to_owned());
+        }
+    }
+    static ASSOCIATION: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)([\p{L}][\p{L} ]*?)\s+(?:costs?|prices?|is|are|=|:)\s*([−+-]?\d[\d,.]*)")
+            .unwrap()
+    });
+    for claim in ASSOCIATION.captures_iter(&answer) {
+        let subject = normalize(claim[1].rsplit(" and ").next().unwrap_or(&claim[1]));
+        let number = normalize(&claim[2]);
+        let rows: Vec<_> = evidence
+            .iter()
+            .flat_map(|e| e.lines())
+            .filter_map(|line| {
+                let cells: Vec<_> = line.split('|').map(normalize).collect();
+                (cells.len() > 1 && cells[0] == subject).then_some(cells)
+            })
+            .collect();
+        if !rows.is_empty()
+            && !rows
+                .iter()
+                .any(|row| row.iter().skip(1).any(|cell| cell == &number))
+        {
+            missing.push(claim[0].trim().to_owned());
+        }
+    }
     missing
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn relationships_preserve_sentence_and_table_boundaries() {
+        let evidence = vec!["Name | Price\nAlice | 17\nBob | 29\nthe door is closed".into()];
+        for claim in [
+            "the door is open",
+            "The Door IS OPEN",
+            "Alice costs 29 and Bob costs 17",
+        ] {
+            assert!(!unverified(claim, "", &evidence, &[]).is_empty(), "{claim}");
+        }
+        for claim in [
+            "the door is closed",
+            "The Door IS CLOSED",
+            "Alice costs 17 and Bob costs 29",
+        ] {
+            assert!(unverified(claim, "", &evidence, &[]).is_empty(), "{claim}");
+        }
+    }
     #[test]
     fn adjacent_empty_json_strings_are_not_syntax_evidence() {
         let value = serde_json::json!({"role":"combobox", "name":"", "value":"Option 2", "href":null, "states":["hasPopup=menu"]});

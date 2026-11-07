@@ -50,6 +50,20 @@ impl Executor {
         if self.tree.is_some() {
             self.incomplete_tree("count", "document")?;
         }
+        // A complete subtree/page is not a complete site inventory.
+        if regex::Regex::new(r"(?i)\b(?:entire|whole)\s+(?:site|website)\b|\bsite[- ]wide\b")
+            .unwrap()
+            .is_match(answer)
+            && self.evidence_log.iter().any(|o| {
+                matches!(
+                    o["kind"].as_str(),
+                    Some("read" | "read_all" | "table" | "read_lines")
+                )
+            })
+        {
+            self.record_observation("count", "site", "", Some("scoped_read"));
+            return Err("incomplete scoped_read: a DOM read covers only its page/subtree, not the entire site; retrieve a complete site inventory or narrow the claim".into());
+        }
         let Some(tree) = &self.tree else {
             return Ok(());
         };
@@ -75,7 +89,10 @@ impl Executor {
             .then(|| {
                 tree.root.walk().find(|n| {
                     matches!(n.role.as_str(), "button" | "link")
-                        && matches!(normalize(&n.name).as_str(), "next" | "next page")
+                        && matches!(
+                            normalize(&n.name).as_str(),
+                            "next" | "next page" | "continue"
+                        )
                         && !n.states.iter().any(|s| s == "disabled")
                 })
             })
@@ -85,13 +102,27 @@ impl Executor {
                 tree.root.walk().find(|n| {
                     matches!(n.role.as_str(), "button" | "link")
                         && (normalize(&n.name) == format!("page {page}")
-                            || matches!(normalize(&n.name).as_str(), "next" | "next page"))
+                            || matches!(
+                                normalize(&n.name).as_str(),
+                                "next" | "next page" | "continue"
+                            ))
                         && !n.states.iter().any(|s| s == "disabled")
                 })
             })
         });
         let continuation = next.map(|n| serde_json::json!({"command":["click",format!("{} {}", n.role, webjit_core::quote(&n.name))]}));
-        let reason = if more_items.is_some() {
+        // Collection summaries may advertise omitted rows without a next button.
+        // Keep this lexical and conservative; it is not a general language parser.
+        let totals = regex::Regex::new(r"(?i)\b(?:showing\s+\d+\s+(?:of|out of)\s+)?(\d+)\s+(?:results?|records?|items?|products?|résultats?|ergebnisse|resultados)\b").unwrap();
+        let visible = tree
+            .root
+            .walk()
+            .filter(|n| n.role == "listitem" || n.role == "row")
+            .count();
+        let omitted = totals
+            .captures_iter(&text)
+            .any(|c| c[1].parse::<usize>().is_ok_and(|total| total > visible));
+        let reason = if more_items.is_some() || omitted {
             Some("more_items")
         } else if missing_page.is_some() || unnumbered_next.is_some() {
             Some("more_pages")

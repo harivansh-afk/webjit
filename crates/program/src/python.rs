@@ -55,6 +55,8 @@ const MAX_SOURCE: usize = 1024 * 1024;
 mod chunks;
 #[path = "python/data_calls.rs"]
 mod data_calls;
+#[path = "python/derivation.rs"]
+mod derivation;
 #[path = "python/dispatch.rs"]
 mod dispatch;
 #[path = "python/dom_reads.rs"]
