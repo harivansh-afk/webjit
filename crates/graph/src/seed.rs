@@ -290,9 +290,30 @@ fn links(tree: &Tree, body: &str, origin: &str, platform: &str) -> Vec<(String, 
 /// 1 MiB decoded bytes/response, five seconds/request, 120 seconds overall.
 /// Same-origin and denied-operation policy is the existing JIT exploration rule.
 pub async fn seed(atlas: &Path, platform: &str, start_url: &str) -> Result<SeedReport> {
+    seed_with_policy(
+        atlas,
+        platform,
+        start_url,
+        30,
+        Duration::from_secs(120),
+        |_| true,
+    )
+    .await
+}
+
+/// Same seed traversal with a smaller caller budget and an additional URL policy.
+/// The policy is applied before requests, including every redirect and discovery URL.
+pub async fn seed_with_policy(
+    atlas: &Path,
+    platform: &str,
+    start_url: &str,
+    max_requests: usize,
+    budget: Duration,
+    allow: impl Fn(&str) -> bool,
+) -> Result<SeedReport> {
     let start = Url::parse(start_url)?;
     ensure!(
-        webjit_jit::explore::safe_link(start.as_str(), "", start_url),
+        webjit_jit::explore::safe_link(start.as_str(), "", start_url) && allow(start.as_str()),
         "unsafe graph seed URL; use a public read-only HTTP(S) page"
     );
     let origin = start.origin().ascii_serialization();
@@ -322,13 +343,16 @@ pub async fn seed(atlas: &Path, platform: &str, start_url: &str) -> Result<SeedR
         errors: Vec::new(),
         transport: "static same-origin GET; scripts disabled".into(),
     };
-    let deadline = Instant::now() + Duration::from_secs(120);
+    let deadline = Instant::now() + budget.min(Duration::from_secs(120));
     let mut verified = false;
     let mut discovery = BTreeSet::new();
-    while report.requests < 30 && Instant::now() < deadline {
+    while report.requests < max_requests.min(30) && Instant::now() < deadline {
         let Some(raw) = pending.pop_front() else {
             break;
         };
+        if !allow(&raw) {
+            continue;
+        }
         report.requests += 1;
         let work = async {
             let mut response = client.get(&raw).send().await?;
@@ -341,7 +365,8 @@ pub async fn seed(atlas: &Path, platform: &str, start_url: &str) -> Result<SeedR
                         .to_str()?,
                 )?;
                 ensure!(
-                    webjit_jit::explore::safe_link(next.as_str(), "", &origin),
+                    webjit_jit::explore::safe_link(next.as_str(), "", &origin)
+                        && allow(next.as_str()),
                     "redirect left the allowed read-only origin"
                 );
                 redirects.insert(raw.clone(), next.to_string());
@@ -401,6 +426,7 @@ pub async fn seed(atlas: &Path, platform: &str, start_url: &str) -> Result<SeedR
             for link in doc.select(&selector("link[rel='https://api.w.org/'][href]")) {
                 if let Ok(next) = Url::parse(&raw)?.join(link.value().attr("href").unwrap_or("")) {
                     if webjit_jit::explore::safe_link(next.as_str(), "", &origin)
+                        && allow(next.as_str())
                         && queued.insert(next.to_string())
                     {
                         discovery.insert(next.to_string());
@@ -426,6 +452,9 @@ pub async fn seed(atlas: &Path, platform: &str, start_url: &str) -> Result<SeedR
                 outgoing.reverse();
             }
             for (next, action) in outgoing {
+                if !allow(&next) {
+                    continue;
+                }
                 if candidates.len() < 4096 {
                     candidates.push((raw.clone(), next.clone(), action));
                 }

@@ -1,0 +1,136 @@
+Backfill acceptance — 2026-11-07T03:32:31.205791+00:00
+Branch: backfill
+Runtime: Chrome/149.0.7827.114; disposable Chrome at http://127.0.0.1:44137
+The daily browser on port 19222 was never used.
+
+Verification commands and results:
+  cargo build --release: passed
+  cargo test --workspace --release: 340 passed, 0 failed, 96 ignored
+  cargo clippy --workspace --all-targets -- -D warnings: passed
+  cargo fmt --all: applied
+  cargo fmt --all --check: passed
+  git diff --check: passed
+The pre-existing Cargo warning about webjit/wj sharing main.rs remains.
+No changes to crates/program, crates/settle or cli/src/surface.rs.
+
+Live command:
+  mkdir -p .local/acceptance/data .local/acceptance/state .local/acceptance/run .local/tmp
+  export XDG_DATA_HOME=$PWD/.local/acceptance/data
+  export XDG_STATE_HOME=$PWD/.local/acceptance/state
+  export XDG_RUNTIME_DIR=$PWD/.local/acceptance/run
+  export TMPDIR=$PWD/.local/tmp
+  export WEBJIT_CDP=http://127.0.0.1:44137
+  export WEBJIT_BIN=$PWD/target/release/webjit
+  cargo test --workspace --release --bin webjit backfill::tests::live_ten_census_sites_and_six_before_after -- --ignored --nocapture
+
+The Rust test builds its History fixture with rusqlite from ten distinct
+registrable domains selected from normally loaded census records. Backfill uses
+the default two tabs and 12-second site deadline with an 85-second total budget.
+The test verifies actual nonempty SDK/source/graph catalogs, resume, retained
+completed sites, unchanged original page-target IDs, and doctor counts.
+Comparison look tabs are closed by their exact saved session target IDs through
+the test's CDP connection; the existing CLI close operation is best effort.
+
+Each BEFORE look has a fresh data/state/runtime directory. AFTER looks share
+only the fresh directory warmed by backfill; no cold-look artifacts are copied.
+The browser is a fresh disposable profile shared across the paired visits, so
+HTTP cache and dynamic page changes are not controlled. Brief size is UTF-8
+bytes, and counts are lines beginning sdk:, sources:, route:. These are brief
+measurements, not task-success or latency measurements. The temporary atlases
+are verified during the test and removed with its fixture directories.
+
+8 sites warm; 10 attempted, 0 resumed; 153 functions, 4 source records, 18 page types, 22 transitions available in 39.52s. Local atlas: /home/rathi/Documents/Git/webjit/.worktrees/backfill/.local/tmp/.tmpw9Kojm/warm/data/webjit/atlas
+
+Paired measurements:
+| Site | Before sdk/sources/route | After sdk/sources/route | Brief bytes before → after |
+|---|---:|---:|---:|
+| toscrape.com | 1/0/0 | 1/0/0 | 6082 → 6079 |
+| ycombinator.com | 1/0/0 | 1/0/0 | 4806 → 4808 |
+| docs.rs | 1/0/0 | 1/0/1 | 4951 → 5270 |
+| mozilla.org | 1/0/0 | 1/0/0 | 6681 → 6681 |
+| the-internet.herokuapp.com | 1/0/0 | 1/0/0 | 4025 → 4217 |
+| duckduckgo.com | 1/1/0 | 1/1/0 | 6654 → 6655 |
+
+A cold look already compiles SDK and source sections inline. Their presence did
+not increase on these six roots. docs.rs gained one route hint; several briefs
+changed size as additional host functions became available or page content/refs
+changed. Function counts describe published capabilities, not demonstrated task
+accuracy: DuckDuckGo contributes 128 hydration snapshot functions to the total.
+The live run positively fingerprinted MediaWiki and successfully seeded its
+shared graph (7 page types, 18 transitions). Canvas and Discourse were not live
+tested. GitHub and Cookpad reached their per-site deadlines; no readiness or
+surface changes were made to bypass those failures.
+
+Owned-browser fallback (separate isolated profile, no explicit CDP):
+  XDG_DATA_HOME=$PWD/.local/verified-owned/data
+  XDG_STATE_HOME=$PWD/.local/verified-owned/state
+  XDG_RUNTIME_DIR=$PWD/.local/verified-owned/run
+  webjit backfill --profile "$PWD/.local/data/webjit/profile/Default/History" --sites 1 --deny wikipedia.org,ycombinator.com,docs.rs,pypi.org,mozilla.org,herokuapp.com,github.com,cookpad.com,nfl.com,nyse.com --budget 20s
+This History belongs to the earlier disposable test browser, not a daily profile.
+SITE	PLATFORM	FUNCTIONS	SOURCES	PAGE TYPES	STATUS
+toscrape.com	-	1	0	1	done
+1 sites warm; 1 attempted, 0 resumed; 1 functions, 0 source records, 1 page types, 0 transitions available in 1.87s. Local atlas: /home/rathi/Documents/Git/webjit/.worktrees/backfill/.local/verified-owned/data/webjit/atlas
+Runtime verified: ['--headless=new'] ; owned CDP port 40281
+owned browser stopped
+{"running":false,"text":"owned browser stopped","ok":true}
+
+Full live test transcript:
+warning: cli/Cargo.toml: file `/home/rathi/Documents/Git/webjit/.worktrees/backfill/cli/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `webjit`
+  * `bin` target `wj`
+warning: `webjit` (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 1.39s
+     Running unittests src/main.rs (target/release/deps/webjit-b7df8ac21644939b)
+
+running 1 test
+Cold look: https://books.toscrape.com/
+Cold look: https://news.ycombinator.com/
+Cold look: https://docs.rs/
+Cold look: https://developer.mozilla.org/
+Cold look: https://the-internet.herokuapp.com/
+Cold look: https://duckduckgo.com/
+test backfill::tests::live_ten_census_sites_and_six_before_after has been running for over 60 seconds
+SITE	PLATFORM	FUNCTIONS	SOURCES	PAGE TYPES	STATUS
+cookpad.com	-	0	0	0	failed
+  cookpad.com: 12.00s site deadline exceeded during page tree; completed pages retained, rerun to continue
+docs.rs	-	2	1	2	done
+duckduckgo.com	-	130	2	1	done
+github.com	-	0	0	0	failed
+  github.com: 12.00s site deadline exceeded during readiness; completed pages retained, rerun to continue
+  github.com: Could not confirm closing backfill tab 94301D34623062035AD925B827B60264; inspect this tab in Chrome
+mozilla.org	-	5	0	2	done
+pypi.org	-	3	0	2	done
+the-internet.herokuapp.com	-	2	0	2	done
+toscrape.com	-	1	0	1	done
+wikipedia.org	mediawiki	9	1	7	done
+ycombinator.com	-	1	0	1	done
+8 sites warm; 10 attempted, 0 resumed; 153 functions, 4 source records, 18 page types, 22 transitions available in 39.52s. Local atlas: /home/rathi/Documents/Git/webjit/.worktrees/backfill/.local/tmp/.tmpw9Kojm/warm/data/webjit/atlas
+Artifacts: 8 SDK catalogs, 8 source catalogs, 8 host graphs
+| Site | Before sdk/sources/route | After sdk/sources/route | Brief bytes before → after |
+|---|---:|---:|---:|
+Warm look: https://books.toscrape.com/
+| toscrape.com | 1/0/0 | 1/0/0 | 6082 → 6079 |
+Warm look: https://news.ycombinator.com/
+| ycombinator.com | 1/0/0 | 1/0/0 | 4806 → 4808 |
+Warm look: https://docs.rs/
+| docs.rs | 1/0/0 | 1/0/1 | 4951 → 5270 |
+Warm look: https://developer.mozilla.org/
+| mozilla.org | 1/0/0 | 1/0/0 | 6681 → 6681 |
+Warm look: https://the-internet.herokuapp.com/
+| the-internet.herokuapp.com | 1/0/0 | 1/0/0 | 4025 → 4217 |
+Warm look: https://duckduckgo.com/
+| duckduckgo.com | 1/1/0 | 1/1/0 | 6654 → 6655 |
+Resume: {"text":"SITE\tPLATFORM\tFUNCTIONS\tSOURCES\tPAGE TYPES\tSTATUS\ncookpad.com\t-\t0\t0\t0\tfailed\n  cookpad.com: 0.74s site deadline exceeded during readiness; completed pages retained, rerun to continue\ndocs.rs\t-\t2\t1\t2\tdone\nduckduckgo.com\t-\t130\t2\t1\tdone\ngithub.com\t-\t0\t0\t0\tfailed\n  github.com: 0.74s site deadline exceeded during readiness; completed pages retained, rerun to continue\nmozilla.org\t-\t5\t0\t2\tdone\npypi.org\t-\t3\t0\t2\tdone\nthe-internet.herokuapp.com\t-\t2\t0\t2\tdone\ntoscrape.com\t-\t1\t0\t1\tdone\nwikipedia.org\tmediawiki\t9\t1\t7\tdone\nycombinator.com\t-\t1\t0\t1\tdone\n8 sites warm; 2 attempted, 8 resumed; 153 functions, 4 source records, 18 page types, 22 transitions available in 0.64s. Local atlas: /home/rathi/Documents/Git/webjit/.worktrees/backfill/.local/tmp/.tmpw9Kojm/warm/data/webjit/atlas","rows":[{"site":"cookpad.com","phase":"readiness","last_url":"","platform":null,"functions":0,"sources":0,"page_types":0,"transitions":0,"status":"failed","errors":["0.74s site deadline exceeded during readiness; completed pages retained, rerun to continue"],"completed_urls":[],"seeded":false,"sdk_functions":[],"source_functions":[]},{"site":"docs.rs","phase":"platform expansion","last_url":"https://docs.rs/serde/1.0.228/serde/","platform":null,"functions":2,"sources":1,"page_types":2,"transitions":1,"status":"done","errors":[],"completed_urls":["https://docs.rs/","https://docs.rs/serde/1.0.228/serde/"],"seeded":false,"sdk_functions":["e_3dcebdaeccb8","e_d3abefa60ef8"],"source_functions":[]},{"site":"duckduckgo.com","phase":"platform expansion","last_url":"https://duckduckgo.com/","platform":null,"functions":130,"sources":2,"page_types":1,"transitions":0,"status":"done","errors":[],"completed_urls":["https://duckduckgo.com/"],"seeded":false,"sdk_functions":["e_9e03252750f9","e_cc1725424a78"],"source_functions":["https://duckduckgo.com/:hydration.AETOeP","https://duckduckgo.com/:hydration.AH_UDB","https://duckduckgo.com/:hydration.AVPqoz","https://duckduckgo.com/:hydration.AgHP_Z","https://duckduckgo.com/:hydration.ApEscS","https://duckduckgo.com/:hydration.Apkaaq","https://duckduckgo.com/:hydration.Ax8s2p","https://duckduckgo.com/:hydration.B5QEE7","https://duckduckgo.com/:hydration.B5eLBO","https://duckduckgo.com/:hydration.BAGyep","https://duckduckgo.com/:hydration.BeyYuK","https://duckduckgo.com/:hydration.Bl03Fi","https://duckduckgo.com/:hydration.BlAjTx","https://duckduckgo.com/:hydration.BmReja","https://duckduckgo.com/:hydration.Brr3JZ","https://duckduckgo.com/:hydration.BtBHNZ","https://duckduckgo.com/:hydration.C8tu0m","https://duckduckgo.com/:hydration.CP6re3","https://duckduckgo.com/:hydration.CfnZVX","https://duckduckgo.com/:hydration.DJf6Tg","https://duckduckgo.com/:hydration.DdqsoN","https://duckduckgo.com/:hydration._05khzM","https://duckduckgo.com/:hydration._0GkvzG","https://duckduckgo.com/:hydration._0_ewBy","https://duckduckgo.com/:hydration._0mR_4O","https://duckduckgo.com/:hydration._0ofy8X","https://duckduckgo.com/:hydration._0pHSXl","https://duckduckgo.com/:hydration._0yJSap","https://duckduckgo.com/:hydration._16Jsg8","https://duckduckgo.com/:hydration._1DkxP_","https://duckduckgo.com/:hydration._1__Wzy","https://duckduckgo.com/:hydration._1cb2JD","https://duckduckgo.com/:hydration._1f1TBd","https://duckduckgo.com/:hydration._1hK1YF","https://duckduckgo.com/:hydration._1hi45c","https://duckduckgo.com/:hydration._1ioN8","https://duckduckgo.com/:hydration._1sdGUG","https://duckduckgo.com/:hydration._2106Q7","https://duckduckgo.com/:hydration._2USNbI","https://duckduckgo.com/:hydration._2lIEuQ","https://duckduckgo.com/:hydration._2sJAq1","https://duckduckgo.com/:hydration._37LdCY","https://duckduckgo.com/:hydration._3QetQ0","https://duckduckgo.com/:hydration._3Yyenf","https://duckduckgo.com/:hydration._3aHqID","https://duckduckgo.com/:hydration._3yRDR4","https://duckduckgo.com/:hydration._4FjVQj","https://duckduckgo.com/:hydration._4Mh9Q","https://duckduckgo.com/:hydration._4Q7Z9A","https://duckduckgo.com/:hydration._5DimpX","https://duckduckgo.com/:hydration._5U9PyQ","https://duckduckgo.com/:hydration._5iyrK","https://duckduckgo.com/:hydration._5lO_kr","https://duckduckgo.com/:hydration._5n9Zkk","https://duckduckgo.com/:hydration._5q0e_W","https://duckduckgo.com/:hydration._5wG46Q","https://duckduckgo.com/:hydration._6Bjp0t","https://duckduckgo.com/:hydration._6MP2uJ","https://duckduckgo.com/:hydration._6Q0qgB","https://duckduckgo.com/:hydration._6YrfvB","https://duckduckgo.com/:hydration._6ngcK3","https://duckduckgo.com/:hydration._6whEoj","https://duckduckgo.com/:hydration._72uXWO","https://duckduckgo.com/:hydration._74M33w","https://duckduckgo.com/:hydration._7BUqxQ","https://duckduckgo.com/:hydration._7FA0rP","https://duckduckgo.com/:hydration._7IoeZp","https://duckduckgo.com/:hydration._7KjPb_","https://duckduckgo.com/:hydration._7NUyVN","https://duckduckgo.com/:hydration._7Rg_Bi","https://duckduckgo.com/:hydration._7_vAEP","https://duckduckgo.com/:hydration._7fU_e0","https://duckduckgo.com/:hydration._7mtMLO","https://duckduckgo.com/:hydration._7w0R7M","https://duckduckgo.com/:hydration._82u7oR","https://duckduckgo.com/:hydration._8HKBcA","https://duckduckgo.com/:hydration._8b9ORO","https://duckduckgo.com/:hydration._8r2ORb","https://duckduckgo.com/:hydration._8zWW0a","https://duckduckgo.com/:hydration._8zkdGr","https://duckduckgo.com/:hydration._92VbuR","https://duckduckgo.com/:hydration._9CjSDW","https://duckduckgo.com/:hydration._9Exc9H","https://duckduckgo.com/:hydration._9QSlgl","https://duckduckgo.com/:hydration._9vz0Qa","https://duckduckgo.com/:hydration._9zzQ4H","https://duckduckgo.com/:hydration._ARddv","https://duckduckgo.com/:hydration._BgN11","https://duckduckgo.com/:hydration._Bia1r","https://duckduckgo.com/:hydration._EMTu1","https://duckduckgo.com/:hydration._M5sTK","https://duckduckgo.com/:hydration._QjP3o","https://duckduckgo.com/:hydration._VPoAc","https://duckduckgo.com/:hydration._VWfdm","https://duckduckgo.com/:hydration._WzNxs","https://duckduckgo.com/:hydration._X_BHw","https://duckduckgo.com/:hydration._Z_chb","https://duckduckgo.com/:hydration._bs8cY","https://duckduckgo.com/:hydration._jEZ6k","https://duckduckgo.com/:hydration._kc4AH","https://duckduckgo.com/:hydration.children","https://duckduckgo.com/:hydration.children_10","https://duckduckgo.com/:hydration.children_11","https://duckduckgo.com/:hydration.children_12","https://duckduckgo.com/:hydration.children_13","https://duckduckgo.com/:hydration.children_14","https://duckduckgo.com/:hydration.children_15","https://duckduckgo.com/:hydration.children_16","https://duckduckgo.com/:hydration.children_17","https://duckduckgo.com/:hydration.children_18","https://duckduckgo.com/:hydration.children_19","https://duckduckgo.com/:hydration.children_2","https://duckduckgo.com/:hydration.children_20","https://duckduckgo.com/:hydration.children_21","https://duckduckgo.com/:hydration.children_22","https://duckduckgo.com/:hydration.children_23","https://duckduckgo.com/:hydration.children_24","https://duckduckgo.com/:hydration.children_25","https://duckduckgo.com/:hydration.children_26","https://duckduckgo.com/:hydration.children_3","https://duckduckgo.com/:hydration.children_4","https://duckduckgo.com/:hydration.children_5","https://duckduckgo.com/:hydration.children_6","https://duckduckgo.com/:hydration.children_7","https://duckduckgo.com/:hydration.children_8","https://duckduckgo.com/:hydration.children_9","https://duckduckgo.com/:hydration.value","https://duckduckgo.com/:hydration.value_2"]},{"site":"github.com","phase":"readiness","last_url":"","platform":null,"functions":0,"sources":0,"page_types":0,"transitions":0,"status":"failed","errors":["0.74s site deadline exceeded during readiness; completed pages retained, rerun to continue"],"completed_urls":[],"seeded":false,"sdk_functions":[],"source_functions":[]},{"site":"mozilla.org","phase":"platform expansion","last_url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap","platform":null,"functions":5,"sources":0,"page_types":2,"transitions":1,"status":"done","errors":[],"completed_urls":["https://developer.mozilla.org/","https://developer.mozilla.org/en-US/","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"],"seeded":false,"sdk_functions":["e_1ed9a5029ed7","e_3c8112074072","e_a4a18d193e78","e_b14ceeefe626","e_caf284b417f4"],"source_functions":[]},{"site":"pypi.org","phase":"platform expansion","last_url":"https://pypi.org/project/httpx/0.28.1/","platform":null,"functions":3,"sources":0,"page_types":2,"transitions":1,"status":"done","errors":[],"completed_urls":["https://pypi.org/","https://pypi.org/project/httpx/0.28.1/"],"seeded":false,"sdk_functions":["e_47b76591fcd8","e_9f945377f8b7","e_e75a25c7a157"],"source_functions":[]},{"site":"the-internet.herokuapp.com","phase":"platform expansion","last_url":"https://the-internet.herokuapp.com/dropdown","platform":null,"functions":2,"sources":0,"page_types":2,"transitions":1,"status":"done","errors":[],"completed_urls":["https://the-internet.herokuapp.com/","https://the-internet.herokuapp.com/dropdown"],"seeded":false,"sdk_functions":["e_0df67fbf9e8f","e_393210888f50"],"source_functions":[]},{"site":"toscrape.com","phase":"platform expansion","last_url":"https://books.toscrape.com/","platform":null,"functions":1,"sources":0,"page_types":1,"transitions":0,"status":"done","errors":[],"completed_urls":["https://books.toscrape.com/"],"seeded":false,"sdk_functions":["e_7e6db056f1a7"],"source_functions":[]},{"site":"wikipedia.org","phase":"platform expansion","last_url":"https://en.wikipedia.org/wiki/Main_Page","platform":"mediawiki","functions":9,"sources":1,"page_types":7,"transitions":18,"status":"done","errors":[],"completed_urls":["https://en.wikipedia.org/","https://en.wikipedia.org/wiki/Main_Page"],"seeded":true,"sdk_functions":["e_4214b2d22f20","e_650bbb7252d9","e_907ecbdedd93","e_9781f405ac2b","e_a6749d810d6c","e_c4375ba9c7f3"],"source_functions":["https://en.wikipedia.org/wiki/Main_Page:jsonld.Article","https://en.wikipedia.org/wiki/Main_Page:jsonld.ImageObject","https://en.wikipedia.org/wiki/Main_Page:jsonld.Organization"]},{"site":"ycombinator.com","phase":"platform expansion","last_url":"https://news.ycombinator.com/","platform":null,"functions":1,"sources":0,"page_types":1,"transitions":0,"status":"done","errors":[],"completed_urls":["https://news.ycombinator.com/"],"seeded":false,"sdk_functions":["e_5a55110bdceb"],"source_functions":[]}],"elapsed_ms":638,"attempted":2,"ok":true}
+
+Tabs: original page targets unchanged after cleanup
+Doctor backfill: {"last_backfill":1794022215,"started_at":1794022214,"done":8,"failed":2,"skipped":0,"functions":153,"sources":4,"page_types":18}
+test backfill::tests::live_ten_census_sites_and_six_before_after ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 82.85s
+
+
+Final acceptance-browser cleanup:
+owned browser stopped
+{"running":false,"text":"owned browser stopped","ok":true}

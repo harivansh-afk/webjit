@@ -1,5 +1,6 @@
 //! `webjit`: a browser runtime for host-authored guarded Python programs.
 
+mod backfill;
 mod brief;
 mod browser;
 mod browser_install;
@@ -45,7 +46,7 @@ struct Cli {
     #[arg(long, global = true)]
     json: bool,
     /// Print a span tree of where the milliseconds went.
-    #[arg(long, global = true)]
+    #[arg(long)]
     profile: bool,
     /// Show detailed errors.
     #[arg(long, global = true)]
@@ -90,6 +91,8 @@ enum Cmd {
         #[command(subcommand)]
         cmd: graph::GraphCmd,
     },
+    /// Warm the local atlas from browser history (opt-in, GET only).
+    Backfill(backfill::Options),
     /// Diagnose browser discovery, connection, and local storage.
     Doctor,
     /// Manage webjit's persistent Chromium.
@@ -230,6 +233,7 @@ async fn go(cli: &Cli) -> Result<bool> {
     let ops = ops::Ops::new(cli.cdp.clone());
     let name = &cli.session;
     let mut value = match &cli.cmd {
+        Cmd::Backfill(options) => backfill::run(options, cli.cdp.as_deref()).await?,
         Cmd::Graph { cmd } => graph::run(cmd).await?,
         Cmd::Jit { args } => {
             if args.first().is_some_and(|s| s == "ingest")
@@ -259,10 +263,12 @@ async fn go(cli: &Cli) -> Result<bool> {
         Cmd::Doctor => {
             let mut value = browser::doctor(cli.cdp.as_deref()).await?;
             value["prefetch"] = prefetch::diagnostic();
+            value["backfill"] = backfill::diagnostic();
             value["text"] = json!(format!(
-                "{}\nprefetch: {}",
+                "{}\nprefetch: {}\nbackfill: {}",
                 value["text"].as_str().unwrap_or_default(),
-                value["prefetch"]
+                value["prefetch"],
+                value["backfill"]
             ));
             value
         }
@@ -442,6 +448,7 @@ async fn go(cli: &Cli) -> Result<bool> {
             Cmd::Close => "closed".into(),
             Cmd::Jit { .. }
             | Cmd::Graph { .. }
+            | Cmd::Backfill(..)
             | Cmd::Doctor
             | Cmd::Browser { .. }
             | Cmd::Registry { .. }

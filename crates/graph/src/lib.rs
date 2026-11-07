@@ -5,7 +5,7 @@ mod seed;
 mod store;
 pub use page::{blocked_page, page_type, url_template, PageType};
 pub use retrieval::{brief_section, route, Path};
-pub use seed::{seed, tree_from_html, SeedReport};
+pub use seed::{seed, seed_with_policy, tree_from_html, SeedReport};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 pub use store::Store;

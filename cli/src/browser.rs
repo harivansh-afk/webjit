@@ -505,6 +505,26 @@ pub async fn endpoint(explicit: Option<&str>) -> Result<String> {
     Ok(endpoint)
 }
 
+/// Backfill must not restart a live browser just to change its display mode.
+pub async fn backfill_endpoint(explicit: Option<&str>) -> Result<String> {
+    if explicit.is_some() || preferences()?.endpoint.is_some() {
+        return endpoint(explicit).await;
+    }
+    if let Some(state) = owned() {
+        anyhow::ensure!(state.headless, "Owned browser is headed; pass --cdp {} to use background tabs, or stop it before running a headless backfill", state.endpoint());
+        version(&state.endpoint()).await.context("Owned Chrome is unavailable; run webjit doctor or stop it explicitly before retrying backfill")?;
+        return Ok(state.endpoint());
+    }
+    run(&BrowserCmd::Start {
+        headed: false,
+        headless: true,
+    })
+    .await?;
+    Ok(load()
+        .context("Browser state missing after launch; run webjit doctor")?
+        .endpoint())
+}
+
 pub async fn run(cmd: &BrowserCmd) -> Result<Value> {
     fs::create_dir_all(state_dir())?;
     let _lock = lock(state_dir().join("browser.lock")).await?;
