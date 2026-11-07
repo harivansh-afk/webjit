@@ -98,7 +98,7 @@ impl Executor {
                 let state = repl
                     .take()
                     .unwrap()
-                    .feed_start(&sdk.source, inputs, PrintWriter::Disabled)
+                    .feed_start(&chunks::lenient_imports(&sdk.source)?, inputs, PrintWriter::Disabled)
                     .map_err(|e| format!("SDK prelude: {}", e.error))?;
                 match state {
                     ReplProgress::Complete { repl: next, .. } => repl = Some(next),
@@ -148,6 +148,7 @@ impl Executor {
                     } else {
                         source.clone()
                     };
+                    let guarded = chunks::lenient_imports(&guarded)?;
                     let code = "
 "
                     .repeat(start - 1)

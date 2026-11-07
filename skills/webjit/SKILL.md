@@ -49,7 +49,8 @@ press(name); scroll(pixels_or_direction)
 expect_url(glob); expect_text(text,present=True); expect(target,present=True)
 read(target); read_all(target); read_lines(target); table(target); read_re(pattern)
 exists(target); state(target); find(query,by='text'); wait(); wait(seconds_or_target); wait(text=None,url=None,timeout=10,ms=None)
-requests(filter=''); fetch(url,method='GET',body=None,headers=None,allow_write=False)
+requests(filter='')
+# fetch(url, method='GET', headers=None, body=None) -> {status, headers, body (parsed JSON or str), text, json}
 js(expr); brief(); screenshot(); parallel_read(urls,target); done(answer)
 ```
 
@@ -62,7 +63,13 @@ Target strings contain one role and an optional accessible name, not descendant
 selectors: `read('main heading')` means a main named "heading". Read a heading
 with `read('heading @1')` or its observed name; for CSS use
 `find('main h1', by='css')`. Stale refs repair only to a unique remembered role/name.
-read returns text; read_lines adds raw and typed (kind,value,format/unit) to node dicts; table(target) returns rows keyed by merged headers, each cell {raw,typed}.
+`read(target) -> str`: rendered subtree text.
+`read_lines(target) -> list[dict]`: each row has role, name, value, href, states, raw, typed; value/href/typed may be None; typed has kind/value and format or unit; raw is value when present, otherwise name (or descendant text for unnamed table cells).
+`find(query, by='text') -> list[str]`: target refs such as 'e42', for every by mode; pass one ref to read/click.
+`read_all(target) -> list[str]`: rendered text for each matched subtree.
+`state(target) -> dict`: the same node fields as read_lines, refreshed live.
+`table(target) -> list[dict]`: rows keyed by merged headers, each cell {raw, typed}.
+Fetch text preserves the decoded response string (subject to the response size cap); json is parsed JSON or None. Existing body exceptions: HEAD/204/304 return None; binary responses return metadata. json.loads accepts str/bytes and returns an existing dict/list unchanged. Use keyword headers/body; writes additionally require allow_write=True.
 Use route: as navigation guidance, resolve its slots from the live page, and use table with latest/sort_by/where for typed comparisons and filtering.
 Pure helpers: latest(rows,key), earliest(rows,key), sort_by(rows,key), where(rows,**eq), pick(rows,*fields) use typed cell values; latest/earliest return a row.
 parse_date(s,locale='en-US') returns ISO or None; parse_money(s,locale='en-US') returns amount/currency/symbol or None; raw is always retained in reads.
