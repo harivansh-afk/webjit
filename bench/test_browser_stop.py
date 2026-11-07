@@ -42,7 +42,8 @@ class BrowserStop(unittest.TestCase):
                 path.write_text(json.dumps(dict(pid=child.pid, port=port, profile=str(work / "data/webjit/profile"),
                                                 start_ticks=fields[19], headless=True)))
                 result = subprocess.run([ROOT / "target/release/webjit", "browser", "stop"],
-                                        env=env, text=True, capture_output=True, timeout=12)
+                                        env=env, text=True, # Both load-scaled TERM/KILL phases have a 15 s ceiling.
+                                        capture_output=True, timeout=35)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(child.wait(timeout=2), -signal.SIGKILL)
                 self.assertFalse(path.exists())

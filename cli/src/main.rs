@@ -6,12 +6,11 @@ mod brief;
 #[allow(dead_code)]
 mod browser;
 mod browser_install;
+mod functions;
 mod graph;
-mod hook;
 mod jit;
 mod mcp;
 mod ops;
-mod prefetch;
 mod profile;
 mod program;
 mod screenshot;
@@ -59,7 +58,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Look at a page, or replay a matching task live.
+    /// Observe a page and its named functions.
     Look {
         url: Option<String>,
         #[arg(long)]
@@ -70,18 +69,19 @@ enum Cmd {
         file: Option<String>,
         #[arg(long)]
         task: String,
-        /// Replay a stored program with new slot values.
-        #[arg(long, conflicts_with_all = ["base", "file"])]
-        reuse: Option<String>,
-        /// Authorize reuse of a saved program that performs writes.
-        #[arg(long, requires = "reuse")]
-        confirm_writes: bool,
-        /// Slot values as a JSON object, e.g. '{"p1":"Dune"}'.
-        #[arg(long, requires = "reuse")]
-        args: Option<String>,
-        /// Link a full replacement program to this stored capability.
+    },
+    /// List ranked functions, their signatures, samples and statistics.
+    Functions {
         #[arg(long)]
-        base: Option<String>,
+        site: Option<String>,
+        #[arg(long)]
+        query: Option<String>,
+    },
+    /// Run a saved function by name. Writes need a task supplied by look.
+    Run {
+        name: String,
+        #[arg(long)]
+        params: Option<String>,
     },
     /// Built-in site compiler: ingest, explore, compile.
     Jit {
@@ -104,18 +104,6 @@ enum Cmd {
     },
     /// Serve browser tools over MCP stdio.
     Mcp,
-    /// Prepare browser tasks before Claude Code processes a prompt.
-    Hook {
-        #[command(subcommand)]
-        cmd: hook::HookCmd,
-    },
-    /// Open and settle a URL, ordering subsequent calls in this session.
-    Prefetch {
-        url: String,
-        /// Internal readiness handshake for the prompt hook.
-        #[arg(long, hide = true)]
-        notify_ready: bool,
-    },
     /// Read the embedded agent reference.
     Skills {
         #[command(subcommand)]
@@ -172,7 +160,7 @@ enum Cmd {
     /// Execute a program from stdin (or a file) with no model.
     Program {
         file: Option<String>,
-        /// Cache an evidence-checked success for this goal and replay matching goals.
+        /// Originating task for grounded function candidates.
         #[arg(long)]
         goal: Option<String>,
     },
@@ -180,29 +168,6 @@ enum Cmd {
     Explore { origin: String },
     /// Close the session tab.
     Close,
-    /// Inspect, clear, or prune stored browser programs.
-    Registry {
-        #[command(subcommand)]
-        cmd: RegistryCmd,
-    },
-}
-#[derive(Subcommand)]
-enum RegistryCmd {
-    /// Suggest the closest reusable programs for a host and task.
-    Nearest {
-        #[arg(long)]
-        site: String,
-        #[arg(long)]
-        task: String,
-        #[arg(short = 'k', long, default_value_t = 2)]
-        k: usize,
-    },
-    /// List stored programs, optionally for one site.
-    List { site: Option<String> },
-    /// Clear stored programs, optionally for one site.
-    Clear { site: Option<String> },
-    /// Remove legacy entries that lack checked evidence.
-    Prune { site: Option<String> },
 }
 
 #[tokio::main]
@@ -267,26 +232,16 @@ async fn go(cli: &Cli) -> Result<bool> {
         }
         Cmd::Doctor => {
             let mut value = diagnostics(cli.cdp.as_deref()).await?;
-            value["prefetch"] = prefetch::diagnostic();
             value["backfill"] = backfill::diagnostic();
             value["text"] = json!(format!(
-                "{}\nprefetch: {}\nbackfill: {}",
+                "{}\nbackfill: {}",
                 value["text"].as_str().unwrap_or_default(),
-                value["prefetch"],
                 value["backfill"]
             ));
             value
         }
         Cmd::Browser { cmd } => browser::run(cmd).await?,
         Cmd::Mcp => return mcp::serve(ops, cli.session.clone()).await.map(|_| true),
-        Cmd::Hook { cmd } => {
-            hook::run(cmd, cli.cdp.as_deref(), name).await?;
-            return Ok(true);
-        }
-        Cmd::Prefetch { url, notify_ready } => {
-            prefetch::run(cli.cdp.as_deref(), name, url, *notify_ready).await?;
-            return Ok(true);
-        }
         Cmd::Skills {
             cmd: SkillsCmd::Get,
         } => {
@@ -300,37 +255,27 @@ async fn go(cli: &Cli) -> Result<bool> {
             value["success"] = json!(result.success());
             value
         }
-        Cmd::Do {
-            file,
-            task,
-            reuse,
-            confirm_writes,
-            args,
-            base,
+        Cmd::Do { file, task } => {
+            let source = read_program(file.as_deref())?;
+            let result = ops.do_task(name, &source, task).await?;
+            let mut value = serde_json::to_value(&result)?;
+            value["text"] = json!(result.text());
+            value
+        }
+        Cmd::Functions { site, query } => {
+            let items = functions::list(site.as_deref(), query.as_deref())?;
+            json!({"text":serde_json::to_string_pretty(&items)?, "functions":items})
+        }
+        Cmd::Run {
+            name: function,
+            params,
         } => {
-            let src = if reuse.is_some() {
-                String::new()
-            } else {
-                read_program(file.as_deref())?
-            };
-            let src = if reuse.is_some() || base.is_some() {
-                program::request_source(
-                    &src,
-                    &program::DoOptions {
-                        reuse: reuse.clone(),
-                        confirm_writes: *confirm_writes,
-                        args: args
-                            .as_deref()
-                            .map(serde_json::from_str)
-                            .transpose()?
-                            .unwrap_or_default(),
-                        base: base.clone(),
-                    },
-                )?
-            } else {
-                src
-            };
-            let result = ops.do_task(name, &src, task).await?;
+            let params = params
+                .as_deref()
+                .map(serde_json::from_str)
+                .transpose()?
+                .unwrap_or_default();
+            let result = ops.run_function(name, function, &params).await?;
             let mut value = serde_json::to_value(&result)?;
             value["text"] = json!(result.text());
             value
@@ -369,56 +314,6 @@ async fn go(cli: &Cli) -> Result<bool> {
             ops.program(name, &src, goal.as_deref()).await?
         }
         Cmd::Close => ops.close(name).await?,
-        Cmd::Registry { cmd } => {
-            let reg = webjit_registry::Registry::open(webjit_registry::Registry::default_root());
-            match cmd {
-                RegistryCmd::Nearest { site, task, k } => {
-                    let items = reg.nearest(site.as_str(), task, *k);
-                    let text = items
-                        .iter()
-                        .map(|n| {
-                            format!(
-                                "{} {} slots={} ok={} fail={}\n    {}",
-                                n.id,
-                                n.capability.goal_template,
-                                serde_json::to_string(&n.capability.params).unwrap(),
-                                n.capability.ok,
-                                n.capability.fail,
-                                n.capability.program.replace('\n', " ")
-                            )
-                        })
-                        .collect::<Vec<_>>()
-                        .join("\n");
-                    json!({"text": text, "items": items})
-                }
-                RegistryCmd::List { site } => {
-                    let items = reg.list(site.as_deref());
-                    let text = items
-                        .iter()
-                        .map(|(p, c)| {
-                            format!(
-                                "{}  ok={} fail={}  {}\n    {}\n    contract={} proof={}",
-                                c.site,
-                                c.ok,
-                                c.fail,
-                                c.goal_template,
-                                p.display(),
-                                c.contract_version,
-                                serde_json::to_string(&c.proof_summary).unwrap_or_default()
-                            )
-                        })
-                        .collect::<Vec<_>>()
-                        .join("\n");
-                    json!({"text": text, "items": items.iter().map(|(_, c)| c).collect::<Vec<_>>()})
-                }
-                RegistryCmd::Prune { site } => {
-                    json!({"text": format!("pruned {}", reg.prune(site.as_deref())?)})
-                }
-                RegistryCmd::Clear { site } => {
-                    json!({"text": format!("cleared {}", reg.clear(site.as_deref()))})
-                }
-            }
-        }
     };
     if matches!(cli.cmd, Cmd::Jit { .. }) {
         println!("{value}");
@@ -426,7 +321,10 @@ async fn go(cli: &Cli) -> Result<bool> {
     }
     let failed = value["success"] == false;
     value["ok"] = json!(!failed);
-    if failed && !cli.json && !matches!(cli.cmd, Cmd::Do { .. } | Cmd::Look { .. }) {
+    if failed
+        && !cli.json
+        && !matches!(cli.cmd, Cmd::Do { .. } | Cmd::Look { .. } | Cmd::Run { .. })
+    {
         anyhow::bail!(
             "{}",
             value["error"]
@@ -463,10 +361,11 @@ async fn go(cli: &Cli) -> Result<bool> {
             | Cmd::Backfill(..)
             | Cmd::Doctor
             | Cmd::Browser { .. }
-            | Cmd::Registry { .. }
             | Cmd::Explore { .. } => value["text"].as_str().unwrap_or_default().into(),
-            Cmd::Look { .. } | Cmd::Do { .. } => value["text"].as_str().unwrap_or_default().into(),
-            Cmd::Mcp | Cmd::Hook { .. } | Cmd::Prefetch { .. } | Cmd::Skills { .. } => {
+            Cmd::Look { .. } | Cmd::Do { .. } | Cmd::Run { .. } | Cmd::Functions { .. } => {
+                value["text"].as_str().unwrap_or_default().into()
+            }
+            Cmd::Mcp | Cmd::Skills { .. } => {
                 unreachable!()
             }
         };
@@ -740,7 +639,7 @@ async fn diagnostics(explicit: Option<&str>) -> Result<serde_json::Value> {
     let text=format!("JIT: {jit}\nfeatures: {features}\nbrowser: {} ({})\nprovenance: {provenance}\nCDP: {} ({})\n{authority}\npaths: {}\nstorage: {}\nissues: {}",
         binary.as_ref().map(|p|p.display().to_string()).unwrap_or_else(||"unavailable".into()),version.as_deref().unwrap_or("version unavailable"),endpoint.as_deref().unwrap_or("not started"),if reachable{"reachable"}else{"not connected"},serde_json::to_string(&paths)?,storage,issues.join("; "));
     Ok(
-        json!({"browser":binary,"browser_found":binary.is_some(),"version":version,"install_provenance":provenance,"install_record":installed,"jit":jit,"features":features,"agent_engine":null,"websocket_verified":false,"cdp":endpoint,"reachable":reachable,"running":reachable,"mode":if attached{"attached"}else{"owned"},"authority":authority,"paths":paths,"storage":storage,"issues":issues,"data_dir":data,"state_dir":state,"session_dir":sessions,"atlas":webjit_core::atlas_dir(),"registry":webjit_registry::Registry::default_root(),"text":text}),
+        json!({"browser":binary,"browser_found":binary.is_some(),"version":version,"install_provenance":provenance,"install_record":installed,"jit":jit,"features":features,"agent_engine":null,"websocket_verified":false,"cdp":endpoint,"reachable":reachable,"running":reachable,"mode":if attached{"attached"}else{"owned"},"authority":authority,"paths":paths,"storage":storage,"issues":issues,"data_dir":data,"state_dir":state,"session_dir":sessions,"atlas":webjit_core::atlas_dir(),"functions":webjit_core::atlas_dir(),"text":text}),
     )
 }
 fn path_diagnostic(path: &std::path::Path) -> serde_json::Value {

@@ -45,8 +45,28 @@ fn returns(f: &Function) -> String {
         }
     }
 }
-fn flat(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
+fn sample_excerpt(value: &Value) -> Value {
+    match value {
+        Value::String(s) if s.chars().count() > 120 => {
+            Value::String(format!("{}…", s.chars().take(120).collect::<String>()))
+        }
+        Value::Array(a) => Value::Array(a.iter().take(1).map(sample_excerpt).collect()),
+        Value::Object(o) => {
+            let mut excerpt = serde_json::Map::new();
+            let mut bytes = 2;
+            for (key, value) in o.iter().take(4) {
+                let field = sample_excerpt(value);
+                let size = serde_json::to_string(key).unwrap().len() + field.to_string().len() + 2;
+                if bytes + size > 480 {
+                    continue;
+                }
+                bytes += size;
+                excerpt.insert(key.clone(), field);
+            }
+            Value::Object(excerpt)
+        }
+        _ => value.clone(),
+    }
 }
 impl Catalog {
     /// Character budget includes header, whitespace, and the top function's real sample.
@@ -58,48 +78,97 @@ impl Catalog {
         page_type: Option<&str>,
         max_chars: usize,
     ) -> String {
-        let mut out = String::new();
-        for (f, _, _) in self.rank(url, task, page_type, 32) {
-            let params = f
-                .signature
-                .params
-                .iter()
-                .map(|p| {
-                    format!(
-                        "{}:{}{}",
-                        p.name,
-                        p.r#type.python(),
-                        p.default
-                            .as_ref()
-                            .map(|v| format!("={}", literal(v)))
-                            .unwrap_or_default()
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            let mut line = format!(
-                "\n  site.{}({params}) -> {}  # {}  [{}, n{} uses]",
-                self.aliases[&f.id],
-                returns(&f),
-                flat(&f.docstring.summary),
-                f.kind.as_str(),
-                f.stats.uses
-            );
-            if out.is_empty() {
-                if let Some(sample) = &f.sample {
-                    let mut sample = sample.clone();
-                    crate::privacy::scrub(&mut sample);
-                    line.push_str(&format!("\n    sample: {}", sample));
+        let mut entries = Vec::new();
+        let mut sample = String::new();
+        for (f, _, _) in self.rank(url, task, page_type, self.functions.len()) {
+            if !f.contract.proven
+                || !(f.named || f.evidence_linked)
+                || f.disabled_on_hosts
+                    .contains(&webjit_core::url::site_key(url).unwrap_or_default())
+            {
+                continue;
+            }
+            if let Scope::Platform(owner) = &f.scope {
+                if self.platform(url) != Some(owner) {
+                    continue;
                 }
             }
-            let header = if out.is_empty() { "functions:" } else { "" };
-            if out.chars().count() + header.chars().count() + line.chars().count() > max_chars {
+            let line = self.signature(&f);
+            let first_sample = if entries.is_empty() {
+                f.sample
+                    .as_ref()
+                    .map(|row| {
+                        let mut row = row.clone();
+                        crate::privacy::scrub(&mut row);
+                        let excerpt = sample_excerpt(&row);
+                        format!(
+                            "\n  sample: {excerpt}{}",
+                            if excerpt == row { "" } else { " (excerpt)" }
+                        )
+                    })
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
+            let size = "functions: ".len()
+                + entries.iter().map(String::len).sum::<usize>()
+                + entries.len() * 2
+                + line.len()
+                + sample.len()
+                + first_sample.len();
+            if size > max_chars {
+                continue;
+            }
+            if entries.is_empty() {
+                sample = first_sample;
+            }
+            entries.push(line);
+            if entries.len() == 8 {
                 break;
             }
-            out.push_str(header);
-            out.push_str(&line);
         }
-        out
+        if entries.is_empty() {
+            if max_chars >= "functions: none".len() {
+                "functions: none".into()
+            } else {
+                String::new()
+            }
+        } else {
+            format!("functions: {}{sample}", entries.join(", "))
+        }
+    }
+    pub fn signature(&self, f: &Function) -> String {
+        let params = f
+            .signature
+            .params
+            .iter()
+            .map(|p| {
+                format!(
+                    "{}:{}{}",
+                    p.name,
+                    p.r#type.python(),
+                    p.default
+                        .as_ref()
+                        .map(|v| format!("={}", literal(v)))
+                        .unwrap_or_default()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("{}({params}) -> {}", self.aliases[&f.id], returns(f))
+    }
+    pub fn descriptions(&self, url: &str, task: &str, query: &str, k: usize) -> Value {
+        Value::Array(
+            self.more(url, task, query, k)
+                .into_iter()
+                .map(|(f, score, why)| {
+                    serde_json::json!({"name":self.aliases[&f.id], "id":f.id, "site":f.scope,
+                "signature":self.signature(&f), "docstring":f.docstring, "sample":f.sample,
+                "stats":f.stats, "candidate":!f.named && !f.evidence_linked,
+                "contract":f.contract, "score":score, "ranking":why})
+                })
+                .collect(),
+        )
     }
     /// Taskless default for runtimes that haven't installed a task context yet.
     pub fn prelude(&self, url: &str) -> String {
@@ -136,6 +205,6 @@ impl Catalog {
             out.push_str("    pass\n");
         }
         // A tuple sentinel is outside JSON types and supported by Monty.
-        format!("_FUNCTION_ARG_MISSING = (\"__webjit_missing__\",)\n{out}\nsite = _FunctionsSite()\ndef functions(query, k=8):\n    return _functions_search(query, k)\n")
+        format!("def _function_bound_call(id, names, positional, keywords):\n    if len(positional) > len(names): raise TypeError('too many function arguments')\n    values = dict(zip(names, positional))\n    for key, value in keywords.items():\n        if key in values: raise TypeError('duplicate function argument: '+key)\n        values[key] = value\n    return _functions_call(id, values)\n\n_FUNCTION_ARG_MISSING = (\"__webjit_missing__\",)\n{out}\nsite = _FunctionsSite()\ndef functions(query, k=8):\n    return _functions_search(query, k)\n")
     }
 }

@@ -1,7 +1,7 @@
 # Warm the atlas from browser history
 
 `webjit backfill` is an explicit, local Rust pass. It never calls a model, sends
-history to a service, runs on installation, or runs from the prompt hook.
+history to a service, runs on installation, or runs automatically.
 It visits the selected sites, which make ordinary GET requests to their servers.
 
 ```sh

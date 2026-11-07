@@ -68,6 +68,99 @@ pub fn failure_class(error: &str) -> &'static str {
         "sdk_runtime"
     }
 }
+/// Bind values once with location-aware encoding. No replacement in operation text.
+pub fn request(
+    endpoint: &Value,
+    args: &std::collections::BTreeMap<String, Value>,
+) -> Result<(String, String, Value), String> {
+    let mut path = endpoint["template"]
+        .as_str()
+        .ok_or("endpoint lacks template")?
+        .split('?')
+        .next()
+        .unwrap()
+        .to_owned();
+    let mut pairs = Vec::new();
+    let mut graph = endpoint["graphql"].clone();
+    let mut body = endpoint["body"].clone();
+    for p in endpoint["params"]
+        .as_array()
+        .ok_or("endpoint lacks params")?
+    {
+        let name = p["name"].as_str().ok_or("endpoint parameter lacks name")?;
+        let python_name = p["python_name"].as_str().unwrap_or(name);
+        let value = args
+            .get(python_name)
+            .or_else(|| args.get(name))
+            .ok_or_else(|| format!("missing endpoint parameter {python_name}"))?;
+        let text = |v: &Value| {
+            v.as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| v.to_string())
+        };
+        match p["location"].as_str() {
+            Some("path") => {
+                let value = text(value);
+                if matches!(value.as_str(), "." | "..") {
+                    return Err("dot path segment refused; supply an item id".into());
+                }
+                let encoded = percent_encoding::utf8_percent_encode(
+                    &value,
+                    percent_encoding::NON_ALPHANUMERIC,
+                )
+                .to_string();
+                path = path.replace(&format!("{{{name}}}"), &encoded);
+            }
+            Some("query") => {
+                for value in value
+                    .as_array()
+                    .map(Vec::as_slice)
+                    .unwrap_or_else(|| std::slice::from_ref(value))
+                {
+                    pairs.push((name.to_owned(), text(value)));
+                }
+            }
+            Some("body") if graph.is_object() => {
+                if !graph["variables"].is_object() {
+                    graph["variables"] = serde_json::json!({});
+                }
+                graph["variables"][name] = value.clone();
+            }
+            _ => {
+                return Err(
+                    "unsupported endpoint parameter location; recompile its recording".into(),
+                )
+            }
+        }
+    }
+    let method = endpoint["method"]
+        .as_str()
+        .ok_or("endpoint lacks method")?
+        .to_string();
+    if !graph.is_null() {
+        if method == "GET" {
+            for (name, value) in graph.as_object().ok_or("invalid GraphQL descriptor")? {
+                pairs.push((
+                    name.clone(),
+                    value
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| value.to_string()),
+                ));
+            }
+            body = Value::Null;
+        } else {
+            body = graph;
+        }
+    }
+    let origin = endpoint["origin"].as_str().ok_or("endpoint lacks origin")?;
+    let mut url = url::Url::parse(&format!("{origin}{path}")).map_err(|e| e.to_string())?;
+    if !pairs.is_empty() {
+        url.query_pairs_mut().extend_pairs(pairs);
+    }
+    Ok((url.to_string(), method, body))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

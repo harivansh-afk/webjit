@@ -933,7 +933,7 @@ fn typed_platform_functions_on_first_look() {
     let run = Run::new("typed_platform_functions_on_first_look");
     run.start();
     let atlas = run.root.join("data/webjit/atlas");
-    let record = json!({"origin":"https://seed.test","request":{"url":"https://seed.test/wp-json/wp/v2/posts?search=book","method":"GET","headers":{}},"response":{"status":200,"mime":"application/json","headers":{"X-Powered-By":"WordPress"},"body":"[{\"id\":1,\"title\":\"Book\"}]"}});
+    let record = json!({"origin":"https://seed.test","request":{"url":"https://seed.test/wp-json/wp/v2/pages?search=book","method":"GET","headers":{}},"response":{"status":200,"mime":"application/json","headers":{"X-Powered-By":"WordPress"},"body":"[{\"id\":1,\"title\":\"Book\"}]"}});
     tokio::runtime::Runtime::new()
         .unwrap()
         .block_on(webjit_jit::ingest::compile_host(
@@ -942,19 +942,28 @@ fn typed_platform_functions_on_first_look() {
         ))
         .unwrap();
     let shared = fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap();
+    assert!(
+        !serde_json::from_slice::<Value>(&shared)
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .is_empty(),
+        "seed must publish a safe platform endpoint"
+    );
     let url = format!("{}/typed/index.html", run.server.base);
     assert!(!atlas.join("127.0.0.1").exists());
     let brief = run.cli_jit(&["look", &url], true);
     let text = brief["text"].as_str().unwrap();
-    assert!(text.contains("sdk:") && text.contains("site."), "{text}");
-    let section = text
-        .split("sdk:")
-        .nth(1)
-        .unwrap()
-        .split("sources:")
-        .next()
-        .unwrap();
-    assert!(section.chars().count() <= 500, "{section}");
+    assert!(
+        text.contains("functions: none"),
+        "unused recordings must remain candidates: {text}"
+    );
+    assert!(
+        !text.contains("sdk:") && !text.contains("sources:"),
+        "{text}"
+    );
+    let functions = run.cli(&["functions", "--site", &url]);
+    assert!(functions["functions"].as_array().is_some_and(|items| items.iter().any(|f| f["name"] == "get_id_title" && f["candidate"] == true)), "shared platform endpoints must be inspectable without advertising unused rows: {functions}");
     assert_eq!(
         fs::read(atlas.join(".platforms/wordpress/endpoints.json")).unwrap(),
         shared

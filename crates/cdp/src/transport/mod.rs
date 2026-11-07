@@ -157,6 +157,22 @@ pub async fn execute(
             context["language"].as_str().unwrap_or("en-US"),
         )?;
     }
+    if options["function_tier"] == "page" {
+        if write {
+            return Err(
+                "writes cannot fall through to another tier; inspect the first result".into(),
+            );
+        }
+        if !permitted(&target, &allowed) {
+            return Err(
+                "function page fetch refused unobserved origin; visit the site first".into(),
+            );
+        }
+        return in_page(
+            session, &base, &target, &method, &body, &supplied, 0, &policy,
+        )
+        .await;
+    }
     let replayed = supplied.keys().any(|n| session_header(n.as_str()))
         || options["auth_headers"]
             .as_object()
@@ -298,6 +314,7 @@ pub async fn execute(
             && method == Method::GET
             && !write
             && !auth_attempted
+            && options["function_tier"].is_null()
             && !credential_boundary
         {
             auth_attempted = true;

@@ -3751,11 +3751,11 @@ dependencies = [
  "tokio",
  "webjit-cdp",
  "webjit-core",
+ "webjit-functions",
  "webjit-graph",
  "webjit-jit",
  "webjit-lift",
  "webjit-program",
- "webjit-registry",
  "webjit-settle",
  "webjit-sources",
  "zip",
@@ -3803,7 +3803,9 @@ dependencies = [
  "libc",
  "monty",
  "monty-types",
+ "ruff_python_ast",
  "ruff_python_parser",
+ "ruff_text_size",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -3903,24 +3905,8 @@ dependencies = [
  "url",
  "webjit-cdp",
  "webjit-core",
- "webjit-registry",
+ "webjit-functions",
  "webjit-settle",
-]
-
-[[package]]
-name = "webjit-registry"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "libc",
- "regex",
- "ruff_python_ast",
- "ruff_python_parser",
- "ruff_text_size",
- "serde",
- "serde_json",
- "webjit-core",
- "webjit-program",
 ]
 
 [[package]]

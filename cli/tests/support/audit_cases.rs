@@ -335,10 +335,16 @@ fn js_auto_replay(alias: bool) {
             .is_none_or(|tokens| tokens.is_empty()),
         "fixture must have grounded evidence so replay eligibility is exercised: {saved}"
     );
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
+    let store = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+    let functions = store
+        .load(&webjit_functions::Scope::Host("127.0.0.1".into()))
+        .unwrap()
+        .functions;
     assert!(
-        registry.find(&task).is_some(),
-        "fixture must publish a capability before testing automatic selection: {saved}"
+        functions.iter().any(
+            |f| f.kind == webjit_functions::Kind::Program && !f.contract.write_kinds.is_empty()
+        ),
+        "saved JS must remain a classified candidate: {saved}"
     );
     let before = posts(&run, "/audit/js-post");
     assert_eq!(before, 2, "fresh explicit executions dispatch exactly once");
@@ -372,13 +378,10 @@ fn js_auto_replay(alias: bool) {
         before,
         "hook auto-replayed JS writes"
     );
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
-    if let Some(bound) = registry.find(&task) {
-        assert!(
-            !bound.capability.writes.is_empty(),
-            "saved JS cannot be classified read-only"
-        );
-    }
+    assert!(
+        !child.wait().unwrap().success(),
+        "removed hook must be rejected"
+    );
 }
 #[test]
 #[ignore = "audit B1/T11 BLOCKER; owner slice 1: disposable stock Chromium"]
@@ -479,6 +482,11 @@ fn audit_t11_cancelled_child_after_commit_cleans_up_once() {
     );
 }
 
+fn legacy_function(run: &Run, task: &str, source: &str) {
+    let dir = run.root.join("data/webjit/registry/127.0.0.1");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("legacy.json"), json!({"schema_version":1,"evidence_version":1,"contract_version":3,"language":"py","site":"127.0.0.1","goal_template":task,"program":source,"params":{},"proof_summary":{"read1":"read"},"writes":[],"ok":1,"fail":0}).to_string()).unwrap();
+}
 #[test]
 #[ignore = "audit B1 stale proof BLOCKER; owners slices 1/2: disposable stock Chromium"]
 fn audit_t11_stale_js_capability_dispatches_zero_writes() {
@@ -486,19 +494,8 @@ fn audit_t11_stale_js_capability_dispatches_zero_writes() {
     run.start();
     let url = format!("{}/audit/index.html", run.server.base);
     let goal = format!("Read status at {url}");
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
     let source=format!("navigate({url:?})\njs(\"(()=>{{const x=new XMLHttpRequest();x.open('POST','/audit/js-post',false);x.send('legacy');return 'committed';}})()\")\ndone(read('main'))");
-    let path = registry
-        .store(
-            &goal,
-            &source,
-            &std::collections::BTreeMap::from([("read1".into(), "read".into())]),
-        )
-        .unwrap();
-    let mut legacy: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    legacy["contract_version"] = json!(3);
-    legacy["writes"] = json!([]);
-    fs::write(path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+    legacy_function(&run, &goal, &source);
     let result = run.cli(&["look", &url, "--task", &goal]);
     assert_eq!(
         posts(&run, "/audit/js-post"),
@@ -512,17 +509,22 @@ fn audit_t11_nested_js_reuse_requires_contract_before_dispatch() {
     let run = Run::new("audit_t11_nested_js");
     run.start();
     let url = format!("{}/audit/index.html", run.server.base);
-    let registry = webjit_registry::Registry::open(run.root.join("data/webjit/registry"));
     let source=format!("navigate({url:?})\neffect=js\neffect(\"(()=>{{const x=new XMLHttpRequest();x.open('POST','/audit/js-post',false);x.send('nested');return 'committed';}})()\")\ndone(read('main'))");
-    let path = registry
-        .store(
-            &format!("Read nested status at {url}"),
-            &source,
-            &std::collections::BTreeMap::from([("read1".into(), "read".into())]),
-        )
-        .unwrap();
-    let id = webjit_registry::capability_id(&path);
-    let result = exec_error_program(&run, &format!("answer=reuse({id:?})\ndone(answer)"));
+    legacy_function(&run, &format!("Read nested status at {url}"), &source);
+    run.cli(&["look", &url]);
+    let store = webjit_functions::Store::open(run.root.join("data/webjit/atlas"));
+    let id = store
+        .load(&webjit_functions::Scope::Host("127.0.0.1".into()))
+        .unwrap()
+        .functions
+        .into_iter()
+        .find(|f| f.kind == webjit_functions::Kind::Program)
+        .unwrap()
+        .id;
+    let result = exec_error_program(
+        &run,
+        &format!("answer=_functions_call({id:?},{{}})\ndone(answer)"),
+    );
     assert_eq!(
         posts(&run, "/audit/js-post"),
         0,

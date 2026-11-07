@@ -18,11 +18,7 @@ pub async fn observe_at(root: &Path, url: &str, records: &[Value]) -> Result<Val
     }
     let origin = parsed.origin().ascii_serialization();
     let identity = fingerprint(records, &origin);
-    let dest = root.join(
-        parsed
-            .host_str()
-            .ok_or_else(|| anyhow::anyhow!("platform URL needs a host"))?,
-    );
+    let dest = root.join(webjit_core::url::site_key_for_url(&parsed)?);
     ingest::private_dir(&dest)?;
     let Some(_lock) = ingest::lock(&dest.join(".compile.lock"), true).await? else {
         return Ok(identity);
@@ -41,7 +37,9 @@ pub async fn publish(records: &[Value], endpoints: &[Value], dest: &Path) -> Res
     let mut origins = BTreeSet::new();
     for r in records {
         if let Ok(u) = url::Url::parse(string(&r["origin"])) {
-            if dest.file_name().and_then(|n| n.to_str()) == u.host_str() {
+            if webjit_core::url::site_key_for_url(&u).ok().as_deref()
+                == dest.file_name().and_then(|n| n.to_str())
+            {
                 origins.insert(u.origin().ascii_serialization());
             }
         }

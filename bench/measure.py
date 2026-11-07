@@ -6,6 +6,7 @@
 """Real Claude Code browser benchmark: smoke checks or strict Online-Mind2Web judging."""
 
 import argparse
+import ast
 import concurrent.futures
 import contextlib
 import datetime as dt
@@ -27,7 +28,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBJIT = ROOT / "target/release/webjit"
-ARMS = ["webjit", "webjit-hook", "agent-browser", "webjit-real", "agent-browser-real"]
+ARMS = ["webjit", "agent-browser", "webjit-real", "agent-browser-real"]
 REAL_ARMS = {"webjit-real", "agent-browser-real"}
 PHASES = ["cold", "warm"]
 PROMPT = "Complete this browser task using the available browser tool. Observe the live page and report the requested result concisely.\n\n"
@@ -46,6 +47,46 @@ def key(row):
     return row["task"], row["repeat"], row["arm"], row["phase"]
 
 
+def function_metrics(messages):
+    """Measure only issued tool inputs and look tool results, never model prose.
+
+    site calls/save counts are syntactic call sites in submitted programs; run
+    counts are tool invocations (including failures), not inferred successful use.
+    """
+    calls = [c for m in messages if m.get("type") == "assistant"
+             for c in m.get("message", {}).get("content", []) if c.get("type") == "tool_use"]
+    tools = {c["id"]: c for c in calls if c.get("id")}
+    offered = called = saved = 0
+    for c in calls:
+        if c["name"] == "mcp__webjit__run":
+            called += 1
+        if c["name"] != "mcp__webjit__do":
+            continue
+        try:
+            code = ast.parse(c.get("input", {}).get("program", ""))
+        except (SyntaxError, TypeError):
+            continue
+        for node in ast.walk(code):
+            if not isinstance(node, ast.Call):
+                continue
+            if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "site":
+                called += 1
+            if isinstance(node.func, ast.Name) and node.func.id == "done" and any(k.arg == "save" for k in node.keywords):
+                saved += 1
+    for m in messages:
+        if m.get("type") != "user":
+            continue
+        for c in m.get("message", {}).get("content", []):
+            if c.get("type") != "tool_result" or tools.get(c.get("tool_use_id"), {}).get("name") != "mcp__webjit__look":
+                continue
+            content = c.get("content", "")
+            texts = [content] if isinstance(content, str) else [x.get("text", "") for x in content if isinstance(x, dict)]
+            for text in texts:
+                for hint in re.findall(r"(?m)^functions: (.*)$", text):
+                    offered += len(re.findall(r"\b[a-z][a-z0-9_]*\([^\n]*?\)\s*->", hint))
+    return dict(functions_offered=offered, functions_called=called, save_used=saved)
+
+
 def summarize(stdout, returncode):
     messages = json.loads(stdout)
     if not isinstance(messages, list):
@@ -58,7 +99,7 @@ def summarize(stdout, returncode):
     error = None
     if returncode or result.get("is_error") or result.get("subtype") != "success":
         error = f"Claude exit {returncode}: {result.get('subtype')}; {result.get('errors', [])}"
-    return dict(model=init["model"], models=list(result.get("modelUsage", {})),
+    return dict(**function_metrics(messages), model=init["model"], models=list(result.get("modelUsage", {})),
                 duration_ms=result.get("duration_ms"), num_turns=result.get("num_turns"),
                 tool_call_count=len(calls), tools_available=init.get("tools", []),
                 tools_used=[c["name"] for c in calls], mcp_servers=init.get("mcp_servers", []),
@@ -161,7 +202,7 @@ def headed_browser(state, arm, run, env, manifest, row):
 
 def run_one(task, repeat, arm, phase, state, artifacts, manifest):
     binary = Path(manifest.get("webjit_binary", WEBJIT))
-    is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
+    is_webjit = arm in {"webjit", "webjit-real"}
     pair = state / task["id"] / str(repeat) / arm
     data = pair / "data"
     if phase == "cold":
@@ -187,7 +228,8 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
                AGENT_BROWSER_EXECUTABLE_PATH=manifest["chromium"],
                AGENT_BROWSER_SESSION="m-" + hashlib.sha256(str(run).encode()).hexdigest()[:12],
                AGENT_BROWSER_SOCKET_DIR=str(sockets),
-               AGENT_BROWSER_PROFILE=str(run / "profile"), AGENT_BROWSER_HEADED="false")
+               AGENT_BROWSER_PROFILE=str(run / "profile"), AGENT_BROWSER_HEADED="false",
+               AGENT_BROWSER_FLOWS_DIR=str(data / "agent-browser/flows"))
     config = run / "mcp.json"
     servers = {}
     if is_webjit:
@@ -204,21 +246,11 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
             "--bare", "--setting-sources", "", "--disable-slash-commands", "--no-chrome",
             "--no-session-persistence", "--strict-mcp-config", "--mcp-config", str(config),
             "--permission-mode", "dontAsk", "--tools", "" if is_webjit else "Bash",
-            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
-            "--disallowedTools", "mcp__webjit__run,WebFetch,WebSearch",
+            "--allowedTools", "mcp__webjit__look,mcp__webjit__do,mcp__webjit__functions,mcp__webjit__run,mcp__webjit__screenshot" if is_webjit else "Bash(agent-browser:*)",
+            "--disallowedTools", "WebFetch,WebSearch",
             "--append-system-prompt-file", str(artifacts / f"{arm}-guidance.md")]
     if manifest.get("model"):
         argv += ["--model", manifest["model"]]
-    if arm == "webjit-hook":
-        # --bare explicitly skips hooks. Empty setting-sources still excludes
-        # ambient config, while the explicit --settings file remains enabled.
-        argv.remove("--bare")
-        settings = run / "hook-settings.json"
-        import shlex
-        settings.write_text(json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
-            {"type": "command", "command": shlex.quote(str(binary)) + " hook prompt", "timeout": 5}
-        ]}]}}))
-        argv.extend(["--settings", str(settings)])
     stem = f"{task['id']}-{repeat}-{arm}-{phase}"
     raw, stderr = artifacts / f"{stem}.json", artifacts / f"{stem}.stderr"
     row = dict(task=task["id"], repeat=repeat, arm=arm, phase=phase,
@@ -258,7 +290,7 @@ def run_one(task, repeat, arm, phase, state, artifacts, manifest):
         row.update(summarize(raw.read_text(), proc.returncode))
         available = row["tools_available"]
         if is_webjit:
-            if set(available) != {"mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"}:
+            if set(available) != {"mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__functions", "mcp__webjit__run", "mcp__webjit__screenshot"}:
                 raise ValueError(f"Unexpected webjit tool set: {available}")
         elif available != ["Bash"]:
             raise ValueError(f"Unexpected agent-browser tool set: {available}")
@@ -293,8 +325,8 @@ def report(path):
     if omw:
         from judge import judged_row
         rows = [judged_row(r) for r in rows]
-    print("| Arm | Phase | Pass | Median wall (s) | Turns | Tokens | Cost ($) | Consistency |")
-    print("|---|---|---:|---:|---:|---:|---:|---:|")
+    print("| Arm | Phase | Pass | Median wall (s) | Turns | Tokens | Cost ($) | Consistency | Offered | Called | Save |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for arm in ARMS:
         for phase in PHASES:
             group = [r for r in rows if r["arm"] == arm and r["phase"] == phase]
@@ -314,7 +346,8 @@ def report(path):
             passed = sum(r["pass"] for r in group)
             print(f"| {arm} | {phase} | {passed}/{len(group)} ({passed / len(group):.0%}) | "
                   f"{median('wall_seconds')} | {median('num_turns')} | {median('tokens')} | "
-                  f"{median('total_cost_usd')} | {consistency} |")
+                  f"{median('total_cost_usd')} | {consistency} | "
+                  f"{sum(r.get('functions_offered', 0) for r in group)} | {sum(r.get('functions_called', 0) for r in group)} | {sum(r.get('save_used', 0) for r in group)} |")
     print(f"\nErrors: {sum(bool(r.get('error')) for r in rows)}. Medians include failures; unavailable metrics are omitted.")
     if omw:
         print("All recorded attempts count; no CAPTCHA, blocked or impossible-task exclusions. Agent metrics exclude judging.")
@@ -331,9 +364,9 @@ def report(path):
 
 
 def arm_guidance(arm, binary=WEBJIT):
-    is_webjit = arm in {"webjit", "webjit-hook", "webjit-real"}
+    is_webjit = arm in {"webjit", "webjit-real"}
     guidance = command([binary, "skills", "get"] if is_webjit else ["agent-browser", "skills", "get", "core"])
-    guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task with look/do.\n" if is_webjit else
+    guidance += ("\nBenchmark: use only the supplied MCP browser tools; complete the whole task using those tools.\n" if is_webjit else
                  "\nBenchmark: AGENT_BROWSER_SESSION and the isolated profile are inherited by every Bash call. Keep them; do not derive or override the session. Use only agent-browser commands, no external AI/chat, install, or browser attachment.\n")
     if arm in REAL_ARMS:
         guidance = guidance.replace("or browser attachment", "or changing browser attachment")
@@ -412,7 +445,7 @@ def main():
                 manifest["xvfb"] = shutil.which("Xvfb")
                 if not manifest["xvfb"]:
                     raise ValueError("No DISPLAY/WAYLAND_DISPLAY or Xvfb; install Xvfb and add it to PATH")
-        if args.suite != "smoke" or "webjit-hook" in arms or set(arms) & REAL_ARMS:
+        if args.suite != "smoke" or set(arms) & REAL_ARMS:
             # Cargo release tests can replace target/release/webjit during a run.
             # Freeze the exact release bytes once per label, outside resettable pairs.
             state.mkdir(parents=True, exist_ok=True)

@@ -240,14 +240,6 @@ impl ChromeSurface {
         Ok(report)
     }
 
-    pub(crate) fn with_response_body<R>(
-        &self,
-        response: &Value,
-        read: impl FnOnce(&Value) -> R,
-    ) -> R {
-        self.bodies.lock().unwrap().with(response, read)
-    }
-
     pub(crate) async fn trim_ref_memory(&self, limit: usize) {
         let cache = self.cache.lock().await;
         let current: std::collections::HashSet<_> = cache

@@ -127,10 +127,6 @@ pub enum LookResult {
         title: String,
         completeness: Value,
     },
-    Replay {
-        #[serde(flatten)]
-        result: Box<program::ProgramResult>,
-    },
     Incomplete {
         text: String,
         completeness: Value,
@@ -140,12 +136,10 @@ impl LookResult {
     pub fn text(&self) -> String {
         match self {
             Self::Page { text, .. } | Self::Incomplete { text, .. } => text.clone(),
-            Self::Replay { result } => result.text(),
         }
     }
     pub fn success(&self) -> bool {
         match self {
-            Self::Replay { result } => result.success,
             Self::Incomplete { .. } => true,
             Self::Page { .. } => true,
         }
@@ -172,6 +166,14 @@ fn normalize_url(raw: &str) -> Result<String> {
     Ok(url.to_string())
 }
 
+fn python_value(value: &Value) -> String {
+    // json.loads keeps literal values out of executable source, including booleans/null.
+    format!(
+        "json.loads({})",
+        serde_json::to_string(&value.to_string()).unwrap()
+    )
+}
+
 fn action_failure(kind: &str, target: &str, error: webjit_core::SurfaceError) -> Value {
     let reason = error.to_string();
     json!({"success":false,"error":reason,"outcome":"no_effect","action_outcomes":[{"kind":kind,"target":target,"outcome":"no_effect","reason":reason,"effect":webjit_core::Effect::default()}]})
@@ -191,7 +193,7 @@ impl Ops {
     ) -> Result<(Arc<Browser>, Arc<ChromeSurface>, std::fs::File)> {
         valid_name(name)?;
         let _s = span("connect");
-        let (creation_lock, fallback) = crate::prefetch::handoff(name).await?;
+        let creation_lock = session::lock(name).await?;
         let endpoint = crate::browser::endpoint(self.cdp.as_deref()).await?;
         let saved = saved_session(name)?;
         let saved_refs: Option<SavedRefs> =
@@ -204,10 +206,9 @@ impl Ops {
             })
         };
         if let Some((browser, surface)) = cached {
-            if fallback.is_none()
-                && saved
-                    .as_ref()
-                    .is_some_and(|s| s.cdp == endpoint && s.target == surface.page.target)
+            if saved
+                .as_ref()
+                .is_some_and(|s| s.cdp == endpoint && s.target == surface.page.target)
                 && browser
                     .targets()
                     .await?
@@ -235,7 +236,7 @@ impl Ops {
             }
         }
         let browser = Arc::new(Browser::connect(&endpoint).await?);
-        let existing = saved.filter(|s| s.cdp == endpoint && fallback.is_none());
+        let existing = saved.filter(|s| s.cdp == endpoint);
         let target = match (existing, create_url) {
             (Some(s), _) if browser.targets().await?.iter().any(|t| t.id == s.target) => s.target,
             (_, url) => {
@@ -257,10 +258,6 @@ impl Ops {
         };
         let surface = Arc::new(session::attach(&browser, &target, &endpoint).await?);
         restore_refs(&surface, &endpoint, saved_refs);
-        if let Some(url) = fallback {
-            surface.navigate(&url).await?;
-            surface.settle().await?;
-        }
         let mut sessions = self.sessions.lock().await;
         if sessions.len() < MAX_SESSIONS {
             sessions.insert(
@@ -336,33 +333,7 @@ impl Ops {
         let (b, s, _lock) = self.open_session(name, None).await?;
         let url = url.map(normalize_url).transpose()?;
         if let Some(task) = task {
-            let current = match &url {
-                Some(url) => url.clone(),
-                None => s.url().await?,
-            };
-            let key = program::task_key(Some(task), "", &current).unwrap();
-            let registry =
-                webjit_registry::Registry::open(webjit_registry::Registry::default_root());
-            if let Some(result) = program::replay(&registry, b.clone(), s.clone(), &key).await? {
-                crate::jit::finish(&b.conn).await;
-                self.remember_refs(name, &s, None).await?;
-                if result.success {
-                    return Ok(LookResult::Replay {
-                        result: Box::new(result),
-                    });
-                }
-                let pending = program::Continuation {
-                    task: task.to_owned(),
-                    source: String::new(),
-                    url: s.url().await?,
-                    cacheable: false,
-                    navigation_urls: result.navigation_urls.clone(),
-                };
-                write_state(&session::path(name).with_extension("task.json"), &pending)?;
-                return Ok(LookResult::Replay {
-                    result: Box::new(result),
-                });
-            }
+            write_state(&session::path(name).with_extension("request.json"), &task)?;
         }
         if let Some(url) = url {
             s.navigate(&url).await?;
@@ -410,6 +381,7 @@ impl Ops {
             "task is empty; pass the user's request"
         );
         let (b, s, _lock) = self.open_session(name, None).await?;
+        write_state(&session::path(name).with_extension("request.json"), &task)?;
         let pending_path = session::path(name).with_extension("task.json");
         let prior: Option<program::Continuation> = read_json(&pending_path)?;
         // Navigation evidence belongs to the task, including successful intermediate do calls.
@@ -440,6 +412,37 @@ impl Ops {
         }
         crate::jit::finish(&b.conn).await;
         Ok(result)
+    }
+
+    pub async fn run_function(
+        &self,
+        session: &str,
+        name: &str,
+        params: &std::collections::BTreeMap<String, Value>,
+    ) -> Result<program::ProgramResult> {
+        let task: Option<String> =
+            read_json(&session::path(session).with_extension("request.json"))?;
+        let (_browser, surface, lock) = self.open_session(session, None).await?;
+        if let Some(url) = crate::functions::landing(
+            &surface.url().await?,
+            name,
+            task.as_deref().unwrap_or_default(),
+        )? {
+            surface.navigate(&url).await?;
+            surface.settle().await?;
+        }
+        drop(lock);
+        let source = format!(
+            "answer = _functions_call({}, {})\ndone(answer)",
+            serde_json::to_string(name)?,
+            python_value(&serde_json::to_value(params)?)
+        );
+        self.do_task(
+            session,
+            &source,
+            task.as_deref().unwrap_or("Run stored read function"),
+        )
+        .await
     }
 
     pub async fn capture(&self, name: &str) -> Result<crate::screenshot::Shot> {
@@ -702,7 +705,7 @@ impl Ops {
         }
         // Keep the stable lock inode. Remove only this session's data after
         // successful/confirmed closure; a failed close retains recovery state.
-        for extension in ["refs.json", "task.json", "navigation.json", "prefetch.json"] {
+        for extension in ["refs.json", "task.json", "navigation.json", "request.json"] {
             remove_state(&session::path(name).with_extension(extension))?;
         }
         remove_state(&session::path(name))?;
@@ -799,7 +802,7 @@ mod tests {
             "refs.json",
             "task.json",
             "navigation.json",
-            "prefetch.json",
+            "request.json",
         ] {
             assert!(!session::path(&name).with_extension(ext).exists());
         }

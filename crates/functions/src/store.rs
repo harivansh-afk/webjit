@@ -173,9 +173,17 @@ impl Store {
                 if let Some(old) = doc.functions.iter_mut().find(|old| old.id == f.id) {
                     let stats = old.stats.clone();
                     let disabled = old.disabled_on_hosts.clone();
+                    let linked = old.evidence_linked;
+                    let named = old.named;
+                    let name = old.name.clone();
                     *old = f;
                     old.stats = stats;
                     old.disabled_on_hosts = disabled;
+                    old.evidence_linked |= linked;
+                    old.named |= named;
+                    if named {
+                        old.name = name;
+                    }
                 } else {
                     doc.functions.push(f);
                 }
@@ -206,6 +214,46 @@ impl Store {
             },
             false,
         )
+    }
+    /// Persist the transport that actually passed its live contract.
+    pub fn remember_tier(&self, scope: &Scope, id: &str, tier: &str) -> Result<()> {
+        ensure!(
+            matches!(tier, "process" | "page" | "program"),
+            "invalid function tier; reload the catalog"
+        );
+        self.update(
+            scope,
+            |doc| {
+                let f = doc
+                    .functions
+                    .iter_mut()
+                    .find(|f| f.id == id)
+                    .context("unknown function; reload the catalog")?;
+                f.stats.tier = Some(tier.into());
+                Ok(())
+            },
+            false,
+        )
+    }
+    pub fn all(&self) -> Result<Vec<Function>> {
+        let mut out = Vec::new();
+        for dir in directories(&self.root)? {
+            out.extend(
+                self.load(&Scope::Host(
+                    dir.file_name().unwrap().to_string_lossy().into(),
+                ))?
+                .functions,
+            );
+        }
+        for dir in directories(&self.root.join(".platforms"))? {
+            out.extend(
+                self.load(&Scope::Platform(
+                    dir.file_name().unwrap().to_string_lossy().into(),
+                ))?
+                .functions,
+            );
+        }
+        Ok(out)
     }
     fn update(
         &self,
@@ -459,6 +507,8 @@ fn legacy(raw: &Value) -> Result<Function> {
                 .collect::<Vec<_>>()
                 .join("_")
         )),
+        named: false,
+        evidence_linked: false,
         kind: Kind::Program,
         scope: Scope::Host(host.into()),
         signature: Signature { params: slots },
@@ -482,6 +532,7 @@ fn legacy(raw: &Value) -> Result<Function> {
             last_success: None,
             uses: successes.saturating_add(failures),
             last_used: None,
+            tier: None,
         },
         origin: Origin::Program {
             source: source.into(),

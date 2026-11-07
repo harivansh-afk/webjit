@@ -109,28 +109,11 @@ passed as the `sources::SchemaInference` function argument. This avoids a runtim
 The jit dependency here is test-only. There is no independent schema-inference
 implementation that can drift from the compiler.
 
-Exact future integration calls (no jit/program source is changed in this branch):
-
-```rust,ignore
-// At the loaded page / recording boundary:
-let report = sources::collect(&page, false, webjit_jit::schema::build).await;
-// Preserve report.diagnostics beside navigation/challenge state.
-let functions = sources::ingest(
-    &atlas_dir, &page_url, &report.records, webjit_jit::schema::build,
-)?;
-// A compiler already inside jit passes crate::schema::build instead.
-// For a saved record stream without persistence:
-let functions = sources::compile(&records, webjit_jit::schema::build);
-let metadata = functions.iter().map(|f| f.ingest_metadata()).collect::<Vec<_>>();
-
-// In look's brief, after source ingestion:
-let ranked = sources::rank(&page_url)?;
-let section = sources::brief_section(&ranked, 1200);
-// Keep AX/network entries in the main brief. Source tags and discovery labels stay.
-
-// Grounding: report once per attempted use, from the emitted provenance:
-sources::credit(p.source, &p.host, &p.platform, grounded_ok)?;
-```
+The CLI passively collects and ingests current-page records during look, adapts
+them with `functions::from_provider`, and retains them as candidates in the shared
+catalog. It does not append provider recipes or source menus to the brief.
+Provider function calls re-extract current payloads and validate their row shape;
+stored rows are illustrative. See [Functions](FUNCTIONS.md).
 
 `collect(..., true, ...)` explicitly opts into sitemap GET discovery. `collect`
 returns in-memory functions as well as records. `ingest` atomically replaces the

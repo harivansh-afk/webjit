@@ -1,6 +1,7 @@
 //! Passive page records and discovery routes. No model, replay grants, or answer claims.
 mod compile;
 mod page;
+pub use page::live_expression;
 mod sitemap;
 mod store;
 mod weights;

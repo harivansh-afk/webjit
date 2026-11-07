@@ -30,6 +30,7 @@ fn function(id: &str, text: &str, scope: Scope) -> Function {
     let mut f = from_endpoint(&endpoint()).unwrap();
     f.id = id.into();
     f.name = text.into();
+    f.evidence_linked = true;
     f.scope = scope;
     f.docstring.summary = text.into();
     f.docstring.task = String::new();
@@ -63,7 +64,7 @@ fn endpoint_adapter_uses_fields_and_operations_and_real_redacted_samples() {
     assert_eq!(f.contract.idempotency, Idempotency::ReadOnly);
     e["graphql"] = json!({"operationName":"SearchBooks","query":"query SearchBooks { books { title price } }"});
     e["method"] = json!("POST");
-    assert_eq!(from_endpoint(&e).unwrap().name, "search_books");
+    assert_eq!(from_endpoint(&e).unwrap().name, "get_price_title");
     assert!(from_endpoint(&e).unwrap().contract.proven);
     e["graphql"]["query"] = json!("mutation SearchBooks { removeBook(id: 1) }");
     assert!(!from_endpoint(&e).unwrap().contract.proven);
@@ -276,14 +277,22 @@ fn unknown_hosts_only_see_published_platform_descriptors() {
 }
 #[test]
 fn rendering_is_budgeted_and_shares_stable_callable_names_with_prelude() {
+    let mut verbose = function("verbose", "article", host());
+    verbose.named = true;
+    verbose.sample = Some(json!("Long article ".repeat(1000)));
+    let hint = catalog(vec![verbose]).brief_section("https://books.test/", "", None, 1400);
+    assert!(
+        hint.contains("article(") && hint.contains(" (excerpt)"),
+        "{hint}"
+    );
     let c = catalog(vec![
         function("a", "read_price", host()),
         function("b", "read_price", Scope::Platform("shopify".into())),
     ]);
     let full = c.brief_section("https://books.test/", "price", None, 2000);
-    assert!(full.starts_with("functions:\n  site.read_price(query:str) -> rows"));
+    assert!(full.starts_with("functions: read_price(query:str) -> rows"));
     assert!(full.contains("sample: {"));
-    assert!(full.contains("[api, n0 uses]"));
+    assert!(!full.contains("uses]"));
     for budget in 0..full.chars().count() + 2 {
         assert!(
             c.brief_section("https://books.test/", "price", None, budget)
@@ -293,15 +302,8 @@ fn rendering_is_budgeted_and_shares_stable_callable_names_with_prelude() {
         );
     }
     let prelude = c.prelude("https://books.test/");
-    for line in full.lines().filter(|l| l.trim_start().starts_with("site.")) {
-        let name = line
-            .trim()
-            .strip_prefix("site.")
-            .unwrap()
-            .split('(')
-            .next()
-            .unwrap();
-        assert!(prelude.contains(&format!("def {name}(")));
+    for (f, _, _) in c.rank("https://books.test/", "price", None, 8) {
+        assert!(prelude.contains(&format!("def {}(", c.alias(&f.id))));
     }
     use monty::{MontyRepl, ReplProgress};
     use monty_types::{CompileOptions, PrintWriter, ResourceLimits, ResourceTracker};
@@ -459,6 +461,7 @@ fn dispatch_routes_all_origins_and_rejects_wrong_scope_arguments_and_proof() {
         called: Vec<Kind>,
     }
     impl Runtime for Fake {
+        type Output = Value;
         fn api(&mut self, f: &Function, args: &BTreeMap<String, Value>) -> anyhow::Result<Value> {
             self.called.push(f.kind);
             Ok(json!(args))
@@ -706,5 +709,115 @@ fn program_write_without_effect_contract_remains_unproven() {
             .unwrap()
             .sample
             .is_none()
+    );
+}
+
+#[test]
+fn candidates_never_enter_hints_and_named_functions_outrank_candidates() {
+    let mut named = function("named", "named_read", host());
+    named.named = true;
+    named.evidence_linked = false;
+    let mut candidate = function("candidate", "price", host());
+    candidate.evidence_linked = false;
+    candidate.stats.successes = 10000;
+    let c = catalog(vec![candidate, named]);
+    let hint = c.brief_section("https://books.test/", "price", None, 1400);
+    assert!(hint.contains("named_read("), "{hint}");
+    assert!(!hint.contains(" price("), "{hint}");
+    assert_eq!(
+        c.rank("https://books.test/", "price", None, 2)[0].0.id,
+        "named"
+    );
+    let descriptions = c.descriptions("https://books.test/", "", "price", 10);
+    assert_eq!(descriptions.as_array().unwrap().len(), 2);
+    assert!(descriptions
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f["candidate"] == true));
+}
+
+#[test]
+fn slots_bind_complete_expressions_and_keep_structural_literals_intact() {
+    let structural = "query='Dune'\n_function_bound_call('endpoint', ['query'], [query], {})\ndone(query,save='book_details')";
+    let slots = goal_slots(
+        "Read Dune from endpoint with query; save book_details",
+        structural,
+    )
+    .unwrap();
+    assert_eq!(slots.len(), 1);
+    assert_eq!(slots[0].default, Some(json!("Dune")));
+    let source = "query='Dune'\nfind(query)\ndone(read('main'),save='book_details')";
+    let slots = goal_slots("Read Dune details", source).unwrap();
+    assert_eq!(slots.len(), 1);
+    let mut f = from_program(
+        "Read Dune details",
+        source,
+        slots,
+        &[],
+        &ProgramEvidence {
+            url: "https://books.test/".into(),
+            platform: None,
+            proof: BTreeMap::from([
+                ("automatic grounding".into(), "read".into()),
+                ("__webjit_runtime_contract:4".into(), "guard".into()),
+            ]),
+            result: None,
+            page_types: BTreeSet::new(),
+        },
+        &[],
+    )
+    .unwrap();
+    f.named = true;
+    let attack = "x'\n); navigate('https://evil.test') #";
+    let args = f
+        .bind(
+            "books.test",
+            &BTreeMap::from([("p1".into(), json!(attack))]),
+        )
+        .unwrap();
+    let bound = bind_program(&f, &args).unwrap();
+    assert!(ruff_python_parser::parse_module(&bound).is_ok());
+    assert!(bound.starts_with(&format!("query={}", json!(attack))));
+    assert!(bound.contains("read('main')"));
+    assert!(first_navigation_url(&bound).is_none());
+}
+
+#[test]
+fn named_functions_own_their_name_and_saved_dependencies_keep_their_id() {
+    let endpoint = function("endpoint", "read_price", host());
+    let before = catalog(vec![endpoint.clone()]);
+    let bound = before
+        .bind_calls(
+            "call=site.read_price\nanswer=call(query='Dune')",
+            &BTreeSet::from(["endpoint".into()]),
+        )
+        .unwrap();
+    let mut named = function("named", "read_price", host());
+    named.named = true;
+    let after = catalog(vec![endpoint, named]);
+    assert_eq!(after.resolve("read_price").unwrap().id, "named");
+    let code=format!("{}\n_functions_call=lambda id,args: {{'id':id,'args':args}}\n{bound}\nassert answer['id']=='endpoint'\nassert answer['args']['query']=='Dune'",after.prelude("https://books.test/"));
+    use monty::{MontyRepl, ReplProgress};
+    use monty_types::{CompileOptions, PrintWriter, ResourceLimits, ResourceTracker};
+    let result = MontyRepl::new(
+        "bindings.py",
+        ResourceTracker::new(ResourceLimits::default()),
+        CompileOptions::default(),
+    )
+    .feed_start(&code, vec![], PrintWriter::Disabled);
+    assert!(
+        matches!(result, Ok(ReplProgress::Complete { .. })),
+        "{:?}",
+        result.err().map(|e| e.error.to_string())
+    );
+    assert_eq!(
+        before
+            .bind_calls(
+                "site=custom\nsite.read_price()",
+                &BTreeSet::from(["endpoint".into()])
+            )
+            .unwrap(),
+        "site=custom\nsite.read_price()"
     );
 }

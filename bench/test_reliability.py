@@ -67,6 +67,7 @@ class Reports(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             r.analyze([dict(data[0], repeat=6)], p)
         self.assertFalse(r.analyze([], p)["gate"])
+        self.assertFalse(r.analyze([], dict(p,tasks=[]))["gate"])
         # A cheap one-repeat smoke run cannot accidentally open the 50/50 gate.
         smoke = plan(repeats=1)
         self.assertFalse(r.analyze(rows(smoke), smoke)["gate"])
@@ -150,7 +151,7 @@ class Reports(unittest.TestCase):
             binary = root / "release"
             binary.write_text("frozen binary")
             args = r.argparse.Namespace(command="run", arms="webjit,agent-browser", repeats=5,
-                model="sonnet", parallel=2, label="resume", dry_run=False)
+                model="sonnet", parallel=2, label="resume", dry_run=False, phase="cold", keep_data=False, warm_from=None)
 
             def fake(task, repeat, arm, phase, state, artifacts, manifest):
                 raw = artifacts / f"{task['id']}-{repeat}-{arm}.json"

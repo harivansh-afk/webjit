@@ -1,119 +1,146 @@
 # Functions
 
-A function is a typed, named callable stored for a host or a proven platform. Its origin can be a recorded API endpoint, published hydration/JSON-LD payload, or a successful agent program. All three use the same signature, return schema, documentation, sample, contract, statistics and retrieval surface. webjit never calls a model. The host model chooses a function inside its program or writes a fresh program. Every successful, evidence-checked program is ingested as a function. There is no cache lookup, automatic task match, or replay path in this design.
+A function is a typed callable owned by a host or a verified platform. The host
+agent chooses every call. webjit never calls a model provider or matches a task
+to executable code automatically.
 
-`webjit-functions` is additive and is **not wired into the CLI/runtime yet**. Existing registry/replay behavior stays in the old code until the follow-up described below. The crate implements descriptors, adapters, durable storage, retrieval and Python generation. It does not execute code, read live browser payloads, or send requests. Dependencies on JIT, program and sources use their current schema/compiler, write classification and provider/weight types. CDP supplies the existing header redactor. There is deliberately no dependency on registry or graph.
+## Saving and candidates
 
-## Rust surfaces
+`done(answer, save="semantic_name")` stores the current canonical Python program,
+its originating task, typed goal-literal slots, write kinds, grounding summary,
+observed effects, return shape and sample. The name is chosen by the agent.
+Unsaved successes are candidates, ranked below named functions. Unsupported or
+unverified answers cannot publish a named callable; persistence diagnostics do
+not repeat a completed action.
+Completed read-only link prefixes retain their observed contracts across a
+repair, so the final save keeps the navigation as well as the repaired reads.
+Actual writes, unknown effects and partly executed action statements cannot
+become repair prefixes. A rejected save explains the cause and next step.
 
-- `from_endpoint(&Value) -> Result<Function>` reads endpoint metadata. Names use operation names or returned field names, never URL paths. API origins retain the endpoint ID; the existing SDK retains transport metadata and authorization. Missing response samples produce `None`, not invented rows. Unproven mutations fail closed at dispatch.
-- `from_provider(&sources::Record) -> Result<Vec<Function>>` uses the passive sources compiler and JIT schema inference. Hydration/JSON-LD can expose multiple row sets. Sitemaps remain route discovery input. Provider calls will re-extract the live payload and validate its schema; a saved row is illustrative, never a returned answer.
-- `from_program(task, source, slots, write_kinds, &ProgramEvidence, effect_reports)` records the Python body, originating task sentence, typed literal slots, grounding summary and observed effects. Its semantic name uses the task and read fields. The runtime supplies the current URL/platform, actual successful result and page-type IDs. Missing current runtime evidence leaves a descriptor unproven. `write_kinds` unions caller metadata with static and observed classification; empty caller metadata cannot erase observed writes. Program source and contracts are never executed here.
-- `Store::open(atlas)` reads/writes functions and imports registry. `Store::catalog(url)` loads a retrieval snapshot. `Catalog::new(functions, trusted_host_platforms)` also supports an explicitly assembled snapshot. `Catalog::rank(url, task, page_type, k)`, `more(url, task, query, k)`, `brief_section(url, task, page_type, max_chars)` and `prelude(url)` are pure retrieval/render operations. `prelude_for` accepts the same task/page context as ranking. `at_time` freezes ranking time for reproducible evaluation.
+Recorded endpoints become advertised functions only when their rows flow into a
+grounded answer. Executed data calls are linked by source position through
+assignments and the done expression. Unused traffic, a status-only answer,
+overwritten values and unsupported control flow do not promote endpoints.
+Conservative lineage can leave useful data as candidates for later inspection.
+Names derive from response field names, never URL path tokens. Passive
+hydration/JSON-LD extraction produces candidates; saved sample rows are never
+live return values. Sitemaps remain route discovery input.
 
-The runtime owns extraction of task literals into `Param { slot: Some(Slot { literal }), .. }`. New bodies retain the literal; migrated bodies retain whole string placeholders such as `'{p1}'`. Slot binding must rewrite complete AST literal expressions, preserving surrounding code, never use string replacement. Program task text is documentation, not a regex invocation template.
+## One surface
 
-## Disk format and retention
+MCP and CLI expose look, do, functions, run and screenshot. See
+[REFERENCE](REFERENCE.md) for fields and examples.
 
-Each file is a JSON envelope:
-
-```json
-{
-  "format_version": 1,
-  "functions": [{
-    "id": "stable_identity",
-    "name": "read_price",
-    "kind": "program",
-    "scope": {"host": "books.example"},
-    "signature": {"params": [{"name":"query","type":"str","slot":{"literal":"Dune"}}]},
-    "returns": {"rows":{"type":"object","properties":{"price":{"type":"number"}}}},
-    "docstring": {"summary":"Read a book price", "task":"Read Dune price"},
-    "sample": {"price":10},
-    "contract": {"pre_guards":{"price":"read"},"post_effect":[],"write_kinds":[],"idempotency":"read_only","proven":true},
-    "stats": {"successes":1,"failures":0,"last_success":100,"created":100,"uses":0,"last_used":null},
-    "origin": {"kind":"program","source":"done(read('main'))","evidence":{},"effect_reports":[],"registry":null},
-    "page_types":[], "disabled_on_hosts":[], "source_weight":1.0
-  }]
-}
-```
-
-The abbreviated evidence above illustrates serialization, not sufficient production proof. Kinds are `api`, `published`, `program`. Origins are tagged `endpoint` (ID), `provider` (source, payload pointer, source page URL), `program` (source/evidence/reports, optional verbatim legacy metadata). Returns are `rows` with JSON Schema or `scalar` with a `Type`. Parameter types are `any`, `null`, `bool`, `int`, `float`, `str`, `list`, `object`. An omitted `default` means required; an explicit JSON null is a real null default, represented by `Some(Value::Null)` and preserved on round-trip. Idempotency is `read_only`, `guarded`, or `unknown`: effect guards do not make a write safe to repeat.
-
-Paths share the existing atlas convention: `<atlas>/<host>/functions.json` beside endpoints, or `<atlas>/.platforms/<platform>/functions.json` beside platform endpoints. `core::url` normalizes host identity (www/IDNA/IPv6) and rejects unsafe keys; a platform key is one confined component. Userinfo URLs are refused at callable/retrieval boundaries. Platform identity is read for the exact current origin from `<host>/platform.json`, only if not conflicted. Host identity deliberately omits port, like the shared atlas; transport must still enforce exact origins.
-
-`core::storage::read_json_bounded` distinguishes absence from corrupt/oversized files. Missing files start empty; missing, old or future format versions error with a repair step without replacing the original. `core::storage::write_private_atomic` provides private, fsynced replacement. Directories are 0700 and files/locks 0600. Stable per-scope `.functions.lock` files use nonblocking flock: contention returns an explicit retry error, never a waiter in an async task. Lock holders serialize read/modify/write of counters and entries; files are never truncated in place. Symlinked function-store ancestors are rejected.
-
-Defaults are 5,000 functions and 16 MiB per host **and per platform**. Ordinary upserts evict least recently used functions by `last_used`, falling back to `last_success`, then `created`; uses and ID break ties deterministically. Failed calls update LRU too. Counters saturate. Updating a descriptor keeps its usage statistics and host-disable state. Ranking and viewing do not count as use. A runtime call records its final outcome with `Store::record`. This cap is per scope, not a claim of a globally bounded atlas directory count.
-
-Samples use the slice 3 publication policy: redact credential-shaped keys, named parameter values, bearer/basic credentials, recognizable key/JWT prefixes, URL userinfo/fragments/credential query and path values, nested JSON strings and form bodies. Header handling reuses CDP's redactor; script targets and credential route templates are scrubbed and schema annotations are removed, matching the compiler publication boundary. Numeric/bool placeholders retain their types. Ordinary data remains real, including potentially private content: this is credential redaction, not comprehensive PII detection. A program's private executable body, original task and evidence must remain intact so migration is lossless; they are not shared automatically with other hosts/platforms. Platform promotion requires an explicit proof/publication step. Endpoint optional defaults and provider page URLs are scrubbed at ingestion as well. Schema properties retain their names.
-
-## Registry import
-
-`Store::import_registry(registry_root)` stages existing `<root>/<host>/*.json` entries. The source registry is never changed or deleted. Each function retains the complete original capability in `origin.registry`, including platform, base links, language/version metadata, proof, templates, parameters and counters. The program body keeps its slot placeholders; the task template becomes documentation. Legacy file identity gives an idempotent imported ID. Current runtime proof and current registry schema/evidence/contract versions are required for `proven`; missing/old proof is retained as unproven, never silently dropped. Missing old write metadata stays `unknown`. Future or malformed metadata errors explicitly, with its path.
-
-All scopes are preflighted against count/byte caps. Import refuses eviction and tells the caller to increase limits, so the default retention policy cannot silently discard capabilities during migration. Scope writes are atomic; a filesystem failure can leave completed scopes, and rerunning is safe. Reimport keeps existing imported functions and their newer call statistics. There is no execution during import and no regex goal matching. Deleting registry is a follow-up only after a successful migration report and read-back.
-
-## Deterministic ranker
-
-The snapshot builds term postings and weighted document lengths once. This is an index over function descriptors, not a cache of task outcomes. Timing excludes disk IO, JSON parsing, index construction and source-weight loading. The benchmark includes URL parsing, tokenization, scope selection, BM25, all boosts, top-k selection, cloned return values and explanation strings.
-
-Tokenization lowercases Unicode alphanumeric terms, splits punctuation/underscores, removes a small fixed stop list and HTTP URL words, and lightly stems `ies`, `ing`, `ed`, `ches`, `shes`, and plural `s`. Query tokens are deduplicated and sorted. Indexed term weights: name 3, schema/parameter field names 2, summary 1, task sentence 1. JSON field iteration and IDs are sorted for deterministic results. No embeddings, model calls, or automatic matcher are involved.
-
-For term frequency `tf`, document length `dl`, corpus mean length `avgdl`, corpus size `N` and document frequency `df`:
+Every look places one bounded hint immediately after URL/title:
 
 ```text
-idf = ln(1 + (N - df + 0.5) / (df + 0.5))
-B = sum(idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * dl / avgdl)))
-score = 500*tier + 100*B/(10+B)
-      + 2*min(ln(1+successes), 8)
-      - 4*min(ln(1+failures), 8)
-      + 4/(1 + age_in_seconds/(30*86400))  [only with last_success]
-      + 5*[page_type matches] + 2*source_weight
-      - 2000*[disabled on current host]
+functions: hn_top_story() -> rows{points:int,title:str,url:str}, search(q:str) -> rows{title:str,url:str}
+  sample: {"points":42,"title":"A real recorded title","url":"https://example.test/"}
 ```
 
-Same-host functions have tier 2; functions of the current trusted platform have tier 1. Other host functions are excluded. If neither host functions nor a trusted platform are known, only published **platform** descriptors can be suggested at tier 0; foreign host data/programs never leak through fallback. These unknown-platform suggestions still require live platform verification before dispatch. Scope dominates normal lexical/statistical boosts; the disable penalty intentionally sinks an entry below enabled scopes. A disabled entry is also rejected by dispatch. The ranker does not claim that a high score establishes proof or current applicability.
+At most eight entries appear, with one sample for the first. Long samples use a
+bounded, explicitly marked excerpt; the full sample remains in functions(). Host scope precedes
+its trusted platform. Candidates and unproven/disabled functions are omitted.
+There are no other memory menus in the brief. The full functions list includes
+ranked candidate status, signatures, docstrings, sample rows, contracts and stats.
 
-Source weights start with sources priors (`hydration=1`, `json_ld=.9`, with existing metadata-entity demotion). `Store::catalog` reads one immutable `Weights::snapshot` and applies its host/platform historical multiplier. No weights are read during rank. Imported historical weights are ranking hints, never grounding. Page-type IDs are opaque strings from `graph::PageType.id`, so graph stays outside the dependency graph. Ties use ID. Top-k selection is linear plus sorting k entries; only returned entries are cloned and explained. `more` adds its query to the current task without widening scope.
+Inside Python, `site.<name>(...)` and `functions("query")` use the same catalog
+as run. The prelude installs all scoped aliases, so search results from this
+site are immediately callable. Names are stable across task ranking; IDs resolve
+collisions. An unknown/ambiguous cross-site name requires a look at the site.
+A unique name can bootstrap a fresh session from its recorded start URL.
 
-## Rendering and runtime boundary
+## Rust boundary
 
-One section replaces the current collection of suggestions:
+`webjit-functions` implements descriptors, adapters, binding, storage, ranking
+and Python generation. It depends on existing program evidence/write types,
+JIT schema inference and passive source adapters. It does not execute code or
+send requests.
 
-```text
-functions:
-  site.read_price(query:str) -> rows{price:float}  # Read a book price  [program, n3 uses]
-    sample: {"price":10}
-```
+- `from_endpoint(&Value)`, `from_provider(&Record)` and
+  `from_program(task, source, slots, write_kinds, &ProgramEvidence, effects)`
+  normalize origins into one `Function` format.
+- `goal_slots` extracts typed literal defaults from the task/program.
+  `bind_program` rewrites complete AST literals. Quotes/newlines remain values;
+  no textual code substitution or goal regex is involved.
+- `Store::open(atlas)`, `upsert`, `load`, `all`, `catalog`, `record` and
+  `remember_tier` own durable descriptors and statistics.
+- `Catalog::{rank,more,brief_section,descriptions,prelude_for,resolve}` share
+  aliases and host/platform scope. Lookup/ranking does not count as use.
+- `Runtime` has an associated output and `api/provider/program` methods.
+  `dispatch` validates descriptors, proof, exact current platform, parameter
+  names/types/defaults and disabled hosts before invoking it. CLI's planner
+  implements this trait and supplies the existing executor with a bound plan.
+- `program::FunctionLibrary` injects trusted catalog planning and outcome
+  recording without a program-to-functions dependency cycle. MCP run and
+  Python site methods use that same boundary and executor.
 
-The complete section is character-budgeted, including whitespace, header and one real row for the first function. An entry is omitted whole when it cannot fit. No partial Python signature or truncated JSON is emitted. No stored sample produces no sample line. Stable duplicate-name aliases are generated once over the catalog and used by both rendering and Python, independent of task ranking. Function names remain semantic; aliases only disambiguate collisions.
+Endpoint dispatch binds each value once with location-aware encoding, applies
+existing SDK origin/method/body authorization and validates the complete response
+schema before projecting rows. It uses CDP's existing process HTTP engine with
+session cookies, then in-page fetch on failure/drift/auth rejection. The working
+tier is persisted per function. Incompatible process responses cannot rewrite
+an existing browser-observed schema during later compilation. Program functions run their guarded body live.
+Provider calls extract current page payloads and validate the stored row shape.
 
-`prelude_for` exposes the same ranked `site.<name>` methods and `functions(query, k=8)`. Methods dispatch `_functions_call(id, args)`; search dispatches `_functions_search(query, k)`. `prelude(url)` uses an empty task and 32 entries as a default. Missing parameters use a private non-JSON sentinel; actual defaults/types are enforced by Rust `Function::bind`. The host must register these functions with Monty and capture the trusted current task/site/catalog. Search returns function descriptions with callable IDs; wiring must install any newly selected methods using the same stable aliases (or provide an ID-based callable in the returned handle).
+Nested programs share the caller's tab/authority, wall deadline and cumulative
+host evidence budget, with depth capped at eight. Child reports/evidence survive
+return to the parent. Stored assertions and failed contracts stay failed even
+when caught. A child cannot replace the parent's expected write contract.
+Saved writes need a task requesting the operation; run takes the last explicit
+task from look/do in that session. Read-only tasks cannot authorize external
+writes. A dispatched write is entered in the shared ledger before sending and
+is never resent on a lower tier. Endpoint mutations without proof require a
+fresh authorized program.
 
-`Runtime::{api, provider, program}` receives the complete function, bound arguments and contract. `dispatch` validates identifiers, parameter names/types/defaults, host/platform ownership, current proof and host-disable state before choosing the appropriate trait method. Implementations must enforce authorization and pre-guards before any action, response/grounding checks and post-effects after actions, sticky caught-guard failures, depth/memory/time budgets shared with the caller, and no retry after a dispatched write. API uses the SDK's existing authorized transport, provider reads current browser data, and program runs its literal-bound body inside the same Executor authority. The trait does not implement any of these effects. A failed contract returns to the model; it never falls through into an unguarded execution.
+## Storage and migration
 
-## Exact follow-up wiring plan
+The versioned JSON envelope holds `functions: [...]`; each descriptor contains
+`id`, `name`, `named`, `evidence_linked`, kind/scope/signature/returns/docstring,
+sample, contract, stats, origin, page types, disabled hosts and source weight.
+`named` and `evidence_linked` default false for old descriptors. Stats include
+successes/failures/uses, timestamps and optional working `tier`.
 
-1. Add the functions dependency to CLI and decide runtime ownership without a program→functions→program dependency cycle. A CLI-owned adapter can implement `Runtime`; program receives a small injected callable interface, like the current `ReuseRegistry` boundary. The new crate currently depends on program for `WriteKind`/classification/evidence compatibility. Moving those DTOs into core is an optional later dependency cleanup, not part of this additive change.
-2. In `cli/src/brief.rs::page`, keep tree/data collection, passive source collection, `platform::observe_at`, inline JIT compilation and graph observation. Convert newly compiled endpoint JSON with `from_endpoint` and passive records with `from_provider`, then upsert by scope. Load `Store::catalog(tree.url)`, pass task and observed `PageType.id` into `brief_section`, and append one `functions:` section with a single shared budget. Delete the current SDK (`webjit_jit::brief_section`), `sources:`, registry `reuse:`, graph `route:` and raw `data:` endpoint suggestion sections; retain the actual page structure and collected data for grounding. JIT's `FunctionBrief` is a compilation result adapter, not the persisted format. Do not infer endpoint metadata from its display signature; read the compiled endpoints once. Use core canonical host keys consistently when integrating existing endpoint/platform loaders; migrate legacy raw-host directory aliases such as `www.` before relying on colocation.
-3. In `cli/src/ops.rs::Ops::look` (the existing `look` implementation), remove `registry.find` and automatic saved-program execution. `look` observes and ranks only. In `cli/src/hook.rs`, remove the saved-program interception/replay path and reuse notices. Hooks may surface a brief but never invoke a selected function automatically.
-4. In `cli/src/program.rs::execute` and executor construction, remove `DoOptions.reuse/base/args` fast paths and old `registry` plumbing. A do request always contains an explicit model-written program; selecting a saved function means that program calls `site.name(...)`. Inject the trusted task, current URL/platform and function catalog. After a successful evidence-checked program, build `ProgramEvidence` from the actual result, final grounding proof, effects and graph page types; derive whole-literal goal slots, call `from_program`, upsert, and record call outcomes through `Store::record`. A persistence failure is diagnostic, never a reason to repeat an already dispatched action. Preserve all current write authorization and effect checks.
-5. In `crates/program/src/python.rs::FUNCTIONS`, `python/dispatch.rs::{arguments, python_host, python_host_inner}`, and `python/runner.rs::run_python`, register `_functions_call`/`_functions_search`, feed `Catalog::prelude_for` after the ordinary host prelude, and resolve function IDs against the trusted snapshot. Search calls `Catalog::more` with a bounded k and installs the returned aliases. Track nested call effects at runtime, including aliases; never trust static scanning alone. Use the existing SDK's `_sdk_start`/authorization/fetch/result machinery for API calls, not a new HTTP client. Provider reads use fresh collection and schema validation, not source-store rows. Program calls bind whole AST literals, install pre/post write contracts, share budgets/depth and propagate sticky contract/grounding failures. `program/src/reuse.rs` supplies useful budget/restore invariants but its replay/reuse interface is deleted after replacement. Existing low-level guards remain.
-6. Run `Store::import_registry` with explicit registry and atlas roots, inspect counts/unproven diagnostics, read back imported IDs, and preserve originals until verified. Remove `crates/registry` and its workspace/dependency entries, registry CLI/MCP commands and tests, `reuse()` host registration and prelude support, CLI replay branches, hook replay, and replay-specific reports/options/docs. Remove obsolete JIT/source/registry/graph brief renderers when caller checks show no consumers. Keep endpoint compilation/SDK transport, passive providers/weights, graph page identity and observation; these supply functions rather than parallel user-facing menus.
-7. Acceptance for wiring: `look` performs zero function invocations; all three kinds are visible/callable through one namespace; successful fresh programs become functions; wrong hosts/platforms, unknown params, legacy proof, disabled hosts, stale targets and changed effects fail closed before prohibited dispatch; writes are never retried; nested calls cannot reset limits or disguise effects; `functions("...")` returns callable results within current scope. Run offline local-browser fixtures with isolated profiles and hermetic unit tests. This crate's unit tests do not establish live browser/runtime acceptance.
+Paths are `<atlas>/<canonical-host>/functions.json` and
+`<atlas>/.platforms/<platform>/functions.json`. Host keys normalize www, IDNA and
+IPv6; transport grants still require exact origins. New endpoint compilation
+uses those canonical keys; SDK reads retain a fallback for legacy raw-host
+artifacts. Userinfo URLs are refused at dispatch. Platform identity is for the
+exact current origin and must not be conflicted.
 
-## Validation
+Directories are 0700; files and stable scope locks are 0600. Writes are fsynced,
+atomic replacements. Nonblocking flock returns an explicit retry on contention.
+Symlinked function-store ancestors, corrupt/oversized envelopes and unsupported
+format versions fail without overwriting the original. Defaults are 5,000
+functions and 16 MiB per scope. LRU uses last-used, last-success, then creation;
+counters saturate, and upserts preserve use/disable state and published status.
 
-The criterion-free `ranking_5000_functions_timing` test runs 30 warmups and 101 measured `rank` calls over 5,000 realistic descriptors, k=8, with median and p95 printed. Release builds require median below 1 ms; debug builds print timing without a threshold. Run `cargo test -p webjit-functions --release ranking_5000_functions_timing -- --nocapture` for the measured result. Workspace build/tests, clippy with warnings denied, and formatting are required before the additive commit. All tests are offline and use temporary roots, without user atlas or browser access.
+On first use, `Store::import_registry(legacy_root)` imports existing capabilities,
+reads back the result and writes a migration marker. Original files are never
+changed or deleted. Legacy source, templates, parameters, platform/base metadata,
+proof and counters are retained verbatim in `origin.registry`. Old/missing proof
+stays unproven. Malformed/future entries fail explicitly with their path.
+All scopes are staged and preflighted against caps; import never evicts data.
+It is idempotent across interrupted runs and preserves newer usage counters.
+The registry crate, commands, automatic replay and prompt hook have been removed.
+Prefetch alone did not justify maintaining another session handoff lifecycle.
 
-Verified on Spark (aarch64), 2026-11-07:
+Samples use existing credential redaction, including nested payloads and URL
+credentials; schema property names remain. This is not general PII removal.
+Private executable bodies, original tasks and evidence remain local and intact.
+Platform publication requires positive proof; host programs are not shared.
 
-| Command | Result |
-| --- | --- |
-| `cargo build --release` | PASS |
-| `cargo test --workspace --release` | PASS: 470 passed, 0 failed, 136 ignored; includes CLI tests for both binary targets. All 16 new functions tests passed. |
-| `cargo clippy --workspace --all-targets -- -D warnings` | PASS |
-| `cargo fmt --all` and `cargo fmt --all -- --check` | PASS |
-| `cargo test -p webjit-functions --release ranking_5000_functions_timing -- --nocapture` | PASS: median **77.9 microseconds**, p95 **84.8 microseconds** for 5,000 functions, k=8. |
+## Ranking and verification
 
-The existing duplicate `webjit`/`wj` main-file manifest warning remains. Live browser execution is intentionally unverified until runtime wiring.
+The snapshot indexes Unicode terms with weighted name (3), schema/param fields
+(2), summary/task (1). BM25 is normalized to a bounded lexical score. Scope adds
+1000 for host or 500 for trusted platform; named functions add 200. Success,
+failure, recency, page-type and source weights refine the order. Disabled hosts
+receive a 2000 penalty and are rejected at dispatch. Ties use stable IDs.
+`more` augments the task query without widening scope. `at_time` freezes time.
+
+Hermetic tests cover binding/injection, migration, caps/locks/privacy, ranking,
+hint budgets, lineage, nested contracts and transport policy. Local-browser
+acceptance verifies live named calls and writes. Release and benchmark results
+for this wiring are recorded in [WIRING](WIRING.md); historical
+additive-crate test results are not live runtime acceptance.

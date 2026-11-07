@@ -15,7 +15,8 @@ use std::time::Duration;
 
 const FUNCTIONS: &[&str] = &[
     "_write_guard",
-    "reuse",
+    "_functions_call",
+    "_functions_search",
     "find",
     "wait",
     "_sdk_fetch",
@@ -66,7 +67,7 @@ mod raw_data;
 #[path = "python/runner.rs"]
 mod runner;
 #[path = "python/values.rs"]
-mod values;
+pub(super) mod values;
 #[path = "python/wait.rs"]
 mod wait;
 use chunks::{Imports, StatementChunks};

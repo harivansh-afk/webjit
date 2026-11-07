@@ -297,31 +297,51 @@ async fn graphql_mutation_uses_response_contract() {
 
 #[tokio::test]
 async fn nested_reuse_shares_write_ledger_and_checks_child_contract() {
-    let root = std::env::temp_dir().join(format!("webjit-write-reuse-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    let registry = Arc::new(webjit_registry::Registry::open(root.clone()));
+    struct Stored {
+        proof: std::collections::BTreeMap<String, String>,
+    }
+    impl webjit_program::FunctionLibrary for Stored {
+        fn prelude(&self, _: &str, _: &str) -> Result<String, String> {
+            Ok(String::new())
+        }
+        fn search(&self, _: &str, _: &str, _: &str, _: usize) -> Result<Value, String> {
+            Ok(json!([]))
+        }
+        fn resolve(
+            &self,
+            _: &str,
+            _: &str,
+            _: &str,
+            _: &std::collections::BTreeMap<String, Value>,
+        ) -> Result<webjit_program::FunctionPlan, String> {
+            Ok(webjit_program::FunctionPlan {
+                id: "child".into(),
+                name: "child".into(),
+                writes: vec![webjit_program::WriteKind::Fetch],
+                body: webjit_program::FunctionBody::Program {
+                    source: FETCH.into(),
+                    proof: self.proof.clone(),
+                },
+            })
+        }
+        fn record(&self, _: &str, _: &str, _: bool, _: Option<&str>) -> Result<(), String> {
+            Ok(())
+        }
+    }
     let page = Arc::new(Page::default());
     let proof = recorded(page.clone(), FETCH).await;
-    registry
-        .store("https://example.test/ Change item", FETCH, &proof)
-        .unwrap();
-    let id = registry.nearest("example.test", "Change item", 1)[0]
-        .id
-        .clone();
+    let registry = Arc::new(Stored { proof });
     let mut exec = Executor::new(page.clone())
         .with_sdk(None)
-        .with_reuse(registry);
+        .with_functions(registry);
     let r = exec
-        .run_python(&format!(
-            "answer=reuse({id:?})\nreuse({id:?})\ndone(answer)"
-        ))
+        .run_python("answer=_functions_call('child',{})\n_functions_call('child',{})\ndone(answer)")
         .await;
     assert_eq!(r.status, Status::Deopt);
     assert!(r.reason.contains("identical write"), "{}", r.reason);
     assert!(r.replay_prefix.is_none());
     assert_eq!(page.writes.load(Ordering::SeqCst), 2);
     assert!(exec.action_outcomes.iter().any(|r| r["checked"] == true));
-    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[tokio::test]
@@ -473,19 +493,33 @@ async fn misleading_errors_after_commit_never_authorize_another_dispatch() {
 struct StoredJs {
     proof: std::collections::BTreeMap<String, String>,
 }
-impl webjit_program::ReuseRegistry for StoredJs {
+impl webjit_program::FunctionLibrary for StoredJs {
+    fn prelude(&self, _: &str, _: &str) -> Result<String, String> {
+        Ok(String::new())
+    }
+    fn search(&self, _: &str, _: &str, _: &str, _: usize) -> Result<Value, String> {
+        Ok(json!([]))
+    }
     fn resolve(
         &self,
         _: &str,
-        _: &std::collections::BTreeMap<String, String>,
-    ) -> Result<webjit_program::ReuseProgram, String> {
-        Ok(webjit_program::ReuseProgram {
-            proof: self.proof.clone(),
-            site: "example.test".into(),
-            source: "send=js\ndone(send(\"fetch('/items', {method:'POST'})\"))".into(),
+        _: &str,
+        _: &str,
+        _: &std::collections::BTreeMap<String, Value>,
+    ) -> Result<webjit_program::FunctionPlan, String> {
+        Ok(webjit_program::FunctionPlan {
+            id: "child".into(),
+            name: "child".into(),
+            writes: vec![],
+            body: webjit_program::FunctionBody::Program {
+                proof: self.proof.clone(),
+                source: "send=js\ndone(send(\"fetch('/items', {method:'POST'})\"))".into(),
+            },
         })
     }
-    fn record(&self, _: &str, _: bool) {}
+    fn record(&self, _: &str, _: &str, _: bool, _: Option<&str>) -> Result<(), String> {
+        Ok(())
+    }
 }
 #[tokio::test]
 async fn nested_and_aliased_reuse_cannot_hide_javascript_or_stale_evidence() {
@@ -495,8 +529,8 @@ async fn nested_and_aliased_reuse_cannot_hide_javascript_or_stale_evidence() {
     ] {
         let page = Arc::new(Page::default());
         let result = Executor::new(page.clone()).with_sdk(None)
-            .with_reuse(Arc::new(StoredJs {proof}))
-            .run_python("saved=reuse\ntry:\n    saved('child')\nexcept Exception:\n    pass\ndone('changed')").await;
+            .with_functions(Arc::new(StoredJs {proof}))
+            .run_python("saved=_functions_call\ntry:\n    saved('child',{})\nexcept Exception:\n    pass\ndone('changed')").await;
         assert_eq!(result.status, Status::Deopt, "{}", result.reason);
         assert_eq!(page.writes.load(Ordering::SeqCst), 0);
     }

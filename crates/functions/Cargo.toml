@@ -16,6 +16,8 @@ webjit-sources = { path = "../sources" }
 sha2 = "0.10"
 libc = "0.2"
 ruff_python_parser = "0.0.14"
+ruff_python_ast = "0.0.14"
+ruff_text_size = "0.0.14"
 
 [dev-dependencies]
 monty = "1.4.0"

@@ -58,7 +58,7 @@ fn schema_fields(schema: &serde_json::Value, out: &mut String) {
 }
 impl Catalog {
     pub fn new(mut functions: Vec<Function>, platforms: BTreeMap<String, String>) -> Result<Self> {
-        functions.sort_by(|a, b| a.id.cmp(&b.id));
+        functions.sort_by(|a, b| b.named.cmp(&a.named).then_with(|| a.id.cmp(&b.id)));
         let mut ids = BTreeSet::new();
         for f in &functions {
             f.validate()?;
@@ -137,7 +137,10 @@ impl Catalog {
                 let recent = f.stats.last_success.map_or(0.0, |t| {
                     4.0 / (1.0 + self.time.saturating_sub(t) as f64 / (30.0 * 86400.0))
                 });
-                success - failure + recent + 2.0 * f.source_weight
+                success - failure
+                    + recent
+                    + 2.0 * f.source_weight
+                    + if f.named { 200.0 } else { 0.0 }
             })
             .collect();
     }
@@ -228,6 +231,21 @@ impl Catalog {
             let why=format!("scope={}; bm25={:.3}; successes={}; failures={}; recency={}; page={page}; source={:.3}; disabled={}",match tier {2=>"host",1=>"platform",_=>"published"},lexical[i],f.stats.successes,f.stats.failures,f.stats.last_success.map(|t|self.time.saturating_sub(t).to_string()).unwrap_or_else(||"never".into()),f.source_weight,disabled>0.0);
             (f.clone(),score,why)
         }).collect()
+    }
+    pub fn resolve(&self, name: &str) -> Option<&Function> {
+        self.functions.iter().find(|f| f.id == name).or_else(|| {
+            self.functions
+                .iter()
+                .find(|f| self.aliases.get(&f.id).is_some_and(|alias| alias == name))
+        })
+    }
+    pub fn alias(&self, id: &str) -> &str {
+        &self.aliases[id]
+    }
+    pub fn platform(&self, url: &str) -> Option<&str> {
+        self.platforms
+            .get(&webjit_core::url::site_key(url).ok()?)
+            .map(String::as_str)
     }
     /// Query augments the current task; it cannot widen host/platform scope.
     pub fn more(&self, url: &str, task: &str, query: &str, k: usize) -> Vec<Ranked> {

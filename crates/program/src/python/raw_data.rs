@@ -134,6 +134,17 @@ impl Executor {
                     .then_some("budget");
                 value["completeness"] = completeness(reason);
             }
+            if name == "fetch" {
+                if let Some(url) = value["url"].as_str() {
+                    self.data_reads.push((self.call_position, url.into(), true));
+                }
+            } else if name == "requests" {
+                for row in value.as_array().into_iter().flatten() {
+                    if let Some(url) = row["url"].as_str() {
+                        self.data_reads.push((self.call_position, url.into(), true));
+                    }
+                }
+            }
             let key = format!(
                 "read{}",
                 vars.keys().filter(|k| k.starts_with("read")).count() + 1

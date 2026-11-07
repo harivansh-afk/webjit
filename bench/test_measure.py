@@ -72,7 +72,7 @@ class Accounting(unittest.TestCase):
                 captured.append((argv, kwargs["env"]))
                 kwargs["stdout"].write(json.dumps([
                     dict(type="system", subtype="init", model="model",
-                         tools=["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]),
+                         tools=["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__functions", "mcp__webjit__run", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]),
                     dict(type="result", subtype="success", result="OK", modelUsage={"model": {}}),
                 ]))
 
@@ -98,6 +98,8 @@ class Accounting(unittest.TestCase):
                 other = run_one(task, 1, "agent-browser", "cold", *tail)
             self.assertTrue(cold["pass"] and warm["pass"] and other["pass"])
             self.assertFalse((data / "profile").exists())
+            self.assertEqual(captured[0][1]["AGENT_BROWSER_FLOWS_DIR"], captured[1][1]["AGENT_BROWSER_FLOWS_DIR"])
+            self.assertNotEqual(captured[0][1]["HOME"], captured[1][1]["HOME"])
             self.assertTrue((data / "registry/proof").exists())
             self.assertEqual(cold["task_prompt"], other["task_prompt"])
             self.assertEqual(captured[0][1]["XDG_DATA_HOME"], captured[1][1]["XDG_DATA_HOME"])
@@ -106,7 +108,8 @@ class Accounting(unittest.TestCase):
             self.assertNotIn("CLAUDECODE", captured[0][1])
             self.assertIn("Bash(agent-browser:*)", captured[2][0])
             self.assertIn("dontAsk", captured[2][0])
-            self.assertIn("mcp__webjit__run,WebFetch,WebSearch", captured[0][0])
+            self.assertIn("WebFetch,WebSearch", captured[0][0])
+            self.assertIn("mcp__webjit__run", captured[0][0][captured[0][0].index("--allowedTools") + 1])
             frozen = base / "frozen-release"
             with patch("measure.subprocess.Popen", Claude), patch("measure.command", return_value="") as cleanup:
                 omw = run_one(dict(id="omw", goal="goal verbatim"), 1, "webjit", "cold",
@@ -195,7 +198,7 @@ class Accounting(unittest.TestCase):
             returncode = 0
 
             def __init__(self, argv, **kwargs):
-                tools = ["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]
+                tools = ["mcp__webjit__look", "mcp__webjit__do", "mcp__webjit__functions", "mcp__webjit__run", "mcp__webjit__screenshot"] if "webjit" in argv[argv.index("--allowedTools") + 1] else ["Bash"]
                 kwargs["stdout"].write(json.dumps([
                     dict(type="system", subtype="init", model="model", tools=tools),
                     dict(type="result", subtype="success", result="OK", modelUsage={"model": {}})]))

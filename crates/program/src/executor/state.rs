@@ -7,7 +7,11 @@ impl Executor {
             dispatch_phase: Default::default(),
             failure: None,
             writes: Default::default(),
-            reuse: Default::default(),
+            functions: Default::default(),
+            save: None,
+            function_events: Vec::new(),
+            data_reads: Vec::new(),
+            used_data: Vec::new(),
             sdk: None,
             sdk_loaded: false,
             sdk_url: None,
@@ -99,6 +103,9 @@ impl Executor {
     }
     pub(super) fn begin_evidence_run(&mut self) {
         self.proof_summary = None;
+        self.save = None;
+        self.data_reads.clear();
+        self.used_data.clear();
         self.evidence_log.clear();
         self.action_outcomes.clear();
         self.pending_action_error = None;

@@ -2,8 +2,10 @@
 use super::*;
 impl Executor {
     pub async fn run_python(&mut self, source: &str) -> Outcome {
-        if self.reuse.depth == 0 {
+        if self.functions.depth == 0 {
             self.host_budget.reset();
+            self.functions.deadline = Some(Instant::now() + LIMIT);
+            self.function_events.clear();
             // Retain bounded recent diagnostics across repair runs.
             let mut bytes: usize = self.sdk_events.iter().map(budget::json_size).sum();
             let mut discard = 0;
@@ -34,7 +36,10 @@ impl Executor {
         self.begin_evidence_run();
         self.sdk_responses.clear();
         let limit = LIMIT;
-        let deadline = Instant::now() + limit;
+        let deadline = self
+            .functions
+            .deadline
+            .unwrap_or_else(|| Instant::now() + limit);
         let limits = ResourceLimits {
             max_memory: Some(64 * 1024 * 1024),
             max_feed_duration: Some(limit),
@@ -85,22 +90,19 @@ impl Executor {
                     Some(url) => url,
                     None => self.env(self.surface.clone().url()).await?,
                 };
-                self.sdk = crate::sdk::Sdk::from_user_dir(&url)?;
+                if self.functions.library.is_none() { self.sdk = crate::sdk::Sdk::from_user_dir(&url)?; }
                 self.sdk_loaded = true;
             }
-            if let Some(sdk) = &self.sdk {
-                let inputs: Vec<(String, Obj)> = FUNCTIONS
-                    .iter()
-                    .map(|n| (n.to_string(), Obj::function(n.to_string(), None)))
-                    .collect();
-                let state = repl
-                    .take()
-                    .unwrap()
-                    .feed_start(&sdk.source, inputs, PrintWriter::Disabled)
-                    .map_err(|e| format!("SDK prelude: {}", e.error))?;
-                match state {
+            let function_source = if let Some(library) = self.functions.library.clone() {
+                let url = self.sdk_url.clone().unwrap_or(self.env(self.surface.clone().url()).await?);
+                Some(library.prelude(&url, &self.task)?)
+            } else { self.sdk.as_ref().map(|sdk| sdk.source.clone()) };
+            if let Some(prelude) = function_source {
+                let inputs: Vec<_> = FUNCTIONS.iter().map(|n| (n.to_string(), Obj::function(n.to_string(), None))).collect();
+                match repl.take().unwrap().feed_start(&prelude, inputs, PrintWriter::Disabled)
+                    .map_err(|e| format!("Functions prelude: {}", e.error))? {
                     ReplProgress::Complete { repl: next, .. } => repl = Some(next),
-                    _ => return Err("SDK prelude must only define functions".into()),
+                    _ => return Err("Functions prelude must only define methods".into()),
                 }
                 feed_index += 1;
             }
@@ -190,7 +192,10 @@ impl Executor {
                                         .partition_point(|offset| *offset <= self.call_position);
                                 }
                                 let checks = plan.segment(self.call_position, &call.function_name);
-                                let host_deadline = (Instant::now() + webjit_cdp::budget::HOST_CALL).min(deadline);
+                                // A stored function can contain a whole program or two HTTP tiers.
+                                // Its individual browser primitives retain their 15 s limits.
+                                let host_deadline = if call.function_name == "_functions_call" { deadline }
+                                    else { (Instant::now() + webjit_cdp::budget::HOST_CALL).min(deadline) };
                                 let validation = tokio::time::timeout_at(host_deadline.into(), self.validate_literals(checks)).await;
                                 let validation = match validation {
                                     Ok(result) => result?,
@@ -211,6 +216,7 @@ impl Executor {
                                     continue;
                                 }
                                 if call.function_name == "done" {
+                                    self.used_data = super::derivation::used_data(program_source, &self.data_reads, self.call_position);
                                     self.host_budget.charge(derivations.allocation_allowance())?;
                                     if let Some(answer) = derivations.answer(program_source, &module.syntax().body, self.call_position) {
                                         // Only publish a derivation that equals the VM's actual result.
@@ -336,17 +342,22 @@ impl Executor {
                 }),
             ),
         };
-        let non_replayable =
-            self.writes.attempted || self.writes.failed.is_some() || self.writes.expected.is_some();
+        let completed = source
+            .lines()
+            .take(completed_lines)
+            .collect::<Vec<_>>()
+            .join("\n");
+        // A completed GET link click sets attempted before its effect is known.
+        // Its observed read-only effect can safely form a saved repair prefix;
+        // actual/unknown writes and partly executed failed statements cannot.
+        let non_replayable = self.writes.failed.is_some()
+            || self.writes.expected.is_some()
+            || self.writes.reports.iter().any(|r| r["effect"].is_null())
+            || (self.writes.attempted
+                && !crate::write_kinds(&completed, &self.action_outcomes).is_empty());
         let replay_prefix =
             (!non_replayable && status == Status::Deopt && self.action_serial == chunk_actions)
-                .then(|| {
-                    source
-                        .lines()
-                        .take(completed_lines)
-                        .collect::<Vec<_>>()
-                        .join("\n")
-                });
+                .then_some(completed);
         Outcome {
             failure,
             replay_prefix,

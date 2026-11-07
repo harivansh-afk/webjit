@@ -56,7 +56,7 @@ pub fn clear(name: &str) {
         "refs.json",
         "task.json",
         "navigation.json",
-        "prefetch.json",
+        "request.json",
     ] {
         let _ = std::fs::remove_file(path(name).with_extension(extension));
     }

@@ -1,6 +1,6 @@
 # webjit
 
-webjit is a browser for coding agents: the agent looks at a typed view of the page and writes one Python program per task. Successful programs replay against live pages, and observed site data calls compile into typed functions keyed by platform, with host-specific origins and checks.
+webjit is a browser runtime for coding agents. Look at a page, finish the task in Python, and save it with an explicit name. The next visit shows one functions hint; the agent chooses a live call by name. webjit never calls a model provider.
 
 ## Install and connect
 
@@ -33,7 +33,7 @@ webjit doctor
 claude mcp add webjit -- webjit mcp
 codex mcp add webjit -- webjit mcp
 webjit look https://example.com
-webjit --json look https://example.com  # structured observation/replay status
+webjit --json look https://example.com  # structured observation status
 ```
 
 webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on first use. Linux arm64 users should install Chromium with their package manager and, if needed, set `WEBJIT_CHROMIUM` to its executable. Patched Chromium remains available through the Nix package or `webjit browser install --manifest <URL>`.
@@ -41,7 +41,7 @@ webjit discovers an existing Chrome/Chromium or installs Chrome for Testing on f
 Optionally warm your local atlas from the sites you use: `webjit backfill plan`, then
 `webjit backfill`. History stays local; this opt-in command uses background tabs,
 GET-only requests, deadlines and a resumable manifest. It never runs on install or
-from the hook. See [backfill options and limits](docs/BACKFILL.md).
+automatically. See [backfill options and limits](docs/BACKFILL.md).
 
 ## Quick start with Claude Code
 
@@ -50,26 +50,37 @@ claude mcp add webjit -- webjit mcp
 claude
 ```
 
-Ask: “Go to https://books.toscrape.com/, open A Light in the Attic, and report its full title and price.” The agent can inspect the page, then complete the task in Python:
+Ask: “Go to https://books.toscrape.com/, open the first book, and report its full title and price.” The agent can inspect the page, then complete the task in Python:
 
 ```python
 look(url="https://books.toscrape.com/", task=TASK)
 do(task=TASK, program=r'''
-click('link "A Light in the Attic"')
-done({"title": read('heading'), "price": read_re(r'£\d+\.\d+')})
+click(find('article h3 a', by='css')[0])
+done({"title": read('heading'), "price": read(find('p.price_color', by='css')[0])}, save="book_details")
 ''')
 ```
 
-`TASK` is the full prompt unchanged; these are MCP calls. A fresh task can also start with `do` and `navigate(url)`. Ask again with the same task to try live replay.
+`TASK` is the full prompt unchanged; these are MCP calls. On a later visit,
+`look` shows a `book_details` signature in its `functions:` hint. Use `run(name="book_details")`
+to get a fresh grounded result. `functions(site="books.toscrape.com", query="book")`
+returns signatures, docs, sample rows and call statistics. Programs can also call
+`site.book_details(...)` and search with `functions("book")`.
 
-## How it works
+The MCP surface is exactly **look, do, functions, run, screenshot**. CLI mirrors it:
 
-- **Look:** return typed controls, text, data calls, available functions and route hints.
-- **Do:** execute the agent's Python through `done(answer)` in a persistent Chrome tab.
-- **Guards and readiness:** settle after actions, wait for checked conditions, and stop with a fresh brief when an assumption fails.
-- **Grounding:** check answer facts against reads and guards; unverified answers return but are not saved for replay.
-- **Replay:** run saved programs against current pages and data. Saved writes require explicit authorized reuse and checked write contracts.
-- **JIT and platform atlas:** compile observed read calls locally, share function shapes across positively identified platforms, and check each host and response. webjit never calls a model provider.
+```sh
+webjit look https://books.toscrape.com/ --task "$TASK"
+webjit do task.py --task "$TASK"
+webjit functions --site books.toscrape.com --query book
+webjit run book_details --params '{}'
+webjit screenshot
+```
+
+Actions settle, guards fail closed, and answers carry live evidence. Unsaved
+successes remain candidates below named functions. Endpoint recordings only
+become hints when their data contributed to an answer. Functions enforce their
+contracts; session HTTP falls back to page fetch, and programs replay live.
+A saved write requires a task requesting it and is never resent on failure.
 
 ## Run in your own Chrome
 
@@ -78,13 +89,11 @@ Chrome must already expose a local DevTools endpoint; an ordinary running browse
 Sessions use new background tabs sharing that profile's login, cookies and account authority. JS and SDK requests can act with those accounts.
 `webjit browser detach` returns to the owned browser. See [attachment setup](docs/REFERENCE.md#attach-your-chrome).
 
-## Optional Claude Code hook
-
-`webjit hook install` prepares URL prompts before the agent's turn; add `--global` for user settings.
-Read-only matches can replay in the hook; it never executes saved writes. Explicit write reuse needs `confirm_writes=True` and user authorization.
-`webjit hook uninstall` removes it. See the [hook reference](docs/REFERENCE.md#prompt-hook).
-
 ## Benchmarks
+
+The latest named-function gate (Sonnet) remains red: cold **7/8**, warm **6/8**,
+two warm function calls, and pooled median warm tokens **34.7% higher**. PyPI
+challenged the release page. See [the full wiring results](docs/WIRING.md).
 
 Real headless Claude Code with the same recorded model, `claude-opus-5-5`, in both arms. These samples used different task counts and runtime revisions; they are not a paired full-suite comparison. [Sources and method](docs/BENCHMARKS.md).
 
@@ -95,9 +104,9 @@ Real headless Claude Code with the same recorded model, `claude-opus-5-5`, in bo
 | Selected hard-site cohort, webjit | 24/35 | 50.530 s | 7 | 80,464 | $0.135 | [real-v1](bench/results/2026-11-06-omw-real-v1/report.md) |
 | Selected hard-site cohort, agent-browser | 27/35 | 34.930 s | 9 | 89,715 | $0.113 | [real-v1](bench/results/2026-11-06-omw-real-v1/report.md) |
 
-The requested full real-Chrome split (`omw-real-v2`) is unavailable in this checkout, so its medians and pass rate are pending results and judge, not inferred from the selected cohort. First-visit accuracy on unseen hard sites is level-to-behind step tools; comparison with screenshot agents remains unmeasured under this protocol. Matching read-only repeat visits replay with zero model calls inside webjit; the host may still spend turns and tokens. See [measured replay traces](bench/results/2026-11-06-loop.md#example-cold-and-warm-trace).
+The requested full real-Chrome split (`omw-real-v2`) is unavailable in this checkout, so its medians and pass rate are pending results and judge, not inferred from the selected cohort. First-visit accuracy on unseen hard sites is level-to-behind step tools; comparison with screenshot agents remains unmeasured under this protocol. Repeat visits use explicit named calls; historical automatic-replay measurements below the linked reports describe the earlier runtime.
 
-[Reference](docs/REFERENCE.md) · [Demo plan](docs/DEMO.md)
+[Reference](docs/REFERENCE.md)
 
 ## License
 

@@ -51,6 +51,8 @@ fn base(
     Function {
         id,
         name,
+        named: false,
+        evidence_linked: false,
         kind,
         scope,
         signature: Signature::default(),
@@ -89,21 +91,15 @@ pub fn from_endpoint(endpoint: &Value) -> Result<Function> {
         .filter(|v| v.is_object())
         .context("endpoint lacks response_schema; recompile the recording")?;
     let (path, row_schema) = webjit_jit::generate::row_shape(schema);
-    let op = endpoint["graphql"]["operationName"]
-        .as_str()
-        .or(endpoint["operation"].as_str())
-        .filter(|op| !op.trim().is_empty());
     let keys = fields(&row_schema);
-    let name = snake(&op.map(str::to_owned).unwrap_or_else(|| {
-        format!(
-            "get_{}",
-            if keys.is_empty() {
-                "value".into()
-            } else {
-                keys.iter().take(4).cloned().collect::<Vec<_>>().join("_")
-            }
-        )
-    }));
+    let name = snake(&format!(
+        "get_{}",
+        if keys.is_empty() {
+            "value".into()
+        } else {
+            keys.iter().take(4).cloned().collect::<Vec<_>>().join("_")
+        }
+    ));
     let task = endpoint["task"].as_str().unwrap_or_default().to_owned();
     let returns = if row_schema["type"] == "object" || !path.is_empty() || schema["type"] == "array"
     {

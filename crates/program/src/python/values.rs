@@ -24,7 +24,7 @@ impl Executor {
         }
         self.host_budget.charge(size(value, 0))
     }
-    pub(super) fn host_json(&self, value: &serde_json::Value) -> Result<Obj, String> {
+    pub(crate) fn host_json(&self, value: &serde_json::Value) -> Result<Obj, String> {
         self.host_budget.json(value)?;
         Ok(json_object(value))
     }
@@ -172,7 +172,7 @@ pub(super) fn json_object(value: &serde_json::Value) -> Obj {
         Value::Object(v) => Obj::dict(v.iter().map(|(k, v)| (Obj::string(k), json_object(v)))),
     }
 }
-pub(super) fn object_json(
+pub(crate) fn object_json(
     value: monty_types::ObjectRef<'_>,
     depth: usize,
 ) -> Result<serde_json::Value, String> {

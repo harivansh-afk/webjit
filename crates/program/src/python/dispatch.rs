@@ -4,6 +4,8 @@ pub(super) fn arguments(name: &str) -> Option<&'static [&'static str]> {
     Some(match name {
         "find" => &["query", "by"],
         "wait" => &["text", "url", "timeout", "ms"],
+        "_functions_call" => &["id", "args"],
+        "_functions_search" => &["query", "k"],
         "_sdk_start" => &["id", "values"],
         "_sdk_fetch" => &["id", "url", "method", "body"],
         "_sdk_result" => &["id", "rows"],
@@ -22,7 +24,7 @@ pub(super) fn arguments(name: &str) -> Option<&'static [&'static str]> {
         "expect_text" => &["s", "present"],
         "expect" => &["target", "present"],
         "read_re" => &["pattern"],
-        "done" => &["answer", "proved"],
+        "done" => &["answer", "proved", "save"],
         "require" => &["requirement"],
         "brief" | "screenshot" => &[],
         _ => return None,
@@ -73,8 +75,6 @@ impl Executor {
             }
             self.writes.attempted = true;
             self.record_action(serde_json::json!({"kind":"js","write":true,"outcome":"unknown"}));
-        } else if name == "reuse" {
-            self.record_action(serde_json::json!({"kind":"reuse","outcome":"unknown"}));
         } else if !FUNCTIONS.contains(&name) {
             self.record_action(serde_json::json!({"kind":"unknown","outcome":"rejected"}));
             self.writes.failed =
@@ -287,6 +287,7 @@ impl Executor {
                 | "js"
                 | "brief"
                 | "_sdk_result"
+                | "_functions_call"
         ) {
             self.charge_object(value.as_ref())?;
             if let Ok(json) = object_json(value.as_ref(), 0) {
@@ -312,9 +313,7 @@ impl Executor {
             }
             return Ok(json_object(&serde_json::json!(passed)));
         }
-        if name == "reuse" {
-            return Box::pin(self.reuse_host(args)).await;
-        }
+
         let names =
             arguments(name).ok_or_else(|| format!("NameError: unknown host function {name}"))?;
         if args.args().len() > names.len() {
@@ -330,6 +329,9 @@ impl Executor {
             {
                 return Err(format!("TypeError: unexpected or duplicate argument {key}"));
             }
+        }
+        if name == "_functions_call" || name == "_functions_search" {
+            return Box::pin(self.function_host(name, args)).await;
         }
         let s = |i| string(args, i, names[i]);
         let target = || crate::parse_target(&s(0)?).map_err(|e| e.to_string());
@@ -419,6 +421,23 @@ impl Executor {
                 return Err(
                     "done requires a non-empty answer; provide the result from live reads".into(),
                 );
+            }
+            if let Some(save) = args.kwarg("save") {
+                let name = save
+                    .as_str()
+                    .ok_or("save must be a semantic snake_case name")?;
+                if name.is_empty()
+                    || name.len() > 80
+                    || !name.starts_with(|c: char| c.is_ascii_lowercase())
+                    || !name
+                        .bytes()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
+                {
+                    return Err("save must be a semantic snake_case name, at most 80 bytes; choose a name like read_book_price".into());
+                }
+                if self.functions.depth == 0 {
+                    self.save = Some(name.to_string());
+                }
             }
             self.count_evidence(&answer)?;
             self.unverified =
