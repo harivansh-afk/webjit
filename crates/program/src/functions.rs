@@ -206,6 +206,7 @@ impl Executor {
         let mut action_outcomes = std::mem::take(&mut self.action_outcomes);
         let mut evidence_log = std::mem::take(&mut self.evidence_log);
         let evidence = std::mem::take(&mut self.evidence);
+        let fetch_bodies = std::mem::take(&mut self.fetch_bodies);
         let guards = std::mem::take(&mut self.guards);
         let parent_proof = self.proof_summary.take();
         let unverified = std::mem::take(&mut self.unverified);
@@ -247,6 +248,7 @@ impl Executor {
             outcome.reason
         };
         self.evidence.extend(evidence);
+        self.fetch_bodies.extend(fetch_bodies);
         self.guards.extend(guards);
         self.proof_summary = parent_proof;
         self.unverified = unverified;

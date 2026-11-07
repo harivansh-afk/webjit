@@ -4,6 +4,7 @@ impl Executor {
     pub async fn run_python(&mut self, source: &str) -> Outcome {
         if self.functions.depth == 0 {
             self.host_budget.reset();
+            self.fetch_budget.reset();
             self.functions.deadline = Some(Instant::now() + LIMIT);
             self.function_events.clear();
             // Retain bounded recent diagnostics across repair runs.
@@ -252,7 +253,8 @@ impl Executor {
                                     "success":result.is_ok()}));
                                 if matches!(call.function_name.as_str(), "table" | "fetch" | "read" | "read_all" | "read_lines" | "read_re" | "find" | "state" | "parallel_read") {
                                     if let Ok(value) = &result {
-                                        self.charge_object(value.as_ref())?;
+                                        // A fetch body is data already charged to the fetch budget.
+                                        if call.function_name != "fetch" { self.charge_object(value.as_ref())?; }
                                         let value = object_json(value.as_ref(), 0)?;
                                         if call.function_name == "fetch" { derivations.fetch(self.call_position,value,&module.syntax().body); }
                                         else { derivations.table(self.call_position,value); }

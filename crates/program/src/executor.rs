@@ -190,12 +190,15 @@ pub(crate) mod write_contract;
 mod budget;
 mod failure;
 mod read_matches;
-use budget::HostBudget;
-pub use budget::HOST_EVIDENCE_LIMIT;
+use budget::{FetchBody, FetchBudget, HostBudget};
+pub use budget::{FETCH_DATA_LIMIT, FETCH_EXCERPT, HOST_EVIDENCE_LIMIT};
 pub use failure::{DispatchPhase, FailureClass, RuntimeFailure};
 
 pub struct Executor {
     host_budget: HostBudget,
+    fetch_budget: FetchBudget,
+    /// Fetch bodies of this run, charged to the fetch budget rather than host evidence.
+    fetch_bodies: Vec<FetchBody>,
     dispatch_phase: DispatchPhase,
     failure: Option<RuntimeFailure>,
     transition_observer: Option<TransitionObserver>,

@@ -339,14 +339,31 @@ impl Executor {
                 | "brief"
                 | "parallel_read"
         ) {
+            if name == "fetch" {
+                // The body stays in the data store; evidence records the request and an excerpt.
+                let body = self
+                    .fetch_bodies
+                    .last()
+                    .ok_or("fetch left no response data")?;
+                let (target, excerpt, complete) =
+                    (body.url.clone(), body.excerpt().to_owned(), body.complete);
+                let detail = serde_json::json!({"method":body.method, "status":body.status, "bytes":body.bytes,
+                    "excerpt_bytes":excerpt.len(), "excerpt_truncated":excerpt.len() < body.text.len()});
+                self.host_budget.json(&detail)?;
+                self.host_budget.charge(excerpt.len().saturating_mul(8))?;
+                self.record_observation(name, &target, &excerpt, (!complete).then_some("budget"));
+                let record = self.evidence_log.last_mut().unwrap();
+                for (key, value) in detail.as_object().unwrap() {
+                    record[key] = value.clone();
+                }
+                return Ok(value);
+            }
             self.charge_object(value.as_ref())?;
             let json = object_json(value.as_ref(), 0)?;
-            let target = arg(args, 0, if name == "fetch" { "url" } else { "target" })
+            let target = arg(args, 0, "target")
                 .and_then(|v| v.as_str().map(str::to_owned))
                 .unwrap_or_else(|| "document".into());
-            let text = if name == "fetch" {
-                crate::grounding::text(&json["body"])
-            } else if name == "exists" {
+            let text = if name == "exists" {
                 self.tree
                     .as_ref()
                     .map(|t| t.root.prose())
@@ -354,10 +371,7 @@ impl Executor {
             } else {
                 crate::grounding::text(&json)
             };
-            let reason = if json["completeness"]["complete"] == false
-                || (name == "fetch"
-                    && (json["truncated"] == true || json["encoding_errors"] == true))
-            {
+            let reason = if json["completeness"]["complete"] == false {
                 Some("budget")
             } else if name == "brief"
                 && (text.contains("completeness=partial")
@@ -374,9 +388,6 @@ impl Executor {
                 None
             };
             self.record_observation(name, &target, &text, reason);
-            if name == "fetch" {
-                self.evidence_log.last_mut().unwrap()["status"] = json["status"].clone();
-            }
         }
         if matches!(
             name,
@@ -388,7 +399,6 @@ impl Executor {
                 | "parallel_read"
                 | "state"
                 | "exists"
-                | "fetch"
                 | "requests"
                 | "js"
                 | "brief"
@@ -550,7 +560,7 @@ impl Executor {
             self.unverified = crate::grounding::unverified_value(
                 &value,
                 &self.task,
-                &self.evidence,
+                &self.grounding_corpus(),
                 &self.guards,
                 derived_values,
             );

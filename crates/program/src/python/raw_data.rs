@@ -152,6 +152,30 @@ impl Executor {
                             boolean(args, 4, "allow_write", false)?,
                         ))
                         .await?;
+                    let bytes = response["bytes_read"]
+                        .as_u64()
+                        .or_else(|| response["text"].as_str().map(|t| t.len() as u64))
+                        .unwrap_or_else(|| response["body"].to_string().len() as u64);
+                    let complete =
+                        response["truncated"] != true && response["encoding_errors"] != true;
+                    // The body is program data: it counts against the fetch budget only,
+                    // and evidence keeps an excerpt while grounding reads the stored text.
+                    self.fetch_budget
+                        .charge(&method, fetch_url.as_str(), bytes as usize)?;
+                    let mut text = crate::grounding::text(&response["body"]);
+                    for (key, value) in response.as_object().into_iter().flatten() {
+                        if !matches!(key.as_str(), "body" | "text" | "json") {
+                            text.push_str(&format!("\n{key}: {}", crate::grounding::text(value)));
+                        }
+                    }
+                    self.fetch_bodies.push(budget::FetchBody {
+                        method: method.to_uppercase(),
+                        url: fetch_url.to_string(),
+                        status: response["status"].as_u64(),
+                        bytes,
+                        complete,
+                        text,
+                    });
                     if !write
                         && method.eq_ignore_ascii_case("GET")
                         && response["truncated"] != true
@@ -172,7 +196,6 @@ impl Executor {
                                 "response":{"status":response["status"],"mime":"application/json","body":response["body"].to_string(),"headers":{}},
                                 "action":{"kind":"fetch"}
                             });
-                            self.host_budget.json(&record)?;
                             self.fetch_records.push(record);
                         }
                     }
@@ -199,22 +222,19 @@ impl Executor {
                                 )
                             })
                         });
-                    let bytes = response["bytes_read"]
-                        .as_u64()
-                        .or_else(|| response["text"].as_str().map(|t| t.len() as u64))
-                        .unwrap_or_else(|| response["body"].to_string().len() as u64);
                     self.record_action(serde_json::json!({"kind":"fetch", "write":write,
                         "allow_write":boolean(args, 4, "allow_write", false)?, "mutation":mutation,
                         "method":method, "url":fetch_url.as_str(), "status":response["status"], "bytes":bytes,
-                        "complete":response["truncated"] != true && response["encoding_errors"] != true}));
+                        "complete":complete}));
                     response
                 }
             };
-            self.host_budget.json(&value)?;
             if name == "fetch" {
                 let reason = (value["truncated"] == true || value["encoding_errors"] == true)
                     .then_some("budget");
                 value["completeness"] = completeness(reason);
+            } else {
+                self.host_budget.json(&value)?;
             }
             if name == "fetch" {
                 if let Some(url) = value["url"].as_str() {
@@ -232,6 +252,9 @@ impl Executor {
                 vars.keys().filter(|k| k.starts_with("read")).count() + 1
             );
             vars.insert(key, value.to_string());
+            if name == "fetch" {
+                return Ok(json_object(&value));
+            }
             return self.host_json(&value);
         }
 

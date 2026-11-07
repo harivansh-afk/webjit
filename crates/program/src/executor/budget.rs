@@ -4,6 +4,11 @@
 use super::*;
 
 pub const HOST_EVIDENCE_LIMIT: usize = 64 * 1024 * 1024;
+/// Fetch bodies are data, not evidence: one program may hold this much response
+/// data in total, and no single response may exceed half of it.
+pub const FETCH_DATA_LIMIT: usize = 16 * 1024 * 1024;
+/// Evidence keeps only this much of a fetch body; the body itself stays in the data store.
+pub const FETCH_EXCERPT: usize = 2048;
 pub(super) const REF_HISTORY_BYTES: usize = 1024 * 1024;
 pub(super) const REF_LIMIT: usize = 4096;
 const ERROR: &str = "incomplete completeness=incomplete reason=host_budget: host evidence exceeds its memory budget; read a smaller subtree or fewer records in a new program";
@@ -70,6 +75,94 @@ impl Executor {
     pub fn with_host_evidence_budget(mut self, bytes: usize) -> Self {
         self.host_budget = HostBudget::new(bytes);
         self
+    }
+    /// Bound fetch response data per program and per response.
+    pub fn with_fetch_budget(mut self, total: usize, per_response: usize) -> Self {
+        self.fetch_budget = FetchBudget::new(total, per_response);
+        self
+    }
+}
+
+/// Per-program allowance for fetch response data, separate from host evidence.
+/// A rejected response is dropped, so nothing of it remains to account for.
+#[derive(Clone)]
+pub(super) struct FetchBudget(Arc<std::sync::Mutex<DataAllowance>>);
+struct DataAllowance {
+    used: usize,
+    total: usize,
+    per_response: usize,
+}
+impl Default for FetchBudget {
+    /// `WEBJIT_FETCH_BUDGET_MB` sets the total; each response may use half of it.
+    fn default() -> Self {
+        let total = std::env::var("WEBJIT_FETCH_BUDGET_MB")
+            .ok()
+            .and_then(|v| v.trim().parse::<f64>().ok())
+            .filter(|mb| mb.is_finite() && *mb > 0.)
+            .map(|mb| (mb * 1024. * 1024.) as usize)
+            .unwrap_or(FETCH_DATA_LIMIT);
+        Self::new(total, total / 2)
+    }
+}
+impl FetchBudget {
+    pub(super) fn new(total: usize, per_response: usize) -> Self {
+        Self(Arc::new(std::sync::Mutex::new(DataAllowance {
+            used: 0,
+            total,
+            per_response,
+        })))
+    }
+    pub(super) fn reset(&self) {
+        self.0.lock().unwrap().used = 0;
+    }
+    pub(super) fn charge(&self, method: &str, url: &str, bytes: usize) -> Result<(), String> {
+        let mut budget = self.0.lock().unwrap();
+        let next = budget.used.saturating_add(bytes);
+        let (over, limit) = if bytes > budget.per_response {
+            (
+                bytes,
+                format!("{} per response", megabytes(budget.per_response)),
+            )
+        } else if next > budget.total {
+            (next, megabytes(budget.total))
+        } else {
+            budget.used = next;
+            return Ok(());
+        };
+        Err(format!(
+            "fetch budget exceeded: {} over {limit} after {} {url} ({}); narrow the request or fetch in a new program",
+            megabytes(over),
+            method.to_uppercase(),
+            megabytes(bytes)
+        ))
+    }
+}
+fn megabytes(bytes: usize) -> String {
+    let mb = bytes as f64 / (1024. * 1024.);
+    if mb.fract() == 0. {
+        format!("{mb} MB")
+    } else {
+        format!("{mb:.1} MB")
+    }
+}
+
+/// A fetch response held as program data: grounding reads it, evidence keeps an excerpt.
+pub(crate) struct FetchBody {
+    pub method: String,
+    pub url: String,
+    pub status: Option<u64>,
+    pub bytes: u64,
+    pub complete: bool,
+    /// Body text first, so an evidence excerpt is its prefix; response metadata follows.
+    pub text: String,
+}
+impl FetchBody {
+    pub(super) fn excerpt(&self) -> &str {
+        let mut end = self.text.len().min(FETCH_EXCERPT);
+        while !self.text.is_char_boundary(end) {
+            end -= 1;
+        }
+        &self.text[..end]
     }
 }
 
