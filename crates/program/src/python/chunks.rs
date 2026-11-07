@@ -78,6 +78,88 @@ impl<'a> Visitor<'a> for Imports {
     }
 }
 
+// Monty's built-in modules are immutable. Bind JSON imports to the lenient
+// module facade, including aliases and imports inside compound statements.
+// Replace only AST import statements so strings and user attribute reads stay intact.
+pub(super) fn lenient_imports(source: &str) -> Result<String, String> {
+    use ruff_text_size::Ranged;
+    #[derive(Default)]
+    struct JsonImports(Vec<(std::ops::Range<usize>, String)>);
+    impl<'a> Visitor<'a> for JsonImports {
+        fn visit_stmt(&mut self, stmt: &'a ast::Stmt) {
+            let replacement = match stmt {
+                ast::Stmt::Import(s) if s.names.iter().any(|a| a.name.as_str() == "json") => Some(
+                    s.names
+                        .iter()
+                        .map(|a| {
+                            let name = a.name.as_str();
+                            let binding = a.asname.as_ref().map(|n| n.as_str()).unwrap_or(name);
+                            if name == "json" {
+                                format!("{binding} = _webjit_json")
+                            } else if binding == name {
+                                format!("import {name}")
+                            } else {
+                                format!("import {name} as {binding}")
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join("; "),
+                ),
+                ast::Stmt::ImportFrom(s)
+                    if s.module.as_ref().is_some_and(|m| m.as_str() == "json") =>
+                {
+                    Some(
+                        s.names
+                            .iter()
+                            .flat_map(|a| {
+                                let name = a.name.as_str();
+                                if name == "*" {
+                                    ["loads", "dumps", "load", "dump", "JSONDecodeError"]
+                                        .iter()
+                                        .map(|n| format!("{n} = _webjit_json.{n}"))
+                                        .collect::<Vec<_>>()
+                                } else {
+                                    let binding =
+                                        a.asname.as_ref().map(|n| n.as_str()).unwrap_or(name);
+                                    vec![format!("{binding} = _webjit_json.{name}")]
+                                }
+                            })
+                            .collect::<Vec<_>>()
+                            .join("; "),
+                    )
+                }
+                _ => None,
+            };
+            if let Some(replacement) = replacement {
+                let range = stmt.range();
+                self.0.push((
+                    range.start().to_usize()..range.end().to_usize(),
+                    replacement,
+                ));
+            }
+            walk_stmt(self, stmt);
+        }
+    }
+    let parsed = parse_module(source).map_err(|e| e.to_string())?;
+    let mut imports = JsonImports::default();
+    imports.visit_body(&parsed.syntax().body);
+    let mut code = source.to_owned();
+    for (range, mut replacement) in imports.0.into_iter().rev() {
+        let lines = source[range.clone()]
+            .bytes()
+            .filter(|b| *b == b'\n')
+            .count();
+        if lines > 0 {
+            // Preserve line numbers even inside a suite or before a trailing semicolon.
+            replacement.push_str("; ");
+            replacement.push_str(&"\\\n".repeat(lines));
+            replacement.push_str("pass");
+        }
+        code.replace_range(range, &replacement);
+    }
+    Ok(code)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

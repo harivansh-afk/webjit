@@ -583,7 +583,7 @@ async fn json_html_and_text() {
     assert_eq!(get(&s, &m, "/text").await["body"], "hello");
 }
 #[tokio::test]
-async fn binary_returns_size_and_type_without_bytes() {
+async fn binary_preserves_metadata_and_adds_decoded_text() {
     let s = server(|_| {
         let mut r = Reply::json(json!({}));
         r.headers = "Content-Type: image/png\r\n".into();
@@ -596,6 +596,8 @@ async fn binary_returns_size_and_type_without_bytes() {
         r["body"],
         json!({"binary":true,"size":3,"type":"image/png","bytes_read":3})
     );
+    assert_eq!(r["text"], "\0\u{1}\u{fffd}");
+    assert!(r["json"].is_null());
 }
 #[tokio::test]
 async fn response_cap_has_explicit_truncation() {
@@ -608,6 +610,8 @@ async fn response_cap_has_explicit_truncation() {
     let r = get(&s, &Mock::new(&s.url), "/").await;
     assert_eq!(r["truncated"], true);
     assert_eq!(r["bytes_read"], BODY_LIMIT);
+    assert_eq!(r["text"].as_str().unwrap().len(), BODY_LIMIT);
+    assert!(r["json"].is_null());
     assert_eq!(r["truncation"]["limit"], BODY_LIMIT);
     assert!(crate::sdk::complete_response(&r)
         .unwrap_err()
@@ -639,6 +643,8 @@ async fn charset_windows_1252() {
     .await;
     let r = get(&s, &Mock::new(&s.url), "/").await;
     assert_eq!(r["body"], "caf\u{e9}");
+    assert_eq!(r["text"], r["body"]);
+    assert!(r["json"].is_null());
     assert_eq!(r["encoding_errors"], false);
 }
 #[tokio::test]
@@ -666,7 +672,10 @@ async fn no_content_204_and_not_modified_304() {
     .await;
     let m = Mock::new(&s.url);
     for path in ["/204", "/304"] {
-        assert!(get(&s, &m, path).await["body"].is_null());
+        let response = get(&s, &m, path).await;
+        assert!(response["body"].is_null());
+        assert_eq!(response["text"], "");
+        assert!(response["json"].is_null());
     }
 }
 #[tokio::test]
@@ -1309,4 +1318,108 @@ impl webjit_core::Surface for Mock {
             .await
             .map_err(webjit_core::SurfaceError::Action)
     }
+}
+
+#[tokio::test]
+async fn fetch_shape_json_loads_regression() {
+    use crate::{Executor, Status};
+    let s = server(|raw| {
+        assert!(raw.starts_with("GET /latest.json?order=created "), "{raw}");
+        Reply::json(json!({"topics":[{"title":"Fresh topic"}]}))
+    })
+    .await;
+    // The production program verbatim, with only its origin redirected to the local fixture.
+    let source = "r = fetch('https://meta.discourse.org/latest.json?order=created')\ndata = json.loads(r['body'])\ndone(data['topics'][0]['title'])"
+        .replace("https://meta.discourse.org", &s.url);
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec.run_python(&source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, "Fresh topic");
+}
+
+#[tokio::test]
+async fn fetch_shape_text_json_and_headers() {
+    use crate::{Executor, Status};
+    let s = server(|raw| {
+        let mut reply = Reply::json(json!({}));
+        reply.body = if raw.starts_with("GET /text ") {
+            reply.headers = "Content-Type: text/plain\r\n".into();
+            b"  plain text\n".to_vec()
+        } else if raw.starts_with("GET /array ") {
+            b" [1, 2] ".to_vec()
+        } else if raw.starts_with("GET /string ") {
+            b" \"hello\" ".to_vec()
+        } else {
+            b" { \"topics\": [ { \"title\": \"Fresh topic\" } ] }\n".to_vec()
+        };
+        reply
+    })
+    .await;
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec
+        .run_python(
+            r#"
+r = fetch('/object')
+assert r['text'] == ' { "topics": [ { "title": "Fresh topic" } ] }\n'
+assert r['json'] == r['body']
+assert json.loads(r['text']) == r['body']
+assert r['headers']['content-type'] == 'application/json'
+a = fetch('/array')
+assert a['body'] == a['json'] == [1, 2]
+assert a['text'] == ' [1, 2] '
+assert json.loads(a['body']) is a['body']
+t = fetch('/text')
+assert t['body'] == t['text'] == '  plain text\n'
+assert t['json'] is None
+s = fetch('/string')
+assert s['body'] == s['json'] == 'hello'
+assert s['text'] == ' "hello" '
+done(r['body']['topics'][0]['title'])
+"#,
+        )
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+}
+
+#[tokio::test]
+async fn fetch_shape_json_loads_imports_bytes_and_errors() {
+    use crate::{Executor, Status};
+    let s = server(|_| Reply::json(json!({"title":"Fresh topic"}))).await;
+    let mut exec = Executor::new(Arc::new(Mock::new(&s.url))).with_sdk(None);
+    let result = exec
+        .run_python(
+            r#"
+import json
+import json as j, math
+from json import loads as parse, dumps
+from json import *
+if True:
+    from json import (
+        loads as nested,
+        JSONDecodeError,
+    )
+r = fetch('/object')
+for load in [json.loads, j.loads, parse, nested, loads]:
+    assert load(r['body']) is r['body']
+    rows = [1, {'x': 2}]
+    assert load(rows) is rows
+    assert load(b'{"x":2}') == {'x': 2}
+    assert load(s='{"x":2}') == {'x': 2}
+    assert load(dumps(rows)) == rows
+    try:
+        load('{bad json')
+        assert False
+    except JSONDecodeError:
+        pass
+    try:
+        load(42)
+        assert False
+    except TypeError:
+        pass
+assert math.sqrt(4) == 2
+done(r['body']['title'])
+"#,
+        )
+        .await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
 }
