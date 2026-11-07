@@ -14,6 +14,7 @@ mod ops;
 mod prefetch;
 mod profile;
 mod program;
+mod retention_lock;
 mod screenshot;
 // Ops uses diagnostic bounded reads and checked deletion; legacy adapters stay
 // in the session owner's file until its additive API lands.

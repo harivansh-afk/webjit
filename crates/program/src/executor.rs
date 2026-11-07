@@ -37,6 +37,8 @@ pub struct Outcome {
     pub vars: HashMap<String, String>,
     pub brief: String,
     pub env_ms: u64,
+    #[serde(default)]
+    pub host_calls: Vec<serde_json::Value>,
     pub observations: u32,
     pub parallel_segments: u32,
 }

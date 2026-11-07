@@ -43,7 +43,7 @@ pub async fn observe(
         let prefix = format!("url: {}\ntitle: {}\n", tree.url, tree.title);
         text = text.replacen(&prefix, &format!("{prefix}structure: document\n"), 1);
     }
-    text.push_str("\ndata:");
+    text.push_str("\nfetch(url, method='GET', headers=None, body=None) -> {status, headers, body (parsed JSON or str), text, json}\ndata:");
     let _data_profile = crate::profile::span("brief.data");
     surface.page.conn.flush_recording().await;
     let (data, mut records) = {

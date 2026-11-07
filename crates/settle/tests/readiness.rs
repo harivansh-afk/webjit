@@ -37,7 +37,8 @@ async fn worker_and_bounded_background_network_keep_content_fences() -> Result<(
                             held.notified().await;
                             ("text/plain", "BACKGROUND".to_string())
                         } else if path == "/slow" {
-                            tokio::time::sleep(Duration::from_millis(600)).await;
+                            // Inside the 500 ms data cohort, past the 100 ms post-load tail.
+                            tokio::time::sleep(Duration::from_millis(400)).await;
                             ("text/plain", "FRESH".to_string())
                         } else {
                             let script = match path {
@@ -110,7 +111,8 @@ async fn worker_and_bounded_background_network_keep_content_fences() -> Result<(
                 assert_eq!(page.eval("document.querySelector('iframe').contentDocument.querySelector('main').textContent").await?, "FRESH");
             }
         }
-        // Input dispatch keeps requests blocking even after the page-load tail.
+        // Input dispatch keeps its data requests blocking for the whole cohort
+        // window, even after the page-load tail.
         settler.mark_action(None).await?;
         page.eval("document.querySelector('main').textContent='ACTION-STALE';fetch('/slow').then(r=>r.text()).then(t=>document.querySelector('main').textContent=t);void 0").await?;
         assert!(settler.settle().await?);

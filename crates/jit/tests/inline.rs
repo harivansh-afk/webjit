@@ -302,12 +302,14 @@ fn program_fetch_selects_task_rows_lifts_query_and_leads_next_brief() {
     let passive = record("/hot.json", json!({"users":[{"username":"alice"}]}));
     inline_functions_at(&tmp.0, &[passive], "https://example.com");
     let mut r = record(
-        "/latest.json?order=created",
+        "/latest.json?order=created&ascending=false",
         json!({
             "users":[{"username":"alice"}],
             "topic_list":{"topics":[{"id":7,"title":"New topic","created_at":"2026-11-07","category_id":5}]}
         }),
     );
+    // A failed first attempt may already have compiled this endpoint passively.
+    inline_functions_at(&tmp.0, std::slice::from_ref(&r), "https://example.com");
     r["request"]["transport"] = json!("process");
     r["action"]["kind"] = json!("fetch");
     r["program_fetch"] = json!(true);
@@ -319,7 +321,7 @@ fn program_fetch_selects_task_rows_lifts_query_and_leads_next_brief() {
             .lines()
             .nth(1)
             .unwrap()
-            .contains("site.latest_topics(order: str)"),
+            .contains("site.latest_topics(ascending: bool, order: str)"),
         "{brief}"
     );
     assert!(brief.contains("title:str"), "{brief}");
@@ -330,16 +332,96 @@ fn program_fetch_selects_task_rows_lifts_query_and_leads_next_brief() {
         .find(|e| e["function"] == "latest_topics")
         .unwrap();
     assert_eq!(e["row_path"], json!(["topic_list", "topics"]));
-    assert_eq!(e["params"][0]["name"], "order");
+    assert!(e["params"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["name"] == "order"));
+    assert!(e["params"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["name"] == "ascending"));
     let sdk = webjit_program::sdk::Sdk::load(&tmp.0, "https://example.com")
         .unwrap()
         .unwrap();
     assert!(sdk.source.contains("def latest_topics("));
     let id = e["id"].as_str().unwrap();
     assert!(sdk
-        .authorize(id, "https://example.com/latest.json?order=created", "GET")
+        .authorize(
+            id,
+            "https://example.com/latest.json?order=created&ascending=false",
+            "GET"
+        )
         .is_ok());
     assert!(sdk
         .authorize(id, "https://example.com/latest.json?order=delete", "GET")
         .is_err());
+}
+
+#[tokio::test]
+async fn ingest_skips_non_http_subresources_and_compiles_the_following_task_fetch() {
+    let tmp = Temp::new();
+    let run = tmp.0.join("run");
+    std::fs::create_dir_all(&run).unwrap();
+    let mut rows = vec![record("/hot.json", json!({"users":[{"username":"alice"}]}))];
+    for url in [
+        "data:image/svg+xml,<svg/>",
+        "blob:https://example.com/id",
+        "about:blank",
+        "chrome-extension://abc/icon.svg",
+    ] {
+        let mut r = record("/ignored", Value::Null);
+        r["request"]["url"] = json!(url);
+        rows.push(r);
+    }
+    let mut task = record(
+        "/latest.json?order=created&ascending=false",
+        json!({"topic_list":{"topics":[{"title":"Newest topic","id":9,"created_at":"2026-11-07"}]}}),
+    );
+    task["program_fetch"] = json!(true);
+    task["task"] = json!("what are the 5 newest topics and which have zero replies");
+    rows.push(task);
+    let recording = run.join("requests.jsonl");
+    std::fs::write(
+        &recording,
+        rows.iter().map(|r| format!("{r}\n")).collect::<String>(),
+    )
+    .unwrap();
+    let records = webjit_jit::ingest::records(&recording).unwrap();
+    assert_eq!(records.len(), 2);
+    let atlas = tmp.0.join("atlas");
+    let result = webjit_jit::ingest::ingest(&recording, &atlas)
+        .await
+        .unwrap();
+    assert_eq!(result[0]["status"], "ok");
+    let stored_brief = std::fs::read_to_string(atlas.join("example.com/sdk_brief.md")).unwrap();
+    assert!(
+        stored_brief
+            .lines()
+            .next()
+            .unwrap()
+            .contains("latest_topics("),
+        "{stored_brief}"
+    );
+    let brief = brief_section_at(
+        &atlas,
+        "https://example.com/latest?order=created",
+        &[],
+        1200,
+    );
+    assert!(
+        brief
+            .lines()
+            .nth(1)
+            .unwrap()
+            .contains("site.latest_topics("),
+        "{brief}"
+    );
+    assert!(brief.contains("order: str"), "{brief}");
+    assert!(brief.contains("ascending: bool"), "{brief}");
+    // Direct compilation has the same filtering boundary as file ingestion.
+    webjit_jit::ingest::compile_host(&rows, &tmp.0.join("direct"))
+        .await
+        .unwrap();
 }

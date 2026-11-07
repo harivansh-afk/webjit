@@ -388,7 +388,7 @@ async fn python_reads_refresh_after_fill_and_between_reads() {
     let o = exec.run_python("fill('spinbutton Count', '42')\nassert state('spinbutton Count')['value'] == '42'\nassert read_lines('spinbutton Count')[0]['value'] == '42'\nassert '42' in read('spinbutton Count')\ndone('ok')").await;
     assert_eq!(o.status, Status::Done, "{}", o.reason);
     assert_eq!(surface.count("fill"), 1);
-    assert_eq!(surface.count("tree"), 7); // Includes the post-action evidence snapshot.
+    assert_eq!(surface.count("tree"), 8); // Includes form association and post-action evidence snapshots.
 }
 
 #[tokio::test]
@@ -2041,4 +2041,22 @@ async fn keyboard_actions_do_not_run_pointer_actionability_checks() {
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(surface.count("key"), 1);
+}
+
+#[tokio::test]
+async fn host_read_and_find_values_propagate_computed_leaf_grounding() {
+    for source in [
+        "text=read('heading')\ndone({'derived': text[:5] + '-suffix'})",
+        "refs=find('Save draft')\ndone({'derived': f'https://example.com/ref/{refs[0]}'})",
+    ] {
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()]))).with_sdk(None);
+        let result = exec.run_python(source).await;
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+        assert!(
+            exec.unverified.is_empty(),
+            "{source}: {:?}",
+            exec.unverified
+        );
+        assert!(exec.proof_summary().is_some());
+    }
 }

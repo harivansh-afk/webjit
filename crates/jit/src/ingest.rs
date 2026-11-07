@@ -42,6 +42,14 @@ pub(crate) fn read_json(path: &Path, default: Value) -> Result<Value> {
         Err(e) => Err(e),
     }
 }
+// Browser recordings also contain data/blob/extension resources, which cannot
+// become HTTP endpoints. Keep strict validation for malformed HTTP records.
+fn non_http(row: &Value) -> bool {
+    row["request"]["url"]
+        .as_str()
+        .and_then(|s| Url::parse(s).ok())
+        .is_some_and(|u| !matches!(u.scheme(), "http" | "https"))
+}
 pub fn records(path: &Path) -> Result<Vec<Value>> {
     let bytes = crate::storage::read(path, retention::RECORD_BYTES)?;
     let text = std::str::from_utf8(&bytes)
@@ -58,8 +66,11 @@ pub fn records(path: &Path) -> Result<Vec<Value>> {
                 retention::RECORDS
             );
             let row: Value = serde_json::from_str(line)?;
+            if non_http(&row) {
+                return Ok(None);
+            }
             format::record(&row)?;
-            Ok(row)
+            Ok(Some(row))
         })()
         .with_context(|| {
             format!(
@@ -68,7 +79,9 @@ pub fn records(path: &Path) -> Result<Vec<Value>> {
                 index + 1
             )
         })?;
-        rows.push(row);
+        if let Some(row) = row {
+            rows.push(row);
+        }
     }
     Ok(rows)
 }
@@ -158,6 +171,7 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
         dest.display(),
         retention::RECORDS
     );
+    let records: Vec<_> = records.iter().filter(|r| !non_http(r)).collect();
     let mut input_bytes = 0usize;
     for (index, row) in records.iter().enumerate() {
         format::record(row).with_context(|| {
@@ -190,7 +204,7 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
     let sanitized: Vec<_> = records
         .iter()
         .map(|row| {
-            let mut row = row.clone();
+            let mut row = (**row).clone();
             for part in ["request", "response"] {
                 row[part]["headers"] = webjit_cdp::recording::redact(&row[part]["headers"]);
             }
@@ -302,6 +316,11 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
                 }
             }
             if e["program_fetch"] == true {
+                // A successful task supplies the first intentional row selection.
+                // Do not retain a passive name such as list_latest for users.
+                if previous["program_fetch"] != true {
+                    previous.as_object_mut().unwrap().shift_remove("function");
+                }
                 previous["program_fetch"] = json!(true);
                 previous["task"] = e["task"].clone();
             }
@@ -383,9 +402,13 @@ pub(crate) fn compile_host_local(records: &[Value], dest: &Path) -> Result<(Valu
         "{} exceeds atlas byte budget; use smaller recordings",
         path.display()
     );
-    let brief = endpoints
+    let mut brief_endpoints = endpoints
         .iter()
         .filter(|e| e["generated"] == true)
+        .collect::<Vec<_>>();
+    brief_endpoints.sort_by_key(|e| e["program_fetch"] != true);
+    let brief = brief_endpoints
+        .into_iter()
         .map(|e| format!("{}\n{}", string(&e["signature"]), string(&e["docstring"])))
         .collect::<Vec<_>>()
         .join("\n\n");

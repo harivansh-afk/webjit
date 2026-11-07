@@ -27,6 +27,8 @@ use super::{Method, BODY_LIMIT};
 use serde_json::{json, Value};
 pub(super) struct Decoded {
     pub data: Value,
+    pub text: String,
+    pub json: Value,
     pub encoding_errors: bool,
     pub truncated: bool,
     pub bytes_read: usize,
@@ -52,17 +54,23 @@ pub(super) async fn read(
             break;
         }
     }
+    let (text, decode_errors) = decode(&bytes, mime);
+    let parsed =
+        if !truncated && textual(mime) && !matches!(status, 204 | 304) && *method != Method::HEAD {
+            serde_json::from_str::<Value>(&text).ok()
+        } else {
+            None
+        };
     let (data, encoding_errors) = if matches!(status, 204 | 304) || *method == Method::HEAD {
         (Value::Null, false)
     } else if textual(mime) {
-        let (text, errors) = decode(&bytes, mime);
         (
             if truncated {
                 json!(text)
             } else {
-                serde_json::from_str(&text).unwrap_or(json!(text))
+                parsed.clone().unwrap_or(json!(text))
             },
-            errors,
+            decode_errors,
         )
     } else {
         (
@@ -72,6 +80,8 @@ pub(super) async fn read(
     };
     Ok(Decoded {
         data,
+        text,
+        json: parsed.unwrap_or(Value::Null),
         encoding_errors,
         truncated,
         bytes_read: bytes.len(),

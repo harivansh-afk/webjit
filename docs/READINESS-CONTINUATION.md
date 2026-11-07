@@ -1,5 +1,51 @@
 # Readiness continuation acceptance — 2026-11-07
 
+## Bounded data requests
+
+Readiness no longer requires network silence. Navigation, DOMContentLoaded and
+explicit actions open a 500 ms admission window for fetch/XHR work. Each admitted
+data request blocks for at most 500 ms, including a response whose headers arrive
+but whose body never finishes. Later background polls do not enter that cohort;
+EventSource and WebSocket are background transports. Both the renderer hook and
+CDP tracker enforce this rule. Requests are neither aborted nor fabricated as
+completed, and their action-attribution counters remain intact.
+
+Pending requests and scheduled callbacks gate readiness while they run, but
+only DOM/scope/input changes advance the content generation and its 150 ms
+stability clock. A completed telemetry callback with no DOM effect cannot
+invalidate an accessibility capture. Deferred scripts, document/style
+resources, imminent one-shot work, explicit loading indicators and framework
+hydration retain their independent fences. Later DOM changes always invalidate
+the observed generation, including changes from aged-out requests. A certificate
+describes that stable rendered generation; it does not promise that background
+data will never change the page. Deadline exhaustion still produces incomplete
+budget evidence, and explicit guards still fail closed.
+
+The local long-poll and background-transport fixtures in `cli/tests/conformance.rs`
+exercise this distinction without contacting external sites. See
+[the Discourse measurement report](DISCOURSE-SETTLE.md) for live timelines and
+before/after timings.
+
+## Cross-origin form submission
+
+The network fence follows document ownership as well as request type. On
+`Page.frameNavigated`, requests from the same frame's old, known loader are
+retired from readiness. Chrome may abandon a JSONP suggestion script during a
+GET form navigation without emitting `loadingFinished` or `loadingFailed`.
+Keeping that old script would exhaust the settle budget after the destination
+renderer already certified. Incoming document/scripts/styles, other frames,
+unknown ownership and event-loss guards retain their fences. Same-document
+navigation does not retire requests. Action/request/submission attribution
+counters remain intact for replay gates.
+
+The two-port GET-form conformance fixture leaves a suggestion XHR pending at
+submit and starts an old-document JSONP request during navigation. It requires
+complete destination evidence and less than one second of fill/submit settle.
+See [the submit diagnosis and measurements](SUBMIT-SETTLE.md) for the timeline,
+red/green regression and live results.
+
+## Earlier continuation verification
+
 Rebased `backfill` onto main `15d52e0a` (slices 1–7). This report supersedes
 READINESS-LIVE.txt's pending-authorization status; that file retains the earlier
 measurements and failure transcript context.

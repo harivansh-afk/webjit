@@ -118,6 +118,58 @@ fn quoted(s: &str) -> Vec<String> {
     values
 }
 
+/// Structured answer keys are labels; every value leaf still needs evidence.
+pub(crate) fn unverified_value(
+    value: &Value,
+    task: &str,
+    evidence: &[String],
+    guards: &[String],
+    derived: &[Value],
+) -> Vec<String> {
+    if derived.contains(value) {
+        return Vec::new();
+    }
+    if let Value::String(text) = value {
+        return unverified(text, task, evidence, guards);
+    }
+    fn visit(
+        value: &Value,
+        task: &str,
+        evidence: &[String],
+        guards: &[String],
+        derived: &[Value],
+        missing: &mut Vec<String>,
+    ) {
+        if derived.contains(value) {
+            return;
+        }
+        match value {
+            Value::Array(a) => {
+                for v in a {
+                    visit(v, task, evidence, guards, derived, missing);
+                }
+            }
+            Value::Object(o) => {
+                for v in o.values() {
+                    visit(v, task, evidence, guards, derived, missing);
+                }
+            }
+            _ => {
+                // Quoting structured strings verifies the whole leaf, including a
+                // title whose individual words could occur in unrelated evidence.
+                for token in unverified(&value.to_string(), task, evidence, guards) {
+                    if !missing.contains(&token) {
+                        missing.push(token);
+                    }
+                }
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    visit(value, task, evidence, guards, derived, &mut missing);
+    missing
+}
+
 pub(crate) fn unverified(
     answer: &str,
     task: &str,
@@ -125,7 +177,7 @@ pub(crate) fn unverified(
     guards: &[String],
 ) -> Vec<String> {
     static SALIENT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r#"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{2,}[A-Z0-9_]*\b|https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
+        Regex::new(r#"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\b|\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{2,}[A-Z0-9_]*\b|https?://[^\s<>"“”]+|[-−+]?\b\d[\d,.]*(?:[-/:]\d+)*\b|\b[A-Z][\p{L}]+(?:\s+(?:(?:of|in|the|and|for|to|a)\s+)*[A-Z][\p{L}]+)+\b"#).unwrap()
     });
     let corpus = std::iter::once(task.to_owned())
         .chain(evidence.iter().cloned())
@@ -240,6 +292,12 @@ mod tests {
         ] {
             assert!(unverified(claim, "", &evidence, &[]).is_empty(), "{claim}");
         }
+    }
+    #[test]
+    fn iso_timestamps_are_whole_facts() {
+        let timestamp = "2026-11-07T12:04:26.123Z";
+        assert!(unverified(timestamp, "", &[timestamp.into()], &[]).is_empty());
+        assert!(!unverified("2026-11-07T12:04:27.123Z", "", &[timestamp.into()], &[]).is_empty());
     }
     #[test]
     fn adjacent_empty_json_strings_are_not_syntax_evidence() {

@@ -42,7 +42,11 @@ impl Surface for Page {
                         r#ref: 2,
                         role: "main".into(),
                         name: if self.submitted.load(Ordering::SeqCst) == 0 {
-                            "Ready"
+                            if self.drift.load(Ordering::SeqCst) == 0 {
+                                "Ready"
+                            } else {
+                                "New unrelated announcement"
+                            }
                         } else {
                             "Submitted"
                         }
@@ -533,4 +537,31 @@ async fn large_peer_errors_are_bounded_after_a_single_dispatch() {
         webjit_program::FailureClass::Budget
     );
     assert!(result.replay_prefix.is_none());
+}
+
+#[tokio::test]
+async fn stable_fill_contract_survives_unrelated_page_content() {
+    let page = Arc::new(Page::default());
+    let source = "fill('textbox Message', 'Hello')\ndone(read('textbox Message'))";
+    let proof = recorded(page.clone(), source).await;
+    *page.message.lock().unwrap() = String::new();
+    page.drift.store(1, Ordering::SeqCst);
+    let mut replay = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_write_contracts(&proof);
+    let outcome = replay.run_python(source).await;
+    assert_eq!(outcome.status, Status::Done, "{}", outcome.reason);
+    assert!(replay.action_outcomes.iter().any(|r| r["checked"] == true));
+    *page.message.lock().unwrap() = String::new();
+    let outcome = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_write_contracts(&proof)
+        .run_python(&source.replace("Hello", "Different request"))
+        .await;
+    assert_eq!(outcome.status, Status::Deopt);
+    assert_eq!(
+        page.writes.load(Ordering::SeqCst),
+        2,
+        "unbound changed request must not dispatch"
+    );
 }

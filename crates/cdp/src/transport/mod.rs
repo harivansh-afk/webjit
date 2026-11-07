@@ -72,11 +72,31 @@ pub async fn execute(
     session: &impl Session,
     url: &str,
     method: &str,
+    body: Value,
+    headers: Value,
+    classify: impl Fn(&str, &str, &Value) -> Result<bool, String>,
+    allowed: Vec<String>,
+    options: Value,
+) -> Result<Value, String> {
+    let client = process_client(options["http2_prior_knowledge"] == true)?;
+    execute_with_client(
+        session, url, method, body, headers, classify, allowed, options, client,
+    )
+    .await
+}
+
+/// All limits are enforced over decoded bytes; writes are sent once even on auth failure.
+#[allow(clippy::too_many_arguments)]
+async fn execute_with_client(
+    session: &impl Session,
+    url: &str,
+    method: &str,
     mut body: Value,
     headers: Value,
     classify: impl Fn(&str, &str, &Value) -> Result<bool, String>,
     mut allowed: Vec<String>,
     options: Value,
+    client: &Client,
 ) -> Result<Value, String> {
     let context = evaluate(
         session,
@@ -106,6 +126,34 @@ pub async fn execute(
     let write = classify(target.as_str(), method, &body)?;
     let mut method =
         Method::from_bytes(method.to_ascii_uppercase().as_bytes()).map_err(|e| e.to_string())?;
+    let unvisited = !permitted(&target, &allowed);
+    let explicit_credentials = headers
+        .as_object()
+        .is_some_and(|h| h.keys().any(|n| session_header(&n.to_ascii_lowercase())))
+        || options["auth_headers"]
+            .as_object()
+            .is_some_and(|h| !h.is_empty());
+    let anonymous = (!unvisited && options["cookies"] == "none")
+        || (unvisited
+            && target.scheme() == "https"
+            && target.username().is_empty()
+            && target.password().is_none()
+            && method == Method::GET
+            && !write
+            && body.is_null()
+            && !explicit_credentials
+            && options["mode"] != "same-origin");
+    if unvisited && !anonymous {
+        return Err(format!("fetch refused URL or redirect {target}; allowed origins: {}; visit the target normally first for non-GET or credential-bearing requests", allowed.join(", ")));
+    }
+    if anonymous {
+        if method != Method::GET || write || !body.is_null() || explicit_credentials {
+            return Err("fetch refused credentials or writes in anonymous mode; visit the target normally first".into());
+        }
+        // This request may follow redirects on its own origin, without granting
+        // a browser-observed origin or permission for any credentialed request.
+        allowed.push(target.origin().ascii_serialization());
+    }
     let version = session.command("Browser.getVersion", json!({})).await?;
     let agent = version["userAgent"]
         .as_str()
@@ -114,7 +162,6 @@ pub async fn execute(
         .as_u64()
         .unwrap_or(30_000)
         .clamp(1, 30_000);
-    let client = process_client(options["http2_prior_knowledge"] == true)?;
     let policy = headers::RequestPolicy::from_options(&base, &options)?;
     let mut supplied = HeaderMap::new();
     let live = session.headers(
@@ -122,11 +169,13 @@ pub async fn execute(
         target.as_str(),
         method.as_str(),
     );
-    merge_headers(&mut supplied, &live)?;
+    if !anonymous {
+        merge_headers(&mut supplied, &live)?;
+    }
     merge_headers(&mut supplied, &headers)?;
     // A fresh CLI process has no live recorder history. Atlas headers contain only
     // names and hashes; recover current values from the page rather than persisting them.
-    if let Some(hints) = options["auth_headers"].as_object() {
+    if let Some(hints) = options["auth_headers"].as_object().filter(|_| !anonymous) {
         let mut candidate = supplied.clone();
         for name in hints
             .keys()
@@ -172,9 +221,13 @@ pub async fn execute(
         if !permitted(&target, &allowed) {
             return Err(format!("fetch refused URL or redirect {target}; allowed origins: {}; visit the target normally first",allowed.join(", ")));
         }
-        let cookies = session
-            .command("Network.getCookies", json!({"urls":[target.as_str()]}))
-            .await?;
+        let cookies = if anonymous {
+            json!({"cookies":[]})
+        } else {
+            session
+                .command("Network.getCookies", json!({"urls":[target.as_str()]}))
+                .await?
+        };
         let mut request = client
             .request(method.clone(), target.clone())
             .timeout(Duration::from_millis(timeout))
@@ -229,7 +282,12 @@ pub async fn execute(
             }
         };
         let status = response.status().as_u16();
-        for raw in response.headers().get_all("set-cookie") {
+        for raw in response
+            .headers()
+            .get_all("set-cookie")
+            .iter()
+            .filter(|_| !anonymous)
+        {
             match raw
                 .to_str()
                 .map_err(|e| e.to_string())
@@ -299,6 +357,7 @@ pub async fn execute(
             && !write
             && !auth_attempted
             && !credential_boundary
+            && !anonymous
         {
             auth_attempted = true;
             if refresh(session, &base, &mut supplied)
@@ -329,7 +388,17 @@ pub async fn execute(
             .unwrap_or("")
             .to_owned();
         let protocol = format!("{:?}", response.version());
-        let response::Decoded { data, encoding_errors, truncated, bytes_read } = match response::read(&mut response, status, &method, &mime).await {
+        let headers: HashMap<_, _> = response
+            .headers()
+            .iter()
+            .map(|(k, v)| {
+                (
+                    k.as_str().to_owned(),
+                    String::from_utf8_lossy(v.as_bytes()).into_owned(),
+                )
+            })
+            .collect();
+        let response::Decoded { data, text, json, encoding_errors, truncated, bytes_read } = match response::read(&mut response, status, &method, &mime).await {
             Ok(decoded) => decoded,
             Err(_) if method == Method::GET && !write && retries < 1 => {
                 retries += 1;
@@ -337,7 +406,7 @@ pub async fn execute(
             }
             Err((error, bytes_read)) => return Err(format!("response body failed after {bytes_read} decoded bytes: {error:?}; request a smaller result")),
         };
-        let mut result = json!({"status":status,"url":target.as_str(),"body":data,"content_type":mime,"transport":if refreshed{"process-storage-refresh"}else{"process"},"protocol":protocol,"truncated":truncated,"bytes_read":bytes_read,"encoding_errors":encoding_errors,"redirects":hops,"retries":retries,"set_cookie_applied":cookies_applied,"set_cookie_errors":cookie_errors});
+        let mut result = json!({"status":status,"url":target.as_str(),"body":data,"text":text,"json":json,"headers":headers,"content_type":mime,"transport":if refreshed{"process-storage-refresh"}else{"process"},"protocol":protocol,"truncated":truncated,"bytes_read":bytes_read,"encoding_errors":encoding_errors,"redirects":hops,"retries":retries,"set_cookie_applied":cookies_applied,"set_cookie_errors":cookie_errors,"cookies":if anonymous {"none"} else {"profile"}});
         if truncated {
             result["truncation"] = json!({"limit":BODY_LIMIT,"reason":"decoded response exceeds 1 MiB; request a smaller result"});
         }
@@ -367,7 +436,7 @@ async fn in_page(
         .collect();
     // redirect:error prevents page fetch from escaping the checked origin policy.
     let expression = format!(
-        r#"(async()=>{{if(location.origin!=={})throw Error('page origin changed');const r=await fetch({},{{method:{},headers:{},body:{},credentials:'include',redirect:'error',referrer:{},referrerPolicy:'strict-origin-when-cross-origin',signal:AbortSignal.timeout(30000)}});let chunks=[],size=0,truncated=false;if(r.body){{const rd=r.body.getReader();while(true){{const c=await rd.read();if(c.done)break;const n=Math.min(c.value.length,{}-size);chunks.push(c.value.slice(0,n));size+=n;if(n<c.value.length){{truncated=true;await rd.cancel();break}}}}}}let b=new Uint8Array(size),i=0;for(const c of chunks){{b.set(c,i);i+=c.length}}const type=r.headers.get('content-type')||'';let body=null;if(![204,304].includes(r.status)){{if(/^(text\/)|json|xml|javascript/.test(type)){{const m=/charset\s*=\s*["']?([^;"'\s]+)/i.exec(type);const text=new TextDecoder(m?m[1]:'utf-8').decode(b);body=text;try{{if(!truncated)body=JSON.parse(text)}}catch{{}}}}else body={{binary:true,size:truncated?null:size,type}}}}return{{status:r.status,url:r.url,body,content_type:type,transport:'page-fetch',truncated,bytes_read:size,set_cookie_applied:{},set_cookie_managed_by_browser:true,...(truncated?{{truncation:{{limit:{},reason:'decoded response exceeds 1 MiB'}}}}:{{}})}}}})()"#,
+        r#"(async()=>{{if(location.origin!=={})throw Error('page origin changed');const r=await fetch({},{{method:{},headers:{},body:{},credentials:'include',redirect:'error',referrer:{},referrerPolicy:'strict-origin-when-cross-origin',signal:AbortSignal.timeout(30000)}});let chunks=[],size=0,truncated=false;if(r.body){{const rd=r.body.getReader();while(true){{const c=await rd.read();if(c.done)break;const n=Math.min(c.value.length,{}-size);chunks.push(c.value.slice(0,n));size+=n;if(n<c.value.length){{truncated=true;await rd.cancel();break}}}}}}let b=new Uint8Array(size),i=0;for(const c of chunks){{b.set(c,i);i+=c.length}}const type=r.headers.get('content-type')||'';const m=/charset\s*=\s*["']?([^;"'\s]+)/i.exec(type);const text=new TextDecoder(m?m[1]:'utf-8').decode(b);let body=null,parsed=null;if(![204,304].includes(r.status)){{if(/^(text\/)|json|xml|javascript/.test(type)){{body=text;try{{if(!truncated)body=parsed=JSON.parse(text)}}catch{{}}}}else body={{binary:true,size:truncated?null:size,type}}}}return{{status:r.status,url:r.url,body,text,json:parsed,headers:Object.fromEntries(r.headers),content_type:type,transport:'page-fetch',truncated,bytes_read:size,set_cookie_applied:{},set_cookie_managed_by_browser:true,...(truncated?{{truncation:{{limit:{},reason:'decoded response exceeds 1 MiB'}}}}:{{}})}}}})()"#,
         json!(base.origin().ascii_serialization()),
         json!(target.as_str()),
         json!(method.as_str()),
@@ -404,7 +473,9 @@ pub async fn record_response(
             .as_str()
             .map(str::to_owned)
             .unwrap_or_else(|| result["body"].to_string());
-        page.conn.recording.lock().unwrap().host_response(
+        let mut recording = page.conn.recording.lock().unwrap();
+        let index = recording.rows.len();
+        recording.host_response(
             &page.session,
             page_url.as_str().unwrap_or(""),
             result["url"].as_str().unwrap_or(url),
@@ -414,6 +485,9 @@ pub async fn record_response(
             result["content_type"].as_str().unwrap_or(""),
             &text,
         );
+        if recording.rows.len() > index {
+            recording.rows[index]["request"]["cookies"] = result["cookies"].clone();
+        }
     }
     Ok(())
 }
@@ -439,3 +513,6 @@ fn process_client(http2: bool) -> Result<&'static Client, String> {
     .as_ref()
     .map_err(Clone::clone)
 }
+
+#[cfg(test)]
+mod tests;

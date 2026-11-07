@@ -147,3 +147,36 @@ fn cross_origin_reason_survives_raw_fixture_and_compact_rendering() {
     assert_eq!(status["reason"], "cross-origin");
     assert!(status["continuation"]["command"].is_array());
 }
+
+#[test]
+fn empty_document_and_long_document_url_are_complete_observations() {
+    let long_url = format!("https://example.test/{}", "segment/".repeat(20));
+    for url in [
+        "data:text/html,<body></body>",
+        "about:blank",
+        long_url.as_str(),
+    ] {
+        let raw = serde_json::json!({
+            "url":url, "title":"",
+            "ax":{"nodes":[{"nodeId":"1","backendDOMNodeId":1,"role":{"value":"RootWebArea"},"name":{"value":""},
+                "properties":[{"name":"url","value":{"type":"string","value":url}}]}]}
+        });
+        let tree = webjit_lift::tree_from_raw(&raw).unwrap();
+        assert_eq!(tree.root.href.as_deref(), Some(url));
+        let compact = webjit_lift::compact_observation(&tree, 1500, false);
+        assert_eq!(compact.completeness["complete"], true, "{}", compact.text);
+        assert!(
+            compact
+                .text
+                .contains("(empty document: no content rendered)"),
+            "{}",
+            compact.text
+        );
+        assert_eq!(
+            webjit_lift::completeness(&tree, Some(&compact.text))["complete"],
+            true,
+            "{url}: {}",
+            compact.text
+        );
+    }
+}

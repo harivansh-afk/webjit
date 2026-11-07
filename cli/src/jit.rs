@@ -1,4 +1,5 @@
 //! Built-in compiler orchestration. Ingest is isolated from the user's task.
+use crate::retention_lock::{try_lock, RetentionLock};
 use anyhow::{Context, Result};
 use serde_json::Value;
 use std::{
@@ -11,28 +12,26 @@ const RUN_BYTES: u64 = 256 * 1024 * 1024;
 const RUN_RESERVE: u64 = 64 * 1024 * 1024;
 const RUN_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 static ACTIVE: std::sync::LazyLock<
-    std::sync::Mutex<std::collections::HashMap<PathBuf, std::fs::File>>,
+    std::sync::Mutex<std::collections::HashMap<PathBuf, RetentionLock>>,
 > = std::sync::LazyLock::new(Default::default);
-fn try_lock(path: &Path) -> Result<Option<std::fs::File>> {
-    use std::os::{fd::AsRawFd, unix::fs::OpenOptionsExt};
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .open(path)?;
-    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
-        return Ok(Some(file));
-    }
-    let error = std::io::Error::last_os_error();
-    if error.kind() == std::io::ErrorKind::WouldBlock {
-        Ok(None)
-    } else {
-        Err(error.into())
-    }
+// Child processes survive the CLI's exit. In an MCP server retain their handles
+// so the next observation sees the completed atlas, without delaying do itself.
+static PENDING: tokio::sync::Mutex<Vec<tokio::process::Child>> =
+    tokio::sync::Mutex::const_new(Vec::new());
+pub async fn wait_pending() -> Result<()> {
+    tokio::time::timeout(Duration::from_secs(15), async {
+        let mut pending = PENDING.lock().await;
+        for child in pending.iter_mut() {
+            let status = child.wait().await?;
+            if !status.success() {
+                eprintln!("JIT ingest exited {status}; inspect runs/*/ingest.log; live page observation remains available");
+            }
+        }
+        pending.clear();
+        Ok::<_, anyhow::Error>(())
+    }).await.context("JIT compilation is still pending after 15 s; retry look to see the compiled functions")?
 }
-fn rotation(root: &Path) -> Result<std::fs::File> {
+fn rotation(root: &Path) -> Result<RetentionLock> {
     let start = std::time::Instant::now();
     loop {
         if let Some(lock) = try_lock(&root.join(".rotation.lock"))? {
@@ -114,7 +113,7 @@ fn prune(root: &Path, keep: usize) -> Result<()> {
     let _rotation = rotation(root)?;
     prune_locked(root, keep, 0)
 }
-fn create_run(root: &Path) -> Result<PathBuf> {
+fn create_run(root: &Path) -> Result<(PathBuf, RetentionLock)> {
     webjit_jit::ingest::private_dir(root)?;
     let _rotation = rotation(root)?;
     prune_locked(root, RUNS - 1, RUN_RESERVE)?;
@@ -126,11 +125,12 @@ fn create_run(root: &Path) -> Result<PathBuf> {
     webjit_jit::ingest::private_dir(&dir)?;
     let lock =
         try_lock(&dir.join(".active.lock"))?.context("new run unexpectedly locked; retry")?;
-    ACTIVE.lock().unwrap().insert(dir.clone(), lock);
-    Ok(dir)
+    Ok((dir, lock))
 }
 pub fn run_dir() -> Result<PathBuf> {
-    create_run(&webjit_core::data_dir().join("runs"))
+    let (dir, lock) = create_run(&webjit_core::data_dir().join("runs"))?;
+    ACTIVE.lock().unwrap().insert(dir.clone(), lock);
+    Ok(dir)
 }
 
 fn option<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
@@ -212,7 +212,9 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
         let _active = ACTIVE.lock().unwrap().remove(run);
         // Cover process handoff/cancellation until detached ingest owns the run lock.
         webjit_jit::ingest::atomic(&run.join(".pending"), "detached ingest pending")?;
-        let log = std::fs::File::create(path.with_file_name("ingest.log"))?;
+        use std::io::Write;
+        let mut log = std::fs::File::create(path.with_file_name("ingest.log"))?;
+        writeln!(log, "ingest queued: {}", path.display())?;
         let mut command = tokio::process::Command::new(std::env::current_exe()?);
         command
             .arg("jit")
@@ -222,7 +224,7 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
             .arg(webjit_core::atlas_dir())
             .arg("--remove-recording")
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
+            .stdout(log.try_clone()?)
             .stderr(log);
         unsafe {
             command.pre_exec(|| {
@@ -232,7 +234,10 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
                 Ok(())
             });
         }
-        command.spawn()?;
+        let child = command.spawn()?;
+        let mut pending = PENDING.lock().await;
+        pending.retain_mut(|child| child.try_wait().ok().flatten().is_none());
+        pending.push(child);
         Ok::<_, anyhow::Error>(())
     }
     .await;
@@ -244,30 +249,25 @@ pub async fn finish(conn: &webjit_cdp::Connection) {
 mod tests {
     #[test]
     fn retention() {
-        let root =
-            std::env::temp_dir().join(format!("jit-retention-{}", webjit_jit::ingest::stamp()));
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
         for i in 0..25 {
             std::fs::create_dir_all(root.join(format!("{i:02}"))).unwrap();
         }
-        super::prune(&root, 20).unwrap();
+        super::prune(root, 20).unwrap();
         assert_eq!(
-            std::fs::read_dir(&root)
+            std::fs::read_dir(root)
                 .unwrap()
                 .filter(|e| e.as_ref().unwrap().path().is_dir())
                 .count(),
             20
         );
         assert!(!root.join("04").exists());
-        std::fs::remove_dir_all(root).unwrap();
-    }
-    fn root() -> std::path::PathBuf {
-        let root = std::env::temp_dir().join(format!("jit-runs-{}", webjit_jit::ingest::stamp()));
-        std::fs::create_dir(&root).unwrap();
-        root
     }
     #[test]
     fn rotation_preserves_active_ingest_and_pending_handoff() {
-        let root = root();
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
         for i in 0..22 {
             std::fs::create_dir(root.join(format!("{i:02}"))).unwrap();
         }
@@ -276,23 +276,23 @@ mod tests {
             .unwrap()
             .unwrap();
         std::fs::write(root.join("01/.pending"), "pending").unwrap();
-        super::prune(&root, 20).unwrap();
+        super::prune(root, 20).unwrap();
         assert!(active.exists());
         assert!(root.join("01").exists());
         assert!(!root.join("02").exists());
         assert!(!root.join("03").exists());
-        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn run_rotation_enforces_bytes_age_and_concurrent_creator_lock() {
-        let root = root();
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
         let big = root.join("00");
         std::fs::create_dir(&big).unwrap();
         std::fs::File::create(big.join("requests.jsonl"))
             .unwrap()
             .set_len(super::RUN_BYTES + 1)
             .unwrap();
-        super::prune(&root, 20).unwrap();
+        super::prune(root, 20).unwrap();
         assert!(!big.exists());
         let old = root.join("old");
         std::fs::create_dir(&old).unwrap();
@@ -309,48 +309,46 @@ mod tests {
             .unwrap()
             .set_times(std::fs::FileTimes::new().set_modified(time))
             .unwrap();
-        super::prune(&root, 20).unwrap();
+        super::prune(root, 20).unwrap();
         assert!(!old.exists());
         let _rotation = super::try_lock(&root.join(".rotation.lock"))
             .unwrap()
             .unwrap();
-        assert!(super::create_run(&root)
+        assert!(super::create_run(root)
             .unwrap_err()
             .to_string()
             .contains("rotation is busy"));
-        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn active_byte_reservations_prevent_overcommit_and_creation_caps_count() {
-        let root = root();
-        let paths = std::thread::scope(|scope| {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        let runs = std::thread::scope(|scope| {
             let handles: Vec<_> = (0..super::RUN_BYTES / super::RUN_RESERVE)
-                .map(|_| scope.spawn(|| super::create_run(&root)))
+                .map(|_| scope.spawn(|| super::create_run(root)))
                 .collect();
             handles
                 .into_iter()
                 .map(|handle| handle.join().unwrap().unwrap())
                 .collect::<Vec<_>>()
         });
-        assert!(super::create_run(&root)
+        assert!(super::create_run(root)
             .unwrap_err()
             .to_string()
             .contains("active"));
-        for path in paths {
-            super::ACTIVE.lock().unwrap().remove(&path);
-        }
+        // This test owns its reservations; production's ACTIVE map is untouched.
+        drop(runs);
         for _ in 0..25 {
-            let path = super::create_run(&root).unwrap();
-            super::ACTIVE.lock().unwrap().remove(&path);
+            let (_path, lock) = super::create_run(root).unwrap();
+            drop(lock);
         }
         assert_eq!(
-            std::fs::read_dir(&root)
+            std::fs::read_dir(root)
                 .unwrap()
                 .filter(|e| e.as_ref().unwrap().path().is_dir())
                 .count(),
             super::RUNS
         );
-        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn jit_options_reject_obsolete_unknown_missing_and_duplicate_flags() {

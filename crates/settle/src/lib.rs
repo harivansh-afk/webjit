@@ -51,22 +51,52 @@ const BACKGROUND_TYPES: &[&str] = &[
     "Font",
 ];
 
-// Autonomous requests get a bounded tail, shared after load. They
-// cannot keep extending readiness. Renderer work, busy UI and input-triggered
-// requests retain their ordinary fences.
+// Match readiness.js. Data requests are a bounded cohort of navigation/action
+// work, not a network-idle condition. Parser/deferred resources still fence
+// rendering; an open data response (including one with headers) does not.
+const REQUEST_WINDOW: Duration = Duration::from_millis(500);
+// Autonomous fetch/XHR work started after load shares a shorter tail. Input,
+// explicit agent scripts and the document's own loading keep the cohort.
 const NETWORK_TAIL: Duration = Duration::from_millis(100);
-struct PendingRequest {
+
+struct Request {
     kind: String,
+    started: Instant,
+    admitted: bool,
+    // Autonomous post-load fetch/XHR expire at the tail; input-owned data
+    // requests keep the whole cohort window.
     tail: Option<Instant>,
+    // Request ownership is a document (frame + loader), not just a frame. A
+    // frame survives navigation, while its old document's work cannot fence
+    // the replacement document.
     frame: Option<String>,
     loader: Option<String>,
 }
 
+impl Request {
+    fn deadline(&self) -> Option<Instant> {
+        if matches!(self.kind.as_str(), "Document" | "Script" | "Stylesheet") {
+            return None;
+        }
+        let window = self.started + REQUEST_WINDOW;
+        Some(self.tail.map_or(window, |tail| tail.min(window)))
+    }
+
+    fn blocking(&self, now: Instant) -> bool {
+        if BACKGROUND_TYPES.contains(&self.kind.as_str()) {
+            return false;
+        }
+        self.deadline()
+            .is_none_or(|deadline| self.admitted && now < deadline)
+    }
+}
+
 #[derive(Default)]
 struct NetState {
-    pending: HashMap<String, PendingRequest>,
+    pending: HashMap<String, Request>,
+    request_until: Option<Instant>,
     loaded: Option<Instant>,
-    action: bool,
+    action: Option<Instant>,
     requests: u64,
     navigations: u64,
     lost_events: bool,
@@ -75,28 +105,70 @@ struct NetState {
 }
 
 impl NetState {
+    fn restart(&mut self, now: Instant) {
+        self.request_until = Some(now + REQUEST_WINDOW);
+    }
+
+    fn mark_action(&mut self, now: Instant) {
+        self.action = Some(now);
+        self.restart(now);
+    }
+
+    fn start(
+        &mut self,
+        id: String,
+        kind: String,
+        now: Instant,
+        frame: Option<&str>,
+        loader: Option<&str>,
+    ) {
+        let admitted = self.request_until.is_none_or(|until| now <= until);
+        let owned = self.action.is_some_and(|at| now <= at + REQUEST_WINDOW);
+        // Autonomous post-load fetch/XHR cannot keep extending readiness.
+        let tail = (!owned && matches!(kind.as_str(), "Fetch" | "XHR"))
+            .then(|| self.loaded.map(|loaded| loaded + NETWORK_TAIL))
+            .flatten();
+        self.pending.insert(
+            id,
+            Request {
+                kind,
+                started: now,
+                admitted,
+                tail,
+                frame: frame.map(str::to_owned),
+                loader: loader.map(str::to_owned),
+            },
+        );
+    }
+
     fn detach_frame(&mut self, frame: &str) {
+        // An OOPIF handoff (reason=swap) moves completion events to another
+        // CDP session. Detached frame requests cannot fence the parent forever.
         self.pending
             .retain(|_, request| request.frame.as_deref() != Some(frame));
     }
 
-    fn commit_document(&mut self, loader: &str) {
-        // The new document request starts before frameNavigated. Keep its loader
-        // while retiring requests whose old document can no longer update DOM.
-        // Chrome need not emit loadingFailed for an abandoned favicon request.
-        self.pending
-            .retain(|_, request| request.loader.as_deref() == Some(loader));
-        self.loaded = None;
-        self.action = false;
-        self.navigations += 1;
+    fn commit_document(&mut self, frame: &str, loader: &str) {
+        // Chrome can abandon old-document JSONP scripts (or a favicon request)
+        // without sending a loadingFinished/loadingFailed event. Only retire
+        // this frame's known old loaders; preserve the incoming Document and
+        // its scripts/styles, other frames, and requests whose ownership is
+        // unknown. Attribution counters survive.
+        self.pending.retain(|_, request| {
+            request.frame.as_deref().is_some_and(|f| f != frame)
+                || request
+                    .loader
+                    .as_deref()
+                    .is_none_or(|l| l.is_empty() || loader.is_empty() || l == loader)
+        });
     }
 
     fn quiet(&self) -> bool {
-        let blocking = self.pending.values().any(|request| {
-            !BACKGROUND_TYPES.contains(&request.kind.as_str())
-                && request.tail.is_none_or(|until| Instant::now() < until)
-        });
-        !blocking && !self.lost_events
+        self.ready_at(Instant::now())
+    }
+
+    fn ready_at(&self, now: Instant) -> bool {
+        !self.lost_events && !self.pending.values().any(|request| request.blocking(now))
     }
 }
 
@@ -129,10 +201,12 @@ impl Settler {
             .cmd("Runtime.evaluate", json!({"expression": QUIET_SCRIPT}))
             .await;
         let loaded = page.eval("document.readyState === 'complete'").await? == true;
-        let net = Arc::new(Mutex::new(NetState {
+        let mut initial = NetState {
             loaded: loaded.then(Instant::now),
             ..Default::default()
-        }));
+        };
+        initial.restart(Instant::now());
+        let net = Arc::new(Mutex::new(initial));
         let changed = Arc::new(Notify::new());
         let changed2 = changed.clone();
         let (mut rx, session) = page.events();
@@ -176,27 +250,25 @@ impl Settler {
                         if worker_bootstrap(&ev.params) {
                             continue;
                         }
-                        let tail = if !s.action && matches!(kind.as_str(), "Fetch" | "XHR") {
-                            s.loaded.map(|loaded| loaded + NETWORK_TAIL)
-                        } else {
-                            None
-                        };
+                        let now = Instant::now();
+                        if kind == "Document" {
+                            s.restart(now);
+                        }
                         if s.pending.len() >= 4096 {
                             s.lost_events = true;
                         } else {
-                            s.pending.insert(
+                            s.start(
                                 id,
-                                PendingRequest {
-                                    kind,
-                                    tail,
-                                    frame: ev.params["frameId"].as_str().map(str::to_owned),
-                                    loader: ev.params["loaderId"].as_str().map(str::to_owned),
-                                },
+                                kind,
+                                now,
+                                ev.params["frameId"].as_str(),
+                                ev.params["loaderId"].as_str(),
                             );
                         }
                     }
-                    "Network.loadingFinished" | "Network.loadingFailed" => {
-                        s.pending.remove(&id);
+                    "Page.domContentEventFired" => s.restart(Instant::now()),
+                    "Page.loadEventFired" => {
+                        s.loaded = Some(Instant::now());
                     }
                     "Page.frameDetached" => {
                         // OOPIF bootstrap requests finish on the new renderer's
@@ -206,15 +278,8 @@ impl Settler {
                             s.detach_frame(frame);
                         }
                     }
-                    "Page.loadEventFired" => {
-                        s.loaded = Some(Instant::now());
-                    }
-                    "Page.frameNavigated" if ev.params["frame"]["parentId"].is_null() => {
-                        if let Some(loader) = ev.params["frame"]["loaderId"].as_str() {
-                            s.commit_document(loader);
-                        } else {
-                            s.lost_events = true;
-                        }
+                    "Network.loadingFinished" | "Network.loadingFailed" => {
+                        s.pending.remove(&id);
                     }
                     "Page.frameRequestedNavigation" => {
                         if matches!(
@@ -224,9 +289,22 @@ impl Settler {
                             s.submissions += 1;
                         }
                     }
-                    "Page.frameStartedNavigating"
-                    | "Page.frameNavigated"
-                    | "Page.navigatedWithinDocument" => {
+                    "Page.frameNavigated" => {
+                        s.navigations += 1;
+                        let frame = &ev.params["frame"];
+                        match (frame["id"].as_str(), frame["loaderId"].as_str()) {
+                            (Some(id), Some(loader)) => s.commit_document(id, loader),
+                            // A committed document without ownership evidence
+                            // cannot be certified from the old request state.
+                            _ if frame["parentId"].is_null() => s.lost_events = true,
+                            _ => {}
+                        }
+                        if frame["parentId"].is_null() {
+                            s.loaded = None;
+                            s.action = None;
+                        }
+                    }
+                    "Page.frameStartedNavigating" | "Page.navigatedWithinDocument" => {
                         s.navigations += 1;
                     }
                     _ => {}
@@ -245,9 +323,10 @@ impl Settler {
 
     /// Invalidate the render certificate at the input boundary.
     pub async fn restart_quiet_window(&self) -> Result<()> {
+        self.net.lock().unwrap().restart(Instant::now());
         let result = self
             .page
-            .eval("window.__webjitQuiet && __webjitQuiet.touch()")
+            .eval("window.__webjitQuiet && __webjitQuiet.restart()")
             .await;
         match result {
             Ok(_) => Ok(()),
@@ -280,7 +359,7 @@ impl Settler {
     }
     /// Explicit agent scripts own their asynchronous work, just like input.
     pub fn mark_script(&self) {
-        self.net.lock().unwrap().action = true;
+        self.net.lock().unwrap().mark_action(Instant::now());
     }
 
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
@@ -289,9 +368,10 @@ impl Settler {
         &self,
         object_id: Option<&str>,
     ) -> Result<(u64, u64, String, u64, u64)> {
-        self.net.lock().unwrap().action = true;
+        self.net.lock().unwrap().mark_action(Instant::now());
         let function = r#"function() {
             const q = window.__webjitQuiet;
+            (q.markAction || q.restart)();
             q.action = {focus: document.activeElement, target: this === window ? document.activeElement : this,
                         url: location.href, dom: q.domDigest()};
             const t = q.action.target;
@@ -428,18 +508,19 @@ impl Settler {
             }
             let _network_span = profile::span("readiness.network");
             let left = budget.saturating_sub(start.elapsed());
-            let tail = self
-                .net
-                .lock()
-                .unwrap()
-                .pending
-                .values()
-                .filter_map(|request| request.tail)
-                .filter(|until| *until > Instant::now())
-                .map(|until| until.saturating_duration_since(Instant::now()))
-                .min();
-            let _ =
-                tokio::time::timeout(tail.unwrap_or(left).min(left), self.changed.notified()).await;
+            let delay = {
+                let now = Instant::now();
+                self.net
+                    .lock()
+                    .unwrap()
+                    .pending
+                    .values()
+                    .filter(|request| request.blocking(now))
+                    .filter_map(Request::deadline)
+                    .min()
+                    .map_or(left, |deadline| deadline.saturating_duration_since(now))
+            };
+            let _ = tokio::time::timeout(delay.min(left), self.changed.notified()).await;
         }
     }
 }
@@ -458,30 +539,94 @@ impl Drop for Settler {
 mod tests {
     use super::*;
 
+    fn start(state: &mut NetState, id: &str, kind: &str, now: Instant) {
+        state.start(id.into(), kind.into(), now, None, None);
+    }
+
+    #[test]
+    fn committed_document_retires_only_its_old_loader() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        for (id, kind, frame, loader) in [
+            ("suggestion", "Script", "main", "portal"),
+            ("xhr", "XHR", "main", "portal"),
+            ("document", "Document", "main", "article"),
+            ("deferred", "Script", "main", "article"),
+            ("style", "Stylesheet", "main", "article"),
+            ("child", "Script", "child", "other"),
+            ("unknown", "Script", "main", ""),
+        ] {
+            state.start(id.into(), kind.into(), now, Some(frame), Some(loader));
+        }
+        state.requests = 7;
+        state.submissions = 1;
+        state.commit_document("main", "article");
+        assert!(!state.pending.contains_key("suggestion"));
+        assert!(!state.pending.contains_key("xhr"));
+        assert_eq!(state.pending.len(), 5);
+        assert_eq!((state.requests, state.submissions), (7, 1));
+        assert!(!state.ready_at(now + Duration::from_secs(5)));
+        // An uncommitted navigation must not discard current resource fences.
+        state.commit_document("main", "");
+        assert_eq!(state.pending.len(), 5);
+        state.commit_document("main", "article");
+        assert_eq!(state.pending.len(), 5);
+        state.pending.clear();
+        assert!(state.ready_at(now));
+        state.lost_events = true;
+        state.commit_document("main", "next");
+        assert!(
+            !state.ready_at(now),
+            "navigation cannot repair lost evidence"
+        );
+    }
+
+    #[test]
+    fn navigation_retires_old_requests_but_preserves_the_new_document() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        for (id, loader, kind) in [
+            ("favicon", "old", "Other"),
+            ("document", "new", "Document"),
+            ("script", "new", "Script"),
+        ] {
+            state.start(id.into(), kind.into(), now, None, Some(loader));
+        }
+        state.commit_document("main", "new");
+        assert!(!state.pending.contains_key("favicon"));
+        assert_eq!(state.pending.len(), 2);
+        assert!(!state.ready_at(now));
+        state.pending.remove("document");
+        assert!(!state.ready_at(now));
+        state.pending.remove("script");
+        assert!(state.ready_at(now));
+    }
+
     #[test]
     fn detached_frame_releases_only_its_requests() {
         let mut state = NetState::default();
-        for (id, frame, kind) in [
-            ("parent", "main", "Fetch"),
-            ("child", "playground", "Document"),
-        ] {
-            state.pending.insert(
-                id.into(),
-                PendingRequest {
-                    kind: kind.into(),
-                    tail: None,
-                    frame: Some(frame.into()),
-                    loader: None,
-                },
-            );
-        }
+        let now = Instant::now();
+        state.start(
+            "parent".into(),
+            "Fetch".into(),
+            now,
+            Some("main"),
+            Some("parent-loader"),
+        );
+        state.start(
+            "child".into(),
+            "Document".into(),
+            now,
+            Some("playground"),
+            Some("child-loader"),
+        );
         state.detach_frame("playground");
         assert!(!state.pending.contains_key("child"));
         assert!(state.pending.contains_key("parent"));
-        assert!(!state.quiet());
+        assert!(!state.ready_at(now));
         state.pending.clear();
         assert!(
-            state.quiet(),
+            state.ready_at(now),
             "renderer certificates own mutation quiescence"
         );
     }
@@ -502,103 +647,99 @@ mod tests {
     }
 
     #[test]
-    fn navigation_retires_old_requests_but_preserves_the_new_document() {
+    fn post_load_background_tail_does_not_expire_content_or_lost_events() {
         let mut state = NetState::default();
-        for (id, loader, kind) in [
-            ("favicon", "old", "Other"),
-            ("document", "new", "Document"),
-            ("script", "new", "Script"),
-        ] {
-            state.pending.insert(
-                id.into(),
-                PendingRequest {
-                    kind: kind.into(),
-                    tail: None,
-                    frame: None,
-                    loader: Some(loader.into()),
-                },
-            );
-        }
-        state.commit_document("new");
-        assert!(!state.pending.contains_key("favicon"));
-        assert_eq!(state.pending.len(), 2);
-        assert!(!state.quiet());
-        state.pending.remove("document");
-        assert!(!state.quiet());
-        state.pending.remove("script");
-        assert!(state.quiet());
-        state.lost_events = true;
-        state.commit_document("next");
-        assert!(!state.quiet(), "navigation cannot repair lost evidence");
-    }
-
-    #[test]
-    fn expired_network_tail_does_not_expire_content_or_lost_events() {
-        let mut state = NetState::default();
-        state.pending.insert(
-            "late".into(),
-            PendingRequest {
-                kind: "Fetch".into(),
-                tail: Some(Instant::now()),
-                frame: None,
-                loader: None,
-            },
+        let now = Instant::now();
+        state.loaded = Some(now);
+        start(&mut state, "late", "Fetch", now);
+        assert!(!state.ready_at(now + NETWORK_TAIL - Duration::from_millis(1)));
+        assert!(
+            state.ready_at(now + NETWORK_TAIL),
+            "autonomous post-load data expires at the tail"
         );
-        assert!(state.quiet());
-        state.pending.insert(
-            "content".into(),
-            PendingRequest {
-                kind: "Fetch".into(),
-                tail: None,
-                frame: None,
-                loader: None,
-            },
+        state.pending.clear();
+        state.mark_action(now);
+        start(&mut state, "content", "Fetch", now);
+        assert!(!state.ready_at(now));
+        assert!(
+            !state.ready_at(now + NETWORK_TAIL),
+            "input-owned data keeps the whole cohort window, not the tail"
         );
-        assert!(!state.quiet());
+        assert!(state.ready_at(now + REQUEST_WINDOW));
         state.pending.remove("content");
+        assert!(state.ready_at(now));
+        // Requests after the input window are autonomous again.
+        let later = now + REQUEST_WINDOW + Duration::from_millis(1);
+        start(&mut state, "poll", "Fetch", later);
+        assert!(state.ready_at(later), "the input window has closed");
         state.lost_events = true;
-        assert!(!state.quiet());
+        assert!(!state.ready_at(now));
     }
 
     #[test]
     fn pixel_resources_do_not_block_text_but_scripts_and_data_do() {
         let mut state = NetState::default();
-        for kind in ["Image", "Font", "Media", "Ping", "Beacon"] {
-            state.pending.insert(
-                kind.into(),
-                PendingRequest {
-                    kind: kind.into(),
-                    tail: None,
-                    frame: None,
-                    loader: None,
-                },
-            );
+        let now = Instant::now();
+        for kind in [
+            "Image",
+            "Font",
+            "Media",
+            "Ping",
+            "Beacon",
+            "EventSource",
+            "WebSocket",
+        ] {
+            start(&mut state, kind, kind, now);
         }
-        assert!(state.quiet());
+        assert!(state.ready_at(now));
         for kind in ["Document", "Stylesheet", "Script", "Fetch", "XHR"] {
-            state.pending.insert(
-                "content".into(),
-                PendingRequest {
-                    kind: kind.into(),
-                    tail: None,
-                    frame: None,
-                    loader: None,
-                },
+            start(&mut state, "content", kind, now);
+            assert!(
+                !state.ready_at(now),
+                "{kind} must retain its readiness fence"
             );
-            assert!(!state.quiet(), "{kind} must retain its readiness fence");
             state.pending.remove("content");
         }
-        state.pending.insert(
-            "slow".into(),
-            PendingRequest {
-                kind: "Script".into(),
-                tail: None,
-                frame: None,
-                loader: None,
-            },
+        start(&mut state, "slow", "Script", now);
+        assert!(
+            !state.ready_at(now + Duration::from_secs(5)),
+            "deferred scripts still fence rendering; age never completes them"
         );
-        assert!(!state.quiet(), "age never completes a blocking request");
         state.pending.remove("slow");
-        assert!(state.quiet());
+        assert!(state.ready_at(now));
+    }
+
+    #[test]
+    fn data_cohort_expires_without_a_completion_event_or_network_silence() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        state.restart(now);
+        start(&mut state, "poll", "XHR", now);
+        start(&mut state, "fetch", "Fetch", now);
+        assert!(!state.ready_at(now + REQUEST_WINDOW - Duration::from_millis(1)));
+        assert!(state.ready_at(now + REQUEST_WINDOW));
+        let later = now + REQUEST_WINDOW + Duration::from_millis(1);
+        start(&mut state, "next-poll", "XHR", later);
+        assert!(
+            state.ready_at(later),
+            "background traffic cannot extend the cohort"
+        );
+        state.restart(later);
+        assert!(
+            state.ready_at(later),
+            "a new action must not re-enroll old polls"
+        );
+        start(&mut state, "action-data", "Fetch", later);
+        assert!(!state.ready_at(later));
+        state.pending.remove("action-data");
+        assert!(
+            state.ready_at(later),
+            "no extra network silence after completion"
+        );
+        state.lost_events = true;
+        assert!(
+            !state.ready_at(later + REQUEST_WINDOW),
+            "event loss still fails closed"
+        );
     }
 }

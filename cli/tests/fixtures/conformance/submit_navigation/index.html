@@ -1,0 +1,31 @@
+<!doctype html>
+<title>Search portal</title>
+<form method="get">
+  <label>Search <input type="search" name="search" aria-label="Search"></label>
+  <button>Search</button>
+</form>
+<script>
+const form = document.querySelector('form');
+form.action = new URL(location.href).searchParams.get('destination');
+const suggestions = new XMLHttpRequest();
+form.elements.search.addEventListener('input', () => {
+  suggestions.open('GET', '/long_poll/never');
+  suggestions.send();
+});
+form.addEventListener('submit', () => {
+  // The request is still open when the browser leaves the portal. Tell the
+  // destination which state was observed without depending on a test sleep.
+  const pending = document.createElement('input');
+  pending.type = 'hidden'; pending.name = 'pending';
+  pending.value = String(suggestions.readyState === XMLHttpRequest.OPENED);
+  form.append(pending);
+  // Wikipedia also schedules JSONP suggestions while the GET navigation is
+  // starting. Script requests have no data-request expiry; the old loader must
+  // release this fence even if Chrome never emits a completion event.
+  setTimeout(() => {
+    const script = document.createElement('script');
+    script.src = '/submit_navigation/suggestions.js';
+    document.head.append(script);
+  }, 0);
+});
+</script>

@@ -108,13 +108,15 @@ impl Executor {
                         && (response["body"].is_object() || response["body"].is_array())
                     {
                         let page_url = self.env(surface.url()).await?;
-                        if url::Url::parse(&page_url)
-                            .is_ok_and(|p| p.origin() == fetch_url.origin())
+                        if response["cookies"] == "none"
+                            || page_url == "about:blank"
+                            || url::Url::parse(&page_url)
+                                .is_ok_and(|p| p.origin() == fetch_url.origin())
                         {
                             let record = serde_json::json!({
                                 "origin":fetch_url.origin().ascii_serialization(), "page_url":page_url,
                                 "task":self.task, "program_fetch":true,
-                                "request":{"url":fetch_url.as_str(),"method":"GET","transport":"process","resource_type":"Fetch","headers":{},"post_data":null},
+                                "request":{"url":fetch_url.as_str(),"method":"GET","transport":"process","cookies":response["cookies"],"resource_type":"Fetch","headers":{},"post_data":null},
                                 "response":{"status":response["status"],"mime":"application/json","body":response["body"].to_string(),"headers":{}},
                                 "action":{"kind":"fetch"}
                             });

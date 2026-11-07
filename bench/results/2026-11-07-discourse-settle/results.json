@@ -1,0 +1,707 @@
+{
+  "baseline_navigation": {
+    "load_before": [
+      71.47314453125,
+      64.34912109375,
+      50.76904296875
+    ],
+    "binary": "/home/rathi/Documents/Git/webjit/.worktrees/discourse-settle/.local/settle-evidence/webjit-before",
+    "started": 1794033153.844929,
+    "cases": {
+      "discourse": {
+        "median": 13.098299873,
+        "p90": 13.431081674,
+        "runs": [
+          {
+            "wall_s": 11.105364376,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 12.689917619,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 13.431081674,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 13.3790505,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 13.098299873,
+            "success": true,
+            "error": null
+          }
+        ]
+      },
+      "github": {
+        "median": 5.187280594,
+        "p90": 8.649298366,
+        "runs": [
+          {
+            "wall_s": 8.649298366,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 3.8326142340000002,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 6.972926805,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 5.187280594,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 4.340022243,
+            "success": true,
+            "error": null
+          }
+        ]
+      },
+      "wikipedia": {
+        "median": 4.411852715,
+        "p90": 5.640198699,
+        "runs": [
+          {
+            "wall_s": 5.640198699,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 4.375085608,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 4.076163818,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 4.411852715,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 4.896566893,
+            "success": true,
+            "error": null
+          }
+        ]
+      },
+      "hackernews": {
+        "median": 1.271902303,
+        "p90": 2.213259119,
+        "runs": [
+          {
+            "wall_s": 2.213259119,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 1.194283663,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 1.237883013,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 1.567506158,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 1.271902303,
+            "success": true,
+            "error": null
+          }
+        ]
+      },
+      "hot": {
+        "median": 18.658726009,
+        "p90": 20.104116889,
+        "runs": [
+          {
+            "wall_s": 18.658726009,
+            "success": false,
+            "error": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    click('link Hot')\n    ~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete completeness=incomplete reason=budget: host call exceeded its deadline; inspect the page before retrying an action\nstatement:\nclick('link Hot')\n\nurl https://meta.discourse.org/hot\ntitle \"Hot topics - Discourse Meta\"\ncandidate: e10219 link \"Hot\" -> https://meta.discourse.org/hot [disabled=false]\ncandidate: e1917 link \"Home\" -> https://meta.discourse.org/ [disabled=false]\ncandidate: e10221 link \"Top\" -> https://meta.discourse.org/top [disabled=false]\ne1916 listitem\n  e1917 link \"Home\" -> https://meta.discourse.org/ [disabled=false]\ne10218 listitem \"top recent topics\"\n  e10219 link \"Hot\" -> https://meta.discourse.org/hot [disabled=false]\ne10220 listitem \"the most active topics in the last year, month, week or day\"\n  e10221 link \"Top\" -> https://meta.discourse.org/top [disabled=false]"
+          },
+          {
+            "wall_s": 17.00794505,
+            "success": true,
+            "error": null
+          },
+          {
+            "wall_s": 20.104116889,
+            "success": false,
+            "error": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    click('link Hot')\n    ~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete completeness=incomplete reason=budget: host call exceeded its deadline; inspect the page before retrying an action\nstatement:\nclick('link Hot')\n\ncompleteness=incomplete reason=budget; inspect the page for fresh context"
+          },
+          {
+            "wall_s": 17.506251904,
+            "success": false,
+            "error": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    click('link Hot')\n    ~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete completeness=incomplete reason=budget: host call exceeded its deadline; inspect the page before retrying an action\nstatement:\nclick('link Hot')\n\nurl https://meta.discourse.org/hot\ntitle \"Hot topics - Discourse Meta\"\ncandidate: e50298 link \"Hot\" -> https://meta.discourse.org/hot [disabled=false]\ncandidate: e42022 link \"Home\" -> https://meta.discourse.org/ [disabled=false]\ncandidate: e50300 link \"Top\" -> https://meta.discourse.org/top [disabled=false]\ne42021 listitem\n  e42022 link \"Home\" -> https://meta.discourse.org/ [disabled=false]\ne50297 listitem \"top recent topics\"\n  e50298 link \"Hot\" -> https://meta.discourse.org/hot [disabled=false]\ne50299 listitem \"the most active topics in the last year, month, week or day\"\n  e50300 link \"Top\" -> https://meta.discourse.org/top [disabled=false]"
+          },
+          {
+            "wall_s": 19.339882186,
+            "success": false,
+            "error": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    click('link Hot')\n    ~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete completeness=incomplete reason=budget: host call exceeded its deadline; inspect the page before retrying an action\nstatement:\nclick('link Hot')\n\ncompleteness=incomplete reason=budget; inspect the page for fresh context"
+          }
+        ]
+      }
+    },
+    "load_after": [
+      65.59228515625,
+      69.25048828125,
+      58.83740234375
+    ]
+  },
+  "baseline_controls": {
+    "binary": "/home/rathi/Documents/Git/webjit/.worktrees/discourse-settle/.local/settle-evidence/webjit-before",
+    "load_before": [
+      59.5888671875,
+      59.69384765625,
+      64.68701171875
+    ],
+    "cases": {
+      "github": {
+        "median": 3.172376481,
+        "p90": 6.471928555,
+        "runs": [
+          {
+            "wall_s": 6.471928555,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.58675172,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 2.490919135,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 2.49236033,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.172376481,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          }
+        ]
+      },
+      "wikipedia": {
+        "median": 5.128502438,
+        "p90": 5.769906766,
+        "runs": [
+          {
+            "wall_s": 5.128502438,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 5.769906766,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 4.100773354,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 5.398561587,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 2.985720599,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          }
+        ]
+      },
+      "hackernews": {
+        "median": 1.016438226,
+        "p90": 1.662973137,
+        "runs": [
+          {
+            "wall_s": 1.662973137,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 0.827933995,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 1.016438226,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 1.009181288,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 1.179406058,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          }
+        ]
+      }
+    },
+    "sha256": "5cd952dd62f5d25577ec3bd4d68f164e2fea9ee3b10e0a0dee420002eac64f11",
+    "browser": {
+      "headless": true,
+      "browser_kind": "Stock",
+      "port": 46081,
+      "version": "Chromium 149.0.7827.114"
+    },
+    "load_after": [
+      62.46630859375,
+      60.6806640625,
+      64.7470703125
+    ]
+  },
+  "final": {
+    "binary": "/home/rathi/Documents/Git/webjit/.worktrees/discourse-settle/target/release/webjit",
+    "load_before": [
+      65.2958984375,
+      58.64794921875,
+      65.11328125
+    ],
+    "cases": {
+      "discourse": {
+        "median": 7.484786168,
+        "p90": 9.69909472,
+        "runs": [
+          {
+            "wall_s": 9.69909472,
+            "success": true,
+            "url": "https://meta.discourse.org/latest?order=created",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.832987044,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 5.356798345,
+            "success": true,
+            "url": "https://meta.discourse.org/latest?order=created",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.761612307,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 7.484786168,
+            "success": true,
+            "url": "https://meta.discourse.org/latest?order=created",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.775908246,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 7.01454691,
+            "success": true,
+            "url": "https://meta.discourse.org/latest?order=created",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.916833993,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 8.691323139,
+            "success": true,
+            "url": "https://meta.discourse.org/latest?order=created",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.877919057,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          }
+        ]
+      },
+      "github": {
+        "median": 3.47985448,
+        "p90": 4.962939559,
+        "runs": [
+          {
+            "wall_s": 4.962939559,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.5523572100000003,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.455674029,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 2.785154635,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.47985448,
+            "success": true,
+            "url": "https://github.com/rust-lang/rust/tags",
+            "error": null,
+            "ready": true
+          }
+        ]
+      },
+      "wikipedia": {
+        "median": 3.189915784,
+        "p90": 5.4720109390000005,
+        "runs": [
+          {
+            "wall_s": 3.001706857,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 5.4720109390000005,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 4.042223751,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 2.725181376,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 3.189915784,
+            "success": true,
+            "url": "https://en.wikipedia.org/wiki/Aardvark",
+            "error": null,
+            "ready": true
+          }
+        ]
+      },
+      "hackernews": {
+        "median": 0.918769614,
+        "p90": 1.453068362,
+        "runs": [
+          {
+            "wall_s": 1.453068362,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 0.900761164,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 0.817146973,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 0.918769614,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          },
+          {
+            "wall_s": 0.920776711,
+            "success": true,
+            "url": "https://news.ycombinator.com/",
+            "error": null,
+            "ready": true
+          }
+        ]
+      },
+      "hot": {
+        "median": 3.658420495,
+        "p90": 4.252730782,
+        "runs": [
+          {
+            "wall_s": 3.658420495,
+            "success": true,
+            "url": "https://meta.discourse.org/hot",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.547947235,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 3.571670598,
+            "success": true,
+            "url": "https://meta.discourse.org/hot",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.618315894,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 3.220993629,
+            "success": true,
+            "url": "https://meta.discourse.org/hot",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.582231872,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 4.054483539,
+            "success": true,
+            "url": "https://meta.discourse.org/hot",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 0.64284745,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          },
+          {
+            "wall_s": 4.252730782,
+            "success": true,
+            "url": "https://meta.discourse.org/hot",
+            "error": null,
+            "ready": true,
+            "read": {
+              "wall_s": 1.088713076,
+              "success": true,
+              "topics": "30",
+              "error": null,
+              "complete": true
+            }
+          }
+        ]
+      }
+    },
+    "sha256": "e2240812024dc80abdf87eb746dcc7d012d53350dddcadfb87809233ed2ff88f",
+    "browser": {
+      "headless": true,
+      "browser_kind": "Stock",
+      "port": 45641,
+      "version": "Chromium 149.0.7827.114"
+    },
+    "load_after": [
+      59.5888671875,
+      59.69384765625,
+      64.68701171875
+    ]
+  },
+  "github_alternating": {
+    "load_before": [
+      61.869140625,
+      59.4013671875,
+      63.873046875
+    ],
+    "runs": [
+      {
+        "arm": "before",
+        "repeat": 1,
+        "wall_s": 5.841964123,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "after",
+        "repeat": 1,
+        "wall_s": 4.353239053,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "after",
+        "repeat": 2,
+        "wall_s": 3.065515353,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "before",
+        "repeat": 2,
+        "wall_s": 8.167517283,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "before",
+        "repeat": 3,
+        "wall_s": 4.687774134,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "after",
+        "repeat": 3,
+        "wall_s": 3.900712478,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "after",
+        "repeat": 4,
+        "wall_s": 7.396841558,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "before",
+        "repeat": 4,
+        "wall_s": 6.9428341620000005,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "before",
+        "repeat": 5,
+        "wall_s": 4.154407091,
+        "success": true,
+        "ready": true
+      },
+      {
+        "arm": "after",
+        "repeat": 5,
+        "wall_s": 2.892331222,
+        "success": true,
+        "ready": true
+      }
+    ],
+    "load_after": [
+      73.22900390625,
+      62.99658203125,
+      64.82177734375
+    ],
+    "before": {
+      "median": 5.841964123,
+      "p90": 8.167517283
+    },
+    "after": {
+      "median": 3.900712478,
+      "p90": 7.396841558
+    }
+  }
+}

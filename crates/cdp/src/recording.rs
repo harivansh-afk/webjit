@@ -100,6 +100,10 @@ pub fn json_mime(mime: &str) -> bool {
     mime == "application/json" || mime == "text/json" || mime.ends_with("+json")
 }
 impl Recording {
+    pub fn enabled(&self) -> bool {
+        self.enabled
+    }
+
     fn ms(&self) -> u64 {
         self.start.elapsed().as_millis() as u64
     }
@@ -185,7 +189,7 @@ impl Recording {
                 self.request_ids.push(key.clone());
                 self.rows.push(json!({"session": session, "origin": origin, "page_url": page_url, "seq": i + 1,
                     "action": self.action(session),
-                    "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "initiator": initiator},
+                    "request": {"url": r["url"], "method": r["method"], "headers": redact(&r["headers"]), "post_data": r["postData"], "resource_type": p["type"], "frame_id": p["frameId"], "initiator": initiator},
                     "response": {"status": 0, "mime": "", "headers": {}, "body": null, "body_truncated": true, "size": 0},
                     "timing": {"started_ms": now, "finished_ms": null}}));
                 self.pending.insert(key, i);

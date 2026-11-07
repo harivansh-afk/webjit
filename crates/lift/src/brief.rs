@@ -284,6 +284,12 @@ fn compact_body(tree: &Tree, budget_tokens: usize, interactive_only: bool) -> (S
             }
         }
         render(&tree.root, 0, text_cap, keep.as_ref(), &mut lines, &emitted);
+        if tree.root.children.is_empty() {
+            // A genuinely empty document is complete evidence, not a budget.
+            lines.push(RenderLine::note(
+                "(empty document: no content rendered)".into(),
+            ));
+        }
         let body = lines
             .iter()
             .map(|l| l.text.as_str())
@@ -349,6 +355,12 @@ fn render(
             return;
         }
     }
+    // The document's own URL is already in the header: filtering a data: URL
+    // or clipping a long one there is not omitted page content.
+    let href = n
+        .href
+        .as_deref()
+        .filter(|h| n.role != "document" && !h.starts_with("data:"));
     let mut node = Node {
         r#ref: n.r#ref,
         role: n.role.clone(),
@@ -361,11 +373,7 @@ fn render(
             }),
         ),
         value: n.value.as_ref().map(|v| clip(v, 80)),
-        href: n
-            .href
-            .as_ref()
-            .filter(|h| !h.starts_with("data:"))
-            .map(|h| clip(h, 100)),
+        href: href.map(|h| clip(h, 100)),
         states: n.states.clone(),
         children: Vec::new(),
     };
@@ -390,13 +398,15 @@ fn render(
         out.push(RenderLine {
             text,
             reference: Some(n.r#ref),
-            full: node.name == n.name && node.value == n.value && node.href == n.href,
+            full: node.name == n.name && node.value == n.value && node.href.as_deref() == href,
         });
     } else {
         let line = format!("{}{}", "  ".repeat(depth.min(12)), node.line());
         let text = clip(&line, 300);
-        let full =
-            text == line && node.name == n.name && node.value == n.value && node.href == n.href;
+        let full = text == line
+            && node.name == n.name
+            && node.value == n.value
+            && node.href.as_deref() == href;
         out.push(RenderLine {
             text,
             reference: Some(n.r#ref),

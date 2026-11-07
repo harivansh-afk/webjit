@@ -126,6 +126,7 @@ pub enum LookResult {
         url: String,
         title: String,
         completeness: Value,
+        wall_s: f64,
     },
     Replay {
         #[serde(flatten)]
@@ -137,6 +138,12 @@ pub enum LookResult {
     },
 }
 impl LookResult {
+    fn observation_budget() -> Self {
+        Self::Incomplete {
+            text: "completeness=incomplete reason=budget\nPage observation exceeded 15 s; use look again or read a smaller target. An interrupted action must be inspected before retrying.".into(),
+            completeness: json!({"complete":false,"reason":"budget","continuation":{"command":["look"]}}),
+        }
+    }
     pub fn text(&self) -> String {
         match self {
             Self::Page { text, .. } | Self::Incomplete { text, .. } => text.clone(),
@@ -316,9 +323,7 @@ impl Ops {
         url: Option<&str>,
         task: Option<&str>,
     ) -> Result<LookResult> {
-        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.look_inner(name, url, task))
-            .await
-            .unwrap_or_else(|_| Ok(LookResult::Incomplete { text:"completeness=incomplete reason=budget\nPage observation exceeded 15 s; use look again or read a smaller target. An interrupted action must be inspected before retrying.".into(), completeness:json!({"complete":false,"reason":"budget","continuation":{"command":["look"]}}) }))
+        self.look_inner(name, url, task).await
     }
 
     // Compatibility for existing program/browser tests; production consumes observe.
@@ -333,7 +338,15 @@ impl Ops {
         url: Option<&str>,
         task: Option<&str>,
     ) -> Result<LookResult> {
-        let (b, s, _lock) = self.open_session(name, None).await?;
+        let start = Instant::now();
+        let setup =
+            tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.open_session(name, None))
+                .await;
+        let (b, s, _lock) = match setup {
+            Ok(result) => result?,
+            Err(_) => return Ok(LookResult::observation_budget()),
+        };
+        crate::jit::wait_pending().await?;
         let url = url.map(normalize_url).transpose()?;
         if let Some(task) = task {
             let current = match &url {
@@ -343,7 +356,19 @@ impl Ops {
             let key = program::task_key(Some(task), "", &current).unwrap();
             let registry =
                 webjit_registry::Registry::open(webjit_registry::Registry::default_root());
-            if let Some(result) = program::replay(&registry, b.clone(), s.clone(), &key).await? {
+            let replay = tokio::time::timeout(
+                webjit_cdp::budget::PROGRAM,
+                program::replay(&registry, b.clone(), s.clone(), &key),
+            )
+            .await;
+            let replay = match replay {
+                Ok(result) => result?,
+                Err(_) => return Ok(LookResult::Incomplete {
+                    text: "completeness=incomplete reason=budget\nProgram replay exceeded 60 s; inspect the page before retrying.".into(),
+                    completeness: json!({"complete":false,"reason":"budget","continuation":{"command":["look"]}}),
+                }),
+            };
+            if let Some(result) = replay {
                 crate::jit::finish(&b.conn).await;
                 self.remember_refs(name, &s, None).await?;
                 if result.success {
@@ -364,19 +389,24 @@ impl Ops {
                 });
             }
         }
-        if let Some(url) = url {
-            s.navigate(&url).await?;
-            s.settle().await?;
-        }
-        let brief = crate::brief::observe(&s, task).await?;
-        self.remember_refs(name, &s, Some(&brief.text)).await?;
-        crate::jit::finish(&b.conn).await;
-        Ok(LookResult::Page {
-            text: brief.text,
-            url: brief.url,
-            title: brief.title,
-            completeness: brief.completeness,
+        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, async {
+            if let Some(url) = url {
+                s.navigate(&url).await?;
+                s.settle().await?;
+            }
+            let brief = crate::brief::observe(&s, task).await?;
+            self.remember_refs(name, &s, Some(&brief.text)).await?;
+            crate::jit::finish(&b.conn).await;
+            Ok(LookResult::Page {
+                text: brief.text,
+                url: brief.url,
+                title: brief.title,
+                completeness: brief.completeness,
+                wall_s: start.elapsed().as_secs_f64(),
+            })
         })
+        .await
+        .unwrap_or_else(|_| Ok(LookResult::observation_budget()))
     }
 
     pub async fn do_task(
@@ -426,7 +456,9 @@ impl Ops {
             prior.as_ref(),
             &navigation_urls,
         )
-        .await?;
+        .await;
+        crate::jit::finish(&b.conn).await;
+        let result = result?;
         self.remember_refs(name, &s, None).await?;
         navigation_urls.extend(result.navigation_urls.iter().cloned());
         navigation_urls.sort();
@@ -438,7 +470,6 @@ impl Ops {
         } else {
             remove_state(&pending_path)?;
         }
-        crate::jit::finish(&b.conn).await;
         Ok(result)
     }
 

@@ -50,6 +50,7 @@ impl Executor {
         let mut chunks = StatementChunks::default();
         let mut vars = HashMap::new();
         let mut step = 1;
+        let mut host_calls = Vec::new();
         let mut bytes = 0;
         let mut completed_lines = 0;
         let mut chunk_actions = self.action_serial;
@@ -97,7 +98,7 @@ impl Executor {
                 let state = repl
                     .take()
                     .unwrap()
-                    .feed_start(&sdk.source, inputs, PrintWriter::Disabled)
+                    .feed_start(&chunks::lenient_imports(&sdk.source)?, inputs, PrintWriter::Disabled)
                     .map_err(|e| format!("SDK prelude: {}", e.error))?;
                 match state {
                     ReplProgress::Complete { repl: next, .. } => repl = Some(next),
@@ -147,6 +148,7 @@ impl Executor {
                     } else {
                         source.clone()
                     };
+                    let guarded = chunks::lenient_imports(&guarded)?;
                     let code = "
 "
                     .repeat(start - 1)
@@ -190,6 +192,8 @@ impl Executor {
                                     step = line_offsets
                                         .partition_point(|offset| *offset <= self.call_position);
                                 }
+                                let host_started = Instant::now();
+                                let settle_before = self.surface.settle_time_ms();
                                 let checks = plan.segment(self.call_position, &call.function_name);
                                 let host_deadline = (Instant::now() + webjit_cdp::budget::HOST_CALL).min(deadline);
                                 let validation = tokio::time::timeout_at(host_deadline.into(), self.validate_literals(checks)).await;
@@ -211,20 +215,23 @@ impl Executor {
                                     );
                                     continue;
                                 }
+                                let mut derived_values = Vec::new();
                                 if call.function_name == "done" {
                                     self.host_budget.charge(derivations.allocation_allowance())?;
-                                    if let Some(answer) = derivations.answer(program_source, &module.syntax().body, self.call_position) {
-                                        // Only publish a derivation that equals the VM's actual result.
+                                    if let Some((value, evidence)) = derivations.answer(program_source, &module.syntax().body, self.call_position) {
+                                        // Shadow evaluation may only contribute proved leaves after
+                                        // the entire reconstructed value matches the VM's actual result.
                                         let actual = arg(&call.args, 0, "answer").and_then(|v| object_json(v, 0).ok());
-                                        if actual.as_ref().is_some_and(|v| v.as_str().map(str::to_owned).unwrap_or_else(|| v.to_string()) == answer) {
-                                            self.host_budget.charge(answer.len())?;
-                                            self.evidence.push(answer);
+                                        if actual.as_ref() == Some(&value) {
+                                            for leaf in &evidence { self.host_budget.json(leaf)?; }
+                                            derived_values = evidence;
                                         }
                                     }
                                 }
+                                let validation_ms = host_started.elapsed().as_secs_f64() * 1000.;
                                 let result = tokio::time::timeout_at(
                                     host_deadline.into(),
-                                    self.python_host(&call.function_name, &call.args, &mut vars),
+                                    self.python_host(&call.function_name, &call.args, &mut vars, &derived_values),
                                 )
                                 .await
                                 .unwrap_or_else(|_| {
@@ -233,7 +240,11 @@ impl Executor {
                                     self.failure = Some(RuntimeFailure { class: FailureClass::Budget, phase: self.dispatch_phase, message: message.clone() });
                                     Err(message)
                                 });
-                                if call.function_name == "table" {
+                                host_calls.push(serde_json::json!({"name":call.function_name,"step":step,
+                                    "wall_ms":host_started.elapsed().as_secs_f64()*1000.,"validation_ms":validation_ms,
+                                    "settle_ms":settle_before.zip(self.surface.settle_time_ms()).map(|(a,b)| (b-a).max(0.)),
+                                    "success":result.is_ok()}));
+                                if matches!(call.function_name.as_str(), "table" | "fetch" | "read" | "read_all" | "read_lines" | "read_re" | "find" | "state" | "parallel_read") {
                                     if let Ok(value) = &result {
                                         self.charge_object(value.as_ref())?;
                                         derivations.table(self.call_position, object_json(value.as_ref(), 0)?);
@@ -358,6 +369,7 @@ impl Executor {
             step,
             vars,
             env_ms: self.env_ms,
+            host_calls,
             observations: self.observations,
             parallel_segments: self.parallel_segments,
             effects: std::mem::take(&mut self.effects),

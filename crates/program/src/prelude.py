@@ -1,6 +1,28 @@
 import re, json, math
 
 
+_strict_json_loads = json.loads
+
+
+def _lenient_json_loads(s, **kwargs):
+    if isinstance(s, (dict, list)):
+        return s
+    return _strict_json_loads(s, **kwargs)
+
+
+class _LenientJson:
+    def __init__(self):
+        self.loads = _lenient_json_loads
+        self.dumps = json.dumps
+        self.load = json.load
+        self.dump = json.dump
+        self.JSONDecodeError = json.JSONDecodeError
+
+
+_webjit_json = _LenientJson()
+json = _webjit_json
+
+
 def _cell_value(value):
     if isinstance(value, dict):
         typed = value.get('typed')

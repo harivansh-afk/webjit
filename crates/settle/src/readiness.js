@@ -1,5 +1,10 @@
 (() => {
-  if (window.__webjitQuiet) return;
+  if (window.__webjitQuiet) {
+    // A tab instrumented by an older CLI keeps its hook until navigation.
+    // Let the new action boundary leave that document without a TypeError.
+    window.__webjitQuiet.restart ||= window.__webjitQuiet.touch;
+    return;
+  }
   const q = window.__webjitQuiet = {pending: 0, mutations: 0, requests: 0, workMs: 0, version: 0, certified: -1, listeners: new Set()};
   // Streaming DOM digest: no full outerHTML or retained document strings per
   // action. A ceiling fails before dispatch instead of comparing an excerpt.
@@ -37,7 +42,14 @@
   const nativeChannel = MessageChannel;
   const microtask = queueMicrotask.bind(window);
   q.lastChange = performance.now();
-  const touch = q.touch = () => { q.lastChange = performance.now(); q.version++; for (const f of Array.from(q.listeners)) f(); };
+  const notify = () => { for (const f of Array.from(q.listeners)) f(); };
+  const touch = q.touch = () => { q.lastChange = performance.now(); q.version++; notify(); };
+  // Admit startup/action data work for a bounded window, not until the network
+  // goes silent. A poll may return headers and then stream forever. Its eventual
+  // DOM writes still invalidate the certificate after it leaves this cohort.
+  const requestWindowMs = 500;
+  q.requestUntil = performance.now() + requestWindowMs;
+  q.restart = () => { q.requestUntil = performance.now() + requestWindowMs; touch(); };
   addEventListener('scroll', touch, true);
   addEventListener('resize', touch);
   const observed = new WeakSet();
@@ -104,6 +116,10 @@
     }
     return false;
   };
+  // Admitted data requests are a bounded cohort of navigation/action work, not
+  // a network-idle condition. Autonomous post-load fetch/XHR share a shorter
+  // tail from load; input and explicit agent scripts keep the whole window
+  // for the data work they start.
   const backgroundTailMs = 100;
   let scheduled = 0, strictCallback = 0;
   let loadedAt = document.readyState === 'complete' ? performance.now() : null;
@@ -118,32 +134,59 @@
     };
     channel.port2.postMessage(null);
   }, {once:true});
-  const start = () => {
-    q.pending++; q.requests++; touch();
-    let done = false, timer;
-    const end = () => {
+  q.actionAt = -Infinity;
+  q.markAction = () => { q.actionAt = performance.now(); q.restart(); };
+  const owned = () => performance.now() <= q.actionAt + requestWindowMs;
+  q.inflight = new Map();
+  let requestId = 0;
+  const start = (url, bodyRead) => {
+    q.requests++;
+    // Past the admission window a request is never a fence; its eventual DOM
+    // writes still invalidate the certificate.
+    if (performance.now() > q.requestUntil) return () => {};
+    const id = ++requestId;
+    q.inflight.set(id, {url: String(url)});
+    q.pending++; notify();
+    let done = false, timer = null;
+    const finish = expired => {
       if (done) return;
-      done = true; q.cancelTimer(timer); q.pending--; touch();
+      done = true; q.cancelTimer(timer); q.inflight.delete(id); q.pending--;
+      // Completion without a DOM effect keeps the certificate. An expired
+      // fetch is still open: its headers may be about to start a tracked body
+      // read, so the certificate needs a fresh quiet interval. XHR completes
+      // atomically at loadend and needs none.
+      if (expired && bodyRead) touch(); else notify();
     };
-    // Only autonomous post-load requests share this tail. Never expire work
-    // dispatched by an input, the parser, or scheduled callbacks.
-    // Expiry merely allows an idle checkpoint: busy UI/frameworks still veto it.
-    if (loadFinished && !q.action && !q.userWork && !scheduled)
-      timer = q.timer(end, Math.max(0, (loadedAt ?? performance.now()) + backgroundTailMs - performance.now()));
-    return end;
+    let expiry = requestWindowMs;
+    // Only autonomous post-load requests share the tail. Input, parser,
+    // load-handler and scheduled-callback requests keep the whole cohort
+    // window. Expiry merely allows an idle checkpoint: busy UI/frameworks
+    // still veto it.
+    if (!owned() && loadFinished && !scheduled) expiry = Math.min(expiry, Math.max(0, loadedAt + backgroundTailMs - performance.now()));
+    timer = q.timer(() => finish(true), expiry);
+    return () => finish(false);
   };
   const f = window.fetch;
-  window.fetch = function(...a) { const end = start(); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
-  const send = XMLHttpRequest.prototype.send;
+  window.fetch = function(...a) { const end = start(a[0] && a[0].url || a[0], true); try { return f.apply(this, a).finally(end); } catch (e) { end(); throw e; } };
+  const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+  const urls = new WeakMap();
+  XMLHttpRequest.prototype.open = function(method, url, ...args) {
+    const result = open.call(this, method, url, ...args);
+    urls.set(this, typeof url === 'string' ? url : 'XMLHttpRequest'); return result;
+  };
   XMLHttpRequest.prototype.send = function(...a) {
-    const fin = start();
+    const fin = start(urls.get(this) || "XMLHttpRequest");
     this.addEventListener('loadend', fin, {once: true});
     try { return send.apply(this, a); } catch (e) { fin(); throw e; }
   };
-  // Track one-shot work, including chained hydration timers, idle work and
-  // React's MessageChannel scheduler. Completion runs after callback microtasks.
-  const begin = () => { scheduled++; q.pending++; touch(); };
-  const complete = () => microtask(() => { scheduled--; q.pending--; touch(); });
+  // Track one-shot work, including chained hydration timers, idle work, body
+  // reads and React's MessageChannel scheduler. Completion runs after callback
+  // microtasks. Pending work gates readiness while it runs, but a callback with
+  // no DOM effect must not change the content generation or restart DOM
+  // stability: performance observers can schedule callbacks during an AX
+  // capture, and treating those as mutations causes an endless re-lift.
+  const begin = () => { scheduled++; q.pending++; notify(); };
+  const complete = () => microtask(() => { scheduled--; q.pending--; notify(); });
   // fetch resolves at headers. Consuming a response body may finish in a later
   // task; retain that work without cloning or buffering response bytes ourselves.
   for (const name of ['text','json','arrayBuffer','blob','formData','bytes']) {
@@ -160,10 +203,11 @@
     window[name] = function(callback, ...args) {
       // Preserve main's exclusion of long housekeeping timers.
       if (name === 'setTimeout' && Number(args[0]) >= 2000) return schedule(callback, ...args);
-      // Deferred page initialization and its timer chains stay strict. Only
-      // autonomous post-load timeouts may outlive this observation's tail.
+      // Deferred page initialization and its timer chains stay strict, bounded
+      // to two seconds each. Only autonomous post-load timeouts may outlive
+      // this observation's tail.
       const background = name === 'setTimeout' && loadFinished &&
-        !q.action && !q.userWork && !strictCallback && !q.frameworkBusy() && !q.scanBusy();
+        !owned() && !strictCallback && !q.frameworkBusy() && !q.scanBusy();
       begin(); let id;
       const entry = {active: true, expiry: null};
       const release = () => { if (entry.active) { entry.active = false; complete(); } };
@@ -179,7 +223,7 @@
           finally { if (!background) microtask(() => { strictCallback--; }); release(); }
         }, ...args);
         work.set(id, entry);
-        if (background) entry.expiry = q.timer(release, Math.max(0, loadedAt + backgroundTailMs - performance.now()));
+        entry.expiry = q.timer(release, background ? Math.max(0, loadedAt + backgroundTailMs - performance.now()) : 2000);
         return id;
       } catch (error) { release(); throw error; }
     };
@@ -241,8 +285,8 @@
     // Server data alone is not evidence of an outstanding client hydration.
     return false;
   };
-  q.reason = () => !loadFinished || document.readyState !== 'complete' ? 'document' : q.pending ? 'scheduled-work:' + q.pending :
-    performance.now() - q.lastChange < 150 ? 'mutation-or-request-quiescence' : q.frameworkBusy() ? 'hydration' : q.scanBusy();
+  q.reason = () => !loadFinished || document.readyState !== 'complete' ? 'document' : q.inflight.size ? 'requests:' + Array.from(q.inflight.values(), r => r.url).join(',') : q.pending ? 'scheduled-work:' + q.pending :
+    performance.now() - q.lastChange < 150 ? 'dom-quiescence' : q.frameworkBusy() ? 'hydration' : q.scanBusy();
   let checkpoint = false;
   q.checkpoint = () => {
     if (checkpoint || q.pending || !loadFinished || document.readyState !== 'complete' || q.ready()) return;
@@ -257,7 +301,6 @@
       checkpoint = false;
       const ready = q.version === version && !q.pending && !q.frameworkBusy() && !q.scanBusy();
       if (ready) q.certified = version;
-      const notify = () => { for (const f of Array.from(q.listeners)) f(); };
       // A persistent busy indicator must not spin native tasks. Work/mutations
       // wake listeners directly; recheck CSS/decorative busy transitions too.
       if (ready || q.version !== version || q.pending) notify();
@@ -276,7 +319,7 @@
   };
   q.ready = () => loadFinished && document.readyState === 'complete' && !q.pending && q.certified === q.version && !q.frameworkBusy();
   q.stamp = () => q.ready() ? [performance.timeOrigin, q.version] : null;
-  addEventListener('DOMContentLoaded', touch); addEventListener('load', touch);
+  addEventListener('DOMContentLoaded', q.restart); addEventListener('load', touch);
   // Frame replacement is not a mutation of its owner element.
   addEventListener('load', event => { if (event.target?.matches?.('iframe,frame')) touch(); }, true);
   try { new PerformanceObserver(list => { for (const entry of list.getEntries()) q.workMs += entry.duration; }).observe({type: 'longtask', buffered: true}); } catch (_) {}

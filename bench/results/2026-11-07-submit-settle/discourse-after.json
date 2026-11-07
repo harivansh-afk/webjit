@@ -1,0 +1,98 @@
+{
+  "binary": "/home/rathi/Documents/Git/webjit/.worktrees/discourse-settle/.local/submit-settle/webjit-after",
+  "load_before": [
+    39.65234375,
+    54.13330078125,
+    58.431640625
+  ],
+  "cases": {
+    "discourse": {
+      "median": 3.360790665,
+      "p90": 4.378129897,
+      "runs": [
+        {
+          "wall_s": 4.378129897,
+          "success": true,
+          "url": "https://meta.discourse.org/latest?order=created",
+          "error": null,
+          "ready": true,
+          "read": {
+            "wall_s": 0.594255701,
+            "success": true,
+            "topics": "30",
+            "error": null,
+            "complete": true
+          }
+        },
+        {
+          "wall_s": 2.830776821,
+          "success": true,
+          "url": "https://meta.discourse.org/latest?order=created",
+          "error": null,
+          "ready": true,
+          "read": {
+            "wall_s": 0.488049867,
+            "success": true,
+            "topics": "30",
+            "error": null,
+            "complete": true
+          }
+        },
+        {
+          "wall_s": 2.979169738,
+          "success": true,
+          "url": "https://meta.discourse.org/latest?order=created",
+          "error": null,
+          "ready": true,
+          "read": {
+            "wall_s": 0.399923928,
+            "success": true,
+            "topics": "30",
+            "error": null,
+            "complete": true
+          }
+        },
+        {
+          "wall_s": 3.631889335,
+          "success": true,
+          "url": "https://meta.discourse.org/latest?order=created",
+          "error": null,
+          "ready": true,
+          "read": {
+            "wall_s": 0.580540279,
+            "success": true,
+            "topics": "30",
+            "error": null,
+            "complete": true
+          }
+        },
+        {
+          "wall_s": 3.360790665,
+          "success": true,
+          "url": "https://meta.discourse.org/latest?order=created",
+          "error": null,
+          "ready": true,
+          "read": {
+            "wall_s": 1.089756592,
+            "success": true,
+            "topics": "30",
+            "error": null,
+            "complete": true
+          }
+        }
+      ]
+    }
+  },
+  "sha256": "dcb5895dc43fa830dacf90042724ed598a45026fa122557e6308098605d91d8b",
+  "browser": {
+    "headless": true,
+    "browser_kind": "Stock",
+    "port": 40123,
+    "version": "Chromium 149.0.7827.114"
+  },
+  "load_after": [
+    42.91259765625,
+    53.73681640625,
+    58.185546875
+  ]
+}

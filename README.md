@@ -81,7 +81,7 @@ Sessions use new background tabs sharing that profile's login, cookies and accou
 ## Optional Claude Code hook
 
 `webjit hook install` prepares URL prompts before the agent's turn; add `--global` for user settings.
-Read-only matches can replay in the hook; it never executes saved writes. Explicit write reuse needs `confirm_writes=True` and user authorization.
+Read-only matches can replay in the hook; it never executes saved writes. Explicit write reuse needs `confirm_writes=True` and user authorization. Write contracts cover fills, selections, key actions and control clicks (including form submit buttons), plus program-issued non-GET/HEAD fetches and GraphQL mutations or unproven operations. Arbitrary JavaScript remains unclassified. Resolved HTTP(S) link clicks are navigation; page-initiated telemetry and polling do not turn navigation into a write. Contracts check the control's role/name and form association, then its observed effect. Explicit slot bindings update the corresponding request values and destination path/query values; unrelated page text, focus and autocomplete IDs are not target identity. Older hashed write contracts require a fresh recording.
 `webjit hook uninstall` removes it. See the [hook reference](docs/REFERENCE.md#prompt-hook).
 
 ## Benchmarks

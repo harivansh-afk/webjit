@@ -1,0 +1,786 @@
+{
+  "note": "After bounding requests, before separating pending work from DOM generation. Stack indices refer to stacks.",
+  "url": "https://meta.discourse.org/latest?order=created",
+  "stacks": [
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at MutationObserver.observe.subtree (<anonymous>:74:97)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at N (https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:4429)\n    at Q (https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:5120)\n    at K (https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:5094)\n    at https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:1658",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:8624\n    at https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:2245\n    at https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:1969\n    at https://meta.discourse.org/plugins/discourse-client-performance/javascripts/discourse-client-performance.js?v=a7b922e8787e07682fc55636ddbe93c4307c315489def4c7a44d5d46bf814e3c:5:3155\n    at Array.forEach (<anonymous>)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at <anonymous>:149:57",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at Ue (https://global.discourse-cdn.com/meta/assets/br/chunk-jmmzc1no.digested.js:12:26942)\n    at https://global.discourse-cdn.com/meta/assets/br/chunk-jmmzc1no.digested.js:15:14707",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at q.restart (<anonymous>:52:77)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at e (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:102:2562)\n    at Object.start (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:102:2973)\n    at Object.subscribe (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:102:3138)\n    at fG.establishChannels (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:85:31562)\n    at https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:85:42498\n    at Wi (https://global.discourse-cdn.com/meta/assets/br/chunk-jcceqytm.digested.js:4:10650)\n    at https://global.discourse-cdn.com/meta/assets/br/chunk-jcceqytm.digested.js:4:11117\n    at invoke (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:45529)\n    at Do.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:44613)\n    at Oo.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:46325)\n    at ns._end (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:51173)\n    at _boundAutorunEnd (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:47997)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at Object.setTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:43172)\n    at ns._installTimerTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:53093)\n    at ns._reinstallTimerTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52786)\n    at ns._later (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52037)\n    at ns.later (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:49899)\n    at Ss (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:54604)\n    at NG.<anonymous> (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:55:131437)\n    at mn (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:14975)\n    at NG.trigger (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:57444)\n    at https://global.discourse-cdn.com/meta/assets/br/chunk-jcceqytm.digested.js:4:79067\n    at invoke (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:45519)\n    at Do.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:44613)\n    at Oo.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:46325)\n    at ns._end (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:51173)\n    at _boundAutorunEnd (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:47997)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at start (<anonymous>:131:18)\n    at window.fetch (<anonymous>:134:46)\n    at VG (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:85:48387)\n    at NG.handleRouteDidChange (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:89:42230)\n    at mn (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:14975)\n    at NG.trigger (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:57444)\n    at https://global.discourse-cdn.com/meta/assets/br/chunk-jcceqytm.digested.js:4:79067\n    at invoke (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:45519)\n    at Do.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:44613)\n    at Oo.flush (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:46325)\n    at ns._end (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:51173)\n    at _boundAutorunEnd (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:47997)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at source.postMessage (<anonymous>:182:9)\n    at https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:24:116135",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at Object.setTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:43172)\n    at ns._installTimerTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:53093)\n    at ns._reinstallTimerTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52786)\n    at ns._later (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52037)\n    at ns.debounce (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:50233)\n    at ws (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:54679)\n    at J (https://global.discourse-cdn.com/meta/assets/br/chunk-earq0jcu.digested.js:1:25082)\n    at ZP.debouncedRecalculateHeaderOffset (https://global.discourse-cdn.com/meta/assets/br/discourse-mr5xoqzz.digested.js:26:153699)\n    at ns._run (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:51666)\n    at ns._join (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:51486)\n    at ns.join (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:49293)\n    at fs (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:54216)\n    at ResizeObserver.<anonymous> (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:54263)",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at end (<anonymous>:124:72)\n    at <anonymous>:134:123\n    at <anonymous>",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at begin (<anonymous>:148:38)\n    at window.<computed> (<anonymous>:154:7)\n    at Object.setTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:43172)\n    at ns._installTimerTimeout (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:53093)\n    at ns._scheduleExpiredTimers (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52707)\n    at ns._runExpiredTimers (https://global.discourse-cdn.com/meta/assets/br/chunk-n4aw3z40.digested.js:1:52422)\n    at <anonymous>:159:59",
+    "Error\n    at <anonymous>:1:252\n    at invalidate (<anonymous>:45:84)\n    at q.touch (<anonymous>:46:69)\n    at q.setScope (<anonymous>:78:66)\n    at <anonymous>:1:15"
+  ],
+  "events": [
+    {
+      "at": 459,
+      "pending": 0,
+      "mutations": 40,
+      "version": 1,
+      "stack": 0
+    },
+    {
+      "at": 466,
+      "pending": 0,
+      "mutations": 148,
+      "version": 2,
+      "stack": 0
+    },
+    {
+      "at": 467.09999990463257,
+      "pending": 0,
+      "mutations": 200,
+      "version": 3,
+      "stack": 0
+    },
+    {
+      "at": 467.5,
+      "pending": 0,
+      "mutations": 204,
+      "version": 4,
+      "stack": 0
+    },
+    {
+      "at": 467.7000000476837,
+      "pending": 0,
+      "mutations": 207,
+      "version": 5,
+      "stack": 0
+    },
+    {
+      "at": 467.89999985694885,
+      "pending": 0,
+      "mutations": 210,
+      "version": 6,
+      "stack": 0
+    },
+    {
+      "at": 468.09999990463257,
+      "pending": 0,
+      "mutations": 213,
+      "version": 7,
+      "stack": 0
+    },
+    {
+      "at": 468.2000000476837,
+      "pending": 0,
+      "mutations": 216,
+      "version": 8,
+      "stack": 0
+    },
+    {
+      "at": 472.7999999523163,
+      "pending": 0,
+      "mutations": 219,
+      "version": 9,
+      "stack": 0
+    },
+    {
+      "at": 473.2000000476837,
+      "pending": 0,
+      "mutations": 222,
+      "version": 10,
+      "stack": 0
+    },
+    {
+      "at": 473.39999985694885,
+      "pending": 0,
+      "mutations": 225,
+      "version": 11,
+      "stack": 0
+    },
+    {
+      "at": 473.59999990463257,
+      "pending": 0,
+      "mutations": 228,
+      "version": 12,
+      "stack": 0
+    },
+    {
+      "at": 473.7999999523163,
+      "pending": 0,
+      "mutations": 231,
+      "version": 13,
+      "stack": 0
+    },
+    {
+      "at": 473.89999985694885,
+      "pending": 0,
+      "mutations": 234,
+      "version": 14,
+      "stack": 0
+    },
+    {
+      "at": 474,
+      "pending": 0,
+      "mutations": 237,
+      "version": 15,
+      "stack": 0
+    },
+    {
+      "at": 474.09999990463257,
+      "pending": 0,
+      "mutations": 240,
+      "version": 16,
+      "stack": 0
+    },
+    {
+      "at": 474.2000000476837,
+      "pending": 0,
+      "mutations": 243,
+      "version": 17,
+      "stack": 0
+    },
+    {
+      "at": 474.2999999523163,
+      "pending": 0,
+      "mutations": 246,
+      "version": 18,
+      "stack": 0
+    },
+    {
+      "at": 474.39999985694885,
+      "pending": 0,
+      "mutations": 249,
+      "version": 19,
+      "stack": 0
+    },
+    {
+      "at": 474.59999990463257,
+      "pending": 0,
+      "mutations": 252,
+      "version": 20,
+      "stack": 0
+    },
+    {
+      "at": 474.59999990463257,
+      "pending": 0,
+      "mutations": 255,
+      "version": 21,
+      "stack": 0
+    },
+    {
+      "at": 474.7000000476837,
+      "pending": 0,
+      "mutations": 258,
+      "version": 22,
+      "stack": 0
+    },
+    {
+      "at": 474.89999985694885,
+      "pending": 0,
+      "mutations": 261,
+      "version": 23,
+      "stack": 0
+    },
+    {
+      "at": 475,
+      "pending": 0,
+      "mutations": 264,
+      "version": 24,
+      "stack": 0
+    },
+    {
+      "at": 475.09999990463257,
+      "pending": 0,
+      "mutations": 267,
+      "version": 25,
+      "stack": 0
+    },
+    {
+      "at": 475.2999999523163,
+      "pending": 0,
+      "mutations": 270,
+      "version": 26,
+      "stack": 0
+    },
+    {
+      "at": 475.39999985694885,
+      "pending": 0,
+      "mutations": 273,
+      "version": 27,
+      "stack": 0
+    },
+    {
+      "at": 475.39999985694885,
+      "pending": 0,
+      "mutations": 276,
+      "version": 28,
+      "stack": 0
+    },
+    {
+      "at": 475.59999990463257,
+      "pending": 0,
+      "mutations": 279,
+      "version": 29,
+      "stack": 0
+    },
+    {
+      "at": 475.7000000476837,
+      "pending": 0,
+      "mutations": 282,
+      "version": 30,
+      "stack": 0
+    },
+    {
+      "at": 475.7999999523163,
+      "pending": 0,
+      "mutations": 285,
+      "version": 31,
+      "stack": 0
+    },
+    {
+      "at": 482.89999985694885,
+      "pending": 0,
+      "mutations": 291,
+      "version": 32,
+      "stack": 0
+    },
+    {
+      "at": 493,
+      "pending": 0,
+      "mutations": 461,
+      "version": 33,
+      "stack": 0
+    },
+    {
+      "at": 497.2999999523163,
+      "pending": 0,
+      "mutations": 498,
+      "version": 34,
+      "stack": 0
+    },
+    {
+      "at": 497.7000000476837,
+      "pending": 0,
+      "mutations": 506,
+      "version": 35,
+      "stack": 0
+    },
+    {
+      "at": 508.09999990463257,
+      "pending": 0,
+      "mutations": 575,
+      "version": 36,
+      "stack": 0
+    },
+    {
+      "at": 512,
+      "pending": 0,
+      "mutations": 576,
+      "version": 37,
+      "stack": 0
+    },
+    {
+      "at": 542.0999999046326,
+      "pending": 0,
+      "mutations": 587,
+      "version": 38,
+      "stack": 0
+    },
+    {
+      "at": 911.3999998569489,
+      "pending": 0,
+      "mutations": 589,
+      "version": 39,
+      "stack": 0
+    },
+    {
+      "at": 1380.0999999046326,
+      "pending": 0,
+      "mutations": 593,
+      "version": 40,
+      "stack": 0
+    },
+    {
+      "at": 1393.5,
+      "pending": 0,
+      "mutations": 595,
+      "version": 41,
+      "stack": 0
+    },
+    {
+      "at": 1425.5999999046326,
+      "pending": 0,
+      "mutations": 615,
+      "version": 42,
+      "stack": 0
+    },
+    {
+      "at": 1462.7999999523163,
+      "pending": 0,
+      "mutations": 653,
+      "version": 43,
+      "stack": 0
+    },
+    {
+      "at": 1531.2000000476837,
+      "pending": 0,
+      "mutations": 661,
+      "version": 44,
+      "stack": 0
+    },
+    {
+      "at": 1580.0999999046326,
+      "pending": 0,
+      "mutations": 679,
+      "version": 45,
+      "stack": 0
+    },
+    {
+      "at": 1639.0999999046326,
+      "pending": 0,
+      "mutations": 775,
+      "version": 46,
+      "stack": 0
+    },
+    {
+      "at": 1639.7999999523163,
+      "pending": 0,
+      "mutations": 799,
+      "version": 47,
+      "stack": 0
+    },
+    {
+      "at": 1640,
+      "pending": 0,
+      "mutations": 802,
+      "version": 48,
+      "stack": 0
+    },
+    {
+      "at": 1640.2000000476837,
+      "pending": 0,
+      "mutations": 806,
+      "version": 49,
+      "stack": 0
+    },
+    {
+      "at": 1640.3999998569489,
+      "pending": 0,
+      "mutations": 809,
+      "version": 50,
+      "stack": 0
+    },
+    {
+      "at": 2187.2999999523163,
+      "pending": 1,
+      "mutations": 809,
+      "version": 51,
+      "stack": 1
+    },
+    {
+      "at": 2187.5,
+      "pending": 2,
+      "mutations": 809,
+      "version": 52,
+      "stack": 2
+    },
+    {
+      "at": 2204,
+      "pending": 1,
+      "mutations": 809,
+      "version": 53,
+      "stack": 3
+    },
+    {
+      "at": 2218.0999999046326,
+      "pending": 0,
+      "mutations": 809,
+      "version": 54,
+      "stack": 3
+    },
+    {
+      "at": 2457.2999999523163,
+      "pending": 1,
+      "mutations": 809,
+      "version": 55,
+      "stack": 4
+    },
+    {
+      "at": 2718.5999999046326,
+      "pending": 1,
+      "mutations": 810,
+      "version": 56,
+      "stack": 0
+    },
+    {
+      "at": 2724.7000000476837,
+      "pending": 1,
+      "mutations": 810,
+      "version": 57,
+      "stack": 5
+    },
+    {
+      "at": 2726.399999856949,
+      "pending": 0,
+      "mutations": 810,
+      "version": 58,
+      "stack": 3
+    },
+    {
+      "at": 2726.5999999046326,
+      "pending": 0,
+      "mutations": 810,
+      "version": 59,
+      "stack": 6
+    },
+    {
+      "at": 2816.5,
+      "pending": 1,
+      "mutations": 810,
+      "version": 60,
+      "stack": 7
+    },
+    {
+      "at": 2968.2999999523163,
+      "pending": 1,
+      "mutations": 823,
+      "version": 61,
+      "stack": 0
+    },
+    {
+      "at": 2968.399999856949,
+      "pending": 0,
+      "mutations": 823,
+      "version": 62,
+      "stack": 3
+    },
+    {
+      "at": 2995.399999856949,
+      "pending": 1,
+      "mutations": 823,
+      "version": 63,
+      "stack": 8
+    },
+    {
+      "at": 2996.399999856949,
+      "pending": 2,
+      "mutations": 823,
+      "version": 64,
+      "stack": 9
+    },
+    {
+      "at": 3003.0999999046326,
+      "pending": 2,
+      "mutations": 825,
+      "version": 65,
+      "stack": 0
+    },
+    {
+      "at": 4373.399999856949,
+      "pending": 2,
+      "mutations": 6582,
+      "version": 66,
+      "stack": 0
+    },
+    {
+      "at": 4436.700000047684,
+      "pending": 2,
+      "mutations": 6586,
+      "version": 67,
+      "stack": 0
+    },
+    {
+      "at": 4701.899999856949,
+      "pending": 2,
+      "mutations": 7430,
+      "version": 68,
+      "stack": 0
+    },
+    {
+      "at": 4836.700000047684,
+      "pending": 3,
+      "mutations": 7430,
+      "version": 69,
+      "stack": 10
+    },
+    {
+      "at": 4936.299999952316,
+      "pending": 4,
+      "mutations": 7430,
+      "version": 70,
+      "stack": 11
+    },
+    {
+      "at": 4936.599999904633,
+      "pending": 3,
+      "mutations": 7430,
+      "version": 71,
+      "stack": 3
+    },
+    {
+      "at": 5118.5,
+      "pending": 2,
+      "mutations": 7430,
+      "version": 72,
+      "stack": 12
+    },
+    {
+      "at": 5251.899999856949,
+      "pending": 2,
+      "mutations": 7665,
+      "version": 73,
+      "stack": 0
+    },
+    {
+      "at": 6013.599999904633,
+      "pending": 2,
+      "mutations": 8173,
+      "version": 74,
+      "stack": 0
+    },
+    {
+      "at": 6117.799999952316,
+      "pending": 2,
+      "mutations": 8287,
+      "version": 75,
+      "stack": 0
+    },
+    {
+      "at": 6317.099999904633,
+      "pending": 2,
+      "mutations": 8368,
+      "version": 76,
+      "stack": 0
+    },
+    {
+      "at": 6317.700000047684,
+      "pending": 1,
+      "mutations": 8368,
+      "version": 77,
+      "stack": 3
+    },
+    {
+      "at": 6322.099999904633,
+      "pending": 2,
+      "mutations": 8368,
+      "version": 78,
+      "stack": 13
+    },
+    {
+      "at": 6344.799999952316,
+      "pending": 2,
+      "mutations": 8373,
+      "version": 79,
+      "stack": 0
+    },
+    {
+      "at": 6344.899999856949,
+      "pending": 1,
+      "mutations": 8373,
+      "version": 80,
+      "stack": 3
+    },
+    {
+      "at": 6404.200000047684,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 81,
+      "stack": 0
+    },
+    {
+      "at": 6434.200000047684,
+      "pending": 2,
+      "mutations": 8374,
+      "version": 82,
+      "stack": 1
+    },
+    {
+      "at": 6499.599999904633,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 83,
+      "stack": 3
+    },
+    {
+      "at": 6608,
+      "pending": 2,
+      "mutations": 8374,
+      "version": 84,
+      "stack": 1
+    },
+    {
+      "at": 6619.399999856949,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 85,
+      "stack": 3
+    },
+    {
+      "at": 7831.899999856949,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 86,
+      "stack": 3
+    },
+    {
+      "at": 8080.299999952316,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 87,
+      "stack": 1
+    },
+    {
+      "at": 8096.299999952316,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 88,
+      "stack": 3
+    },
+    {
+      "at": 8599.299999952316,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 89,
+      "stack": 1
+    },
+    {
+      "at": 8603.099999904633,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 90,
+      "stack": 3
+    },
+    {
+      "at": 9100.099999904633,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 91,
+      "stack": 14
+    },
+    {
+      "at": 9340,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 92,
+      "stack": 1
+    },
+    {
+      "at": 9352.5,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 93,
+      "stack": 3
+    },
+    {
+      "at": 9581.5,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 94,
+      "stack": 1
+    },
+    {
+      "at": 9585.899999856949,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 95,
+      "stack": 3
+    },
+    {
+      "at": 9924.099999904633,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 96,
+      "stack": 1
+    },
+    {
+      "at": 9933.5,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 97,
+      "stack": 3
+    },
+    {
+      "at": 9944.299999952316,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 98,
+      "stack": 1
+    },
+    {
+      "at": 9953.299999952316,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 99,
+      "stack": 3
+    },
+    {
+      "at": 10214.899999856949,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 100,
+      "stack": 1
+    },
+    {
+      "at": 10222.099999904633,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 101,
+      "stack": 3
+    },
+    {
+      "at": 10467.299999952316,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 102,
+      "stack": 1
+    },
+    {
+      "at": 10469.099999904633,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 103,
+      "stack": 3
+    },
+    {
+      "at": 10731.099999904633,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 104,
+      "stack": 1
+    },
+    {
+      "at": 10739.299999952316,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 105,
+      "stack": 3
+    },
+    {
+      "at": 10975.399999856949,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 106,
+      "stack": 1
+    },
+    {
+      "at": 10986.099999904633,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 107,
+      "stack": 3
+    },
+    {
+      "at": 11312.099999904633,
+      "pending": 1,
+      "mutations": 8374,
+      "version": 108,
+      "stack": 1
+    },
+    {
+      "at": 11319.399999856949,
+      "pending": 0,
+      "mutations": 8374,
+      "version": 109,
+      "stack": 3
+    }
+  ]
+}
