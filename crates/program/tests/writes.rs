@@ -14,6 +14,7 @@ struct Page {
     drift: AtomicUsize,
     submitted: AtomicUsize,
     inert: AtomicUsize,
+    action_error: std::sync::Mutex<Option<&'static str>>,
     message: std::sync::Mutex<String>,
 }
 #[async_trait::async_trait]
@@ -63,6 +64,10 @@ impl Surface for Page {
     async fn settle(&self) -> Result<bool, SurfaceError> {
         Ok(true)
     }
+    async fn js(&self, _: &str) -> Result<Value, SurfaceError> {
+        self.writes.fetch_add(1, Ordering::SeqCst);
+        Ok(json!("changed"))
+    }
     async fn fetch(
         &self,
         _: &str,
@@ -84,6 +89,9 @@ impl Surface for Page {
     }
     async fn click(&self, _: Ref) -> Result<Effect, SurfaceError> {
         self.writes.fetch_add(1, Ordering::SeqCst);
+        if let Some(message) = *self.action_error.lock().unwrap() {
+            return Err(SurfaceError::Action(message.into()));
+        }
         if self.inert.load(Ordering::SeqCst) == 0 {
             self.submitted.store(1, Ordering::SeqCst);
         }
@@ -403,4 +411,126 @@ async fn recorded_fetch_reports_classify_graphql_mutations_and_post_writes() {
         assert_eq!(result.status, Status::Done, "{}", result.reason);
         assert_eq!(write_kinds(source, &exec.action_outcomes), expected);
     }
+}
+
+#[tokio::test]
+async fn javascript_aliases_are_recorded_and_never_dispatch_on_stored_replay() {
+    for source in [
+        r#"done(js("fetch('/items', {method:'POST'})"))"#,
+        "send = js\ndone(send(\"fetch('/items', {method:'POST'})\"))",
+    ] {
+        let page = Arc::new(Page::default());
+        let mut fresh = Executor::new(page.clone()).with_sdk(None);
+        let result = fresh.run_python(source).await;
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+        assert_eq!(page.writes.load(Ordering::SeqCst), 1);
+        assert!(webjit_program::write_kinds(source, &fresh.action_outcomes)
+            .contains(&webjit_program::WriteKind::Unknown));
+        let proof = fresh.proof_summary().unwrap().clone();
+        for proof in [proof, Default::default()] {
+            let mut replay = Executor::new(page.clone())
+                .with_sdk(None)
+                .with_write_contracts(&proof);
+            let result = replay.run_python(source).await;
+            assert_eq!(result.status, Status::Deopt);
+            assert!(replay.write_contract_failed());
+            assert!(result.replay_prefix.is_none());
+            assert_eq!(page.writes.load(Ordering::SeqCst), 1);
+        }
+    }
+}
+
+#[tokio::test]
+async fn misleading_errors_after_commit_never_authorize_another_dispatch() {
+    for message in [
+        "target is offscreen",
+        "kInvalidDomNodeId",
+        "DOM.resolveNode timed out after commit",
+        "outside viewport",
+    ] {
+        let page = Arc::new(Page::default());
+        *page.action_error.lock().unwrap() = Some(message);
+        let mut executor = Executor::new(page.clone())
+            .with_sdk(None)
+            .with_reveal_target(Arc::new(|_| Box::pin(async { Ok(()) })));
+        let result = executor
+            .run_python("click('button Submit')\ndone('changed')")
+            .await;
+        assert_eq!(result.status, Status::Deopt);
+        assert_eq!(page.writes.load(Ordering::SeqCst), 1, "{message}");
+        assert!(result.replay_prefix.is_none());
+        let failure = result.failure.unwrap();
+        assert_eq!(failure.class, webjit_program::FailureClass::Action);
+        assert_eq!(failure.phase, webjit_program::DispatchPhase::Dispatched);
+        assert!(executor
+            .action_outcomes
+            .iter()
+            .any(|report| report["outcome"] == "no_effect"
+                && report["failure"]["phase"] == "dispatched"));
+    }
+}
+
+struct StoredJs {
+    proof: std::collections::BTreeMap<String, String>,
+}
+impl webjit_program::ReuseRegistry for StoredJs {
+    fn resolve(
+        &self,
+        _: &str,
+        _: &std::collections::BTreeMap<String, String>,
+    ) -> Result<webjit_program::ReuseProgram, String> {
+        Ok(webjit_program::ReuseProgram {
+            proof: self.proof.clone(),
+            site: "example.test".into(),
+            source: "send=js\ndone(send(\"fetch('/items', {method:'POST'})\"))".into(),
+        })
+    }
+    fn record(&self, _: &str, _: bool) {}
+}
+#[tokio::test]
+async fn nested_and_aliased_reuse_cannot_hide_javascript_or_stale_evidence() {
+    for proof in [
+        Default::default(),
+        std::collections::BTreeMap::from([("__webjit_runtime_contract:4".into(), "guard".into())]),
+    ] {
+        let page = Arc::new(Page::default());
+        let result = Executor::new(page.clone()).with_sdk(None)
+            .with_reuse(Arc::new(StoredJs {proof}))
+            .run_python("saved=reuse\ntry:\n    saved('child')\nexcept Exception:\n    pass\ndone('changed')").await;
+        assert_eq!(result.status, Status::Deopt, "{}", result.reason);
+        assert_eq!(page.writes.load(Ordering::SeqCst), 0);
+    }
+}
+
+#[tokio::test]
+async fn oversized_keyword_names_are_budgeted_before_error_rendering_or_dispatch() {
+    let page = Arc::new(Page::default());
+    let result = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_host_evidence_budget(64 * 1024)
+        .run_python("js(**{'x' * 20000: 'changed'})\ndone('changed')")
+        .await;
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("host_budget"), "{}", result.reason);
+    assert_eq!(page.writes.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn large_peer_errors_are_bounded_after_a_single_dispatch() {
+    let page = Arc::new(Page::default());
+    *page.action_error.lock().unwrap() =
+        Some(Box::leak("peer detail ".repeat(10000).into_boxed_str()));
+    let result = Executor::new(page.clone())
+        .with_sdk(None)
+        .with_host_evidence_budget(256 * 1024)
+        .run_python("click('button Submit')\ndone('changed')")
+        .await;
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("host_budget"), "{}", result.reason);
+    assert_eq!(page.writes.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        result.failure.unwrap().class,
+        webjit_program::FailureClass::Budget
+    );
+    assert!(result.replay_prefix.is_none());
 }

@@ -869,7 +869,10 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
         .store(
             "https://example.com Read invoice for first@example.com",
             "find('first@example.com')\ndone(read('article Invoice'))",
-            &BTreeMap::from([("invoice".into(), "read".into())]),
+            &BTreeMap::from([
+                ("invoice".into(), "read".into()),
+                ("__webjit_runtime_contract:4".into(), "guard".into()),
+            ]),
         )
         .unwrap();
     let id = registry.nearest("example.com", "read invoice", 1)[0]
@@ -910,7 +913,10 @@ async fn stored_reuse_runs_on_current_surface_and_preserves_outer_evidence() {
         .store(
             "https://example.com Read forged invoice",
             "fill('textbox Email', 'first@example.com')\ndone('fabricated 987654')",
-            &BTreeMap::from([("invoice".into(), "read".into())]),
+            &BTreeMap::from([
+                ("invoice".into(), "read".into()),
+                ("__webjit_runtime_contract:4".into(), "guard".into()),
+            ]),
         )
         .unwrap();
     let forged = registry.nearest("example.com", "Read forged invoice", 1)[0]
@@ -1151,7 +1157,8 @@ async fn rejected_grounding_can_materialize_focused_replay_context() {
 #[tokio::test]
 async fn offscreen_repair_reveals_then_dispatches_once() {
     let surface = Arc::new(MockSurface::new(vec![fixture()]));
-    *surface.predispatch_error.lock().unwrap() = Some("target is offscreen");
+    // Reveal now runs before calling the surface action; error strings do not
+    // authorize a second dispatch.
     let reveal_surface = surface.clone();
     let reveal: webjit_program::RevealTarget = Arc::new(move |id| {
         let surface = reveal_surface.clone();
@@ -1165,7 +1172,14 @@ async fn offscreen_repair_reveals_then_dispatches_once() {
     assert_eq!(out.status, Status::Done, "{}", out.reason);
     assert_eq!(surface.count("reveal"), 1);
     assert_eq!(surface.count("click"), 1);
-    assert!(out.effects[0].repaired.is_some());
+    assert_eq!(
+        surface
+            .calls()
+            .iter()
+            .filter(|c| c.starts_with("reveal"))
+            .count(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -1685,4 +1699,71 @@ done('ok')
         )
         .await;
     assert_eq!(out.status, Status::Done, "{out:?}");
+}
+
+#[tokio::test]
+async fn host_evidence_budget_is_sticky_even_when_python_catches_it() {
+    for body in [
+        "for i in range(1000):\n    read('main')\ndone('ok')",
+        "try:\n    for i in range(1000):\n        read('main')\nexcept Exception:\n    pass\ndone('ok')",
+    ] {
+        let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+            .with_sdk(None).with_host_evidence_budget(128 * 1024);
+        let result = exec.run_python(body).await;
+        assert_eq!(result.status, Status::Deopt, "{}", result.reason);
+        assert!(result.reason.contains("host_budget"), "{}", result.reason);
+        assert_eq!(result.failure.unwrap().class, webjit_program::FailureClass::Budget);
+        assert!(exec.proof_summary().is_none());
+        // A new top-level run gets a fresh allowance.
+        let result = exec.run_python("done(read('heading Total: 42'))").await;
+        assert_eq!(result.status, Status::Done, "{}", result.reason);
+    }
+}
+
+#[tokio::test]
+async fn collection_read_preserves_matching_tiers_and_order() {
+    let mut tree = fixture();
+    tree.root.children.extend([
+        node(30, "paragraph", "Entry"),
+        node(31, "paragraph", "Entry extra"),
+        node(32, "paragraph", "Entry"),
+        node(33, "paragraph", "other"),
+    ]);
+    let result = Executor::new(Arc::new(MockSurface::new(vec![tree]))).with_sdk(None)
+        .run_python("a=read_all('paragraph Entry')\nassert a == ['Entry', 'Entry']\nb=read_all('paragraph')\nassert b == ['Entry', 'Entry extra', 'Entry', 'other']\ndone(a)").await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert!(result.vars.values().any(|v| v == "Entry\nEntry"));
+}
+
+#[tokio::test]
+async fn parallel_reads_share_the_outer_host_evidence_budget() {
+    let tabs = Arc::new(MockTabs::new());
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![fixture()])))
+        .with_sdk(None)
+        .with_tabs(tabs, 2)
+        .with_host_evidence_budget(32 * 1024);
+    let out = exec.run_python("parallel_read(['https://example.com/a','https://example.com/b','https://example.com/c'], 'heading')\ndone('ok')").await;
+    assert_eq!(out.status, Status::Deopt);
+    assert!(out.reason.contains("host_budget"), "{}", out.reason);
+    assert!(exec.proof_summary().is_none());
+}
+
+#[tokio::test]
+async fn observed_url_history_cannot_outgrow_the_host_allowance() {
+    let mut tree = fixture();
+    tree.root.children.push(node(
+        100,
+        "paragraph",
+        &(0..5000)
+            .map(|i| format!("https://example.com/item/{i} "))
+            .collect::<String>(),
+    ));
+    let mut exec = Executor::new(Arc::new(MockSurface::new(vec![tree])))
+        .with_sdk(None)
+        .with_navigation_policy(Some("https://example.com/"));
+    let result = exec.run_python("done(read('main'))").await;
+    assert_eq!(result.status, Status::Deopt);
+    assert!(result.reason.contains("host_budget"), "{}", result.reason);
+    assert!(exec.proof_summary().is_none());
+    assert!(exec.navigation_urls().len() <= 4097);
 }
