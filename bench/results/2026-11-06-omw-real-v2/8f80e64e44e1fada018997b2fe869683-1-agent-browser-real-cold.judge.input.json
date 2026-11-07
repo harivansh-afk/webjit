@@ -1,0 +1,136 @@
+{
+  "task": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01TAxGDpbTKN6EX4Ld23juso",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/top/?t=all\" && agent-browser wait --load domcontentloaded; agent-browser get title",
+        "description": "Open Reddit top of all time"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Reddit - Prove your humanity\n  https://www.reddit.com/top/?t=all\n✓ Done\nReddit - Prove your humanity",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01Rf4ebmXtjSvZpb2CvfVWwi",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -i",
+        "description": "Snapshot page"
+      },
+      "results": [
+        {
+          "content": "- link [ref=e1]\n- heading \"Prove your humanity\" [level=1, ref=e2]\n- Iframe \"reCAPTCHA\" [ref=e8]\n  - checkbox \"I'm not a robot\" [checked=false, ref=e9]\n- link \"Reddit, Inc. © \\\"2026\\\". All rights reserved.\" [ref=e3]\n- link \"User Agreement\" [ref=e4]\n- link \"Privacy Policy\" [ref=e5]\n- link \"Content Policy\" [ref=e6]\n- link \"Help\" [ref=e7]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_018G4TnBMjJuSC1X8WJwzbTL",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/\" >/dev/null; agent-browser get title",
+        "description": "Open Reddit homepage"
+      },
+      "results": [
+        {
+          "content": "Reddit - The heart of the internet",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01XD96NiVpKzSgzpDwmR4S8K",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/top/?t=all\" >/dev/null; agent-browser get title",
+        "description": "Retry top all-time page"
+      },
+      "results": [
+        {
+          "content": "Reddit - The heart of the internet",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01YXmFg7Zd74hte44LwyxWju",
+      "tool": "Bash",
+      "input": {
+        "command": "cat <<'EOF' | agent-browser eval --stdin\nArray.from(document.querySelectorAll(\"shreddit-post\")).map(p => [p.getAttribute(\"post-title\"), p.getAttribute(\"subreddit-prefixed-name\"), p.getAttribute(\"score\"), p.getAttribute(\"comment-count\"), p.getAttribute(\"author\"), p.getAttribute(\"created-timestamp\")].join(\" | \")).join(\"\\n\")\nEOF\nagent-browser get url",
+        "description": "Extract posts from page"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01Cs1VL9rTUzBnJcyNsYncty",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url; agent-browser snapshot -c | head -150",
+        "description": "Get URL and snapshot"
+      },
+      "results": [
+        {
+          "content": "https://www.reddit.com/top/?t=all\n- link \"Skip to main content\" [ref=e10]\n  - StaticText \"Skip to main content\"\n- banner\n  - navigation\n    - generic\n      - link \"Home\" [ref=e209]\n    - form\n      - search\n        - LabelText\n          - generic\n            - textbox [ref=e402]\n    - generic\n      - link \"Sign Up\" [ref=e210]\n        - StaticText \"Sign Up\"\n    - generic\n      - link \"Log In\" [ref=e211]\n        - StaticText \"Log In\"\n    - generic\n      - generic\n        - generic\n          - button \"Expand user menu\" [expanded=false, ref=e403]\n            - StaticText \"Expand user menu\"\n- generic\n  - link \"Skip to Navigation\" [ref=e11]\n  - link \"Skip to Right Sidebar\" [ref=e12]\n  - main\n    - generic\n      - button \"Sort by: Top\" [expanded=false, ref=e365]\n        - StaticText \"Top\"\n    - generic\n      - button \"Sort by: All Time\" [expanded=false, ref=e366]\n        - StaticText \"All Time\"\n    - generic\n      - button \"View: Card\" [expanded=false, ref=e367]\n    - heading \"Feed\" [level=1, ref=e13]\n    - article\n      - generic [ref=e14] clickable [cursor:pointer]\n        - link \"Times Square right now\" [ref=e50]\n          - StaticText \"Times Square right now\"\n        - generic\n          - link \"r/wallstreetbets\" [expanded=false, ref=e212]\n            - StaticText \"r/wallstreetbets\"\n          - generic\n            - button \"Community status: Loiter and lose money (with friends) in our Daily Discussion threads or check out WSB Discord\" [expanded=false, ref=e281]\n          - time\n            - StaticText \"6 yr. ago\"\n        - button \"Join\" [ref=e115]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e368]\n        - heading \"Times Square right now\" [level=2, ref=e51]\n          - link \"Times Square right now\" [ref=e116]\n        - generic\n          - generic\n            - generic\n              - Video \"video player\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e282]\n            - StaticText \"Upvote\"\n          - StaticText \"495K\"\n          - button \"Downvote\" [disabled, ref=e283]\n            - StaticText \"Downvote\"\n          - link \"14K Go to comments\" [ref=e213]\n            - StaticText \"14K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e404]\n              - StaticText \"Share\"\n    - generic\n      - link \"Advertisement: [Highlight] Best acrobatic finishes from this week's NBA action\" [ref=e15]\n        - StaticText \"Advertisement: [Highlight] Best acrobatic finishes from this week's NBA action\"\n      - generic\n        - link \"u/nba\" [expanded=false, ref=e117]\n          - image \"u/nba avatar\"\n          - StaticText \"u/nba\"\n        - StaticText \"•\"\n        - link \"Ad\" [ref=e52]\n          - StaticText \"Ad\"\n        - link [ref=e53]\n      - generic\n        - button \"Open user actions\" [expanded=false, ref=e284]\n      - heading \"[Highlight] Best acrobatic finishes from this week's NBA action Supplementary text Promoted by Xfinity\" [level=2, ref=e16]\n        - link \"[Highlight] Best acrobatic finishes from this week's NBA action\" [ref=e118]\n          - StaticText \"[Highlight] Best acrobatic finishes from this week's NBA action\"\n        - link \"Supplementary text\" [ref=e119]\n        - paragraph\n          - StaticText \"Promoted by Xfinity\"\n      - generic\n        - generic\n          - generic\n            - Video \"video player\"\n            - generic\n              - button \"Play\" [ref=e369]\n        - generic\n          - link [ref=e120]\n          - link \"xfinity.com\" [ref=e121]\n            - StaticText \"xfinity.com\"\n      - generic \"Actions available for this post\"\n        - button \"Upvote\" [ref=e214]\n          - StaticText \"Upvote\"\n        - StaticText \"Vote\"\n        - button \"Downvote\" [ref=e215]\n          - StaticText \"Downvote\"\n        - link \"0 Go to comments\" [ref=e122]\n          - StaticText \"0\"\n          - StaticText \"Go to comments\"\n        - generic\n          - button \"Share\" [expanded=false, ref=e370]\n            - StaticText \"Share\"\n        - link [ref=e123]\n    - article\n      - generic [ref=e17] clickable [cursor:pointer]\n        - link \"The Senate. Upvote this so that people see it when they Google \\\"The Senate\\\".\" [ref=e54]\n          - StaticText \"The Senate. Upvote this so that people see it when they Google \\\"The Senate\\\".\"\n        - generic\n          - link \"r/movies\" [expanded=false, ref=e216]\n            - StaticText \"r/movies\"\n          - time\n            - StaticText \"10 yr. ago\"\n        - button \"Join\" [ref=e124]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e371]\n        - heading \"The Senate. Upvote this so that people see it when they Google \\\"The Senate\\\".\" [level=2, ref=e55]\n          - link \"The Senate. Upvote this so that people see it when they Google \\\"The Senate\\\".\" [ref=e125]\n        - generic\n          - image \"r/movies - The Senate. Upvote this so that people see it when they Google \\\"The Senate\\\".\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [ref=e285]\n            - StaticText \"Upvote\"\n          - StaticText \"441K\"\n          - button \"Downvote\" [ref=e286]\n            - StaticText \"Downvote\"\n          - link \"5.3K Go to comments\" [ref=e217]\n            - StaticText \"5.3K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e405]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e18] clickable [cursor:pointer]\n        - link \"R/MEMES MEME QUIZ #2\" [ref=e56]\n          - StaticText \"R/MEMES MEME QUIZ #2\"\n        - generic\n          - link \"r/memes\" [expanded=false, ref=e218]\n            - StaticText \"r/memes\"\n          - generic\n            - button \"Community status: Verified Community: Original since 2008\" [expanded=false, ref=e287]\n          - time\n            - StaticText \"4 yr. ago\"\n        - button \"Join\" [ref=e126]\n        - generic",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01AwVvY2e1cM3xL17Y98nD6E",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser scroll down 3000 >/dev/null; agent-browser snapshot -c | grep -E '^    - article|^        - link \"[^r]|^          - link \"r/|StaticText \"[0-9.]+K\"$|yr\\. ago' | grep -v 'Go to comments' | head -120",
+        "description": "Scroll and extract post summaries"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01VvGajau4SreAUT7Bbmdvtj",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -c | sed -n 150,400p",
+        "description": "Show more of the snapshot"
+      },
+      "results": [
+        {
+          "content": "        - generic\n          - button \"Open user actions\" [expanded=false, ref=e372]\n        - link \"R/MEMES MEME QUIZ #2\" [ref=e57]\n        - link \"https://reddit.com/r/memes/predictions?tournament=tnmt-3cad1a25-79e9-4d47-b2e1-85b8a3471421\" [ref=e127]\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [ref=e288]\n            - StaticText \"Upvote\"\n          - StaticText \"623K\"\n          - button \"Downvote\" [ref=e289]\n            - StaticText \"Downvote\"\n          - link \"4.9K Go to comments\" [ref=e219]\n            - StaticText \"4.9K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e406]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e19] clickable [cursor:pointer]\n        - link \"r/mildlyinfuriating predictions tournament 1\" [ref=e58]\n          - StaticText \"r/mildlyinfuriating predictions tournament 1\"\n        - generic\n          - link \"r/mildlyinfuriating\" [expanded=false, ref=e220]\n            - StaticText \"r/mildlyinfuriating\"\n          - StaticText \"MOD\"\n          - time\n            - StaticText \"4 yr. ago\"\n        - button \"Join\" [ref=e128]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e373]\n        - link \"r/mildlyinfuriating predictions tournament 1\" [ref=e59]\n        - link \"https://reddit.com/r/mildlyinfuriating/predictions?tournament=tnmt-36143315-5a0d-47f6-985a-6bda765137ad\" [ref=e129]\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e290]\n            - StaticText \"Upvote\"\n          - StaticText \"541K\"\n          - button \"Downvote\" [disabled, ref=e291]\n            - StaticText \"Downvote\"\n          - link \"1.4K Go to comments\" [ref=e221]\n            - StaticText \"1.4K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e407]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e20] clickable [cursor:pointer]\n        - link \"Predictions Tournament\" [ref=e60]\n          - StaticText \"Predictions Tournament\"\n        - generic\n          - link \"r/HolUp\" [expanded=false, ref=e222]\n            - StaticText \"r/HolUp\"\n          - generic\n            - button \"Community status: Verified Community Learn more\" [expanded=false, ref=e292]\n          - time\n            - StaticText \"5 yr. ago\"\n        - button \"Join\" [ref=e130]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e374]\n        - link \"Predictions Tournament\" [ref=e61]\n        - link \"https://reddit.com/r/HolUp/predictions?tournament=tnmt-3c5b35d2-f20e-483e-8c9c-e256277329f5\" [ref=e131]\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e293]\n            - StaticText \"Upvote\"\n          - StaticText \"492K\"\n          - button \"Downvote\" [disabled, ref=e294]\n            - StaticText \"Downvote\"\n          - link \"5.6K Go to comments\" [ref=e223]\n            - StaticText \"5.6K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e408]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e21] clickable [cursor:pointer]\n        - link \"I’ve found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas.\" [ref=e62]\n          - StaticText \"I’ve found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas.\"\n        - generic\n          - link \"r/pics\" [expanded=false, ref=e224]\n            - StaticText \"r/pics\"\n          - generic\n            - button \"Community status: 📸\" [expanded=false, ref=e295]\n          - time\n            - StaticText \"6 yr. ago\"\n        - button \"Join\" [ref=e132]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e375]\n        - heading \"I’ve found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas.\" [level=2, ref=e63]\n          - link \"I’ve found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas.\" [ref=e133]\n        - generic\n          - image \"r/pics - I’ve found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas.\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e296]\n            - StaticText \"Upvote\"\n          - StaticText \"439K\"\n          - button \"Downvote\" [disabled, ref=e297]\n            - StaticText \"Downvote\"\n          - link \"19K Go to comments\" [ref=e225]\n            - StaticText \"19K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e409]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e22] clickable [cursor:pointer]\n        - link \"A short story\" [ref=e64]\n          - StaticText \"A short story\"\n        - generic\n          - link \"r/memes\" [expanded=false, ref=e226]\n            - StaticText \"r/memes\"\n          - generic\n            - button \"Community status: Verified Community: Original since 2008\" [expanded=false, ref=e298]\n          - time\n            - StaticText \"7 yr. ago\"\n        - button \"Join\" [ref=e134]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e376]\n        - heading \"A short story\" [level=2, ref=e65]\n          - link \"A short story\" [ref=e135]\n        - generic\n          - image \"r/memes - A short story\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [ref=e299]\n            - StaticText \"Upvote\"\n          - StaticText \"423K\"\n          - button \"Downvote\" [ref=e300]\n            - StaticText \"Downvote\"\n          - link \"4.5K Go to comments\" [ref=e227]\n            - StaticText \"4.5K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e410]\n              - StaticText \"Share\"\n    - generic\n      - link \"Advertisement: More powerful than you can possibly imagine. The Institute returns for a new season November 8, only on MGM+.\" [ref=e23]\n        - StaticText \"Advertisement: More powerful than you can possibly imagine. The Institute returns for a new season November 8, only on MGM+.\"\n      - generic\n        - link \"u/mgmplus\" [expanded=false, ref=e136]\n          - image \"u/mgmplus avatar\"\n          - StaticText \"u/mgmplus\"\n        - StaticText \"•\"\n        - link \"Ad\" [ref=e66]\n          - StaticText \"Ad\"\n        - link [ref=e67]\n      - generic\n        - button \"Open user actions\" [expanded=false, ref=e301]\n      - heading \"More powerful than you can possibly imagine. The Institute returns for a new season November 8, only on MGM+.\" [level=2, ref=e24]\n        - link \"More powerful than you can possibly imagine. The Institute returns for a new season November 8, only on MGM+.\" [ref=e137]\n          - StaticText \"More powerful than you can possibly imagine. The Institute returns for a new season November 8, only on MGM+.\"\n      - generic\n        - generic\n          - generic\n            - Video \"Unable to play media.\" [disabled]\n            - generic\n              - button \"Play\" [ref=e377]\n        - generic\n          - link [ref=e138]\n          - link \"amazon.com\" [ref=e139]\n            - StaticText \"amazon.com\"\n          - link \"Learn More\" [ref=e140]\n            - StaticText \"Learn More\"\n      - generic \"Actions available for this post\"\n        - button \"Upvote\" [ref=e228]\n          - StaticText \"Upvote\"\n        - StaticText \"Vote\"\n        - button \"Downvote\" [ref=e229]\n          - StaticText \"Downvote\"\n        - link \"0 Go to comments\" [ref=e141]\n          - StaticText \"0\"\n          - StaticText \"Go to comments\"\n        - generic\n          - button \"Share\" [expanded=false, ref=e378]\n            - StaticText \"Share\"\n        - link [ref=e142]\n    - article\n      - generic [ref=e25] clickable [cursor:pointer]\n        - link \"Joe Biden elected president of the United States\" [ref=e68]\n          - StaticText \"Joe Biden elected president of the United States\"\n        - generic\n          - link \"r/news\" [expanded=false, ref=e230]\n            - StaticText \"r/news\"\n          - generic\n            - button \"Community status: 📰\" [expanded=false, ref=e302]\n          - time\n            - StaticText \"6 yr. ago\"\n        - button \"Join\" [ref=e143]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e379]\n        - link \"Joe Biden elected president of the United States\" [ref=e69]\n        - link \"https://apnews.com/article/election-2020-joe-biden-north-america-national-elections-elections-7200c2d4901d8e47f1302954685a737f\" [ref=e144]\n        - generic\n          - link \"r/news - Joe Biden elected president of the United States\" [ref=e145]\n            - image \"r/news - Joe Biden elected president of the United States\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e303]\n            - StaticText \"Upvote\"\n          - StaticText \"365K\"\n          - button \"Downvote\" [disabled, ref=e304]\n            - StaticText \"Downvote\"\n          - link \"28K Go to comments\" [ref=e231]\n            - StaticText \"28K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e411]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e26] clickable [cursor:pointer]\n        - link \"Alex Pretti’s coworkers take a moment of silence this morning.\" [ref=e70]\n          - StaticText \"Alex Pretti’s coworkers take a moment of silence this morning.\"\n        - generic\n          - link \"r/Damnthatsinteresting\" [expanded=false, ref=e232]\n            - StaticText \"r/Damnthatsinteresting\"\n          - time\n            - StaticText \"9 mo. ago\"\n        - button \"Join\" [ref=e146]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e380]\n        - heading \"Alex Pretti’s coworkers take a moment of silence this morning.\" [level=2, ref=e71]\n          - link \"Alex Pretti’s coworkers take a moment of silence this morning.\" [ref=e147]\n        - generic\n          - image \"r/Damnthatsinteresting - Alex Pretti’s coworkers take a moment of silence this morning.\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [disabled, ref=e305]\n            - StaticText \"Upvote\"\n          - StaticText \"410K\"\n          - button \"Downvote\" [disabled, ref=e306]\n            - StaticText \"Downvote\"\n          - link \"7.4K Go to comments\" [ref=e233]\n            - StaticText \"7.4K\"\n            - StaticText \"Go to comments\"\n          - generic\n            - button \"Share\" [expanded=false, ref=e412]\n              - StaticText \"Share\"\n    - article\n      - generic [ref=e27] clickable [cursor:pointer]\n        - link \"She did her best ok?\" [ref=e72]\n          - StaticText \"She did her best ok?\"\n        - generic\n          - link \"r/memes\" [expanded=false, ref=e234]\n            - StaticText \"r/memes\"\n          - generic\n            - button \"Community status: Verified Community: Original since 2008\" [expanded=false, ref=e307]\n          - time\n            - StaticText \"6 yr. ago\"\n        - button \"Join\" [ref=e148]\n        - generic\n          - button \"Open user actions\" [expanded=false, ref=e381]\n        - heading \"She did her best ok?\" [level=2, ref=e73]\n          - link \"She did her best ok?\" [ref=e149]\n        - generic\n          - image \"r/memes - She did her best ok?\"\n        - generic \"Actions available for this post\"\n          - button \"Upvote\" [ref=e308]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "Here are the top posts of all time on Reddit, in the order they appear at reddit.com/top with the \"All Time\" filter (ads left out):\n\n| # | Post | Subreddit | Upvotes | Comments | Posted |\n|---|---|---|---|---|---|\n| 1 | Times Square right now (video) | r/wallstreetbets | 495K | 14K | 6 yr. ago |\n| 2 | The Senate. Upvote this so that people see it when they Google \"The Senate\". | r/movies | 441K | 5.3K | 10 yr. ago |\n| 3 | R/MEMES MEME QUIZ #2 | r/memes | 623K | 4.9K | 4 yr. ago |\n| 4 | r/mildlyinfuriating predictions tournament 1 | r/mildlyinfuriating | 541K | 1.4K | 4 yr. ago |\n| 5 | Predictions Tournament | r/HolUp | 492K | 5.6K | 5 yr. ago |\n| 6 | I've found a few funny memories during lockdown. This is from my 1st tour in 89, backstage in Vegas. | r/pics | 439K | 19K | 6 yr. ago |\n| 7 | A short story | r/memes | 423K | 4.5K | 7 yr. ago |\n| 8 | Joe Biden elected president of the United States | r/news | 365K | 28K | 6 yr. ago |\n| 9 | Alex Pretti's coworkers take a moment of silence this morning. | r/Damnthatsinteresting | 410K | 7.4K | 9 mo. ago |\n| 10 | She did her best ok? | r/memes | — | — | 6 yr. ago |\n\nI didn't capture a score or comment count for #10.\n\n- **Order vs. scores:** Reddit doesn't rank this list strictly by the upvote numbers it shows. By displayed score alone, the r/memes \"Meme Quiz #2\" (623K) is the highest, followed by the r/mildlyinfuriating tournament post (541K).\n- **CAPTCHA:** My first visit hit Reddit's \"Prove your humanity\" page. I didn't solve it. I opened the homepage instead, and then the top-posts page loaded normally.",
+  "execution_error": null,
+  "completed": true
+}

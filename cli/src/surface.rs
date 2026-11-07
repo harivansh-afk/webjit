@@ -120,6 +120,7 @@ pub struct ChromeSurface {
     navigation: Option<NavigationBarrier>,
     native_settled: Mutex<Option<bool>>,
     post_action_stamp: std::sync::Mutex<Option<Value>>,
+    exhausted: std::sync::atomic::AtomicBool,
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, Value)>>,
@@ -159,6 +160,7 @@ impl ChromeSurface {
             navigation,
             native_settled: Mutex::new(None),
             post_action_stamp: std::sync::Mutex::new(None),
+            exhausted: std::sync::atomic::AtomicBool::new(false),
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
             subtrees: Mutex::new(Vec::new()),
@@ -170,24 +172,61 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
-        let budget = webjit_cdp::budget::HOST_CALL;
-        tokio::time::timeout(budget, async {
-            loop {
-                if !self.settle().await? {
-                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while content is still loading; retry after pending work completes".into()));
-                }
-                let stamp = self.settler.content_stamp().await.map_err(err)?;
-                let tree = self.materialize_tree(target.clone()).await?;
-                if !stamp.is_null() && self.settler.content_stamp().await.map_err(err)? == stamp {
-                    return Ok(tree);
-                }
+        if let Some(backend) = target.as_ref().and_then(|t| t.r#ref) {
+            let resolved = self
+                .page
+                .cmd("DOM.resolveNode", json!({"backendNodeId":backend}))
+                .await
+                .map_err(err)?;
+            if let Some(object) = resolved["object"]["objectId"].as_str() {
+                self.page
+                    .cmd(
+                        "Runtime.callFunctionOn",
+                        json!({"objectId":object,
+                    "functionDeclaration":"function(){ __webjitQuiet.setScope(this); }"}),
+                    )
+                    .await
+                    .map_err(err)?;
+                let _ = self
+                    .page
+                    .cmd("Runtime.releaseObject", json!({"objectId":object}))
+                    .await;
             }
-        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: content changed or remained busy throughout the read budget; retry after it settles".into())))
+        }
+        let result = match tokio::time::timeout(
+            std::time::Duration::from_secs(13),
+            self.read_scoped_tree(target),
+        )
+        .await
+        {
+            Ok(result) => result,
+            Err(_) => self.budget_tree().await,
+        };
+        let _ = self.page.eval("__webjitQuiet.setScope(null)").await;
+        result
+    }
+
+    async fn read_scoped_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        loop {
+            let ready = self.settle().await?;
+            let before = self.settler.content_stamp().await.map_err(err)?;
+            let mut tree = self.materialize_tree(target.clone()).await?;
+            let after = self.settler.content_stamp().await.map_err(err)?;
+            if ready && !before.is_null() && before == after {
+                return Ok(tree);
+            }
+            if !ready || std::time::Instant::now() >= deadline {
+                mark_budget(&mut tree);
+                return Ok(tree);
+            }
+        }
     }
 
     async fn materialize_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
         let _profile = span("read");
         let tree = self.tree().await?;
+        let exhausted = tree.root.states.iter().any(|s| s == "budget");
         let omitted_ref = target
             .as_ref()
             .and_then(|t| t.r#ref)
@@ -201,21 +240,27 @@ impl ChromeSurface {
                 .or_else(|| webjit_core::resolve(&tree, &target).ok().map(|n| n.r#ref));
             if let Some(backend) = backend {
                 let _profile = span("lift.subtree");
-                let tree = webjit_lift::snapshot_subtree(&self.page, backend)
+                let mut tree = webjit_lift::snapshot_subtree(&self.page, backend)
                     .await
                     .map_err(err)?;
                 if tree.root.states.iter().any(|s| s == "partial") {
                     return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
                 }
+                if exhausted {
+                    mark_budget(&mut tree);
+                }
                 return Ok(tree);
             }
         }
         let _profile = span("lift.complete");
-        let tree = webjit_lift::complete_snapshot(&self.page)
+        let mut tree = webjit_lift::complete_snapshot(&self.page)
             .await
             .map_err(err)?;
         if tree.root.states.iter().any(|s| s == "partial") {
             return Err(SurfaceError::Action("incomplete partial_tree: inaccessible frame content; read an accessible target instead".into()));
+        }
+        if exhausted {
+            mark_budget(&mut tree);
         }
         Ok(tree)
     }
@@ -417,12 +462,22 @@ impl ChromeSurface {
     }
 
     async fn prepare_action(&self) {
+        self.exhausted
+            .store(false, std::sync::atomic::Ordering::Relaxed);
         if let Some(navigation) = &self.navigation {
             navigation.mark_action().await;
         }
     }
 
     async fn wait(&self) -> Result<bool> {
+        if self.exhausted.load(std::sync::atomic::Ordering::Relaxed) {
+            if !self.settler.content_stamp().await?.is_null() {
+                self.exhausted
+                    .store(false, std::sync::atomic::Ordering::Relaxed);
+            } else {
+                return Ok(false);
+            }
+        }
         let _profile = span("readiness");
         let started = std::time::Instant::now();
         let result = tokio::time::timeout(self.settler.budget(), async {
@@ -443,6 +498,10 @@ impl ChromeSurface {
         })
         .await
         .unwrap_or(Ok(false));
+        if matches!(result, Ok(false)) {
+            self.exhausted
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         self.settle_micros.fetch_add(
             started.elapsed().as_micros() as u64,
             std::sync::atomic::Ordering::Relaxed,
@@ -560,11 +619,39 @@ fn key_info(key: &str) -> (&'static str, u64, Option<&'static str>) {
     }
 }
 
+fn mark_budget(tree: &mut Tree) {
+    for state in ["pending_render", "budget"] {
+        if !tree.root.states.iter().any(|s| s == state) {
+            tree.root.states.push(state.into());
+        }
+    }
+}
+
 fn err(e: anyhow::Error) -> SurfaceError {
     SurfaceError::Action(format!("{e:#}"))
 }
 
 impl ChromeSurface {
+    async fn budget_tree(&self) -> Result<Tree, SurfaceError> {
+        let mut tree = match self.cache.lock().await.clone() {
+            Some((tree, _)) => tree,
+            None => tokio::time::timeout(
+                std::time::Duration::from_secs(1),
+                webjit_lift::snapshot(&self.page),
+            )
+            .await
+            .map_err(|_| {
+                SurfaceError::Action(
+                    "renderer unavailable: could not capture partial content; retry observation"
+                        .into(),
+                )
+            })?
+            .map_err(err)?,
+        };
+        mark_budget(&mut tree);
+        Ok(tree)
+    }
+
     async fn tree_within_budget(&self) -> Result<Tree, SurfaceError> {
         {
             // Validate the small certificate before paying for an owned Tree.
@@ -611,11 +698,11 @@ impl ChromeSurface {
             let stamp = self.settler.content_stamp().await.map_err(err)?;
             let consistent = ready && !before.is_null() && stamp == before;
             if !consistent {
-                t.root.states.push("pending_render".into());
+                mark_budget(&mut t);
             }
+            *self.cache.lock().await =
+                Some((t.clone(), if consistent { stamp } else { Value::Null }));
             if consistent || !ready || std::time::Instant::now() >= deadline {
-                *self.cache.lock().await =
-                    Some((t.clone(), if consistent { stamp } else { Value::Null }));
                 return Ok(t);
             }
         }
@@ -625,8 +712,15 @@ impl ChromeSurface {
 #[async_trait]
 impl Surface for ChromeSurface {
     async fn tree(&self) -> Result<Tree, SurfaceError> {
-        tokio::time::timeout(webjit_cdp::budget::HOST_CALL, self.tree_within_budget())
-            .await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: reason=budget; tree exceeded 15 s; read a smaller target or retry observation".into())))
+        match tokio::time::timeout(
+            std::time::Duration::from_secs(13),
+            self.tree_within_budget(),
+        )
+        .await
+        {
+            Ok(result) => result,
+            Err(_) => self.budget_tree().await,
+        }
     }
 
     async fn fresh_tree(&self) -> Result<Tree, SurfaceError> {
@@ -715,20 +809,22 @@ impl Surface for ChromeSurface {
     }
 
     async fn table(&self, target: Ref) -> Result<Value, SurfaceError> {
-        let budget = webjit_cdp::budget::HOST_CALL;
-        tokio::time::timeout(budget, async {
-            loop {
-                if !self.settle().await? {
-                    return Err(SurfaceError::Action("incomplete pending_render: readiness budget exhausted while table is still loading; retry after it settles".into()));
-                }
-                let before = self.settler.content_stamp().await.map_err(err)?;
-                let value = webjit_lift::table(&self.page, target).await.map_err(err)?;
-                if !before.is_null() && self.settler.content_stamp().await.map_err(err)? == before {
-                    return Ok(value);
-                }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        loop {
+            let ready = self.settle().await?;
+            let before = self.settler.content_stamp().await.map_err(err)?;
+            let mut value = webjit_lift::table(&self.page, target).await.map_err(err)?;
+            let after = self.settler.content_stamp().await.map_err(err)?;
+            if ready && !before.is_null() && before == after {
+                return Ok(value);
             }
-        }).await.unwrap_or_else(|_| Err(SurfaceError::Action("incomplete pending_render: table changed throughout the read budget; retry after it settles".into())))
+            if !ready || std::time::Instant::now() >= deadline {
+                value["completeness"] = json!({"complete":false,"reason":"budget"});
+                return Ok(value);
+            }
+        }
     }
+
     async fn locale(&self) -> Result<String, SurfaceError> {
         Ok(self
             .page

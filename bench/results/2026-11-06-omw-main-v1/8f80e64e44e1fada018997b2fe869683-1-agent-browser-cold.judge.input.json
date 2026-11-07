@@ -1,0 +1,88 @@
+{
+  "task": "Go to https://www.reddit.com/ and What are the top posts of all time on Reddit?",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_013AqDktkD2nBBALoD9t4xhg",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/top/?t=all\" && agent-browser wait --load load; agent-browser get title; agent-browser read | head -150",
+        "description": "Open Reddit top all time and read"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Reddit - Prove your humanity\n  https://www.reddit.com/top/?t=all\n✓ Done\nReddit - Prove your humanity\n# Prove your humanity\n\nWe’re committed to safety and security. But not for bots. Complete the challenge below and let us know you’re\na real person.\n\nReddit, Inc. © \"2026\". All rights reserved.\n\nUser Agreement\nPrivacy Policy\nContent Policy\nHelp",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_014VqJGigZ1rf5NUHhqUgi6m",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://old.reddit.com/top/?sort=top&t=all\" && agent-browser wait --load load; agent-browser get title; agent-browser eval 'Array.from(document.querySelectorAll(\"#siteTable .thing\")).slice(0,25).map(t=>[t.querySelector(\".score.unvoted\")?.title, t.dataset.subreddit, t.querySelector(\"a.title\")?.innerText].join(\" | \")).join(\"\\n\")'",
+        "description": "Try old Reddit top all time"
+      },
+      "results": [
+        {
+          "content": "✓ \n  https://old.reddit.com/login/?reason=lor2&dest=https%3A%2F%2Fold.reddit.com%2Ftop%2F%3Fsort%3Dtop%26t%3Dall\n✓ Done\n\n\"\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_018uMvnFTZFUjBrXKLRT1c3a",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/top.json?t=all&limit=25\" ; agent-browser wait --load load; agent-browser read | head -c 1500; agent-browser screenshot /tmp/r.png",
+        "description": "Try JSON endpoint"
+      },
+      "results": [
+        {
+          "content": "✓ \n  https://www.reddit.com/top.json?t=all&limit=25\n✓ Done\nYou've been blocked by network security.\n\nIf you think you've been blocked by mistake, file a ticket below and we'll look into it.\n\nFile a ticket\n✓ Screenshot saved to /tmp/r.png",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01QGmba9wgHmiPLYbE9tnHjM",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/top/?t=all\"; agent-browser wait --load load; agent-browser snapshot -i",
+        "description": "Inspect challenge page"
+      },
+      "results": [
+        {
+          "content": "✓ \n  https://www.reddit.com/top/?solution=0e76e2e9423e72db0e76e2e9423e72db&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c331f805308edf57226273266cfa0d061b3e&jsc_orig_r=&t=all\n✓ Done\n- link \"File a ticket\" [ref=e1]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_0122wTeDHNDzSQQKH7HFX7x1",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open \"https://www.reddit.com/\"; agent-browser wait --load load; agent-browser get title; agent-browser read | head -40",
+        "description": "Try Reddit homepage"
+      },
+      "results": [
+        {
+          "content": "✓ \n  https://www.reddit.com/?solution=17c06acaa1b32eef17c06acaa1b32eef&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c3316447d9c383bef1b3918f78c2b6336572&jsc_orig_r=\n✓ Done\n\nYou've been blocked by network security.\n\nIf you think you've been blocked by mistake, file a ticket below and we'll look into it.\n\nFile a ticket",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I couldn't get the list. Reddit blocked this automated browser before any posts loaded, so nothing below comes from the live site.\n\n- **https://www.reddit.com/top/?t=all** showed a \"Prove your humanity\" challenge page.\n- **old.reddit.com** sent me to a login page.\n- **The `top.json` feed** and the **homepage** both showed \"You've been blocked by network security.\"\n\nI didn't try to get around the block.\n\nFrom memory, which may be out of date: the highest-scoring posts of all time have long included these:\n- The r/wallstreetbets \"GME YOLO\" posts from early 2021.\n- Several r/pics posts, such as the photo of Joe Biden after the 2020 election call.\n- Rally posts in r/pics and r/gaming tied to the Reddit API protests.\n- Long-standing favourites such as the \"Obama AMA\" in r/IAmA.\n\nThe scores and exact order change over time, so check them yourself. On a normal logged-in browser, go to **https://www.reddit.com/top/?t=all**.",
+  "execution_error": null,
+  "completed": true
+}

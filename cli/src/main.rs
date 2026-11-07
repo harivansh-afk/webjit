@@ -23,7 +23,7 @@ mod surface;
 
 use crate::profile::span;
 use anyhow::{Context, Result};
-use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
+use clap::{Parser, Subcommand};
 use serde_json::json;
 
 const SKILL: &str = include_str!("../../skills/webjit/SKILL.md");
@@ -207,8 +207,7 @@ enum RegistryCmd {
 
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
-    let matches = Cli::command().get_matches();
-    let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
+    let cli = Cli::parse();
     if cli.profile {
         profile::enable();
     }
@@ -740,7 +739,7 @@ async fn diagnostics(explicit: Option<&str>) -> Result<serde_json::Value> {
     let text=format!("JIT: {jit}\nfeatures: {features}\nbrowser: {} ({})\nprovenance: {provenance}\nCDP: {} ({})\n{authority}\npaths: {}\nstorage: {}\nissues: {}",
         binary.as_ref().map(|p|p.display().to_string()).unwrap_or_else(||"unavailable".into()),version.as_deref().unwrap_or("version unavailable"),endpoint.as_deref().unwrap_or("not started"),if reachable{"reachable"}else{"not connected"},serde_json::to_string(&paths)?,storage,issues.join("; "));
     Ok(
-        json!({"browser":binary,"browser_found":binary.is_some(),"version":version,"install_provenance":provenance,"install_record":installed,"jit":jit,"features":features,"agent_engine":null,"websocket_verified":false,"cdp":endpoint,"reachable":reachable,"running":reachable,"mode":if attached{"attached"}else{"owned"},"authority":authority,"paths":paths,"storage":storage,"issues":issues,"data_dir":data,"state_dir":state,"session_dir":sessions,"atlas":webjit_core::atlas_dir(),"registry":webjit_registry::Registry::default_root(),"text":text}),
+        json!({"browser":binary,"browser_found":binary.is_some(),"version":version,"install_provenance":provenance,"install_record":installed,"jit":jit,"features":features,"agent_engine":null,"websocket_verified":false,"cdp":endpoint,"reachable":reachable,"running":reachable,"mode":if attached{"attached"}else{"owned"},"authority":authority,"paths":paths,"profile_bytes":storage["categories_bytes"]["browser profile (cookies/storage)"].as_u64().unwrap_or(0),"download_bytes":storage["categories_bytes"]["browser downloads"].as_u64().unwrap_or(0),"storage":storage,"issues":issues,"data_dir":data,"state_dir":state,"session_dir":sessions,"atlas":webjit_core::atlas_dir(),"registry":webjit_registry::Registry::default_root(),"text":text}),
     )
 }
 fn path_diagnostic(path: &std::path::Path) -> serde_json::Value {
@@ -831,6 +830,11 @@ fn storage_diagnostic(roots: &[std::path::PathBuf]) -> serde_json::Value {
             files += 1;
             let category = if path.components().any(|p| p.as_os_str() == "profile") {
                 "browser profile (cookies/storage)"
+            } else if path
+                .components()
+                .any(|p| matches!(p.as_os_str().to_str(), Some("browser" | "chrome")))
+            {
+                "browser downloads"
             } else if path.components().any(|p| p.as_os_str() == "screenshots") {
                 "screenshots (viewport text/images)"
             } else if path.components().any(|p| p.as_os_str() == "registry") {

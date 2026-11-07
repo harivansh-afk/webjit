@@ -255,11 +255,15 @@ impl Executor {
             } else {
                 crate::grounding::text(&json)
             };
-            let reason = if name == "fetch"
-                && (json["truncated"] == true || json["encoding_errors"] == true)
+            let reason = if json["completeness"]["complete"] == false
+                || (name == "fetch"
+                    && (json["truncated"] == true || json["encoding_errors"] == true))
             {
                 Some("budget")
-            } else if name == "brief" && text.contains("completeness=partial") {
+            } else if name == "brief"
+                && (text.contains("completeness=partial")
+                    || text.contains("completeness=incomplete"))
+            {
                 Some(if text.contains("reason=partial_tree") {
                     "partial_tree"
                 } else if text.contains("reason=pending_render") {

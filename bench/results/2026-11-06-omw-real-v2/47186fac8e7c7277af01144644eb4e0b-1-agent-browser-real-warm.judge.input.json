@@ -1,0 +1,280 @@
+{
+  "task": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01ToGBPmGczZKC3ATqY3rXBz",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.parkers.co.uk/ && agent-browser snapshot -i -c | grep -i -n -A30 \"top buys\" | head -60",
+        "description": "Open Parkers and find top buys section"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Trusted car reviews, cars for sale, car leasing, valuations & advice\n  https://www.parkers.co.uk/",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01EQJGztDy1EzCr8Kpsx7zoL",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -i -n -B2 -A30 \"top buys\" | head -80",
+        "description": "Read page text around top buys"
+      },
+      "results": [
+        {
+          "content": "(Bash completed with no output)",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_012wW3WYASTGWpQucAXPiaGD",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -c | head -150",
+        "description": "Full snapshot of page"
+      },
+      "results": [
+        {
+          "content": "- generic\n  - generic\n    - link \" Parkers\" [ref=e2]\n      - StaticText \"\"\n      - image \"Parkers\"\n    - generic\n      - link \"Cars\" [ref=e7]\n        - StaticText \"Cars\"\n      - link \"Vans & Pickups\" [ref=e8]\n        - StaticText \"Vans & Pickups\"\n      - link \"Saved Cars 0\" [ref=e9]\n        - StaticText \"Saved Cars\"\n        - StaticText \"0\"\n  - navigation \"Primary Navigation Desktop\" [ref=e1]\n    - menubar\n      - menuitem \" Car Reviews \" [ref=e10]\n        - StaticText \"CAR REVIEWS\"\n      - menuitem \" Car Specs \" [ref=e11]\n        - StaticText \"CAR SPECS\"\n      - menuitem \" Car Valuations \" [ref=e12]\n        - StaticText \"CAR VALUATIONS\"\n      - menuitem \" Cars for sale \" [ref=e13]\n        - StaticText \"CARS FOR SALE\"\n      - menuitem \" Best Cars \" [ref=e14]\n        - StaticText \"BEST CARS\"\n      - menuitem \" Buying A Car \" [ref=e15]\n        - StaticText \"BUYING A CAR\"\n      - menuitem \" Ownership & Advice \" [ref=e16]\n        - StaticText \"OWNERSHIP & ADVICE\"\n  - main\n    - article\n      - sectionheader\n        - heading \"Find expert advice from Parkers to help you find your next car\" [level=1, ref=e17]\n      - generic\n        - tablist\n          - tab \"Car reviews and specs\" [selected, ref=e50]\n            - StaticText \"Car reviews and specs\"\n          - tab \"Cars for sale\" [ref=e51]\n            - StaticText \"Cars for sale\"\n          - tab \"Free car valuations\" [ref=e52]\n            - StaticText \"Free car valuations\"\n          - tab \"Best leasing deals\" [ref=e53]\n            - StaticText \"Best leasing deals\"\n        - tabpanel \"Car reviews and specs\"\n          - generic [ref=e54] clickable [onclick]\n            - generic\n              - heading \"Search by make & model\" [level=2, ref=e104]\n              - generic\n                - LabelText [ref=e129] clickable [cursor:pointer]\n                  - radio \"Reviews\" [checked=true, ref=e138]\n                  - StaticText \"Reviews\"\n                - LabelText [ref=e130] clickable [cursor:pointer]\n                  - radio \"Specs\" [checked=false, ref=e139]\n                  - StaticText \"Specs\"\n              - LabelText\n                - StaticText \"Make\"\n              - combobox [expanded=false, ref=e105]: Select a make\n                - MenuListPopup\n                  - option \"Select a make\" [selected, ref=e140]\n                  - option \"Abarth\" [ref=e141]\n                  - option \"Aion\" [ref=e142]\n                  - option \"Alfa Romeo\" [ref=e143]\n                  - option \"Alpine\" [ref=e144]\n                  - option \"Aston Martin\" [ref=e145]\n                  - option \"Audi\" [ref=e146]\n                  - option \"Bentley\" [ref=e147]\n                  - option \"BMW\" [ref=e148]\n                  - option \"BMW Alpina\" [ref=e149]\n                  - option \"Bugatti\" [ref=e150]\n                  - option \"BYD\" [ref=e151]\n                  - option \"Cadillac\" [ref=e152]\n                  - option \"Caterham\" [ref=e153]\n                  - option \"Changan\" [ref=e154]\n                  - option \"Chery\" [ref=e155]\n                  - option \"Chevrolet\" [ref=e156]\n                  - option \"Chrysler\" [ref=e157]\n                  - option \"Citroën\" [ref=e158]\n                  - option \"Corvette\" [ref=e159]\n                  - option \"Cupra\" [ref=e160]\n                  - option \"Dacia\" [ref=e161]\n                  - option \"Daewoo\" [ref=e162]\n                  - option \"Daihatsu\" [ref=e163]\n                  - option \"Dodge\" [ref=e164]\n                  - option \"DS\" [ref=e165]\n                  - option \"Ferrari\" [ref=e166]\n                  - option \"Fiat\" [ref=e167]\n                  - option \"Ford\" [ref=e168]\n                  - option \"Geely\" [ref=e169]\n                  - option \"Genesis\" [ref=e170]\n                  - option \"GWM\" [ref=e171]\n                  - option \"GWM ORA\" [ref=e172]\n                  - option \"Honda\" [ref=e173]\n                  - option \"Hummer\" [ref=e174]\n                  - option \"Hyundai\" [ref=e175]\n                  - option \"INEOS\" [ref=e176]\n                  - option \"Infiniti\" [ref=e177]\n                  - option \"Isuzu\" [ref=e178]\n                  - option \"JAECOO\" [ref=e179]\n                  - option \"Jaguar\" [ref=e180]\n                  - option \"Jeep\" [ref=e181]\n                  - option \"KGM\" [ref=e182]\n                  - option \"Kia\" [ref=e183]\n                  - option \"Lamborghini\" [ref=e184]\n                  - option \"Land Rover\" [ref=e185]\n                  - option \"LEAPMOTOR\" [ref=e186]\n                  - option \"LEPAS\" [ref=e187]\n                  - option \"Lexus\" [ref=e188]\n                  - option \"Lotus\" [ref=e189]\n                  - option \"Lynk & Co\" [ref=e190]\n                  - option \"Maserati\" [ref=e191]\n                  - option \"Maybach\" [ref=e192]\n                  - option \"Mazda\" [ref=e193]\n                  - option \"McLaren\" [ref=e194]\n                  - option \"Mercedes-AMG\" [ref=e195]\n                  - option \"Mercedes-Benz\" [ref=e196]\n                  - option \"MG\" [ref=e197]\n                  - option \"MG Motor UK\" [ref=e198]\n                  - option \"MINI\" [ref=e199]\n                  - option \"Mitsubishi\" [ref=e200]\n                  - option \"Morgan\" [ref=e201]\n                  - option \"Nissan\" [ref=e202]\n                  - option \"Noble\" [ref=e203]\n                  - option \"OMODA\" [ref=e204]\n                  - option \"Perodua\" [ref=e205]\n                  - option \"Peugeot\" [ref=e206]\n                  - option \"Polestar\" [ref=e207]\n                  - option \"Porsche\" [ref=e208]\n                  - option \"Proton\" [ref=e209]\n                  - option \"Renault\" [ref=e210]\n                  - option \"Rolls-Royce\" [ref=e211]\n                  - option \"Rover\" [ref=e212]\n                  - option \"Saab\" [ref=e213]\n                  - option \"SEAT\" [ref=e214]\n                  - option \"Skoda\" [ref=e215]\n                  - option \"SKYWELL\" [ref=e216]\n                  - option \"Smart\" [ref=e217]\n                  - option \"SsangYong\" [ref=e218]\n                  - option \"Subaru\" [ref=e219]\n                  - option \"Suzuki\" [ref=e220]\n                  - option \"Tesla\" [ref=e221]\n                  - option \"Toyota\" [ref=e222]\n                  - option \"TVR\" [ref=e223]\n                  - option \"Vauxhall\" [ref=e224]\n                  - option \"Volkswagen\" [ref=e225]\n                  - option \"Volvo\" [ref=e226]\n                  - option \"XPENG\" [ref=e227]\n              - LabelText\n                - StaticText \"Range\"\n              - combobox [expanded=false, disabled, ref=e106]: Select a range\n                - MenuListPopup",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01Nyt126Zxwr3J4soJ7tAkfQ",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot -c | grep -v \"option \" | sed -n 100,400p | grep -i -n \"top\\|buy\\|award\\|heading\"",
+        "description": "Search snapshot for top buys"
+      },
+      "results": [
+        {
+          "content": "5:                - heading \"Car loan advice\" [level=3, ref=e135]\n10:                - heading \"Car tax calculator\" [level=3, ref=e136]\n15:                - heading \"Used cars for sale\" [level=3, ref=e137]\n19:        - heading \"Latest car reviews\" [level=2, ref=e23]\n27:        - link \"Hyundai Ioniq 9 review | Parkers cars Updated this week Hyundai Ioniq 9 (2026) review: The best seven-seater you can buy 4.5 out of 5 4.5\" [ref=e25]\n31:          - StaticText \"Hyundai Ioniq 9 (2026) review: The best seven-seater you can buy\"\n48:        - link \"MG S9 Award winning Best Value Manufacturer 2027 Updated this week MG S9 (2026) review: Not perfect, but very good for the money 3.5 out of 5 3.5\" [ref=e28]\n50:            - image \"MG S9 Award winning Best Value Manufacturer 2027\"\n104:        - heading \"Browse by brand\" [level=2, ref=e37]\n153:        - heading \"Recently updated articles\" [level=2, ref=e39]\n162:        - link \"Nissan Leaf rear driving The best small SUVs to buy in 2026: good things come in small(er) packages SUVs are everywhere. In fact, seven out of 10 of the best-selling cars...\" [ref=e42]\n164:          - StaticText \"The best small SUVs to buy in 2026: good things come in small(er) packages\"\n172:        - heading \"What's trending\" [level=2, ref=e45]\n174:          - heading \"Trending reviews\" [level=3, ref=e56]\n204:          - heading \"Trending articles\" [level=3, ref=e57]\n219:          - heading \"Trending advice\" [level=3, ref=e58]\n235:    - link \"Back to top\" [ref=e4]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_0195UrYjEtZL1U2zuNuNLG12",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'Array.from(document.querySelectorAll(\"a\")).filter(a=>/top.?buy|best.?buy|award/i.test(a.textContent+a.href)).map(a=>a.textContent.trim().slice(0,60)+\" | \"+a.href).join(\"\\n\")'",
+        "description": "Find links mentioning top buys"
+      },
+      "results": [
+        {
+          "content": "\"–  Parkers Car Awards | https://www.parkers.co.uk/car-news/new-car-awards-2027/\\nParkers Car Awards | https://www.parkers.co.uk/car-news/new-car-awards-2027/\\nPARKERS NEW CAR AWARDS 2027 | https://www.parkers.co.uk/car-news/new-car-awards-2027/?utm_source=website&utm_medium=website&utm_campaign=awards&utm_content=Parkershomepage\\nPARKERS NEW CAR AWARDS 2027 | https://www.parkers.co.uk/car-news/new-car-awards-2027/?utm_source=website&utm_medium=website&utm_campaign=awards&utm_content=Parkershomepage\\nKia EV2 named Parkers Car of the Year 2027\\n\\t\\t\\t\\t\\t\\t\\tThe Kia EV | https://www.parkers.co.uk/car-news/new-car-awards-2027/\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01Vz1uxVjWBADpsQBxQKC7wR",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'Array.from(document.querySelectorAll(\"nav a, [role=menu] a\")).map(a=>a.textContent.trim().replace(/\\s+/g,\" \").slice(0,60)+\" | \"+a.href).join(\"\\n\")' | tr -d '\"' | sed 's/\\\\n/\\n/g' | grep -i \"best\\|top\\|202\"",
+        "description": "List nav menu links"
+      },
+      "results": [
+        {
+          "content": "Parkers Car Awards | https://www.parkers.co.uk/car-news/new-car-awards-2027/\nBest Cars | https://www.parkers.co.uk/best-cars/\nAll best cars | https://www.parkers.co.uk/best-cars/",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_0195Sz8P3jaKkdPHr2eAhyGx",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.parkers.co.uk/best-cars/ >/dev/null && agent-browser read | grep -i -n -B3 -A40 \"top buy\" | head -100",
+        "description": "Open best cars page and find top buys"
+      },
+      "results": [
+        {
+          "content": "401-\n402-Parkers best cars 2026: the absolute best vehicles on the market right now\n403-\n404:If you’re wondering which cars are genuinely worth buying right now, this guide rounds up the Parkers top buys for 2026. Our team thoroughly tests hundreds of cars every year,...\n405-\n406--\n407-\n408-The best small cars 2026: compact, convenient and classy rides\n409-\n410-Given the increasing popularity of larger SUVs, there was some concern the small cars market was going to shrink after the Ford Fiesta was discontinued. But now here we are...\n411-\n412--\n413-\n414--\n415-\n416-Best small premium cars 2026: living the high life at a reasonable price\n417-\n418-It’s not that long ago the new car market was overflowing with small premium cars that promised prestige and quality in a compact package. The pool has dwindled considerably in...\n419-\n420--\n421-\n422-The best hatchbacks 2026: small but suitably equipped daily drivers\n423-\n424-Hatchbacks used to be the default all-round family cars for their winning blend of practicality, fuel economy and affordability – but over the last decade, they’ve been sidelined by more fashionable family...\n425-\n426--\n427-\n428-The cheapest new cars on the market in 2026: are they any good?\n429-\n430-These are the 11 cheapest new cars currently available in the UK. We were going to do a top 10, but there are two with the same price. There are...\n431-\n432--\n433-\n434--\n435-\n436-Most reliable new cars in the UK 2026 – the business world's most dependable cars\n437-\n438-Whether you’re buying a brand-new car or a used car, reliability is regularly cited as one of the most pressing concerns. Justifiably, you want to make sure you get a...\n439-\n440--\n441-\n442-The most important new cars coming in 2026: small, affordable cars are back!\n443-\n444-This year is going to be an important one for carmakers",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01FGPKFX1vPm6FBXkvQKuWkk",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser find text \"Parkers best cars 2026: the absolute best\" click >/dev/null; agent-browser wait --load domcontentloaded >/dev/null; agent-browser get url; agent-browser read | grep -v \"^\\s*$\" | sed -n 1,200p | grep -i -n -B5 -A5 \"ownership\\|cost\\|^1\\|202[56]\" | head -120",
+        "description": "Open top buys article and find ownership cost"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_014QjN7SuM67DqkAQLrYi1tz",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser find text \"Parkers best cars 2026: the absolute best\" click",
+        "description": "Click top buys article link"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "id": "toolu_018X5FycjGhyTgbfWsSj6sgU",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url",
+        "description": "Get current URL"
+      },
+      "results": [
+        {
+          "content": "https://www.parkers.co.uk/car-news/new-car-awards-2027/",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "id": "toolu_012PHpG7cnnsGz4gtzVn1in7",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read | grep -v \"^\\s*$\" | head -120",
+        "description": "Read the current page text"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "id": "toolu_018SN6h4KEUrySTRotw2dZ7D",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read",
+        "description": "Read the current page text"
+      },
+      "results": [
+        {
+          "content": "#### Primary Navigation Mobile\n\nClose menu\n\n-\n\nCars\n\n-\n\nVans & Pickups\n\n-\n\n0\n\nSaved Cars\n\n-\nCar Reviews\n\n-\n– All reviews\n\n-\n– Parkers Car Awards\n\n-\n– Owner Reviews\n\n-\n– Long term tests\n\n-\nCar Specs\n\n-\n– All specs\n\n-\nCar Valuations\n\n-\n– Free car valuation\n\n-\n– Sell my car\n\n-\nCars for sale\n\n-\n– All cars for sale\n\n-\n– Used cars for sale\n\n-\n– New cars for sale\n\n-\n– Car history check\n\n-\nBest Cars\n\n-\n– All best cars\n\n-\nBuying A Car\n\n-\n– Leasing\n\n-\n– Leasing special offers\n\n-\n– Finance\n\n-\n– Company cars\n\n-\n– Car choosing tool\n\n-\nOwnership & Advice\n\n-\n– Car tax\n\n-\n– Compare car insurance\n\n-\n– Car insurance groups\n\n-\n– Advice\n\n-\n– Product reviews\n\n-\n– News\n\n-\n– Electric car advice\n\nMenu\n\n0\n\nCars\n\nVans & Pickups\n\nSaved Cars\n0\n\n-\nMore from Parkers\n\n-\n\nCar Reviews\n\n-\n\nAll reviews\n\n-\n\nParkers Car Awards\n\n-\n\nOwner Reviews\n\n-\n\nLong term tests\n\n-\n\nCar Specs\n\n-\n\nAll specs\n\n-\n\nCar Valuations\n\n-\n\nFree car valuation\n\n-\n\nSell my car\n\n-\n\nCars for sale\n\n-\n\nAll cars for sale\n\n-\n\nUsed cars for sale\n\n-\n\nNew cars for sale\n\n-\n\nCar history check\n\n-\n\nBest Cars\n\n-\n\nAll best cars\n\n-\n\nBuying A Car\n\n-\n\nLeasing\n\n-\n\nLeasing special offers\n\n-\n\nFinance\n\n-\n\nCompany cars\n\n-\n\nCar choosing tool\n\n-\n\nOwnership & Advice\n\n-\n\nCar tax\n\n-\n\nCompare car insurance\n\n-\n\nCar insurance groups\n\n-\n\nAdvice\n\n-\n\nProduct reviews\n\n-\n\nNews\n\n-\n\nElectric car advice\n\n-\n\nHome\n\n-\n\nCar news\n\n- New Car Awards 2027\n\n# Kia EV2 named Parkers Car of the Year 2027\n\n- Kia EV2 named overall winner in 2027 Parkers Awards\n\n- Relaunched Awards are refocused with fewer categories\n\n- Kia, Ford, Skoda and MG among victors\n\nView 10 photos\n\nWritten by Tom Webster\n\nUpdated: 6 November 2026\n\nFollow Parkers on Google\n\nAdd Parkers as a preferred source on Google to see more of our latest content\n\nThe Kia EV2 is the 2027 Parkers Car of the Year having emerged as the overall winner in a closely fought contest. There are nine categories in the revised Parkers New Car Awards, with the overall Car of the Year prize taking it to 10 trophies overall. To win any is a huge achievement.\n\nThese categories have been chosen to reflect the real-world approach taken by the car-buying public, which doesn’t get bogged down in the minutiae of categories and sub-categories of car classification. Plenty of buyers cross-shop across these different classes, with their daily needs the biggest driving factor behind their hunt rather than what ‘type’ of vehicle it is.\n\nThere are just four categories for passenger cars, with one of those winners also named the overall Car of the Year. These categories are the Best Small Car, Best Medium Car, Best Large Car and Best Seven-Seater. Commercial vehicles get their moment too, with a Best Van and Best Pickup Truck award as well. The other categories are Most Reliable Manufacturer, Best Value Manufacturer and a new award – the Parkers Most Wanted, where readers voted for the winning car.\n\nThe Parkers Awards are also designed to be an opportunity to recognise the very best, rather than a chance to hand out a long list of awards. This means that a winner of a Parkers Award can be sure that it has won something truly worth having.\n\n## Best Small Car – Kia EV2 tops the list of winners\n\nThe Kia EV2 is both the Parkers Car of the Year overall and the Best Small Car, having won in a category that has seen some outstanding new models launched in the last year. The EV2 takes the best elements of all of Kia’s larger and more expensive electric cars and packages it up into a more affordable and compact vehicle. It’s comfortable, refined, offers great tech and has a fantastic amount of space inside for adults.\n\nA maximum driving range potential of 275 miles is brilliant for a small car, and we’ve found it to be impressively efficient too. Then there’s Kia’s seven-year, 100,000-mile warranty while the fact that it qualifies for the full government EV grant is the icing on the cake. This is a car that really belies its size and combines a lot in a small package.\n\n## Best Medium Car – Volvo EX60\n\nThe medium car is the heartland of family transport, and the Volvo EX60 is the best in its class in 2027. This electric SUV emerged top in its category in the Parkers Awards 2027, seeing off some phenomenal competition.\n\nThis was perhaps the hardest fought of all our categories, with several fantastic cars pushing the Volvo really close. However, it was the EX60’s comfort, luxurious interior and ability to slot into family life in a hassle-free manner that saw it win over our judges. It marks a huge step forward for Volvo and the electric SUV class as a whole.\n\n## Best Large Car – Skoda Peaq\n\nLife with a large family can come with its fair share of challenges, and we love the Skoda Peaq because it really feels like it has been engineered to improve domestic life. It’s spacious and well thought out inside, has some handy storage solutions and is easy to drive, especially for something so large.\n\nSkoda keeps thinking of ways to add clever little elements that not only put a smile on your face but are genuinely useful. We love the cleaner for when the touchscreen gets grubby, the slots in the back of the front seats for holding a phone, and the neat way you can store the parcel shelf under the bonnet. But the big things are great, too – the boot is huge, and the interior is a thoughtful, easily accessible space. All of this will make life simpler and is why it’s a fantastic large family car.\n\n## Best Seven-Seater – Hyundai Ioniq 9\n\nLots of cars offer seven seats, but few offer the ability to genuinely transport seven adults in the comfort that the Hyundai Ioniq 9 manages. The Hyundai’s third row is one that you will be quite happy to travel in, unlike some rival SUVs where the seats feel best suited to smaller passengers.\n\nWe love the level of adjustment that the seats bring, the sense of light that the panoramic roof provides and the vast array of technology available. There is no classier way to transport around a large family.\n\n## Van of the Year – Kia PV5\n\nThe Kia PV5 was a gamechanger when it launched and nothing has gone on sale in the UK since its arrival that has moved things on as much. Kia’s ability to offer an electric commercial vehicle with all the benefits of its passenger car experience at a price that is genuinely eye-catching is truly unmatched. It has made a phenomenal mark in its first year of sales, justifying every word of praise we have lavished on it.\n\nThe future looks really bright for Kia too, as the brand’s success means we’re excited to see the launch of more PV5 body sizes to widen its appeal, and then its bigger sibling, the PV7, will join the range in the coming year.\n\n## Pickup of the Year – Ford Ranger Plug-in Hybrid\n\nThe Ford Ranger Plug-in Hybrid took the pickup truck market in a new and forward-thinking direction when it was launched, one that allows users to make meaningful change without compromising on the features that are core to their daily needs.\n\nWe love that it is fundamentally a Ranger – this big Ford has long been a Parkers favourite – but by offering all the benefits of a plug-in hybrid powertrain it actually becomes something more. It drives with unsurpassed refinement for a pickup, has plenty of low-end torque, and can even act as a generator for your tools or camping kit off grid. Yet it can still carry 1,000kg in the load bed and tow up to 3,500kg – while providing a lower tax bill that makes it easier to use as a weekday tool and weekend family transport.\n\n## Best Value Manufacturer – MG\n\nOne of the new categories in the 2027 Parkers Awards celebrates the Best Value Manufacturer, helping consumers home in on the brand that offers the most for their money. The winner of this new award is MG.\n\nMG offers much more than a low purchase price. The value it provides comes in many forms, with elements such as the amount of equipment, space and practicality all playing a role. Then there are the other costs that make up the reality of running a car in 2027 – company car tax, maintenance, fuel bills and more.\n\nTo take the MG S9 as an example, it offers more space for seven than its main rivals, while costing considerably less. It also has a premium feel and a simple and well-equipped line up. Value and simplicity in one package.\n\n## Most Reliable Manufacturer – BMW\n\nThe Parkers Award for the Most Reliable Manufacturer is decided by proper, detailed data. Our research encompassed a wide range of fleets and engaged drivers around the country, giving us concrete information on which brand had the best record when it came to keeping them on the road in the last 12 months. BMW came out on top.\n\nThis means BMW’s victory is hard earned and well deserved, as it relies on the real-world experience of people who have spent thousands and thousands of collective miles behind the wheel of their cars.\n\n## Parkers Most Wanted – Volvo XC40\n\nThe Parkers readers have spoken, and the Volvo XC40 has been awarded the Most Wanted for 2027 – the model people aspire to own next.\n\nWe took the top 10 best-selling models in the UK and asked our readers which of them they really want to own next. The Volvo beat all-comers, attracting 22% of the votes, in what was a clear and decisive victory.\n\nThe XC40 is no new entrant to the UK market, but it remains one of the most appealing SUVs that you can buy with its comfortable ride and premium approach clearly still something that has an appeal with the public.\n\n## About the author\n\nTom Webster\n\nHead of Content (Parkers) and Deputy Head of the Digital Automotive Hub\n\nTom is the Head of Content for Parkers and the Deputy Head of Bauer's Automotive Hub. He joined Bauer in 2022 but has been covering the automotive industry since 2008, having worked for a range of consumer and business publications.\n\nJust so you know, we may receive a commission or other compensation from the links on this website - read why you should trust us.\n\nHello old friend! Mitsubishi is coming back to the UK in 2026Mitsubishi will return to UK showrooms in summer 2026. The new line-up isn't confirmed yet, but likely to be based on rebadged Renault models. Here is what you need to know.Parkers\n\nUndo\n\nEvery electric SUV on sale has just been outclassed by this new BMWThe first electric BMW X5. The iX5 is a brilliant example of BMW's latest EV technology with a 525-mile driving range and dazzling interior. Click for moreParkers\n\nUndo\n\nAd\n\nBest Small SUV For The Elderly Is Turning Heads This Year (Take A Look)Explore Small SUVs With Easy Access And Comfortable Seating (Search Now)TurboSearches | Small SUVs |\n\nSponsoredSponsored\n\nLearn More\n\nUndo\n\nAd\n\nMeet Someone Special in CharlottesvilleGeishameets |\n\nSponsoredSponsored\n\nClick Here\n\nUndo\n\nAd\n\nDoctors Say Forgetfulness Begins When Seniors Can’t Pronounce These 3 Phrases. Can You?Wake For Wellness 101 |\n\nSponsoredSponsored\n\nUndo\n\nThe best sub-£40k family car? Quite possiblyKia PV5 (2026) in-depth review. Read our experts' views on the engine, practicality, running costs, overall performance and more.Parkers\n\nUndo\n\nYou might not need this Morgan, but you're going to want it...Morgan Supersport (2026) review: Expensive, exhilarating, with utterly forgivable failingsParkers\n\nUndo\n\nAd\n\nSee What Major Banks Are Offering On $100K Deposits - Take A Look!Compare Jumbo CD Rates For $100000 Deposits (Learn More)EliteSearches | Jumbo CD |\n\nSponsoredSponsored\n\nLearn More\n\nUndo\n\nAd\n\nTop Neurologist Reveals What Neuropathy Patients Are Rarely ToldRejuvaCare |\n\nSponsoredSponsored\n\nUndo\n\nAd\n\nCognitive Decline Begins When Seniors Can't Pronounce These 3 Phrases. Can You?Wake For Wellness 101 |\n\nSponsoredSponsored\n\nUndo\n\nAd\n\nCostco Shoppers Swear By This 3rd Option Instead of Dentures and ImplantsOralux |\n\nSponsoredSponsored\n\nUndo\n\nAd\n\nIf You’re Not using This IRS Retirement Loophole, Here’s What You’re MissingProtecting My Savings |\n\nSponsoredSponsored\n\nUndo\n\nAd\n\nSUV Sale Prices for Seniors Are Turning Heads - Take a Look!Find Comfortable SUVs For Seniors At Sale PricesTrendingResults.net | SUVs |\n\nSponsoredSp",
+          "truncated": true,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "id": "toolu_01RNSShaaE6PA2JwVf3B1R3z",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.parkers.co.uk/best-cars/",
+        "description": "Open best cars page"
+      },
+      "results": [
+        {
+          "content": "✓ Parkers 2026 car buying guides: which car should you buy?\n  https://www.parkers.co.uk/best-cars/",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "id": "toolu_01HEGS3GFBXEbS5ocoLM9Vz3",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'Array.from(document.querySelectorAll(\"a\")).filter(a=>/absolute best|top buys/i.test(a.textContent)).map(a=>a.href).join(\" \")'",
+        "description": "Get top buys article link URL"
+      },
+      "results": [
+        {
+          "content": "\"https://www.parkers.co.uk/best-cars/top-buys/\"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "id": "toolu_01Xq6ckkCMA1HuqSNR5Z6q2D",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.parkers.co.uk/best-cars/top-buys/",
+        "description": "Open top buys article"
+      },
+      "results": [
+        {
+          "content": "✓ Parkers 2027 Car of the Year Award goes to the Kia EV2\n  https://www.parkers.co.uk/car-news/new-car-awards-2027/",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "id": "toolu_01KLt9qAHsQb2FUunrfTtxjS",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'document.querySelector(\"main, article\").innerText.slice(0,6000)'",
+        "description": "Read beginning of article text"
+      },
+      "results": [
+        {
+          "content": "\"Kia EV2 named Parkers Car of the Year 2027\\nKia EV2 named overall winner in 2027 Parkers Awards \\nRelaunched Awards are refocused with fewer categories \\nKia, Ford, Skoda and MG among victors \\n View 10 photos\\n \\n\\nWritten by Tom Webster\\nUpdated: 6 November 2026\\n\\nFollow Parkers on Google\\n\\nThe Kia EV2 is the 2027 Parkers Car of the Year having emerged as the overall winner in a closely fought contest. There are nine categories in the revised Parkers New Car Awards, with the overall Car of the Year prize taking it to 10 trophies overall. To win any is a huge achievement.\\n\\nThese categories have been chosen to reflect the real-world approach taken by the car-buying public, which doesn’t get bogged down in the minutiae of categories and sub-categories of car classification. Plenty of buyers cross-shop across these different classes, with their daily needs the biggest driving factor behind their hunt rather than what ‘type’ of vehicle it is. \\n\\nThere are just four categories for passenger cars, with one of those winners also named the overall Car of the Year. These categories are the Best Small Car, Best Medium Car, Best Large Car and Best Seven-Seater. Commercial vehicles get their moment too, with a Best Van and Best Pickup Truck award as well. The other categories are Most Reliable Manufacturer, Best Value Manufacturer and a new award – the Parkers Most Wanted, where readers voted for the winning car. \\n\\nThe Parkers Awards are also designed to be an opportunity to recognise the very best, rather than a chance to hand out a long list of awards. This means that a winner of a Parkers Award can be sure that it has won something truly worth having. \\n\\nBest Small Car – Kia EV2 tops the list of winners \\n\\nThe Kia EV2 is both the Parkers Car of the Year overall and the Best Small Car, having won in a category that has seen some outstanding new models launched in the last year. The EV2 takes the best elements of all of Kia’s larger and more expensive electric cars and packages it up into a more affordable and compact vehicle. It’s comfortable, refined, offers great tech and has a fantastic amount of space inside for adults. \\n\\nA maximum driving range potential of 275 miles is brilliant for a small car, and we’ve found it to be impressively efficient too. Then there’s Kia’s seven-year, 100,000-mile warranty while the fact that it qualifies for the full government EV grant is the icing on the cake. This is a car that really belies its size and combines a lot in a small package. \\n\\nBest Medium Car – Volvo EX60 \\n\\nThe medium car is the heartland of family transport, and the Volvo EX60 is the best in its class in 2027. This electric SUV emerged top in its category in the Parkers Awards 2027, seeing off some phenomenal competition. \\n\\nThis was perhaps the hardest fought of all our categories, with several fantastic cars pushing the Volvo really close. However, it was the EX60’s comfort, luxurious interior and ability to slot into family life in a hassle-free manner that saw it win over our judges. It marks a huge step forward for Volvo and the electric SUV class as a whole. \\n\\nBest Large Car – Skoda Peaq \\n\\nLife with a large family can come with its fair share of challenges, and we love the Skoda Peaq because it really feels like it has been engineered to improve domestic life. It’s spacious and well thought out inside, has some handy storage solutions and is easy to drive, especially for something so large. \\n\\nSkoda keeps thinking of ways to add clever little elements that not only put a smile on your face but are genuinely useful. We love the cleaner for when the touchscreen gets grubby, the slots in the back of the front seats for holding a phone, and the neat way you can store the parcel shelf under the bonnet. But the big things are great, too – the boot is huge, and the interior is a thoughtful, easily accessible space. All of this will make life simpler and is why it’s a fantastic large family car. \\n\\nBest Seven-Seater – Hyundai Ioniq 9 \\n\\nLots of cars offer seven seats, but few offer the ability to genuinely transport seven adults in the comfort that the Hyundai Ioniq 9 manages. The Hyundai’s third row is one that you will be quite happy to travel in, unlike some rival SUVs where the seats feel best suited to smaller passengers. \\n\\nWe love the level of adjustment that the seats bring, the sense of light that the panoramic roof provides and the vast array of technology available. There is no classier way to transport around a large family. \\n\\nVan of the Year – Kia PV5 \\n\\nThe Kia PV5 was a gamechanger when it launched and nothing has gone on sale in the UK since its arrival that has moved things on as much. Kia’s ability to offer an electric commercial vehicle with all the benefits of its passenger car experience at a price that is genuinely eye-catching is truly unmatched. It has made a phenomenal mark in its first year of sales, justifying every word of praise we have lavished on it. \\n\\nThe future looks really bright for Kia too, as the brand’s success means we’re excited to see the launch of more PV5 body sizes to widen its appeal, and then its bigger sibling, the PV7, will join the range in the coming year. \\n\\nPickup of the Year – Ford Ranger Plug-in Hybrid \\n\\nThe Ford Ranger Plug-in Hybrid took the pickup truck market in a new and forward-thinking direction when it was launched, one that allows users to make meaningful change without compromising on the features that are core to their daily needs.  \\n\\nWe love that it is fundamentally a Ranger – this big Ford has long been a Parkers favourite – but by offering all the benefits of a plug-in hybrid powertrain it actually becomes something more. It drives with unsurpassed refinement for a pickup, has plenty of low-end torque, and can even act as a generator for your tools or camping kit off grid. Yet it can still carry 1,000kg in the load bed and tow up to 3,500kg – while providing a lower tax bill that makes it easier to use as a weekday tool and weekend family transport. \"",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "id": "toolu_01WHn8kvaAc8PBQUxm9HBB71",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser eval 'document.body.innerText.match(/.{0,200}(ownership cost|top buys).{0,200}/gi)'",
+        "description": "Search page text for ownership cost or top buys"
+      },
+      "results": [
+        {
+          "content": "null",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I couldn't find an ownership cost, because the \"top buys 2025\" list no longer exists on parkers.co.uk.\n\n- **Homepage:** There's no \"top buys 2025\" section or link.\n- **Best Cars section:** It only lists 2026 guides. One is \"Parkers best cars 2026: the absolute best vehicles on the market right now\", which says it covers \"the Parkers top buys for 2026\" and links to `parkers.co.uk/best-cars/top-buys/`.\n- **That link:** It redirects to the Parkers New Car Awards 2027 article, dated 6 November 2026. That page lists award winners, starting with the Kia EV2 (Car of the Year and Best Small Car). It gives no ownership or running costs for any car, and neither \"top buys\" nor \"ownership cost\" appears anywhere on the page.\n\nSo the 2025 list and its first car's ownership cost have been replaced and can't be seen on the site anymore. If you'd like, I can look up the ownership or running costs for the Kia EV2, the first car in the current list, on its Parkers review page. Or, if you have a direct link to the 2025 list, I can check that.",
+  "execution_error": null,
+  "completed": true
+}

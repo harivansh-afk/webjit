@@ -223,7 +223,12 @@ impl Executor {
             Stmt::Navigate { url } => {
                 let surface = self.surface.clone();
                 let graph_before = if self.transition_observer.is_some() {
-                    surface.tree().await.ok()
+                    // Optional graph context cannot spend a navigation's budget
+                    // waiting for the page we are about to leave.
+                    tokio::time::timeout(std::time::Duration::from_millis(250), surface.tree())
+                        .await
+                        .ok()
+                        .and_then(Result::ok)
                 } else {
                     None
                 };

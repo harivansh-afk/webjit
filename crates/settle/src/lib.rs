@@ -54,6 +54,8 @@ const BACKGROUND_TYPES: &[&str] = &[
 #[derive(Default)]
 struct NetState {
     pending: HashMap<String, String>,
+    frames: HashMap<String, String>,
+    last_activity: Option<Instant>,
     requests: u64,
     navigations: u64,
     lost_events: bool,
@@ -62,12 +64,25 @@ struct NetState {
 }
 
 impl NetState {
+    fn detach_frame(&mut self, frame: &str) {
+        // An OOPIF handoff (reason=swap) moves completion events to another
+        // CDP session. Detached frame requests cannot fence the parent forever.
+        self.pending
+            .retain(|id, _| self.frames.get(id).is_none_or(|f| f != frame));
+        self.frames.retain(|_, f| f != frame);
+        self.last_activity = Some(Instant::now());
+    }
+
     fn quiet(&self) -> bool {
         let blocking = self
             .pending
             .values()
             .any(|kind| !BACKGROUND_TYPES.contains(&kind.as_str()));
-        !blocking && !self.lost_events
+        !blocking
+            && !self.lost_events
+            && self
+                .last_activity
+                .is_none_or(|at| at.elapsed() >= Duration::from_millis(150))
     }
 }
 
@@ -133,11 +148,28 @@ impl Settler {
                         if s.pending.len() >= 4096 {
                             s.lost_events = true;
                         } else {
+                            if !BACKGROUND_TYPES.contains(&kind.as_str()) {
+                                s.last_activity = Some(Instant::now());
+                            }
+                            if let Some(frame) = ev.params["frameId"].as_str() {
+                                s.frames.insert(id.clone(), frame.to_owned());
+                            }
                             s.pending.insert(id, kind);
                         }
                     }
+                    "Page.frameDetached" => {
+                        if let Some(frame) = ev.params["frameId"].as_str() {
+                            s.detach_frame(frame);
+                        }
+                    }
                     "Network.loadingFinished" | "Network.loadingFailed" => {
-                        s.pending.remove(&id);
+                        s.frames.remove(&id);
+                        if s.pending
+                            .remove(&id)
+                            .is_some_and(|kind| !BACKGROUND_TYPES.contains(&kind.as_str()))
+                        {
+                            s.last_activity = Some(Instant::now());
+                        }
                     }
                     "Page.frameRequestedNavigation" => {
                         if matches!(
@@ -278,12 +310,15 @@ impl Settler {
             return Ok(Value::Null);
         }
         self.page
-            .eval("window.__webjitQuiet ? __webjitQuiet.stamp() : null")
+            .eval(
+                "window.__webjitQuiet ? (__webjitQuiet.checkpoint(), __webjitQuiet.stamp()) : null",
+            )
             .await
     }
 
     pub fn budget(&self) -> Duration {
-        webjit_cdp::budget::scaled(self.timeout)
+        // Leave room inside the 15 s host-call wall to lift partial evidence.
+        webjit_cdp::budget::scaled(self.timeout).min(Duration::from_secs(10))
     }
 
     /// Wait for an actual rendering frame; no timer can impersonate one.
@@ -332,10 +367,12 @@ impl Settler {
                 return Ok(true);
             }
             let _network_span = profile::span("readiness.network");
-            if tokio::time::timeout(
-                budget.saturating_sub(start.elapsed()),
-                self.changed.notified(),
-            )
+            if tokio::time::timeout(budget.saturating_sub(start.elapsed()), async {
+                tokio::select! {
+                    _ = self.changed.notified() => {},
+                    _ = tokio::time::sleep(Duration::from_millis(150)) => {},
+                }
+            })
             .await
             .is_err()
             {
@@ -354,6 +391,23 @@ impl Drop for Settler {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn detached_frame_releases_only_its_requests() {
+        let mut state = NetState::default();
+        state.pending.insert("parent".into(), "Fetch".into());
+        state.pending.insert("child".into(), "Document".into());
+        state.frames.insert("parent".into(), "main".into());
+        state.frames.insert("child".into(), "playground".into());
+        state.detach_frame("playground");
+        assert!(!state.pending.contains_key("child"));
+        assert!(state.pending.contains_key("parent"));
+        assert!(!state.quiet());
+        state.pending.clear();
+        assert!(!state.quiet(), "handoff still needs network quiescence");
+        state.last_activity = Some(Instant::now() - Duration::from_millis(151));
+        assert!(state.quiet());
+    }
 
     #[test]
     fn pixel_resources_do_not_block_text_but_scripts_and_data_do() {

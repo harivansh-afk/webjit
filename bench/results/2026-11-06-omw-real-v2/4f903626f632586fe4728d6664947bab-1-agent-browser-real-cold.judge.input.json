@@ -1,0 +1,152 @@
+{
+  "task": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01FqCxHahxeCZ1jDuMzm7Q8Y",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.justice.gov/news && agent-browser snapshot -i | head -80",
+        "description": "Open DOJ news page and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ All News | United States Department of Justice\n  https://www.justice.gov/news\n- link \"Skip to main content\" [ref=e1]\n- button \"Here's how you know\" [expanded=false, ref=e4]\n- link \"U.S. Department of Justice home page\" [ref=e24]\n- navigation \"Utilities\" [ref=e5]\n  - heading \"Utilities\" [level=2, ref=e25]\n  - link \"Our Offices\" [ref=e83]\n  - link \"Find Help\" [ref=e84]\n  - link \"Contact Us\" [ref=e85]\n- region \"Small search component\" [ref=e26]\n  - searchbox \"Search\" [ref=e86]\n  - button \"Search\" [ref=e87]\n- button \"About\" [expanded=false, ref=e88]\n- link \"Our Work\" [ref=e89]\n- button \"News\" [expanded=false, ref=e90]\n- button \"Resources\" [expanded=false, ref=e91]\n- link \"Grants\" [ref=e92]\n- button \"Employment\" [expanded=false, ref=e93]\n- navigation \"Breadcrumb\" [ref=e6]\n  - heading \"Breadcrumb\" [level=2, ref=e27]\n  - link \"Justice.gov\" [ref=e94]\n- heading \"News\" [level=3, ref=e28]\n  - button \"News\" [expanded=true, disabled, ref=e51]\n- link \"All News\" [ref=e104]\n- link \"Blogs\" [ref=e105]\n- link \"Photo Galleries\" [ref=e106]\n- link \"Podcasts\" [ref=e107]\n- link \"Press Releases\" [ref=e108]\n- link \"Speeches\" [ref=e109]\n- link \"Videos\" [ref=e110]\n- heading \"Filters\" [level=3, ref=e29]\n  - button \"Filters\" [expanded=true, disabled, ref=e52]\n- heading \"Filter by Component\" [level=4, ref=e111]\n  - button \"Filter by Component\" [expanded=false, ref=e114]\n- heading \"Filter By Topic\" [level=4, ref=e112]\n  - button \"Filter By Topic\" [expanded=false, ref=e115]\n- heading \"Filter by Year\" [level=4, ref=e113]\n  - button \"Filter by Year\" [expanded=false, ref=e116]\n- link \"Archived News\" [ref=e30]\n- heading \"For the Press\" [level=3, ref=e7]\n- link \"Media Contacts\" [ref=e31]\n- link \"Media Inquiries\" [ref=e32]\n- link \"Information for Journalists\" [ref=e33]\n- heading \"Connect with us\" [level=3, ref=e8]\n- link \"Subscribe for Updates Links to other government and non-government sites will typically appear with the “external link” icon to indicate that you are leaving the Department of Justice website when you click the link.\" [ref=e34]\n- link \"RSS Feed\" [ref=e9]\n- heading \"All News\" [level=1, ref=e10]\n- button \"Share\" [expanded=false, ref=e53]\n- textbox \"Keyword Search\" [ref=e35]:  \n- spinbutton \"Month Month\" [ref=e117]: 0\n- spinbutton \"Day Day\" [ref=e118]: 0\n- spinbutton \"Year Year\" [ref=e119]: 0\n- button \"Show date picker\" [ref=e95]\n- spinbutton \"Month Month\" [ref=e120]: 0\n- spinbutton \"Day Day\" [ref=e121]: 0\n- spinbutton \"Year Year\" [ref=e122]: 0\n- button \"Show date picker\" [ref=e96]\n- button \"Apply Search\" [ref=e54]\n- button \"Reset Search\" [ref=e55]\n- combobox \"Sort by:\" [expanded=false, ref=e36]: Relevance\n  - option \"Relevance\" [selected, ref=e97]\n  - option \"Date\" [ref=e98]\n- link \"Archives\" [ref=e11]\n- heading \"California Laboratory and Its Owner Pay $1.25M to Settle Allegations of Kickbacks to Marketers\" [level=2, ref=e12]\n  - link \"California Laboratory and Its Owner Pay $1.25M to Settle Allegations of Kickbacks to Marketers\" [ref=e37]\n- heading \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [level=2, ref=e13]\n  - link \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [ref=e38]\n- heading \"Justice Department Awards Jacksonville More Than $73M to Combat Violent Crime and Restore Law and Order Through Model Cities Initiative  \" [level=2, ref=e14]\n  - link \"Justice Department Awards Jacksonville More Than $73M to Combat Violent Crime and Restore Law and Order Through Model Cities Initiative  \" [ref=e39]\n- link \"Video thumbnail image.\" [ref=e40]\n- heading \"AG Blanche and Florida Officials Announce Jacksonville as Winner of the Model Cities Initiative\" [level=2, ref=e15]\n  - link \"AG Blanche and Florida Officials Announce Jacksonville as Winner of the Model Cities Initiative\" [ref=e41]\n- heading \"Justice Department Awards East Baton Rouge Parish More Than $63.5M to Combat Violent Crime and Restore Law and Order Through Model Cities Initiative\" [level=2, ref=e16]\n  - link \"Justice Department Awards East Baton Rouge Parish More Than $63.5M to Combat Violent Crime and Restore Law and Order Through Model Cities Initiative\" [ref=e42]\n- heading \"U.S. Trustee Program Prevails at Trial to Revoke $3.9M Discharge from Seattle Man Who Concealed Inheritance Rights and Business Interest\" [level=2, ref=e17]\n  - link \"U.S. Trustee Program Prevails at Trial to Revoke $3.9M Discharge from Seattle Man Who Concealed Inheritance Rights and Business Interest\" [ref=e43]\n- heading \"The Department of Justice Files Complaint Against the Pennsylvania State University Challenging Its Policy that Provide In-State Tuition to Illegal Aliens\" [level=2, ref=e18]\n  - link \"The Department of Justice Files Complaint Against the Pennsylvania State University Challenging Its Policy that Provide In-State Tuition to Illegal Aliens\" [ref=e44]\n- heading \"Cleveland Gang Members Convicted of Racketeering, Murder, Kidnapping, Drug Trafficking, and Firearms Offenses\" [level=2, ref=e19]\n  - link \"Cleveland Gang Members Convicted of Racketeering, Murder, Kidnapping, Drug Trafficking, and Firearms Offenses\" [ref=e45]\n- heading \"Department of Justice Launches Super Intelligence Task Force\" [level=2, ref=e20]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_017N1kwNRvu7BZ3GpZ9Lkqa2",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e108 && agent-browser wait --load load; agent-browser find role button click --name \"Filter by Component\"; agent-browser find role button click --name \"Filter by Year\"; agent-browser snapshot -i | grep -iE \"antitrust|2022|checkbox\" | head -30",
+        "description": "Go to press releases and expand filters"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n✓ Done\n✓ Done\n- checkbox \"Office of the Attorney General (395)\" [checked=false, ref=e252]\n- checkbox \"Antitrust Division (100)\" [checked=false, ref=e253]\n- checkbox \"Bureau of Alcohol, Tobacco, Firearms and Explosives (ATF) (53)\" [checked=false, ref=e254]\n- checkbox \"Civil Division (300)\" [checked=false, ref=e255]\n- checkbox \"Civil Rights Division (366)\" [checked=false, ref=e256]\n- checkbox \"Community Oriented Policing Services (COPS) (6)\" [checked=false, ref=e257]\n- checkbox \"Criminal Division (806)\" [checked=false, ref=e258]\n- checkbox \"Defending Childhood (1)\" [checked=false, ref=e259]\n- checkbox \"Department of Justice (7)\" [checked=false, ref=e260]\n- checkbox \"Drug Enforcement Administration (DEA) (99)\" [checked=false, ref=e261]\n- checkbox \"2026 (1300)\" [checked=false, ref=e262]\n- checkbox \"2025 (1117)\" [checked=false, ref=e263]\n- heading \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [level=2, ref=e137]\n  - link \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [ref=e163]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01Qb6Kg7U5NBt8QCv3xYxyVY",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser check @e253; agent-browser wait --load load; agent-browser get url; agent-browser snapshot -i | grep -iE \"20[0-9][0-9] \\(|more|antitrust division\" | head -30",
+        "description": "Check Antitrust filter and list years"
+      },
+      "results": [
+        {
+          "content": "✗ Could not locate element with role=checkbox name=Antitrust Division (100)\n✓ Done\nhttps://www.justice.gov/news/press-releases?f%5B0%5D=facet_components%3A376\n- checkbox \"Antitrust Division (100)\" [checked=true, ref=e388]\n- heading \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [level=2, ref=e275]\n  - link \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of the Merger of FOX and Roku\" [ref=e300]\n- heading \"Antitrust Division Announces Successful Referrals in Two Local Asphalt Merger Investigations to State Attorneys General\" [level=2, ref=e278]\n  - link \"Antitrust Division Announces Successful Referrals in Two Local Asphalt Merger Investigations to State Attorneys General\" [ref=e303]\n- heading \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of Arrive AS’s Proposed Acquisition of Passport Labs Inc.\" [level=2, ref=e281]\n  - link \"Statement of the Department of Justice Antitrust Division on the Closing of Its Investigation of Arrive AS’s Proposed Acquisition of Passport Labs Inc.\" [ref=e306]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01F7RwHys2JQfTNkyEsYK3JZ",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser find role button click --name \"Filter by Year\"; agent-browser snapshot -i | grep -iE \"checkbox|archive\" | head -40",
+        "description": "Expand year filter"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n- checkbox \"Office of the Attorney General (11)\" [checked=false, ref=e387]\n- checkbox \"Antitrust Division (100)\" [checked=true, ref=e388]\n- checkbox \"Criminal Division (3)\" [checked=false, ref=e389]\n- checkbox \"Energy and Natural Resources Division (1)\" [checked=false, ref=e390]\n- checkbox \"Federal Bureau of Investigation (FBI) (13)\" [checked=false, ref=e391]\n- checkbox \"Office of the Associate Attorney General (22)\" [checked=false, ref=e392]\n- checkbox \"U.S. Attorneys (USAO) (19)\" [checked=false, ref=e393]\n- checkbox \"2026 (51)\" [checked=false, ref=e395]\n- checkbox \"2025 (49)\" [checked=false, ref=e396]\n- link \"Archived News\" [ref=e293]\n- link \"Archives\" [ref=e274]\n- link \"Archives\" [ref=e333]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_016ECKUdxcqmp8jrJuWxAN33",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e293; agent-browser wait --load load; agent-browser get url; agent-browser snapshot -i | head -80",
+        "description": "Open Archived News"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://www.justice.gov/archives/news-archive\n- link \"Skip to main content\" [ref=e397]\n- button \"Here's how you know\" [expanded=false, ref=e399]\n- link \"Archives home page\" [ref=e402]\n- navigation \"Utilities\" [ref=e400]\n  - heading \"Utilities\" [level=2, ref=e403]\n  - link \"Our Offices\" [ref=e425]\n  - link \"Find Help\" [ref=e426]\n  - link \"Contact Us\" [ref=e427]\n- region \"Small search component\" [ref=e404]\n  - searchbox \"Search\" [ref=e428]\n  - button \"Search\" [ref=e429]\n- button \"About\" [expanded=false, ref=e430]\n- link \"Our Work\" [ref=e431]\n- button \"News\" [expanded=false, ref=e432]\n- button \"Resources\" [expanded=false, ref=e433]\n- link \"Grants\" [ref=e434]\n- button \"Employment\" [expanded=false, ref=e435]\n- navigation \"Breadcrumb\" [ref=e401]\n  - heading \"Breadcrumb\" [level=2, ref=e405]\n  - link \"Justice.gov\" [ref=e436]\n  - link \"Archives\" [ref=e437]\n- link \"webmaster@usdoj.gov\" [ref=e407]\n- heading \"News Archive\" [level=1, ref=e406]\n- link \"Blog Archive\" [ref=e438]\n- link \"Departmental Events\" [ref=e439]\n- link \"News Archive\" [ref=e440]\n- link \"News Archive\" [ref=e441]\n- link \"Offices of the United States Attorneys Press Releases\" [ref=e442]\n- link \"Photo Gallery Archive\" [ref=e443]\n- link \"Podcast Archive\" [ref=e444]\n- link \"Press Releases Archive\" [ref=e445]\n- link \"Speeches Archive\" [ref=e446]\n- link \"Video Archive\" [ref=e447]\n- link \"Video Archive\" [ref=e448]\n- link \"Contact the Department\" [ref=e408]\n- link \"Signup for Email Updates Links to other government and non-government sites will typically appear with the “external link” icon to indicate that you are leaving the Department of Justice website when you click the link.\" [ref=e409]\n- link \"Visit DOJ on X (formerly Twitter)\" [ref=e449]\n- link \"Visit DOJ on Facebook\" [ref=e450]\n- link \"Visit DOJ on YouTube\" [ref=e451]\n- link \"Visit DOJ on Instagram\" [ref=e452]\n- link \"Visit DOJ on LinkedIn\" [ref=e453]\n- link \"About\" [ref=e410]\n- link \"Budget & Performance\" [ref=e411]\n- link \"Archives\" [ref=e412]\n- link \"FOIA\" [ref=e413]\n- link \"Accessibility\" [ref=e414]\n- link \"Legal Policies & Disclaimers\" [ref=e415]\n- link \"Privacy\" [ref=e416]\n- link \"For Employees\" [ref=e417]\n- link \"Office of the Inspector General\" [ref=e418]\n- link \"No FEAR Act Data\" [ref=e419]\n- link \"EEO Policy Statement\" [ref=e420]\n- link \"Vulnerability Disclosure\" [ref=e421]\n- link \"Multilingual\" [ref=e422]\n- link \"Vote.gov Links to other government and non-government sites will typically appear with the “external link” icon to indicate that you are leaving the Department of Justice website when you click the link.\" [ref=e423]\n- link \"Contact USA.gov Links to other government and non-government sites will typically appear with the “external link” icon to indicate that you are leaving the Department of Justice website when you click the link.\" [ref=e424]\n- link \"Return to the top of the page. TOP\" [ref=e398]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01F7Xx5gqfPjaH5Tzq1dW7q2",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e445; agent-browser wait --load load; agent-browser get url; agent-browser find role button click --name \"Filter by Component\"; agent-browser find role button click --name \"Filter by Year\"; agent-browser snapshot -i | grep -iE \"antitrust|2022|button \\\"Filter\" | head",
+        "description": "Open press releases archive and expand filters"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://www.justice.gov/archives/press-releases-archive\n✓ Done\n✓ Done\n  - button \"Filters\" [expanded=true, disabled, ref=e511]\n  - button \"Filter by Year\" [expanded=true, ref=e546]\n- checkbox \"2022 (1381)\" [checked=false, ref=e558]\n  - button \"Filter by Component\" [expanded=true, ref=e548]\n- checkbox \"Antitrust Division (1320)\" [checked=false, ref=e560]\n  - button \"Filter by Topic\" [expanded=false, ref=e550]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01CrRGCERC8PjVkxLMkdVp2G",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser check @e558; agent-browser wait --load load; sleep 2; agent-browser snapshot -i | grep -iE \"antitrust division \\(\" ",
+        "description": "Apply 2022 filter, locate antitrust checkbox"
+      },
+      "results": [
+        {
+          "content": "✗ Could not locate element with role=checkbox name=2022 (1381)\n✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01KXNs7idtP47DUrsLcADkSx",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url; agent-browser snapshot -i | grep -iE \"checkbox|Filter by\" | head -40",
+        "description": "Check state"
+      },
+      "results": [
+        {
+          "content": "https://www.justice.gov/archives/press-releases-archive?f%5B0%5D=facet_dates%3A2022\n- heading \"Filter by Year\" [level=4, ref=e652]\n  - button \"Filter by Year\" [expanded=true, ref=e664]\n- checkbox \"2022 (1381)\" [checked=true, ref=e671]\n- checkbox \"December 2022 (115)\" [checked=false, ref=e678]\n- checkbox \"November 2022 (104)\" [checked=false, ref=e679]\n- checkbox \"October 2022 (120)\" [checked=false, ref=e680]\n- checkbox \"September 2022 (111)\" [checked=false, ref=e681]\n- checkbox \"August 2022 (115)\" [checked=false, ref=e682]\n- checkbox \"July 2022 (126)\" [checked=false, ref=e683]\n- checkbox \"June 2022 (114)\" [checked=false, ref=e684]\n- checkbox \"May 2022 (126)\" [checked=false, ref=e685]\n- checkbox \"April 2022 (145)\" [checked=false, ref=e686]\n- checkbox \"March 2022 (134)\" [checked=false, ref=e687]\n- checkbox \"February 2022 (91)\" [checked=false, ref=e688]\n- checkbox \"January 2022 (80)\" [checked=false, ref=e689]\n- heading \"Filter by Component\" [level=4, ref=e653]\n  - button \"Filter by Component\" [expanded=false, ref=e665]\n- heading \"Filter by Topic\" [level=4, ref=e654]\n  - button \"Filter by Topic\" [expanded=false, ref=e666]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "id": "toolu_01RqaR1LATAZMpSbLRqdZYDn",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e665; sleep 1; agent-browser find role checkbox check --name \"Antitrust Division\" ; agent-browser wait --load load; sleep 2; agent-browser get url; agent-browser snapshot -i | grep -iE \"checked=true|heading .*level=2|results|of [0-9]\" | head -40",
+        "description": "Apply Antitrust Division filter"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✗ Could not locate element with role=checkbox name=Antitrust Division (62)\n✓ Done\nhttps://www.justice.gov/archives/press-releases-archive?f%5B0%5D=facet_components%3A376&f%5B1%5D=facet_dates%3A2022\n  - heading \"Utilities\" [level=2, ref=e697]\n  - heading \"Breadcrumb\" [level=2, ref=e699]\n- checkbox \"2022 (62)\" [checked=true, ref=e786]\n- checkbox \"Antitrust Division (62)\" [checked=true, ref=e787]\n- heading \"Justice Department’s Antitrust Division and the Office of the Inspector General of the Department of Health and Human Services Announce Partnership to Protect Health Care Markets\" [level=2, ref=e704]\n- heading \"Criminal Charges Unsealed Against 12 Individuals in Wide-Ranging Scheme to Monopolize Transmigrante Industry and Extort Competitors Near U.S.-Mexico Border\" [level=2, ref=e705]\n- heading \"Two Kentucky Real Estate Professionals Plead Guilty to Bid Rigging Farmland Auction\" [level=2, ref=e706]\n- heading \"Assistant Attorney General Jonathan Kanter Issues Statement on Penguin Random House and Simon & Schuster’s Decision to not Appeal\" [level=2, ref=e707]\n- heading \"Justice Department’s Procurement Collusion Strike Force Announces Four New National Law Enforcement Partners as it Enters its Fourth Year\" [level=2, ref=e708]\n- heading \"Construction Company Owner Pleads Guilty to Bid Rigging and Bribery\" [level=2, ref=e709]\n- heading \"Insulation Contracting Firm Sentenced for Rigging Bids\" [level=2, ref=e710]\n- heading \"Executive Pleads Guilty to Criminal Attempted Monopolization\" [level=2, ref=e711]\n- heading \"Justice Department Obtains Permanent Injunction Blocking Penguin Random House’s Proposed Acquisition of Simon & Schuster\" [level=2, ref=e712]\n- heading \"Health Care Company Pleads Guilty and is Sentenced for Conspiring to Suppress Wages of School Nurses\" [level=2, ref=e713]\n- heading \"Directors Resign from the Boards of Five Companies in Response to Justice Department Concerns about Potentially Illegal Interlocking Directorates\" [level=2, ref=e714]\n- heading \"Justice Department, Federal Trade Commission and European Commission Hold Second U.S.-EU Joint Technology Competition Policy Dialogue\" [level=2, ref=e715]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I found them. On justice.gov, the regular Press Releases page only covers 2025 and 2026, so 2022 releases are in the Press Releases Archive. I opened that archive and filtered it by **Year: 2022** and **Component: Antitrust Division**, which gives **62 press releases**.\n\nThe page is open in the browser at:\nhttps://www.justice.gov/archives/press-releases-archive?f%5B0%5D=facet_components%3A376&f%5B1%5D=facet_dates%3A2022\n\nThe first results listed include:\n- Justice Department's Antitrust Division and the HHS Office of the Inspector General Announce Partnership to Protect Health Care Markets\n- Criminal Charges Unsealed Against 12 Individuals in Wide-Ranging Scheme to Monopolize Transmigrante Industry and Extort Competitors Near U.S.-Mexico Border\n- Two Kentucky Real Estate Professionals Plead Guilty to Bid Rigging Farmland Auction\n- Assistant Attorney General Jonathan Kanter Issues Statement on Penguin Random House and Simon & Schuster's Decision to not Appeal\n- Justice Department's Procurement Collusion Strike Force Announces Four New National Law Enforcement Partners as it Enters its Fourth Year\n- Construction Company Owner Pleads Guilty to Bid Rigging and Bribery\n- Insulation Contracting Firm Sentenced for Rigging Bids\n- Executive Pleads Guilty to Criminal Attempted Monopolization\n- Justice Department Obtains Permanent Injunction Blocking Penguin Random House's Proposed Acquisition of Simon & Schuster\n- Health Care Company Pleads Guilty and is Sentenced for Conspiring to Suppress Wages of School Nurses\n- Directors Resign from the Boards of Five Companies in Response to Justice Department Concerns about Potentially Illegal Interlocking Directorates\n- Justice Department, Federal Trade Commission and European Commission Hold Second U.S.-EU Joint Technology Competition Policy Dialogue\n\nThe remaining results are on the following pages of the listing.",
+  "execution_error": null,
+  "completed": true
+}

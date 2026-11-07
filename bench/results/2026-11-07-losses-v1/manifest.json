@@ -1,0 +1,97 @@
+{
+  "tasks": [
+    {
+      "id": "2207bb4f21786690cfed20b37253fb8b",
+      "task_id": "2207bb4f21786690cfed20b37253fb8b",
+      "goal": "Go to https://www.theweathernetwork.com/ and Check the current wind speed in Calgary, Alberta.",
+      "website": "https://www.theweathernetwork.com/",
+      "level": "easy",
+      "reference_length": 2
+    },
+    {
+      "id": "246d654fab7c31d9651007e39e75f74f",
+      "task_id": "246d654fab7c31d9651007e39e75f74f",
+      "goal": "Go to https://www.recreation.gov/ and Open the most helpful 5-star reviews of Alpine Ridge.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "271b36efd4346721b5542488ff997042",
+      "task_id": "271b36efd4346721b5542488ff997042",
+      "goal": "Go to https://www.bestbuy.com/ and Browse 8K Samsung TVs that are open box.",
+      "website": "https://www.bestbuy.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "29b7372d5a3884a2ba831af2d117af3c",
+      "task_id": "29b7372d5a3884a2ba831af2d117af3c",
+      "goal": "Go to https://www.google.com/finance/ and Browse the first top news of Microsoft stock on Google Finance.",
+      "website": "https://www.google.com/finance/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "task_id": "3dca7cbe7d086619d837ff9f5312cebc",
+      "goal": "Go to https://us.shein.com/ and Can you show me products under the category path 'Automotive' -> 'Car Jack', with an additional filter for the color pink?",
+      "website": "https://us.shein.com/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "461ab9b0c7b20ac5f912704480979c65",
+      "task_id": "461ab9b0c7b20ac5f912704480979c65",
+      "goal": "Go to https://www.nyse.com/ and Find the NYSE Rule 605 Market Center Files data for July 2024.",
+      "website": "https://www.nyse.com/",
+      "level": "easy",
+      "reference_length": 5
+    },
+    {
+      "id": "47186fac8e7c7277af01144644eb4e0b",
+      "task_id": "47186fac8e7c7277af01144644eb4e0b",
+      "goal": "Go to https://www.parkers.co.uk/ and What is the ownership cost of the first car in the list \"top buys 2025\"?",
+      "website": "https://www.parkers.co.uk/",
+      "level": "easy",
+      "reference_length": 3
+    },
+    {
+      "id": "4f903626f632586fe4728d6664947bab",
+      "task_id": "4f903626f632586fe4728d6664947bab",
+      "goal": "Go to https://www.justice.gov/ and Find press releases by the antitrust division in 2022.",
+      "website": "https://www.justice.gov/",
+      "level": "easy",
+      "reference_length": 4
+    },
+    {
+      "id": "73d08420706ae205a9c5be28b6d4e80f",
+      "task_id": "73d08420706ae205a9c5be28b6d4e80f",
+      "goal": "Go to https://www.recreation.gov/ and Show me the rules and cancellation for Alley Spring.",
+      "website": "https://www.recreation.gov/",
+      "level": "easy",
+      "reference_length": 3
+    }
+  ],
+  "arms": [
+    "webjit-real"
+  ],
+  "repeats": 1,
+  "prompt": "task goal verbatim",
+  "model": null,
+  "git_commit": "702fec97827ea82a16a148a068d35d4edf5b6948",
+  "webjit_sha256": "b242a79af49928593ddfbeb431a82c472c894832c3279d5fa5b21021c011b92d",
+  "harness_sha256": "22d52165f172d75aefdcf34c236bbd43c627d0524be3ba77301ca3959997aa78",
+  "claude": "2.1.319 (Claude Code)",
+  "agent_browser": null,
+  "chromium": "/run/current-system/sw/bin/chromium",
+  "chromium_version": "Chromium 149.0.7827.114",
+  "parallel": 1,
+  "guidance_sha256": {
+    "webjit-real": "910d74b2fdcf1c4818c716439bd0569191a2ef93796aae8550a4460a7b206145"
+  },
+  "display_method": "xvfb",
+  "xvfb": "/nix/store/axv9b538bhvs2mi14i3k0b1g6xcci6js-xvfb-21.1.22/bin/Xvfb",
+  "webjit_binary": "/home/rathi/Documents/Git/webjit/.local/bench/2026-11-07-losses-v1/webjit",
+  "suite": "omw-easy"
+}

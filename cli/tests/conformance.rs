@@ -718,21 +718,47 @@ fn i2_hydration_replacement_is_observed() {
             run.readiness_diagnostic();
         }
         if mode == "blocked" {
-            assert_eq!(result["success"], false, "{result}");
-            assert_eq!(result["answer"], "", "{result}");
+            assert_eq!(result["success"], true, "{result}");
+            assert_eq!(result["answer"], "STALE-SERVER-17", "{result}");
             assert!(
                 result["observations"]
                     .as_array()
                     .unwrap()
                     .iter()
-                    .any(|o| o["ready"] == false
+                    .any(|o| o["kind"] == "read"
+                        && o["ready"] == false
                         && o["completeness"]["complete"] == false
-                        && matches!(
-                            o["completeness"]["reason"].as_str(),
-                            Some("pending_render" | "budget")
-                        )),
+                        && o["completeness"]["reason"] == "budget"
+                        && o["text"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .contains("STALE-SERVER-17")),
                 "{result}"
             );
+            for guard in [
+                "wait()",
+                "wait('STALE-SERVER-17')",
+                "expect_text('STALE-SERVER-17')",
+            ] {
+                fs::write(
+                    &program,
+                    format!("text = read('article')\n{guard}\ndone(text)"),
+                )
+                .unwrap();
+                let guarded = run.cli(&["program", program.to_str().unwrap()]);
+                assert_eq!(guarded["success"], false, "{guard}: {guarded}");
+                assert_eq!(guarded["answer"], "", "{guarded}");
+                assert!(
+                    guarded["observations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|o| o["ready"] == false
+                            && o["completeness"]["complete"] == false
+                            && o["completeness"]["reason"] == "budget"),
+                    "{guarded}"
+                );
+            }
         } else {
             assert_eq!(result["success"], true, "{mode}: {result}");
             assert_eq!(result["answer"], "FRESH-CLIENT-29", "{mode}: {result}");
@@ -986,8 +1012,20 @@ fn exec_errors_continuous_activity_has_absolute_ceiling() {
     );
     let text = look["text"].as_str().unwrap();
     assert!(
-        text.contains("completeness=incomplete") && text.contains("reason=budget"),
+        text.contains("completeness=incomplete")
+            && text.contains("reason=budget")
+            && text.contains("Continuous activity"),
         "{look}"
+    );
+    let read = run.cli(&["get", "text"]);
+    assert_eq!(read["ready"], false, "{read}");
+    assert_eq!(read["completeness"]["reason"], "budget", "{read}");
+    assert!(
+        read["text"]
+            .as_str()
+            .unwrap()
+            .contains("Continuous activity"),
+        "{read}"
     );
     let started = Instant::now();
     let result = exec_error_program(&run, "wait(timeout=100000)\ndone('ready')");
@@ -1263,3 +1301,67 @@ fn harness_cleanup_survives_failed_and_killed_cli() {
 
 #[path = "support/audit_cases.rs"]
 mod audit_cases;
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_decorative_animation_and_server_markers_do_not_block() {
+    let run = Run::new("readiness_decorative");
+    run.start();
+    let started = Instant::now();
+    let result = run.cli(&[
+        "look",
+        &format!("{}/decorative_readiness/index.html", run.server.base),
+    ]);
+    assert!(started.elapsed() < Duration::from_secs(4), "{result}");
+    assert!(
+        result["text"]
+            .as_str()
+            .unwrap()
+            .contains("VISIBLE-CONTENT-42"),
+        "{result}"
+    );
+    assert!(
+        !result["text"].as_str().unwrap().contains("pending_render"),
+        "{result}"
+    );
+}
+
+#[test]
+#[ignore = "conformance: needs disposable stock Chromium"]
+fn readiness_budget_is_readable_evidence_not_program_failure() {
+    let run = Run::new("readiness_partial_evidence");
+    run.start();
+    // Repeating in a new CLI process also exercises navigation away from an
+    // already-busy document; optional graph capture must not consume the wall.
+    for _ in 0..2 {
+        let started = Instant::now();
+        let result = exec_error_program(
+            &run,
+            "navigate('FIXTURE/exec_errors/never_quiet.html')\ntext = read('main')\ndone(text)",
+        );
+        assert!(started.elapsed() < Duration::from_secs(17), "{result}");
+        assert_eq!(result["success"], true, "{result}");
+        assert!(
+            result["answer"]
+                .as_str()
+                .unwrap()
+                .contains("Continuous activity"),
+            "{result}"
+        );
+        assert!(
+            result["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|o| o["kind"] == "read"
+                    && o["ready"] == false
+                    && o["completeness"]["complete"] == false
+                    && o["completeness"]["reason"] == "budget"
+                    && o["text"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .contains("Continuous activity")),
+            "{result}"
+        );
+    }
+}

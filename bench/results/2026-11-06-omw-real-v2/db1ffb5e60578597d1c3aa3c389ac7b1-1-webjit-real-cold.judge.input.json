@@ -1,0 +1,136 @@
+{
+  "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01EGmQeGwzscBbjrhAA6AK25",
+      "tool": "mcp__webjit__look",
+      "input": {
+        "url": "https://www.google.com/shopping?udm=28",
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display."
+      },
+      "results": [
+        {
+          "content": "url: https://www.google.com/shopping?udm=28\ntitle: Google Shopping - Shop Online, Compare Prices & Where to Buy\nstructure: article x2, banner, contentinfo, main, search | lists: 3 (0, 8, 5 items) | headings: 7\n\ne476 main\n  e487 heading \"Let's make it personal\"\n    e1429 text \"Let's make it personal\"\n  e1430 text \"Sign in and select your interests for a shopping feed designed with you in mind.\"\n  e489 link \"Sign in with Google\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://accounts.google.com/Servic…\n    e1431 text \"Sign in with Google\"\n  e493 article\n    e498 heading \"The iconic trench\"\n      e1432 text \"The iconic trench\"\n    e501 button \"Explore more Trench coats\"\n      e1433 text \"Explore\"\n    e16 heading \"Top deals\"\n      e1434 text \"Top deals\"\n    e534 list\n      e535 listitem\n      e580 listitem\n      e625 listitem\n      e670 listitem\n      e715 listitem\n      e760 listitem\n      e805 listitem\n      e852 listitem\n  e911 article\n    e916 heading \"Bye bye blue light\"\n      e1485 text \"Bye bye blue light\"\n    e919 button \"Explore more Blue-light glasses\"\n      e1486 text \"Explore\"\n    e945 heading \"Popular products\"\n      e1487 text \"Popular products\"\n    e954 list\n      e956 listitem\n      e998 listitem\n      e1044 listitem\n      e1086 listitem\n      e1131 listitem\n  e1513 text \"Sign in for more\"\n  e1514 text \"Get a curated feed just for you. See more of what you like and explore new interests.\"\n  e1197 link \"Sign in with Google\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://accounts.google.com/Servic…\n    e1515 text \"Sign in with Google\"\ne1 document \"Google Shopping - Shop Online, Compare Prices & Where to Buy\" -> https://www.google.com/shopping?udm=28 [focused, pending_render]\n  e100 banner\n    e115 button \"Shopping main menu\"\n      e116 image \"Shopping main menu\"\n    e221 link \"Shopping Home\" -> https://www.google.com/shopping?udm=28&shopmd=2&shopst=&sa=X&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ0…\n    e34 search\n      e35 combobox \"Search\" [focused, hasPopup=listbox]\n      e276 button \"Search by voice\"\n      e279 button \"Search by image\"\n      e282 button \"Search\"\n    e381 button \"Google apps\"\n      text\n    e7 link \"Sign in\" -> https://accounts.google.com/ServiceLogin?hl=en&passive=true&continue=https://www.google.com/shoppin…\n      text\n      e1415 text \"Sign in\"\n    e391 generic \"Search Google\"\n      e392 link -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=/webhp%3Fved%3D1t:238574%26ictx%3D…\n    e409 list\n      e412 link \"Search\"\n        e413 link \"Search\" -> https://www.google.com/shopping/departments?udm=28&shopmd=1\n          e1416 text \"Search\"\n      e416 link \"Nearby\"\n        e417 link \"Nearby\" -> https://www.google.com/search?udm=28&shopmd=4&shoprs=CAEYAyoAMg4IAxIGTmVhcmJ5GAJIAQ&q=stores+near+m…\n          e1417 text \"Nearby\"\n      e420 link \"Deals\"\n        e421 link \"Deals\" -> https://www.google.com/search?udm=28&shopmd=3&shoprs=CAESBEoCGAEYBioAMhUIBhIHT24gc2FsZRgCIgRKAhgBSA…\n          e1418 text \"Deals\"\n      e424 link \"For you\"\n        e425 link \"For you\" -> https://www.google.com/shopping?udm=28&shopmd=2&shopst=&sa=X&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQx…\n          e1419 text \"For you\"\n    e429 heading \"Accessibility Links\"\n      e1420 text \"Accessibility Links\"\n    e432 link \"Skip to main content\"\n      e1421 text \"Skip to main content\"\n    e442 link \"Accessibility help\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://support.google.com/websear…\n      e1425 text \"Accessibility help\"\n  e1212 contentinfo\n    e1213 heading \"Footer Links\"\n      e1516 text \"Footer Links\"\n    e1224 button \"Charlottesville, Virginia  - From your IP address\"\n      e1518 text \"Charlottesville, Virginia\"\n      e1519 text \"-\"\n      e1521 text \"From your IP address\"\n    e1523 text \"-\"\n    e1242 button \"Update location\"\n      e1525 text \"Update location\"\n    e1269 link \"Help\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://support.google.com/googles…\n      e1529 text \"Help\"\n    e1271 button \"Send feedback\"\n      e1530 text \"Send feedback\"\n    e1274 link \"Privacy\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://policies.google.com/privac…\n      e1531 text \"Privacy\"\n    e1275 link \"Terms\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=https://policies.google.com/terms%…\n      e1532 text \"Terms\"\n    e1276 link \"Information for Merchants\" -> https://www.google.com/url?esrc=s&opi=95576897&q=&rct=j&sa=U&url=/ads/shopping/&ved=2ahUKEwixrNrJyf…\n      e1533 text \"Information for Merchants\"\ncompleteness=partial reason=pending_render continuation=[\"get\",\"text\"]\ndata: none\nsdk:\n  site.detail_shopping(udm: int) -> list[DetailShoppingRow]; rows {title:str | None,headings:list | None,links:list | None,tables:list | None,text_blocks:list | None}; e.g. site.detail_shopping(udm=28)",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01PZsrTh1jG5aSdhA6eeLKFY",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "fill('combobox \"Search\"', 'smart TV 55 to 65 inches', submit=True)\nwait(url='*search*', timeout=15)\nlines = read_lines('main')\nout=[(l.get('role'),l.get('name'),l.get('href','')[:80] if l.get('href') else '') for l in lines if l.get('name') and any(k in (l.get('name') or '') for k in ['LED','inch','Display','Screen','\"'])]\ndone({'url': js('location.href'), 'cands': out[:60]})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 3: line 3: Traceback (most recent call last):\n  File \"<python-input-3>\", line 3, in <module>\n    lines = read_lines('main')\n            ~~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete pending_render: read exceeded the readiness budget; retry after content renders\nstatement:\nlines = read_lines('main')\n\nurl https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5yDibRfMWwIiihoHdzsKD7kvGqqThSQ%3A1794010410059&shopmd=1&ei=Km3uarHvAbOw5NoPt5jImQ4&biw=1442&bih=915&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ4dUDegQIBBAZ&uact=5&oq=smart+TV+55+to+65+inches&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhhzbWFydCBUViA1NSB0byA2NSBpbmNoZXNIOFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcAgAgB&sclient=gws-wiz-modeless-shopping\ntitle \"smart TV 55 to 65 inches - Google Shopping\"\nevidence:\nread main completeness=partial excerpt=\nfill combobox \"Search\" (e35) kind=navigation+focus state=unavailable",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_013BVaKRHR19UKqKApWRYfvg",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "r = find('LED')\ndone({'r': r[:20], 'b': brief()[:4000]})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 2: line 2: Traceback (most recent call last):\n  File \"<python-input-2>\", line 2, in <module>\n    done({'r': r[:20], 'b': brief()[:4000]})\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete brief: a bounded overview cannot prove absence or a count; use read/read_all\nstatement:\ndone({'r': r[:20], 'b': brief()[:4000]})\n\nurl https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5yDibRfMWwIiihoHdzsKD7kvGqqThSQ%3A1794010410059&shopmd=1&ei=Km3uarHvAbOw5NoPt5jImQ4&biw=1442&bih=915&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ4dUDegQIBBAZ&uact=5&oq=smart+TV+55+to+65+inches&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhhzbWFydCBUViA1NSB0byA2NSBpbmNoZXNIOFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcAgAgB&sclient=gws-wiz-modeless-shopping\ntitle \"smart TV 55 to 65 inches - Google Shopping\"\ne1752 document \"smart TV 55 to 65 inches - Google Shopping\" -> https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=2\n  e1753 banner\n  e2016 heading \"Search Results\"\n  e2028 navigation\ne1828 search\n  e1848 combobox \"Search\" = \"smart TV 55 to 65 inches\" [hasPopup=listbox]\n  e1853 button \"Clear\"\ne2028 navigation\n  e2030 heading \"Refine results\"\n  e2033 list\ne2480 listitem\n  e2487 textbox \"Minimum price ($)\"\n  e3130 text \"Min\"\ne2480 listitem\n  e3130 text \"Min\"\n  e2496 textbox \"Maximum price ($)\"\n  e3133 text \"Max\"\nevidence:\nread document completeness=partial excerpt=url https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5… title \"smart T…",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01BEKHhmdrp6Re3smoeNhiiY",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "lines = read_lines('navigation')\ndone([(l.get('ref'),l.get('role'),l.get('name')) for l in lines if l.get('name')][:150])"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    lines = read_lines('navigation')\n            ~~~~~~~~~~~~~~~~~~~~~~~~\nRuntimeError: incomplete pending_render: read exceeded the readiness budget; retry after content renders\nstatement:\nlines = read_lines('navigation')\n\nurl https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5yDibRfMWwIiihoHdzsKD7kvGqqThSQ%3A1794010410059&shopmd=1&ei=Km3uarHvAbOw5NoPt5jImQ4&biw=1442&bih=915&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ4dUDegQIBBAZ&uact=5&oq=smart+TV+55+to+65+inches&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhhzbWFydCBUViA1NSB0byA2NSBpbmNoZXNIOFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcAgAgB&sclient=gws-wiz-modeless-shopping\ntitle \"smart TV 55 to 65 inches - Google Shopping\"\ne1752 document \"smart TV 55 to 65 inches - Google Shopping\" -> https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=2\n  e2028 navigation\n  e2941 navigation \"Refinement\"\n  e3197 main\nevidence:\nread navigation completeness=partial excerpt=",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_017ktqcHqRhrR86u12rw1PHk",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "r = js(\"\"\"Array.from(document.querySelectorAll('a,[role=button],[role=checkbox],button')).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(t=>t && t.length<60 && /LED|inch|55|65|Display|Size|Screen/i.test(t)).slice(0,80)\"\"\")\ndone(r)"
+      },
+      "results": [
+        {
+          "content": "[\"Display Type\",\"QLED\",\"OLED\",\"LED\",\"CEC Enabled\",\"Screen Form\",\"QLED\",\"OLED\",\"LED\",\"Rent-to-Own 55-65 inch Smart TVs\"]\nurl: https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5yDibRfMWwIiihoHdzsKD7kvGqqThSQ%3A1794010410059&shopmd=1&ei=Km3uarHvAbOw5NoPt5jImQ4&biw=1442&bih=915&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ4dUDegQIBBAZ&uact=5&oq=smart+TV+55+to+65+inches&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhhzbWFydCBUViA1NSB0byA2NSBpbmNoZXNIOFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcAgAgB&sclient=gws-wiz-modeless-shopping\nevidence:",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01JYpJ2Jksuqwnzh7Lhn9PSS",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "u0 = js('location.href')\njs(\"\"\"(()=>{const e=Array.from(document.querySelectorAll('a,[role=button],[role=checkbox],button')).find(e=>(e.innerText||'').trim()==='LED'); e.click(); return e.tagName})()\"\"\")\nwait(timeout=10)\nimport time\nr = js(\"\"\"Array.from(document.querySelectorAll('[aria-checked=true],[aria-pressed=true],[aria-selected=true]')).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(t=>t&&t.length<40)\"\"\")\ndone({'url': js('location.href'), 'changed': js('location.href')!=u0, 'selected': r, 'title': js('document.title')})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 1: ImportError: only re, json and math are allowed (got time)\nurl https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=28&sxsrf=AKL5yDibRfMWwIiihoHdzsKD7kvGqqThSQ%3A1794010410059&shopmd=1&ei=Km3uarHvAbOw5NoPt5jImQ4&biw=1442&bih=915&ved=2ahUKEwixrNrJyfSXAxUzGFkFHTcMMuMQ4dUDegQIBBAZ&uact=5&oq=smart+TV+55+to+65+inches&gs_lp=Ehlnd3Mtd2l6LW1vZGVsZXNzLXNob3BwaW5nIhhzbWFydCBUViA1NSB0byA2NSBpbmNoZXNIOFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcAgAgB&sclient=gws-wiz-modeless-shopping\ntitle \"smart TV 55 to 65 inches - Google Shopping\"\ne1752 document \"smart TV 55 to 65 inches - Google Shopping\" -> https://www.google.com/search?q=smart+TV+55+to+65+inches&sca_esv=1f0229033006466b&udm=2\n  e1753 banner\n  e2016 heading \"Search Results\"\n  e2028 navigation\ne1828 search\n  e1848 combobox \"Search\" = \"smart TV 55 to 65 inches\" [hasPopup=listbox]\n  e1853 button \"Clear\"\ne2028 navigation\n  e2030 heading \"Refine results\"\n  e2033 list\ne2480 listitem\n  e2487 textbox \"Minimum price ($)\"\n  e3130 text \"Min\"\ne2480 listitem\n  e3130 text \"Min\"\n  e2496 textbox \"Maximum price ($)\"\n  e3133 text \"Max\"\nevidence:",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01RY58k4wTVWVL1Mfo7emZM1",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "u0 = js('location.href')\nt = js(\"\"\"(()=>{const e=Array.from(document.querySelectorAll('a,[role=button],[role=checkbox],button')).find(e=>(e.innerText||'').trim()==='LED'); e.click(); return e.tagName+' '+(e.href||'')})()\"\"\")\nwait(timeout=10)\nr = js(\"\"\"Array.from(document.querySelectorAll('[aria-checked=true],[aria-pressed=true],[aria-selected=true]')).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(t=>t&&t.length<40)\"\"\")\ndone({'clicked': t, 'url': js('location.href'), 'changed': js('location.href')!=u0, 'selected': r, 'title': js('document.title')})"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 3: line 3: Traceback (most recent call last):\n  File \"<python-input-3>\", line 3, in <module>\n    wait(timeout=10)\n    ~~~~~~~~~~~~~~~~\nTypeError: wait requires exactly one of text or url\nstatement:\nwait(timeout=10)\n\nurl https://www.google.com/search?q=led+smart+tv+55+to+65+inches&udm=28&shopmd=1&shoprs=CAEYASoYc21hcnQgdHYgNTUgdG8gNjUgaW5jaGVzMhUIARIDTEVEOgwIooWgARCd_PEBMAJYibkgYAI&sa=X&ved=2ahUKEwji9aPOyfSXAxUoLFkFHRwhGhQQ268JKAJ6BAgLEB4&biw=1442&bih=915&dpr=1.05\ntitle \"led smart tv 55 to 65 inches - Google Shopping\"\ne13448 search\n  e13468 combobox \"Search\" = \"led smart tv 55 to 65 inches\" [hasPopup=listbox]\n  e13473 button \"Clear\"\nevidence:",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01SxUqNNxXThY1Wke14X7Hne",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://www.google.com/shopping?udm=28 and Search for smart TVs with a screen size of 55 to 65 inches and filter the results to show only those that have an LED display.",
+        "program": "r = js(\"\"\"Array.from(document.querySelectorAll('[aria-checked=true],[aria-pressed=true],[aria-selected=true],[aria-current]')).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(t=>t&&t.length<40)\"\"\")\np = js(\"\"\"Array.from(document.querySelectorAll('[data-docid], .sh-dgr__content, li')).map(e=>e.innerText.split('\\\\n')[0]).filter(t=>/TV|inch|\"/i.test(t)).slice(0,8)\"\"\")\ndone({'url': js('location.href'), 'selected': r, 'products': p})"
+      },
+      "results": [
+        {
+          "content": "{\"url\":\"https://www.google.com/search?q=led+smart+tv+55+to+65+inches&udm=28&shopmd=1&shoprs=CAEYASoYc21hcnQgdHYgNTUgdG8gNjUgaW5jaGVzMhUIARIDTEVEOgwIooWgARCd_PEBMAJYibkgYAI&sa=X&ved=2ahUKEwji9aPOyfSXAxUoLFkFHRwhGhQQ268JKAJ6BAgLEB4&biw=1442&bih=915&dpr=1.05\",\"selected\":[\"All filters.\",\"Relevance (Default)\"],\"products\":[\"HDTV Format\",\"Smart TV\",\"Class LG QNED AI QNED7SB Mini LED 4K Smart TV 2026\",\"Hisense 55\\\" Class A7 Series 4K UHD Smart Fire TV Voice Remote with Alexa\",\"LG 4K UHD UA75 AI Smart TV 70ua7500\",\"Class Select Series LED 4K Smart Roku TV\",\"LG UA7050 55\\\" 4K Ultra HD AI LED Smart TV\",\"Hisense A6S Series LED UHD 4K Smart TV / BrandsMart USA\"]}\nurl: https://www.google.com/search?q=led+smart+tv+55+to+65+inches&udm=28&shopmd=1&shoprs=CAEYASoYc21hcnQgdHYgNTUgdG8gNjUgaW5jaGVzMhUIARIDTEVEOgwIooWgARCd_PEBMAJYibkgYAI&sa=X&ved=2ahUKEwji9aPOyfSXAxUoLFkFHRwhGhQQ268JKAJ6BAgLEB4&biw=1442&bih=915&dpr=1.05\nunverified: url, selected, products\nevidence:",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "I searched Google Shopping for \"smart TV 55 to 65 inches\" and turned on the **LED** option under the Display Type filter. Google rewrote the search to **\"led smart tv 55 to 65 inches\"**, and the new page address includes the LED filter.\n\nI couldn't confirm on the page that the LED chip is shown as selected, and the size range is set only by the search words, not by a size filter. One result I saw is 70 inches, which is outside the range.\n\nThe first few results:\n- LG QNED AI QNED7SB Mini LED 4K Smart TV (2026)\n- Hisense 55\" Class A7 Series 4K UHD Smart Fire TV\n- LG 4K UHD UA75 AI Smart TV (70ua7500, the 70-inch one)\n- Select Series LED 4K Smart Roku TV\n- LG UA7050 55\" 4K Ultra HD AI LED Smart TV\n- Hisense A6S Series LED UHD 4K Smart TV\n\nThe filtered results are open here: https://www.google.com/search?q=led+smart+tv+55+to+65+inches&udm=28&shopmd=1&shoprs=CAEYASoYc21hcnQgdHYgNTUgdG8gNjUgaW5jaGVzMhUIARIDTEVEOgwIooWgARCd_PEBMAJYibkgYAI",
+  "execution_error": null,
+  "completed": true
+}

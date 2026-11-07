@@ -1,0 +1,120 @@
+{
+  "task": "Go to https://www.recreation.gov/ and Find the next available date for Albion Basin.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01Su8Z16BjJ5T7onbqi5bNMt",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.recreation.gov/ && agent-browser snapshot -i | head -50",
+        "description": "Open recreation.gov and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Recreation.gov - Camping, Cabins, RVs, Permits, Passes & More\n  https://www.recreation.gov/\n- generic \"Skip to Main ContentSkip to Help ChatbotAn official website of the United States governmentHere’s ho\" [ref=e1] clickable [onclick]\n  - region \"Skip links\" [ref=e2]\n    - link \"Skip to Main Content\" [ref=e5]\n    - link \"Skip to Help Chatbot\" [ref=e6]\n  - region \"Official website of the United States government\" [ref=e3]\n    - button \"Here’s how you know\" [expanded=false, ref=e9]\n  - link \"Recreation.gov Homepage\" [ref=e7]\n  - navigation \"Top Navigation\" [ref=e8]\n    - combobox \"Search Recreation.gov\" [expanded=false, ref=e102]\n    - link \"Help\" [ref=e10]\n    - button \"Sign Up or Log In\" [ref=e11]\n    - button \"Navigation Menu\" [expanded=false, ref=e12]\n  - heading \"Recreation.gov\" [level=1, ref=e13]\n  - button \"View details about the background image\" [ref=e46]\n  - tab \"Explore All\" [selected, ref=e326]\n  - tab \"Camping & Lodging\" [ref=e327]\n  - tab \"Tickets & Tours\" [ref=e328]\n  - tab \"Permits\" [ref=e329]\n  - tab \"Day Use / Venues\" [ref=e330]\n  - tab \"AI Search BETA\" [ref=e331]\n  - checkbox \"Accessible camping\" [checked=false, ref=e332]\n  - combobox \"Search Recreation.gov\" [expanded=false, ref=e351]\n  - button \"SEARCH\" [ref=e340]\n  - region \"Explore All Quick Promos\" [ref=e333]\n    - link \"Camping & Lodging\" [ref=e342]\n    - link \"Tickets & Tours\" [ref=e343]\n    - link \"Permits\" [ref=e344]\n    - link \"Activity Passes\" [ref=e345]\n    - link \"Lotteries\" [ref=e346]\n    - link \"Hunting & Fishing\" [ref=e347]\n    - link \"Day Use & Venues\" [ref=e348]\n  - heading \"Available Nearby\" [level=2, ref=e18]\n  - link \"Explore more nearby available campsites\" [ref=e47]\n  - button \"Available Nearby Previous page\" [disabled, ref=e66]\n  - button \"Available Nearby Next page\" [ref=e67]\n  - link \"Chopawamsic Backcountry Camping Permits\" [ref=e103]\n  - link \"Cabin Camp 3\" [ref=e104]\n  - link \"Antietam Creek Campsite\" [ref=e105]\n  - link \"Paw Paw Tunnel Campsite\" [ref=e106]\n  - link \"Spring Gap Campground\" [ref=e107]\n  - link \"Greenbelt Campground\" [ref=e108]\n  - heading \"Christmas Tree Permits\" [level=2, ref=e48]\n  - link \"Learn more about Christmas tree permits\" [ref=e49]\n  - heading \"Passes\" [level=2, ref=e50]\n  - link \"Learn more about interagency and site passes\" [ref=e51]\n  - heading \"Campground Explorer BETA\" [level=2, ref=e19]\n  - button \"Campground Explorer Previous page\" [disabled, ref=e68]\n  - button \"Campground Explorer Next page\" [ref=e69]\n  - link \"Campgrounds with Biking\" [ref=e109]\n  - link \"Campgrounds with Water Activities\" [ref=e110]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_019j1YZByJBmBRJStQpeQXrs",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e351 \"Albion Basin\" && sleep 2 && agent-browser snapshot -i | grep -i -A2 albion | head -30",
+        "description": "Search Albion Basin"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n  - combobox \"Search Recreation.gov\" [expanded=true, ref=e351]: Albion Basin\n  - listbox \"Suggestions Search Recreation.gov\" [ref=e352]\n    - option \"Albion Basin\" [ref=e354]\n    - option \"Potomac Heritage National Scenic Trail\" [ref=e355]\n    - option \"Cottonwood Creek Trailhead\" [ref=e356]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01N77odSdCeVwM4TXgJyTC9i",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e354 && agent-browser wait --load load; sleep 3; agent-browser get url; agent-browser snapshot -i | head -80",
+        "description": "Open Albion Basin page"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\nhttps://www.recreation.gov/camping/campgrounds/232010\n- checkbox \"Skip to Main ContentAn official website of the United States governmentHere’s how you knowHere’s how\" [checked=true, ref=e359] clickable [onclick]\n  - region \"Skip links\" [ref=e360]\n    - link \"Skip to Main Content\" [ref=e363]\n  - region \"Official website of the United States government\" [ref=e361]\n    - button \"Here’s how you know\" [expanded=false, ref=e366]\n  - link \"Recreation.gov Homepage\" [ref=e364]\n  - navigation \"Top Navigation\" [ref=e365]\n    - combobox \"Search Recreation.gov\" [expanded=false, ref=e438]\n    - link \"Help\" [ref=e367]\n    - button \"Sign Up or Log In\" [ref=e368]\n    - button \"Navigation Menu\" [expanded=false, ref=e369]\n  - button \"View Photos\" [ref=e396]\n  - button \"Back to Search Results\" [ref=e376]\n  - heading \"Albion Basin\" [level=1, ref=e370]\n  - link \"Uinta-Wasatch-Cache National Forest\" [ref=e371]\n  - button \"4.7 stars 127 reviews\" [ref=e372]\n  - button \"Mobile signal rating 3 Good Coverage\" [ref=e373]\n  - button \"Add To Favorites\" [ref=e377]\n  - button \"Reservation Rules\" [ref=e374]\n  - tab \"Campsite List\" [selected, ref=e397]\n  - tab \"Seasons & Fees\" [ref=e398]\n  - tab \"Rules & Cancellations\" [ref=e399]\n  - tab \"Facility Information\" [ref=e400]\n  - tab \"Ratings & Reviews\" [ref=e401]\n  - button \"Grid layout\" [ref=e411]\n  - button \"List layout, screen reader preferred\" [ref=e412]\n  - generic \"Campground Calendar\" [ref=e413] clickable [onclick]\n  - group \"Campground Calendar\" [ref=e414] clickable [onclick]\n    - button \"Campground Calendar\" [expanded=false, ref=e439]\n    - spinbutton \"month, Start Date, Campground Calendar\" [ref=e440]: 0\n    - spinbutton \"day, Start Date, Campground Calendar\" [ref=e441]: 0\n    - spinbutton \"year, Start Date, Campground Calendar\" [ref=e442]: 0\n    - spinbutton \"month, End Date, Campground Calendar\" [ref=e443]: 0\n    - spinbutton \"day, End Date, Campground Calendar\" [ref=e444]: 0\n    - spinbutton \"year, End Date, Campground Calendar\" [ref=e445]: 0\n  - textbox \"Search campsites\" [ref=e451]\n  - button \"Expand availability table\" [ref=e402]\n  - heading \"Info Notification:\" [level=2, ref=e446]\n  - button \"Dismiss notification\" [ref=e415]\n  - button \"Sort:  Availability, Flexible\" [expanded=false, ref=e452]\n  - button \"Filters\" [ref=e453]\n  - button \"Legend\" [expanded=false, ref=e454]\n  - button \"Refresh Table\" [ref=e447]\n  - button \"Availability Alert Button\" [ref=e455]\n  - button \"Go Back 5 Days\" [ref=e448]\n  - button \"Next Available\" [ref=e449]\n  - button \"Go Forward 5 Days\" [ref=e450]\n  - columnheader \"Sites\" [ref=e771]\n    - button \"Sites\" [ref=e817]\n  - columnheader \"Loop\" [ref=e772]\n    - button \"Loop\" [ref=e818]\n  - columnheader \"Saturday, July 10, 2027\" [ref=e773]\n    - button \"Saturday, July 10, 2027\" [ref=e819]\n  - columnheader \"Sunday, July 11, 2027\" [ref=e774]\n    - button \"Sunday, July 11, 2027\" [ref=e820]\n  - columnheader \"Monday, July 12, 2027\" [ref=e775]\n    - button \"Monday, July 12, 2027\" [ref=e821]\n  - columnheader \"Tuesday, July 13, 2027\" [ref=e776]\n    - button \"Tuesday, July 13, 2027\" [ref=e822]\n  - columnheader \"Wednesday, July 14, 2027\" [ref=e777]\n    - button \"Wednesday, July 14, 2027\" [ref=e823]\n  - columnheader \"Thursday, July 15, 2027\" [ref=e778]\n    - button \"Thursday, July 15, 2027\" [ref=e824]\n  - columnheader \"Friday, July 16, 2027\" [ref=e779]\n    - button \"Friday, July 16, 2027\" [ref=e825]\n  - columnheader \"Saturday, July 17, 2027\" [ref=e780]\n    - button \"Saturday, July 17, 2027\" [ref=e826]\n  - columnheader \"Sunday, July 18, 2027\" [ref=e781]\n    - button \"Sunday, July 18, 2027\" [ref=e827]\n  - columnheader \"Monday, July 19, 2027\" [ref=e782]\n    - button \"Monday, July 19, 2027\" [ref=e828]\n  - rowheader \"Open Site 001 in a new tab\" [ref=e457]\n    - link \"Open Site 001 in a new tab\" [ref=e783]\n  - cell \"Albi\" [ref=e458]\n  - cell \"Jul 10, 2027 - Site 001 is Not Available\" [ref=e459] clickable [cursor:pointer]\n    - button \"Jul 10, 2027 - Site 001 is Not Available\" [ref=e829]\n  - cell \"Jul 11, 2027 - Site 001 is Not Available\" [ref=e460] clickable [cursor:pointer]\n    - button \"Jul 11, 2027 - Site 001 is Not Available\" [ref=e830]\n  - cell \"Jul 12, 2027 - Site 001 is Not Available\" [ref=e461] clickable [cursor:pointer]\n    - button \"Jul 12, 2027 - Site 001 is Not Available\" [ref=e831]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01RePhEXoJXVUDee2eCNrUTt",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot | grep -iE \"notification|is Available|next available|season\" | head -30",
+        "description": "Look for available cells and notices"
+      },
+      "results": [
+        {
+          "content": "        - tab \"Seasons & Fees\" [ref=e398]\n          - StaticText \"Seasons & Fees\"\n      - generic \"Info Notification: Availability is not yet released. Check back on January 10, 2027 to view availability Dismiss notification\"\n          - heading \"Info Notification:\" [level=2, ref=e446]\n        - button \"Dismiss notification\" [ref=e415]\n          - StaticText \"Dismiss notification\"\n          - button \"Next Available\" [ref=e449]\n            - StaticText \"Next Available\"\n- region \"Notifications: 0\" [ref=e362]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_0117zWqbEq37krSRPdBAEzBe",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e449; sleep 3; agent-browser snapshot | grep -iE \"notification:|is Available|columnheader \\\"\" | head -20",
+        "description": "Click Next Available"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n          - heading \"Info Notification:\" [level=2, ref=e446]\n              - columnheader \"Sites\" [ref=e771]\n              - columnheader \"Loop\" [ref=e772]\n              - columnheader \"Saturday, July 10, 2027\" [ref=e773]\n              - columnheader \"Sunday, July 11, 2027\" [ref=e774]\n              - columnheader \"Monday, July 12, 2027\" [ref=e775]\n              - columnheader \"Tuesday, July 13, 2027\" [ref=e776]\n              - columnheader \"Wednesday, July 14, 2027\" [ref=e777]\n              - columnheader \"Thursday, July 15, 2027\" [ref=e778]\n              - columnheader \"Friday, July 16, 2027\" [ref=e779]\n              - columnheader \"Saturday, July 17, 2027\" [ref=e780]\n              - columnheader \"Sunday, July 18, 2027\" [ref=e781]\n              - columnheader \"Monday, July 19, 2027\" [ref=e782]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01PuNnzW98AkZwKmhuroQgFW",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser snapshot | grep -oE 'button \"Jul [0-9]+, 2027 - Site [0-9A-Z]+ is [^\"]*\"' | sed -E 's/.* is //' | sort | uniq -c; agent-browser snapshot | grep -o 'Info Notification:[^\"]*'",
+        "description": "Count cell statuses"
+      },
+      "results": [
+        {
+          "content": "     10 Not Available\"\n    250 Not Yet Released. Click NR to learn more.\"\nInfo Notification:",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01Pn872pC5Rs3pmTE1fD8b9G",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e398; sleep 2; agent-browser read | grep -iE \"season|2027|open|release|window\" | head -20",
+        "description": "Read Seasons & Fees tab"
+      },
+      "results": [
+        {
+          "content": "✓ Done\nSeasons & Fees\n- Booking Windows\n## Booking Windows\nWhat is a booking window?\n- Availability is not released\nCheck back on January 10, 2027 to view availability.\nOn Jan 10, 2027 at 15:00 PM UTC, availability will be released through Jul 10, 2027.\nSeason Start\nJul 10, 2027\nSeason Closes\nSep 11, 2027\nFacility rates by season dates\nSEASON DATESSITE TYPENIGHTLY/DAILY RATES *\nJuly 10, 2027 - September 11, 2027\n(Peak Season)\nCampground opening date is subject to weather and snow melt conditions.",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "There's no date you can book at Albion Basin right now. The earliest date the site points to is **Saturday, July 10, 2027**, which is when the next season opens, and those dates haven't been released for booking yet.\n\n- **\"Next Available\" result:** On the Albion Basin campground page (Uinta-Wasatch-Cache National Forest), clicking \"Next Available\" jumps the calendar to July 10, 2027. No site in that view could be reserved. 250 site-dates showed \"Not Yet Released\" and 10 showed \"Not Available.\"\n- **Season:** July 10 to September 11, 2027 (peak season). The opening date depends on weather and snow melt.\n- **When booking opens:** January 10, 2027 at 15:00 UTC. At that point dates through July 10, 2027 go on sale, so the season's opening day will be one of the first dates you can book.\n\nThe campground is closed for the season as of today, November 6, 2026.",
+  "execution_error": null,
+  "completed": true
+}

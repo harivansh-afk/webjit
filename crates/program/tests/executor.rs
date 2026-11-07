@@ -995,9 +995,8 @@ async fn ineffective_actions_are_branchable_and_cannot_complete_as_success() {
 }
 
 #[tokio::test]
-async fn readiness_timeout_refuses_reads_and_guards() {
+async fn readiness_timeout_refuses_explicit_guards() {
     for source in [
-        "read('heading')\ndone('42')",
         "expect('heading')\ndone('42')",
         "exists('button Missing')\ndone('No matches')",
     ] {
@@ -1236,7 +1235,7 @@ async fn pending_targets_and_reads_retry_within_the_readiness_budget() {
 }
 
 #[tokio::test]
-async fn exhausted_read_budget_is_terminal_and_incomplete() {
+async fn exhausted_read_budget_returns_partial_content_without_retry() {
     let attempts = Arc::new(AtomicUsize::new(0));
     let read_attempts = attempts.clone();
     let read: webjit_program::ReadTree = Arc::new(move |_| {
@@ -1252,16 +1251,13 @@ async fn exhausted_read_budget_is_terminal_and_incomplete() {
         .with_sdk(None)
         .with_read_tree(read);
     let out = executor.run_python("done(read('heading'))").await;
-    assert_eq!(out.status, Status::Deopt);
-    assert!(out.answer.is_empty());
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(out.answer, "Total: 42");
     assert_eq!(attempts.load(Ordering::SeqCst), 1);
     assert_eq!(surface.count("click"), 0);
     assert_eq!(executor.evidence_log[0]["ready"], false);
     assert_eq!(executor.evidence_log[0]["completeness"]["complete"], false);
-    assert_eq!(
-        executor.evidence_log[0]["completeness"]["reason"],
-        "pending_render"
-    );
+    assert_eq!(executor.evidence_log[0]["completeness"]["reason"], "budget");
 }
 
 #[tokio::test]
@@ -1856,4 +1852,46 @@ async fn table_arithmetic_grounds_only_the_executed_derivation() {
         );
         assert_eq!(exec.proof_summary().is_some(), grounded);
     }
+}
+
+#[tokio::test]
+async fn navigation_and_reads_continue_after_readiness_budget() {
+    let mut tree = fixture();
+    tree.root
+        .states
+        .extend(["pending_render".into(), "budget".into()]);
+    let mut surface = MockSurface::new(vec![tree]);
+    surface.ready = false;
+    let mut exec = Executor::new(Arc::new(surface)).with_sdk(None);
+    let out = exec
+        .run_python("navigate('https://example.com/dashboard')\ndone(read('heading'))")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert_eq!(out.answer, "Total: 42");
+    let read = exec
+        .evidence_log
+        .iter()
+        .find(|o| o["kind"] == "read" && o["text"] == "Total: 42")
+        .unwrap();
+    assert_eq!(read["ready"], false);
+    assert_eq!(read["completeness"]["reason"], "budget");
+}
+
+#[tokio::test]
+async fn complete_read_supersedes_budgeted_navigation_for_claims() {
+    let surface = Arc::new(MockSurface::new(vec![fixture()]));
+    surface.pending_settles.store(1, Ordering::SeqCst);
+    let mut exec = Executor::new(surface).with_sdk(None);
+    let out = exec
+        .run_python("navigate('https://example.com/dashboard')\nread('heading')\ndone('42 items')")
+        .await;
+    assert_eq!(out.status, Status::Done, "{}", out.reason);
+    assert!(exec
+        .evidence_log
+        .iter()
+        .any(|o| o["kind"] == "navigate" && o["completeness"]["reason"] == "budget"));
+    assert!(exec
+        .evidence_log
+        .iter()
+        .any(|o| o["kind"] == "read" && o["completeness"]["complete"] == true));
 }

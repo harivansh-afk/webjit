@@ -1,0 +1,120 @@
+{
+  "task": "Go to https://www.healthline.com/ and Find the recommended dosage for Vivitrol.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01TnUxkpk9H6iipKyU9dP1DP",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser open https://www.healthline.com/ && agent-browser snapshot -i | head -50",
+        "description": "Open Healthline and snapshot"
+      },
+      "results": [
+        {
+          "content": "⚠ Chrome 149.0.7827.114 is behind the current stable release 157.0.8103.38, which fixes 1100 CVEs (CVE-2026-102299, CVE-2026-102300, CVE-2026-102301, +1097 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.\n✓ Healthline: Medical information and health advice you can trust.\n  https://www.healthline.com/\n- link \"Skip to main content\" [ref=e1]\n- link \"Healthline home\" [ref=e79]\n- navigation \"Primary\" [ref=e80]\n  - button \"Health Conditions\" [expanded=false, ref=e102]\n  - button \"Wellness\" [expanded=false, ref=e103]\n  - button \"Medications\" [expanded=false, ref=e104]\n  - button \"Product Reviews\" [expanded=false, ref=e105]\n  - button \"Resources\" [expanded=false, ref=e106]\n  - button \"Find a Doctor\" [expanded=false, ref=e107]\n- button \"Search\" [expanded=false, ref=e96]\n- button \"Subscribe\" [ref=e81]\n- button \"Sign in\" [expanded=false, ref=e82]\n- heading \"Healthline\" [level=1, ref=e15]\n- button \"Toggle scrolling banner\" [ref=e33]\n- region \"Carousel\" [ref=e83] focusable [tabindex]\n  - generic \"1 of 3\" [ref=e97] focusable [tabindex]\n    - button \"See the winners\" [ref=e108]\n  - button \"Find recipes\" [ref=e109]\n  - button \"Start chatting\" [ref=e110]\n- link \"Day 5: Get to Know Probiotics and Their Potential Benefits\" [ref=e34]\n- heading \"Trending\" [level=2, ref=e35]\n- link \"We Surveyed 1,032 Women: They Identified These Barriers to Care\" [ref=e84]\n- link \"10 Natural Sleep Aids for Better Sleep\" [ref=e85]\n- link \"Medicare Enrollment Is Open: These Lessons Can Help You Get Started\" [ref=e86]\n- link \"From the Editor-in-Chief: What a Decade of Bedtime Stories Taught Me…\" [ref=e87]\n- heading \"The best of health and wellness\" [level=2, ref=e88]\n- textbox \"Enter your email\" [ref=e111]\n- button \"Join now\" [ref=e98]\n- link \"privacy\" [ref=e99]\n- application \"Video Player - Behind The Counter - Cold and Flu Season\" [ref=e75] focusable [tabindex]\n  - generic [ref=e100] clickable [cursor:pointer]\n  - button \"Play\" [ref=e112]\n  - generic [ref=e101] clickable [cursor:pointer]\n- heading \"Explore by health topic\" [level=2, ref=e36]\n- link \"View all Explore by health topic\" [ref=e37]\n- region \"Carousel\" [ref=e76] focusable [tabindex]\n  - link \"Carousel item 1\" [ref=e89]\n  - link \"Carousel item 2\" [ref=e90]\n  - link \"Carousel item 3\" [ref=e91]\n  - link \"Carousel item 4\" [ref=e92]\n  - link \"Carousel item 5\" [ref=e93]\n  - link \"Carousel item 6\" [ref=e94]\n- button \"Go to slide 1\" [ref=e38]\n- button \"Go to slide 2\" [ref=e39]\n- button \"Go to slide 3\" [ref=e40]\n- button \"Go to slide 4\" [ref=e41]\n- button \"Previous slide\" [disabled, ref=e42]\n- button \"Next slide\" [ref=e43]\n- link \"Visit Nutrition Hub\" [ref=e77]\n- link \"Go to Recipe Hub\" [ref=e16]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_01SUY1Uxa55qtJ6qHzxfTgmH",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e96 && agent-browser snapshot -i | grep -i -E \"search|textbox|combobox\" | head",
+        "description": "Open search"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n- combobox \"Search Healthline\" [expanded=false, ref=e115]\n- button \"Search\" [expanded=true, ref=e114]\n- textbox \"Enter your email\" [ref=e111]\n- link \"Search drugs\" [ref=e78]\n- textbox \"Enter your email\" [ref=e95]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01LLbrfaXQBHyoAvfPSdGUkU",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser fill @e115 \"Vivitrol dosage\" && agent-browser press Enter && agent-browser wait --load load; agent-browser snapshot -i | head -40",
+        "description": "Search Vivitrol dosage"
+      },
+      "results": [
+        {
+          "content": "✓ Done\n✓ Done\n✓ Done\n- link \"Skip to main content\" [ref=e116]\n- link \"Healthline home\" [ref=e153]\n- navigation \"Primary\" [ref=e154]\n  - button \"Health Conditions\" [expanded=false, ref=e181]\n  - button \"Wellness\" [expanded=false, ref=e182]\n  - button \"Medications\" [expanded=false, ref=e183]\n  - button \"Product Reviews\" [expanded=false, ref=e184]\n  - button \"Resources\" [expanded=false, ref=e185]\n  - button \"Find a Doctor\" [expanded=false, ref=e186]\n- button \"Search\" [expanded=false, ref=e157]\n- button \"Subscribe\" [ref=e155]\n- textbox \"search\" [ref=e158]: Vivitrol dosage\n- generic \"Sort byRelevanceDate\" [ref=e151] clickable [cursor:pointer, onclick]\n- generic \"Vivitrol and Dosage: Strength, Form, How It's Given, and Morewww.healthline.comhttps://www.healthlin\" [ref=e152] clickable [onclick]\n  - link \"Vivitrol and Dosage: Strength, Form, How It's Given, and More\" [ref=e159]\n  - link \"Vivitrol Injection: Side Effects, Cost, Uses, Dosage, and More\" [ref=e160]\n  - link \"Sublocade vs. Vivitrol: What to Know About Each - Healthline\" [ref=e161]\n  - link \"Vivitrol and Cost: What You Need to Know - Healthline\" [ref=e162]\n  - link \"Sublocade: Dosing, side effects, use for withdrawal, and more\" [ref=e163]\n  - link \"Alcohol Cravings: Why They Happen and How to Manage Them\" [ref=e164]\n  - link \"Vivitrol Side Effects: Common, Mild, and Rare - Healthline\" [ref=e165]\n  - link \"Medication for Alcoholism Treatment: A Short Roundup - Healthline\" [ref=e166]\n  - link \"Brixadi and Dosage: Strengths, Form, Dosing Schedules, and More\" [ref=e167]\n  - link \"Naltrexone and Interactions: Other Drugs, Supplements, and More\" [ref=e168]\n  - generic \"1\" [ref=e169] focusable [tabindex]\n  - link \"Page 2\" [ref=e170]\n  - link \"Page 3\" [ref=e171]\n  - link \"Page 4\" [ref=e172]\n  - link \"Page 5\" [ref=e173]\n  - link \"Page 6\" [ref=e174]\n  - link \"Page 7\" [ref=e175]\n  - link \"Page 8\" [ref=e176]\n  - link \"Page 9\" [ref=e177]\n  - link \"Page 10\" [ref=e178]\n  - link \"search Search \\\" Vivitrol dosage \\\" on Google\" [ref=e179]\n  - link \"enhanced by Google\" [ref=e180]\n- link \"Go to our homepage\" [ref=e117]\n- link \"Visit our Facebook page\" [ref=e118]\n- link \"Visit our TwitterX page\" [ref=e119]\n- link \"Visit our Pinterest page\" [ref=e120]",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_01G3frXPwa6UqD4gwoi2WAXF",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e159 && agent-browser wait --load domcontentloaded; agent-browser get url; agent-browser read | grep -v \"^\\s*$\" | head -120",
+        "description": "Open dosage article and read"
+      },
+      "results": [
+        {
+          "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01SEurXvfgbPLUzuDNrZfLqE",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser click @e159",
+        "description": "Open dosage article"
+      },
+      "results": [
+        {
+          "content": "✓ Done",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_018f8xtd7WXJYdBK7M9GmtPW",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser get url",
+        "description": "Get current URL"
+      },
+      "results": [
+        {
+          "content": "https://www.healthline.com/health/drugs/vivitrol-dosage",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_01EYMt69RbtWTkToLUTnY2og",
+      "tool": "Bash",
+      "input": {
+        "command": "agent-browser read",
+        "description": "Read article text"
+      },
+      "results": [
+        {
+          "content": "Skip to main content\n\nSubscribe\n\n- Health Conditions\n\nHealth Conditions\n\n- Alzheimer's Disease\n\n- Breast Cancer\n\n- Cancer Care\n\n- Chronic Kidney Disease\n\n- Chronic Obstructive Pulmonary Disease (COPD)\n\n- Colon Cancer\n\n- Digestive Health\n\n- Eczema\n\n- Eye Health\n\n- Heart Health\n\n- Menopause\n\n- Mental Health\n\n- Migraine\n\n- Multiple Sclerosis (MS)\n\n- Parkinson's Disease\n\n- Psoriasis\n\n- Rheumatoid Arthritis (RA)\n\n- Sleep Health\n\n- Type 2 Diabetes\n\n- Weight Management\n\n- Wellness\n\nWellness Topics\n\n- Allergies\n\n- CBD\n\n- Fitness\n\n- Men's Wellness\n\n- Mental Well-Being\n\n- Nutrition\n\n- Parenthood\n\n- Sexual Health\n\n- Skin Care\n\n- Vitamins and Supplements\n\n- Women's Wellness\n\n- Medications\n\nPrescription Medications\n\n- Botox\n\n- Dupixent\n\n- Eylea\n\n- GLP-1s\n\n- Repatha\n\n- Rexulti\n\n- Skyrizi\n\n- Trintellix\n\n- Ubrelvy\n\n- Vraylar\n\n- Product Reviews\n\nProduct Reviews\n\n- At-Home Testing\n\n- CBD\n\n- Fitness\n\n- Men's Health\n\n- Mental Health\n\n- Nutrition\n\n- Sleep\n\n- Vitamins and Supplements\n\n- Women's Health\n\n- Resources\n\nTools\n\n- A1C Explorer\n\n- Calorie Calculator\n\n- Macronutrient Calculator\n\n- Pill Identifier\n\n- Sleep Calculator\n\nEngage\n\n- Bezzy Communities\n\n- Daily Dose Lessons\n\n- GLP-1 Guide\n\n- Health News\n\n- Newsletters\n\n- Recipes\n\n- Video Library\n\nJoin our community\n\nFollow Healthline on our socials for all things health.\n\n- Find a Doctor\n\nFindCare\n\n- Cardiology\n\n- Dentistry\n\n- Dermatology\n\n- Neurology\n\n- OB-GYN\n\n- Orthopedic Surgery\n\n- Pediatrics\n\n- Primary Care\n\n- Psychiatry\n\n- Urology\n\nSearch Healthline\n\nSubscribe\n\n# Vivitrol Dosage and Administration\n\nMedically reviewed by Victor Nguyen, PharmD, MBA — Written by Dedra Weiss, PharmD — Updated on June 7, 2022\n\n- Dosage\n\n- FAQs\n\n- How it’s given\n\n- Missed dose\n\n- Withdrawal and dependence\n\n- Overdose\n\n- Talk with your doctor\n\n- Q&A\n\n- Drug images\n\nHow Long Does It Take to Detox From Alcohol?\n\nUnderstand the alcohol detox process, manage withdrawal symptoms safely, and learn how quitting can improve your health.\n\nMore Videos\n\n0 seconds of 51 secondsVolume 0%\n\nPress shift question mark to access a list of keyboard shortcuts\n\nKeyboard ShortcutsEnabledDisabled\n\nShortcuts Open/Close/ or ?\n\nPlay/PauseSPACE\n\nIncrease Volume↑\n\nDecrease Volume↓\n\nSeek Forward→\n\nSeek Backward←\n\nCaptions On/Offc\n\nFullscreen/Exit Fullscreenf\n\nMute/Unmutem\n\nDecrease Caption Size-\n\nIncrease Caption Size+ or =\n\nSeek %0-9\n\nNext Up\n\nHow to Stop Throwing Up After Drinking Alcohol\n\n01:01\n\nAuto720p1080p720p406p270p180p\n\nLoading ad\n\nLive\n\n00:25\n\n00:00\n\n00:51\n\n0:51\n\nHow Long Does It Take to Detox From Alcohol?\n\n1:01\n\nHow to Stop Throwing Up After Drinking Alcohol\n\n1:04\n\n5 Hangover Cures Backed by Science\n\n##\n\nIntroduction\n\nIf you have a dependence on alcohol or opioids, your doctor might suggest Vivitrol as a treatment option. (With dependence, your body gets used to a substance and needs it for you to feel as you usually would.)\n\nVivitrol is a prescription drug used in adults to help:\n\n- treat alcohol dependence in those who have quit drinking and are not being treated in a hospital\n\n- prevent opioid dependence in those who have detoxed (had opioids cleared from their system)\n\nA complete treatment program should include Vivitrol, education, counseling, and support groups.\n\nThe active ingredient in Vivitrol is naltrexone. (This is the ingredient that makes Vivitrol work.) It belongs to a group of drugs called opioid antagonists.\n\nVivitrol comes as an injection (shot) that’s given into a muscle of your buttocks by a healthcare professional.\n\nThis article describes the dosage of Vivitrol, as well as its strength and how it’s given. To learn more about Vivitrol, see this in-depth article.\n\nNote: This chart highlights the basics of Vivitrol’s dosage. Be sure to read on for more detail. And keep in mind that this article covers Vivitrol’s standard dosing schedule, which is provided by the drug’s manufacturer. But your doctor will prescribe the Vivitrol dosage that’s right for you.\n\nVivitrol formVivitrol strengthVivitrol usual dosage\n\npowder in a vial that is mixed with a liquid to make a solution380 milligrams (mg) per vial 380-mg injection every 4 weeks\n\n##\n\nWhat is Vivitrol’s dosage?\n\nThe recommended dosage and dosing schedule for Vivitrol are described below.\n\n### What is Vivitrol’s form?\n\nVivitrol comes as a vial of powder that is mixed with a certain liquid to create a solution.\n\n### What strength does Vivitrol come in?\n\nVivitrol comes in one strength of 380 milligrams (mg) in a single-dose vial.\n\n### What is the usual dosage of Vivitrol?\n\nBelow is the most commonly recommended dosage of Vivitrol. But your doctor will determine the best dosage to fit your needs.\n\nThe recommended dosage of Vivitrol is one 380-mg injection about once per month. This is given by a healthcare professional.\n\n### Is Vivitrol prescribed long term?\n\nYes, Vivitrol is usually prescribed as a long-term treatment. If you and your doctor determine that Vivitrol is safe and effective for you, it’s likely you’ll receive it long term.\n\n»Online Care:Get prescribed medication refills for a range of conditions in as little as 15 minutes with Optum Perks.\n\nOptum Perks is owned by RVO Health. By clicking on this link, we may receive a commission. Learn more.\n\nADVERTISEMENT\n\nStart Feeling Better, One Step at a Time\n\nBetterHelp makes starting therapy simple. Take a brief questionnaire, get matched to a professional therapist, and begin sessions in a way that works for you—by video, phone, or live chat.\n\nCheck coverage\n\nExclusive Offer: 20% off your first month\n\n6 million+ helpedAverage copay $23Accepts HSA/FSA\n\n##\n\nFrequently asked questions\n\nSome frequently asked questions about Vivitrol are answered below.\n\n### Does Vivitrol come in a form I can take orally (by mouth), such as a pill? If so, what’s the oral dosage?\n\nNo, Vivitrol doesn’t come as a pill or in any other oral form. It’s an injectable drug that’s given by a healthcare professional.\n\nNaltrexone is the active drug in Vivitrol, and it comes as a tablet that you swallow. The recommended dosage of naltrexone tablets is 50 milligrams (mg) daily for opioid or alcohol dependence.\n\n### How long does Vivitrol take to work?\n\nVivitrol usually starts to work about 2 hours after your injection. The drug continues to work in your body until your next dose 4 weeks later. The levels of Vivitrol in your blood begin to slowly drop about 2 weeks after your injection.\n\n### Will my dose be different depending on how much I weigh?\n\nNo, your Vivitrol dose is not based on your weight. But your body size will determine the size of the needle used to give you your injection. The manufacturer of Vivitrol supplies needles of different sizes with each vial. This is to be sure the drug reaches into your muscle.\n\n##\n\nHow is Vivitrol given?\n\nYou’ll receive your dose of Vivitrol from a healthcare professional. Right before you receive your dose, they’ll mix the medication into a liquid solution and inject it into a muscle of your buttocks. You’ll receive a dose about once each month.\n\n##\n\nWhat if I miss a dose?\n\nIf you miss a Vivitrol injection appointment, contact your doctor right away to reschedule. It’s important to follow your dosing schedule to keep the right level of the drug in your body.\n\nIf you need help remembering your Vivitrol appointments, try using a medication reminder. This can include setting an alarm or downloading a reminder app on your phone.\n\n##\n\nVivitrol and withdrawal and dependence\n\nVivitrol itself does not cause withdrawal or dependence. But opioid withdrawal can happen while you’re receiving Vivitrol if opioids are still in your system.\n\nBefore starting Vivitrol, you must stop taking any opioids. Sudden opioid withdrawal can occur if you receive a dose of Vivitrol and have also taken an opioid within 7 to 14 days.\n\nYou may also be more sensitive to opioids during or after treatment with Vivitrol. Your risk of opioid overdose can increase if you take any amount of opioids while being treated with Vivitrol. Opioid overdose and withdrawal are medical emergencies and can be life threatening.\n\n##\n\nWhat should be done in case of overdose?\n\nYour doctor will determine the correct dosage of Vivitrol for you. There are limited data about overdose with Vivitrol. High doses did not lead to serious problems but did cause some symptoms.\n\nIf an overdose of Vivitrol occurs, your doctor will determine whether you need treatment for any symptoms.\n\nIt’s important to note that your risk of opioid overdose may increase if you take opioids while you’re receiving Vivitrol treatment (see “Vivitrol dependence and withdrawal” just above for details).\n\n### Symptoms of overdose\n\nSymptoms caused by an overdose can include:\n\n- injection site reaction\n\n- nausea\n\n- belly pain\n\n- sleepiness\n\n- dizziness\n\n### What to do in case you receive too much Vivitrol\n\nCall your doctor right away if you think you’ve received too much Vivitrol. You can also call 800-222-1222 to reach the American Association of Poison Control Centers or use its online resource. But if you have severe symptoms, call 911 (or your local emergency number) immediately or go to the nearest emergency room.\n\n##\n\nWhat should I ask my doctor?\n\nThe sections above describe the usual dosage provided by the drug’s manufacturer. If your doctor recommends Vivitrol for you, they’ll prescribe the dosage that’s right for you.\n\nHere are some examples of questions you may want to ask your doctor:\n\n- Will my dosage of Vivitrol be different if I have liver problems?\n\n- Will my doctor change my dose of Vivitrol if I continue to have alcohol or opioid cravings?\n\n- Is the dosage of Vivitrol different if I’m switching from oral naltrexone to Vivitrol injections?\n\nTalk with your doctor if you have questions or concerns about your current dosage.\n\nMedically reviewed\n\n### Vraylar Overview\n\nLearn more about Vraylar, a prescription drug used to treat certain mental health conditions.\n\nRead More\n\nDosageInteractionsSide EffectsCost\n\n##\n\nAsk a pharmacist\n\n### Q:\n\nIs the dosage of Vivitrol different if it’s prescribed for alcohol dependence as opposed to preventing a recurrence of opioid dependence?\n\nAnonymous\n\n### A:\n\nNo, the dosage of Vivitrol is the same for the treatment of alcohol dependence and for the prevention of a recurrence of opioid dependence. The recommended dosage is 380 milligrams (mg) about once per month.\n\nIn studies, the same 380-mg dose was given to people with either opioid or alcohol dependence. Opioid and alcohol dependence involve the same system that controls reward, pain, and addiction in your body. Vivitrol works by blocking the effects of opioids. Exactly how Vivitrol works to treat alcohol dependence isn’t known for certain.\n\nThe Healthline Pharmacist TeamAnswers represent the opinions of our medical experts. All content is strictly informational and should not be considered medical advice.\n\nDisclaimer: Healthline has made every effort to make certain that all information is factually correct, comprehensive, and up to date. However, this article should not be used as a substitute for the knowledge and expertise of a licensed healthcare professional. You should always consult your doctor or another healthcare professional before taking any medication. The drug information contained herein is subject to change and is not intended to cover all possible uses, directions, precautions, warnings, drug interactions, allergic reactions, or adverse effects. The absence of warnings or other information for a given drug does not indicate that the drug or drug combination is safe, effective, or appropriate for all patients or all specific uses.\n\n## Vivitrol images\n\nVIEW GALLERY1\n\n-\n\nAdvertisement\n\nExplore online talk therapy options\n\n4.5\n\nFrom TRUSTPILOT\n\nTherapy via messaging, phone, or live video chat\n\n- Great for a large network of licensed therapists\n\n- Flexible cancellation at any time\n\n- $23 average copay with insurance\n\n- Coverage may vary by provider, plan, and therapist availability\n\n20% off your first month\n\nGet started\n\n4.6\n\n(2.1K+)\n",
+          "truncated": true,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "Healthline's \"Vivitrol Dosage and Administration\" article (updated June 7, 2022) says the recommended dose of Vivitrol is **one 380 mg injection about once a month (every 4 weeks)**. A healthcare professional gives it.\n\n- **Form and strength:** Vivitrol comes in one strength, a 380 mg single-dose vial of powder. It's mixed with a liquid right before the injection.\n- **How it's given:** It's injected into a muscle in the buttocks.\n- **Same dose for both uses:** The dose is the same whether it's for alcohol dependence or for preventing a return to opioid dependence.\n- **Not based on weight:** Body size only affects which needle size is used.\n- **How long it's used:** It's usually a long-term treatment. It starts working about 2 hours after the injection, and blood levels begin to slowly drop about 2 weeks later.\n- **Missed dose:** Contact your doctor right away to reschedule.\n- **Pill form:** Vivitrol has no pill version. Its active ingredient, naltrexone, comes as a separate tablet usually taken at 50 mg daily.\n- **Before starting:** You need to have stopped all opioids. Taking an opioid within 7 to 14 days before a dose can cause sudden withdrawal.\n\nHealthline adds that your doctor decides the right dose for you.\n\nSource: https://www.healthline.com/health/drugs/vivitrol-dosage",
+  "execution_error": null,
+  "completed": true
+}

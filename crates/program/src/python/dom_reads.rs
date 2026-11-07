@@ -67,8 +67,8 @@ impl Executor {
                 } else {
                     None
                 };
-                // A custom surface may report a transient generation change. Await
-                // activity before retrying it; exhausted browser budgets are terminal.
+                // Retry transient generation changes. An exhausted readiness
+                // budget falls back to a marked snapshot rather than an exception.
                 let deadline = Instant::now() + webjit_cdp::budget::scaled(self.expect_wait);
                 let mut snapshot = self.env(read_tree(selected.clone())).await;
                 while snapshot
@@ -96,6 +96,17 @@ impl Executor {
                         self.host_budget.tree(&tree)?;
                         self.tree = Some(tree);
                     }
+                    Err(error)
+                        if (error.contains("pending_render") && error.contains("budget"))
+                            || error.contains("reason=budget") =>
+                    {
+                        let mut tree = self.env(self.surface.clone().tree()).await?;
+                        tree.root
+                            .states
+                            .extend(["pending_render".into(), "budget".into()]);
+                        self.host_budget.tree(&tree)?;
+                        self.tree = Some(tree);
+                    }
                     Err(error) => {
                         let reason = if error.contains("pending_render") {
                             "pending_render"
@@ -107,8 +118,16 @@ impl Executor {
                     }
                 }
             } else {
-                self.ready(name, &s(0)?).await?;
+                let ready = self.ready(name, &s(0)?).await?;
                 self.observe().await?;
+                if !ready {
+                    self.tree
+                        .as_mut()
+                        .unwrap()
+                        .root
+                        .states
+                        .extend(["pending_render".into(), "budget".into()]);
+                }
                 // find(css) expands a complete physical subtree even when the
                 // surrounding overview remains partial. Certify that scope only.
                 if matches!(name, "read" | "read_lines" | "table")

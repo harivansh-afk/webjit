@@ -1,0 +1,136 @@
+{
+  "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+  "action_history": [
+    {
+      "step": 1,
+      "id": "toolu_01HZfbfa4qU43qx3v74NuSXz",
+      "tool": "mcp__webjit__look",
+      "input": {
+        "url": "https://umich.edu/",
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn."
+      },
+      "results": [
+        {
+          "content": "url: https://umich.edu/\ntitle: University of Michigan\nstructure: banner, contentinfo, main, navigation x6, region x6, search | lists: 22 (5, 9, 4, 2, 5, 4, 3, 5 items) | headings: 25\n\ne204 main\n  e206 region \"Featured Stories\"\n    e207 heading \"Featured Stories\"\n    e10 list\n      e218 listitem\n        e221 heading \"HISTOTRIPSY RESEARCH CENTER\"\n        e222 paragraph\n        e45 paragraph\n          e223 link \"Learn more about the research center \" -> https://news.umich.edu/10m-histotripsy-research-center-launches-to-advance-sound-wave-based-cancer-…\n      e225 listitem\n        e228 heading \"UNDER THE QUIET, BEYOND THE EYE\"\n        e229 paragraph\n        e230 paragraph\n          e231 link \"Learn more about the exhibition \" -> https://stamps.umich.edu/events/cosmo-whyte-under-the-quiet-beyond-the-eye\n      e235 listitem\n        e238 heading \"A LIVING LANGUAGE\"\n        e239 paragraph\n        e240 paragraph\n          e241 link \"Learn more about the Nahuatl program \" -> https://lsa.umich.edu/lsa/news-events/lsa-magazine/spring-2026/more-stories/A-Living-Language.html\n      e245 listitem\n        e248 heading \"FIGHTING STAGE FRIGHT WITH VR\"\n        e249 paragraph\n        e250 paragraph\n          e251 link \"Learn more about this program \" -> https://news.umich.edu/u-m-piano-students-fight-stage-fright-with-vr/\n  e11 region \"Inforgraphics & Special Feature\"\n    e12 list\n      e271 listitem\n        e7 link \"19 schools and colleges — see complete list see complete list \" -> https://umich.edu/schools-colleges/\n          e272 emphasis\n      e275 listitem\n        e277 heading \"Most powerful laser in US funded for another 5 years\"\n        e278 paragraph\n        e279 link \"Read the story \" -> https://news.umich.edu/most-powerful-laser-in-us-funded-for-another-5-years/\n  e282 region \"NEWS\"\n    e284 heading \"NEWS\"\n    e287 heading \"NEWS\"\n    e288 list\n      e289 listitem\n        e290 link \"Generative AI uses more energy on non-English text\" -> https://news.umich.edu/generative-ai-uses-more-energy-on-non-english-text/\n      e292 listitem\n        e293 link \"Federal budget cuts, policy changes could leave deep scars on Americans' health\" -> https://news.umich.edu/federal-budget-cuts-policy-changes-could-leave-deep-scars-on-americans-healt…\n      e295 listitem\n        e296 link \"Classrooms in motion: Exploring ways to get students moving\" -> https://news.umich.edu/classrooms-in-motion-exploring-ways-to-get-students-moving/\n      e298 listitem\n        e299 link \"Five U-M researchers named American Physical Society fellows\" -> https://news.umich.edu/five-u-m-researchers-named-american-physical-society-fellows/\n      e301 listitem\n        e302 link \"5 ways to manage politically induced stress\" -> https://www.michiganmedicine.org/health-lab/5-ways-manage-politically-induced-stress\n    e304 heading \"VISIT MICHIGAN NEWS \"\n      e305 link \"VISIT MICHIGAN NEWS \" -> https://news.umich.edu/\n    e308 heading \"VISIT THE UNIVERSITY RECORD \"\n      e309 link \"VISIT THE UNIVERSITY RECORD \" -> https://record.umich.edu/\n    e313 heading \"IN THE NEWS\"\n    e314 list\n      e315 listitem\n        e316 link \"The Conversation JD Vance singled out Iran War for midterm rout—he didn't say what should happen next in conflict\" -> https://theconversation.com/jd-vance-singled-out-iran-war-for-midterm-rout-he-didnt-say-what-should…\n      e319 listitem\n        e320 link \"Michigan Advance Detroit violence interruption program has new evidence behind it. Now comes a push for permanence.\" -> https://michiganadvance.com/2026/11/06/detroit-violence-interruption-program-has-new-evidence-behin…\n      e323 listitem\n        e324 link \"Fox News El-Sayed's win energizes University of Michigan students worried about cost of living\" -> https://www.foxnews.com/video/6407930203112\n      e327 listitem\n        e328 link \"Time What experts think the Democratic Blue Wave will mean for climate action\" -> https://time.com/article/2026/11/04/democrats-midterms-win-climate-action/\n    e331 heading \"VIEW MORE IN THE NEWS \"\n      e332 link \"VIEW MORE IN THE NEWS \" -> https://news.umich.edu/in-the-news/\n  e335 region \"VIDEOS\"\n    e337 heading \"VIDEOS\"\n    e339 list\n      e340 listitem\n        e341 link \"VOTING HUB OPENS ON CENTRAL CAMPUS Open through Election Day, the Campus Voting Hub at University of Michigan Museum of…\" -> https://www.youtube.com/watch?v=uMm0eSdMnpg\n          e342 heading \"VOTING HUB OPENS ON CENTRAL CAMPUS\"\n          e13 image \"Open through Election Day, the Campus Voting Hub at University of Michigan Museum of Art offers non-partisan voting res…\" -> https://umich.edu/includes/image/?type=videos-remote&id=uMm0eSdMnpg&name=maxresdefault.jpg&width=500\n      e344 listitem\n        e345 link \"2026 FIRST DAY OF CLASSES Students talk about what they are looking forward to on the first day of classes. This video …\" -> https://www.youtube.com/watch?v=m64W9rg8Lpc\n          e346 heading \"2026 FIRST DAY OF CLASSES\"\n          e39 image \"Students talk about what they are looking forward to on the first day of classes. This video was created by UMSocial an…\" -> https://umich.edu/includes/image/?type=videos-remote&id=m64W9rg8Lpc&name=maxresdefault.jpg&width=500\n      e348 listitem\n        e349 link \"THE WOLVERINE EXPERIENCE DOCUMENTARY | TRAILER | UNIVERSITY OF MICHIGAN As the 2026-27 academic year begins at the Univ…\" -> https://www.youtube.com/watch?v=dRVorHz503g\n          e350 heading \"THE WOLVERINE EXPERIENCE DOCUMENTARY | TRAILER | UNIVERSITY OF MICHIGAN\"\n    e352 paragraph\n      e353 link \"WATCH MORE VIDEOS \" -> https://www.youtube.com/playlist?list=PLtOyfg1Cekg4aq6dANR_KXSTycDxb6JSL\n  e356 region \"HAPPENING @ MICHIGAN\"\n    e358 heading \"HAPPENING @ MICHIGAN\"\n    e362 list\n... 142 more lines (use focus or full)\ncompleteness=partial reason=budget continuation=[\"get\",\"text\"]\ndata:\nGET https://umich.edu/apis/alerts/?mode={mode}&type={type}&source={source} | fields:  | rows: 1\nPOST https://umich.edu/cdn-cgi/challenge-platform/h/b/precursor/8340802ab0bb/0.11525609760386435:1793999441:ym67Gxr2op_8yq3ImCW2pjnK0zvj1ocNtGsLLKmMHT8/{id} | fields: i, n | rows: 1\nsdk:\n  site.detail_content() -> list[DetailContentRow]; rows {title:str | None,headings:list | None,links:list | None,tables:list | None,text_blocks:list | None}; e.g. site.detail_content()",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "toolu_018atM2nJn6RX64tYgTM7Lui",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "links=[n for n in read_lines('document') if n.get('href') and re.search(r'gift|giv|dearborn|donat',(n.get('name') or '')+n['href'],re.I)]\ndone([(n['name'],n['href']) for n in links])"
+      },
+      "results": [
+        {
+          "content": "DEOPT at step 1: line 1: Traceback (most recent call last):\n  File \"<python-input-1>\", line 1, in <module>\n    links=[n for n in read_lines('document') if n.get('href') and re.search(r'gift|giv|dearborn|donat',(n.get('name') or '')+n['href'],re.I)]\n                                                                  ~~\nNameError: name 're' is not defined. Did you forget to import 're'?\nstatement:\nlinks=[n for n in read_lines('document') if n.get('href') and re.search(r'gift|giv|dearborn|donat',(n.get('name') or '')+n['href'],re.I)]\n\nurl https://umich.edu/\ntitle \"University of Michigan\"\nevidence:\nread document completeness=complete excerpt=role: document name: University of Michigan value: null href: https://umich.edu/ states: focused role: link name: Skip …",
+          "truncated": false,
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "toolu_01QiSnj4E9peVkEYtg3fLxHX",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "import re\nlinks=[n for n in read_lines('document') if n.get('href') and re.search(r'gift|giv|dearborn|donat',(n.get('name') or '')+n['href'],re.I)]\ndone([(n['name'],n['href']) for n in links])"
+      },
+      "results": [
+        {
+          "content": "[[\"Giving\",\"https://umich.edu/giving/\"],[\"Dearborn\",\"https://umdearborn.edu/\"]]\nurl: https://umich.edu/\nevidence:\nread document completeness=complete excerpt=role: document name: University of Michigan value: null href: https://umich.edu/ states: focused role: link name: Skip …",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "toolu_017xt5AZLpf3s6PVz51Q39xg",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "import re\nnavigate('https://umich.edu/giving/')\nls=read_lines('main')\nlinks=[(n.get('name'),n.get('href')) for n in ls if n.get('href') and re.search(r'dearborn',(n.get('name') or '')+n['href'],re.I)]\ntxt=[n.get('name') for n in ls if n.get('name') and re.search('dearborn',n['name'],re.I)]\ndone({'links':links,'text':txt})"
+      },
+      "results": [
+        {
+          "content": "{\"links\":[],\"text\":[]}\naction: navigate https://umich.edu/giving/: navigation\nurl: https://umich.edu/giving/\nunverified: links\nevidence:\nread main completeness=complete excerpt=role: region name: GIVING value: null href: null states: role: heading name: GIVING value: null href: null states: role…\nnavigate https://umich.edu/giving/ kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "toolu_01RuxQRwj777RzuWuCrGdHiF",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "ls=read_lines('document')\ndone([(n.get('role'),n.get('name'),n.get('href')) for n in ls if n.get('name')][:150])"
+      },
+      "results": [
+        {
+          "content": "[[\"document\",\"Giving › University of Michigan\",\"https://umich.edu/giving/\"],[\"link\",\"Skip global navigation\",\"https://umich.edu/#content\"],[\"text\",\"Skip global navigation\",null],[\"heading\",\"University of Michigan\",null],[\"link\",\"University of Michigan\",\"https://umich.edu/\"],[\"text\",\"University of Michigan\",null],[\"link\",\"Report Sexual Misconduct, Discrimination and Harassment \",\"https://report.ecrt.umich.edu/\"],[\"text\",\"Report Sexual Misconduct, Discrimination and Harassment\",null],[\"text\",\"\",null],[\"text\",\"Search for:\",null],[\"searchbox\",\"Search for:\",null],[\"button\",\"Search\",null],[\"text\",\"Search\",null],[\"DisclosureTriangle\",\"QUICK LINKS\",null],[\"text\",\"QUICK LINKS\",null],[\"navigation\",\"Audiences\",null],[\"link\",\"PROSPECTIVE STUDENTS\",\"https://umich.edu/prospective-students/\"],[\"text\",\"PROSPECTIVE STUDENTS\",null],[\"link\",\"CURRENT STUDENTS\",\"https://umich.edu/current-students/\"],[\"text\",\"CURRENT STUDENTS\",null],[\"link\",\"FACULTY & STAFF\",\"https://umich.edu/faculty-staff/\"],[\"text\",\"FACULTY & STAFF\",null],[\"link\",\"PARENTS\",\"https://umich.edu/parents/\"],[\"text\",\"PARENTS\",null],[\"link\",\"ALUMNI\",\"https://umich.edu/alumni/\"],[\"text\",\"ALUMNI\",null],[\"navigation\",\"Main Menu\",null],[\"link\",\" Home\",\"https://umich.edu/\"],[\"text\",\"\",null],[\"text\",\"Home\",null],[\"link\",\"About\",\"https://umich.edu/about/\"],[\"text\",\"About\",null],[\"link\",\"Academics\",\"https://umich.edu/academics/\"],[\"text\",\"Academics\",null],[\"link\",\"Life at Michigan\",\"https://umich.edu/life-at-michigan/\"],[\"text\",\"Life at Michigan\",null],[\"link\",\"Athletics\",\"https://umich.edu/athletics/\"],[\"text\",\"Athletics\",null],[\"link\",\"Research\",\"https://umich.edu/research/\"],[\"text\",\"Research\",null],[\"link\",\"Health & Medicine\",\"https://umich.edu/health-medicine/\"],[\"text\",\"Health & Medicine\",null],[\"link\",\"Initiatives\",\"https://umich.edu/initiatives/\"],[\"text\",\"Initiatives\",null],[\"link\",\"Giving\",\"https://umich.edu/giving/\"],[\"text\",\"Giving\",null],[\"region\",\"GIVING\",null],[\"heading\",\"GIVING\",null],[\"text\",\"GIVING\",null],[\"text\",\"U-M is committed to using our academic strength and resources to make the world a better place. It is our deeply established tradition of philanthropy that makes this possible. The generous support of our Michigan donors is transforming lives every day.\",null],[\"heading\",\"MICHIGAN GIVING\",null],[\"text\",\"MICHIGAN GIVING\",null],[\"link\",\"Make a Gift to U-M \",\"https://giving.umich.edu/um/\"],[\"text\",\"Make a Gift to U-M\",null],[\"text\",\"\",null],[\"link\",\"Stories and News \",\"https://giving.umich.edu/um/stories-and-news\"],[\"text\",\"Stories and News\",null],[\"text\",\"\",null],[\"heading\",\"WAYS TO GIVE\",null],[\"text\",\"WAYS TO GIVE\",null],[\"link\",\"Give Today \",\"https://giving.umich.edu/um/give-today\"],[\"text\",\"Give Today\",null],[\"text\",\"\",null],[\"link\",\"Crowdfunding at U-M \",\"https://giving.umich.edu/um/crowdfunding\"],[\"text\",\"Crowdfunding at U-M\",null],[\"text\",\"\",null],[\"link\",\"Cryptocurrency \",\"https://giving.umich.edu/um/cryptocurrency\"],[\"text\",\"Cryptocurrency\",null],[\"text\",\"\",null],[\"link\",\"Donor Advised Funds \",\"https://giving.umich.edu/um/donor-advised-fund\"],[\"text\",\"Donor Advised Funds\",null],[\"text\",\"\",null],[\"link\",\"Employer Matching \",\"https://giving.umich.edu/um/matching\"],[\"text\",\"Employer Matching\",null],[\"text\",\"\",null],[\"link\",\"Giving from Abroad \",\"https://giving.umich.edu/um/giving-from-abroad\"],[\"text\",\"Giving from Abroad\",null],[\"text\",\"\",null],[\"link\",\"In-Kind Gifts \",\"https://giving.umich.edu/um/in-kind-gifts\"],[\"text\",\"In-Kind Gifts\",null],[\"text\",\"\",null],[\"link\",\"Planned and Estate Giving \",\"https://giving.umich.edu/um/planned-and-estate-giving\"],[\"text\",\"Planned and Estate Giving\",null],[\"text\",\"\",null],[\"link\",\"Pledge Agreements \",\"https://giving.umich.edu/um/pledge-agreements\"],[\"text\",\"Pledge Agreements\",null],[\"text\",\"\",null],[\"link\",\"Stocks and Securities \",\"https://giving.umich.edu/um/stocks-and-securities\"],[\"text\",\"Stocks and Securities\",null],[\"text\",\"\",null],[\"link\",\"Tribute and Memorial Gifts \",\"https://giving.umich.edu/um/tribute-and-memorial-gifts\"],[\"text\",\"Tribute and Memorial Gifts\",null],[\"text\",\"\",null],[\"link\",\"Wire Transfers and ACH Payments \",\"https://giving.umich.edu/um/wire-transfers-and-ach-payments\"],[\"text\",\"Wire Transfers and ACH Payments\",null],[\"text\",\"\",null],[\"heading\",\"CONNECT WITH TEAMS\",null],[\"text\",\"CONNECT WITH TEAMS\",null],[\"link\",\"Contact Us \",\"https://giving.umich.edu/um/contact\"],[\"text\",\"Contact Us\",null],[\"text\",\"\",null],[\"link\",\"Corporate Relations \",\"https://giving.umich.edu/um/corporate\"],[\"text\",\"Corporate Relations\",null],[\"text\",\"\",null],[\"link\",\"Foundation Relations \",\"https://foundationrelations.umich.edu/\"],[\"text\",\"Foundation Relations\",null],[\"text\",\"\",null],[\"link\",\"International Engagement Hub \",\"https://giving.umich.edu/um/international-engagement-hub\"],[\"text\",\"International Engagement Hub\",null],[\"text\",\"\",null],[\"link\",\"National Major Gifts \",\"https://giving.umich.edu/um/national-major-gifts\"],[\"text\",\"National Major Gifts\",null],[\"text\",\"\",null],[\"link\",\"Parent & Family Giving \",\"https://giving.umich.edu/um/parent-and-family-giving/introduction\"],[\"text\",\"Parent & Family Giving\",null],[\"text\",\"\",null],[\"link\",\"Planned Giving \",\"https://plannedgiving.umich.edu/\"],[\"text\",\"Planned Giving\",null],[\"text\",\"\",null],[\"link\",\"Student Life \",\"https://giving.umich.edu/um/student-life/contact-us\"],[\"text\",\"Student Life\",null],[\"text\",\"\",null],[\"image\",\"U-M students write thank-you notes expressing their appreciation to alumni and donors\",\"https://umich.edu/media/images/sidebar-images/giving-thanks.jpg\"],[\"text\",\"U-M students write thank-you notes expressing their appreciation to alumni and donors\",null],[\"region\",\"Sharing Our Stories\",null],[\"text\",\"Students study on the steps of Angell Hall on the last day of classes.\",null],[\"heading\",\"University of Michigan\",null],[\"link\",\"University of Michigan\",\"https://umich.edu/\"],[\"text\",\"University of Michigan\",null],[\"navigation\",\"U-M Campuses\",null],[\"link\",\"Ann Arbor\",\"https://umich.edu/\"],[\"text\",\"Ann Arbor\",null],[\"link\",\"Dearborn\",\"https://umdearborn.edu/\"],[\"text\",\"Dearborn\",null],[\"link\",\"Flint\",\"https://umflint.edu/\"],[\"text\",\"Flint\",null],[\"text\",\"© 2026\",null],[\"link\",\"The Regents of the University of Michigan\",\"http://regents.umich.edu/\"],[\"text\",\"The Regents of the University of Michigan\",null],[\"text\",\"1109 Geddes Ave., Ann Arbor, MI 48109-1079\",null],[\"link\",\"Privacy Notice\",\"https://umich.edu/about/privacy/\"],[\"text\",\"Privacy Notice\",null],[\"text\",\"\",null],[\"text\",\"Phone\",null],[\"link\",\"+1 (734) 764-1817\",\"tel:+1-734-764-1817\"],[\"text\",\"+1 (734) 764-1817\",null],[\"link\",\"Contact us\",\"https://umich.edu/contact/\"],[\"text\",\"Contact us\",null],[\"navigation\",\"Careers and Language Specific Sites\",null],[\"link\",\"Careers\",\"https://careers.umich.edu/\"]]\nurl: https://umich.edu/giving/\nevidence:\nread document completeness=complete excerpt=role: document name: Giving › University of Michigan value: null href: https://umich.edu/giving/ states: focused role: …",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "id": "toolu_01NkM9qtdDBu7prnd7ebCLgN",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "import re\nnavigate('https://giving.umich.edu/um/')\nls=read_lines('document')\ndone({'url':js('location.href'),'dearborn':[(n.get('role'),n.get('name'),n.get('href')) for n in ls if re.search('dearborn',(n.get('name') or '')+(n.get('href') or ''),re.I)]})"
+      },
+      "results": [
+        {
+          "content": "{\"url\":\"https://giving.umich.edu/um/\",\"dearborn\":[]}\naction: navigate https://giving.umich.edu/um/: navigation\nurl: https://giving.umich.edu/um/\nunverified: url\nevidence:\nread document completeness=complete excerpt=role: document name: Look to Michigan - Michigan Giving value: null href: https://giving.umich.edu/um/ states: focused …\nnavigate https://giving.umich.edu/um/ kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "id": "toolu_0175qWZHERggRAh4Ra2nKzNF",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "import re\nnavigate('https://umdearborn.edu/')\nls=read_lines('document')\ndone([(n.get('name'),n.get('href')) for n in ls if n.get('href') and re.search(r'giv|gift|donat',(n.get('name') or '')+n['href'],re.I)])"
+      },
+      "results": [
+        {
+          "content": "[[\"Giving\",\"https://umdearborn.edu/giving\"]]\naction: navigate https://umdearborn.edu/: navigation\nurl: https://umdearborn.edu/\nevidence:\nread document completeness=complete excerpt=role: document name: University of Michigan-Dearborn value: null href: https://umdearborn.edu/ states: focused role: li…\nnavigate https://umdearborn.edu/ kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "id": "toolu_01XYbeCWU7ipngp8MRvpaWBK",
+      "tool": "mcp__webjit__do",
+      "input": {
+        "task": "Go to https://umich.edu/ and Find the way to give a gift to UM-Dearborn.",
+        "program": "import re\nnavigate('https://umdearborn.edu/giving')\nls=read_lines('main')\ndone({'url':js('location.href'),'items':[(n.get('role'),n.get('name'),n.get('href')) for n in ls if n.get('name') and n.get('role') in ('heading','link','button','paragraph','text')][:80]})"
+      },
+      "results": [
+        {
+          "content": "{\"url\":\"https://umdearborn.edu/giving\",\"items\":[[\"heading\",\"Support Dreams in Practice\",null],[\"text\",\"Support Dreams in Practice\",null],[\"link\",\"Give Now\",\"https://giving.umich.edu/um/make-a-gift#!um%2Ddearborn\"],[\"text\",\"Give Now\",null],[\"text\",\"Breadcrumb\",null],[\"heading\",\"Building What's Next\",null],[\"text\",\"Building What's Next\",null],[\"text\",\"The future is being built today at the University of Michigan-Dearborn. Through the Look to Michigan campaign, your generosity fuels scholarships, hands-on learning, and life-changing opportunities that prepare students to lead and create lasting impact across Michigan and beyond.\",null],[\"link\",\"Ways to Give\",\"https://umdearborn.edu/giving/ways-give\"],[\"text\",\"Ways to Give\",null],[\"heading\",\"Look to Michigan Campaign\",null],[\"text\",\"Look to Michigan Campaign\",null],[\"text\",\"The University of Michigan-Dearborn embarks on its most ambitious campaign to date: Look to Michigan.\",null],[\"link\",\"Find Out More\",\"https://umdearborn.edu/look-michigan\"],[\"text\",\"Find Out More\",null],[\"heading\",\"Be Part of the Dearborn Difference\",null],[\"text\",\"Be Part of the Dearborn Difference\",null],[\"link\",\"Why Give? Discover the Impact of Giving.\",\"https://umdearborn.edu/giving/why-give\"],[\"heading\",\"Why Give?\",null],[\"text\",\"Why Give?\",null],[\"text\",\"Discover the Impact of Giving.\",null],[\"link\",\"Annual Giving Give Every Year. Be a Victor Every Day.\",\"https://umdearborn.edu/giving/annual-giving\"],[\"heading\",\"Annual Giving\",null],[\"text\",\"Annual Giving\",null],[\"text\",\"Give Every Year. Be a Victor Every Day.\",null],[\"link\",\"Planned Giving Create Your Legacy at University of Michigan-Dearborn.\",\"https://umdearborn.edu/giving/planned-giving\"],[\"heading\",\"Planned Giving\",null],[\"text\",\"Planned Giving\",null],[\"text\",\"Create Your Legacy at University of Michigan-Dearborn.\",null],[\"link\",\"Corporate and Foundation Relations Building partnerships. Creating opportunities.\",\"https://umdearborn.edu/corporate-and-foundation-relations\"],[\"heading\",\"Corporate and Foundation Relations\",null],[\"text\",\"Corporate and Foundation Relations\",null],[\"text\",\"Building partnerships. Creating opportunities.\",null],[\"heading\",\"How to Reach Us\",null],[\"text\",\"How to Reach Us\",null],[\"text\",\"We conduct university business both in-person and virtually. Our\",null],[\"text\",\"office hours\",null],[\"text\",\"are\",null],[\"text\",\"Monday through Friday, 8:00 a.m. to 5:00 p.m.\",null],[\"text\",\"Feel free to\",null],[\"link\",\"connect directly\",\"https://umdearborn.edu/giving/meet-our-team\"],[\"text\",\"connect directly\",null],[\"text\",\"with a member of our team.\",null],[\"heading\",\"Institutional Advancement\",null],[\"text\",\"Institutional Advancement\",null],[\"text\",\"1040 - Daniel Little Building\",null],[\"text\",\"4901 Evergreen Road\",null],[\"text\",\"Dearborn, MI 48128\",null],[\"link\",\"View on Map\",\"https://goo.gl/maps/8NMNAJzWCW6Y7Qjm7\"],[\"text\",\"View on Map\",null],[\"text\",\"Phone:\",null],[\"link\",\"313-593-5130 (link is a phone number)\",\"tel:+1313-593-5130\"],[\"text\",\"313-593-5130\",null],[\"link\",\"umd-advancement@umich.edu\",\"mailto:umd-advancement@umich.edu\"],[\"text\",\"umd-advancement@umich.edu\",null]]}\naction: navigate https://umdearborn.edu/giving: navigation\nurl: https://umdearborn.edu/giving\nunverified: url, items\nevidence:\nread main completeness=complete excerpt=role: image name: hero banner value: null href: https://umdearborn.edu/sites/default/files/styles/big_banner_hero/publi…\nnavigate https://umdearborn.edu/giving kind=navigation state=unavailable",
+          "truncated": false,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "final_answer": "You can give a gift to UM-Dearborn through the Dearborn campus's own giving page. umich.edu's Giving section only covers gifts to U-M, so you have to go through the Dearborn site.\n\n**How to get there:**\n1. On https://umich.edu/, scroll to the footer. Under \"U-M Campuses\", click **Dearborn** (https://umdearborn.edu/).\n2. On the UM-Dearborn site, click **Giving** (https://umdearborn.edu/giving).\n3. Click **Give Now** on the \"Support Dreams in Practice\" banner. It goes to the U-M online gift form with UM-Dearborn already chosen: https://giving.umich.edu/um/make-a-gift#!um%2Ddearborn. I found this link but didn't open it.\n\n**Other options on the Dearborn Giving page:**\n- **Ways to Give:** https://umdearborn.edu/giving/ways-give\n- **Annual Giving, Planned Giving, and Corporate and Foundation Relations** are also linked there.\n- **To give by phone or email**, contact UM-Dearborn Institutional Advancement:\n  - Address: 1040 Daniel Little Building, 4901 Evergreen Road, Dearborn, MI 48128\n  - Phone: 313-593-5130\n  - Email: umd-advancement@umich.edu\n  - Hours: Monday to Friday, 8:00 a.m. to 5:00 p.m.",
+  "execution_error": null,
+  "completed": true
+}
