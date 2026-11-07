@@ -1,0 +1,2124 @@
+{
+  "build": "Merged e80196da with duplicate wall_s initializer removed",
+  "events": [
+    {
+      "at_s": 0.0032,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 2,
+          "origin": "://",
+          "name": "",
+          "uniqueId": "-2421351941500197275.-7664682683986590565",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "88098207F2E23AE57EDA90C67638975E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.0505,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "88098207F2E23AE57EDA90C67638975E",
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 0.0512,
+      "event": "Network.requestWillBeSent",
+      "requestId": "4DA3A14E38C1B458D100EBB8D7138482",
+      "type": "Document",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+      "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html"
+    },
+    {
+      "at_s": 0.062,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.0626,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.0626,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "88098207F2E23AE57EDA90C67638975E",
+          "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+          "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+          "domainAndRegistry": "",
+          "securityOrigin": "http://127.0.0.1:45591",
+          "securityOriginDetails": {
+            "isLocalhost": true
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "SecureLocalhost",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 0.0708,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 3,
+          "origin": "http://127.0.0.1:45591",
+          "name": "",
+          "uniqueId": "-4936108385325554584.-2389600089558295155",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "88098207F2E23AE57EDA90C67638975E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.0716,
+      "event": "Network.loadingFinished",
+      "requestId": "4DA3A14E38C1B458D100EBB8D7138482"
+    },
+    {
+      "at_s": 0.0752,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618066.553556
+      }
+    },
+    {
+      "at_s": 0.0755,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "88098207F2E23AE57EDA90C67638975E"
+      }
+    },
+    {
+      "at_s": 0.0845,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1186271.2",
+      "type": "Other",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+      "url": "http://127.0.0.1:45591/favicon.ico"
+    },
+    {
+      "at_s": 0.0913,
+      "event": "Network.loadingFinished",
+      "requestId": "1186271.2"
+    },
+    {
+      "at_s": 0.354,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1186271.3",
+      "type": "XHR",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+      "url": "http://127.0.0.1:45591/long_poll/never"
+    },
+    {
+      "at_s": 0.8917,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1186271.4",
+      "type": "Script",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "4DA3A14E38C1B458D100EBB8D7138482",
+      "url": "http://127.0.0.1:45591/submit_navigation/suggestions.js"
+    },
+    {
+      "at_s": 0.8934,
+      "event": "Page.frameStartedNavigating",
+      "params": {
+        "frameId": "88098207F2E23AE57EDA90C67638975E",
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "loaderId": "C71ED80A92E0F497CCFDF76B12BD42C0",
+        "navigationType": "differentDocument"
+      }
+    },
+    {
+      "at_s": 0.8943,
+      "event": "Network.requestWillBeSent",
+      "requestId": "C71ED80A92E0F497CCFDF76B12BD42C0",
+      "type": "Document",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "C71ED80A92E0F497CCFDF76B12BD42C0",
+      "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true"
+    },
+    {
+      "at_s": 0.9017,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.9049,
+      "event": "Runtime.executionContextsCleared",
+      "params": {}
+    },
+    {
+      "at_s": 0.905,
+      "event": "Page.frameNavigated",
+      "params": {
+        "frame": {
+          "id": "88098207F2E23AE57EDA90C67638975E",
+          "loaderId": "C71ED80A92E0F497CCFDF76B12BD42C0",
+          "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+          "domainAndRegistry": "",
+          "securityOrigin": "http://127.0.0.1:36297",
+          "securityOriginDetails": {
+            "isLocalhost": true
+          },
+          "mimeType": "text/html",
+          "adFrameStatus": {
+            "adFrameType": "none"
+          },
+          "secureContextType": "SecureLocalhost",
+          "crossOriginIsolatedContextType": "NotIsolated",
+          "gatedAPIFeatures": []
+        },
+        "type": "Navigation"
+      }
+    },
+    {
+      "at_s": 0.9102,
+      "event": "Runtime.executionContextCreated",
+      "params": {
+        "context": {
+          "id": 4,
+          "origin": "http://127.0.0.1:36297",
+          "name": "",
+          "uniqueId": "-6085945270882400650.857194218543438312",
+          "auxData": {
+            "isDefault": true,
+            "type": "default",
+            "frameId": "88098207F2E23AE57EDA90C67638975E"
+          }
+        }
+      }
+    },
+    {
+      "at_s": 0.911,
+      "event": "Network.loadingFinished",
+      "requestId": "C71ED80A92E0F497CCFDF76B12BD42C0"
+    },
+    {
+      "at_s": 0.9153,
+      "event": "Page.domContentEventFired",
+      "params": {
+        "timestamp": 1618067.392653
+      }
+    },
+    {
+      "at_s": 0.9153,
+      "event": "Page.frameStoppedLoading",
+      "params": {
+        "frameId": "88098207F2E23AE57EDA90C67638975E"
+      }
+    },
+    {
+      "at_s": 0.9166,
+      "event": "Network.requestWillBeSent",
+      "requestId": "1186271.6",
+      "type": "Other",
+      "frameId": "88098207F2E23AE57EDA90C67638975E",
+      "loaderId": "C71ED80A92E0F497CCFDF76B12BD42C0",
+      "url": "http://127.0.0.1:36297/favicon.ico"
+    },
+    {
+      "at_s": 0.9203,
+      "event": "Network.loadingFinished",
+      "requestId": "1186271.6"
+    }
+  ],
+  "samples": [
+    {
+      "at_s": 0.0088,
+      "state": {
+        "url": "about:blank",
+        "state": "complete",
+        "now": 213.60000014305115,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 202.79999995231628,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.1152,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 61.89999985694885,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 5,
+        "certified": -1,
+        "age": 41.39999985694885,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.2172,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 166.70000004768372,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 5,
+        "certified": -1,
+        "age": 146.20000004768372,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.3188,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 268.7999999523163,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 5,
+        "certified": 5,
+        "age": 248.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.4211,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 371.09999990463257,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 7
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 56.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.5241,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 472.7000000476837,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 7
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 158,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.6268,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 575.5999999046326,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 7
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 260.89999985694885,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.7281,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 678.5,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 7
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 363.7999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.8295,
+      "state": {
+        "url": "http://127.0.0.1:45591/submit_navigation/index.html?destination=http://127.0.0.1:36297/submit_navigation/article.html",
+        "state": "complete",
+        "now": 779.7000000476837,
+        "pending": 1,
+        "requests": [
+          [
+            1,
+            {
+              "url": "/long_poll/never",
+              "expire": 7
+            }
+          ]
+        ],
+        "reason": "requests:/long_poll/never",
+        "ready": false,
+        "version": 8,
+        "certified": 5,
+        "age": 465,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 0.9321,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 39.80000019073486,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 3,
+        "certified": -1,
+        "age": 23.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.034,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 141.80000019073486,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 3,
+        "certified": -1,
+        "age": 125.40000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.136,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 243.60000014305115,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 227.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.2375,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 345.2000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 328.90000009536743,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.339,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 446.7000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 430.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.4467,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 550.6000001430511,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 534.2999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.5481,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 655.8000001907349,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 639.5999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.6525,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 760.3000001907349,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 744,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.7536,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 861.6000001430511,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 845.2999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.8551,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 962.9000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 946.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 1.9569,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1064.3000001907349,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1048,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.0592,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1166.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1150.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.1603,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1268.3000001907349,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1251.9000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.2616,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1369.4000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1353.0999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.3632,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1471,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1454.5999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.4661,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1573.9000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1557.5999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.5675,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1675.3000001907349,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1658.9000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.6689,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1776.7000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1760.4000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.7707,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1878.4000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1862.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.8724,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 1980,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 1963.7999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 2.9756,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2083.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2066.7999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.078,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2185.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2169.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.1801,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2287.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2271.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.2821,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2389.7000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2373.4000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.385,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2492.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2476.2999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.4864,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2594.2000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2577.9000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.5876,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2695.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2679.2999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.6891,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2796.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2780.5999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.7915,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 2899.2000000476837,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2882.9000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.8931,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3000.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 2984.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 3.9947,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3102.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3086,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.0969,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3204.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3188.0999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.2004,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3308.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3291.7999999523163,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.3027,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3410.4000000953674,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3394,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.4043,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3512,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3495.5999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.5062,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3613.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3597.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.6101,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3716.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3700.2000000476837,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.7129,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3820.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3804.4000000953674,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.8148,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 3922.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 3906,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 4.9166,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4024.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4008.0999999046326,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.0233,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4127.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4111.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.1251,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4232.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4216.299999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.2266,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4334.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4318.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.3316,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4437.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4421.299999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.4332,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4540.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4524.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.5359,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4643.400000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4627.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.6375,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4745.200000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4728.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.7393,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4846.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4830.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.8409,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 4948.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 4932.400000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 5.9422,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5050.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5033.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.0435,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5151.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5135,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.1451,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5252.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5236.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.2496,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5354.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5337.900000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.3529,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5460.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5444.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.4571,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5564.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5548.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.5584,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5666.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5650,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.6601,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5767.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5751.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.7632,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5871,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5854.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.8651,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 5972.400000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 5956.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 6.9669,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6074.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6058.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.0681,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6176,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6159.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.1699,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6277.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6261.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.2712,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6379.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6362.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.3726,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6480.400000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6464.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.4738,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6581.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6565.299999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.5753,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6683.200000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6666.900000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.677,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6784.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6768.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.7785,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6886.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6869.900000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.8798,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 6987.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 6971.400000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 7.9811,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7089,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7072.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.0824,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7190.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7174,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.1855,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7293.300000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7277.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.2877,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7394.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7378.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.3892,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7497.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7480.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.4909,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7598.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7582.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.5947,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7702.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7686.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.6985,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7804.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7788.299999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.8002,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 7908,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7891.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 8.9018,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8009.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 7993.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.005,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8112.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8096.400000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.1064,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8214.200000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8197.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.2083,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8315.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8299.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.3119,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8417.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8401.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.4133,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8521.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8504.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.5149,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8622.700000047684,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8606.400000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.6162,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8724.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8707.799999952316,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.7211,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8825.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8809.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.8235,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 8931.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 8914.900000095367,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 9.9272,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9034.800000190735,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9018.5,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.0301,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9137.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9121.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.1317,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9239.400000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9223.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.2331,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9340.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9324.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.339,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9444.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9428.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.4407,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9548.400000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9532.099999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.5421,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9649.900000095367,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9633.599999904633,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.6467,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9754.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9738.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.7492,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9856.100000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9839.700000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.8506,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 9958.5,
+        "pending": 0,
+        "requests": [],
+        "reason": false,
+        "ready": true,
+        "version": 3,
+        "certified": 3,
+        "age": 9942.200000047684,
+        "paragraphs": 0
+      },
+      "error": null
+    },
+    {
+      "at_s": 10.9546,
+      "state": {
+        "url": "http://127.0.0.1:36297/submit_navigation/article.html?search=Aardvark&pending=true",
+        "state": "complete",
+        "now": 10060.600000143051,
+        "pending": 0,
+        "requests": [],
+        "reason": "dom-quiescence",
+        "ready": false,
+        "version": 4,
+        "certified": 3,
+        "age": 36.200000047683716,
+        "paragraphs": 0
+      },
+      "error": null
+    }
+  ]
+}

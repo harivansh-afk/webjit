@@ -80,7 +80,10 @@ impl Request {
 #[derive(Default)]
 struct NetState {
     pending: HashMap<String, Request>,
-    frames: HashMap<String, String>,
+    // Request ownership is a document (frame + loader), not just a frame. A
+    // frame survives navigation, while its old document's work cannot fence
+    // the replacement document.
+    frames: HashMap<String, (String, String)>,
     request_until: Option<Instant>,
     requests: u64,
     navigations: u64,
@@ -110,8 +113,21 @@ impl NetState {
         // An OOPIF handoff (reason=swap) moves completion events to another
         // CDP session. Detached frame requests cannot fence the parent forever.
         self.pending
-            .retain(|id, _| self.frames.get(id).is_none_or(|f| f != frame));
-        self.frames.retain(|_, f| f != frame);
+            .retain(|id, _| self.frames.get(id).is_none_or(|(f, _)| f != frame));
+        self.frames.retain(|_, (f, _)| f != frame);
+    }
+
+    fn commit_document(&mut self, frame: &str, loader: &str) {
+        // Chrome can abandon old-document JSONP scripts without sending a
+        // loadingFinished/loadingFailed event. Only retire known old loaders;
+        // preserve the incoming Document and its scripts/styles, other frames,
+        // and requests whose ownership is unknown. Attribution counters survive.
+        self.pending.retain(|id, _| {
+            self.frames
+                .get(id)
+                .is_none_or(|(f, l)| f != frame || l.is_empty() || loader.is_empty() || l == loader)
+        });
+        self.frames.retain(|id, _| self.pending.contains_key(id));
     }
 
     fn quiet(&self) -> bool {
@@ -192,7 +208,9 @@ impl Settler {
                             s.lost_events = true;
                         } else {
                             if let Some(frame) = ev.params["frameId"].as_str() {
-                                s.frames.insert(id.clone(), frame.to_owned());
+                                let loader = ev.params["loaderId"].as_str().unwrap_or_default();
+                                s.frames
+                                    .insert(id.clone(), (frame.to_owned(), loader.to_owned()));
                             }
                             s.start(id, kind, now);
                         }
@@ -215,9 +233,16 @@ impl Settler {
                             s.submissions += 1;
                         }
                     }
-                    "Page.frameStartedNavigating"
-                    | "Page.frameNavigated"
-                    | "Page.navigatedWithinDocument" => {
+                    "Page.frameNavigated" => {
+                        s.navigations += 1;
+                        if let (Some(frame), Some(loader)) = (
+                            ev.params["frame"]["id"].as_str(),
+                            ev.params["frame"]["loaderId"].as_str(),
+                        ) {
+                            s.commit_document(frame, loader);
+                        }
+                    }
+                    "Page.frameStartedNavigating" | "Page.navigatedWithinDocument" => {
                         s.navigations += 1;
                     }
                     _ => {}
@@ -445,13 +470,56 @@ mod tests {
     use super::*;
 
     #[test]
+    fn committed_document_retires_only_its_old_loader() {
+        let mut state = NetState::default();
+        let now = Instant::now();
+        for (id, kind, frame, loader) in [
+            ("suggestion", "Script", "main", "portal"),
+            ("xhr", "XHR", "main", "portal"),
+            ("document", "Document", "main", "article"),
+            ("deferred", "Script", "main", "article"),
+            ("style", "Stylesheet", "main", "article"),
+            ("child", "Script", "child", "other"),
+            ("unknown", "Script", "main", ""),
+        ] {
+            state.start(id.into(), kind.into(), now);
+            state
+                .frames
+                .insert(id.into(), (frame.into(), loader.into()));
+        }
+        state.requests = 7;
+        state.submissions = 1;
+        state.commit_document("main", "article");
+        assert!(!state.pending.contains_key("suggestion"));
+        assert!(!state.pending.contains_key("xhr"));
+        assert_eq!(state.pending.len(), 5);
+        assert_eq!(state.frames.len(), 5);
+        assert_eq!((state.requests, state.submissions), (7, 1));
+        assert!(!state.ready_at(now + Duration::from_secs(5)));
+        // An uncommitted navigation must not discard current resource fences.
+        state.commit_document("main", "");
+        assert_eq!(state.pending.len(), 5);
+        state.commit_document("main", "article");
+        assert_eq!(state.pending.len(), 5);
+        state.pending.clear();
+        assert!(state.ready_at(now));
+        state.lost_events = true;
+        state.commit_document("main", "next");
+        assert!(!state.ready_at(now));
+    }
+
+    #[test]
     fn detached_frame_releases_only_its_requests() {
         let mut state = NetState::default();
         let now = Instant::now();
         state.start("parent".into(), "Fetch".into(), now);
         state.start("child".into(), "Document".into(), now);
-        state.frames.insert("parent".into(), "main".into());
-        state.frames.insert("child".into(), "playground".into());
+        state
+            .frames
+            .insert("parent".into(), ("main".into(), "parent-loader".into()));
+        state
+            .frames
+            .insert("child".into(), ("playground".into(), "child-loader".into()));
         state.detach_frame("playground");
         assert!(!state.pending.contains_key("child"));
         assert!(state.pending.contains_key("parent"));

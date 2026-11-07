@@ -795,7 +795,6 @@ async fn replay_bound(
             } else {
                 ReplayMode::Browser
             },
-            wall_s: start.elapsed().as_secs_f64(),
             writes: bound.capability.writes.clone(),
             navigation_urls: exec.navigation_urls(),
             error: Some(format!(
@@ -911,10 +910,11 @@ mod tests {
             )
             .unwrap();
         let mut bound = registry.find(goal).unwrap();
-        assert_eq!(
-            bound.capability.writes,
-            vec![webjit_program::WriteKind::Navigate]
-        );
+        assert!(bound.capability.writes.is_empty());
+        assert!(http_plan(&bound).is_some());
+        // Current recording classifies navigation separately from writes;
+        // persisted capabilities from before that split remain replayable.
+        bound.capability.writes = vec![webjit_program::WriteKind::Navigate];
         assert!(http_plan(&bound).is_some());
         for kind in [
             webjit_program::WriteKind::Fetch,
