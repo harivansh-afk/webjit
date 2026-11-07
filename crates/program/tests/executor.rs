@@ -2042,3 +2042,29 @@ async fn keyboard_actions_do_not_run_pointer_actionability_checks() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(surface.count("key"), 1);
 }
+
+#[tokio::test]
+async fn scoped_read_keeps_document_index_and_next_action_sees_other_regions() {
+    let mut tree = fixture();
+    let mut second = node(10, "article", "Second invoice");
+    second.children.push(node(11, "heading", "Total: 84"));
+    tree.root.children.push(second);
+    let surface = Arc::new(MockSurface::new(vec![tree.clone()]));
+    let read: webjit_program::ReadTree = Arc::new(move |target| {
+        let tree = tree.clone();
+        Box::pin(async move {
+            let root = webjit_core::resolve(&tree, &target.unwrap())?.clone();
+            Ok(Tree { root, ..tree })
+        })
+    });
+    let mut exec = Executor::new(surface.clone()).with_read_tree(read);
+    let result = exec
+        .run_python("assert '84' in read('article @2')\nclick('button Save draft')\ndone('84')")
+        .await;
+    assert_eq!(result.status, Status::Done, "{result:?}");
+    assert!(
+        surface.calls().iter().any(|c| c == "click 1"),
+        "{:?}",
+        surface.calls()
+    );
+}

@@ -3,7 +3,9 @@ use regex::RegexBuilder;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, future::Future, sync::Arc, time::Instant};
 use tokio::sync::{Mutex, Semaphore};
-use webjit_core::{normalize, resolve, Effect, Stmt, Surface, SurfaceError, Tabs, Target, Tree};
+use webjit_core::{
+    normalize, resolve, Effect, Ref, Stmt, Surface, SurfaceError, Tabs, Target, Tree,
+};
 
 /// How long an `expect` keeps re-checking before it fails.
 pub const EXPECT_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -212,6 +214,8 @@ pub struct Executor {
     effects: Vec<StepEffect>,
     surface: Arc<dyn Surface>,
     read_tree: Option<ReadTree>,
+    /// The browser callback has already applied the selector's document index.
+    read_scope: Option<(Target, Ref)>,
     scroll_action: Option<ScrollAction>,
     reveal_target: Option<RevealTarget>,
     prepare_target: Option<PrepareTarget>,

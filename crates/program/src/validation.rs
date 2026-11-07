@@ -206,6 +206,9 @@ impl Executor {
                 && matches!(c.function.as_str(), "click" | "fill" | "select")
         });
         if needs_tree {
+            if self.read_scope.take().is_some() {
+                self.tree = None;
+            }
             self.observe().await?;
         }
         let base = if let Some(tree) = &self.tree {

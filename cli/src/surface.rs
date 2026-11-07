@@ -124,6 +124,8 @@ pub struct ChromeSurface {
     settle_micros: std::sync::atomic::AtomicU64,
     /// Tree cached between a settle and the next action, to avoid a second lift.
     cache: Mutex<Option<(Tree, Value)>>,
+    /// Backend identities are reusable only under the same readiness certificate.
+    read_targets: Mutex<Vec<(Target, Ref, Value)>>,
     /// Explicitly queried containers are expanded even on a budgeted huge page.
     subtrees: Mutex<Vec<Ref>>,
     pub foreground: bool,
@@ -163,6 +165,7 @@ impl ChromeSurface {
             exhausted: std::sync::atomic::AtomicBool::new(false),
             settle_micros: std::sync::atomic::AtomicU64::new(0),
             cache: Mutex::new(None),
+            read_targets: Mutex::new(Vec::new()),
             subtrees: Mutex::new(Vec::new()),
             foreground,
             ref_memory: Default::default(),
@@ -172,7 +175,21 @@ impl ChromeSurface {
 
     /// A read materializes its whole target, independently of overview budgets.
     pub async fn read_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
-        if let Some(backend) = target.as_ref().and_then(|t| t.r#ref) {
+        // A cancelled prior host call may not have reached its scope cleanup.
+        // Never mistake that subtree's certificate for a document certificate.
+        self.page
+            .eval("if (window.__webjitQuiet?.scope) __webjitQuiet.setScope(null)")
+            .await
+            .map_err(err)?;
+        // A globally certified page is already safe to read in any subtree.
+        // Changing scope would invalidate that certificate and force new frames.
+        let stamp = self.settler.content_stamp().await.map_err(err)?;
+        let scoped = stamp.is_null();
+        if let Some(backend) = if scoped {
+            self.read_backend(target.as_ref(), &stamp).await?
+        } else {
+            None
+        } {
             let resolved = self
                 .page
                 .cmd("DOM.resolveNode", json!({"backendNodeId":backend}))
@@ -187,6 +204,10 @@ impl ChromeSurface {
                     )
                     .await
                     .map_err(err)?;
+                // A document readiness cap does not exhaust a newly selected
+                // subtree's fence. Certify that scope with its own normal wait.
+                self.exhausted
+                    .store(false, std::sync::atomic::Ordering::Relaxed);
                 let _ = self
                     .page
                     .cmd("Runtime.releaseObject", json!({"objectId":object}))
@@ -202,7 +223,9 @@ impl ChromeSurface {
             Ok(result) => result,
             Err(_) => self.budget_tree().await,
         };
-        let _ = self.page.eval("__webjitQuiet.setScope(null)").await;
+        if scoped {
+            let _ = self.page.eval("__webjitQuiet.setScope(null)").await;
+        }
         result
     }
 
@@ -211,7 +234,8 @@ impl ChromeSurface {
         loop {
             let ready = self.settle().await?;
             let before = self.settler.content_stamp().await.map_err(err)?;
-            let mut tree = self.materialize_tree(target.clone()).await?;
+            let backend = self.read_backend(target.as_ref(), &before).await?;
+            let mut tree = self.materialize_tree(target.as_ref(), backend).await?;
             let after = self.settler.content_stamp().await.map_err(err)?;
             if ready && !before.is_null() && before == after {
                 return Ok(tree);
@@ -223,34 +247,74 @@ impl ChromeSurface {
         }
     }
 
-    async fn materialize_tree(&self, target: Option<Target>) -> Result<Tree, SurfaceError> {
+    async fn read_backend(
+        &self,
+        target: Option<&Target>,
+        stamp: &Value,
+    ) -> Result<Option<Ref>, SurfaceError> {
+        let Some(target) = target else {
+            return Ok(None);
+        };
+        if let Some(backend) = target.r#ref {
+            return Ok(Some(backend));
+        }
+        if target.role == "document" && target.name.is_empty() && target.index == 0 {
+            return Ok(None);
+        }
+        let mut cache = self.read_targets.lock().await;
+        cache.retain(|(_, _, generation)| !stamp.is_null() && generation == stamp);
+        if let Some((_, backend, _)) = cache.iter().find(|(t, _, _)| t == target) {
+            return Ok(Some(*backend));
+        }
+        let _profile = span("read.resolve");
+        // A failed query (detached document, mid-navigation) is not a lookup
+        // failure: the document lift below reports its own error or evidence.
+        let backend = webjit_lift::resolve_target(&self.page, target)
+            .await
+            .ok()
+            .flatten();
+        if let Some(backend) = backend.filter(|_| !stamp.is_null()) {
+            if cache.len() >= 64 {
+                cache.remove(0);
+            }
+            cache.push((target.clone(), backend, stamp.clone()));
+        }
+        Ok(backend)
+    }
+
+    /// A resolved backend lifts only its subtree. Otherwise the document path
+    /// is unchanged: the bounded overview, a subtree for a target it resolves,
+    /// and the complete lift when the overview is partial.
+    async fn materialize_tree(
+        &self,
+        target: Option<&Target>,
+        backend: Option<Ref>,
+    ) -> Result<Tree, SurfaceError> {
         let _profile = span("read");
+        let subtree = |backend: Ref, exhausted: bool| async move {
+            let _profile = span("lift.subtree");
+            let mut tree = webjit_lift::snapshot_subtree(&self.page, backend)
+                .await
+                .map_err(err)?;
+            if tree.root.states.iter().any(|s| s == "partial") {
+                return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
+            }
+            if exhausted {
+                mark_budget(&mut tree);
+            }
+            Ok(tree)
+        };
+        if let Some(backend) = backend {
+            return subtree(backend, false).await;
+        }
+        let _profile = span("lift.document");
         let tree = self.tree().await?;
         let exhausted = tree.root.states.iter().any(|s| s == "budget");
-        let omitted_ref = target
-            .as_ref()
-            .and_then(|t| t.r#ref)
-            .is_some_and(|r| !tree.root.walk().any(|n| n.r#ref == r));
-        if !omitted_ref && !tree.root.states.iter().any(|s| s == "partial") {
+        if !tree.root.states.iter().any(|s| s == "partial") {
             return Ok(tree);
         }
-        if let Some(target) = target {
-            let backend = target
-                .r#ref
-                .or_else(|| webjit_core::resolve(&tree, &target).ok().map(|n| n.r#ref));
-            if let Some(backend) = backend {
-                let _profile = span("lift.subtree");
-                let mut tree = webjit_lift::snapshot_subtree(&self.page, backend)
-                    .await
-                    .map_err(err)?;
-                if tree.root.states.iter().any(|s| s == "partial") {
-                    return Err(SurfaceError::Action("incomplete partial_tree: selected subtree contains inaccessible content; choose an accessible target".into()));
-                }
-                if exhausted {
-                    mark_budget(&mut tree);
-                }
-                return Ok(tree);
-            }
+        if let Some(node) = target.and_then(|t| webjit_core::resolve(&tree, t).ok()) {
+            return subtree(node.r#ref, exhausted).await;
         }
         let _profile = span("lift.complete");
         let mut tree = webjit_lift::complete_snapshot(&self.page)

@@ -17,13 +17,16 @@ impl Page {
     }
 
     /// Keep AX node identity and the renderer's computed cache alive across lifts.
-    pub async fn enable_accessibility(&self) -> Result<()> {
+    /// True when this call enabled the domain: the renderer has not yet built
+    /// the tree.
+    pub async fn enable_accessibility(&self) -> Result<bool> {
         let mut enabled = self.conn.accessibility.lock().await;
-        if !enabled.contains(&self.session) {
-            self.cmd("Accessibility.enable", json!({})).await?;
-            enabled.insert(self.session.clone());
+        if enabled.contains(&self.session) {
+            return Ok(false);
         }
-        Ok(())
+        self.cmd("Accessibility.enable", json!({})).await?;
+        enabled.insert(self.session.clone());
+        Ok(true)
     }
 
     /// One harmless native wait probes registration and the opt-in switch at attach.

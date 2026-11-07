@@ -82,6 +82,11 @@ impl Executor {
             return Err(format!("NameError: unknown host function {name}"));
         }
         let mut dom_write = matches!(name, "click" | "fill" | "select" | "key" | "press");
+        if (dom_write || matches!(name, "scroll" | "expect" | "expect_text" | "expect_url"))
+            && self.read_scope.take().is_some()
+        {
+            self.tree = None;
+        }
         let dom_contract = if dom_write {
             let tree = self
                 .surface

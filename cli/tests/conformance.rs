@@ -120,6 +120,12 @@ impl Server {
                         };
                         let path = url.split('?').next().unwrap().trim_start_matches('/');
                         recorded.lock().unwrap().push(format!("/{path}"));
+                        if path == "read-perf" {
+                            let body = format!("<!doctype html><title>Large read fixture</title><main><button onclick=\"document.querySelector('section').replaceWith(Object.assign(document.createElement('section'),{{ariaLabel:'Selected region',innerHTML:'<p id=selected>The replaced aardvark eats termites.</p>'}}))\">Replace passage</button><section aria-label='Selected region'><p id='selected'>The <strong>aardvark</strong> eats ants and <a href='/termites'>termites</a>.</p></section>{}</main>",
+                                (0..2500).map(|i| format!("<p>Filler row {i}: stable visible content.</p>")).collect::<String>());
+                            let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                            continue;
+                        }
                         if matches!(
                             path,
                             "long_poll/never"
@@ -1913,4 +1919,134 @@ fn http_replay_fetch_only_transcript_stores_after_repair_and_compiles() {
     let replay = run.cli_jit(&["look", &look_url, "--task", repair_task], true);
     assert_eq!(replay["replay_mode"], "http", "{replay}");
     assert_eq!(replay["answer"], cold["answer"]);
+}
+
+/// Offline Chrome conformance: 5,000 generated DOM nodes, no external requests.
+/// WEBJIT_READ_BASELINE optionally compares the old executable's exact evidence.
+#[test]
+#[ignore = "owns a disposable stock Chromium; no external network"]
+fn read_perf_large_scoped_and_unscoped() {
+    let mut run = Run::new("read-perf");
+    run.start();
+    let source = run.root.join("read.py");
+    fs::write(
+        &source,
+        format!(
+            r#"navigate('{}/read-perf')
+p = find('#selected', by='css')[0]
+x = read(p)
+y = read(p)
+assert x == y
+z = read_re('Filler row 2499: stable visible content.')
+assert z == 'Filler row 2499: stable visible content.'
+done(x)
+"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let fixed = run.cli(&[
+        "do",
+        source.to_str().unwrap(),
+        "--task",
+        "Read the selected passage",
+    ]);
+    assert_eq!(fixed["success"], true, "{fixed}");
+    let scoped: Vec<_> = fixed["host_calls"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|c| c["name"] == "read")
+        .collect();
+    let unscoped = fixed["host_calls"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["name"] == "read_re")
+        .unwrap();
+    let evidence = |result: &Value| {
+        let read = result["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|o| o["kind"] == "read")
+            .unwrap();
+        assert_eq!(read["ready"], true, "{read}");
+        assert_eq!(read["completeness"]["complete"], true, "{read}");
+        serde_json::to_vec(
+            &json!({"text":read["text"], "ready":read["ready"], "completeness":read["completeness"],
+            "answer":result["answer"], "unverified_tokens":result["unverified_tokens"]}),
+        )
+        .unwrap()
+    };
+    if let Some(binary) = std::env::var_os("WEBJIT_READ_BASELINE") {
+        run.binary = binary.into();
+        let old = run.cli(&[
+            "do",
+            source.to_str().unwrap(),
+            "--task",
+            "Read the selected passage",
+        ]);
+        assert_eq!(old["success"], true, "{old}");
+        assert_eq!(
+            evidence(&old),
+            evidence(&fixed),
+            "old/new excerpt and completeness differ"
+        );
+    }
+    eprintln!(
+        "scoped wall_ms: {:?}; unscoped wall_ms: {}",
+        scoped.iter().map(|c| &c["wall_ms"]).collect::<Vec<_>>(),
+        unscoped["wall_ms"]
+    );
+    assert!(
+        scoped.iter().all(|c| c["wall_ms"].as_f64().unwrap() < 50.),
+        "scoped reads exceed 50 ms: {scoped:?}"
+    );
+    assert!(
+        unscoped["wall_ms"].as_f64().unwrap() < 300.,
+        "unscoped read exceeds 300 ms: {unscoped}"
+    );
+}
+
+#[test]
+#[ignore = "owns a disposable stock Chromium; no external network"]
+fn read_perf_region_index_and_mutation() {
+    let run = Run::new("read-perf-mutation");
+    run.start();
+    let source = run.root.join("read.py");
+    fs::write(
+        &source,
+        format!(
+            r#"navigate('{}/read-perf')
+x = read('region "Selected region"')
+assert 'aardvark' in x
+assert read('region "Selected region"') == x
+assert read('paragraph @2') == 'Filler row 0: stable visible content.'
+rows = read_lines('region "Selected region"')
+assert any(r['role'] == 'link' for r in rows)
+click('button "Replace passage"')
+y = read('region "Selected region"')
+assert y == 'The replaced aardvark eats termites.'
+assert read('paragraph @2') == 'Filler row 0: stable visible content.'
+done(y)
+"#,
+            run.server.base
+        ),
+    )
+    .unwrap();
+    let result = run.cli(&[
+        "do",
+        source.to_str().unwrap(),
+        "--task",
+        "Read the selected passage",
+    ]);
+    assert_eq!(result["success"], true, "{result}");
+    for observation in result["observations"].as_array().unwrap() {
+        assert_eq!(observation["ready"], true, "{observation}");
+        assert_eq!(
+            observation["completeness"]["complete"], true,
+            "{observation}"
+        );
+    }
 }
