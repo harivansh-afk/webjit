@@ -110,6 +110,11 @@ impl Executor {
         tree: &'a Tree,
         target: &Target,
     ) -> Result<&'a webjit_core::Node, SurfaceError> {
+        if let Some((selected, backend)) = &self.read_scope {
+            if selected == target && tree.root.r#ref == *backend {
+                return Ok(&tree.root);
+            }
+        }
         if target.r#ref.is_some() {
             self.resolve_action(tree, target)
         } else {
@@ -239,6 +244,17 @@ impl Executor {
     }
     pub(super) async fn find_refs(&mut self, query: &str, by: &str) -> Result<Vec<u64>, String> {
         self.tree = None;
+        if by == "css" {
+            // Like the old overview path, wait for rendering but allow refs
+            // from a budgeted page; the subsequent read certifies its scope.
+            self.env(self.surface.clone().settle()).await?;
+            let refs = self.env(self.surface.clone().find_css(query)).await?;
+            let url = self.env(self.surface.clone().url()).await?;
+            for r in &refs {
+                self.queried_css.insert(*r, (url.clone(), query.into()));
+            }
+            return Ok(refs);
+        }
         self.observe().await?;
         let refs = match by {
             "text" => {
@@ -259,16 +275,8 @@ impl Executor {
                     .map(|n| n.r#ref)
                     .collect::<Vec<_>>()
             }
-            "css" => self.env(self.surface.clone().find_css(query)).await?,
             _ => return Err("ValueError: find by must be text or css".into()),
         };
-        if by == "css" {
-            let tree = self.tree.as_ref().unwrap();
-            for r in &refs {
-                self.queried_css
-                    .insert(*r, (tree.url.clone(), query.into()));
-            }
-        }
         budget::remember_refs(
             &self.brief_refs,
             self.tree

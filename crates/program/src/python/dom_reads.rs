@@ -18,6 +18,7 @@ impl Executor {
             "exists" | "state" | "read" | "read_all" | "read_lines" | "table" | "read_re"
         ) {
             self.tree = None;
+            self.read_scope = None;
         }
         if matches!(name, "exists" | "state") {
             let t = target()?;
@@ -55,15 +56,7 @@ impl Executor {
                 let selected = if matches!(name, "read" | "read_lines" | "table")
                     || (name == "read_all" && target()?.r#ref.is_some())
                 {
-                    let mut t = target()?;
-                    if t.r#ref
-                        .is_some_and(|r| self.brief_refs.lock().unwrap().contains_key(&r))
-                    {
-                        let tree = self.env(self.surface.clone().tree()).await?;
-                        let node = self.resolve_action(&tree, &t).map_err(surface_error)?;
-                        t.r#ref = Some(node.r#ref);
-                    }
-                    Some(t)
+                    Some(target()?)
                 } else {
                     None
                 };
@@ -71,6 +64,27 @@ impl Executor {
                 // budget falls back to a marked snapshot rather than an exception.
                 let deadline = Instant::now() + webjit_cdp::budget::scaled(self.expect_wait);
                 let mut snapshot = self.env(read_tree(selected.clone())).await;
+                // A live remembered ref needs only its subtree. Consult a full
+                // overview for the established unique-label repair only when
+                // that identity detached or changed, never on every read.
+                if let Some(t) = selected.as_ref().filter(|t| {
+                    t.r#ref
+                        .is_some_and(|r| self.brief_refs.lock().unwrap().contains_key(&r))
+                }) {
+                    if snapshot
+                        .as_ref()
+                        .map_or(true, |tree| self.resolve_action(tree, t).is_err())
+                    {
+                        let tree = self.env(self.surface.clone().tree()).await?;
+                        let node = self.resolve_action(&tree, t).map_err(surface_error)?;
+                        snapshot = self
+                            .env(read_tree(Some(Target {
+                                r#ref: Some(node.r#ref),
+                                ..t.clone()
+                            })))
+                            .await;
+                    }
+                }
                 while snapshot
                     .as_ref()
                     .err()
@@ -94,6 +108,30 @@ impl Executor {
                 match snapshot {
                     Ok(tree) => {
                         self.host_budget.tree(&tree)?;
+                        if let Some(id) = selected
+                            .as_ref()
+                            .and_then(|t| t.r#ref)
+                            .filter(|id| self.queried_css.contains_key(id))
+                        {
+                            budget::remember_refs(
+                                &self.brief_refs,
+                                tree.root.walk().filter(|n| n.r#ref == id),
+                            );
+                        }
+                        // Scoped materialization has already applied @index.
+                        // Full-tree adapters keep the ordinary resolver path.
+                        if let Some(t) = selected.as_ref() {
+                            let first = Target {
+                                index: 0,
+                                ..t.clone()
+                            };
+                            if self
+                                .resolve_action(&tree, &first)
+                                .is_ok_and(|n| n.r#ref == tree.root.r#ref)
+                            {
+                                self.read_scope = Some((t.clone(), tree.root.r#ref));
+                            }
+                        }
                         self.tree = Some(tree);
                     }
                     Err(error)
@@ -152,6 +190,7 @@ impl Executor {
                 }
                 self.incomplete_tree(name, &s(0)?)?;
             }
+            self.incomplete_tree(name, &s(0)?)?;
             let tree = self.tree.as_ref().unwrap();
             let page = regex::Regex::new(r"(?i)page\s+(\d+)\s+of\s+\d+").unwrap();
             if let Some(c) = page.captures(&tree.root.prose()) {

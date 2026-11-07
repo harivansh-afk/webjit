@@ -259,7 +259,7 @@ async fn ax_material(page: &Page) -> Result<(Value, Value)> {
 /// Program subtree reads have no node or token budget.
 pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
     let (ax, meta) = tokio::try_join!(
-        bounded_ax(page, Some(backend), usize::MAX),
+        subtree_ax(page, backend),
         page.eval("({url:location.href,title:document.title})"),
     )?;
     subtree_from_ax(
@@ -268,6 +268,216 @@ pub async fn snapshot_subtree(page: &Page, backend: u64) -> Result<Tree> {
         meta["title"].as_str().unwrap_or_default(),
         backend,
     )
+}
+
+// Synchronous per-node commands: `queryAXTree` waits for a document-wide
+// accessibility update, which costs ~165 ms on a Wikipedia article whatever
+// the subtree size. Breadth-first `getChildAXNodes` costs one round trip per
+// tree level, children of a level fetched concurrently.
+async fn subtree_ax(page: &Page, backend: u64) -> Result<Value> {
+    if page.enable_accessibility().await? {
+        // The renderer builds the tree in its next rendering lifecycle; node
+        // children read before that are empty or stale. Two frames bracket
+        // one lifecycle; a throttled tab proceeds after the cap (then the
+        // per-node fallback below computes nodes on demand).
+        let _ = page
+            .eval(
+                "new Promise(resolve => { const cap = setTimeout(() => resolve(false), 1000); \
+                 requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(cap); resolve(true); })); })",
+            )
+            .await;
+    }
+    let root = page
+        .cmd(
+            "Accessibility.getPartialAXTree",
+            json!({"backendNodeId":backend,"fetchRelatives":false}),
+        )
+        .await?;
+    let root = root["nodes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|n| n["backendDOMNodeId"] == backend)
+        .cloned();
+    let child_ids = |node: &Value| -> Vec<String> {
+        node["childIds"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|id| id.as_str().map(str::to_owned))
+            .collect()
+    };
+    let is_frame = |node: &Value| {
+        node["role"]["value"]
+            .as_str()
+            .is_some_and(|r| r.starts_with("Iframe"))
+    };
+    // `getChildAXNodes(id)` returns the children of `id`: the frontier holds
+    // parents whose children are still unread.
+    let levels = async {
+        let root = root.context("selected node has no accessibility node")?;
+        let parents = |node: &Value| -> Option<String> {
+            (!child_ids(node).is_empty()).then(|| node["nodeId"].as_str().map(str::to_owned))?
+        };
+        let mut frontier: Vec<String> = parents(&root).into_iter().collect();
+        let mut seen: HashSet<String> = frontier.iter().cloned().collect();
+        let mut nodes = vec![root];
+        while !frontier.is_empty() && nodes.len() < MAX_NODES {
+            if nodes.iter().any(is_frame) {
+                anyhow::bail!("frame boundary");
+            }
+            let mut next = Vec::new();
+            for batch in frontier.chunks(64) {
+                let mut tasks = tokio::task::JoinSet::new();
+                for id in batch {
+                    let (page, id) = (page.clone(), id.clone());
+                    tasks.spawn(async move {
+                        page.cmd("Accessibility.getChildAXNodes", json!({"id":id}))
+                            .await
+                    });
+                }
+                while let Some(reply) = tasks.join_next().await {
+                    let reply = reply??;
+                    let children = reply["nodes"]
+                        .as_array()
+                        .context("child AX nodes missing")?;
+                    // A reply may repeat nodes already collected; each node
+                    // is kept and expanded once.
+                    for child in children {
+                        let Some(id) = child["nodeId"].as_str() else {
+                            anyhow::bail!("child AX node without identity");
+                        };
+                        if !seen.insert(id.to_owned()) {
+                            continue;
+                        }
+                        next.extend(parents(child));
+                        nodes.push(child.clone());
+                    }
+                }
+            }
+            frontier = next;
+        }
+        // Children reported for a node the renderer has not finished (a
+        // stale cache) point at nodes it never returned.
+        let ids: HashSet<&str> = nodes.iter().filter_map(|n| n["nodeId"].as_str()).collect();
+        if nodes.len() < MAX_NODES
+            && nodes
+                .iter()
+                .flat_map(child_ids)
+                .any(|id| !ids.contains(id.as_str()))
+        {
+            anyhow::bail!("stale accessibility children");
+        }
+        // Dangling child ids past the node budget mark the tree partial.
+        Ok::<_, anyhow::Error>(json!({"nodes":nodes}))
+    }
+    .await;
+    // Nodes without accessibility objects and frame boundaries keep the
+    // established physical-subtree fallback. It includes accessible frames
+    // and marks inaccessible content incomplete.
+    match levels {
+        Ok(ax) => Ok(ax),
+        Err(_) => bounded_ax(page, Some(backend), MAX_NODES).await,
+    }
+}
+
+/// Resolve role/name selectors using computed AX labels without transferring
+/// the document tree. Keep the core resolver's normalization and matching tiers.
+/// `None` means the caller must resolve on the document overview as before:
+/// name-only selectors (a role filter is what keeps the query small) and
+/// pages with child frames, whose nodes the overview would also consider.
+pub async fn resolve_target(page: &Page, target: &webjit_core::Target) -> Result<Option<u64>> {
+    let role = match target.role.as_str() {
+        "" => return Ok(None),
+        "document" => "RootWebArea",
+        "text" => "StaticText",
+        role => role,
+    };
+    page.enable_accessibility().await?;
+    let document = page.cmd("DOM.getDocument", json!({"depth":0})).await?;
+    let reply = page
+        .cmd(
+            "Accessibility.queryAXTree",
+            json!({"nodeId":document["root"]["nodeId"],"role":role}),
+        )
+        .await?;
+    let mut candidates = reply["nodes"]
+        .as_array()
+        .context("target AX nodes missing; retry the target lookup")?
+        .clone();
+    let want = webjit_core::normalize(&target.name);
+    if !want.is_empty()
+        && !candidates.iter().any(|n| {
+            webjit_core::normalize(n["name"]["value"].as_str().unwrap_or_default()) == want
+        })
+    {
+        let mut compatible = Vec::new();
+        for other in [
+            "heading",
+            "textbox",
+            "searchbox",
+            "combobox",
+            "button",
+            "link",
+        ] {
+            if other == role || !webjit_core::compatible_role(role, other) {
+                continue;
+            }
+            let reply = page
+                .cmd(
+                    "Accessibility.queryAXTree",
+                    json!({"nodeId":document["root"]["nodeId"],"role":other}),
+                )
+                .await?;
+            compatible.extend(
+                reply["nodes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|n| {
+                        webjit_core::normalize(n["name"]["value"].as_str().unwrap_or_default())
+                            == want
+                    })
+                    .cloned(),
+            );
+        }
+        // Multiple alternate roles require a common document-order index; use
+        // the bounded overview resolver rather than inventing an order here.
+        if compatible.len() > 1 {
+            return Ok(None);
+        }
+        candidates.extend(compatible);
+    }
+    if candidates.is_empty() || candidates.len() > MAX_NODES {
+        return Ok(None);
+    }
+    let children: Vec<Value> = candidates
+        .iter_mut()
+        .map(|n| {
+            n["childIds"] = json!([]);
+            n["nodeId"].clone()
+        })
+        .collect();
+    candidates.insert(
+        0,
+        json!({"nodeId":"read-targets","role":{"value":"RootWebArea"},"childIds":children}),
+    );
+    let tree = build_tree(&json!({"nodes":candidates}), "", "")?;
+    let Some(backend) = webjit_core::resolve(&tree, target)
+        .ok()
+        .map(|n| n.r#ref)
+        .filter(|id| *id > 0 && *id < webjit_core::SYNTHETIC_REF)
+    else {
+        return Ok(None);
+    };
+    // The overview resolver also sees accessible child frames in document
+    // order. Only a frameless document resolves identically here.
+    let frames = page.cmd("Page.getFrameTree", json!({})).await?;
+    let frameless = frames["frameTree"]["frame"]["id"].is_string()
+        && frames["frameTree"]["childFrames"]
+            .as_array()
+            .is_none_or(Vec::is_empty);
+    Ok(frameless.then_some(backend))
 }
 
 pub(crate) fn subtree_from_ax(ax: &Value, url: &str, title: &str, backend: u64) -> Result<Tree> {

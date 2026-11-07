@@ -5,7 +5,8 @@ mod dom;
 mod table;
 pub use brief::{compact, compact_observation, completeness, structure, Compact};
 pub use dom::{
-    ax_snapshot, complete_snapshot, raw_snapshot, snapshot, snapshot_subtree, tree_from_raw,
+    ax_snapshot, complete_snapshot, raw_snapshot, resolve_target, snapshot, snapshot_subtree,
+    tree_from_raw,
 };
 pub use table::table;
 pub const INTERACTIVE: &[&str] = &[

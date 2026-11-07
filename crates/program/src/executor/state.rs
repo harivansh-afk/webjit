@@ -32,6 +32,7 @@ impl Executor {
             effects: Vec::new(),
             surface,
             read_tree: None,
+            read_scope: None,
             scroll_action: None,
             reveal_target: None,
             prepare_target: None,
