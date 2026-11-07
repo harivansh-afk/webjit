@@ -74,7 +74,7 @@ fn base(
         source_weight: 1.0,
     }
 }
-/// Recorded endpoint JSON, as stored in endpoints.json. Names never use URL paths.
+/// Recorded endpoint JSON. Program fetches retain their task/resource compiler name.
 pub fn from_endpoint(endpoint: &Value) -> Result<Function> {
     ensure!(
         endpoint.is_object(),
@@ -88,12 +88,17 @@ pub fn from_endpoint(endpoint: &Value) -> Result<Function> {
         .get("response_schema")
         .filter(|v| v.is_object())
         .context("endpoint lacks response_schema; recompile the recording")?;
-    let (path, row_schema) = webjit_jit::generate::row_shape(schema);
+    let (path, row_schema) = webjit_jit::generate::endpoint_row_shape(endpoint);
     let op = endpoint["graphql"]["operationName"]
         .as_str()
         .or(endpoint["operation"].as_str())
         .filter(|op| !op.trim().is_empty());
     let keys = fields(&row_schema);
+    let op = endpoint["program_fetch"]
+        .as_bool()
+        .filter(|b| *b)
+        .and_then(|_| endpoint["function"].as_str())
+        .or(op);
     let name = snake(&op.map(str::to_owned).unwrap_or_else(|| {
         format!(
             "get_{}",

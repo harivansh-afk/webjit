@@ -14,6 +14,7 @@ impl Executor {
             sdk_responses: HashMap::new(),
             sdk_calls: 0,
             sdk_events: Vec::new(),
+            fetch_records: Vec::new(),
             sdk_warnings: Vec::new(),
             navigation_policy: None,
             transition_observer: None,

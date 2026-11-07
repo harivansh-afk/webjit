@@ -278,6 +278,17 @@ pub fn templates(records: &[Value]) -> Vec<Value> {
         }
         out.push(json!({"id":id,"origin":origin,"page_origin":first["origin"],"observed_origins":origins,"response_format":if is_ssr(first){"html-lift"}else{"json"},"template":template,"method":req["method"],"params":params,"response_schema":schema::build(&samples),"semantics":"other","data":false,"safe":false,"triggered_by":actions,"examples":bucket.iter().take(2).map(|r|r["request"].clone()).collect::<Vec<_>>(),"response_samples":samples.iter().take(2).collect::<Vec<_>>(),"graphql":graph,"body":req["post_data"],"observations":bucket.len(),"pagination_observations":bucket.iter().filter(|r|successful(r)).map(|r|json!({"request":r["request"],"response":response_value(r)})).collect::<Vec<_>>()}));
     }
+    // Only program-issued samples carry task metadata; passive atlas output stays stable.
+    for e in &mut out {
+        if let Some(r) = records
+            .iter()
+            .rev()
+            .find(|r| r["program_fetch"] == true && crate::ingest::matches(e, r))
+        {
+            e["task"] = r["task"].clone();
+            e["program_fetch"] = json!(true);
+        }
+    }
     out.sort_by(|a, b| string(&a["id"]).cmp(string(&b["id"])));
     out
 }

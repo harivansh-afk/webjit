@@ -1180,3 +1180,133 @@ async fn referer_https_to_http_is_never_downgraded() {
     assert!(!request.contains("referer:"), "{request}");
     assert!(!request.contains("token=secret"), "{request}");
 }
+
+#[tokio::test]
+async fn http_replay_uses_profile_cookies_and_grounds_fresh_json_without_a_page() {
+    use crate::{
+        http_replay::{plan, HttpSurface},
+        Executor, Status,
+    };
+    let hits = Arc::new(AtomicUsize::new(0));
+    let requests = hits.clone();
+    let s = server(move |raw| {
+        assert!(raw.contains("session=fixture"), "{raw}");
+        assert!(raw.starts_with("GET /latest.json?order=created "), "{raw}");
+        requests.fetch_add(1, Ordering::SeqCst);
+        Reply::json(json!({"topics":[{"id":7,"title":"Fresh topic"}]}))
+    })
+    .await;
+    let session = Mock::new("http://unrelated.test");
+    *session.cookies.lock().unwrap() =
+        json!([{"name":"session","value":"fixture","domain":"127.0.0.1","httpOnly":true}]);
+    let surface = Arc::new(HttpSurface {
+        session,
+        url: s.url.clone(),
+    });
+    let source = format!("navigate('{}')\ndata = fetch('/latest.json?order=created')\ndone([x['title'] for x in data['body']['topics']])", s.url);
+    let browser = Arc::new(Mock::new(&s.url));
+    *browser.cookies.lock().unwrap() =
+        json!([{"name":"session","value":"fixture","domain":"127.0.0.1","httpOnly":true}]);
+    let mut cold = Executor::new(browser.clone())
+        .with_sdk(None)
+        .with_task("titles of newest topics");
+    let original = cold.run_python(&source).await;
+    assert_eq!(original.status, Status::Done, "{}", original.reason);
+    assert!(cold.proof_summary().is_some());
+    assert_eq!(cold.fetch_records.len(), 1);
+    assert!(browser
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Page.navigate"));
+    let plan = plan(&source).unwrap();
+    let mut exec = Executor::new(surface.clone())
+        .with_sdk(None)
+        .with_task("titles of newest topics");
+    let result = exec.run_python(&plan.source).await;
+    assert_eq!(result.status, Status::Done, "{}", result.reason);
+    assert_eq!(result.answer, "[\"Fresh topic\"]");
+    assert!(exec.proof_summary().is_some());
+    assert_eq!(result.answer, original.answer);
+    assert_eq!(hits.load(Ordering::SeqCst), 2);
+    assert!(!surface
+        .session
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(m, _)| m == "Runtime.evaluate" || m == "Page.navigate"));
+    assert_eq!(surface.session.cookie_reads.load(Ordering::SeqCst), 1);
+    let result = exec
+        .run_python("data = fetch('/latest.json?order=created')\ndone(['Fabricated result'])")
+        .await;
+    assert_eq!(result.status, Status::Done);
+    assert!(exec.proof_summary().is_none());
+}
+
+// Browser-side test double: navigation/settle are observed, HTTP is a real local socket.
+#[async_trait::async_trait]
+impl webjit_core::Surface for Mock {
+    async fn tree(&self) -> Result<webjit_core::Tree, webjit_core::SurfaceError> {
+        Ok(webjit_core::Tree {
+            url: self.url.clone(),
+            ..Default::default()
+        })
+    }
+    async fn brief(&self, _: usize) -> Result<String, webjit_core::SurfaceError> {
+        Ok(format!("url {}", self.url))
+    }
+    async fn url(&self) -> Result<String, webjit_core::SurfaceError> {
+        Ok(self.url.clone())
+    }
+    async fn navigate(&self, url: &str) -> Result<(), webjit_core::SurfaceError> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("Page.navigate".into(), json!({"url":url})));
+        Ok(())
+    }
+    async fn settle(&self) -> Result<bool, webjit_core::SurfaceError> {
+        Ok(true)
+    }
+    async fn click(
+        &self,
+        _: webjit_core::Ref,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected click")
+    }
+    async fn fill(
+        &self,
+        _: webjit_core::Ref,
+        _: &str,
+        _: bool,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected fill")
+    }
+    async fn select(
+        &self,
+        _: webjit_core::Ref,
+        _: &str,
+    ) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected select")
+    }
+    async fn key(&self, _: &str) -> Result<webjit_core::Effect, webjit_core::SurfaceError> {
+        panic!("unexpected key")
+    }
+    async fn scroll(&self, _: i64) -> Result<(), webjit_core::SurfaceError> {
+        panic!("unexpected scroll")
+    }
+    async fn fetch(
+        &self,
+        url: &str,
+        method: &str,
+        body: Value,
+        headers: Value,
+        allow: bool,
+    ) -> Result<Value, webjit_core::SurfaceError> {
+        execute(self, url, method, body, headers, allow, vec![], json!({}))
+            .await
+            .map_err(webjit_core::SurfaceError::Action)
+    }
+}

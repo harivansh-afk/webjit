@@ -32,18 +32,20 @@ pub fn replay_reason(e: &Value) -> Option<&'static str> {
     let route = format!(
         "{} {} {} {}",
         string(&e["origin"]),
-        string(&e["template"]),
+        string(&e["template"]).split('?').next().unwrap_or(""),
         string(&e["graphql"]["operationName"]),
         string(&e["graphql"]["query"])
     );
     if denied(&route)
+        || array(&e["params"]).iter().any(|p| {
+            p["location"] == "query" && webjit_program::replay::denied_query(string(&p["name"]), "")
+        })
         || array(&e["examples"]).iter().any(|q| {
             // Inspect actual paths too: template merging must not conceal a write route.
             url::Url::parse(string(&q["url"])).is_ok_and(|u| {
                 denied(u.path())
-                    || u.query_pairs().any(|(k, v)| {
-                        matches!(k.as_ref(), "action" | "operation" | "op" | "method") && denied(&v)
-                    })
+                    || u.query_pairs()
+                        .any(|(k, v)| webjit_program::replay::denied_query(&k, &v))
             })
         })
     {

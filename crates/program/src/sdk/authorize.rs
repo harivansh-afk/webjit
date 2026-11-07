@@ -141,11 +141,8 @@ impl Sdk {
         if crate::replay::denied(u.path())
             || crate::replay::denied(e["graphql"]["operationName"].as_str().unwrap_or(""))
             || crate::replay::denied(e["graphql"]["query"].as_str().unwrap_or(""))
-            || u.query_pairs().any(|(key, value)| {
-                crate::replay::denied(&key)
-                    || matches!(key.as_ref(), "action" | "operation" | "op" | "method")
-                        && crate::replay::denied(&value)
-            })
+            || u.query_pairs()
+                .any(|(key, value)| crate::replay::denied_query(&key, &value))
         {
             return Err("SDK replay rejected: write, authentication, or telemetry route".into());
         }

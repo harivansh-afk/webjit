@@ -202,6 +202,7 @@ pub struct Executor {
     sdk_url: Option<String>,
     sdk_responses: HashMap<String, (String, serde_json::Value)>,
     pub sdk_calls: usize,
+    pub fetch_records: Vec<serde_json::Value>,
     pub sdk_events: Vec<serde_json::Value>,
     pub sdk_warnings: Vec<String>,
 
