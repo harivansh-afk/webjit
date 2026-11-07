@@ -930,7 +930,13 @@ impl Surface for ChromeSurface {
     async fn js(&self, expression: &str) -> Result<Value, SurfaceError> {
         self.record_action("js", None, expression).await;
         self.invalidate().await;
-        self.page.js(expression).await.map_err(err)
+        self.settler.mark_script();
+        self.page
+            .js(&format!(
+                "(window.__webjitQuiet && (window.__webjitQuiet.userWork = true), ({expression}))"
+            ))
+            .await
+            .map_err(err)
     }
     async fn fetch(
         &self,

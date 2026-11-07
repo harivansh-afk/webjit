@@ -128,7 +128,7 @@
     // Only autonomous post-load requests share this tail. Never expire work
     // dispatched by an input, the parser, or scheduled callbacks.
     // Expiry merely allows an idle checkpoint: busy UI/frameworks still veto it.
-    if (loadFinished && !q.action && !scheduled)
+    if (loadFinished && !q.action && !q.userWork && !scheduled)
       timer = q.timer(end, Math.max(0, (loadedAt ?? performance.now()) + backgroundTailMs - performance.now()));
     return end;
   };
@@ -163,7 +163,7 @@
       // Deferred page initialization and its timer chains stay strict. Only
       // autonomous post-load timeouts may outlive this observation's tail.
       const background = name === 'setTimeout' && loadFinished &&
-        !q.action && !strictCallback && !q.frameworkBusy() && !q.scanBusy();
+        !q.action && !q.userWork && !strictCallback && !q.frameworkBusy() && !q.scanBusy();
       begin(); let id;
       const entry = {active: true, expiry: null};
       const release = () => { if (entry.active) { entry.active = false; complete(); } };

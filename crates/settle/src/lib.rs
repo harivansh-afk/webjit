@@ -278,6 +278,11 @@ impl Settler {
             .unwrap()
             .mark(&self.page.session, kind, target)
     }
+    /// Explicit agent scripts own their asynchronous work, just like input.
+    pub fn mark_script(&self) {
+        self.net.lock().unwrap().action = true;
+    }
+
     /// Reset in-page counters and retain the actual focus/target nodes across the action.
     /// CDP counters survive document replacement, unlike the injected script.
     pub async fn mark_action(

@@ -229,10 +229,20 @@ fn mark_partial(tree: &mut Tree) {
 async fn ax_material(page: &Page) -> Result<(Value, Value)> {
     // Measure before AX work, which can stall Chrome on very large documents.
     let meta = page
-        .eval("({url: location.href, title: document.title, elements: document.querySelectorAll('*').length})")
+        .eval(r#"({url: location.href, title: document.title, elements: document.querySelectorAll('*').length,
+            empty: location.href === 'about:blank' && document.readyState === 'complete' &&
+                !document.styleSheets.length && !document.adoptedStyleSheets.length &&
+                document.documentElement?.childNodes.length === 2 &&
+                document.head?.childNodes.length === 0 && document.body?.childNodes.length === 0 &&
+                !document.documentElement.attributes.length && !document.head.attributes.length && !document.body.attributes.length &&
+                !document.documentElement.shadowRoot && !document.head.shadowRoot && !document.body.shadowRoot})"#)
         .await
         .unwrap_or(Value::Null);
-    if meta["elements"].as_u64().unwrap_or_default() > 20_000 {
+    // The pre-navigation graph observation commonly sees a pristine blank tab.
+    // Initializing AX there keeps Chrome's full cache active while the next
+    // document loads, defeating the bounded path for a very large destination.
+    // A script-populated about:blank still takes the ordinary semantic AX path.
+    if meta["empty"] == true || meta["elements"].as_u64().unwrap_or_default() > 20_000 {
         return Ok((bounded_ax(page, None, 192).await?, meta));
     }
     page.enable_accessibility().await?;
